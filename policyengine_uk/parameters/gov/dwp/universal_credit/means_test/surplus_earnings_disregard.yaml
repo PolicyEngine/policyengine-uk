@@ -5,6 +5,7 @@ metadata:
   label: Universal Credit surplus earnings disregard
   unit: currency-GBP
   period: month
+  preserve_calendar_dates: true
   reference:
     - title: Universal Credit Regulations 2013, regulation 54A(6)
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01

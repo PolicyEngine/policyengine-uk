@@ -5,8 +5,18 @@ from decimal import ROUND_HALF_UP, Decimal
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period
+from policyengine_core.simulations import SimulationBuilder
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
+
+
+OUTPUTS = (
+    "uc_first_reclaim_supported",
+    "uc_first_reclaim_surplus",
+    "uc_first_reclaim_pre_benefit_cap",
+)
+MID_MONTH = "month:2022-07-15"
 
 
 def _history(may=0, june=3500, july=0):
@@ -23,7 +33,7 @@ def _history(may=0, june=3500, july=0):
     }
 
 
-def _simulate(*histories):
+def _situation(*histories):
     people, families, homes = {}, {}, {}
     for i, history in enumerate(histories):
         adult = f"adult{i}"
@@ -39,9 +49,78 @@ def _simulate(*histories):
             "uc_earned_income": {"2022": 3500},
             **history,
         }
-    return Simulation(
-        situation={"people": people, "benunits": families, "households": homes}
+    return {"people": people, "benunits": families, "households": homes}
+
+
+def _simulate(*histories):
+    return Simulation(situation=_situation(*histories))
+
+
+def _assert_july(sim, supported, surplus, award):
+    flags, carry, payable = [
+        sim.calculate(name, "2022-07").tolist() for name in OUTPUTS
+    ]
+    assert flags == supported
+    assert carry == pytest.approx(surplus, abs=0.001)
+    assert payable == pytest.approx(award, abs=0.001)
+
+
+def test_mixed_geography_cannot_default_an_excluded_region_to_england():
+    situation = _situation(_history(), _history(), _history())
+    homes = situation["households"]
+    homes["home0"]["region"] = {"2022": "NORTHERN_IRELAND"}
+    homes["home1"]["region"] = {"2022": "UNKNOWN"}
+    homes["home2"]["country"] = {"2022": "WALES"}
+    _assert_july(
+        Simulation(situation=situation),
+        [False, False, True],
+        [0, 0, 391.07],
+        [0, 0, 119.82],
     )
+
+
+@pytest.mark.parametrize("ages", [(30, 51), (51, 30)])
+@pytest.mark.parametrize(
+    "name,value", [("relation_type", "COUPLE"), ("is_couple", True)]
+)
+def test_declared_couple_overrides_inferred_single_claimant(ages, name, value):
+    row = _history()
+    row["uc_reclaim_maximum_amount"] = {"2022-06": 525.72, "2022-07": 525.72}
+    row[name] = {"2022": value}
+    situation = _situation(row)
+    situation["people"] = {
+        f"adult{i}": {"age": {"2022": age}} for i, age in enumerate(ages)
+    }
+    situation["benunits"]["family0"]["members"] = list(situation["people"])
+    situation["households"]["home0"]["members"] = list(situation["people"])
+    sim = Simulation(situation=situation)
+    assert sim.calculate("is_couple", 2022)[0]
+    assert sim.calculate("is_uc_claimant", 2022).sum() == 1
+    _assert_july(sim, [False], [0], [0])
+
+
+def test_region_and_declared_couple_checked_in_both_assessments():
+    row = {
+        name: {"2022-12": values["2022-06"], "2023-01": values["2022-07"]}
+        for name, values in _history().items()
+    }
+    sim = _simulate(row, row, row, row, row)
+    # One excluded region in each year, one couple declaration of each
+    # kind and a control. A supplied False cannot erase a declared COUPLE.
+    for year in (2022, 2023):
+        sim.set_input("country", year, ["ENGLAND"] * 5)
+    sim.set_input("region", 2022, ["UNKNOWN"] + ["LONDON"] * 4)
+    sim.set_input("region", 2023, ["LONDON", "UNKNOWN"] + ["LONDON"] * 3)
+    sim.set_input("is_couple", 2022, [False, False, True, False, False])
+    sim.set_input("is_couple", 2023, [False] * 5)
+    sim.set_input("relation_type", 2023, ["SINGLE"] * 3 + ["COUPLE", "SINGLE"])
+    assert sim.calculate("uc_first_reclaim_supported", "2023-01").tolist() == [
+        False,
+        False,
+        False,
+        False,
+        True,
+    ]
 
 
 def test_same_annual_total_different_july_claims():
@@ -242,6 +321,133 @@ def test_mid_month_axis_cannot_supply_an_assessment():
         Simulation(situation={"people": {"adult": {}}, "axes": [[axis]]})
 
 
+def _core_simulation():
+    return SimulationBuilder().build_from_dict(
+        CountryTaxBenefitSystem(), _situation(_history())
+    )
+
+
+def test_mid_month_formulas_do_not_read_july_inputs():
+    # Exercise each formula even when Core would return the cached month
+    # or skip the amount formula because of its defined_for mask.
+    sim = _core_simulation()
+    _assert_july(sim, [True], [391.07], [119.82])
+    system = sim.tax_benefit_system
+    mid = period(MID_MONTH)
+    results = []
+    for name in OUTPUTS:
+        formula = system.get_variable(name).get_formula(mid)
+        results.append(
+            formula(sim.get_variable_population(name), mid, system.parameters)[0]
+        )
+    assert results == [False, 0, 0]
+
+
+def test_core_builder_fresh_mid_month_calculation():
+    # Core rejects storage even when the formula produced a zero.
+    sim = _core_simulation()
+    for name in OUTPUTS:
+        with pytest.raises(ValueError, match="anchored mid-month"):
+            sim.calculate(name, MID_MONTH)
+    _assert_july(sim, [True], [391.07], [119.82])
+
+
+@pytest.mark.parametrize("method", ["calculate", "calculate_add"])
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "Core 3.43.0 simulations/simulation.py:2480 reads July's cache key "
+        "and line 2986 subdivides sums from the first of July."
+    ),
+)
+def test_core_mid_month_calculation_after_july(method):
+    sim = _core_simulation()
+    for name in OUTPUTS:
+        sim.calculate(name, "2022-07")
+    calculate = getattr(sim, method)
+    results = [calculate(name, MID_MONTH)[0] for name in OUTPUTS]
+    assert results == [False, 0, 0]
+
+
+@pytest.mark.parametrize(
+    "mid", [MID_MONTH, period(MID_MONTH)], ids=["string", "period"]
+)
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "Core 3.43.0 simulations/simulation.py:3433 reads the monthly key "
+        "from data_storage/in_memory_storage.py:207 without a formula."
+    ),
+)
+def test_mid_month_get_array_cannot_return_cached_july(mid):
+    sim = _simulate(_history())
+    for name in OUTPUTS:
+        sim.calculate(name, "2022-07")
+    cached = [sim.get_array(name, mid) for name in OUTPUTS]
+    assert all(value is None for value in cached)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "Core 3.43.0 simulations/simulation_builder.py:618 drops the day "
+        "before the axis uses that default at line 856."
+    ),
+)
+def test_core_mid_month_default_cannot_supply_july_axis():
+    builder = SimulationBuilder()
+    builder.set_default_period(MID_MONTH)
+    history = _history()
+    del history["uc_reclaim_earnings"]["2022-07"]
+    situation = _situation(history)
+    situation["axes"] = [[dict(name="uc_reclaim_earnings", min=0, max=500, count=2)]]
+    sim = builder.build_from_dict(CountryTaxBenefitSystem(), situation)
+    _assert_july(sim, [False, False], [0, 0], [0, 0])
+
+
+@pytest.mark.parametrize("key", ["month:2022-07-01", "month:2022-07"])
+def test_first_day_spelling_preserves_both_households(key):
+    rows = [_history(), _history()]
+    for row in rows:
+        earnings = row["uc_reclaim_earnings"]
+        earnings[key] = earnings.pop("2022-07")
+    _assert_july(_simulate(*rows), [True, True], [391.07, 391.07], [119.82, 119.82])
+
+
+@pytest.mark.parametrize("key", ["month:2022-07-01", "month:2022-07"])
+def test_first_day_spelling_on_earnings_axis(key):
+    history = _history()
+    del history["uc_reclaim_earnings"]["2022-07"]
+    situation = _situation(history)
+    situation["axes"] = [
+        [dict(name="uc_reclaim_earnings", period=key, min=0, max=500, count=2)]
+    ]
+    _assert_july(
+        Simulation(situation=situation), [True, True], [391.07, 391.07], [119.82, 0]
+    )
+
+
+def test_disregard_uses_new_claim_month_only():
+    path = "gov.dwp.universal_credit.means_test.surplus_earnings_disregard"
+    baseline = _simulate(_history())
+    parameter = baseline.tax_benefit_system.parameters.get_child(path)
+    for offset in range(12):
+        assert parameter(period("2022-04").offset(offset).start) == 2_500
+
+    sim = Simulation(
+        situation=_situation(_history()),
+        reform={path: {"2022-07-01.2022-07-31": 300}},
+    )
+    parameter = sim.tax_benefit_system.parameters.get_child(path)
+    monthly = [parameter(f"2022-{month:02}-01") for month in (6, 7, 8)]
+    # £3,500 - £608.93 - £300 = £2,591.07, exhausting July's award.
+    _assert_july(sim, [True], [2591.07], [0])
+    assert monthly == [2_500, 300, 2_500]
+
+
 def test_mid_month_sum_cannot_be_rounded_to_the_first_of_the_month():
     sim = _simulate(_history())
     with pytest.raises(ValueError, match="one calendar month"):
@@ -251,19 +457,13 @@ def test_mid_month_sum_cannot_be_rounded_to_the_first_of_the_month():
 @pytest.mark.parametrize("calendar_first", [True, False])
 def test_mid_month_lookup_cannot_share_calendar_month_results(calendar_first):
     sim = _simulate(_history())
-    variables = (
-        "uc_first_reclaim_supported",
-        "uc_first_reclaim_surplus",
-        "uc_first_reclaim_pre_benefit_cap",
-    )
     for calendar in (calendar_first, not calendar_first):
         if calendar:
-            results = [sim.calculate(name, "2022-07")[0] for name in variables]
-            assert results == pytest.approx([True, 391.07, 119.82], abs=0.001)
+            _assert_july(sim, [True], [391.07], [119.82])
         else:
-            for name in variables:
+            for name in OUTPUTS:
                 with pytest.raises(ValueError, match="one calendar month"):
-                    sim.calculate(name, "month:2022-07-15")
+                    sim.calculate(name, MID_MONTH)
 
 
 @pytest.mark.parametrize("route", ["flat", "set_input"])

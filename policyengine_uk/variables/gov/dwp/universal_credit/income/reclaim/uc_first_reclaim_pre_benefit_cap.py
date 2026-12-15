@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.income.reclaim._amounts import (
+    is_reclaim_month,
     pence,
     tapered,
 )
@@ -25,6 +26,8 @@ class uc_first_reclaim_pre_benefit_cap(Variable):
     )
 
     def formula(benunit, period, parameters):
+        if not is_reclaim_month(period):
+            return benunit.empty_array()
         maximum = pence(benunit("uc_reclaim_maximum_amount", period))
         earnings = pence(benunit("uc_reclaim_earnings", period))
         surplus = pence(benunit("uc_first_reclaim_surplus", period))

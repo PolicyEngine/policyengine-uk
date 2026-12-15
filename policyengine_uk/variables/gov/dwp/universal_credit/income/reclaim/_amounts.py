@@ -7,6 +7,17 @@ import numpy as np
 from policyengine_uk.model_api import MONTH, set_input_dispatch_by_period
 
 
+def is_reclaim_month(period):
+    """Only whole calendar months in the supported new-claim window."""
+    month = period.start.year, period.start.month
+    return (
+        period.unit == MONTH
+        and period.size == 1
+        and period.start.day == 1
+        and (2022, 4) <= month < (2023, 4)
+    )
+
+
 def pence(pounds):
     """Recover whole pennies from the supplied currency amounts."""
     return np.rint(pounds.astype(np.float64) * 100).astype(np.int64)

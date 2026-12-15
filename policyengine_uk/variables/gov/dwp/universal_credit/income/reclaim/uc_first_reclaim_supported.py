@@ -1,20 +1,31 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.income.reclaim._amounts import (
+    is_reclaim_month,
     pence,
     tapered,
 )
 
 
 def _assessment_in_scope(benunit, period):
-    country = benunit.household("country", period.this_year)
+    year = period.this_year
+    country = benunit.household("country", year)
     countries = country.possible_values
-    in_gb = (
+    gb_country = (
         (country == countries.ENGLAND)
         | (country == countries.SCOTLAND)
         | (country == countries.WALES)
     )
+    # In a mixed batch Core can fill missing country and is_couple inputs
+    # with England and False, bypassing the region and relation formulas.
+    region = benunit.household("region", year)
+    regions = region.possible_values
+    relation = benunit("relation_type", year)
     return (
-        in_gb
+        gb_country
+        & (region != regions.NORTHERN_IRELAND)
+        & (region != regions.UNKNOWN)
+        & ~benunit("is_couple", year)
+        & (relation != relation.possible_values.COUPLE)
         & (benunit("uc_reclaim_unearned_income", period) == 0)
         & (benunit("uc_reclaim_minimum_income_floor", period) == 0)
     )
@@ -35,10 +46,8 @@ class uc_first_reclaim_supported(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01"
 
     def formula(benunit, period, parameters):
-        # Coverage boundary, not the sunset of the temporary disregard.
-        month = period.start.year, period.start.month
-        if period.start.day != 1 or not (2022, 4) <= month < (2023, 4):
-            return benunit.empty_array()
+        if not is_reclaim_month(period):
+            return benunit.filled_array(False)
 
         previous = period.offset(-1)
         # Count the claimant and any partner, excluding dependants. Check

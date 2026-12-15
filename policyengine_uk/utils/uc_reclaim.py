@@ -20,14 +20,18 @@ RECLAIM_VARIABLES = frozenset(
 
 def check_reclaim_start(period):
     # Parse the original key. str(Period) has already lost a monthly start day.
-    if period is not None and parse_period(period).start.day != 1:
+    if period is None:
+        return None
+    parsed = parse_period(period)
+    if parsed.start.day != 1:
         raise ValueError(
             "Use one calendar month starting on the first for UC reclaims."
         )
+    return parsed
 
 
-def check_reclaim_situation(situation, default_period):
-    """Inspect original dates before SimulationBuilder buffers the inputs."""
+def normalize_reclaim_situation(situation, default_period):
+    """Validate dates and use Core's storage keys on the builder's private copy."""
     benunits = situation.get("benunits")
     if isinstance(benunits, dict):
         for unit in benunits.values():
@@ -35,11 +39,18 @@ def check_reclaim_situation(situation, default_period):
                 continue
             for name in RECLAIM_VARIABLES.intersection(unit):
                 values = unit[name]
-                keys = values if isinstance(values, dict) else (default_period,)
-                for key in keys:
-                    check_reclaim_start(key)
+                if isinstance(values, dict):
+                    # Core looks up the supplied spelling but buffers str(Period).
+                    unit[name] = {
+                        str(check_reclaim_start(key)): value
+                        for key, value in values.items()
+                    }
+                else:
+                    check_reclaim_start(default_period)
 
     for dimension in situation.get("axes") or ():
         for axis in dimension:
             if isinstance(axis, dict) and axis.get("name") in RECLAIM_VARIABLES:
-                check_reclaim_start(axis.get("period", default_period))
+                start = check_reclaim_start(axis.get("period", default_period))
+                if start is not None:
+                    axis["period"] = str(start)
