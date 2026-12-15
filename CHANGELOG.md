@@ -1,3 +1,10 @@
+## [3.6.3] - 2026-12-15
+
+### Fixed
+
+- Corrected the additional Class 1 National Insurance rate for ordinary employees, salary sacrifice, ESA exempt work earnings and Universal Credit’s optional employee deduction so that 3.25% applies only to paydays from 6 April to 5 November 2022.
+
+
 ## [3.6.2] - 2026-12-15
 
 ### Fixed
