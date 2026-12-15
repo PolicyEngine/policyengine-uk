@@ -9,7 +9,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
 # pensioner schemes' general route: the Scottish Carer Supplement (SSI
-# 2012/319 reg 27(1)(j)(xxib)), miscellaneous income, benefits in kind (no
+# 2012/319 reg 27(1)(j)(xxib)), benefits in kind (no
 # scheme counts a payment in kind as earnings), and income from capital:
 # savings interest, other investment income, dividends and the profits of a
 # property business (property_income), such as rent from a property the
@@ -30,7 +30,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
     "benefits_in_kind",
-    *PART_2_OTHER_SOURCES,
+    *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
 
 # The Step 7 charges of ITA 2007 s. 23 that income_tax_charges holds,
@@ -54,6 +54,13 @@ def pensioner_income_tax_inputs(person, period, parameters, counted):
     )
     inputs = dict.fromkeys(excluded, np.zeros(person.count))
     inputs.update(retained_receipts(person, period, counted))
+    if counted:
+        # Only the trust share can be excluded. Keep the rest in its
+        # original tax base, where the trading allowance can still apply.
+        inputs["miscellaneous_income"] = (
+            person("legacy_benefits_miscellaneous_income", period)
+            + counted["miscellaneous_income"]
+        )
     return inputs
 
 
@@ -66,12 +73,13 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "nobody in the simulation had employed earnings (employment income "
         "and statutory sick, maternity and paternity pay), self-employment "
         "income, or the income sources this tax calculation excludes: the "
-        "Scottish Carer Supplement, miscellaneous income, benefits in kind, "
+        "Scottish Carer Supplement, benefits in kind, "
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
         "reduction that goes with them. On the pensioner general route, the "
         "formula retains the counted share of each Part 2 receipt in its "
-        "original source above £10,000 of combined Part 2 capital. It excludes "
+        "original source above £10,000 of combined Part 2 capital. It keeps "
+        "miscellaneous income outside Part 2 at any capital value. It excludes "
         "any separate disregard from those shares in matching order, then "
         "from the tagged pension. England Sch 1 para 17(13), Wales Sch 1 "
         "para 11(13) and Scotland reg 31(12) require tax on income taken "
@@ -116,8 +124,10 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
-        if not any((person(variable, period) != 0).any() for variable in zeroed):
+        sources = (
+            PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES + ["part_2_capital_income"]
+        )
+        if not any((person(variable, period) != 0).any() for variable in sources):
             return person("pension_credit_income_tax_without_earnings", period)
         benunit = person.simulation.populations["benunit"]
         counted, _ = ctr_part_2_income(benunit, period)

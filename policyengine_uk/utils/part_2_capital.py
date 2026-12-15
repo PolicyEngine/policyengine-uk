@@ -94,9 +94,9 @@ def council_part_2_income(benunit, period, members, applies, value, council_disr
     excluded_pension = where(
         covered, where(above_threshold, pension_disregard, pension), 0
     )
-    excluded_misc = where(
-        covered, matched["miscellaneous_income"] - counted["miscellaneous_income"], 0
-    )
+    # The ordinary income calculation already leaves out all matched
+    # miscellaneous receipts. Only the retained share is added back.
+    excluded_misc = matched["miscellaneous_income"] - counted["miscellaneous_income"]
     return counted, excluded_pension, excluded_misc
 
 
