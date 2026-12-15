@@ -314,6 +314,63 @@ def drawn_birthdays():
     return sim
 
 
+def birthday_draw_branch(*, stored=False, **inputs):
+    # A zero flat share still fits if the draw changes someone's pension type.
+    dataset = year_dataset(
+        [pensioner(73, 160)] * 2,
+        2024,
+        person_inputs={FLAT_SHARE: 0, ADDON_WEEKLY_BASE: 160, **inputs},
+    )
+    if not stored:
+        dataset.person = dataset.person.drop(columns="months_since_last_birthday")
+    # Keep just 2024 so an ID edit cannot conflict with projected years on reload.
+    source = Microsimulation(dataset=UKMultiYearDataset(datasets=[dataset]))
+    return source.get_branch("draw")
+
+
+@pytest.mark.parametrize(
+    "name,values,months",
+    [
+        ("household_weight", [1, 0], [6, 0]),
+        ("person_weight", [1, 0], [6, 0]),
+        ("person_id", [1, 0], [3, 9]),
+        pytest.param("household_weight", [1, 1], [9, 3], id="equal"),
+    ],
+)
+def test_birthday_draw_write_drops_split(name, values, months):
+    sim = birthday_draw_branch()
+    birthday = "months_since_last_birthday"
+    assert calculate(sim, birthday, 2024).tolist() == [9, 3]
+    sim.set_input(name, 2024, values)
+    assert calculate(sim, birthday, 2024).tolist() == months
+    with pytest.warns(StatePensionSplitIgnoredWarning, match=f"input for {name}"):
+        result = parts(sim, 2024)
+    basic = np.array(months) > 6
+    np.testing.assert_array_equal(result, [8320 * basic, 8320 * ~basic, [0, 0], [0, 0]])
+    with pytest.warns(StatePensionSplitIgnoredWarning, match=f"drops.*{name}"):
+        frame = sim.to_input_dataframe()
+    reloaded = reload_without_split(frame)
+    np.testing.assert_array_equal(parts(reloaded, 2024), result)
+
+
+@pytest.mark.parametrize("stored", [True, False], ids=["stored", "no-write"])
+def test_birthday_draw_inputs_keep_split(stored):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", StatePensionSplitIgnoredWarning)
+        if stored:
+            sim = birthday_draw_branch(stored=True)
+            sim.set_input("household_weight", 2024, [1, 0])
+        else:
+            sim = birthday_draw_branch(person_weight=1)
+        sim._invalidate_all_caches()
+        frame = sim.to_input_dataframe()
+        assert all(f"{name}__2024" in frame for name in PAIR)
+        for current in (sim, Microsimulation(dataset=frame)):
+            np.testing.assert_array_equal(
+                calculate(current, "additional_state_pension", 2024), [8320, 8320]
+            )
+
+
 @pytest.mark.parametrize("edit", ["age", "months_since_last_birthday", None])
 def test_sample_without_stored_birthdays_drops_the_split(edit):
     sim = drawn_birthdays()

@@ -34,6 +34,7 @@ COMPONENTS = (
     "additional_state_pension",
 )
 BIRTHDAY = "months_since_last_birthday"
+BIRTHDAY_DRAW_INPUTS = ("person_id", "person_weight", "household_weight")
 STATE_PENSION_TYPE_INPUTS = (
     "state_pension_type",
     "is_SP_age",
@@ -44,6 +45,7 @@ STATE_PENSION_TYPE_INPUTS = (
     "age",
     "date_of_birth",
     BIRTHDAY,
+    *BIRTHDAY_DRAW_INPUTS,
 )
 FIT_INPUTS = (
     *SPLIT_INPUTS,
@@ -195,9 +197,7 @@ def _type_rule_classes(*, include_draw_dependencies=True):
         gender,
     )
     # In simulations built from data, the birthday draw reads person_id
-    # and person_weight, which reads household_weight. Their redefinitions
-    # count only when Core reads no non-derived months_since_last_birthday
-    # value for the data year.
+    # and person_weight, which reads household_weight.
     if include_draw_dependencies:
         return (*rules, person_id, person_weight, household_weight)
     return rules
@@ -240,7 +240,7 @@ def _type_rule_change(person, data_year):
     include_draw_dependencies = built_from_data(
         simulation
     ) and not reads_nonderived_value(
-        simulation.get_holder("months_since_last_birthday"),
+        simulation.get_holder(BIRTHDAY),
         period,
         simulation.branch_name,
     )
@@ -265,6 +265,8 @@ def _type_rule_change(person, data_year):
     if start_by_data_year(reformed) != start_by_data_year(current):
         return f"a reform in force in {data_year} changes the start of the new State Pension"
     for name in STATE_PENSION_TYPE_INPUTS:
+        if name in BIRTHDAY_DRAW_INPUTS and not include_draw_dependencies:
+            continue
         if reads_post_load_input(simulation, name, period):
             return (
                 f"an input for {name} was set after the dataset loaded for {data_year}"
@@ -278,10 +280,10 @@ def type_follows_current_law(person, data_year) -> bool:
     Detects a redefined rule or dependency, a change to the age timetable's
     structure or values, a change to the new pension's start by the data year,
     or a type or age input for the data year set after the dataset loaded.
-    Redefinitions of person_id, person_weight and household_weight count only
-    in simulations built from data where Core reads no non-derived
-    months_since_last_birthday value for the data year on the simulation's
-    branch. Redefinitions of gender and months_since_last_birthday count in
+    A data-year redefinition or post-load write to person_id, person_weight
+    or household_weight counts only when the model draws birthdays for
+    that year on this branch.
+    Redefinitions of gender and months_since_last_birthday count in
     every case. Initial dataset columns can pin type and age inputs and keep
     the split in use. A detected cause applies to the whole simulation, even
     when every person's type and age stay the same.
@@ -722,6 +724,10 @@ def split_change(simulation, export_year=None):
         and (sequence := supplied_store_sequence(simulation, key)) is not None
     }
     changed = {key[0] for key, _ in loaded.items() ^ current.items()}
+    if reads_nonderived_value(
+        simulation.get_holder(BIRTHDAY), period, simulation.branch_name
+    ):
+        changed.difference_update(BIRTHDAY_DRAW_INPUTS)
     changed.update(set(SPLIT_INPUTS) - {key[0] for key in current})
     if changed:
         return f"the {data_year} inputs are missing or were rewritten ({', '.join(sorted(changed))})"
@@ -849,9 +855,9 @@ def _split_in_use(person, period):
     data year (``type_follows_current_law``) and both inputs, checked
     (``_supplied_split``). A detected data-year change to the type or age
     rules gives the cap split to everyone and warns before checking the pair.
-    Redefinitions of person_id, person_weight and household_weight count only
-    in simulations built from data where Core reads no non-derived value of
-    months_since_last_birthday for the data year on the simulation's branch.
+    A data-year redefinition or post-load write to person_id, person_weight
+    or household_weight counts only when the model draws birthdays for
+    that year on this branch.
     Redefinitions of gender and months_since_last_birthday count in every case.
     With no detected change, the feasibility check still refuses a misfitting
     pair, and a pair that fits can apply without a warning.

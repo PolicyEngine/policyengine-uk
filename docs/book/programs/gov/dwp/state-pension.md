@@ -133,8 +133,10 @@ households without stored first-year birthdays. A smaller population can
 change the birthday draw and hence the pension type. Input frames and
 single-year simulation exports also drop the split after any write or
 deletion affecting either input, the gross or net report, or a type or age
-input in the first year. Even repeating a value counts. Single-year exports
-also drop it when a reform changes the first year's type or age rules.
+input in the first year. When the model draws first-year birthdays, it
+also counts edits to `person_id`, `person_weight` and `household_weight`.
+Even repeating a value counts. Single-year exports also drop it when
+a reform changes the first year's type or age rules.
 Computed frames can include calculated split values for later years.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
