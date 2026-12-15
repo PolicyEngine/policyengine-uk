@@ -1670,6 +1670,33 @@
     council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1_800
 
+- name: Negative childcare expenses give no Welsh Council Tax Reduction deduction without UC
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        employment_income: 14_000
+        council_tax_benefit_reported: 100
+      child:
+        age: 4
+        childcare_expenses: -520
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 2_400
+  output:
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 0
+
 - name: Scotland removes gross miscellaneous income when UC used payroll tax on wages alone
   period: 2024
   absolute_error_margin: 0.01
