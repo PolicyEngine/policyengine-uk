@@ -1,4 +1,4 @@
-from policyengine_core.periods import YEAR
+from policyengine_core.periods import MONTH, YEAR
 
 
 def employee_additional_rate(parameters, month):
@@ -12,3 +12,10 @@ def employee_additional_rate(parameters, month):
         month = month.offset(1, YEAR)
     class_1 = parameters(month.stop).gov.hmrc.national_insurance.class_1
     return class_1.employee_scale.components[2].rate
+
+
+def average_employee_additional_rate(parameters, period):
+    """Average the payday rates for annual pay spread evenly across months."""
+    months = period.get_subperiods(MONTH)
+    total = sum(employee_additional_rate(parameters, month) for month in months)
+    return total / len(months)

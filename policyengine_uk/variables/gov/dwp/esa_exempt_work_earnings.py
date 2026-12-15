@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
@@ -110,14 +110,7 @@ class esa_exempt_work_earnings(Variable):
             class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
         )
         pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
-        # Equal monthly pay puts the same amount above the limit each payday.
-        additional_rate = (
-            sum(
-                employee_additional_rate(parameters, month)
-                for month in period.get_subperiods(MONTH)
-            )
-            / MONTHS_IN_YEAR
-        )
+        additional_rate = average_employee_additional_rate(parameters, period)
         class_1_on_pay = person("ni_liable", period) * (
             class_1.employee_scale.components[1].rate
             * (max_(0, pay - primary_threshold) - pay_above_upper_limit)

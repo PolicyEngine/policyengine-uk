@@ -55,6 +55,19 @@
     # 23,132.20 - 2,112.44 - 633.73, or 1,698.84 a month.
     uc_minimum_income_floor: 20_386.03
 
+- name: The employee NI deduction includes the levy on seven paydays in 2022-23
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    gov.dwp.universal_credit.means_test.minimum_income_floor.self_employed_national_insurance: false
+    gov.hmrc.national_insurance.class_1.thresholds.upper_earnings_limit: 300
+  output:
+    # £9.50 × 35 × 52 leaves £1,690 above the reformed annual limit of £15,600.
+    uc_minimum_income_floor_gross: 17_290
+    # (£300 - £190) × 52 × 13.25% + £1,690 × (7 × 3.25% + 5 × 2%) / 12.
+    uc_minimum_income_floor_national_insurance: 804.02
+
 - name: Net floor for a Scottish taxpayer uses Scottish income tax rates
   period: 2026
   absolute_error_margin: 0.01

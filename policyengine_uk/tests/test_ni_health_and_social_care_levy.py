@@ -314,6 +314,46 @@ def test_one_year_additional_rate_reform_stays_in_its_tax_year():
 
 
 @pytest.mark.parametrize(
+    "payday, model_month, saving",
+    [
+        ("2022-04-30", "2022-04", 32.50),
+        ("2022-11-30", "2022-11", 20),
+        ("2024-02-29", "2023-02", 20),
+        ("2025-02-28", "2024-02", 20),
+    ],
+)
+def test_esa_exempt_work_earnings_follow_the_exact_payday(payday, model_month, saving):
+    year = int(model_month[:4])
+    situation = {
+        "people": {
+            "p": {
+                "age": {year: 40},
+                # £1,000 above the model limit on each payday.
+                "employment_income": {year: 62_269.96},
+            }
+        },
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"]}},
+    }
+    reform = {
+        "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
+            f"{payday}.{payday}": 0
+        }
+    }
+    baseline = Simulation(situation=situation)
+    changed = Simulation(situation=situation, reform=reform)
+    weekly = "esa_exempt_work_earnings"
+    increase = changed.calculate(weekly, year)[0] - baseline.calculate(weekly, year)[0]
+    assert increase == pytest.approx(saving / 52, abs=0.0002)
+    # Swapping two paydays would leave the annual average unchanged.
+    additional = "ni_class_1_employee_additional"
+    assert baseline.calculate(additional, model_month)[0] == pytest.approx(
+        saving, abs=0.01
+    )
+    assert changed.calculate(additional, model_month)[0] == 0
+
+
+@pytest.mark.parametrize(
     "income, excess, baseline, extended",
     [
         (72_000, 12_000, 7 * 32.50 + 5 * 20, 8 * 32.50 + 4 * 20),
