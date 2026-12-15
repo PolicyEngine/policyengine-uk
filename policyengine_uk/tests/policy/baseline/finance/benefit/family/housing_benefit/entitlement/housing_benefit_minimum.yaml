@@ -369,9 +369,10 @@
       b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
       c: {members: [c], claims_universal_credit: false, liable_for_share_of_household_rent: true}
     households:
-      household: {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 14_143.96}
+      household: {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 14_144.11}
   output:
-    # £14,143.96 / 3 - 65% x (£12,000.39 - £4,786.60) = £25.7398.
+    # £14,144.11 / 3 - 65% x (£12,000.39 - £4,786.60) = £25.739833..., a
+    # sixtieth of a penny under £25.74 (49.5p x 52).
     housing_benefit_entitlement: [0, 0, 0]
 
 - name: Joint tenants receive an award of exactly 49.5p a week when each owes half a penny
