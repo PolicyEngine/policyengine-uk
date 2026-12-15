@@ -41,8 +41,7 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     # Person gets higher amount if either disabled or blind
     qualifies_for_higher_amount = is_disabled | is_blind
 
-    # Get childcare expenses
-    childcare_expense = person("childcare_expenses", period)
+    childcare_expense = max_(person("childcare_expenses", period), 0)
     uses_qualifying_provider = person(
         "tax_free_childcare_uses_qualifying_provider", period
     )

@@ -75,7 +75,18 @@ def apply_period_aware_reform(system, reform, names, active):
     """
     originals = {name: system.variables[name].clone() for name in names}
     trial = system.clone()
+    existing_variables = trial.variables.copy()
     reform.apply(trial)
+    unrouted = sorted(
+        name
+        for name, original in existing_variables.items()
+        if name not in originals and trial.variables.get(name) is not original
+    )
+    if unrouted:
+        raise ValueError(
+            "Structural reform changes unrouted existing variables: "
+            + ", ".join(unrouted)
+        )
     metadata = (
         "value_type",
         "definition_period",
@@ -99,17 +110,32 @@ def apply_period_aware_reform(system, reform, names, active):
         routed = replacement.clone()
 
         def route(original, replacement):
+            def selected_definition(root, period):
+                return replacement if active(root, period) else original
+
             def formula(population, period, parameters):
                 simulation = population.simulation
                 root = simulation.tax_benefit_system.parameters
-                selected = replacement if active(root, period) else original
-                return simulation._run_formula(selected, population, period)
+                selected = selected_definition(root, period)
+                selected_formula = selected.get_formula(period)
+                if selected_formula is None:
+                    return simulation._run_formula(selected, population, period)
+                if selected_formula.__code__.co_argcount == 2:
+                    return selected_formula(population, period)
+                return selected_formula(population, period, parameters)
 
+            formula._period_aware_definition = selected_definition
             return formula
 
         starts = set(original.formulas) | set(replacement.formulas)
+        if any(
+            variable.adds or variable.subtracts for variable in (original, replacement)
+        ):
+            starts.add("0001-01-01")
         if not starts:
             raise ValueError(f"Structural reform has no formula route for {name}")
         routed.formulas.clear()
+        routed.adds = None
+        routed.subtracts = None
         routed.formulas[min(starts)] = route(original, replacement)
         system.variables[name] = routed

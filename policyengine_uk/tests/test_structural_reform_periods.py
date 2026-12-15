@@ -13,17 +13,21 @@ their isolated payments are not claims of natural statutory entitlement.
 
 import copy
 import math
+import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.model_api import YEAR, Person, Reform, Variable
 from policyengine_uk.reforms.cps.marriage_tax_reforms import (
+    create_expanded_ma_reform,
     expanded_ma_reform,
     marriage_neutral_it_reform,
 )
+from policyengine_uk.reforms.reforms import apply_period_aware_reform
 from policyengine_uk.utils.scenario import Scenario
 
 
@@ -197,14 +201,21 @@ def test_expanded_ma_child_limit_follows_calculation_period():
 
 
 def test_expanded_ma_rate_only_later_change_preserves_off_year_statutory_cap(route):
-    simulation = construct(couple(), {MA_RATE: {FY2026: 0.2}}, route)
+    # Both spouses meet the statutory rate test at GBP40,000 + GBP0. A
+    # rate-only reform must keep that test, rather than admit higher earners.
+    simulation = construct(couple((40_000, 0)), {MA_RATE: {FY2026: 0.2}}, route)
     for year in YEARS:
         active = year == 2026
         # The reform's own20% cap is2520 after rounding, saving504 at20%.
         equals(
-            money(simulation, "marriage_allowance", year), [2_520 if active else 0, 0]
+            money(simulation, "marriage_allowance", year),
+            [2_520 if active else 1_260, 0],
         )
-        equals(money(simulation, "income_tax", year), [18_928 if active else 19_432, 0])
+        equals(
+            money(simulation, "marriage_allowance_transferable_amount", year),
+            [2_520 if active else 1_260] * 2,
+        )
+        equals(money(simulation, "income_tax", year), [4_982 if active else 5_234, 0])
 
 
 def test_statutory_marriage_allowance_rate_alone_does_not_activate_cps():
@@ -887,11 +898,6 @@ def test_input_cleanup_preserves_first_failure_and_attempts_remaining_steps(
     monkeypatch.setattr(
         uk_simulation, "hold_identifiers_in", lambda *args: calls.append("identifiers")
     )
-    monkeypatch.setattr(
-        simulation,
-        "_capture_cgt_supplied_inputs",
-        lambda *args, **kwargs: calls.append("cgt"),
-    )
     value = object()
     if failure_stages:
         with pytest.raises(BaseException) as caught:
@@ -924,7 +930,7 @@ def test_input_cleanup_preserves_first_failure_and_attempts_remaining_steps(
         simulation.set_input("capital_gains", 2026, value)
     expected_calls = ["recording_enter", "core", "recording_exit", "forget", "prune"]
     if not failure_stages:
-        expected_calls += ["identifiers", "cgt"]
+        expected_calls += ["identifiers"]
     assert calls == expected_calls
     assert stored_values[("capital_gains", 2026)] is value
     assert simulation._external_input_change_pending is True
@@ -1156,6 +1162,7 @@ def test_expanded_ma_share_search_keeps_inactive_year_current_law(
         "income_tax",
         "marriage_allowance",
         "marriage_allowance_reduction_at_stake",
+        "marriage_allowance_transferable_amount",
     )
     # Exercise the active control before the regression, then query both sides
     # again out of order. Cache state must not extend the expansion into 2025/27.
@@ -1171,10 +1178,10 @@ def test_expanded_ma_share_search_keeps_inactive_year_current_law(
             )
         if year == 2025:
             # Current-law share: GBP7,500 before the GBP252 tax reduction.
-            expected_recipient = (7_248, 1_260, 252)
+            expected_recipient = (7_248, 1_260, 252, 1_260)
         elif year == 2026:
             # Preserve the active reform, including the 2026 dividend rates.
-            expected_recipient = (7_124.025, 1_260, 0)
+            expected_recipient = (7_124.025, 1_260, 0, 1_260)
         else:
             continue
         for name, value in zip(variables, expected_recipient):
@@ -1262,3 +1269,706 @@ def test_cgt_default_cleanup_preserves_live_reported_awards():
             equals(money(simulation, "child_benefit", year), [award])
         equals(money(simulation, "esa_income", 2026), [600])
         pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
+
+
+def test_expanded_ma_transferable_amount_keeps_off_year_statutory_rate(route):
+    """Different statutory/CPS rates expose an unrouted transferable amount."""
+    statutory = "gov.hmrc.income_tax.allowances.marriage_allowance.max"
+    statutory_changes = {statutory: {"2025": 0.05, "2027": 0.05}}
+    situation = couple((40_000, 0))
+    unreformed = construct(situation)
+    baseline = construct(situation, statutory_changes, route)
+    simulation = construct(
+        situation,
+        {**statutory_changes, MA_RATE: {"2026": 0.2}},
+        route,
+    )
+    for year in (2026, 2025, 2027, 2026, 2027, 2025):
+        active = year == 2026
+        equals(
+            money(simulation, "marriage_allowance_transferable_amount", year),
+            [2_520 if active else 630] * 2,
+        )
+        if not active:
+            for name in ("marriage_allowance", "income_tax"):
+                equals(money(simulation, name, year), money(baseline, name, year))
+        for name in ("marriage_allowance_transferable_amount", "income_tax"):
+            equals(
+                money(simulation.baseline, name, year),
+                money(unreformed, name, year),
+            )
+
+
+@pytest.mark.parametrize("rate", (0.2, 1.0), ids=("double-rate", "full-rate"))
+def test_expanded_ma_rate_only_keeps_high_earner_income_condition(route, rate):
+    """Changing only the rate cannot enable the separate CPS full transfer."""
+    situation = couple()
+    baseline = construct(situation)
+    simulation = construct(situation, {MA_RATE: {"2026": rate}}, route)
+    for year in (2026, 2025, 2027, 2026):
+        np.testing.assert_array_equal(
+            simulation.calculate("meets_marriage_allowance_income_conditions", year),
+            [False, True],
+        )
+        np.testing.assert_array_equal(
+            simulation.calculate("cps_uses_full_personal_allowance_transfer", year),
+            [False, False],
+        )
+        equals(money(simulation, "cps_full_marriage_allowance", year), [0, 0])
+        equals(money(simulation, "marriage_allowance", year), [0, 0])
+        equals(
+            money(simulation, "income_tax", year), money(baseline, "income_tax", year)
+        )
+
+
+def test_period_aware_reform_rejects_an_unrouted_existing_replacement():
+    system = CountryTaxBenefitSystem()
+    original_variables = system.variables.copy()
+    # Include every other existing variable updated by the actual CPS reform,
+    # leaving out just the renamed output that caused the round-6 regression.
+    routed_names = (
+        "allowances",
+        "marriage_allowance_tax_reduction",
+        "meets_marriage_allowance_income_conditions",
+        "marriage_allowance_reduction_at_stake",
+        "income_tax_pre_charges",
+        "income_tax_charges",
+        "pension_contributions",
+    )
+    with pytest.raises(ValueError, match="marriage_allowance_transferable_amount"):
+        apply_period_aware_reform(
+            system,
+            create_expanded_ma_reform(_parameter_driven=True),
+            routed_names,
+            lambda root, period: period.start.year == 2026,
+        )
+    assert system.variables.keys() == original_variables.keys()
+    assert all(
+        system.variables[name] is variable
+        for name, variable in original_variables.items()
+    )
+
+
+def test_period_aware_reform_allows_a_new_helper_variable():
+    class round6_helper(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Round 6 routing helper"
+        default_value = 123.0
+
+    class marriage_allowance_transferable_amount(Variable):
+        def formula(person, period):
+            return person("round6_helper", period)
+
+    class helper_reform(Reform):
+        def apply(self):
+            self.add_variable(round6_helper)
+            self.update_variable(marriage_allowance_transferable_amount)
+
+    class routed_reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self,
+                helper_reform,
+                ("marriage_allowance_transferable_amount",),
+                lambda root, period: period.start.year == 2026,
+            )
+
+    situation = couple((40_000, 0))
+    baseline = construct(situation)
+    simulation = Simulation(situation=situation, reform=routed_reform)
+    assert "round6_helper" not in baseline.tax_benefit_system.variables
+    for year in (2026, 2025, 2027, 2026):
+        expected = (
+            [123, 123]
+            if year == 2026
+            else money(baseline, "marriage_allowance_transferable_amount", year)
+        )
+        equals(money(simulation, "round6_helper", year), [123, 123])
+        equals(
+            money(simulation, "marriage_allowance_transferable_amount", year), expected
+        )
+
+
+@pytest.mark.parametrize(
+    "supplied_allowance", (None, 10_000), ids=("computed-pa", "supplied-pa")
+)
+def test_simultaneous_cps_reforms_keep_their_own_periods(route, supplied_allowance):
+    years = (2025, 2026, 2027, 2028)
+    situation = couple((20_000, 0), years=years)
+    if supplied_allowance is not None:
+        for person in situation["people"].values():
+            person["personal_allowance"] = annual(supplied_allowance, years)
+    baseline = construct(situation)
+    simulation = construct(
+        situation,
+        {
+            MA_RATE: {"2026": 0.2},
+            NEUTRAL: {"2026-01-01.2027-12-31": True},
+        },
+        route,
+    )
+    for year in (2026, 2028, 2025, 2027, 2026, 2028):
+        expanded = year == 2026
+        neutral = year in (2026, 2027)
+        np.testing.assert_array_equal(
+            simulation.calculate("meets_expanded_ma_conditions", year), [expanded] * 2
+        )
+        np.testing.assert_array_equal(
+            simulation.calculate("meets_ma_neutral_tax_conditions", year), [neutral] * 2
+        )
+        np.testing.assert_array_equal(
+            simulation.calculate("cps_elects_to_split_income", year), [neutral] * 2
+        )
+        equals(
+            money(simulation, "marriage_allowance_transferable_amount", year),
+            [2_520 if expanded else 1_260] * 2,
+        )
+        if neutral:
+            equals(money(simulation, "net_income", year), [10_000, 10_000])
+            equals(money(simulation, "income_tax", year), [0, 0])
+        else:
+            assert money(baseline, "income_tax", year).sum() > 0
+            for name in (
+                "net_income",
+                "adjusted_net_income",
+                "allowances",
+                "income_tax",
+            ):
+                equals(money(simulation, name, year), money(baseline, name, year))
+        if supplied_allowance is not None:
+            equals(
+                money(simulation, "personal_allowance", year), [supplied_allowance] * 2
+            )
+
+
+@pytest.mark.parametrize("reported_mode", (False, True), ids=("no-ledger", "ledger"))
+def test_public_reform_replay_clears_cgt_defaults_and_preserves_reports(reported_mode):
+    class NoChange(Reform):
+        def apply(self):
+            pass
+
+    simulation = construct(
+        changes={REPORTED_ONLY: {FY2026: True}} if reported_mode else None,
+        dataset=reported_dataset(),
+    )
+    variable = "capital_gains_before_response"
+
+    def record():
+        application = simulation.capital_gains_projection_metadata["application"]
+        return application["by_variable"].get(variable, {}).get("2026")
+
+    assert bool(simulation._reported_benefit_inputs) is reported_mode
+    supplied = simulation.to_input_dataframe().copy(deep=True)
+    for _ in range(2):
+        equals(money(simulation, variable, 2026), [0, 0, 0])
+        assert record() == {
+            "status": "default",
+            "method": "default",
+            "source_period": None,
+            "projection_fingerprint": None,
+        }
+        simulation.apply_reform(NoChange)
+        assert record() is None
+        equals(money(simulation, "child_benefit", 2026), [666 if reported_mode else 0])
+        equals(money(simulation, "child_benefit", 2027), [0])
+        pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
+
+
+@pytest.mark.parametrize("reported_mode", (False, True), ids=("no-ledger", "ledger"))
+def test_public_reform_replay_preserves_dataset_pension_split(reported_mode):
+    from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
+
+    class NoChange(Reform):
+        def apply(self):
+            pass
+
+    dataset = reported_dataset()
+    for year in dataset.years:
+        dataset[year].person = dataset[year].person.assign(
+            age=[70.0, 39.0, 30.0],
+            state_pension_type=["NEW", "NONE", "NONE"],
+            state_pension_reported=[5_200.0, 0.0, 0.0],
+            state_pension_flat_share=[0.0, 0.0, 0.0],
+            state_pension_addon_weekly_base=[100.0, 0.0, 0.0],
+        )
+    changes = {REPORTED_ONLY: {FY2026: True}} if reported_mode else None
+    simulation = construct(changes=changes, dataset=dataset)
+    fresh = construct(changes=changes, dataset=copy.deepcopy(dataset))
+    variables = (
+        "basic_state_pension",
+        "new_state_pension",
+        "additional_state_pension",
+        "state_pension",
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", StatePensionSplitIgnoredWarning)
+        expected = {
+            (name, year): money(fresh, name, year).copy()
+            for year in (2025, 2027)
+            for name in variables
+        }
+        # A non-cap split is observable even in the data year: all GBP100
+        # weekly is additional pension, rather than the ordinary flat part.
+        equals(expected["new_state_pension", 2025], [0, 0, 0])
+        equals(expected["additional_state_pension", 2025], [5_200, 0, 0])
+        for (name, year), value in expected.items():
+            equals(money(simulation, name, year), value)
+        assert bool(simulation._reported_benefit_inputs) is reported_mode
+        supplied = simulation.to_input_dataframe().copy(deep=True)
+
+        for _ in range(2):
+            simulation.apply_reform(NoChange)
+            for year in (2027, 2025):
+                for name in variables:
+                    equals(money(simulation, name, year), expected[name, year])
+            equals(
+                money(simulation, "child_benefit", 2026),
+                [666 if reported_mode else 0],
+            )
+            equals(money(simulation, "child_benefit", 2027), [0])
+            pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
+
+    assert not [
+        warning
+        for warning in caught
+        if issubclass(warning.category, StatePensionSplitIgnoredWarning)
+    ]
+
+
+def test_simultaneous_cps_reforms_with_reported_benefit_ledger():
+    dataset = reported_dataset()
+    for year in dataset.years:
+        dataset[year].person = dataset[year].person.assign(
+            age=[40.0, 39.0, 4.0],
+            employment_income=[60_000.0, 0.0, 0.0],
+            marital_status=["MARRIED", "MARRIED", "SINGLE"],
+            is_claimant_or_partner=[True, True, False],
+            would_claim_marriage_allowance=[True, True, False],
+            esa_income_reported=[0.0, 0.0, 0.0],
+            carers_allowance_reported=[0.0, 0.0, 0.0],
+            care_hours=[0.0, 0.0, 0.0],
+        )
+        dataset[year].benunit = dataset[year].benunit.assign(is_married=True)
+    reported_changes = {REPORTED_ONLY: {FY2026: True}}
+    simulation = construct(
+        changes={**reported_changes, EXPAND: {"2026": True}, NEUTRAL: {"2026": True}},
+        dataset=copy.deepcopy(dataset),
+    )
+    reported_only = construct(changes=reported_changes, dataset=copy.deepcopy(dataset))
+    direct_both = Simulation(
+        dataset=copy.deepcopy(dataset),
+        reform=(
+            Reform.from_dict(reported_changes),
+            expanded_ma_reform,
+            marriage_neutral_it_reform,
+        ),
+    )
+    direct_expanded = Simulation(
+        dataset=copy.deepcopy(dataset),
+        reform=(Reform.from_dict(reported_changes), expanded_ma_reform),
+    )
+    assert simulation._reported_benefit_inputs
+    variables = ("marriage_allowance", "net_income", "income_tax")
+    reported_award = dataset[2025].person["child_benefit_reported"].sum()
+    for year in (2026, 2025, 2027, 2026):
+        control = direct_both if year == 2026 else reported_only
+        for name in variables:
+            equals(money(simulation, name, year), money(control, name, year))
+        if year == 2026:
+            split_income = money(simulation, "net_income", year)
+            assert split_income[0] == pytest.approx(split_income[1], abs=0.01)
+            assert (
+                money(simulation, "income_tax", year).sum()
+                < money(direct_expanded, "income_tax", year).sum()
+            )
+            equals(money(simulation, "child_benefit", year), [reported_award])
+        else:
+            np.testing.assert_array_equal(
+                simulation.calculate("meets_expanded_ma_conditions", year), [False] * 3
+            )
+            np.testing.assert_array_equal(
+                simulation.calculate("meets_ma_neutral_tax_conditions", year),
+                [False] * 3,
+            )
+            equals(
+                money(simulation, "child_benefit", year),
+                money(reported_only, "child_benefit", year),
+            )
+    assert simulation._reported_benefit_inputs
+
+
+def _foreign_read_parent(wages=(101, 202, 303)):
+    simulation = construct(
+        changes={REPORTED_ONLY: {FY2026: True}}, dataset=reported_dataset()
+    )
+    simulation.set_input("employment_income", 2025, np.array(wages, dtype=float))
+    return simulation
+
+
+def _assert_foreign_read_parent(simulation, inputs, branches, wages=(101, 202, 303)):
+    assert simulation.branches.keys() == branches.keys()
+    assert all(simulation.branches[name] is branch for name, branch in branches.items())
+    equals(money(simulation, "employment_income", 2025), wages)
+    equals(money(simulation, "child_benefit", 2026), [666])
+    pd.testing.assert_frame_equal(simulation.to_input_dataframe(), inputs)
+
+
+@pytest.mark.parametrize(
+    "mode, raises",
+    (("string", False), ("capital", False), ("capital", True)),
+    ids=("string-output", "known-capital-callback", "capital-callback-error"),
+)
+def test_private_pc_foreign_read_keeps_its_returned_array_current(
+    monkeypatch, mode, raises
+):
+    from policyengine_core.periods import period as as_period
+    from policyengine_uk.utils import part_2_tax
+    from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+        person_variable_with_inputs,
+    )
+
+    replacement = np.array([11.0, 22.0, 33.0])
+    failure = ValueError("controlled capital-tax callback failure")
+
+    def controlled_tax_split(person, period):
+        values = person("employment_income", period)
+        equals(values, replacement)
+        if raises:
+            raise failure
+        return {"capital_after_reductions": values}
+
+    monkeypatch.setattr(part_2_tax, "legacy_means_test_tax_split", controlled_tax_split)
+
+    class round6_pc_foreign_read(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Controlled foreign Pension Credit tax input read"
+
+        def formula(person, period):
+            inputs = {"employment_income": replacement}
+            if mode == "string":
+                return person_variable_with_inputs(
+                    person.simulation, period, inputs, "employment_income"
+                )
+            # Keep the actual known callback's identity and delegation. Only
+            # its expensive tax-split boundary is controlled by this fixture.
+            return part_2_tax.calculated_tax(
+                person, period, inputs, part_2_tax._capital_tax
+            )
+
+    class probe(Reform):
+        def apply(self):
+            self.add_variable(round6_pc_foreign_read)
+
+    simulation = _foreign_read_parent()
+    simulation.apply_reform(probe)
+    inputs = simulation.to_input_dataframe().copy(deep=True)
+    branches = simulation.branches.copy()
+    try:
+        # Keep the caller's view fixed until its result is inspected. Its
+        # ordinary outer restoration would intentionally discard caches.
+        with simulation._reported_benefit_context(as_period(2025)):
+            if raises:
+                with pytest.raises(ValueError) as caught:
+                    simulation.calculate("round6_pc_foreign_read", 2025)
+                assert caught.value is failure
+            else:
+                equals(money(simulation, "round6_pc_foreign_read", 2025), replacement)
+                cached = simulation.get_array("round6_pc_foreign_read", 2025)
+                assert cached is not None, (
+                    "The foreign read invalidated its returned result"
+                )
+                equals(cached, replacement)
+    finally:
+        _assert_foreign_read_parent(simulation, inputs, branches)
+
+
+@pytest.mark.parametrize("raises", (False, True), ids=("benefit", "benefit-error"))
+def test_uc_non_dep_foreign_pension_credit_read_keeps_its_result_current(
+    monkeypatch, raises
+):
+    from policyengine_core.periods import period as as_period
+
+    simulation = _foreign_read_parent(wages=(0, 0, 0))
+    simulation.set_input("benunit_is_liable_for_household_rent", 2025, [False])
+    inputs = simulation.to_input_dataframe().copy(deep=True)
+    branches = simulation.branches.copy()
+    run_formula = type(simulation)._run_formula
+    failure = ValueError("controlled private Pension Credit formula failure")
+    checked = []
+
+    def controlled_pension_credit(self, variable, population, period):
+        if self.branch_name.startswith("uc_non_dep_pension_credit") and (
+            variable.name == "pension_credit"
+        ):
+            # Exercise the actual UC helper and its declared zero housing
+            # input; only the expensive benefit formula is replaced.
+            equals(self.calculate("uc_housing_costs_element", period), [0])
+            checked.append(self)
+            if raises:
+                raise failure
+            return np.array([5.0])
+        return run_formula(self, variable, population, period)
+
+    monkeypatch.setattr(type(simulation), "_run_formula", controlled_pension_credit)
+    try:
+        with simulation._reported_benefit_context(as_period(2025)):
+            if raises:
+                with pytest.raises(ValueError) as caught:
+                    simulation.calculate("uc_non_dep_receives_pension_credit", 2025)
+                assert caught.value is failure
+            else:
+                np.testing.assert_array_equal(
+                    simulation.calculate("uc_non_dep_receives_pension_credit", 2025),
+                    [True],
+                )
+                cached = simulation.get_array(
+                    "uc_non_dep_receives_pension_credit", 2025
+                )
+                assert cached is not None, (
+                    "The foreign benefit read left no current result"
+                )
+                np.testing.assert_array_equal(cached, [True])
+        assert checked
+    finally:
+        _assert_foreign_read_parent(simulation, inputs, branches, wages=(0, 0, 0))
+
+
+@pytest.mark.parametrize("shape", ("array", "model", "people", "nested", "error"))
+def test_default_pc_callback_restores_escaped_objects_and_genuine_inputs(shape):
+    from policyengine_core.periods import period as as_period
+    from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+        person_variable_with_inputs,
+    )
+
+    simulation = _foreign_read_parent()
+    inputs = simulation.to_input_dataframe().copy(deep=True)
+    branches = simulation.branches.copy()
+    replacement = np.array([17.0, 18.0, 19.0])
+    seen = []
+    failure = ValueError("controlled default callback failure")
+
+    def callback(people, period):
+        seen.append(people)
+        values = people("employment_income", period)
+        equals(values, replacement)
+        if shape == "error":
+            raise failure
+        if shape == "model":
+            return people.simulation
+        if shape == "people":
+            return people
+        if shape == "nested":
+            return {"models": [people.simulation, {"people": people}]}
+        return values
+
+    try:
+        if shape == "error":
+            with pytest.raises(ValueError) as caught:
+                person_variable_with_inputs(
+                    simulation,
+                    as_period(2025),
+                    {"employment_income": replacement},
+                    callback,
+                )
+            assert caught.value is failure
+        else:
+            result = person_variable_with_inputs(
+                simulation,
+                as_period(2025),
+                {"employment_income": replacement},
+                callback,
+            )
+            if shape == "model":
+                assert result is seen[0].simulation
+            elif shape == "people":
+                assert result is seen[0]
+            elif shape == "nested":
+                assert result["models"][0] is seen[0].simulation
+                assert result["models"][1]["people"] is seen[0]
+            else:
+                equals(result, replacement)
+        assert len(seen) == 1
+        escaped = seen[0].simulation
+        # Arbitrary callbacks retain the default restore contract, even if a
+        # model or population escapes inside a container or through an error.
+        assert escaped._reported_benefit_inputs_enabled is True
+        equals(escaped.get_array("child_benefit", 2026), [666])
+        equals(money(escaped, "child_benefit", 2026), [666])
+        equals(money(escaped, "employment_income", 2025), replacement)
+        equals(escaped.get_array("child_benefit", 2026), [666])
+    finally:
+        _assert_foreign_read_parent(simulation, inputs, branches)
+
+
+def _whole_penny_error_situation():
+    years = (2025, 2026, 2027, 2028)
+    situation = couple((0, 0), years=years)
+    for person in situation["people"].values():
+        person["employment_income"] = annual(12.34, years)
+        person["private_pension_income"] = annual(56.78, years)
+        person["other_deductions"] = annual(0.12, years)
+    return situation
+
+
+@pytest.mark.parametrize("activation", ("dated", "parameter"))
+def test_routed_compositions_keep_whole_penny_error_bounds(activation):
+    from policyengine_core.parameters import ParameterNode
+    from policyengine_core.periods import period as as_period
+
+    from policyengine_uk.utils.income_tax_allocation import _held_error
+
+    class round6_composed_amount(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Controlled original whole-penny composition"
+        adds = ["employment_income"]
+        subtracts = ["other_deductions"]
+
+    original = round6_composed_amount
+
+    class replacement(Reform):
+        def apply(self):
+            class round6_composed_amount(Variable):
+                adds = "round6_error_bounds.parts"
+                subtracts = ["other_deductions"]
+
+            self.update_variable(round6_composed_amount)
+
+    def active(root, period):
+        if activation == "parameter":
+            return root(period).round6_error_bounds.active
+        return period.start.year in (2026, 2028)
+
+    class setup(Reform):
+        def apply(self):
+            self.parameters.add_child(
+                "round6_error_bounds",
+                ParameterNode(
+                    "round6_error_bounds",
+                    data={
+                        "active": {
+                            "values": {
+                                "2025-01-01": False,
+                                "2026-01-01": True,
+                                "2027-01-01": False,
+                                "2028-01-01": True,
+                            }
+                        },
+                        "parts": {
+                            "values": {
+                                "2025-01-01": ["private_pension_income"],
+                                "2027-01-01": [
+                                    "employment_income",
+                                    "private_pension_income",
+                                ],
+                            }
+                        },
+                    },
+                ),
+            )
+            self.add_variable(original)
+            apply_period_aware_reform(
+                self, replacement, ("round6_composed_amount",), active
+            )
+
+    simulation = Simulation(situation=_whole_penny_error_situation(), reform=setup)
+    person = simulation.populations["person"]
+    expected = {2025: 12.22, 2026: 56.66, 2027: 12.22, 2028: 69.0}
+    for year in (2026, 2025, 2028, 2027, 2026):
+        period = as_period(year)
+        actual = money(simulation, "round6_composed_amount", year)
+        np.testing.assert_allclose(actual, expected[year], atol=0.00001, rtol=0)
+        income_tax = simulation.tax_benefit_system.parameters(
+            period
+        ).gov.hmrc.income_tax
+        bound = _held_error(person, period, income_tax, "round6_composed_amount", {})
+        assert np.isfinite(bound).all()
+        # These are declared whole-penny inputs. Their float32 entry/sum
+        # errors must be bounded below half a penny in either selected sum.
+        assert (bound < 0.005).all()
+        assert (np.abs(actual - expected[year]) <= bound + 1e-12).all()
+
+
+def test_routed_unknown_dated_formulas_keep_conservative_error_bounds():
+    from policyengine_core.parameters import ParameterNode
+    from policyengine_core.periods import period as as_period
+
+    from policyengine_uk.utils.income_tax_allocation import _held_error
+
+    class round6_formula_amount(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Controlled original amount before dated formulas"
+        adds = ["employment_income"]
+
+    original = round6_formula_amount
+
+    class replacement(Reform):
+        def apply(self):
+            class round6_formula_amount(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR
+                label = "Controlled unknown dated formula amount"
+
+                def formula_2026(person, period):
+                    return np.full(person.count, 7.0)
+
+                def formula_2027(person, period):
+                    return np.zeros(person.count)
+
+                def formula_2028(person, period, parameters):
+                    return np.full(
+                        person.count, parameters(period).round6_error_bounds.amount
+                    )
+
+            # A pure formula replacement must not inherit the original sum.
+            self.replace_variable(round6_formula_amount)
+
+    class setup(Reform):
+        def apply(self):
+            self.parameters.add_child(
+                "round6_error_bounds",
+                ParameterNode(
+                    "round6_error_bounds",
+                    data={"amount": {"values": {"2025-01-01": 9.0}}},
+                ),
+            )
+            self.add_variable(original)
+            apply_period_aware_reform(
+                self,
+                replacement,
+                ("round6_formula_amount",),
+                lambda root, period: period.start.year >= 2026,
+            )
+
+    simulation = Simulation(situation=_whole_penny_error_situation(), reform=setup)
+    person = simulation.populations["person"]
+    for year, amount in ((2028, 9.0), (2027, 0.0), (2026, 7.0), (2025, 12.34)):
+        equals(money(simulation, "round6_formula_amount", year), [amount] * 2)
+        if year == 2025:
+            continue
+        period = as_period(year)
+        income_tax = simulation.tax_benefit_system.parameters(
+            period
+        ).gov.hmrc.income_tax
+        bound = _held_error(person, period, income_tax, "round6_formula_amount", {})
+        if amount:
+            assert np.isposinf(bound).all()
+        else:
+            np.testing.assert_array_equal(bound, [0.0, 0.0])
+
+    # Genuine supplied inputs still take precedence over a positive formula.
+    simulation.set_input("round6_formula_amount", 2026, [7.89, 7.89])
+    actual = money(simulation, "round6_formula_amount", 2026)
+    period = as_period(2026)
+    income_tax = simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax
+    bound = _held_error(person, period, income_tax, "round6_formula_amount", {})
+    assert np.isfinite(bound).all() and (bound < 0.005).all()
+    assert (np.abs(actual - 7.89) <= bound + 1e-12).all()
