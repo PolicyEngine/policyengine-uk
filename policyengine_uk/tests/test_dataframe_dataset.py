@@ -476,6 +476,30 @@ def test_each_year_of_a_frame_is_loaded():
     assert "council_tax" not in simulation.dataset[2027].household
 
 
+def test_missing_boolean_cells_are_false_for_years_and_months():
+    frame_ = pd.DataFrame(
+        {
+            "person_id__2025": [1, 2],
+            "is_disabled_for_benefits__2025": [1.0, np.nan],
+            "ebr_energy_bills_credit_eligible__2025-01": pd.array(
+                [pd.NA, True], dtype="boolean"
+            ),
+        }
+    )
+    original = frame_.copy()
+
+    simulation = Simulation(dataset=frame_)
+
+    assert simulation.calculate("is_disabled_for_benefits", 2025).tolist() == [
+        True,
+        False,
+    ]
+    assert simulation.calculate(
+        "ebr_energy_bills_credit_eligible", "2025-01"
+    ).tolist() == [False, True]
+    pd.testing.assert_frame_equal(frame_, original)
+
+
 def test_a_value_for_a_month_is_set_on_its_group():
     # ebr_energy_bills_credit_eligible is a monthly household input.
     frame_ = pd.DataFrame(

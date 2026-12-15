@@ -6,7 +6,7 @@ import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import Simulation, parameters
+from policyengine_uk import CountryTaxBenefitSystem, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
     apply_uprating,
@@ -141,6 +141,57 @@ def test_prior_year_fact_cannot_complete_an_assessment(missing):
         }
     )
     assert sim.calculate(ELEMENT, "2025-07")[0] == 0
+
+
+def _migration_frame():
+    return pd.DataFrame(
+        {
+            "person_id__2025": [1, 2],
+            "person_benunit_id__2025": [1, 2],
+            "person_household_id__2025": [1, 2],
+            "age__2025": 40,
+            "region__2025": "LONDON",
+            "uc_qualifying_migration_claim__2025": True,
+            "uc_migration_first_assessment_start__2025": "2025-07-21",
+            "uc_migration_total_legacy_amount__2025": 600,
+            "uc_migration_indicative_amount__2025": 400,
+        }
+    )
+
+
+def test_missing_dataframe_flag_does_not_establish_a_qualifying_claim():
+    frame = _migration_frame()
+    frame["uc_qualifying_migration_claim__2025"] = [True, np.nan]
+
+    sim = Simulation(dataset=frame)
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
+
+
+def test_dataframe_rejects_nan_migration_amount():
+    frame = _migration_frame()
+    frame["uc_migration_indicative_amount__2025"] = [400, np.nan]
+
+    with pytest.raises(ValueError, match="uc_migration_indicative_amount.*NaN"):
+        Simulation(dataset=frame)
+
+
+def test_indicative_amount_documentation_excludes_temporary_uplift():
+    variable = CountryTaxBenefitSystem().get_variable("uc_migration_indicative_amount")
+    documentation = variable.documentation or ""
+    assert (
+        "Exclude the temporary £86.67 monthly standard allowance uplift"
+        in documentation
+    )
+    assert "SI 2020/371 reg 3(3)" in documentation
+    assert "SI 2021/313 reg 2(2)" in documentation
+    assert (
+        "https://www.legislation.gov.uk/uksi/2020/371/regulation/3"
+        in variable.reference
+    )
+    assert (
+        "https://www.legislation.gov.uk/uksi/2021/313/regulation/2"
+        in variable.reference
+    )
 
 
 def _london_dataset():

@@ -46,6 +46,7 @@ from policyengine_uk.data.isa_income import (
     MISSING_CONTRACT,
     contracts_for_years,
 )
+from policyengine_uk.utils.stored_draws import STUDENT_LOAN_TAKE_UP
 
 if TYPE_CHECKING:
     from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -396,8 +397,15 @@ def dataset_from_input_dataframe(
             if whole_year:
                 identifier_years.add(start.year)
             continue
-        entity = tax_benefit_system.variables[variable].entity.key
+        definition = tax_benefit_system.variables[variable]
+        entity = definition.entity.key
         values = df[column].to_numpy()
+        # Core casts NaN to True for booleans. Keep the student loan decision
+        # intact so its stricter validation can reject missing values.
+        if definition.value_type is bool and variable != STUDENT_LOAN_TAKE_UP:
+            missing = pd.isna(values)
+            if missing.any():
+                values = np.where(missing, False, values)
         if entity in GROUP_ENTITIES:
             group_values = values[first_members[entity]]
             agrees = _same(group_values[group_indices[entity]], values)
