@@ -1,5 +1,6 @@
 """Render the public reform receipt archive; no model or dataset is loaded."""
 
+import argparse
 import base64
 from copy import deepcopy
 from html import escape
@@ -12,6 +13,14 @@ import yaml
 # PolicyEngine --chart-1 (teal); --text-primary (slate).
 CHART_COLOUR = "#319795"
 TEXT_COLOUR = "#344054"
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURE_PATH = ROOT / "policyengine_uk/tests/microsimulation/reforms_config.yaml"
+NOTEBOOK_PATH = ROOT / "docs/book/validation/reform-impacts-receipts.ipynb"
+LOGO_PATH = ROOT / "docs/book/logo.png"
+REFRESH_COMMAND = (
+    "uv run python docs/book/validation/reform_impacts_dashboard.py --refresh"
+)
 
 
 def normalise_config(config):
@@ -254,3 +263,110 @@ def render_markdown(archive):
             + "\n~~~\n\n",
         ]
     return "".join(parts)
+
+
+def _snapshot_parts(config_path, logo_path):
+    archive = load_archive(config_path)
+    return render_markdown(archive), render_chart_outputs(archive, logo_path)
+
+
+def check_notebook(config_path=None, notebook_path=None, logo_path=None):
+    """Check both saved tables and chart outputs without executing the notebook."""
+    config_path = Path(config_path) if config_path is not None else FIXTURE_PATH
+    notebook_path = Path(notebook_path) if notebook_path is not None else NOTEBOOK_PATH
+    logo_path = Path(logo_path) if logo_path is not None else LOGO_PATH
+    notebook = json.loads(notebook_path.read_text())
+    markdown, charts = _snapshot_parts(config_path, logo_path)
+    static = next(
+        c for c in notebook["cells"] if c.get("id") == "static-public-archive"
+    )
+    code = next(c for c in notebook["cells"] if c.get("id") == "public-file-render")
+    outputs = code.get("outputs", [])
+    saved_charts = [
+        "".join(output.get("data", {}).get("text/html", []))
+        for output in outputs
+        if output.get("output_type") == "display_data"
+    ]
+    if (
+        "".join(static["source"]) != markdown
+        or saved_charts != charts
+        or len(outputs) != len(charts)
+    ):
+        raise ValueError(
+            "Receipt snapshot is stale. Run "
+            + REFRESH_COMMAND
+            + " (pass --config, --notebook and --logo for custom paths)."
+        )
+
+
+def refresh_notebook(config_path=None, notebook_path=None, logo_path=None):
+    """Refresh outputs; custom archives require an explicit isolated notebook."""
+    config_path = Path(config_path) if config_path is not None else FIXTURE_PATH
+    destination = Path(notebook_path) if notebook_path is not None else None
+    if config_path.resolve() != FIXTURE_PATH.resolve() and (
+        destination is None
+        or destination.resolve() == NOTEBOOK_PATH.resolve()
+        or (
+            destination.exists()
+            and NOTEBOOK_PATH.exists()
+            and destination.samefile(NOTEBOOK_PATH)
+        )
+    ):
+        raise ValueError(
+            "Custom configs require an explicit noncanonical notebook destination "
+            "(--notebook PATH)."
+        )
+    notebook_path = destination if destination is not None else NOTEBOOK_PATH
+    logo_path = Path(logo_path) if logo_path is not None else LOGO_PATH
+    notebook = json.loads(notebook_path.read_text())
+    markdown, charts = _snapshot_parts(config_path, logo_path)
+    static = next(
+        c for c in notebook["cells"] if c.get("id") == "static-public-archive"
+    )
+    code = next(c for c in notebook["cells"] if c.get("id") == "public-file-render")
+    static["source"] = markdown.splitlines(keepends=True)
+    code["outputs"] = [
+        {"output_type": "display_data", "data": {"text/html": [chart]}, "metadata": {}}
+        for chart in charts
+    ]
+    # Rendering stored HTML is not a notebook-kernel execution.
+    code["execution_count"] = None
+    code.setdefault("metadata", {}).pop("execution", None)
+    notebook_path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + "\n")
+
+
+def refresh_after_update(config_path, *, dry_run=False):
+    """Only the canonical archive update refreshes the published notebook."""
+    if dry_run or Path(config_path).resolve() != FIXTURE_PATH.resolve():
+        return False
+    refresh_notebook(config_path)
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument(
+        "--refresh", action="store_true", help="Refresh saved tables and charts"
+    )
+    action.add_argument(
+        "--check", action="store_true", help="Fail when saved outputs are stale"
+    )
+    parser.add_argument("--config", type=Path, default=FIXTURE_PATH)
+    parser.add_argument(
+        "--notebook",
+        type=Path,
+        default=None,
+        help="Custom refresh needs an isolated destination; check is read-only",
+    )
+    parser.add_argument("--logo", type=Path, default=LOGO_PATH)
+    args = parser.parse_args()
+    try:
+        operation = refresh_notebook if args.refresh else check_notebook
+        operation(args.config, args.notebook, args.logo)
+    except (OSError, ValueError) as error:
+        parser.exit(1, str(error) + "\n")
+
+
+if __name__ == "__main__":
+    main()

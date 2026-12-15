@@ -18,6 +18,8 @@
 # for the decile comparison), and never put the dataset in the Actions cache.
 # Both sides are measured in one job so that detail stays on the runner.
 # test_aggregate_impact_workflow.py enforces this.
+#
+# The two sides run at once: each is a single process of close to two hours.
 
 name: Aggregate impact
 
@@ -58,7 +60,7 @@ jobs:
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
+    timeout-minutes: 240
     permissions:
       contents: read
       issues: write
@@ -137,7 +139,7 @@ jobs:
           (cd base && uv sync --frozen --no-dev)
           (cd head && uv sync --frozen --no-dev)
 
-      - name: Measure base, then head
+      - name: Measure base and head
         id: measure
         env:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
@@ -172,8 +174,19 @@ jobs:
               --git-ref "$name" \
               --out "$GITHUB_WORKSPACE/measured/$side") || true
           }
-          measure base "$BASE_NAME"
-          measure head "$HEAD_NAME"
+          measure base "$BASE_NAME" &
+          measure head "$HEAD_NAME" &
+          wait
+          # A side killed for lack of memory leaves no result at all. Measure
+          # it again with the runner to itself.
+          if [ ! -f measured/base/result.json ]; then
+            echo "::warning::The base measurement was killed, so it is running again by itself."
+            measure base "$BASE_NAME"
+          fi
+          if [ ! -f measured/head/result.json ]; then
+            echo "::warning::The head measurement was killed, so it is running again by itself."
+            measure head "$HEAD_NAME"
+          fi
           if [ ! -f measured/head/result.json ]; then
             echo "::error::The head measurement wrote no result."
             exit 1

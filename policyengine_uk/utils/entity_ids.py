@@ -17,6 +17,12 @@ group. Populations keep the declared entity identifiers. From core 3.33.7 a
 membership must equal a declared identifier; older cores join memberships to
 groups by rank. Data builds that number clones past the range (by adding
 multiples of a power of ten to every identifier) load them today.
+
+``Simulation.build_from_ids`` checks the identity contract
+(``policyengine_uk.data.entity_contract``) first. It refuses an identifier
+that is not a whole number, repeats, links to no group, or becomes another
+identifier in 32 bits, so it warns here only about an identifier outside the
+range that stays distinct.
 """
 
 import warnings
