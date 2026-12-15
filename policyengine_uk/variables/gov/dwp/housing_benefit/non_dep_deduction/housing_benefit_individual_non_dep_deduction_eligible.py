@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_head_only,
+)
 
 
 class housing_benefit_individual_non_dep_deduction_eligible(Variable):
@@ -7,7 +10,8 @@ class housing_benefit_individual_non_dep_deduction_eligible(Variable):
     label = "eligible person for the Housing Benefit non-dependent deduction"
     documentation = (
         "A non-dependant aged 18 or over: either a member of another family "
-        "who is not liable for rent (see is_non_dependant_of_household_head) "
+        "who is not liable for rent, a known commercial payer who lives with "
+        "another joint tenant they do not pay, "
         "or a member of their own benefit unit who is not the claimant, "
         "partner or a child or young person (see "
         "is_benefit_unit_non_dependant_for_legacy_benefits), who is not "
@@ -26,10 +30,11 @@ class housing_benefit_individual_non_dep_deduction_eligible(Variable):
             "is_benefit_unit_non_dependant_for_legacy_benefits", period
         )
         age_eligible = person("age", period) >= p.age_threshold
-        # A boarder or lodger, and their partner (reg 8(1)(b)), is liable to
-        # pay the claimant on a commercial basis for their occupation, so is
-        # not a non-dependant (reg 3(2)(e)(i)), and neither flag counts them.
-        # A member of their family who is not liable stays a non-dependant.
+        # Reg 3(2)(e)(i) and (4): another joint tenant can count a lodger
+        # who pays only the head and shares living accommodation with them.
+        non_dependant = non_dependant | commercial_payer_to_head_only(
+            person, period, housing_benefit=True
+        )
         # An exempt non-dependant attracts no deduction (reg 74(7), (8) and (10)).
         exempt = person("housing_benefit_non_dep_deduction_exempt", period)
         return non_dependant & age_eligible & ~exempt

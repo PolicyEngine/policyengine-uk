@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_householder,
+)
 
 
 class is_benefit_unit_non_dependant_for_universal_credit(Variable):
@@ -6,6 +9,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Universal Credit"
     documentation = (
+        "A known noncommercial agreement does not exclude a payer. A commercial "
+        "close-relative payer remains excluded here, while their own housing support "
+        "is separately barred under Schedule 2 paragraph 5. "
         "A member of the benefit unit, aged 16 or over, who is neither the "
         "claimant or partner nor a qualifying young person. The benefit unit "
         "follows the survey's family, which can include an adult child or a "
@@ -50,7 +56,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         # Para 9(2)(d): the household head is liable for the accommodation,
         # and a member who pays the head for their occupation is liable too.
         household_head = person("is_resolved_household_head", period)
-        pays_householder = person("pays_rent_to_householder", period)
+        pays_householder = commercial_payer_to_householder(person, period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
         return (
