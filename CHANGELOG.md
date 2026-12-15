@@ -1,3 +1,24 @@
+## [3.6.1] - 2026-12-15
+
+### Fixed
+
+- Correct the CPS marriage tax reforms so the full transfer uses supplied Personal Allowances and preserves supplied net-pay pension relief up to the total relief, while uncovered couples keep their statutory treatment. A supplied allowance total is the baseline's final total. Where a supplied relinquished amount or election shows that a covered spouse gave up allowance, and no Personal Allowance is supplied, the full transfer restores the statutory debit given in the new `cps_baseline_marriage_allowance_debit` input (0 where the baseline took none). On those rows it raises an error when the debit is missing, non-finite or above the relinquished amount by more than £0.0078125 plus float32 epsilon times that amount. On covered rows with a supplied total, a positive debit also raises when a Personal Allowance is supplied or no positive relinquished amount is established. Eligibility uses current education, and income splitting pools income after usable deductions and shares Step 2 deductions in the tax calculation. The model rejects a supplied donor total that cannot cover the transfer after restoring the original debit. Recalculate allowances or supply a consistent total and debit. For the property finance cost limit, spouses who split income share the usable amount of their covenanted payments equally, regardless of who paid.
+
+
+## [3.6.0] - 2026-12-15
+
+### Added
+
+- Calculate a first consecutive Universal Credit reclaim before the benefit cap for single GB claimants with explicit monthly histories in 2022–23, no unearned income and no minimum income floor.
+
+
+## [3.5.12] - 2026-12-15
+
+### Fixed
+
+- Treat each person's negative childcare expenses as zero when calculating Universal Credit, Housing Benefit, Council Tax Reduction and Tax-Free Childcare.
+
+
 ## [3.5.11] - 2026-12-15
 
 ### Fixed

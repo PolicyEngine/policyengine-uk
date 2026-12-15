@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
 from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
@@ -122,14 +123,16 @@ class simulated_council_tax_reduction_benunit(Variable):
         # deemed income under SPC reg 17(8)(b), the award's only use of
         # capital. The model omits local recalculation during an assessed
         # income period.
-        capital = capital + where(
+        # Recover both amounts' pennies, so that binary noise can't put a total
+        # of exactly the limit above it.
+        capital = exact_amount(capital) + where(
             scotland
             & has_pensioner
             & ~(applicant_family & pension_credit_supplies_capital(benunit, period)),
             part_2_capital,
             0,
         )
-        capital_eligible = capital <= capital_limit
+        capital_eligible = exact_total(capital) <= capital_limit
         national_ctr = (
             national_scheme
             * is_household_head_benunit

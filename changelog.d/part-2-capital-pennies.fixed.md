@@ -1,0 +1,1 @@
+Add up the capital that councils test against a limit in exact pennies: a couple's trust capital, the retained Equitable Life payments that Welsh councils count with it, and the savings and trust capital of a Scottish pensioner. A total of exactly £10,000 or £16,000 no longer counts as more than the limit.
