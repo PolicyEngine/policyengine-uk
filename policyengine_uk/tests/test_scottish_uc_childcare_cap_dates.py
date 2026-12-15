@@ -1,7 +1,7 @@
 """Synthetic checks for the Scottish UC childcare deduction (SSI 2021/249)."""
 
+import math
 import warnings
-from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 import numpy as np
@@ -14,18 +14,17 @@ from policyengine_uk import Simulation
 from policyengine_uk.system import system
 from policyengine_uk.utils import dated_reforms
 from policyengine_uk.utils.scenario import Scenario
-from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_childcare_deduction import (
-    _weekly_uc_charges,
-)
 
 CHILDCARE = "gov.local_authorities.scotland.council_tax_reduction.working_age.childcare"
 ONE = f"{CHILDCARE}.universal_credit_maximum_one_child"
 TWO = f"{CHILDCARE}.universal_credit_maximum_two_or_more_children"
 UC_RATE = "gov.dwp.universal_credit.elements.childcare.coverage_rate"
+UC_MAXIMUM = "gov.dwp.universal_credit.elements.childcare.cap"
+CTR_RATE = f"{CHILDCARE}.universal_credit_costs_covered"
 DEDUCTION = "council_tax_reduction_working_age_childcare_deduction"
 
 
-def family_simulation(year, weekly_by_family, reform=None, *, calculate_element=False):
+def family_simulation(year, weekly_by_family, reform=None):
     """Build Scottish families with one cost per child."""
     people, benunits, households = {}, {}, {}
     for i, costs in enumerate(weekly_by_family):
@@ -39,15 +38,11 @@ def family_simulation(year, weekly_by_family, reform=None, *, calculate_element=
                 "age": {year: 5 + j},
                 "childcare_expenses": {year: weekly * 52},
             }
-        family = {
+        benunits[f"family_{i}"] = {
             "members": members,
             "council_tax_reduction_working_age_has_universal_credit": {year: True},
+            "uc_childcare_element": {year: sum(costs) * 52 * 0.85},
         }
-        if calculate_element:
-            family["uc_childcare_element_claimed"] = {year: True}
-        else:
-            family["uc_childcare_element"] = {year: sum(costs) * 52 * 0.85}
-        benunits[f"family_{i}"] = family
         households[f"home_{i}"] = {
             "members": members,
             "country": {year: "SCOTLAND"},
@@ -90,88 +85,133 @@ def test_weekly_charges_round_half_a_penny_up():
     assert deduction(200.625) == pytest.approx(expected, abs=0.01)
 
 
-def test_weekly_charges_match_decimal_half_up():
-    # Every half penny through £600, plus £0.001 either side of every tie.
-    penny = Decimal("0.01")
-    offsets = [Decimal(s) for s in ("0.004", "0.005", "0.006", "0.010")]
-    weekly = [pence * penny + offset for pence in range(60_000) for offset in offsets]
-    expected = [float(w.quantize(penny, rounding=ROUND_HALF_UP)) for w in weekly]
-    annual_expenses = np.array([float(w * 52) for w in weekly])
-    element = (annual_expenses * 0.85).astype(np.float32)
-    pence = np.round(annual_expenses * 100).astype(np.int64)
-    np.testing.assert_array_equal(
-        _weekly_uc_charges(element, pence, 0.85, 0.85), expected
+def uc_deductions(year, families, reform=None, *, monthly_awards=None):
+    """Deductions for families with yearly costs in pence, one per child.
+
+    Universal Credit calculates each childcare element, unless
+    ``monthly_awards`` supplies them in pence a month."""
+    people, benunits, households = {}, {}, {}
+    for i, costs in enumerate(families):
+        members = [f"parent_{i}"] + [f"child_{i}_{j}" for j in range(len(costs))]
+        people[members[0]] = {"age": {year: 35}}
+        for child, pence in zip(members[1:], costs):
+            people[child] = {
+                "age": {year: 5},
+                "childcare_expenses": {year: pence / 100},
+            }
+        benunits[f"family_{i}"] = {
+            "members": members,
+            "council_tax_reduction_working_age_has_universal_credit": {year: True},
+            "uc_childcare_element_claimed": {year: True},
+        }
+        if monthly_awards is not None:
+            award = monthly_awards[i] * 12 / 100
+            benunits[f"family_{i}"]["uc_childcare_element"] = {year: award}
+        households[f"home_{i}"] = {
+            "members": members,
+            "country": {year: "SCOTLAND"},
+            "region": {year: "SCOTLAND"},
+        }
+    situation = {"people": people, "benunits": benunits, "households": households}
+    return Simulation(situation=situation, reform=reform).calculate(DEDUCTION, year)
+
+
+def exact_weekly_pence(award, ctr_rate=Fraction(85, 100)):
+    """Reg 78(3): yearly pence over the covered share and 52, halves up."""
+    return math.floor(award / ctr_rate / 52 + Fraction(1, 2))
+
+
+# Limits that never bind, so the deduction is 52 of the rounded weekly charges.
+NO_LIMITS = {ONE: 1_000_000, TWO: 1_000_000}
+
+
+@pytest.mark.parametrize(
+    "costs, monthly, reform, expected",
+    [
+        # £17,260.32 / 0.85 / 52 = £390.50498. Covered costs of £17,260.321
+        # would give £390.505, but the family supplies its award.
+        ((1_015_313, 1_015_313), 143_836, {}, 390.50),
+        # £8,853.48 / 0.85 / 52 = £200.30498, with costs of £200.305 a week.
+        ((1_041_586,), 73_779, {}, 200.30),
+        # A supplied £3,467.88 / (2/3) / 52 = £100.035.
+        ((600_000,), 28_899, {CTR_RATE: 2 / 3}, 100.04),
+        # Two-thirds of £6,632.32 / 0.85 / 52 = £100.034992.
+        ((663_232,), None, {UC_RATE: 2 / 3}, 100.03),
+        # Covered costs of £8,853.481 are below the £8,853.483 maximum.
+        ((1_041_586,), None, {f"{UC_MAXIMUM}.1": 737.79025}, 200.31),
+        # The same maximum binds: £8,853.483 / 0.85 / 52 = £200.305045.
+        ((1_050_000,), None, {f"{UC_MAXIMUM}.1": 737.79025}, 200.31),
+        # Covered costs equal the £8,849.061 maximum: £200.205 a week.
+        ((1_041_066,), None, {f"{UC_MAXIMUM}.1": 737.42175}, 200.21),
+        # £5,200.65 x 0.90 / 0.75 / 52 = £120.015.
+        ((520_065,), None, {UC_RATE: 0.9, CTR_RATE: 0.75}, 120.02),
+    ],
+)
+def test_weekly_charge_uses_the_award_universal_credit_pays(
+    costs, monthly, reform, expected
+):
+    actual = uc_deductions(
+        2024,
+        [costs],
+        {**NO_LIMITS, **reform},
+        monthly_awards=None if monthly is None else [monthly],
     )
+    assert actual[0] == pytest.approx(expected * 52, abs=0.01)
 
 
-@pytest.mark.parametrize("children", [1, 2, 3])
-def test_every_whole_penny_of_expenses_rounds_as_in_exact_arithmetic(children):
-    # Core stores each child's expenses, and then the element, as float32.
-    # £26,000 a year is above the highest limit, £497 a week.
-    total = np.arange(2_600_001)
-    rng = np.random.default_rng(children)
-    cuts = np.sort((rng.random((children - 1, total.size)) * total).astype(int), axis=0)
-    parts = np.diff(np.vstack([0 * total, cuts, total]), axis=0)
-    stored = (parts / 100).astype(np.float32).astype(float).sum(axis=0)
-    element = (stored * 0.85).astype(np.float32)
-    # Weekly pence, halves up, in whole numbers.
-    expected = (2 * total + 52) // 104
-    actual = np.round(_weekly_uc_charges(element, total, 0.85, 0.85) * 100)
+# Yearly costs that make the weekly charge an exact half penny at equal rates:
+# 26 more than a multiple of 52 pence. The largest reach the UC maximum.
+HALF_PENNIES = [(pence,) for pence in range(26, 2_600_000, 52 * 97)]
+
+
+@pytest.mark.parametrize(
+    "uc_rate, ctr_rate",
+    [
+        (Fraction(85, 100), Fraction(85, 100)),
+        (Fraction(90, 100), Fraction(75, 100)),
+        (Fraction(2, 3), Fraction(85, 100)),
+    ],
+)
+@settings(max_examples=3, deadline=None, derandomize=True)
+@given(
+    families=st.lists(
+        st.lists(st.integers(1, 3_000_000), min_size=1, max_size=3).map(tuple),
+        min_size=100,
+        max_size=200,
+    )
+)
+def test_weekly_charges_match_exact_fractions(uc_rate, ctr_rate, families):
+    families = families + HALF_PENNIES
+    # The 2026 UC maxima, in pence a year.
+    awards = [
+        min(uc_rate * sum(costs), (107_109 if len(costs) == 1 else 183_616) * 12)
+        for costs in families
+    ]
+    expected = [exact_weekly_pence(award, ctr_rate) for award in awards]
+    reform = {**NO_LIMITS, UC_RATE: float(uc_rate), CTR_RATE: float(ctr_rate)}
+    actual = np.round(uc_deductions(2026, families, reform) / 52 * 100)
     np.testing.assert_array_equal(actual, expected)
 
 
-def test_weekly_charges_do_not_round_up_two_float32_spacings_below_a_tie():
-    # Both half-penny ties have exactly representable elements at different scales.
-    pence = (np.array([11.875, 200.625]) * 52 * 100).astype(np.int64)
-    elements = (pence * 0.85 / 100).astype(np.float32)
-    step = np.spacing(elements)
-    np.testing.assert_array_equal(
-        _weekly_uc_charges(elements - step, pence, 0.85, 0.85), [11.88, 200.63]
-    )
-    np.testing.assert_array_equal(
-        _weekly_uc_charges(elements - 2 * step, pence, 0.85, 0.85), [11.87, 200.62]
-    )
-
-
-@settings(max_examples=300, derandomize=True)
+@settings(max_examples=3, deadline=None, derandomize=True)
 @given(
-    expenses=st.lists(st.integers(1, 3_000_000), min_size=1, max_size=2),
-    monthly=st.none() | st.integers(0, 300_000),
-    rates=st.sampled_from([(85, 85), (90, 85), (90, 75)]),
+    awards=st.lists(
+        st.tuples(st.integers(1, 3_000_000), st.integers(0, 300_000)),
+        min_size=100,
+        max_size=200,
+    )
 )
-@example(expenses=[1_041_588], monthly=73_779, rates=(85, 85))
-@example(expenses=[1_560_000, 1_560_000], monthly=None, rates=(85, 85))
-@example(expenses=[2_000_000], monthly=None, rates=(90, 85))
-# Equal rates and annual expenses congruent to 26 modulo 52 give exact ties.
-@example(expenses=[7_202], monthly=None, rates=(85, 85))
-@example(expenses=[1_040_026, 520_000], monthly=None, rates=(85, 85))
-# With the two rates reformed, these give 12,002.4 and 12,000.6 pence.
-@example(expenses=[520_104], monthly=None, rates=(90, 75))
-@example(expenses=[520_026], monthly=None, rates=(90, 75))
-def test_weekly_charges_match_fraction_oracle(expenses, monthly, rates):
-    # All inputs are in pence. Use the 2026 UC monthly maxima.
-    uc, ctr = (Fraction(rate, 100) for rate in rates)
-    cap = (107_109 if len(expenses) == 1 else 183_616) * 12
-    award = min(uc * sum(expenses), cap) if monthly is None else monthly * 12
-    weekly = award / ctr / 52
-    expected = int(weekly + Fraction(1, 2))
-
-    # Reproduce Core's separate float32 storage of expenses and the award.
-    stored = np.array([amount / 100 for amount in expenses], dtype=np.float32)
-    element = min(stored.sum(dtype=float) * float(uc), cap / 100)
-    if monthly is not None:
-        element = monthly * 12 / 100
-    element = np.array([element], dtype=np.float32)
-    pence = np.array([sum(expenses)], dtype=np.int64)
-    actual = _weekly_uc_charges(element, pence, float(uc), float(ctr))
-    assert actual[0] == expected / 100
-
-
-def test_reformed_uc_and_ctr_rates_are_both_used_for_expense_derived_ties():
-    # £5,200.65 × 0.90 / 0.75 / 52 = £120.015.
-    reform = {UC_RATE: 0.9, f"{CHILDCARE}.universal_credit_costs_covered": 0.75}
-    sim = family_simulation(2026, [(5_200.65 / 52,)], reform, calculate_element=True)
-    assert sim.calculate(DEDUCTION, 2026)[0] == pytest.approx(120.02 * 52, abs=0.01)
+def test_supplied_awards_match_exact_fractions_whatever_the_costs(awards):
+    # Add awards within a penny of 85% of the costs.
+    awards = awards + [
+        (costs, round(costs * 0.85 / 12)) for (costs,) in HALF_PENNIES if costs < 10**6
+    ]
+    costs, monthly = zip(*awards)
+    expected = [exact_weekly_pence(Fraction(award * 12)) for award in monthly]
+    actual = uc_deductions(
+        2026, [(cost,) for cost in costs], NO_LIMITS, monthly_awards=monthly
+    )
+    np.testing.assert_array_equal(np.round(actual / 52 * 100), expected)
 
 
 @pytest.mark.parametrize("path, costs", [(ONE, (200,)), (TWO, (100, 100))])
@@ -305,9 +345,17 @@ def test_applying_dated_limit_matches_construction(
     assert sim.calculate(DEDUCTION, 2023)[0] == constructed
 
 
-@pytest.mark.parametrize("path", [UC_RATE, "gov.hmrc.cgt.basic_rate"])
-def test_applying_july_override_still_requires_january_for_annual_parameters(path):
-    # The CGT basic rate is annualised with fiscal_year_blend.
+@pytest.mark.parametrize(
+    "path",
+    [
+        UC_RATE,
+        "gov.hmrc.cgt.basic_rate",
+        "gov.dwp.universal_credit.means_test.surplus_earnings_disregard",
+    ],
+)
+def test_applying_july_override_still_requires_january_for_other_parameters(path):
+    # The CGT basic rate is annualised with fiscal_year_blend. The surplus
+    # earnings disregard preserves its calendar dates.
     sim = family_simulation(2023, [(200,)])
     with pytest.raises(ValueError, match="the key contains no 1 January annual value"):
         Scenario.from_reform({path: {"2023-07": 0.9}}).apply(sim)

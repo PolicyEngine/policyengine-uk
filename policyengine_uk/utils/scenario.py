@@ -151,7 +151,7 @@ def _legacy_override_modifier(dated: DatedReform) -> Callable[[Simulation], None
     exact latest sequences from a single write log may be no-ops, including
     legacy single-day keys. Mixed statutory/legacy sequences always replay;
     external overrides require a key containing a 1 January value unless
-    the parameter preserves calendar dates.
+    formulas read the parameter by date.
     """
 
     def modifier(simulation: Simulation) -> None:

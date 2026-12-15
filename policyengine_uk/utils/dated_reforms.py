@@ -615,7 +615,7 @@ def validate_annualised_overrides(
             first_year = start.year + ((start.month, start.day) > (1, 1))
             if (
                 require_annual_value
-                and not target.metadata.get("preserve_calendar_dates")
+                and override.path not in PARAMETERS_READ_BY_DATE
                 and instant(f"{first_year:04d}-01-01") > stop
             ):
                 raise ValueError("the key contains no 1 January annual value")

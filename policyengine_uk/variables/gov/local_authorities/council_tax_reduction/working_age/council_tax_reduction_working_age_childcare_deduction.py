@@ -1,8 +1,14 @@
 from datetime import date
 
-import numpy as np
-
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount, round_to_penny
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
+    uc_childcare_element,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
+    uc_maximum_childcare_element_amount,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
     working_age_child,
@@ -12,37 +18,29 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
-_RATE_SCALE = 1_000_000
-# Bound 2 * numerator + denominator for a £1m annual element and 100% coverage.
-assert (2 * 100_000_000 + WEEKS_IN_YEAR) * _RATE_SCALE <= np.iinfo(np.int64).max
+def _annual_uc_element(benunit, period, parameters):
+    """The Universal Credit childcare element, in float64.
 
+    Core stores the element as float32, which can fall just below the amount
+    that gives a weekly half penny. Where the model's own formulas give the
+    element, work it out again from the costs and the maximum. Otherwise take
+    the supplied or reformed amount, to the penny if it was stored from one."""
 
-def _weekly_uc_charges(element, expense_pence, uc_rate, ctr_rate, maximum=None):
-    """Gross up the annual UC element and round weekly charges (reg 78(3))."""
-    uc_millionths = round(uc_rate * _RATE_SCALE)
-    ctr_millionths = round(ctr_rate * _RATE_SCALE)
-    covered = expense_pence * uc_millionths
-    # Compare at Core's storage precision. Storing each person's expenses
-    # before calculating UC can move the stored element by one float32 step.
-    candidate = (covered / (100 * _RATE_SCALE)).astype(np.float32)
-    with np.errstate(under="ignore"):
-        near_expenses = np.abs(element - candidate) <= np.spacing(np.abs(candidate))
-    # Covered expenses that exceed the maximum in exact pence give the capped
-    # award, even where the two lie within one float32 step.
-    from_expenses = near_expenses
-    if maximum is not None:
-        maximum_pence = np.round(np.asarray(maximum, dtype=np.float64) * 100)
-        from_expenses = from_expenses & (
-            covered <= maximum_pence.astype(np.int64) * _RATE_SCALE
+    def stored(variable):
+        return exact_amount(benunit(variable.__name__, period))
+
+    if replaces_definition(benunit, uc_childcare_element, period):
+        return stored(uc_childcare_element)
+    if replaces_definition(benunit, uc_maximum_childcare_element_amount, period):
+        maximum = stored(uc_maximum_childcare_element_amount)
+    else:
+        maximum = uc_maximum_childcare_element_amount.formula(
+            benunit, period, parameters
         )
-
-    # Keep fractional pence for expense-derived awards. Capped or supplied
-    # awards are whole pence. Round the weekly fraction half up only once.
-    award_pence = np.round(element.astype(np.float64) * 100).astype(np.int64)
-    numerator = where(from_expenses, covered, award_pence * _RATE_SCALE)
-    denominator = ctr_millionths * WEEKS_IN_YEAR
-    weekly_pence = (2 * numerator + denominator) // (2 * denominator)
-    return weekly_pence / 100
+    p = parameters(period).gov.dwp.universal_credit.elements.childcare
+    expenses = max_(exact_amount(benunit.members("childcare_expenses", period)), 0)
+    element = min_(maximum, benunit.sum(expenses) * p.coverage_rate)
+    return where(benunit("uc_childcare_element_claimed", period), element, 0)
 
 
 def _uc_deduction(weekly_charges, weekly_cap, year):
@@ -105,9 +103,9 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        gov = parameters(period).gov
-        scot = gov.local_authorities.scotland.council_tax_reduction.working_age
-        wales = gov.local_authorities.wales.council_tax_reduction.working_age
+        p = parameters(period).gov.local_authorities
+        scot = p.scotland.council_tax_reduction.working_age
+        wales = p.wales.council_tax_reduction.working_age
         scotland = is_scotland_scheme(benunit.household("country", period))
         person = benunit.members
         claimant_or_partner = working_age_applicant_or_partner(person, period)
@@ -152,13 +150,13 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
         )
-        expense_pence = benunit.sum(np.round(expenses.astype(np.float64) * 100))
-        weekly_uc_charges = _weekly_uc_charges(
-            benunit("uc_childcare_element", period),
-            expense_pence.astype(np.int64),
-            gov.dwp.universal_credit.elements.childcare.coverage_rate,
-            scot.childcare.universal_credit_costs_covered,
-            maximum=benunit("uc_maximum_childcare_element_amount", period),
+        # Reg 78(3): the element divided by the share of costs it covers and
+        # by 52, to the nearest penny. The model rounds half a penny up.
+        weekly_uc_charges = round_to_penny(
+            _annual_uc_element(benunit, period, parameters)
+            / scot.childcare.universal_credit_costs_covered
+            / WEEKS_IN_YEAR,
+            round_down=False,
         )
         ctr = parameters.gov.local_authorities.scotland.council_tax_reduction
         caps = ctr.working_age.childcare
