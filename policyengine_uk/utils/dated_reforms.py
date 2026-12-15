@@ -613,7 +613,11 @@ def validate_annualised_overrides(
                     continue
                 raise
             first_year = start.year + ((start.month, start.day) > (1, 1))
-            if require_annual_value and instant(f"{first_year:04d}-01-01") > stop:
+            if (
+                require_annual_value
+                and not target.metadata.get("preserve_calendar_dates")
+                and instant(f"{first_year:04d}-01-01") > stop
+            ):
                 raise ValueError("the key contains no 1 January annual value")
             probe = target.clone()
             probe.parent = ParameterNode("override_validation", data={})

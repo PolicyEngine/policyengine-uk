@@ -150,7 +150,8 @@ def _legacy_override_modifier(dated: DatedReform) -> Callable[[Simulation], None
     Construction retains its statutory and legacy readings. On copies,
     exact latest sequences from a single write log may be no-ops, including
     legacy single-day keys. Mixed statutory/legacy sequences always replay;
-    external overrides require a key containing a 1 January value.
+    external overrides require a key containing a 1 January value unless
+    the parameter preserves calendar dates.
     """
 
     def modifier(simulation: Simulation) -> None:

@@ -72,6 +72,106 @@
     uc_childcare_element: 61.217
     council_tax_reduction_working_age_childcare_deduction: 72.28
 
+- name: Scotland rounds down the weekly charge from a supplied £737.79 monthly UC element
+  # £867.99 × 12 = £10,415.88 in expenses. Use the supplied award instead.
+  # £737.79 × 12 / 0.85 / 52 = £200.304977... below the £275 limit.
+  # £200.30 × 52 = £10,415.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, childcare_expenses: 10_415.88}
+    benunits:
+      family:
+        members: [parent, child]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 8_853.48
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 10_415.60
+
+- name: Scotland rounds down the weekly charge from the two-child UC maximum
+  # £300 × 52 per child makes the UC maximum bind. Raise the CTR limit
+  # from £497 to £510 so that £1,836.16 × 12 / 0.85 / 52 = £498.504977...
+  # determines the deduction. £498.50 × 52 = £25,922.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.scotland.council_tax_reduction.working_age.childcare.universal_credit_maximum_two_or_more_children: 510
+    people:
+      parent: {age: 35}
+      child1: {age: 5, childcare_expenses: 15_600}
+      child2: {age: 10, childcare_expenses: 15_600}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element_claimed: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    uc_childcare_element: 22_033.92
+    council_tax_reduction_working_age_childcare_deduction: 25_922
+
+- name: Scotland uses the UC maximum when covered expenses pass it by a tenth of a penny
+  # 85% of £25,922.26 is £22,033.921, a tenth of a penny above the £22,033.92
+  # maximum, so UC pays the maximum. The two lie within one float32 step.
+  # £22,033.92 / 0.85 / 52 = £498.504977..., which rounds to £498.50, and
+  # £498.50 × 52 = £25,922. The expenses alone give £498.505 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.scotland.council_tax_reduction.working_age.childcare.universal_credit_maximum_two_or_more_children: 510
+    people:
+      parent: {age: 35}
+      child1: {age: 5, childcare_expenses: 12_961.13}
+      child2: {age: 10, childcare_expenses: 12_961.13}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element_claimed: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    uc_childcare_element: 22_033.92
+    council_tax_reduction_working_age_childcare_deduction: 25_922
+
+- name: Scotland rounds down two children's combined expenses below the projected limits
+  # Neither limit binds. (£33,003.37 + £6,000) / 52 = £750.064807...
+  # £750.06 × 52 = £39,003.12.
+  period: 2050
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5, childcare_expenses: 33_003.37}
+      child2: {age: 10, childcare_expenses: 6_000}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element_claimed: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    uc_childcare_element: 33_152.8645
+    council_tax_reduction_working_age_childcare_deduction: 39_003.12
+
 - name: Scotland allows no deduction for negative charges with UC
   period: 2023
   input:
