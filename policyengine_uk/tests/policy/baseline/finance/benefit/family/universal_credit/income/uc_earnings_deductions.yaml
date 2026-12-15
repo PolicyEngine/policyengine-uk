@@ -465,3 +465,37 @@
     # either: (20,000 - 12,570) x 20%.
     income_tax: 1_486
     uc_income_tax_on_earnings: 1_486
+
+- name: UC uses reported payroll tax when a reform excludes miscellaneous income from the tax estimate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.earned_taxable_income_exclusions:
+      - taxable_savings_interest_income
+      - taxable_dividend_income
+      - taxable_property_income
+      - received_allowances_earned_income
+      - taxable_miscellaneous_income
+    people:
+      parent:
+        age: 40
+        employment_income: 17_570
+        miscellaneous_income: 4_000
+        employment_income_tax_paid: 800
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+    households:
+      household:
+        members: [parent, child]
+        region: LONDON
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # UC still counts the £4,000, but only wages enter the tax estimate.
+    # £17,570 + £4,000 less £800 withheld and £400 NI.
+    uc_income_tax_on_earnings: [1_000, 0]
+    uc_individual_earned_income_before_mif: [20_370, 0]
+    universal_credit: 1_414.74
