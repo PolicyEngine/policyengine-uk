@@ -1,1 +1,0 @@
-Apply supplied resident-householder relationship and agreement facts to HB, CTR and UC non-dependant, housing-liability and income rules while preserving unknown-fact defaults and gross rent payments.

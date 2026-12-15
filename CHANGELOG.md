@@ -1,3 +1,10 @@
+## [3.5.11] - 2026-12-15
+
+### Fixed
+
+- Apply supplied resident-householder relationship and agreement facts to HB, CTR and UC non-dependant, housing-liability and income rules while preserving unknown-fact defaults and gross rent payments.
+
+
 ## [3.5.10] - 2026-12-15
 
 ### Fixed
