@@ -33,15 +33,12 @@ class uc_initial_transitional_element(Variable):
             | (country == countries.SCOTLAND)
             | (country == countries.WALES)
         )
-        # When another household supplies country, Core defaults a missing
-        # country to England even if this household's region rules out GB.
+        # Country decides, as elsewhere in the model, so a known GB country
+        # counts even where the finer region is unknown. When another
+        # household supplies country, Core fills a missing one with England,
+        # so a Northern Ireland region still rules out GB.
         region = benunit.household("region", year)
-        regions = region.possible_values
-        gb = (
-            gb_country
-            & (region != regions.NORTHERN_IRELAND)
-            & (region != regions.UNKNOWN)
-        )
+        gb = gb_country & (region != region.possible_values.NORTHERN_IRELAND)
         start = benunit("uc_migration_first_assessment_start", year)
         p = parameters(period).gov.dwp.universal_credit.elements
         first_period = (start >= np.datetime64(date(*p.transitional_start_date))) & (
