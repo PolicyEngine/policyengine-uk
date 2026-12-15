@@ -137,8 +137,8 @@ def stored_amount(value):
 
 
 def penny(value):
-    # UC Regs 2013 reg. 6(1): half a penny is rounded up, for every amount
-    # calculated (https://www.legislation.gov.uk/uksi/2013/376/regulation/6).
+    # Round half a penny up for the regulation 49 valuation and capital limit
+    # test (https://www.legislation.gov.uk/uksi/2013/376/regulation/6).
     # Remove binary arithmetic noise below a millionth of a penny before
     # applying the legal rule, independently of the model rounding helper.
     amount = Decimal(str(value)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
@@ -697,30 +697,17 @@ def _allocation_outputs(pairs):
             "corporate_wealth": {YEAR: first["corporate_wealth"]},
         }
         shares = stored_amount(first["corporate_wealth"])
-        # The holdings budget uses raw stored inputs and stores its scale as
-        # float32. Apply that scale to the recovered monetary amounts before
-        # valuation; an ideal min(total holdings, shares) loses this rounding
-        # boundary when holdings exceed the budget.
-        raw_shares = np.float32(first["corporate_wealth"])
-        raw_holdings = sum(
-            float(np.clip(np.float32(holding), np.float32(0), raw_shares))
-            for holding in holdings
+        # All holdings leave the pool. Limit their combined market value to
+        # the shares available before applying the regulation 49 valuation.
+        disregarded = min(
+            shares, sum(min(stored_amount(holding), shares) for holding in holdings)
         )
-        scale = float(
-            np.float32(min(1.0, float(raw_shares) / raw_holdings))
-            if raw_holdings > 0
-            else np.float32(1.0)
-        )
-        disregarded = sum(
-            min(stored_amount(holding), shares) * scale for holding in holdings
-        )
-        # Reg. 49(1)(a) values the shares and the removed holdings separately;
-        # reg. 6(1) rounds each valuation, then each unit's final capital.
+        # Reg. 77 disregards the holding before reg. 49(1)(a) values the
+        # remaining shares. Reg. 6(1) rounds the valuation and final capital.
         pool = max(
             0.0,
             stored_amount(first["savings"])
-            + penny(SHARE_VALUE * shares)
-            - penny(SHARE_VALUE * disregarded),
+            + penny(SHARE_VALUE * (shares - disregarded)),
         )
         claimants = [len(first["adults"]), len(second["adults"])]
         for n, company_capital in zip(claimants, unit_company_capital):

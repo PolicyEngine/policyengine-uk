@@ -221,8 +221,8 @@ def test_property_capital_lists_preserve_each_source_once(
 PARAMETERS_DIR = Path(__file__).parents[1] / "parameters"
 PROPERTY_SOURCE_FILES = sorted(PARAMETERS_DIR.rglob("property_sources.yaml"))
 # Universal Credit's uc_property_capital formula reads each listed variable
-# directly. Every other list goes to valued_capital(..., sources=...), which
-# skips a name missing from the programme's capital.sources.
+# directly. Every other list selects from the programme's capital.sources, so a
+# name missing there would be skipped.
 DIRECTLY_READ_PROPERTY_SOURCES = {"gov.dwp.universal_credit.means_test.capital"}
 
 

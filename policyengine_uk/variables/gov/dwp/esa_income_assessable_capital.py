@@ -4,9 +4,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_capital,
     valued_person_capital,
 )
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    pooled_person_capital,
-)
 
 
 class esa_income_assessable_capital(Variable):
@@ -41,15 +38,7 @@ class esa_income_assessable_capital(Variable):
         person = benunit.members
         claiming_esa_income = add(benunit, period, ["esa_income_reported"]) > 0
 
-        household_capital = valued_capital(
-            lambda source: (
-                benunit.max(person.household(source, period))
-                - pooled_person_capital(
-                    benunit, source, period, parameters, ESA.capital
-                )
-            ),
-            ESA.capital,
-        )
+        household_capital = valued_capital(benunit, period, parameters, ESA.capital)
         # Regulation 83(2) excludes children's and young persons' capital.
         # The claimant/partner weights approximate otherwise unobserved ownership.
         benunit_claimants_and_partners = add(
@@ -73,5 +62,5 @@ class esa_income_assessable_capital(Variable):
         household_share = where(
             household_reporting_claimants > 0, claiming_proxy, fallback_proxy
         )
-        # A fraction of a penny is disregarded at the last stage (reg. 3(a)).
+        # The model rounds down at the final assessment under baseline policy.
         return round_to_penny(household_share + person_capital, ESA.capital.round_down)

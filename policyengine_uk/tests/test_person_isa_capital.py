@@ -1040,6 +1040,34 @@ def test_isas_over_a_total_leave_an_unrelated_adult_exactly_at_a_threshold():
     assert outputs["is_uc_eligible"][-3:].all()
 
 
+@pytest.mark.parametrize("isa", ["cash_isa", "stocks_and_shares_isa"])
+@pytest.mark.parametrize("savings", [15_999.99, 16_000, 16_000.01])
+def test_child_isa_pennies_stay_out_of_the_parent_uc_limit(isa, savings):
+    people = {
+        "parent": {"age": {YEAR: 40}},
+        "child1": {"age": {YEAR: 10}, f"{isa}_balance": {YEAR: 33_000.01}},
+        "child2": {"age": {YEAR: 8}, f"{isa}_balance": {YEAR: 33_000.03}},
+    }
+    home = {"members": list(people), "savings": {YEAR: savings}}
+    situation = {
+        "people": people,
+        "benunits": {"family": {"members": list(people)}},
+        "households": {"home": home},
+    }
+    sim = Simulation(situation=situation)
+    # The derived total stores as £66,000.046875. A supplied £66,000.05
+    # stores identically but includes one penny outside the children's ISAs.
+    assert sim.calculate(isa, YEAR)[0] == np.float32(66_000.05)
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == np.float32(savings)
+    assert sim.calculate("is_uc_eligible", YEAR)[0] == (savings <= 16_000)
+    home[isa] = {YEAR: 66_000.05}
+    supplied = Simulation(situation=situation)
+    assert supplied.calculate("uc_assessable_capital", YEAR)[0] == np.float32(
+        savings + 0.01
+    )
+    assert supplied.calculate("is_uc_eligible", YEAR)[0] == (savings < 16_000)
+
+
 LODGER = {
     "people": {
         "tenant": {"age": {YEAR: 30}},
@@ -1075,6 +1103,16 @@ def _law(simulation, path, value):
         yield
     finally:
         update(original)
+
+
+def test_legacy_drop_cash_reform_keeps_the_lodgers_stocks_isa():
+    simulation = Simulation(situation=LODGER)
+    path = CAPITAL["uc_assessable_capital"] + ".sources"
+    with _law(simulation, path, ["savings", "share_like_capital"]):
+        assert list(simulation.calculate("uc_assessable_capital", YEAR)) == [
+            1_000,
+            5_000,
+        ]
 
 
 def test_reforms_to_either_list_keep_each_isa_with_its_household_source():

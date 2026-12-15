@@ -260,3 +260,44 @@
     pension_credit_assessable_capital: 31_100
     # 21,100 above 10,000 is 43 steps of 500 (42.2 rounded up) at 1 a week.
     pension_credit_deemed_income: 2_236
+
+- name: UC rounds directly held shares before testing the capital limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    would_claim_uc: false
+    savings: 15_999.76
+    directly_held_shares: 0.15
+    unit_and_investment_trusts: 0.11
+  output:
+    uc_assessable_capital: 16_000.01
+    is_uc_eligible: false
+
+- name: Pension Credit counts the penny above the deemed-income threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 70
+    would_claim_uc: false
+    savings: 9_999.10
+    directly_held_shares: 1
+    unit_and_investment_trusts: 0.01
+  output:
+    pension_credit_assessable_capital: 10_000.01
+    pension_credit_deemed_income: 52
+
+- name: Legacy means tests recover whole pennies before valuing a share split
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    age: 70
+    would_claim_uc: false
+    savings: 0
+    directly_held_shares: 0.10
+    unit_and_investment_trusts: 0.03
+  output:
+    income_support_assessable_capital: 0.12
+    jsa_income_assessable_capital: 0.12
+    esa_income_assessable_capital: 0.12
+    pension_credit_assessable_capital: 0.12

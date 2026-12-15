@@ -2,9 +2,8 @@ description: >
   Whether a fraction of a penny in a Universal Credit capital calculation is
   disregarded (true) rather than rounded to the nearest penny (false).
   Regulation 6(1) disregards a fraction of less than half a penny and treats
-  any other fraction as a penny, for every amount calculated under the
-  regulations, including the reg. 49 valuation and the capital tested
-  against the limit. ADM H1665 rounds a share valuation down in the
+  any other fraction as a penny for the regulation 49 valuation and the
+  capital tested against the limit. ADM H1665 rounds a share valuation down in the
   claimant's favour, but the regulation governs.
 values:
   2013-04-29: false

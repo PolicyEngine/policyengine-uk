@@ -1,11 +1,9 @@
 # Property wealth components and UK land
 
 The model derives worldwide gross property wealth from six household stock
-inputs. The companion [policyengine-uk-data change #543](https://github.com/PolicyEngine/policyengine-uk-data/pull/543)
-preserves the seven Wealth and Assets Survey (WAS) round-8 gross-property
-terms in those six inputs. The earlier [data change #501](https://github.com/PolicyEngine/policyengine-uk-data/pull/501)
-combines second homes and buy-to-let into one other-residential input and
-separates property wealth from financial and private-pension wealth.
+inputs. Together they can hold the seven gross-property terms of the Wealth
+and Assets Survey (WAS) round 8. A dataset supplies the inputs it can
+identify, and the rest stay at zero.
 
 ## Source and input contract
 
@@ -31,13 +29,9 @@ seven source terms. This is gross property value. The separate `HpropWR8`
 measure deducts mortgage liabilities. The model's gross wealth aggregates
 retain this distinction from net benefit-capital valuations.
 
-The data producer must reconcile the seven source terms before imputation,
-with documented missing, not-applicable and refusal values handled
-consistently and reported separately for complete-case and operational
-zero-filled reconciliation. It must also remove a saved `property_wealth`
-column, including one inherited from an earlier dataset. A conditioning-total
-draw and independently imputed component draws do not have an accounting
-identity: the model derives the released total from the saved components.
+A data producer should reconcile the seven source terms before it imputes
+them, and should not store `property_wealth`. A total and components that are
+imputed separately don't add up, so the model derives the total.
 
 ## Aggregates and land
 
@@ -222,30 +216,30 @@ purchase transactions or the high-value surcharge at fixed inputs and
 weights. Completing the missing components and their routing can change
 capital; subsequent recalibration can also change weighted outputs.
 
-## Release boundary and validation
+## Datasets and validation
 
-The model and the data release carrying the component contract must land in
-lockstep, after the data #501 prerequisite. That data release must depend on
-a model release with the new inputs and capital-valuation routing. Its
-compatibility guard must reject a model unable to carry the new components.
+The two new inputs default to zero. A dataset that supplies neither keeps the
+same countable capital. Its property and total wealth rise by `owned_land`,
+which no wealth total counted before.
 
-Existing datasets are not migrated. A stored `property_wealth` input remains
-authoritative and overrides the formula, even after the model changes. The
-new release must stop storing it and remove inherited copies; updating only
-the installed model cannot repair old saved totals. Household land reads the
-domestic component inputs directly, including when a saved worldwide total
-is present, so that total does not determine the domestic land base.
+A stored `property_wealth` overrides the formula, and no formula can repair
+it. Household land reads the component inputs directly, so a stored total
+doesn't change it.
 
-Synthetic tests cover isolated and mixed components, aggregate identities,
-land accounting, household LVT, monthly stocks, situation and dataset
-uprating, benefit valuation and transaction routing without licensed data.
-They do not establish reconciliation of the licensed WAS household source.
-The upstream seven-term reconciliation must run on that licensed source
-before release, with its missing-value report and the second-home/buy-to-let
-combination checked before imputation.
+- **Microcosm** leaves `property_wealth` out of its release
+  ([microcosm#1145](https://github.com/PolicyEngine/microcosm/pull/1145)),
+  and its `pension_credit_reported_capital` already includes a share of the
+  household's property. Its internal `other_property_value` is the WAS total
+  less the domestic components, so it also holds overseas property. Microcosm
+  must separate `overseas_property_value` from it before it exports either
+  one. Otherwise the land formula would count land under homes abroad.
+- **policyengine-uk-data 1.58.1** stores a `property_wealth` that it imputed
+  separately from the components, and a financial-only total in
+  `pension_credit_reported_capital`. Its household land changes with this
+  formula, and Pension Credit still counts no property for the benefit units
+  that carry the total.
 
-Population and LVT effects with the compatible data release stay unmeasured
-until that release exists and its rebuild and recalibration finish. Existing
-land target definitions and target weights stay the same, but calculated land,
-losses and fitted geographic weights can change. Production rebuilding,
-recalibration and impact measurement are separate release work.
+The tests use synthetic households. They cover each component alone and
+together, the aggregate identities, land accounting, household land value
+tax, monthly stocks, uprating, benefit valuation and transaction routing.
+They don't check any survey's totals.

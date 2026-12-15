@@ -11,6 +11,7 @@ GOV_TAX_VARIABLES = [
     "business_rates",
     "council_tax",
     "high_value_council_tax_surcharge",
+    "scottish_high_value_council_tax",
     "domestic_rates",
     "fuel_duty",
     "alcohol_duty",
@@ -49,7 +50,12 @@ class gov_tax(Variable):
             variables = [
                 variable
                 for variable in variables
-                if variable not in ["council_tax", "high_value_council_tax_surcharge"]
+                if variable
+                not in [
+                    "council_tax",
+                    "high_value_council_tax_surcharge",
+                    "scottish_high_value_council_tax",
+                ]
             ]
 
         return add(household, period, variables)

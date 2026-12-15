@@ -5,9 +5,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_capital,
     valued_person_capital,
 )
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    pooled_person_capital,
-)
 
 
 class housing_benefit_assessable_capital(Variable):
@@ -50,19 +47,12 @@ class housing_benefit_assessable_capital(Variable):
     )
 
     def formula(benunit, period, parameters):
-        household = benunit.household
         person = benunit.members
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
-        household_capital = valued_capital(
-            lambda source: (
-                household(source, period)
-                - pooled_person_capital(benunit, source, period, parameters, p)
-            ),
-            p,
-        )
+        household_capital = valued_capital(benunit, period, parameters, p)
         claimant_or_partner = person("is_claimant_or_partner", period)
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner
@@ -115,8 +105,9 @@ class housing_benefit_assessable_capital(Variable):
         on_passporting_benefit = benunit(
             "housing_benefit_on_passporting_benefit", period
         )
-        # Rounded to the nearest penny at the last stage (reg. 80; HB (SPC)
-        # Regs 2006 reg. 61(6)).
+        # The model rounds its own assessment to the nearest penny where HB permits it.
+        # See reg. 80 and pension-age reg. 61(7) as made, renumbered to reg. 61(6)
+        # when the substitution in SI 2007/2869 applies.
         return round_to_penny(
             where(passported | on_passporting_benefit, 0, max_(0, capital)),
             p.round_down,

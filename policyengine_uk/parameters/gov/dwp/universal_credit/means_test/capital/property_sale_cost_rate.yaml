@@ -1,0 +1,14 @@
+description: >
+  Override the sale-expense deduction for the Universal Credit property
+  assessment. When it is unset, the property assessment uses
+  sale_expenses.rate. The formula deducts the rate from gross property value
+  before subtracting secured debt.
+values:
+  2013-04-29: null
+metadata:
+  label: Universal Credit property sale expense deduction override
+  unit: /1
+  period: year
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 49(1)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/49/1

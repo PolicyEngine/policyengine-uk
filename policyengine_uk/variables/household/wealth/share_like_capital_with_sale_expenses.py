@@ -65,11 +65,11 @@ def formula_split(household, period, parameters):
     float32; the part without sale expenses is share_like_capital less that,
     as its formula subtracts it. The same float32 operations on the same
     values give the same result, so where both parts come from these
-    formulas, the stored parts equal the recomputed ones exactly. A direct
-    input, or a reform that replaces or neutralises either part's formula,
-    gives a split that differs from it unless every value agrees, and a
-    split whose values all agree gives every result the formulas give. A
-    missing (NaN) part never equals its recomputation.
+    formulas, the stored parts equal the recomputed ones exactly.
+    Matching stored split amounts preserve the ISA backing bound.
+    Assessable capital can differ because valuation reconstructs the
+    baseline split and uses stored amounts for a supplied or replacement
+    split. A missing (NaN) part never equals its recomputation.
     """
     share_like = household("share_like_capital", period)
     with_expenses = np.asarray(

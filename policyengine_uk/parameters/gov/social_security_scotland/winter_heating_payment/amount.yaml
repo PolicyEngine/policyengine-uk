@@ -1,0 +1,26 @@
+description: Social Security Scotland pays this amount once each winter to each eligible low-income claimant.
+values:
+  0001-01-01: 0
+  # First award for winter 2022–23.
+  2022-04-01: 50
+  2023-04-01: 55.05
+  2024-04-01: 58.75
+  2025-04-01: 59.75
+  2026-04-01: 62
+metadata:
+  unit: currency-GBP
+  label: Winter Heating Payment amount
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
+  reference:
+    - title: The Winter Heating Assistance (Low Income) (Scotland) Regulations 2023, regulation 9
+      href: https://www.legislation.gov.uk/ssi/2023/16/regulation/9
+    - title: Scottish Government social security uprating for 2026-27
+      href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/
