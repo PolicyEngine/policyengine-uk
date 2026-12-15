@@ -26,8 +26,11 @@ def _legacy_payroll_report(
     if statutory_pay_is_earnings:
         has_earnings |= statutory_pay > 0
     else:
-        # Income Support needs a split between wages and sick or leave pay.
+        # Income Support counts each payment separately as other income,
+        # even when the employment_benefits aggregate is overridden.
         has_earnings &= statutory_pay == 0
+        for payment in HB_STATUTORY_PAY:
+            has_earnings &= person(payment, period) == 0
     country = person.household("country", period)
     in_great_britain = (
         (country == Country.ENGLAND)

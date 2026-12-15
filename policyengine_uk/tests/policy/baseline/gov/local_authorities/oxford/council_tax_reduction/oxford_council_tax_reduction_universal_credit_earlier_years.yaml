@@ -359,3 +359,71 @@
     # £100 withheld on pay plus 20% of the pension above £12,570.
     pension_credit_income_tax_without_employment_income: [200, 0, 0]
     council_tax_reduction_tax_deduction: 300
+
+- name: Oxford keeps the other spouse's wages when estimating pension tax before April 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pension_recipient:
+        age: 55
+        private_pension_income: 14_000
+        employment_income: 100
+        employment_income_tax_paid: 20
+      spouse:
+        age: 56
+        employment_income: 14_000
+    benunits:
+      family:
+        members: [pension_recipient, spouse]
+        is_married: true
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 14_100
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [pension_recipient, spouse]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 113.42
+    # Both spouses exceed the personal allowance, so neither can transfer it.
+    # £20 withheld + £286 on the pension + £286 on wages + £114.40 Class 1.
+    council_tax_reduction_tax_deduction: 706.40
+    council_tax_reduction_applicable_income: 27_507.02
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts payroll tax on a company car only once before April 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 17_570
+        company_car_benefit: 14_000
+        employment_income_tax_paid: 3_800
+    benunits:
+      family:
+        members: [worker]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 14_200
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [worker]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    ni_class_1_employee: 400
+    universal_credit: 11_648.18
+    # Payroll already includes the tax on the car, which is not cash earnings.
+    council_tax_reduction_tax_deduction: 4_200
+    council_tax_reduction_applicable_income: 25_018.18
+    oxford_council_tax_reduction: 1_350

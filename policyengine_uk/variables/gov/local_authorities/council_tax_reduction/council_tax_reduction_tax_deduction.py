@@ -3,6 +3,7 @@ from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
+    person_variable_with_inputs_zeroed,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
@@ -27,17 +28,22 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
     if not use_report.any():
         return reported, use_report
 
-    # Oxford counts the award alongside wages. Keep the same wage deduction
-    # on both sides of the point where the earnings taper exhausts the award.
+    # Oxford counts UC alongside wages. Keep the same deduction when the
+    # taper exhausts the award or the family takes Tax-Free Childcare instead.
     maximum = benunit("uc_maximum_amount", period)
-    tapered_to_nil = (
+    tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
+        benunit("uc_income_reduction", period) >= maximum
+    )
+    assessed_without_award = (
         applicant_family(benunit, period)
         & benunit("claims_universal_credit", period)
-        & (maximum > benunit("uc_unearned_income", period))
-        & (benunit("uc_income_reduction", period) >= maximum)
+        & (
+            tapered_to_nil
+            | benunit("forgoes_universal_credit_for_tax_free_childcare", period)
+        )
     )
     use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
-        applicant_has_universal_credit(benunit, period) | tapered_to_nil
+        applicant_has_universal_credit(benunit, period) | assessed_without_award
     )
 
     # Limit each report before combining the applicant's and partner's income.
@@ -103,9 +109,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "(rent_a_room_income_tax_without_earnings). Before Appendix 3, "
         "Oxford counts the Universal Credit award alongside wages and "
         "uses qualifying payroll reports even where the earnings taper "
-        "reduces Universal Credit to nil. Each report replaces only the tax "
-        "on that person's pay, up to the pay left after Class 1 and Oxford's "
-        "pension deduction. " + DECISION
+        "reduces Universal Credit to nil or the family takes Tax-Free "
+        "Childcare instead. Each report replaces the tax on that person's "
+        "pay and employment benefits in kind, up to the pay left after "
+        "Class 1 and Oxford's pension deduction. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -175,10 +182,21 @@ class council_tax_reduction_tax_deduction(Variable):
                     benunit, period, parameters, oxford, members
                 )
                 if use_report.any():
-                    # Keep estimated tax on other counted income, such as pensions.
-                    wage_tax = income_tax - person(
-                        "pension_credit_income_tax_without_employment_income", period
+                    # Keep an unreported spouse's earnings in the Marriage
+                    # Allowance calculation. Payroll covers benefits in kind too.
+                    remaining_tax = person_variable_with_inputs_zeroed(
+                        person.simulation,
+                        period,
+                        [
+                            "employment_income",
+                            *STATUTORY_PAY,
+                            "employment_benefits",
+                            "benefits_in_kind",
+                        ],
+                        PRE_CHARGE_TAX,
+                        person_mask=use_report,
                     )
+                    wage_tax = income_tax - remaining_tax
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             legacy_deduction = (

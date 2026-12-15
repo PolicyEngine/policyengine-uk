@@ -23,9 +23,11 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
     )
 
 
-def person_variable_with_inputs_zeroed(simulation, period, variables, output):
-    """Each person's ``output`` with every person's value of each of
-    ``variables`` set to nil, on a branch that is dropped afterwards."""
+def person_variable_with_inputs_zeroed(
+    simulation, period, variables, output, *, person_mask=None
+):
+    """Calculate ``output`` on a temporary branch with the given inputs set
+    to nil for the selected people, or for everyone if no mask is supplied."""
     name = "pension_credit_without_" + "_and_".join(variables)
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -36,7 +38,12 @@ def person_variable_with_inputs_zeroed(simulation, period, variables, output):
         branch.drop_computed_arrays()
         people = branch.populations["person"]
         for variable in variables:
-            branch.set_input(variable, period, np.zeros(people.count))
+            if person_mask is None:
+                values = np.zeros(people.count)
+            else:
+                original = simulation.populations["person"](variable, period)
+                values = where(person_mask, 0, original)
+            branch.set_input(variable, period, values)
         return people(output, period)
     finally:
         del simulation.branches[name]

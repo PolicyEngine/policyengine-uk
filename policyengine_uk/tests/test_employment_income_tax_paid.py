@@ -583,6 +583,31 @@ def test_oxford_uses_payroll_even_when_earnings_taper_uc_to_nil(
     ) == pytest.approx((uc, band_income, 900, 1_514.40 + report), abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "report,potential_uc,band_income",
+    [(6_080, 0, 29_885.60), (6_120, 13.44, 29_845.60)],
+)
+def test_oxford_keeps_payroll_when_family_forgoes_uc_for_tax_free_childcare(
+    report, potential_uc, band_income
+):
+    sim = oxford_2025(
+        {
+            "parent": {"age": 35, "employment_income": 38_000, INPUT: report},
+            "younger": {"age": 3, "childcare_expenses": 100},
+            "older": {"age": 5},
+        }
+    )
+    # The £20 top-up is worth more than either potential UC award.
+    maximum = amount(sim, "uc_maximum_amount", 2025)
+    reduction = amount(sim, "uc_income_reduction", 2025)
+    assert max(0, maximum - reduction) == pytest.approx(potential_uc, abs=0.01)
+    assert sim.calculate("tax_free_childcare", 2025).sum() == 20
+    assert (
+        *oxford_awards(sim),
+        amount(sim, "council_tax_reduction_tax_deduction", 2025),
+    ) == pytest.approx((0, band_income, 900, 2_034.40 + report), abs=0.01)
+
+
 @pytest.mark.parametrize("report", [0, 100])
 def test_oxford_payroll_cannot_reduce_a_partners_income(report):
     sim = oxford_2025(
