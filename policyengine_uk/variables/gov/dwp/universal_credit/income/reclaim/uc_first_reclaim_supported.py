@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.income.reclaim._amounts import (
     is_reclaim_month,
     pence,
+    taper_rate,
     tapered,
 )
 
@@ -44,7 +45,7 @@ class uc_first_reclaim_supported(Variable):
         earnings = benunit("uc_reclaim_earnings", previous)
         allowance = benunit("uc_reclaim_work_allowance", previous)
         maximum = benunit("uc_reclaim_maximum_amount", previous)
-        rate = parameters(previous).gov.dwp.universal_credit.means_test.reduction_rate
+        rate = taper_rate(benunit, previous, parameters)
         reduction = tapered(max_(pence(earnings) - pence(allowance), 0), rate)
         return (
             ended

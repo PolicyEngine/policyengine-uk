@@ -1,10 +1,15 @@
 """Penny arithmetic for UC Regulations 2013, regulations 6, 22 and 54A."""
 
+import math
 from fractions import Fraction
 
 import numpy as np
 
 from policyengine_uk.model_api import MONTH, set_input_dispatch_by_period
+
+
+# £10 trillion. Larger amounts count as this, so sums fit in 64 bits.
+MOST_PENCE = 10**15
 
 
 def is_reclaim_month(period):
@@ -20,17 +25,49 @@ def is_reclaim_month(period):
 
 def pence(pounds):
     """Recover whole pennies from the supplied currency amounts."""
-    return np.rint(pounds.astype(np.float64) * 100).astype(np.int64)
+    pennies = np.rint(pounds.astype(np.float64) * 100)
+    return np.clip(pennies, -MOST_PENCE, MOST_PENCE).astype(np.int64)
+
+
+def _ratio(rate):
+    """The rate as a fraction, without the float noise of 0.55 - 0.1 or 1 / 3."""
+    exact = Fraction(float(rate))
+    simple = exact.limit_denominator(1_000_000)
+    if abs(simple - exact) <= 4 * Fraction(math.ulp(float(rate))):
+        return simple
+    # Keep a rate such as 0.6666667 as written.
+    return Fraction(repr(float(rate)))
 
 
 def tapered(pennies, rate, *, inverse=False):
     """Round a reduction or inverse nil threshold half up, including exact ties."""
-    # A reform can compute 0.55 - 0.1 or 1 / 3. The nearest fraction in
-    # millionths removes the float noise and keeps the products in 64 bits.
-    ratio = Fraction(str(rate)).limit_denominator(1_000_000)
-    if inverse:
-        ratio = 1 / ratio
-    return (pennies * ratio.numerator + ratio.denominator // 2) // ratio.denominator
+    ratio = 1 / _ratio(rate) if inverse else _ratio(rate)
+    # Python's integers can't overflow, whatever the rate's denominator.
+    product = pennies.astype(object) * ratio.numerator
+    rounded = (product + ratio.denominator // 2) // ratio.denominator
+    return np.minimum(rounded, MOST_PENCE).astype(np.int64)
+
+
+def taper_rate(benunit, period, parameters):
+    """The earnings taper in force on the first day of the assessment period.
+
+    The parameter holds one rate for each year, taken on 30 April, so read the
+    month's rate from the dates it was set for. A change made straight to the
+    annual parameter, by a one-month reform key or a structural reform, wins.
+    """
+    from policyengine_uk.tax_benefit_system import projected_timelines
+
+    annual = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
+    system = benunit.simulation.tax_benefit_system
+    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+    dated = timelines["gov.dwp.universal_credit.means_test.reduction_rate"]
+
+    def on(day):
+        return next(entry.value for entry in dated if entry.instant_str <= day)
+
+    if annual != on(f"{period.start.year}-04-30"):
+        return annual
+    return on(str(period.start))
 
 
 def set_assessment_input(holder, period, array, *args, **kwargs):

@@ -2,6 +2,8 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
+import numpy as np
+import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -239,14 +241,8 @@ def test_round_half_penny_up_and_do_not_reuse_carry():
 def test_only_single_month_inputs_can_supply_a_claim(span, fact, amount):
     row = _history()
     row[fact] = {span: amount}
-    if span == "2022":
-        with pytest.raises(ValueError, match="one calendar month"):
-            _simulate(row)
-    else:
-        # A multi-month period key must not satisfy either monthly read.
-        sim = _simulate(row)
-        assert not sim.calculate("uc_first_reclaim_supported", "2022-07")[0]
-        assert not sim.calculate("uc_first_reclaim_surplus", "2022-07")[0]
+    with pytest.raises(ValueError, match="one calendar month"):
+        _simulate(row)
 
 
 def test_mid_month_history_is_rejected_before_building_the_simulation():
@@ -378,45 +374,51 @@ def test_core_mid_month_default_cannot_supply_july(route):
     assert not sim.calculate("uc_first_reclaim_supported", "2022-07").any()
 
 
+@pytest.mark.parametrize("value", [0, 500, None])
 @pytest.mark.parametrize("key", ["month:2022-07-01", "month:2022-07"])
-def test_first_day_spelling_preserves_both_households(key):
-    rows = [_history(), _history()]
-    for row in rows:
-        earnings = row["uc_reclaim_earnings"]
-        earnings[key] = earnings.pop("2022-07")
-    _assert_july(_simulate(*rows), [True, True], [391.07, 391.07], [119.82, 119.82])
-
-
-@pytest.mark.parametrize("key", ["month:2022-07-01", "month:2022-07"])
-def test_first_day_spelling_on_earnings_axis(key):
+@pytest.mark.parametrize(
+    "route", ["family", "flat", "axis", "default", "data frame", "set_input"]
+)
+def test_a_month_has_one_spelling(route, key, value):
+    # Core keeps inputs under the text supplied, so one household's second
+    # spelling could replace another household's amount.
+    name = "uc_reclaim_earnings"
     history = _history()
-    del history["uc_reclaim_earnings"]["2022-07"]
-    situation = _situation(history)
-    situation["axes"] = [
-        [dict(name="uc_reclaim_earnings", period=key, min=0, max=500, count=2)]
-    ]
-    _assert_july(
-        Simulation(situation=situation), [True, True], [391.07, 391.07], [119.82, 0]
-    )
+    history[name][key] = value
+    with pytest.raises(ValueError, match=f"as '2022-07', not '{key}'"):
+        if route == "family":
+            _simulate(_history(), history)
+        elif route == "flat":
+            Simulation(situation=history)
+        elif route == "axis":
+            situation = _situation(_history())
+            situation["axes"] = [[dict(name=name, period=key, min=0, max=1, count=2)]]
+            Simulation(situation=situation)
+        elif route == "default":
+            builder = SimulationBuilder()
+            builder.default_period = key
+            history[name] = value
+            builder.build_from_dict(
+                CountryTaxBenefitSystem(), _situation(_history(), history)
+            )
+        elif route == "data frame":
+            ids = {
+                f"{column}__2022": [1]
+                for column in (
+                    "person_id",
+                    "benunit_id",
+                    "household_id",
+                    "person_benunit_id",
+                    "person_household_id",
+                )
+            }
+            Simulation(dataset=pd.DataFrame({**ids, f"{name}__{key}": [value]}))
+        else:
+            _simulate(_history()).set_input(name, key, [value])
 
 
-@pytest.mark.parametrize("null_first", [True, False])
-def test_null_spelling_of_a_month_keeps_the_supplied_amount(null_first):
-    history = _history()
-    spellings = [("month:2022-07-01", None), ("2022-07", 0)]
-    earnings = history["uc_reclaim_earnings"]
-    del earnings["2022-07"]
-    earnings.update(spellings if null_first else spellings[::-1])
-    _assert_july(_simulate(history), [True], [391.07], [119.82])
-
-
-def test_two_spellings_of_a_month_must_agree():
-    history = _history()
-    history["uc_reclaim_earnings"]["month:2022-07-01"] = 0
-    _assert_july(_simulate(history), [True], [391.07], [119.82])
-    history["uc_reclaim_earnings"]["month:2022-07-01"] = 500
-    with pytest.raises(ValueError, match="two values for 2022-07: 0, 500"):
-        _simulate(history)
+def test_amounts_and_stages_survive_the_flat_route():
+    _assert_july(Simulation(situation=_history()), [True], [391.07], [119.82])
 
 
 @pytest.mark.parametrize(
@@ -430,6 +432,9 @@ def test_two_spellings_of_a_month_must_agree():
         # £334.91 x 3 = £1,004.73. £4,000 - £1,004.73 - £2,500 = £495.27.
         # £334.91 - £495.27 / 3 = £169.82.
         (1 / 3, 4_000, True, 495.27, 169.82),
+        # £334.91 / .6666667 = £502.36497, so £502.36. The surplus is £497.64
+        # and July loses £331.76. Two thirds would give £497.63 and £3.16.
+        (0.6666667, 3_500, True, 497.64, 3.15),
         # Earnings never end an award without a taper.
         (0, 3_500, False, 0, 0),
     ],
@@ -441,6 +446,61 @@ def test_taper_reform(taper, june, supported, surplus, award):
         reform={path: {"2022-01-01.2023-12-31": taper}},
     )
     _assert_july(sim, [supported], [surplus], [award])
+
+
+@pytest.mark.parametrize(
+    "key,taper,supported,surplus,award",
+    [
+        # June's 55% still leaves £391.07. Without a taper July pays in full.
+        ("2022-07-01.2022-07-31", 0, True, 391.07, 334.91),
+        # Earnings couldn't have ended June's award.
+        ("2022-06-01.2022-06-30", 0, False, 0, 0),
+        # 45% in June leaves £255.76, and July takes 55% of it, £140.67.
+        ("2022-06-01.2022-06-30", 0.45, True, 255.76, 194.24),
+        # A one-month key changes the annual rate for that month alone.
+        ("2022-07", 0, True, 391.07, 334.91),
+        ("2022-08-01.2100-12-31", 0, True, 391.07, 119.82),
+    ],
+)
+def test_each_assessment_uses_its_own_months_taper(
+    key, taper, supported, surplus, award
+):
+    path = "gov.dwp.universal_credit.means_test.reduction_rate"
+    reformed = Simulation(situation=_situation(_history()), reform={path: {key: taper}})
+    _assert_july(reformed, [supported], [surplus], [award])
+    # The annual award keeps its own convention: the rate on 30 April.
+    annual = "universal_credit_pre_benefit_cap"
+    assert reformed.calculate(annual, 2022) == _simulate(_history()).calculate(
+        annual, 2022
+    )
+
+
+def test_next_years_taper_leaves_this_years_winter_claims_alone():
+    path = "gov.dwp.universal_credit.means_test.reduction_rate"
+    winter = {
+        name: {"2023-01": values["2022-06"], "2023-02": values["2022-07"]}
+        for name, values in _history().items()
+    }
+    sim = Simulation(
+        situation=_situation(winter), reform={path: {"2023-04-06.2100-12-31": 0.2}}
+    )
+    assert sim.calculate("uc_first_reclaim_surplus", "2023-02")[0] == pytest.approx(
+        391.07, abs=0.001
+    )
+    award = sim.calculate("uc_first_reclaim_pre_benefit_cap", "2023-02")[0]
+    assert award == pytest.approx(119.82, abs=0.001)
+
+
+def test_extreme_amounts_cannot_overflow():
+    # A 0.999999 taper on £100 billion must exhaust the award.
+    path = "gov.dwp.universal_credit.means_test.reduction_rate"
+    sim = Simulation(
+        situation=_situation(*[_history(july=pay) for pay in (1e11, 1e300)]),
+        reform={path: {"2022-01-01.2023-12-31": 0.999999}},
+    )
+    award = sim.calculate("uc_first_reclaim_pre_benefit_cap", "2022-07")
+    assert sim.calculate("uc_first_reclaim_supported", "2022-07").all()
+    np.testing.assert_array_equal(award, 0)
 
 
 def test_disregard_uses_new_claim_month_only():

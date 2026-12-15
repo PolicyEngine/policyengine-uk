@@ -29,7 +29,11 @@ from policyengine_core.tools.hugging_face import (
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
-from policyengine_uk.utils.uc_reclaim import RECLAIM_VARIABLES, check_reclaim_start
+from policyengine_uk.utils.uc_reclaim import (
+    RECLAIM_VARIABLES,
+    check_reclaim_input,
+    check_reclaim_start,
+)
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
     uk_fiscal_year_period,
@@ -835,9 +839,10 @@ class Simulation(CoreSimulation):
         self._capture_cgt_supplied_inputs()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
-        # Flat situations and later edits bypass preprocess_situation.
+        # Flat situations, data frames and later edits bypass
+        # preprocess_situation.
         if variable_name in RECLAIM_VARIABLES:
-            check_reclaim_start(period)
+            check_reclaim_input(period)
         if variable_name in REGISTERED_DRAW_NAMES:
             # Before core stores anything: never during a calculation, and
             # never over a value calculated from an earlier state.

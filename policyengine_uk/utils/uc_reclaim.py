@@ -1,4 +1,4 @@
-"""Check UC assessment starts before Core keys a month by year and month."""
+"""Check UC reclaim months before Core keys a month by year and month."""
 
 from policyengine_core.periods import period as parse_period
 
@@ -19,47 +19,47 @@ RECLAIM_VARIABLES = frozenset(
 
 
 def check_reclaim_start(period):
+    """Refuse to read from a date other than the first of a month."""
     # Parse the original key. str(Period) has already lost a monthly start day.
     if period is None:
-        return None
-    parsed = parse_period(period)
-    if parsed.start.day != 1:
+        return
+    if parse_period(period).start.day != 1:
         raise ValueError(
             "Use one calendar month starting on the first for UC reclaims."
         )
-    return parsed
 
 
-def _by_month(name, values):
-    """Merge every spelling of a period as Core would: a null sets nothing."""
-    merged = {}
-    for key, value in values.items():
-        month = str(check_reclaim_start(key))
-        known = merged.get(month)
-        if known is not None and value is not None and known != value:
-            raise ValueError(f"{name} has two values for {month}: {known}, {value}.")
-        merged[month] = known if value is None else value
-    return merged
+def check_reclaim_input(period):
+    """Accept one calendar month, written one way.
+
+    Core keeps inputs under the text supplied, so a second spelling of a month
+    could replace another household's amount.
+    """
+    check_reclaim_start(period)
+    parsed = parse_period(period)
+    if parsed.unit != "month" or parsed.size != 1:
+        raise ValueError("Supply each UC reclaim input for one calendar month.")
+    if str(period) != str(parsed):
+        raise ValueError(
+            f"Write this UC reclaim month as {str(parsed)!r}, not {str(period)!r}."
+        )
 
 
-def normalize_reclaim_situation(situation, default_period):
-    """Validate dates and use Core's storage keys on the builder's private copy."""
+def check_reclaim_situation(situation, default_period):
+    """Check every reclaim month in a situation that describes its entities."""
     benunits = situation.get("benunits")
-    if isinstance(benunits, dict):
-        for unit in benunits.values():
-            if not isinstance(unit, dict):
-                continue
-            for name in RECLAIM_VARIABLES.intersection(unit):
-                values = unit[name]
-                if isinstance(values, dict):
-                    # Core looks up the supplied spelling but buffers str(Period).
-                    unit[name] = _by_month(name, values)
-                else:
-                    check_reclaim_start(default_period)
+    for unit in benunits.values() if isinstance(benunits, dict) else ():
+        if not isinstance(unit, dict):
+            continue
+        for name in RECLAIM_VARIABLES.intersection(unit):
+            values = unit[name]
+            for month in values if isinstance(values, dict) else [default_period]:
+                if month is not None:
+                    check_reclaim_input(month)
 
     for dimension in situation.get("axes") or ():
         for axis in dimension:
             if isinstance(axis, dict) and axis.get("name") in RECLAIM_VARIABLES:
-                start = check_reclaim_start(axis.get("period", default_period))
-                if start is not None:
-                    axis["period"] = str(start)
+                month = axis.get("period", default_period)
+                if month is not None:
+                    check_reclaim_input(month)

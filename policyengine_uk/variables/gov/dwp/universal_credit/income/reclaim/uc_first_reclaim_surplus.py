@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.income.reclaim._amounts import (
     is_reclaim_month,
     pence,
+    taper_rate,
     tapered,
 )
 
@@ -32,7 +33,7 @@ class uc_first_reclaim_surplus(Variable):
         earnings = pence(benunit("uc_reclaim_earnings", previous))
         # U = 0 in this scope. Reg. 54A(6) uses the old assessment's facts,
         # while SI 2015/345 reg. 5 keys the disregard to the new claim.
-        rate = parameters(previous).gov.dwp.universal_credit.means_test.reduction_rate
+        rate = taper_rate(benunit, previous, parameters)
         if rate <= 0:
             # Earnings never end an award, so no nil threshold exists.
             return benunit.empty_array()
