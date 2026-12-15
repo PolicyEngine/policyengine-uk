@@ -191,17 +191,16 @@
     # £30.274 a year, payable for 183 days of 365.
     housing_benefit: 15.18
 
-- name: An award less than a penny a year short of 49.5p a week is payable
+- name: An award less than a penny a year short of 49.5p a week is not payable
   period: 2025
   absolute_error_margin: 0.001
   input:
     <<: *tapered
-    # £4,086 - 65% x (£11,033.16 - £4,786.60) = £25.736. The model allows a
-    # tenth of a penny a week, because an exact award can come out low.
+    # £4,086 - 65% x (£11,033.16 - £4,786.60) = £25.736, or 49.49p a week.
     rent: 4086
     private_pension_income: 11033.16
   output:
-    housing_benefit: 25.736
+    housing_benefit: 0
 
 - name: An award of exactly 49.5p a week is payable at a high income
   period: 2025
@@ -289,10 +288,29 @@
     income_tax: 0
     national_insurance: 0
   output:
-    # £25.74 a year before 5 October, for 182 days of 365, then £2,101.31.
+    # £25.74 a year before 5 October, for 182 days of 365. Then the £66.41
+    # weekly disregard gives £4,062.89 - 65% x £3,017.68 = £2,101.40.
     housing_benefit_entitlement: 1066.41
 
-- name: An award of 49.47p a week at a high income is payable
+- name: A part of the year just short of 49.5p a week is not payable
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *council
+    age: 24
+    rent: 4062.89
+    in_specified_or_temporary_accommodation: true
+    # A penny a year more than the case above: £25.7335 before 5 October.
+    employment_income: 8300.24
+    self_employment_income: 2104.57
+    weekly_hours: 12
+    income_tax: 0
+    national_insurance: 0
+  output:
+    # £2,101.39 a year from 5 October, for 183 days of 365.
+    housing_benefit_entitlement: 1053.57
+
+- name: An award of 49.47p a week at a high income is not payable
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -303,7 +321,21 @@
     housing_benefit_applicable_amount: 16386.24
     housing_benefit_applicable_income: 66786.48
   output:
-    housing_benefit_entitlement: 25.724
+    housing_benefit_entitlement: 0
+
+- name: An award just short of 49.5p a week after a deduction for meals is not payable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £11,065.54 - £1,939.60 - 65% x (£18,968.91 - £4,968.60) = £25.7385.
+    rent: 11065.54
+    meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    housing_benefit_applicable_amount: 4968.60
+    housing_benefit_applicable_income: 18968.91
+  output:
+    housing_benefit_meals_deduction: 1939.60
+    housing_benefit_entitlement: 0
 
 - name: A reform to the minimum applies to the weekly award
   period: 2025

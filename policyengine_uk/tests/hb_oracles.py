@@ -8,15 +8,15 @@ import numpy as np
 HALF = Fraction(1, 2)
 
 
-def payable_hb(annual, model=None):
-    """49.5p is the first weekly amount rounding up to 50p (regs 75, 80).
-    The model allows a tenth of a penny a week, so it pays from 49.4p, or
-    £25.688 a year. With ``model``, its own awards, accept either answer
-    within a penny a year of that, where 32-bit amounts can't tell."""
-    pays = annual >= 25.688 - 1e-6
-    if model is not None:
-        pays = np.where(np.abs(annual - 25.688) < 0.01, model > 0, pays)
-    return np.where(pays, annual, 0)
+def to_the_penny(stored):
+    """A year's 32-bit amount to the nearest penny, in 64 bits."""
+    return np.round(np.asarray(stored, dtype=float), 2)
+
+
+def payable_hb(annual):
+    """49.5p, or £25.74 a year, is the first weekly amount rounding up to 50p
+    (regs 75, 80). Work out ``annual`` from amounts to the penny."""
+    return np.where(np.round(annual, 6) >= 25.74, annual, 0)
 
 
 def hb_share(annual, shares):

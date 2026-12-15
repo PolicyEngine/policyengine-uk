@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -13,13 +14,15 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
-def _payable_award(award, minimum):
+def _payable_award(award, exact_pence, minimum):
     """Nothing where the weekly award, to the nearest penny, is below the
-    minimum (regs 75 and 80(8))."""
-    # Allow a tenth of a penny a week. The amounts behind the award are
-    # 32-bit numbers, so one of exactly 49.5p a week can come out low.
-    pence = award.astype(np.float64) * 100 / WEEKS_IN_YEAR + 0.1
-    weekly = np.floor(pence + 0.5) / 100
+    minimum (regs 75 and 80(8)).
+
+    ``award`` adds up 32-bit numbers, so one of exactly 49.5p a week can come
+    out low. ``exact_pence`` is the same award worked out in whole pence a
+    year, and decides whether it is payable."""
+    # Rounding to a millionth of a penny removes only 64-bit noise.
+    weekly = np.floor(np.round(exact_pence, 6) / WEEKS_IN_YEAR + 0.5) / 100
     return where(weekly < minimum, 0, max_(0, award))
 
 
@@ -39,9 +42,10 @@ class housing_benefit_entitlement(Variable):
         "nearest penny (half up), is below the 50p minimum, and the unrounded "
         "award otherwise. The regulations let a council round fractions of a "
         "penny where appropriate (reg 80(8)), and this assumes it does so "
-        "before it tests the minimum. An award within a tenth of a penny a "
-        "week of that counts as reaching it, because the model's 32-bit "
-        "numbers can make an exact award come out slightly low. Annual earnings, rent, "
+        "before it tests the minimum. For the test, take the year's rent, "
+        "meals, non-dependant deductions, income and applicable amount to the "
+        "nearest penny, so 32-bit storage can't move an award across the "
+        "line. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "
@@ -92,13 +96,11 @@ class housing_benefit_entitlement(Variable):
         # or the rent less meals after a rent officer's board and attendance
         # finding (reg 13C(5)(e), 13(7)). Otherwise charges for meals are not
         # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
-        rent_less_meals = max_(
-            0,
-            benunit("benunit_rent", period)
-            - benunit("housing_benefit_meals_deduction", period),
-        )
+        rent = benunit("benunit_rent", period)
+        meals = benunit("housing_benefit_meals_deduction", period)
         lha_eligible = benunit("LHA_eligible", period)
-        eligible_rent = where(lha_eligible, benunit("LHA_cap", period), rent_less_meals)
+        lha_cap = benunit("LHA_cap", period)
+        eligible_rent = where(lha_eligible, lha_cap, max_(0, rent - meals))
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).
@@ -113,6 +115,21 @@ class housing_benefit_entitlement(Variable):
         hb = parameters(period).gov.dwp.housing_benefit
         withdrawal_rate = hb.means_test.withdrawal_rate
         minimum = hb.minimum_weekly_amount
+        maximum_pence = where(
+            lha_eligible,
+            whole_pence(lha_cap),
+            max_(0, whole_pence(rent) - whole_pence(meals)),
+        ) - whole_pence(non_dep_deductions)
+
+        def payable_award(assessed_income):
+            taper = max_(0, assessed_income - applicable_amount) * withdrawal_rate
+            excess_pence = whole_pence(assessed_income) - whole_pence(applicable_amount)
+            return _payable_award(
+                maximum_housing_benefit - taper,
+                maximum_pence - max_(0, excess_pence) * withdrawal_rate,
+                minimum,
+            )
+
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
             benunit,
@@ -120,8 +137,7 @@ class housing_benefit_entitlement(Variable):
             "housing_benefit_applicable_income",
             housing_benefit_applicable_income.formula,
         ):
-            taper = max_(0, income - applicable_amount) * withdrawal_rate
-            return _payable_award(maximum_housing_benefit - taper, minimum)
+            return payable_award(income)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
@@ -151,8 +167,5 @@ class housing_benefit_entitlement(Variable):
                     ),
                 ),
             )
-            taper = max_(0, segment_income - applicable_amount) * withdrawal_rate
-            annual_award = annual_award + share * _payable_award(
-                maximum_housing_benefit - taper, minimum
-            )
+            annual_award = annual_award + share * payable_award(segment_income)
         return annual_award

@@ -55,7 +55,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
-from policyengine_uk.tests.hb_oracles import payable_hb
+from policyengine_uk.tests.hb_oracles import payable_hb, to_the_penny
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -268,7 +268,10 @@ def maximum_housing_benefit(values):
     rent = values["benunit_rent"]
     lha = values["LHA_eligible"].astype(bool)
     capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return payable_hb(capped_rent - values["housing_benefit_non_dep_deductions"])
+    return payable_hb(
+        to_the_penny(capped_rent)
+        - to_the_penny(values["housing_benefit_non_dep_deductions"])
+    )
 
 
 def passported(values):

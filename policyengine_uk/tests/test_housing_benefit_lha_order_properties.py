@@ -44,7 +44,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tests.hb_oracles import payable_hb
+from policyengine_uk.tests.hb_oracles import payable_hb, to_the_penny
 
 YEAR = 2026
 # Engine values are float32; 0.05 covers rounding on amounts up to 100,000.
@@ -166,8 +166,11 @@ EXACTLY_PAYABLE = dict(
     income=18_360.40,
     non_dep_deductions=0.0,
 )
-# 25.7395 a year, within the penny the model allows.
-ALMOST_PAYABLE = {**EXACTLY_PAYABLE, "rent": 3_925.85, "income": 18_000.17}
+# 25.7395 and 25.7335 a year, which round to 49p a week.
+ALMOST_PAYABLE = [
+    {**EXACTLY_PAYABLE, "rent": 3_925.85, "income": 18_000.17},
+    {**EXACTLY_PAYABLE, "income": 18_360.41},
+]
 
 
 def calculate(population):
@@ -252,7 +255,7 @@ def old_entitlement(values):
 @PROPERTY_SETTINGS
 @given(POPULATION)
 @example(DIFFERENCE_EXAMPLES)
-@example([EXACTLY_PAYABLE, ALMOST_PAYABLE])
+@example([EXACTLY_PAYABLE, *ALMOST_PAYABLE])
 def test_bounds_closed_form_and_differential(population):
     values = calculate(population)
     hb = values["housing_benefit_entitlement"]
@@ -272,8 +275,7 @@ def test_bounds_closed_form_and_differential(population):
     expected = payable_hb(
         values["eligible_rent"]
         - values["housing_benefit_non_dep_deductions"]
-        - values["taper"],
-        hb,
+        - values["taper"]
     )
     assert np.allclose(hb, expected, atol=TOLERANCE), population
 
@@ -281,15 +283,13 @@ def test_bounds_closed_form_and_differential(population):
     old = old_entitlement(values)
     rent_excess = rent - values["LHA_cap"]
     agree = ~lha | (rent_excess <= 0) | (values["taper"] == 0) | (old == 0)
-    assert np.allclose(hb[agree], payable_hb(old[agree], hb[agree]), atol=TOLERANCE), (
-        population
-    )
+    assert np.allclose(hb[agree], payable_hb(old[agree]), atol=TOLERANCE), population
     assert np.all(hb <= old + TOLERANCE)
     # Intended difference: the taper now comes off the LHA, not the rent.
     difference = np.where(
         lha, np.minimum(np.minimum(rent_excess, values["taper"]), old), 0
     )
-    assert np.allclose(hb, payable_hb(old - difference, hb), atol=TOLERANCE), population
+    assert np.allclose(hb, payable_hb(old - difference), atol=TOLERANCE), population
 
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
@@ -415,7 +415,7 @@ def end_to_end(population):
         situation={"people": people, "benunits": benunits, "households": households}
     )
     values = {
-        variable: np.asarray(sim.calculate(variable, YEAR), dtype=float)
+        variable: to_the_penny(sim.calculate(variable, YEAR))
         for variable in [
             "housing_benefit",
             "housing_benefit_eligible",
@@ -454,8 +454,7 @@ def test_end_to_end_pension_age_housing_benefit(population):
     eligible_rent = np.where(lha, values["LHA_cap"], rent)
     hb = values["housing_benefit"]
     expected = payable_hb(
-        eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
-        hb,
+        eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"]
     )
     eligible = values["housing_benefit_eligible"].astype(bool)
     assert np.allclose(hb[eligible], expected[eligible], atol=TOLERANCE), population
