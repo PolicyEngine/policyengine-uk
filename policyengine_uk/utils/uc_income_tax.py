@@ -4,6 +4,7 @@ Shared by uc_income_tax_on_earnings and uc_income_tax_on_trade, so both
 take the same slice of the same tax computation.
 """
 
+import numpy as np
 from policyengine_core.model_api import add, max_
 
 from policyengine_uk.utils.income_tax import calc_main_income_tax
@@ -26,6 +27,41 @@ def earnings_tax_reductions(person, period, parameters):
             0, person(property_relief, period) - person("property_income_tax", period)
         )
     return reductions
+
+
+def _taxable_earnings_components(p, include_trade):
+    """Earnings included in the UC tax estimate under the current rules."""
+    components = ["taxable_employment_income", "taxable_miscellaneous_income"]
+    if include_trade:
+        components.append("taxable_self_employment_income")
+    bi = p.gov.contrib.ubi_center.basic_income.interactions
+    if bi.include_in_means_tests and bi.include_in_taxable_income:
+        components.append("basic_income")
+    exclusions = p.gov.hmrc.income_tax.earned_taxable_income_exclusions
+    return [name for name in components if name not in exclusions]
+
+
+def uc_payroll_report(person, period, parameters):
+    """Return payroll tax and the people for whom it replaces the UC estimate."""
+    reported = person("employment_income_tax_paid", period)
+    eligible = np.isfinite(reported) & (reported >= 0)
+    if not eligible.any():
+        return reported, eligible
+
+    eligible &= (
+        (person("employment_income", period) > 0)
+        | (person("statutory_sick_pay", period) > 0)
+        | (person("statutory_maternity_pay", period) > 0)
+        | (person("statutory_paternity_pay", period) > 0)
+    )
+    # Trade tax is deducted separately. Keep the estimate if it also
+    # covers other earnings that the employer's report cannot identify.
+    for component in _taxable_earnings_components(
+        parameters(period), include_trade=False
+    ):
+        if component != "taxable_employment_income":
+            eligible &= person(component, period) == 0
+    return reported, eligible
 
 
 def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
@@ -61,18 +97,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings_components = ["taxable_employment_income", "taxable_miscellaneous_income"]
-    if include_trade:
-        earnings_components.append("taxable_self_employment_income")
-    # Match the gross earnings in uc_individual_earned_income_before_mif.
-    bi = p.gov.contrib.ubi_center.basic_income.interactions
-    if bi.include_in_means_tests and bi.include_in_taxable_income:
-        earnings_components.append("basic_income")
-    earnings = add(
-        person,
-        period,
-        [variable for variable in earnings_components if variable not in exclusions],
-    )
+    earnings = add(person, period, _taxable_earnings_components(p, include_trade))
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the
