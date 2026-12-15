@@ -1972,3 +1972,157 @@ def test_routed_unknown_dated_formulas_keep_conservative_error_bounds():
     bound = _held_error(person, period, income_tax, "round6_formula_amount", {})
     assert np.isfinite(bound).all() and (bound < 0.005).all()
     assert (np.abs(actual - 7.89) <= bound + 1e-12).all()
+
+
+@pytest.mark.parametrize("raises", (False, True), ids=("entitlement", "error"))
+def test_capital_entitlement_foreign_read_keeps_returned_array_current(
+    monkeypatch, raises
+):
+    from policyengine_core.periods import period as as_period
+
+    from policyengine_uk.entities import BenUnit
+    from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_assessable_capital import (
+        entitlement_at_capital,
+    )
+
+    candidate = np.array([1_234.56], dtype=np.float32)
+    failure = ValueError("controlled capital-entitlement formula failure")
+
+    class round6_capital_entitlement_read(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR
+        label = "Controlled foreign capital-entitlement read"
+
+        def formula(benunit, period):
+            return entitlement_at_capital(benunit, period, candidate)
+
+    class probe(Reform):
+        def apply(self):
+            self.add_variable(round6_capital_entitlement_read)
+
+    simulation = _foreign_read_parent(wages=(0, 0, 0))
+    simulation.apply_reform(probe)
+    genuine_capital = {2025: 4_321.25, 2026: 8_765.50}
+    for year, amount in genuine_capital.items():
+        simulation.set_input("pension_credit_assessable_capital", year, [amount])
+        # Declared eligibility keeps this synthetic control at the expensive
+        # formula boundary; the separate pension-age control uses real rules.
+        simulation.set_input("is_pension_credit_eligible", year, [True])
+    inputs = simulation.to_input_dataframe().copy(deep=True)
+    branches = simulation.branches.copy()
+    run_formula = type(simulation)._run_formula
+    checked = []
+
+    def controlled_entitlement(self, variable, population, period):
+        if self.branch_name.startswith("pension_credit_capital_rounding") and (
+            variable.name == "pension_credit_entitlement"
+        ):
+            actual = population("pension_credit_assessable_capital", period)
+            np.testing.assert_array_equal(actual, candidate)
+            checked.append(period.start.year)
+            if raises:
+                raise failure
+            # A controlled formula result tied to the real branch input,
+            # rather than a statutory entitlement expectation.
+            return actual
+        return run_formula(self, variable, population, period)
+
+    monkeypatch.setattr(type(simulation), "_run_formula", controlled_entitlement)
+    try:
+        for year in (2026, 2025, 2026):
+            period = as_period(year)
+            with simulation._reported_benefit_context(period):
+                if raises:
+                    with pytest.raises(ValueError) as caught:
+                        simulation.calculate("round6_capital_entitlement_read", year)
+                    assert caught.value is failure
+                else:
+                    equals(
+                        money(simulation, "round6_capital_entitlement_read", year),
+                        candidate,
+                    )
+                    cached = simulation.get_array(
+                        "round6_capital_entitlement_read", year
+                    )
+                    assert cached is not None, (
+                        "The foreign capital comparison invalidated its returned result"
+                    )
+                    equals(cached, candidate)
+            equals(simulation.get_array("child_benefit", 2026), [666])
+            assert simulation.branches.keys() == branches.keys()
+        assert {2025, 2026} <= set(checked)
+    finally:
+        for year, amount in genuine_capital.items():
+            equals(
+                simulation.get_array("pension_credit_assessable_capital", year),
+                [amount],
+            )
+        _assert_foreign_read_parent(simulation, inputs, branches, wages=(0, 0, 0))
+
+
+def test_pension_age_capital_penny_edge_uses_real_entitlement_comparison(monkeypatch):
+    from policyengine_core.periods import period as as_period
+
+    from policyengine_uk.tests.test_pension_credit_reported_capital_properties import (
+        simulate,
+    )
+
+    # Reuse the upstream pension-age rounding household. These are household
+    # inputs; the capital boundary and all reference awards use current rules.
+    year = 2025
+    people = {"p": {"age": 80, "state_pension": 10_900, "esa_contrib": 1_300}}
+    units = [{"members": ["p"], "reported": -1}]
+    simulation = simulate(people, units, {"owned_land": 0})
+    period = as_period(year)
+    policy = simulation.tax_benefit_system.parameters(
+        period
+    ).gov.dwp.pension_credit.income.capital
+    land = round(policy.lower_threshold / (1 - policy.sale_expenses.rate), 2) + 0.01
+    simulation.set_input("owned_land", year, [land])
+    inputs = simulation.to_input_dataframe().copy(deep=True)
+    branches = simulation.branches.copy()
+
+    variable = simulation.tax_benefit_system.variables[
+        "pension_credit_assessable_capital"
+    ]
+    namespace = variable.get_formula(period).__globals__
+    entitlement_at_capital = namespace["entitlement_at_capital"]
+    compared = []
+
+    def observe(benunit, when, capital):
+        # Delegate every real policy calculation; record only which genuine
+        # candidate arrays the upstream formula actually compares.
+        award = entitlement_at_capital(benunit, when, capital)
+        compared.append((np.asarray(capital).copy(), np.asarray(award).copy()))
+        return award
+
+    monkeypatch.setitem(namespace, "entitlement_at_capital", observe)
+    capital = money(simulation, "pension_credit_assessable_capital", year)
+    award = money(simulation, "pension_credit_entitlement", year)
+    assert compared, "The nonzero penny edge must exercise the actual candidate helper"
+    lower = np.array([policy.lower_threshold], dtype=np.float32)
+    upper = np.array([policy.lower_threshold + 0.01], dtype=np.float32)
+    assert any(np.array_equal(candidate, lower) for candidate, _ in compared)
+    assert any(np.array_equal(candidate, upper) for candidate, _ in compared)
+
+    reference_awards = []
+    for candidate in (lower, upper):
+        reference = simulate(people, units, {"owned_land": land})
+        reference.set_input("pension_credit_assessable_capital", year, candidate)
+        reference_awards.append(money(reference, "pension_credit_entitlement", year))
+        equals(
+            reference.get_array("pension_credit_assessable_capital", year), candidate
+        )
+        equals(reference.get_array("owned_land", year), [land])
+        assert not reference.branches
+    lower_award, upper_award = reference_awards
+    assert (upper_award > lower_award).all()
+    assert (upper_award > 0).all()
+    np.testing.assert_array_equal(capital, upper)
+    np.testing.assert_allclose(award, upper_award, atol=0.002, rtol=0)
+    assert (capital > 0).all()
+    equals(simulation.get_array("owned_land", year), [land])
+    assert simulation.branches.keys() == branches.keys()
+    assert all(simulation.branches[name] is branch for name, branch in branches.items())
+    pd.testing.assert_frame_equal(simulation.to_input_dataframe(), inputs)
