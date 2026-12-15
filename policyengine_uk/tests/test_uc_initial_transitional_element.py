@@ -159,9 +159,9 @@ def _migration_frame():
     )
 
 
-def test_missing_dataframe_flag_does_not_establish_a_qualifying_claim():
+def test_dataframe_flag_decides_each_claim():
     frame = _migration_frame()
-    frame["uc_qualifying_migration_claim__2025"] = [True, np.nan]
+    frame["uc_qualifying_migration_claim__2025"] = [True, False]
 
     sim = Simulation(dataset=frame)
     np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])

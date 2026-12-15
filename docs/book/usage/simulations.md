@@ -246,10 +246,6 @@ print(sim.calculate("council_tax", 2025))  # One value per household
   benefit unit and household of their own.
 - A benefit unit or household variable takes the value on its members' rows,
   which must all hold the same value.
-- A missing cell in a boolean column counts as `False`. The stored student
-  loan decision (`would_claim_student_loan`) requires a value on every row
-  if the column is present. Omitting a column leaves the variable's usual
-  formula or default in effect.
 - Identifiers are whole numbers, and each person's `person_id` is their own.
 - The simulation's `dataset` is the `UKMultiYearDataset` the frame describes,
   with a year for each year the frame gives values for (identifier columns
