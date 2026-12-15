@@ -118,7 +118,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         # 2021/249 regs 38(4) and 42(4)), not on all the family's children.
         # Charges entered on an adult count towards the deduction at the
         # one-child cap.
-        expenses = person("childcare_expenses", period)
+        expenses = max_(person("childcare_expenses", period), 0)
         children_with_charges = benunit.sum(child & (expenses > 0))
         two_or_more = children_with_charges >= 2
         has_universal_credit = benunit(

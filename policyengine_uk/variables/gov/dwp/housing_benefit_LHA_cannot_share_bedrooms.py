@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_bedrooms_if_able_to_share,
     housing_benefit_child_bedrooms,
+    housing_benefit_couple_weights,
     housing_benefit_occupiers_total,
 )
 
@@ -53,13 +54,10 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         # (see housing_benefit_occupiers_total): one further bedroom per
         # couple, however many of its members qualify. As in the (a) bedroom,
         # a family counts as a couple only where both members are present.
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
-            "is_couple", period
-        )
         member = person("is_member_of_couple_who_cannot_share_bedroom", period)
-        qualifying_couple = couple & person.benunit.any(member)
-        couple_rooms = occupiers_total(claimant_or_partner & qualifying_couple) / 2
+        couple_rooms = occupiers_total(
+            housing_benefit_couple_weights(person, period) * person.benunit.any(member)
+        )
         extra = child_rooms + couple_rooms
         # Reg 13D(3), closing words: only if the dwelling has a bedroom
         # additional to those to which the claimant would be entitled if the

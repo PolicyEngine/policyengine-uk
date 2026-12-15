@@ -8,6 +8,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     HB_STATUTORY_PAY,
     legacy_applicable_income_tax,
 )
+from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
+    tax_on_disregarded_non_dependant_rent,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -72,7 +75,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # At working age councils treat ordinary income from capital as
         # capital (HB Regs 2006 reg 46(4), Sch 5 para 17). The separate Part 2
         # adjustment below applies HB (SPC) Regs 2006 Sch 5 paras 22 and 24.
-        "legacy_benefits_home_letting_income",
+        "housing_benefit_home_letting_income",
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
     # Add personal benefits, credits and total benefits to income
@@ -131,15 +134,27 @@ def hb_income_before_deductions(benunit, period, parameters):
     def estimated_tax(people):
         # The shared tax deduction uses the ordinary income sources and counts
         # the extra tax earnings cause, before the winter fuel payment charge.
-        # It keeps only the tax on Part 2 receipts the council counts.
-        return part_2_legacy_income_tax(
-            benunit,
-            period,
-            parameters,
-            people,
-            counted,
-            pension_disregard,
-            miscellaneous_disregard,
+        # It keeps only the tax on Part 2 receipts the council counts. Working-
+        # age rules leave out rent from non-dependants, so they leave out its
+        # tax too.
+        uncounted_rent_tax = where(
+            pension_age,
+            0,
+            tax_on_disregarded_non_dependant_rent(
+                benunit, period, people, housing_benefit=True
+            ),
+        )
+        return (
+            part_2_legacy_income_tax(
+                benunit,
+                period,
+                parameters,
+                people,
+                counted,
+                pension_disregard,
+                miscellaneous_disregard,
+            )
+            - uncounted_rent_tax
         )
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
@@ -189,8 +204,10 @@ class housing_benefit_applicable_income(Variable):
         "not prescribe this order. Tax on disregarded receipts is excluded. "
         "Councils exclude Part 2 capital from the capital limit and tariff "
         "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
-        "Rent for letting part of "
-        "the home stays income, less the sub-tenant disregard. Rent from other "
+        "Rent for letting part of the home stays income after disregards. "
+        "Working-age rules exclude payments from the claimant's "
+        "non-dependants and the tax on those payments in the absence of "
+        "earnings. Rent from other "
         "premises that councils disregard as capital also stays income, but the model "
         "cannot identify those premises. Under the general rules in Great "
         "Britain, the model can use reported payroll tax when employment "
@@ -216,6 +233,8 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/40",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/56",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/47",

@@ -1,4 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
+    CPS_SPLIT_ELECTION,
+    cps_debit_for_comparison,
+    cps_full_transfer_mask,
+    cps_income_split_choice,
+    statutory_marriage_allowance_value,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -89,9 +97,14 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
 
 
 # Choices settled with the election: the property allowance route is weighed
-# with the election each route would bring (ITTOIA 2005 s. 783BL). A branch
-# fixes these as inputs, as it fixes the election it represents.
-SETTLED_WITH_ELECTION = frozenset({"uses_property_allowance"})
+# with the election each route would bring (ITTOIA 2005 s. 783BL). Under the
+# CPS reforms, the caller's restored statutory debit and its choice to split
+# income are also settled before branching: the branch's inputs replace the
+# election and relinquishment that established them. A branch fixes these as
+# inputs, as it fixes the election it represents.
+SETTLED_WITH_ELECTION = frozenset(
+    {"uses_property_allowance", CPS_RESTORED_STATUTORY_DEBIT, CPS_SPLIT_ELECTION}
+)
 
 
 def hold(branch, period, held):
@@ -265,7 +278,9 @@ class makes_marriage_allowance_election(Variable):
                 return np.zeros(person.count, dtype=bool)
 
         spouse = person("is_marriage_allowance_spouse", period)
-        transferable = person("marriage_allowance_transferable_amount", period)
+        transferable = statutory_marriage_allowance_value(
+            person, "marriage_allowance_transferable_amount", period
+        )
         if not (spouse & (transferable > 0)).any():
             return np.zeros_like(spouse)
 
@@ -297,12 +312,31 @@ class makes_marriage_allowance_election(Variable):
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed
         )
+        # Under the CPS full transfer, a covered spouse's statutory
+        # transferable amount is nil (statutory_marriage_allowance_value), so
+        # electing could never save the couple anything.
+        covered = cps_full_transfer_mask(person, period)
+        if covered is not None:
+            could_elect = could_elect & ~covered
         if not could_elect.any():
             return np.zeros_like(spouse)
 
-        held = {
-            variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION
-        }
+        held = {}
+        # Resolve the caller's debit before the counterfactual inputs replace
+        # the election and relinquishment that established it.
+        restored_debit = cps_debit_for_comparison(person, period)
+        if restored_debit is not None:
+            held[CPS_RESTORED_STATUTORY_DEBIT] = restored_debit
+        # The CPS marriage-neutral reform also reads its split choice from
+        # the pooled savings, dividend, property and trade loss tax bases,
+        # not just from net income. Hold the choice itself so those bases
+        # cannot re-elect to split in the Marriage Allowance counterfactuals
+        # while net income still reflects the original choice.
+        if CPS_SPLIT_ELECTION in simulation.tax_benefit_system.variables:
+            held[CPS_SPLIT_ELECTION] = cps_income_split_choice(person, period)
+        held.update(
+            {variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION}
+        )
         # The property allowance route (ITTOIA 2005 s. 783BL) is settled
         # first, each route weighed with the election it would bring. The
         # election is then weighed under that route.
