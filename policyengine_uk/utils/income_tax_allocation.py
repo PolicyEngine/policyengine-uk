@@ -307,6 +307,9 @@ rate test. So both paths give the same result, and
 ``test_income_tax_allocation.py`` checks it.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
 from types import SimpleNamespace
 
 import numpy as np
@@ -439,6 +442,43 @@ ALLOCATED_EXCLUSIONS = (
 IGNORED_EXCLUSIONS = ("marriage_allowance",)
 
 
+_tax_position = ContextVar("tax_position", default=None)
+
+
+@contextmanager
+def share_allocation_in_tax_position(person, period):
+    """Share work only while pricing one fixed election counterfactual.
+
+    The branch has set all its inputs and is discarded after this comparison.
+    Both deduction formulas search for the same pair. The rate test reads the
+    same search inputs, but must still read the deductions Core actually
+    stored, including any supplied amounts and float32 rounding.
+
+    Nothing is kept on a population or simulation. A child counterfactual
+    has a different population, and an ordinary calculation after an input
+    change or deletion must always read the new values.
+    """
+    token = _tax_position.set((person, period, {}))
+    try:
+        yield
+    finally:
+        _tax_position.reset(token)
+
+
+def _once_per_tax_position(function):
+    @wraps(function)
+    def calculate(person, period, *args, **kwargs):
+        position = _tax_position.get()
+        if position is None or position[0] is not person or position[1] != period:
+            return function(person, period, *args, **kwargs)
+        results = position[2]
+        if function not in results:
+            results[function] = function(person, period, *args, **kwargs)
+        return results[function]
+
+    return calculate
+
+
 def _schedule(scale, gift, first=1, last=3):
     """Thresholds and rate steps of a marginal-rate scale, with the limits from
     index ``first`` up to ``last`` raised by the grossed-up Gift Aid gift (ITA
@@ -457,6 +497,7 @@ def _tax(income, schedule):
     return sum(step * np.maximum(income - t, 0) for t, step in zip(thresholds, steps))
 
 
+@_once_per_tax_position
 def _inputs(person, period, income_tax):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
@@ -1455,6 +1496,7 @@ def share_meets_marriage_allowance_rate_test(person, period, parameters):
     )[:, 0]
 
 
+@_once_per_tax_position
 def allocate_deductions(person, period, parameters):
     """Deductions against savings and dividend income in the share that gives
     the least Income Tax after the Marriage Allowance (ITA 2007 s. 25(2) and

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import share_allocation_in_tax_position
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -60,7 +61,9 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
     there, so without these values the branch would make that choice again
     for the counterfactual it represents. The branch reads the simulation's
     cached arrays, copying each as it first reads it, and is dropped
-    afterwards so a later period starts from a fresh branch.
+    afterwards so a later period starts from a fresh branch. Only after
+    all inputs are fixed can the two deductions share their allocation
+    search. A different cut or proposed receipt can change the share.
     """
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -82,7 +85,10 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
             )
         hold(branch, period, held)
         population = branch.populations["person"]
-        return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        with share_allocation_in_tax_position(population, period):
+            return {
+                variable: population(variable, period) for variable in BRANCH_OUTPUTS
+            }
     finally:
         del simulation.branches[name]
         release(branch)

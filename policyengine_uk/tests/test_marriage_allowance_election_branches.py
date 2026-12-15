@@ -46,6 +46,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as as_period
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils import income_tax_allocation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.utils.supplied_inputs import is_model_value
@@ -352,6 +353,33 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
+
+
+def test_each_election_position_searches_for_both_deductions_once(monkeypatch):
+    # The same couple is priced on each property route and once more on
+    # the chosen route. Each position needs its own inputs and one search,
+    # even though two deductions and the rate test read those inputs.
+    year = 2026
+    sim = Simulation(situation=situation(ELECTING_COUPLE, year))
+    inputs = income_tax_allocation._can_hide_an_excess
+    search = income_tax_allocation.least_tax_deductions
+    prepared = []
+    searched = []
+
+    def record_inputs(person, *args):
+        prepared.append(person.simulation.branch_name)
+        return inputs(person, *args)
+
+    def record_search(*args, **kwargs):
+        searched.append(prepared[-1])
+        return search(*args, **kwargs)
+
+    monkeypatch.setattr(income_tax_allocation, "_can_hide_an_excess", record_inputs)
+    monkeypatch.setattr(income_tax_allocation, "least_tax_deductions", record_search)
+    assert sim.calculate(ELECTION, year).any()
+    for position in ("without_election", "relinquishing", "receiving"):
+        name = f"marriage_allowance_{position}"
+        assert prepared.count(name) == searched.count(name) == 3
 
 
 def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
