@@ -2393,6 +2393,9 @@ scottish_water:
     #   percentage.
     # - 2027-2032: a projection using WICS's Final Determination for 2027-33
     #   (12 November 2026), Tables 163-164 and section 9.6.1/Table 171.
+    #   WICS uses the Bank of England's July 2026 Monetary Policy Report
+    #   inflation forecasts, with the Bank's 2% long-term inflation target
+    #   where MPR forecasts are unavailable (paragraph 9.5.11).
     #   The central forecast adds 2.5 percentage points to charge inflation
     #   of 3.2%, 2.1%, 1.9%, 2.0%, 2.0% and 2.0%. It assumes that Scottish
     #   Water meets the West Central Bioresources conditions: in 2030-2032,
@@ -2428,7 +2431,7 @@ scottish_water:
           href: https://www.scottishwater.co.uk/About-Us/News-and-Views/2025/01/Charges-2025-to-2026-Announcement
         - title: Scottish Water, "Average water bills to rise £42 in 2026" (22 January 2026; 8.67%)
           href: https://www.scottishwater.co.uk/about-us/news-and-views/2026/01/230126-charges-2026
-        - title: "WICS, Strategic Review of Charges 2027-33 Final Determination (12 November 2026), Tables 163-164 and section 9.6.1/Table 171 #page 389-390,394"
+        - title: "WICS, Strategic Review of Charges 2027-33 Final Determination (12 November 2026), Tables 163-164 and section 9.6.1/Table 171 (printed pp. 388-389 and 393)"
           href: https://www.wics.scot/system/files/2026-11/Final-Determination-2027-33-main-document.pdf#page=389
 finance_ni:
   domestic_rates:
