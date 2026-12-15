@@ -9,7 +9,7 @@ import numpy as np
 from policyengine_uk.model_api import add, max_, min_
 
 
-def legacy_means_test_tax_split(person, period):
+def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     """Split the Step 4 tax and Step 6 reductions between counted income and
     income from capital.
 
@@ -23,7 +23,8 @@ def legacy_means_test_tax_split(person, period):
     """
     rent_a_room_tax = person("rent_a_room_income_tax", period)
     property_tax = person("property_income_tax", period)
-    counted = person("earned_income_tax", period) + rent_a_room_tax
+    earned_tax = person("earned_income_tax", period)
+    counted = earned_tax + rent_a_room_tax
     capital_property_tax = max_(0, property_tax - rent_a_room_tax)
     capital = (
         add(person, period, ["savings_income_tax", "dividend_income_tax"])
@@ -38,6 +39,13 @@ def legacy_means_test_tax_split(person, period):
     general_reductions = reductions - finance_cost_relief
     capital_after_relief = capital - finance_cost_relief
     tax_after_relief = before_reductions - finance_cost_relief
+
+    if earned_income_first:
+        # Welsh working-age CTR has already applied reductions to tax on
+        # earnings, pensions and benefits. Share only the unused balance
+        # between rent and income from capital.
+        general_reductions = max_(0, general_reductions - earned_tax)
+        tax_after_relief = rent_a_room_tax + capital_after_relief
 
     def share(tax):
         return np.divide(
