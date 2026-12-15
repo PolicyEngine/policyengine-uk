@@ -21,8 +21,7 @@ that no floor binds:
 3. Eligibility follows earnings through the limit: on both sides the person
    is gainfully employed exactly when weekly earnings, with a fraction of a
    penny disregarded (reg. 5), exceed the limit, and then has no underlying
-   entitlement. The pence are counted in the precision the model stores
-   earnings in (float32), as the formula counts them. A lower share can only end entitlement and a higher share can
+   entitlement. A lower share can only end entitlement and a higher share can
    only restore it.
 4. Current law: the share is 0.5 in every year from 2015 (the first year the
    model simulates) to 2030.
@@ -111,21 +110,16 @@ VARIABLES = [
 
 def calculate(people, year, reform=None):
     sim = Simulation(situation=situation(people, year), reform=reform)
-    # Keep each variable's stored dtype: the rounding check below must count
-    # pence in the precision the formula does.
     return {v: np.asarray(sim.calculate(v, year)) for v in VARIABLES}
 
 
 def over_limit(earnings, limit):
-    # Reg. 5: a fraction of a penny is disregarded. ``earnings`` is the stored
-    # array, so this counts the pence as is_gainfully_employed_for_carers_allowance
-    # does, in float32: promoting to float64 first floors 10,608.52 a year,
-    # stored as 10,608.51953125, to 204.00 a week instead of 204.01.
-    return np.floor(earnings / 52 * 100 + 1e-6) / 100 > limit
+    # Whole pence a year, then whole pence a week: reg. 5 disregards the
+    # fraction.
+    return round(float(earnings) * 100) // 52 > round(limit * 100)
 
 
-# A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01), on
-# the float32 boundary described in over_limit.
+# A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01).
 PENNY_OVER = dict(
     country="ENGLAND",
     age=45,

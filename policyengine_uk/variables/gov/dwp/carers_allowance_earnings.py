@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
 from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.whole_pence import pence_rounded_up, whole_pence
 
 
 class carers_allowance_earnings(Variable):
@@ -36,6 +37,14 @@ class carers_allowance_earnings(Variable):
         "exemption after the week State Pension age is reached. Class 4 uses "
         "ni_class_4_liable: reaching State Pension age during the tax year "
         "leaves that year's contributions payable.\n\n"
+        "Every amount is in whole pence. The notional tax, Class 4, Class 2 and "
+        "half of pension contributions are calculated under these Regulations, "
+        "so a fraction of a penny of each counts as a penny (reg. 5). PAYE and "
+        "Class 1 are amounts already deducted from pay, so the model's "
+        "estimates of them are taken to the nearest penny, as Class 1 is "
+        "calculated (Social Security (Contributions) Regulations 2001 reg. "
+        "12(1)). Half of pension contributions is rounded once, on the year's "
+        "total, because the model doesn't hold the payments in it.\n\n"
         "Not modelled: the deduction for care charges (Schedule 3, up to half "
         "of net earnings) and the Schedule 1 disregards, so this can overstate "
         "earnings for a carer who pays for care while at work."
@@ -43,6 +52,10 @@ class carers_allowance_earnings(Variable):
     definition_period = YEAR
     unit = GBP
     reference = [
+        dict(
+            title="Social Security Benefit (Computation of Earnings) Regulations 1996 reg. 5",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/5",
+        ),
         dict(
             title="Social Security Benefit (Computation of Earnings) Regulations 1996 reg. 10(4)",
             href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/10",
@@ -60,6 +73,10 @@ class carers_allowance_earnings(Variable):
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/11",
         ),
         dict(
+            title="Social Security (Contributions) Regulations 2001 reg. 12(1)",
+            href="https://www.legislation.gov.uk/uksi/2001/1004/regulation/12",
+        ),
+        dict(
             title="Social Security (Contributions) Regulations 2001 reg. 91(a)",
             href="https://www.legislation.gov.uk/uksi/2001/1004/regulation/91",
         ),
@@ -73,17 +90,19 @@ class carers_allowance_earnings(Variable):
         personal_allowance = income_tax.allowances.personal_allowance.amount
 
         # Employment: PAYE on the pay alone (reg. 10(4)(a)).
-        pay = person("employment_income", period)
-        taxable_pay = max_(0, pay - person("employee_pension_contributions", period))
+        pay = whole_pence(person("employment_income", period)) / 100
+        employee_contributions = (
+            whole_pence(person("employee_pension_contributions", period)) / 100
+        )
+        taxable_pay = max_(0, pay - employee_contributions)
         pay_tax = calc_main_income_tax(
             person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
         )
-        primary_class_1 = person("ni_class_1_employee", period)
 
         # Self-employment: notional basic-rate tax and main-rate Class 4
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
         # income, less the full personal allowance.
-        profit = max_(0, person("self_employment_income", period))
+        profit = whole_pence(max_(0, person("self_employment_income", period))) / 100
         # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
         # exception to the UK basic rate for trading profits.
         # The basic rate is the first band of the rest-of-UK scale (ITA 2007
@@ -125,15 +144,20 @@ class carers_allowance_earnings(Variable):
         pension_share = parameters(
             period
         ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
-        pension_deduction = pension_share * person("pension_contributions", period)
-        return max_(
-            0,
-            pay
-            - pay_tax
-            - primary_class_1
-            + profit
-            - trading_tax
-            - trading_class_4
-            - trading_class_2
-            - pension_deduction,
+        contributions = whole_pence(person("pension_contributions", period))
+        deducted_from_pay = whole_pence(pay_tax) + whole_pence(
+            person("ni_class_1_employee", period)
         )
+        calculated_deductions = (
+            pence_rounded_up(trading_tax * 100)
+            + pence_rounded_up(trading_class_4 * 100)
+            + pence_rounded_up(trading_class_2 * 100)
+            + pence_rounded_up(contributions * pension_share)
+        )
+        net_pence = (
+            whole_pence(pay)
+            + whole_pence(profit)
+            - deducted_from_pay
+            - calculated_deductions
+        )
+        return max_(0, net_pence) / 100

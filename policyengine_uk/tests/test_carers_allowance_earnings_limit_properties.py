@@ -16,13 +16,15 @@ freely:
 2. Differential: the test is passed exactly when
    carers_allowance_earnings / 52, with a fraction of a penny disregarded
    (Computation of Earnings Regulations 1996 reg. 5), is at most 204, and the
-   allowance is the full rate then and nil otherwise. The pence are counted
-   in the precision the model stores earnings in (float32), as the formula
-   counts them.
+   allowance is the full rate then and nil otherwise.
 3. Monotonic: raising pay never lowers net earnings, so a person over the
    limit stays over it.
 4. Unearned income is not earnings: savings interest and pension income
    leave carers_allowance_earnings unchanged.
+5. Pennies: in every year, earnings of a penny a week over that year's limit
+   are over it, and earnings a penny a year short of that are not.
+6. Exact deductions: a trader's earnings are the profit less the notional tax,
+   Class 4 and half the pension premiums, each rounded up to a whole penny.
 """
 
 import numpy as np
@@ -31,6 +33,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.system import system
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks
 
 LIMIT = 204
@@ -57,8 +60,6 @@ def _person(pay, profit, pension, savings=0.0, private_pension=0.0):
         },
     }
     sim = Simulation(situation=situation)
-    # Keep each variable's stored dtype: the reg. 5 check must count pence in
-    # the precision the formula does. Tolerance checks convert with float().
     return {
         name: np.asarray(sim.calculate(name, 2026))[0]
         for name in (
@@ -70,12 +71,9 @@ def _person(pay, profit, pension, savings=0.0, private_pension=0.0):
 
 
 def _over_limit(earnings):
-    # Regulation 5: a fraction of a penny is disregarded. ``earnings`` is the
-    # stored value, so this counts the pence as
-    # is_gainfully_employed_for_carers_allowance does, in float32: promoting
-    # to float64 first floors 10,608.52 a year, stored as 10,608.51953125, to
-    # 204.00 a week instead of 204.01.
-    return np.floor(earnings / WEEKS * 100 + 1e-6) / 100 > LIMIT
+    # Whole pence a year, then whole pence a week: regulation 5 disregards
+    # the fraction.
+    return round(float(earnings) * 100) // WEEKS > LIMIT * 100
 
 
 money = st.floats(min_value=0, max_value=60_000, allow_nan=False)
@@ -91,8 +89,7 @@ profit_money = st.floats(min_value=-20_000, max_value=60_000, allow_nan=False)
 @given(pay=money, profit=profit_money, pension_share=st.floats(0, 0.3))
 # Exactly at the 2026-27 limit (10,608 / 52 = 204.00): not gainfully employed.
 @example(pay=10_608.0, profit=0.0, pension_share=0.0)
-# One penny a week over it (10,608.52 / 52 = 204.01), on the float32 boundary
-# described in _over_limit: gainfully employed.
+# One penny a week over it (10,608.52 / 52 = 204.01): gainfully employed.
 @example(pay=10_608.52, profit=0.0, pension_share=0.0)
 # A trading loss, with earnings below the limit: the derandomized draws have
 # no real loss and no earnings between a few pence and the limit.
@@ -112,9 +109,7 @@ def test_bounds_and_differential(pay, profit, pension_share):
 def test_a_penny_a_week_over_the_2026_limit_ends_entitlement(pay, gainful):
     """£10,608 a year is £204.00 a week, at the limit; £10,608.52 is £204.01, a
     penny over it. This pins the outcome for the amount entered, not only
-    agreement with _over_limit. The model stores £10,608.52 as 10,608.51953125
-    (£204.00 a week in exact arithmetic) and reaches £204.01 through float32
-    rounding; see #2541."""
+    agreement with _over_limit."""
     result = _person(pay, 0, 0)
     assert bool(result["is_gainfully_employed_for_carers_allowance"]) == gainful
     expected = 0 if gainful else RATE * WEEKS
@@ -206,3 +201,83 @@ def test_trading_profit_takes_the_basic_rate_in_every_year(year, country):
     assert simulation.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+def _carers(year, people):
+    """One carer in England for each dict of inputs."""
+    names = [f"carer_{i}" for i in range(len(people))]
+    return Simulation(
+        situation={
+            "people": {
+                name: {
+                    variable: {year: value}
+                    for variable, value in {
+                        "age": 45,
+                        "care_hours": 40,
+                        **inputs,
+                    }.items()
+                }
+                for name, inputs in zip(names, people)
+            },
+            "benunits": {f"family_{name}": {"members": [name]} for name in names},
+            "households": {
+                f"home_{name}": {"members": [name], "country": {year: "ENGLAND"}}
+                for name in names
+            },
+        }
+    )
+
+
+# Pay is the whole of earnings only below the personal allowance and the
+# primary threshold, as it is at each limit the regulations have set.
+@pytest.mark.parametrize(
+    "variable, year",
+    [("employment_income", year) for year in range(2015, 2027)]
+    + [("carers_allowance_earnings", year) for year in range(2027, 2042)],
+)
+def test_a_penny_a_week_over_the_limit_is_over_it_in_every_year(variable, year):
+    """52 x the limit, and 51p a year more, are within the limit: regulation 5
+    disregards 51/52 of a penny a week. 52p a year more is a penny a week."""
+    limit = system.parameters(f"{year}-04-30").gov.dwp.carers_allowance.earnings_limit
+    simulation = _carers(
+        year, [{variable: WEEKS * limit + extra} for extra in (0, 0.51, 0.52)]
+    )
+    above = simulation.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    gainful = simulation.calculate("is_gainfully_employed_for_carers_allowance", year)
+    assert np.asarray(above) == pytest.approx([0, 0, 0.01], abs=1e-6)
+    assert list(gainful) == [False, False, True]
+
+
+@settings(
+    max_examples=8,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+@given(
+    traders=st.lists(
+        st.tuples(st.integers(1_257_000, 2_000_000), st.integers(0, 400_000)),
+        min_size=25,
+        max_size=25,
+    )
+)
+def test_a_trader_s_deductions_each_round_up_to_a_penny(traders):
+    """In 2026-27 the notional tax is 20%, and Class 4 is 6%, of profit above
+    £12,570 (regulation 14). Whole-number arithmetic in pence: -(-a // b) is
+    a / b rounded up."""
+    simulation = _carers(
+        2026,
+        [
+            {
+                "self_employment_income": profit / 100,
+                "personal_pension_contributions": premium / 100,
+            }
+            for profit, premium in traders
+        ],
+    )
+    earnings = simulation.calculate("carers_allowance_earnings", 2026)
+    for (profit, premium), stored in zip(traders, np.asarray(earnings)):
+        taxed = profit - 1_257_000
+        tax, class_4 = -(-taxed // 5), -(-6 * taxed // 100)
+        expected = profit - tax - class_4 - -(-premium // 2)
+        assert round(float(stored) * 100) == expected, (profit, premium)

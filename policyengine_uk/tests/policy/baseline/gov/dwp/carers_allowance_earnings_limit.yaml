@@ -376,3 +376,88 @@
   output:
     # 20% × (20,000 - 12,570) = 1,486 tax. Class 4 is 6% × 7,430 = 445.80.
     carers_allowance_earnings: 20_000 - 1_486 - 445.80
+
+- name: Case 25, half of an odd-pence pension contribution rounds up and keeps the carer within the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 7_852.52
+    employee_pension_contributions: 0.01
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # Pay alone is £151.01 a week, a penny over £151. Half of 1p counts as 1p
+    # (reg. 5): 7,852.52 - 0.01 = 7,852.51, or £151.0098, which counts as £151.00.
+    carers_allowance_earnings: 7_852.51
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 81.90 * 52
+
+- name: Case 26, a fraction of a penny in each of a trader's deductions counts as a penny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    self_employment_income: 14_000.01
+    personal_pension_contributions: 6_039.38
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # Notional tax 20% x 1,430.01 = 286.002 and Class 4 6% x 1,430.01 = 85.8006
+    # count as 286.01 and 85.81 (reg. 5). Half the premium is 3,019.69.
+    # 14,000.01 - 286.01 - 85.81 - 3,019.69 = 10,608.50, or £204.0096 a week,
+    # which counts as £204.00. Unrounded, earnings are 10,608.5174, which is
+    # 10,608.52 to the nearest penny and over the limit.
+    carers_allowance_earnings: 10_608.50
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 86.45 * 52
+
+- name: Case 27, Class 1 in whole pence comes off pay as it is.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 13_117.46
+    employee_pension_contributions: 10_442.27
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # The model's primary threshold is 52 x £241.73 = £12,569.96 a year, so
+    # Class 1 is 8% x 547.50 = 43.80. Pay less the contribution is under the
+    # personal allowance, so there is no PAYE. Half the contribution is
+    # 5,221.135, which counts as 5,221.14 (reg. 5).
+    # 13,117.46 - 43.80 - 5,221.14 = 7,852.52, or £151.01 a week.
+    carers_allowance_earnings: 7_852.52
+    is_gainfully_employed_for_carers_allowance: true
+    carers_allowance: 0
+
+- name: Case 28, Class 1 with a fraction of a penny is taken to the nearest penny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 12_601
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # PAYE is 20% x 31 = 6.20. Class 1 is 8% x (12,601 - 12,569.96) = 2.4832,
+    # or 2.48 (SI 2001/1004 reg. 12(1)). 12,601 - 6.20 - 2.48 = 12,592.32.
+    carers_allowance_earnings: 12_592.32
+
+- name: Case 29, two pension programmes add up to whole pence.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 12_229.84
+    employee_pension_contributions: 1_807.49
+    personal_pension_contributions: 1_435.15
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # The model stores the total, 3,242.64, as 3,242.64013671875. Half of
+    # 3,242.64 is 1,621.32, not 1,621.33. 12,229.84 - 1,621.32 = 10,608.52, or
+    # £204.01 a week.
+    carers_allowance_earnings: 10_608.52
+    is_gainfully_employed_for_carers_allowance: true
+    carers_allowance: 0
