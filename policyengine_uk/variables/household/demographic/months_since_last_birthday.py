@@ -1,13 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.household_subset import whole_population_value
-from policyengine_uk.utils.state_pension import (
-    STATE_PENSION_SPLIT_INPUTS,
-    components_follow_formulas,
-    type_follows_current_law,
-)
 from policyengine_uk.utils.stochastic import splitmix64_uniform, stratified_uniform
-from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class months_since_last_birthday(Variable):
@@ -28,9 +22,7 @@ class months_since_last_birthday(Variable):
         "group's weight. Datasets and situations can set this directly, "
         "filter_dataset carries it into a household extracted from the data, "
         "and a branch holding only some households takes it from the whole "
-        "population (utils.household_subset). Beyond the projection, a "
-        "subsample retains the full population's draw for pensioners with "
-        "an active State Pension split."
+        "population (utils.household_subset)."
     )
     definition_period = YEAR
     unit = "month"
@@ -55,22 +47,4 @@ class months_since_last_birthday(Variable):
             )
         else:
             position = np.full(person.count, 0.5)
-        months = 12 * where(fraction > 0, fraction, position)
-        simulation = person.simulation
-        projected = getattr(simulation, "_state_pension_projected_draw", None)
-        if projected is None or period.start.year <= max(simulation.dataset.years):
-            return months
-        data_year = min(simulation.dataset.years)
-        share, addon = (
-            supplied_input(person, name, periods.period(data_year))
-            for name in STATE_PENSION_SPLIT_INPUTS
-        )
-        if (
-            share is None
-            or addon is None
-            or not type_follows_current_law(person, data_year)
-            or not components_follow_formulas(person, period)
-        ):
-            return months
-        pensioner = person("is_SP_age", data_year) & ((share > 0) | (addon > 0))
-        return where(pensioner, projected, months)
+        return 12 * where(fraction > 0, fraction, position)

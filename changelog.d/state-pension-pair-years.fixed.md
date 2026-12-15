@@ -1,1 +1,1 @@
-Subsamples keep the State Pension split with its fitted birthday draw and preserve the full population’s projected pension type. Exports use recorded inputs and warn when a changed report, birthday, type, age or data year requires dropping the pair.
+State Pension projections now store a supplied split only in the dataset’s first year. The model warns and drops the split when sampling without stored birthdays, adopting another simulation’s people, or exporting a different year or edited pension inputs.

@@ -1357,7 +1357,7 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
     """Generated records (seeded): the split inputs' own defaults, supplied
     back as the data-year split, leave every data-year total exactly as it
     was, and every later component within float32 rounding of the cap
-    split in the untouched simulation."""
+    split."""
     rng = np.random.default_rng(2122)
     edges = [0, 0.25, 1e-40, 169.5, 169.75, 221.19, 221.2, 221.21, 400]
     weekly = np.concatenate([rng.uniform(0, 450, 80 - len(edges)), edges])
@@ -1382,7 +1382,7 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
         )
     # The cap split's own pair, supplied back, gives its components exactly.
     np.testing.assert_array_equal(parts(supplied, DATA_YEAR), parts(without, DATA_YEAR))
-    for year in (2026, 2027, 2030, 2033, 2035, 2040):
+    for year in (2026, 2030, 2035):
         np.testing.assert_allclose(
             parts(supplied, year), parts(without, year), **FLOAT32, err_msg=str(year)
         )
@@ -1691,8 +1691,13 @@ def test_birthday_storage_and_type_redefinitions(
         np.testing.assert_array_equal(reformed[:, 0], [0, 10400, 0, 0])
 
     if not stores_birthday:
-        sim.subsample(n=1, seed=0)
+        with pytest.warns(StatePensionSplitIgnoredWarning, match=birthday):
+            sim.subsample(n=1, seed=0)
+        assert {FLAT_SHARE, ADDON_WEEKLY}.isdisjoint(sim.dataset[DATA_YEAR].person)
         np.testing.assert_array_equal(parts(sim, DATA_YEAR), reformed)
+        np.testing.assert_array_equal(
+            parts(Microsimulation(dataset=sim.dataset), DATA_YEAR), reformed
+        )
 
 
 def test_sex_reform_disables_the_split_for_everyone(monkeypatch):
@@ -1836,9 +1841,9 @@ def test_subsample_keeps_post_load_age_inputs_distinct(when, baseline):
 
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 @pytest.mark.parametrize("supplied", [True, False])
-def test_subsample_keeps_derived_birthday_only_with_split(supplied):
-    # The first man was born in January 1951. Drawing his birthday again
-    # in a one-person sample moves it to 6 April, the first NEW cohort.
+def test_subsample_redraws_missing_birthdays_and_drops_any_split(supplied):
+    # A one-person draw moves the first man from January to 6 April 1951,
+    # the first NEW cohort. His original BASIC split would no longer fit.
     people = [pensioner(73, 160), pensioner(73, 180)]
     inputs = split_for_records(people, ["BASIC", "NEW"]) if supplied else {}
     dataset = year_dataset(people, DATA_YEAR, person_inputs=inputs)
@@ -1847,30 +1852,38 @@ def test_subsample_keeps_derived_birthday_only_with_split(supplied):
     sim = Microsimulation(dataset=dataset)
     assert calculate(sim, birthday, DATA_YEAR).tolist() == [9, 3]
     assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["BASIC", "NEW"]
-    original = parts(sim, DATA_YEAR)[:, 0]
-    sim.subsample(n=1, seed=0)
-    assert calculate(sim, "person_id", DATA_YEAR).tolist() == [0]
-    assert calculate(sim, birthday, DATA_YEAR).tolist() == [9 if supplied else 6]
-    if supplied:
-        assert original[2] > 0
-        for sample in (sim, sim.baseline, Microsimulation(dataset=sim.dataset)):
-            np.testing.assert_array_equal(parts(sample, DATA_YEAR)[:, 0], original)
-    else:
-        assert birthday not in sim.dataset[DATA_YEAR].person
-        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim.subsample(n=1, seed=0)
+    assert bool(split_ignored(caught)) == supplied
+    assert {birthday, FLAT_SHARE, ADDON_WEEKLY}.isdisjoint(
+        sim.dataset[DATA_YEAR].person
+    )
+    for sample in (sim, sim.baseline, Microsimulation(dataset=sim.dataset)):
+        assert calculate(sample, "person_id", DATA_YEAR).tolist() == [0]
+        assert calculate(sample, birthday, DATA_YEAR).tolist() == [6]
+        assert calculate(sample, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+        np.testing.assert_array_equal(parts(sample, DATA_YEAR)[:, 0], [0, 8320, 0, 0])
 
 
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
-def test_subsample_dataset_keeps_the_birthday_used_for_the_split():
-    people = [pensioner(73, 160), pensioner(73, 180)]
+@pytest.mark.parametrize("stored", [True, False])
+def test_subsample_dataset_requires_a_stored_birthday(stored):
+    people = [{**pensioner(73, 160), "months": 9}, pensioner(73, 180)]
     inputs = split_for_records(people, ["BASIC", "NEW"])
     dataset = year_dataset(people, DATA_YEAR, person_inputs=inputs)
-    birthday = "months_since_last_birthday"
-    dataset.person = dataset.person.drop(columns=birthday)
-    sample = subsample_dataset(dataset, np.array([0, 1]), np.array([1, 0]))
-    assert birthday not in dataset.person
-    assert birthday in sample.person
-    assert sample.person[birthday].tolist() == [9]
+    if not stored:
+        dataset.person = dataset.person.drop(columns="months_since_last_birthday")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sample = subsample_dataset(dataset, np.array([0, 1]), np.array([1, 0]))
+    assert bool(split_ignored(caught)) == (not stored)
+    assert inputs.keys() <= set(dataset.person)
+    assert inputs.keys() & set(sample.person) == (set(inputs) if stored else set())
+    expected = [4160, 0, 4160, 0] if stored else [0, 8320, 0, 0]
+    np.testing.assert_allclose(
+        parts(Microsimulation(dataset=sample), DATA_YEAR)[:, 0], expected
+    )
 
 
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")

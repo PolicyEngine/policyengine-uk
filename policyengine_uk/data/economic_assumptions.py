@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
-from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
+from policyengine_uk.utils import state_pension
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -224,15 +224,14 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
-# its own wages, uses the estimate too (#2108). The State Pension split is
-# fitted to the data year's report. Components in later years read it from that
-# year even as the report grows by CPI.
+# its own wages, uses the estimate too (#2108).
+# State Pension components always read the split from the first year.
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "unused_pension_annual_allowance",
-        *STATE_PENSION_SPLIT_INPUTS,
+        *state_pension.SPLIT_INPUTS,
     }
 )
 

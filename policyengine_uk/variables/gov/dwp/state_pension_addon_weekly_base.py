@@ -1,9 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import (
-    ADDON_WEEKLY_BASE,
-    SPLIT_REFORM_GUIDANCE,
-    state_pension_split_input,
-)
+from policyengine_uk.utils import state_pension as pension
 
 
 class state_pension_addon_weekly_base(Variable):
@@ -24,38 +20,26 @@ class state_pension_addon_weekly_base(Variable):
         "or evaluation class in the data year, or changes the new State Pension's "
         "start on or before the data year, turns off the pair for everyone in the "
         "simulation. Redefinitions of person_id, person_weight or household_weight "
-        "count when data-year birthdays are drawn from the population, including "
-        "draws retained by a subsample. Data-year redefinitions of gender and months_since_last_birthday "
+        "count only in simulations built from data where Core reads no non-derived "
+        "months_since_last_birthday value for the data year on the simulation's "
+        "branch. Data-year redefinitions of gender and months_since_last_birthday "
         "always count. Setting a data-year input through Simulation.set_input or the "
         "holder's set_input after the dataset loads for state_pension_type, is_SP_age, "
-        "months_since_state_pension_age, state_pension_age, is_male, gender, age, "
-        "date_of_birth or months_since_last_birthday also turns off the pair. "
-        "The dataset's own columns can pin those variables and leave the pair "
-        "in use if it fits. "
+        "months_since_state_pension_age, state_pension_age, is_male, gender, age, date_of_birth "
+        "or months_since_last_birthday also turns off the pair. The dataset's own "
+        "columns can pin those variables and leave the pair in use if it fits. "
         "The first detected type or age cause disables the supplied split and is named "
         "in a StatePensionSplitIgnoredWarning once per simulation and data year for "
         "the reform reason. A component override in the calculation period takes "
         "precedence and has its own warning once per simulation and data year. "
         "The change from a baseline using the pair includes the gap "
-        "between the two splits. "
-        f"{SPLIT_REFORM_GUIDANCE} "
+        f"between the two splits. {pension.SPLIT_REFORM_GUIDANCE} "
         'A bare year key such as "2026" sets fiscal year '
         "2026 only in a reform dict or parameter_changes, and applies from 1 January "
         "2026 on through Reform.from_dict. Build both inputs with the policyengine-uk "
         "version that reads them. Otherwise, and when neither part is supplied, the "
         "model assigns the part of the report above the full rate to this part. The "
-        "pair describes a finite report in the data year only. Components use "
-        "that pair even if a later year stores its own values. Reading this "
-        "input directly in a projected year returns that year's stored value "
-        "if present, otherwise the data-year input. filter_dataset and "
-        "UKSingleYearDataset.from_simulation warn and omit the pair for another "
-        "year. to_input_dataframe and UKSingleYearDataset.from_simulation "
-        "export recorded data-year values and warn and omit the pair when the "
-        "report, type or age inputs or fitted birthday placement change. Equal "
-        "writes and reforms alone keep the pair in the export. A subsample "
-        "retains the original birthday draw at the data year. Beyond the "
-        "projection it retains the full population's projected draw for "
-        "pensioners using the pair."
+        f"pair {pension.SPLIT_EXPORT_GUIDANCE}"
         "\n\nAn infeasible row raises an error naming the input, row and data year. "
         "An undetected change can come from an input in a dataset column, for "
         "example an is_SP_age column that contradicts the type rules. Drop both inputs "
@@ -66,7 +50,8 @@ class state_pension_addon_weekly_base(Variable):
         "move to BASIC or NEW and keep the whole report in the add-on. The "
         "whole report then follows September CPI in years when the split applies."
         "\n\nThe State Pension split cache-reset contract covers both split inputs, "
-        "state_pension_reported, the type and age inputs listed above, basic_state_pension, "
+        "state_pension_reported, state_pension_reported_excluding_age_addition, "
+        "the type and age inputs listed above, basic_state_pension, "
         "new_state_pension and additional_state_pension. After a calculation, "
         "call simulation.reset_calculations() after any raw holder write "
         "(put_in_cache or the holder's own set_input) or raw deletion of any of "
@@ -85,4 +70,6 @@ class state_pension_addon_weekly_base(Variable):
     quantity_type = STOCK
 
     def formula(person, period, parameters):
-        return state_pension_split_input(person, period, ADDON_WEEKLY_BASE)
+        return pension.state_pension_split_input(
+            person, period, pension.ADDON_WEEKLY_BASE
+        )

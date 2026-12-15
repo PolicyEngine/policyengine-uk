@@ -119,42 +119,23 @@ less (s.151A(3)). The model pays exactly September CPI, the floor and what
 every Order has given. A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-By default the model assigns as much of the report as possible to the full
-rate. This can leave additional pension inside a below-rate report linked
-to the full rate. A dataset can supply a different split using both
-`state_pension_flat_share` and `state_pension_addon_weekly_base` in its
-first year. The share times the full weekly rate plus the weekly add-on
-must match the finite report, less any age addition, divided by 52.
-The model uses this split for pensioners whose type stays the same.
+By default the model assigns as much of the report as possible to the
+full rate and treats the rest as additional pension. A dataset can instead
+supply `state_pension_flat_share` (the share of the full rate) and
+`state_pension_addon_weekly_base` (the weekly amount linked to CPI).
+Together they must match the first year's report less any age addition.
+Pension components use that year's split while the pension type stays
+the same. Projection stores the inputs only in the first year.
 
-The pension components use the first year's pair even if a multi-year
-dataset stores a different pair later. Reading either input directly
-returns that year's stored value where one exists. Extending a single
-year stores the pair only in the first year.
-
-Both `filter_dataset` and `UKSingleYearDataset.from_simulation` warn and
-omit the pair when exporting another year. For example, a 2026 extract
-from a 2024 dataset uses the default split of the 2026 report on reload.
-
-When a dataset supplies the pair, `subsample()` keeps the original
-data-year birthday draw with the sampled data. A reform of the weights
-or identifiers used for that draw still disables the split in the sample.
-Later years use their own birthday placements. Beyond the projection,
-a sample keeps the full population's projected draw for pensioners using
-the pair, so resampling alone cannot change their pension type.
-
-Setting a data-year type or age input after loading, including `gender`,
-triggers a warning and the default split for everyone, even for an equal
-write or a write made before sampling. On export, `to_input_dataframe`
-and `UKSingleYearDataset.from_simulation` use the recorded data-year
-inputs, including the report that came with an adopted population. They
-warn and omit the pair if the report, type or age inputs have changed
-or been removed, or the exported birthday differs from the fitted draw.
-Equal writes and reforms alone keep the pair. A household extract also
-omits the pair with a warning if it would carry a different birthday.
-Even with `include_computed_variables=True`, a frame includes only
-recorded split inputs. Adopting a population with a split from another
-data year raises an error before replacing the recipient's population.
+The model warns and drops both inputs when adopting another simulation's
+people, extracting or exporting a different year, or sampling or extracting
+households without stored first-year birthdays. A smaller population can
+change the birthday draw and hence the pension type. Input frames and
+single-year simulation exports also drop the split after any write or
+deletion affecting either input, the gross or net report, or a type or age
+input in the first year. Even repeating a value counts. Single-year exports
+also drop it when a reform changes the first year's type or age rules.
+Computed frames can include calculated split values for later years.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional

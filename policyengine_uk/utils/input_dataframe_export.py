@@ -23,17 +23,6 @@ def _recorded_array(simulation, variable, period, branch_names, input_keys):
     return None
 
 
-def recorded_input(simulation, name, period):
-    """The array a default input frame would export, before entity mapping."""
-    return _recorded_array(
-        simulation,
-        name,
-        period,
-        simulation._get_visible_branch_names(),
-        getattr(simulation, "_user_input_keys", set()),
-    )
-
-
 def input_dataframe(simulation):
     """Project actual supplied arrays to people, including formula overrides.
 

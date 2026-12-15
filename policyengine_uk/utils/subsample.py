@@ -46,11 +46,7 @@ from policyengine_uk.data.dataset_schema import (
     UKSingleYearDataset,
 )
 from policyengine_uk.data.entity_contract import align_years
-from policyengine_uk.utils.state_pension import (
-    BIRTHDAY,
-    STATE_PENSION_SPLIT_INPUTS,
-    dataset_birthday_draw,
-)
+from policyengine_uk.utils import state_pension as pension
 from policyengine_uk.utils.supplied_inputs import (
     is_model_value,
     set_model_value,
@@ -250,6 +246,8 @@ def subsample_dataset(
     household_ids: np.ndarray,
     counts: np.ndarray,
     quantize_weights: bool = True,
+    *,
+    _drop_split: bool = False,
 ) -> UKDataset:
     """A copy of ``dataset`` holding the drawn households, for every year.
 
@@ -281,23 +279,23 @@ def subsample_dataset(
             subsample._cgt_extension_provenance = copy.deepcopy(
                 dataset._cgt_extension_provenance
             )
-        year = min(dataset.years)
-        source, sample = dataset[year], subsample[year]
+        years = [subsample[year] for year in sorted(subsample.years)]
     else:
         subsample = _subsample_single_year_dataset(
             dataset, household_ids, counts, quantize_weights
         )
-        source, sample = dataset, subsample
-
-    # A rebuilt simulation must see the birthday on which the pair was
-    # fitted, even when rebuilt later from just the sampled dataset.
-    people = sample.tables[0]
-    if BIRTHDAY not in people and all(
-        name in people for name in STATE_PENSION_SPLIT_INPUTS
+        years = [subsample]
+    # A new birthday draw on fewer people can change the pension type.
+    pair = set(pension.SPLIT_INPUTS)
+    if _drop_split or (
+        pension.BIRTHDAY not in years[0].tables[0]
+        and any(pair.intersection(year.tables[0]) for year in years)
     ):
-        draws = dataset_birthday_draw(source)
-        kept = source.tables[0].person_household_id.isin(household_ids[counts > 0])
-        people[BIRTHDAY] = draws[kept.to_numpy()]
+        pension.warn_split_dropped(
+            "subsample", f"no {pension.BIRTHDAY} was stored in {years[0].time_period}"
+        )
+        for year in years:
+            year.tables[0].drop(columns=list(pair), errors="ignore", inplace=True)
     return subsample
 
 
@@ -314,11 +312,7 @@ class _Subsample:
     dataset: Optional[UKDataset]
     # The values of DATASET_RECORDS the simulation holds.
     records: Dict[str, object]
-    # Original data-year type and age inputs, excluding later overwrites.
-    pension_keys: Optional[set]
-    pension_originals: Dict[str, np.ndarray]
-    fitted_draw: Optional[np.ndarray]
-    projected_draw: Optional[np.ndarray]
+    pension_keys: Optional[dict]
 
 
 def _sorted_positions(kept: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -333,7 +327,7 @@ def _plan(
     household_ids: np.ndarray,
     counts: np.ndarray,
     quantize_weights: bool,
-    datasets: Dict[int, UKDataset],
+    datasets: Dict[Tuple[int, bool], UKDataset],
 ) -> _Subsample:
     """Work out the subsample of ``simulation`` without changing it."""
     person = simulation.populations["person"]
@@ -381,60 +375,31 @@ def _plan(
             )
         inputs.append((name, period, values[positions[entity_key]], model))
 
-    kept_people = positions["person"]
     pension_keys = simulation._state_pension_replay_keys()
-    pension_originals = {
-        name: values[
-            positions[simulation.tax_benefit_system.variables[name].entity.key]
-        ]
-        for name, values in getattr(
-            simulation, "_state_pension_original_inputs", {}
-        ).items()
-    }
-    fitted_draw = None
-    projected_draw = None
-    if pension_keys is not None:
-        data_period = period_(min(simulation.dataset.years))
-        stored = {
-            name: model for name, period, _, model in inputs if period == data_period
-        }
-        if all(stored.get(name) is False for name in STATE_PENSION_SPLIT_INPUTS):
-            if BIRTHDAY not in stored and BIRTHDAY not in pension_originals:
-                # Replay the simulation's actual placement, which may have
-                # changed since fitting. The dataset keeps the original draw.
-                current = np.asarray(simulation.calculate(BIRTHDAY, data_period))[
-                    kept_people
-                ]
-                inputs.append((BIRTHDAY, data_period, current, False))
-                pension_keys.add((BIRTHDAY, simulation.branch_name, data_period))
-            # Past the projection the full population draws again, even
-            # with stored birthdays at d. Preserve that population's draw,
-            # without turning it into a new dataset input.
-            projected_draw = getattr(simulation, "_state_pension_projected_draw", None)
-            if projected_draw is None:
-                first_unstored = max(simulation.dataset.years) + 1
-                projected_draw = np.asarray(
-                    simulation.calculate(BIRTHDAY, first_unstored)
-                )
-            projected_draw = projected_draw[kept_people]
-
-    # A simulation and its baseline usually share one dataset object, so
-    # subsample each dataset once and share the result in the same way.
     dataset = simulation.dataset
     if dataset is not None:
-        if id(dataset) not in datasets:
-            datasets[id(dataset)] = subsample_dataset(
-                dataset,
-                household_ids,
-                counts,
-                quantize_weights,
+        year = min(dataset.years)
+        period = period_(year)
+        stored = {name for name, p, *_ in inputs if p == period}
+        pair = set(pension.SPLIT_INPUTS)
+        drop = (
+            pension.BIRTHDAY not in dataset[year].tables[0]
+            and any(pair.intersection(dataset[y].tables[0]) for y in dataset.years)
+        ) or (pension.BIRTHDAY not in stored and any(row[0] in pair for row in inputs))
+        if drop:
+            inputs = [row for row in inputs if row[0] not in pair]
+            if pension_keys is not None:
+                for name in pair:
+                    pension_keys.pop((name, simulation.branch_name, period), None)
+        # A baseline can still have the birthday its simulation deleted.
+        key = (id(dataset), drop)
+        if key not in datasets:
+            datasets[key] = subsample_dataset(
+                dataset, household_ids, counts, quantize_weights, _drop_split=drop
             )
-        dataset = datasets[id(dataset)]
-        if pension_keys is not None and BIRTHDAY not in pension_originals:
-            observed = dataset[min(dataset.years)].tables[0]
-            if all(name in observed for name in STATE_PENSION_SPLIT_INPUTS):
-                fitted_draw = observed[BIRTHDAY].to_numpy()
+        dataset = datasets[key]
 
+    kept_people = positions["person"]
     return _Subsample(
         simulation=simulation,
         ids=(
@@ -445,11 +410,8 @@ def _plan(
             household_ids[positions["household"]],
         ),
         inputs=inputs,
-        dataset=dataset,
         pension_keys=pension_keys,
-        pension_originals=pension_originals,
-        fitted_draw=fitted_draw,
-        projected_draw=projected_draw,
+        dataset=dataset,
         records={
             name: copy.deepcopy(getattr(simulation, name))
             for name in DATASET_RECORDS
@@ -500,13 +462,8 @@ def _apply(
     # Drop results calculated on the populations the subsample replaced.
     simulation._invalidate_all_caches()
     simulation.dataset = subsample.dataset
-    # Each sampled input now has a new store sequence number. An empty
-    # snapshot still distinguishes post-load writes from dataset inputs.
     if subsample.pension_keys is not None:
         simulation._record_state_pension_dataset_inputs(subsample.pension_keys)
-        simulation._state_pension_original_inputs = subsample.pension_originals
-        simulation._state_pension_fitted_draw = subsample.fitted_draw
-        simulation._state_pension_projected_draw = subsample.projected_draw
 
 
 def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":
@@ -587,7 +544,7 @@ def subsample_simulation(
     # Work out every subsample before changing anything, so that a
     # simulation that cannot be subsampled leaves them all as they were.
     household_ids = np.asarray(simulations[0].populations["household"].ids)
-    datasets: Dict[int, UKDataset] = {}
+    datasets: Dict[Tuple[int, bool], UKDataset] = {}
     subsamples = [
         _plan(each, household_ids, counts, quantize_weights, datasets)
         for each in simulations

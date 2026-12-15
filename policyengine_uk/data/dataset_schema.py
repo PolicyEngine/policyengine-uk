@@ -35,48 +35,7 @@ from policyengine_uk.data.isa_income import (
     simulation_contract,
     validate_contract,
 )
-from policyengine_uk.utils.state_pension import (
-    STATE_PENSION_SPLIT_INPUTS,
-    pension_export_inputs,
-    warn_pension_split_year_change,
-)
-from policyengine_uk.utils.input_dataframe_export import recorded_input
-from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
-    state_pension_data_year,
-)
-
-
-def _paired_input_tables(simulation, fiscal_year):
-    """The recorded observation year of a supplied State Pension split."""
-    period = period_(fiscal_year)
-    data_year = state_pension_data_year(simulation.populations["person"], period)
-    if not any(
-        recorded_input(simulation, name, period_(data_year)) is not None
-        for name in STATE_PENSION_SPLIT_INPUTS
-    ):
-        return None
-    if period.start.year != data_year:
-        warn_pension_split_year_change("from_simulation", data_year, period.start.year)
-        return None
-
-    # Even calculating an unrelated input such as a UC element can read
-    # the reformed pension. Export the actual data-year observations for
-    # all entities, including those adopted from another simulation.
-    inputs = pension_export_inputs(simulation, period, "from_simulation")
-    names = {
-        name for name, _, stored in simulation._user_input_keys if stored == period
-    }
-    tables = {"person": {}, "benunit": {}, "household": {}}
-    for name in sorted(names):
-        values = (
-            inputs[name] if name in inputs else recorded_input(simulation, name, period)
-        )
-        if values is not None:
-            entity = simulation.tax_benefit_system.variables[name].entity.key
-            if hasattr(values, "decode_to_str"):
-                values = values.decode_to_str()
-            tables[entity][name] = values
-    return {entity: pd.DataFrame(columns) for entity, columns in tables.items()}
+from policyengine_uk.utils import state_pension as pension
 
 
 class UKSingleYearDataset:
@@ -289,25 +248,42 @@ class UKSingleYearDataset:
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
         savings_income_projection: str | None = None,
     ):
-        """Export one year, warning if its report or type inputs no longer
-        correspond to the dataset's State Pension split."""
-        entity_dfs = _paired_input_tables(simulation, fiscal_year)
-        if entity_dfs is None:
-            entity_dfs = {}
-            for entity in ["person", "benunit", "household"]:
-                input_variables = [
-                    variable
-                    for variable in simulation.input_variables
-                    if variable not in STATE_PENSION_SPLIT_INPUTS
-                    and simulation.tax_benefit_system.variables[variable].entity.key
-                    == entity
-                ]
-                if len(input_variables) == 0:
-                    entity_dfs[entity] = pd.DataFrame()
-                else:
-                    entity_dfs[entity] = simulation.calculate_dataframe(
-                        input_variables, period=fiscal_year
-                    )
+        entity_dfs = {}
+        period = period_(fiscal_year)
+        reason = pension.split_change(simulation, period.start.year)
+        omit = set()
+        if reason:
+            from policyengine_uk.utils.subsample import _copy_sharing_arrays
+
+            pension.warn_split_dropped("from_simulation", reason)
+            # Calculating another column (e.g. uc_LCWRA_element) can read
+            # the invalid split. Omit it from the calculation too.
+            simulation = _copy_sharing_arrays(simulation)
+            for name in pension.SPLIT_INPUTS:
+                simulation.delete_arrays(name)
+        if getattr(simulation, "built_from_dataset", False):
+            # The Core rebuild may name an input stored only in a later year.
+            omit = {
+                name
+                for name in pension.SPLIT_INPUTS
+                if name in simulation.input_variables
+                and simulation._get_recorded_input_array(name, period) is None
+            }
+
+        for entity in ["person", "benunit", "household"]:
+            input_variables = [
+                variable
+                for variable in simulation.input_variables
+                if variable not in omit
+                and simulation.tax_benefit_system.variables[variable].entity.key
+                == entity
+            ]
+            if len(input_variables) == 0:
+                entity_dfs[entity] = pd.DataFrame()
+            else:
+                entity_dfs[entity] = simulation.calculate_dataframe(
+                    input_variables, period=fiscal_year
+                )
 
         return UKSingleYearDataset(
             person=entity_dfs["person"],

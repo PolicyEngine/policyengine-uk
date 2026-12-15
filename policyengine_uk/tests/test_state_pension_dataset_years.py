@@ -1,6 +1,5 @@
 """A supplied State Pension split describes the report in the data year only."""
 
-import tomllib
 import warnings
 
 import numpy as np
@@ -21,9 +20,10 @@ from policyengine_uk.tests.test_state_pension_components import (
     year_dataset,
 )
 from policyengine_uk.tests.test_state_pension_legal_split import (
-    nobody_is_over_state_pension_age,
+    parts,
     pensioner,
     split_for_records,
+    stored_basic_situation,
 )
 from policyengine_uk.tests.test_stored_draw_core_route import core_file
 from policyengine_uk.utils.state_pension import (
@@ -53,6 +53,13 @@ def test_projection_stores_the_split_only_in_the_data_year():
     assert PAIR.keys() <= set(dataset[2024].person)
     for year in (2025, 2026):
         assert PAIR.keys().isdisjoint(dataset[year].person)
+
+
+@pytest.mark.parametrize("year", [2026, 2033])
+def test_direct_read_uses_the_data_year_split_without_a_later_store(year):
+    sim = export_source()
+    assert calculate(sim, FLAT_SHARE, year).tolist() == [0.5, 0.5]
+    assert calculate(sim, ADDON_WEEKLY_BASE, year).tolist() == [30, 30]
 
 
 def test_components_use_first_pair_even_when_next_year_has_its_own():
@@ -132,9 +139,23 @@ def export_source(**kwargs):
 
 
 def export_inputs(sim, route):
-    if route == "frame":
-        return sim.to_input_dataframe()
-    return UKSingleYearDataset.from_simulation(sim, fiscal_year=2024)
+    if route == "dataset":
+        return UKSingleYearDataset.from_simulation(sim, fiscal_year=2024)
+    return sim.to_input_dataframe(include_computed_variables=route == "computed")
+
+
+def reload_without_split(exported, year=2024):
+    if isinstance(exported, UKSingleYearDataset):
+        assert PAIR.keys().isdisjoint(exported.person)
+    else:
+        assert all(column.partition("__")[0] not in PAIR for column in exported)
+    reloaded = Microsimulation(dataset=exported)
+    assert PAIR.keys().isdisjoint(reloaded.dataset[year].person)
+    # The float32 report at £221.20 a week can exceed the cap by £0.000635.
+    np.testing.assert_allclose(
+        calculate(reloaded, "additional_state_pension", year), 0, atol=0.001
+    )
+    return reloaded
 
 
 @pytest.mark.parametrize("route", ["frame", "dataset"])
@@ -142,59 +163,86 @@ def export_inputs(sim, route):
 @pytest.mark.parametrize(
     "sample_baseline", [False, True], ids=["main", "sampled-baseline"]
 )
-def test_export_checks_age_values_before_reloading_pair(route, equal, sample_baseline):
+def test_export_drops_split_after_eligibility_write(route, equal, sample_baseline):
     source = export_source(scenario=Scenario() if sample_baseline else None)
     sim = source.baseline if sample_baseline else source
     sim.set_input("is_SP_age", 2024, [True, equal])
     if sample_baseline:
         source.subsample(n=1, seed=3)
         sim = source.baseline
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", StatePensionSplitIgnoredWarning)
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="drops.*2024.*is_SP_age"):
         exported = export_inputs(sim, route)
-    reloaded = Microsimulation(dataset=exported)
-    additional = calculate(reloaded, "additional_state_pension", 2024)
-    np.testing.assert_array_equal(additional, 1560 if equal else 0)
-    assert calculate(reloaded, "is_SP_age", 2024)[-1] == equal
-    columns = set(reloaded.dataset[2024].person)
-    assert columns.intersection(PAIR) == (set(PAIR) if equal else set())
-    # from_simulation may calculate a component and give the normal
-    # post-load warning even for an equal write. Only a changed value
-    # should trigger the export warning and omit the pair.
-    messages = [
-        str(w.message)
-        for w in caught
-        if issubclass(w.category, StatePensionSplitIgnoredWarning)
-        and "drops" in str(w.message)
-    ]
-    if equal:
-        assert not messages
-    else:
-        assert any("is_SP_age" in message and "2024" in message for message in messages)
+    reloaded = reload_without_split(exported)
+    assert calculate(reloaded, "basic_state_pension", 2024)[-1] == pytest.approx(
+        5967 if equal else 0
+    )
 
 
 @pytest.mark.parametrize("route", ["frame", "dataset"])
-def test_export_keeps_pair_disabled_only_by_reform(route):
-    with pytest.warns(StatePensionSplitIgnoredWarning):
-        sim = export_source(reform={"gov.dwp.state_pension.age.male.age": 1080})
-        assert calculate(sim, "additional_state_pension", 2024)[0] == 0
-    reloaded = Microsimulation(dataset=export_inputs(sim, route))
-    assert calculate(reloaded, "additional_state_pension", 2024)[0] == 1560
+@pytest.mark.parametrize(
+    "name,values",
+    [
+        ("state_pension_reported", [5000, 5967]),
+        ("state_pension_reported_excluding_age_addition", [5000, 5967]),
+        (ADDON_WEEKLY_BASE, [40, 30]),
+        (ADDON_WEEKLY_BASE, None),
+        (FLAT_SHARE, [0.5, 0.5]),
+        ("months_since_last_birthday", None),
+    ],
+)
+def test_export_drops_edited_or_incomplete_split(route, name, values):
+    if name == "months_since_last_birthday":
+        people = [{**pensioner(73, 160), "months": 9}]
+        sim = Microsimulation(
+            dataset=year_dataset(
+                people, 2024, person_inputs=split_for_records(people, ["BASIC"])
+            )
+        )
+    else:
+        sim = export_source()
+        if name != FLAT_SHARE:
+            # The equal write disables validation of the edited pair in the source.
+            sim.set_input("is_SP_age", 2024, [True, True])
+    if values is None:
+        sim.delete_arrays(name, 2024)
+        sim._invalidate_all_caches()
+    else:
+        sim.set_input(name, 2024, values)
+    with pytest.warns(StatePensionSplitIgnoredWarning, match=f"drops.*{name}"):
+        exported = export_inputs(sim, route)
+    assert any(key[0] == FLAT_SHARE for key in sim._user_input_keys)
+    reloaded = reload_without_split(exported)
+    # A single-year dataset calculates only the original input variables.
+    expected = 5967
+    if name == "months_since_last_birthday":
+        expected = 8320
+    elif (
+        name.startswith("state_pension_reported")
+        and name in reloaded.dataset[2024].person
+    ):
+        expected = 5000
+    assert calculate(reloaded, "state_pension", 2024)[0] == pytest.approx(expected)
 
 
-def test_reform_export_does_not_move_later_eligibility_to_the_data_year():
-    dataset = projected()
-    dataset[2025].person = dataset[2025].person.assign(is_SP_age=True)
-    with pytest.warns(StatePensionSplitIgnoredWarning):
-        sim = Microsimulation(dataset=dataset, reform=nobody_is_over_state_pension_age)
-        assert calculate(sim, "state_pension", 2024)[0] == 0
-    exported = UKSingleYearDataset.from_simulation(sim, fiscal_year=2024)
-    assert "is_SP_age" not in exported.person
-    assert PAIR.keys() <= set(exported.person)
-    reloaded = Microsimulation(dataset=exported)
-    assert calculate(reloaded, "new_state_pension", 2024)[0] == pytest.approx(
-        221.2 * 52
-    )
+@pytest.mark.parametrize("route", ["frame", "dataset"])
+def test_export_under_type_reform(route):
+    class NeutralizeEligibility(Reform):
+        def apply(self):
+            self.neutralize_variable("is_SP_age")
+
+    sim = export_source()
+    sim.apply_reform(NeutralizeEligibility)
+    if route == "frame":
+        # Input frames carry recorded eligibility. A single-year dataset
+        # carries calculated eligibility, which the reform changed to False.
+        reloaded = Microsimulation(dataset=export_inputs(sim, route))
+        assert calculate(reloaded, "additional_state_pension", 2024)[0] == 1560
+    else:
+        with pytest.warns(StatePensionSplitIgnoredWarning, match="drops.*type"):
+            exported = export_inputs(sim, route)
+        assert not exported.person.is_SP_age.any()
+        reloaded = reload_without_split(exported)
+        np.testing.assert_array_equal(calculate(reloaded, "state_pension", 2024), 0)
 
 
 @pytest.mark.xfail(
@@ -229,17 +277,29 @@ def test_core_export_ignores_a_later_only_split_input(name, tmp_path):
     assert PAIR.keys().isdisjoint(sim.dataset[2024].person)
 
 
-@pytest.mark.parametrize("route", ["frame", "dataset"])
-def test_export_keeps_a_new_age_override_but_drops_the_pair(route):
+@pytest.mark.parametrize("route", ["frame", "computed", "dataset"])
+def test_export_drops_every_split_year_after_a_new_age_override(route):
     sim = Microsimulation(dataset=projected())
     sim.set_input("is_SP_age", 2024, [False])
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", StatePensionSplitIgnoredWarning)
+    for name in PAIR:
+        calculate(sim, name, 2026)
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="drops.*is_SP_age"):
         exported = export_inputs(sim, route)
-    reloaded = Microsimulation(dataset=exported)
-    assert calculate(reloaded, "state_pension", 2024)[0] == 0
-    assert PAIR.keys().isdisjoint(reloaded.dataset[2024].person)
-    assert any("is_SP_age" in str(w.message) for w in caught)
+    reloaded = reload_without_split(exported)
+    eligible = calculate(reloaded, "is_SP_age", 2024)[0]
+    assert calculate(reloaded, "state_pension", 2024)[0] == pytest.approx(
+        221.2 * 52 if eligible else 0
+    )
+
+
+def test_computed_frame_keeps_calculated_split_columns_when_unchanged():
+    sim = export_source()
+    for name in PAIR:
+        calculate(sim, name, 2026)
+    frame = sim.to_input_dataframe(include_computed_variables=True)
+    for name in PAIR:
+        assert f"{name}__2026" in frame
+        assert f"{name}__2026" not in sim.to_input_dataframe()
 
 
 def drawn_birthdays():
@@ -254,132 +314,125 @@ def drawn_birthdays():
     return sim
 
 
-@pytest.mark.parametrize("route", ["sample", "frame", "dataset"])
-def test_subsample_distinguishes_edited_and_fitted_birthdays(route):
+@pytest.mark.parametrize("edit", ["age", "months_since_last_birthday", None])
+def test_sample_without_stored_birthdays_drops_the_split(edit):
     sim = drawn_birthdays()
-    sim.set_input("age", 2024, [73, 74])
-    assert calculate(sim, "months_since_last_birthday", 2024)[0] == 6
-    sim.subsample(n=1, seed=0)
-    assert calculate(sim, "age", 2024).tolist() == [73]
-    if route == "sample":
-        # The dataset retains the original ages, so it needs the original draw.
-        exported = sim.dataset
-        assert exported[2024].person.months_since_last_birthday.tolist() == [9]
-        assert PAIR.keys() <= set(exported[2024].person)
-        expected = "BASIC"
-    else:
-        with pytest.warns(
-            StatePensionSplitIgnoredWarning, match="drops.*months_since_last_birthday"
-        ):
-            exported = export_inputs(sim, route)
-        expected = "NEW"
-    reloaded = Microsimulation(dataset=exported)
-    assert calculate(reloaded, "state_pension_type", 2024).tolist() == [expected]
-    assert calculate(reloaded, "state_pension", 2024)[0] == 160 * 52
-    if route != "sample":
-        assert PAIR.keys().isdisjoint(reloaded.dataset[2024].person)
+    if edit:
+        sim.set_input(edit, 2024, [73, 74] if edit == "age" else [6, 3])
+    with pytest.warns(
+        StatePensionSplitIgnoredWarning, match="months_since_last_birthday"
+    ):
+        sim.subsample(n=1, seed=0)
+    assert PAIR.keys().isdisjoint(sim.dataset[2024].person)
+    assert not any(name in PAIR for name, _, _ in sim._user_input_keys)
+    for reloaded in (
+        sim,
+        Microsimulation(dataset=sim.dataset),
+        reload_without_split(sim.to_input_dataframe()),
+        reload_without_split(UKSingleYearDataset.from_simulation(sim, 2024)),
+    ):
+        np.testing.assert_array_equal(parts(reloaded, 2024)[:, 0], [0, 8320, 0, 0])
 
 
-def test_filter_dataset_drops_pair_with_edited_draw():
+@pytest.mark.parametrize("edited", [False, True])
+def test_filter_dataset_drops_split_without_a_stored_birthday(edited):
     sim = drawn_birthdays()
-    sim.set_input("months_since_last_birthday", 2024, [6, 3])
+    if edited:
+        sim.set_input("months_since_last_birthday", 2024, [6, 3])
     with pytest.warns(
         StatePensionSplitIgnoredWarning, match="drops.*months_since_last_birthday"
     ):
         extract = filter_dataset(sim, household_id=0, year=2024)
-    assert PAIR.keys().isdisjoint(extract.person)
-    assert extract.person.months_since_last_birthday.tolist() == [6]
-    assert (
-        calculate(Microsimulation(dataset=extract), "new_state_pension", 2024)[0]
-        == 160 * 52
+    assert extract.person.months_since_last_birthday.tolist() == [6 if edited else 9]
+    reloaded = reload_without_split(extract)
+    name = "new_state_pension" if edited else "basic_state_pension"
+    assert calculate(reloaded, name, 2024)[0] == pytest.approx(8320)
+
+
+@pytest.mark.parametrize("first_pair", [False, True])
+@pytest.mark.parametrize("demographics", [False, True])
+def test_adoption_drops_every_year_including_a_later_only_pair(
+    first_pair, demographics
+):
+    people = [pensioner(70, 140.60)]
+    first = {FLAT_SHARE: 0.5, ADDON_WEEKLY_BASE: 30} if first_pair else {}
+    later = {FLAT_SHARE: 0, ADDON_WEEKLY_BASE: 140.60}
+    second = year_dataset(people, 2025, person_inputs=later)
+    if not demographics:
+        second.person = second.person.drop(
+            columns=["age", "gender", "months_since_last_birthday"]
+        )
+    donor = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                year_dataset(people, 2024, person_inputs=first),
+                second,
+            ]
+        )
     )
-
-
-@pytest.mark.parametrize("name", ["is_SP_age", *PAIR, "state_pension_reported"])
-def test_export_reads_recorded_pension_inputs_under_reform(name):
-    class Neutralize(Reform):
-        def apply(self):
-            self.neutralize_variable(name)
-
-    sim = export_source()
-    sim.apply_reform(Neutralize)
-    exported = export_inputs(sim, "dataset")
-    for variable, value in {
-        "is_SP_age": True,
-        FLAT_SHARE: 0.5,
-        ADDON_WEEKLY_BASE: 30,
-        "state_pension_reported": 5967,
-    }.items():
-        np.testing.assert_array_equal(exported.person[variable], value)
-    np.testing.assert_array_equal(
-        calculate(Microsimulation(dataset=exported), "additional_state_pension", 2024),
-        1560,
+    recipient = Microsimulation(dataset=year_dataset(people, 2025))
+    expected = [0, 5986.50, 1586.52, 0] if first_pair else [0, 7610.33, 0, 0]
+    np.testing.assert_allclose(parts(donor, 2025)[:, 0], expected, atol=0.01)
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="build_from_populations"):
+        recipient.build_from_populations(donor.populations)
+    assert not any(name in PAIR for name, _, _ in recipient._user_input_keys)
+    reloaded = reload_without_split(
+        UKSingleYearDataset.from_simulation(recipient, 2025), 2025
     )
+    for sim in (recipient, reloaded):
+        np.testing.assert_allclose(
+            parts(sim, 2025)[:, 0], [0, 7311.20, 0, 0], atol=0.01
+        )
+    assert calculate(donor, ADDON_WEEKLY_BASE, 2025)[0] == pytest.approx(140.60)
+    np.testing.assert_allclose(parts(donor, 2025)[:, 0], expected, atol=0.01)
 
 
-@pytest.mark.parametrize("edit", [False, True])
-def test_export_carries_adopted_report_even_if_split_dropped(edit):
+@pytest.mark.parametrize("has_report", [False, True])
+def test_adoption_keeps_recipient_dataset_and_drops_donor_split(has_report):
     dataset = year_dataset([pensioner(75, 0)] * 2, 2024)
-    dataset.person = dataset.person.drop(columns="state_pension_reported")
+    if not has_report:
+        dataset.person = dataset.person.drop(columns="state_pension_reported")
     sim = Microsimulation(dataset=dataset)
+    source = sim.dataset
     donor = export_source()
-    sim.build_from_populations(donor.populations)
-    if edit:
-        sim.set_input("is_SP_age", 2024, [False, True])
-    exported = export_inputs(sim, "dataset")
-    assert "state_pension_reported" in exported.person
-    np.testing.assert_array_equal(exported.person.state_pension_reported, 5967)
-    assert PAIR.keys().isdisjoint(exported.person) == edit
-    assert (
-        calculate(Microsimulation(dataset=exported), "state_pension", 2024)[1] == 5967
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="another simulation"):
+        sim.build_from_populations(donor.populations)
+    assert sim.dataset is source
+    assert calculate(donor, "additional_state_pension", 2024)[0] == 1560
+    assert calculate(sim, "basic_state_pension", 2024)[0] == pytest.approx(5967)
+    frame = reload_without_split(sim.to_input_dataframe())
+    assert calculate(frame, "basic_state_pension", 2024)[0] == pytest.approx(5967)
+    # Main's single-year exporter still selects the recipient's input names.
+    exported = reload_without_split(UKSingleYearDataset.from_simulation(sim, 2024))
+    assert calculate(exported, "basic_state_pension", 2024)[0] == pytest.approx(
+        5967 if has_report else 0
     )
 
 
-@pytest.mark.parametrize("route", ["frame", "dataset"])
-@pytest.mark.parametrize(
-    "change", ["state_pension_reported", "months_since_last_birthday"]
-)
-def test_export_drops_pair_for_changed_report_or_removed_input(route, change):
-    if change == "state_pension_reported":
-        sim = export_source()
-        sim.set_input("is_SP_age", 2024, [True, True])
-        sim.set_input(change, 2024, [5000, 5967])
-        assert calculate(sim, "state_pension", 2024)[0] == 5000
-    else:
-        people = [{**pensioner(73, 160), "months": 9}]
-        sim = Microsimulation(
-            dataset=year_dataset(
-                people, 2024, person_inputs=split_for_records(people, ["BASIC"])
-            )
+def test_ordinary_population_routes_keep_the_split(tmp_path):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", StatePensionSplitIgnoredWarning)
+        source = export_source(scenario=Scenario())
+        path = str(tmp_path / "source.h5")
+        source.dataset.save(path)
+        sampled = source.clone()
+        sampled.subsample(n=1, seed=0)
+        reformed = export_source()
+        reformed.apply_reform(
+            {"gov.dwp.state_pension.age.male.age": {"2027-01-01.2100-12-31": 1080}}
         )
-        sim.delete_arrays(change, 2024)
-    with pytest.warns(StatePensionSplitIgnoredWarning, match=f"drops.*{change}"):
-        exported = export_inputs(sim, route)
-    reloaded = Microsimulation(dataset=exported)
-    assert PAIR.keys().isdisjoint(reloaded.dataset[2024].person)
-    assert calculate(reloaded, "state_pension", 2024)[0] == (
-        5000 if change == "state_pension_reported" else 160 * 52
-    )
-
-
-def test_computed_frame_exports_only_recorded_split_years():
-    sim = Microsimulation(dataset=projected())
-    for name in PAIR:
-        calculate(sim, name, 2026)
-    frame = sim.to_input_dataframe(include_computed_variables=True)
-    for name, value in PAIR.items():
-        assert f"{name}__2026" not in frame
-        assert frame[f"{name}__2024"].tolist() == [value]
-
-
-def test_e15_allowlist_names_tracking_issue(pytestconfig):
-    allowlist = pytestconfig.inipath.parent / ".github/test_outcome_allowlist.toml"
-    entries = tomllib.loads(allowlist.read_text())["allow"]
-    entry = next(
-        item
-        for item in entries
-        if item["nodeid"].endswith(
-            "::test_earlier_whole_year_input_keeps_pension_data_year_on_reload"
-        )
-    )
-    assert "#3078" in entry["why"]
+        for sim in (
+            source,
+            source.clone(),
+            source.get_branch("unchanged"),
+            source.baseline,
+            sampled,
+            sampled.baseline,
+            reformed,
+            Microsimulation(dataset=source.dataset.copy()),
+            Microsimulation(dataset=source.to_input_dataframe()),
+            Microsimulation(dataset=path),
+            stored_basic_situation(114.75, {FLAT_SHARE: 0.5, ADDON_WEEKLY_BASE: 30}),
+        ):
+            assert calculate(sim, "additional_state_pension", 2024)[0] == 1560
+            assert f"{FLAT_SHARE}__2024" in sim.to_input_dataframe()
