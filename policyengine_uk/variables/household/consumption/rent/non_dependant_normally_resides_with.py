@@ -29,10 +29,13 @@ class non_dependant_normally_resides_with(Variable):
         "deduction. The default is every joint occupier. With more than one "
         "family sharing the rent with the household head's family, the third "
         "value covers all of those families together. Where no family shares "
-        "the rent, every value means the household head's family. A boarder "
-        "or lodger who pays the householder is not a non-dependant, so the "
-        "input does not move them; it does move the members of their family "
-        "who pay nothing. Universal Credit does not use this input: a "
+        "the rent, every value means the household head's family. This input "
+        "also applies to boarders and lodgers whom the close-relative or "
+        "noncommercial agreement rules treat as non-dependants, and to "
+        "non-paying members of a lodger's family. For HB and Council Tax Reduction "
+        "it also identifies other joint tenants a known commercial lodger "
+        "resides with when the household head receives the rent. Universal Credit does "
+        "not use this input because a "
         "non-dependant counts in one Universal Credit claim only (see "
         "uc_non_dependants_counted)."
     )
@@ -135,14 +138,18 @@ def resides_with_every_joint_occupier(benunit, period):
     )
 
 
-def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
+def apportioned_non_dependant_deductions(
+    benunit, period, deductions, equally, other_only=None
+):
     """For each family, its part of the deductions for the household's
     non-dependants who normally reside with only some of the joint occupiers
     (``deductions``, one amount per person and zero for anyone who is not a
     non-dependant; amounts on people for whom
     resides_with_every_joint_occupier holds are left out, as the callers
     apportion those themselves), each split between the joint occupiers the
-    non-dependant normally resides with.
+    non-dependant normally resides with. ``other_only`` is an
+    additional amount per person to apportion among the other joint
+    occupiers alone, even where the person also lives with the head.
 
     With ``equally`` false (Housing Benefit, reg 74(5)), each joint
     occupier's part is its share of the rent over the shares of all of them,
@@ -201,5 +208,7 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
                 liable_in_family / max_(liable_in_joint_occupiers, 1),
             )
         pool = benunit.max(person.household.sum(source * (residence == value)))
+        if value == values.OTHER_JOINT_OCCUPIERS and other_only is not None:
+            pool = pool + benunit.max(person.household.sum(other_only))
         total = total + joint_occupier * part * pool
     return total

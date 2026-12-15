@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
+    tax_on_disregarded_non_dependant_rent,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
@@ -121,7 +124,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
-        "(rent_a_room_income_tax_without_earnings). Before Appendix 3, "
+        "(rent_a_room_income_tax_without_earnings). Without an award, the "
+        "working-age schemes leave out the share of that tax attributable "
+        "to disregarded non-dependant payments. That share is bounded "
+        "between zero and one even for signed payments. Before Appendix 3, "
         "Oxford counts the Universal Credit award alongside wages and "
         "uses qualifying payroll reports even where the earnings taper "
         "reduces Universal Credit to nil or the family takes Tax-Free "
@@ -180,14 +186,15 @@ class council_tax_reduction_tax_deduction(Variable):
             with_universal_credit | without_universal_credit | pensioner_scheme
         )
         if other_schemes.any():
-            # Where a working-age applicant's award of Universal Credit keeps
-            # rent out of the income, the formula leaves out the tax the rent
-            # would bear without earnings and keeps the extra tax earnings
-            # cause on it.
-            uncounted_rent_tax = where(
-                ~pensioner & applicant_has_universal_credit(benunit, period),
-                total(person("rent_a_room_income_tax_without_earnings", period)),
-                0,
+            # UC excludes all home-letting receipts, including any payments
+            # already disregarded because they came from a non-dependant.
+            uncounted_rent_tax = (
+                where(
+                    applicant_has_universal_credit(benunit, period),
+                    total(person("rent_a_room_income_tax_without_earnings", period)),
+                    tax_on_disregarded_non_dependant_rent(benunit, period, members),
+                )
+                * ~pensioner
             )
             estimated = person("legacy_means_test_deducted_income_tax", period)
             payroll = 0
