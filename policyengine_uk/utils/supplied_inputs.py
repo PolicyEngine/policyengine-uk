@@ -158,7 +158,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",
+        "uc_childcare_element",
         "uc_LCWRA_element",
+        "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",
         # Stored inputs the dataset build assigns. Their readers ask whether a
