@@ -1,3 +1,10 @@
+## [3.6.4] - 2026-12-15
+
+### Fixed
+
+- Apply the weekly Housing Benefit payment minimum before averaging within-year awards, testing it in exact pence, and round each joint tenant's weekly non-dependant deduction share to the nearest penny.
+
+
 ## [3.6.3] - 2026-12-15
 
 ### Fixed
