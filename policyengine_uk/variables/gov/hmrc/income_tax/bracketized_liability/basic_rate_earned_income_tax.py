@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
+)
 
 
 class basic_rate_earned_income_tax(Variable):
@@ -14,4 +18,10 @@ class basic_rate_earned_income_tax(Variable):
 
     def formula(person, period, parameters):
         amount = person("basic_rate_earned_income", period)
-        return parameters(period).gov.hmrc.income_tax.rates.uk.rates[0] * amount
+        rates = parameters(period).gov.hmrc.income_tax.rates
+        rate = where(
+            uses_welsh_income_tax(person, period),
+            welsh_income_tax_scale(rates).rates[0],
+            rates.uk.rates[0],
+        )
+        return rate * amount
