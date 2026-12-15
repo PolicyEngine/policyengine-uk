@@ -2242,7 +2242,7 @@
         would_claim_uc: true
         uc_LHA_cap: 5200
   output:
-    # UC reg 25 and Sch 4 para 24. Only the £10,400 / 2 council
+    # UC reg 25 and Sch 4 para 35. Only the £10,400 / 2 council
     # share is the parent's liability. The son pays the head separately.
     benunits:
       parent_family:
@@ -2432,7 +2432,7 @@
         housing_benefit_LHA_rate: 9000
         uc_LHA_cap: 9000
   output:
-    # No lodging liability remains. HB reg 12B and UC Sch 4 para 24
+    # No lodging liability remains. HB reg 12B and UC Sch 4 para 35
     # leave the £20,800 / 2 council rent outside the private caps.
     benunits:
       tenant_family:

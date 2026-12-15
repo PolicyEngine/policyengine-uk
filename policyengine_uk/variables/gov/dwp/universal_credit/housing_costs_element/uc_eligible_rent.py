@@ -26,6 +26,7 @@ class uc_eligible_rent(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/24",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
     )
