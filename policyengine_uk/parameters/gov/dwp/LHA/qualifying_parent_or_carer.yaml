@@ -1,4 +1,4 @@
-description: Whether Housing Benefit allows an extra bedroom for a qualifying parent or carer.
+description: Housing Benefit rules for the extra bedroom and shared accommodation rate exemption for a qualifying parent or carer.
 great_britain:
   description: Whether a qualifying parent or carer gets an extra Housing Benefit bedroom in Great Britain.
   values:
@@ -10,14 +10,27 @@ great_britain:
     reference:
       - title: Housing Benefit (Amendment) Regulations 2013 (SI 2013/665) regs 1, 2 and 3
         href: https://www.legislation.gov.uk/uksi/2013/665/made
-northern_ireland:
-  description: Whether a qualifying parent or carer gets an extra Housing Benefit bedroom in Northern Ireland.
+great_britain_young_individual_exemption:
+  description: Whether Housing Benefit excludes a qualifying parent or carer from the definition of a young individual in Great Britain.
   values:
     2011-04-01: false
-    2017-01-23: true
+    2013-12-04: true
+  metadata:
+    label: Housing Benefit shared accommodation rate exemption for a qualifying parent or carer in Great Britain
+    unit: bool
+    reference:
+      - title: Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations 2013 (SI 2013/2828) regs 1 and 2(2)(b)
+        href: https://www.legislation.gov.uk/uksi/2013/2828/made
+northern_ireland:
+  description: Whether Housing Benefit allows a qualifying parent or carer an extra bedroom and exempts them from the shared accommodation rate in Northern Ireland.
+  values:
+    2011-04-01: false
+    2017-02-20: true
   metadata:
     label: Housing Benefit bedroom for a qualifying parent or carer in Northern Ireland
     unit: bool
     reference:
       - title: Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (SR 2016/326) regs 1(3), 3 and 4
         href: https://www.legislation.gov.uk/nisr/2016/326/made
+      - title: Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2016 (SR 2016/432) reg 7
+        href: https://www.legislation.gov.uk/nisr/2016/432/regulation/7/made

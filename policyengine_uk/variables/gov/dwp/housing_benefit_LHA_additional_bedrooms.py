@@ -9,29 +9,20 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
     entity = BenUnit
     label = "Additional bedrooms in the Housing Benefit size criteria"
     documentation = (
-        "One additional bedroom if the claimant, partner, another occupier "
-        "or a child placed with the claimant needs overnight care (see "
-        "meets_lha_overnight_care_condition), and one if the claimant or "
-        "partner is a qualifying parent or carer (see "
-        "is_housing_benefit_qualifying_parent_or_carer): two if both. "
-        "The parent or carer bedroom applies from 1 April 2013 in Great "
-        "Britain and 23 January 2017 in Northern Ireland. "
-        "Occupiers outside the family count for a family liable for the "
-        "rent: non-dependants, boarders and lodgers and their children, "
-        "including a child placed with one of them as a foster child or for "
-        "adoption, but not a sharer of the rent. Where the rent is shared, a "
-        "non-dependant and their children count for each joint occupier they "
-        "normally reside with, as in housing_benefit_LHA_allowed_bedrooms. A "
-        "child placed with the "
-        "claimant or partner counts as one for whom they are a qualifying "
-        "parent or carer. Before 1 April 2017 only the claimant and partner "
-        "counted for overnight care. The definitions require a bedroom in "
-        "the dwelling for "
-        "the carer or the foster child; the model does not observe the "
-        "dwelling's bedrooms and assumes there is one. Children and couples "
-        "who cannot share a bedroom because of disability have their own "
-        "bedrooms in the main size criteria (see "
-        "housing_benefit_LHA_cannot_share_bedrooms)."
+        "Housing Benefit allows one extra bedroom if the claimant, partner, "
+        "another occupier or a child placed with the claimant needs "
+        "overnight care. It allows another bedroom if the claimant or "
+        "partner is a qualifying parent or carer. The carer bedroom "
+        "applies from 1 April 2013 in Great Britain and 20 February 2017 "
+        "in Northern Ireland. The model assumes a bedroom is available for "
+        "the overnight carer or foster child. Before April 2017 only the "
+        "claimant and partner counted for overnight care. For a family "
+        "liable for rent, other occupiers include non-dependants, boarders, "
+        "lodgers and their children, including children placed with them "
+        "for fostering or adoption. A joint tenant is excluded. A "
+        "non-dependant and their children count for each joint tenant they "
+        "normally live with. Housing Benefit separately counts bedrooms "
+        "for children and couples who cannot share because of disability."
     )
     definition_period = YEAR
     reference = (
@@ -40,6 +31,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/665/made",
         "https://www.legislation.gov.uk/nisr/2016/326/made",
+        "https://www.legislation.gov.uk/nisr/2016/432/regulation/7/made",
     )
 
     def formula(benunit, period, parameters):
