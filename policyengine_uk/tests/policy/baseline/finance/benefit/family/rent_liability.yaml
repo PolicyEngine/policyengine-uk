@@ -260,13 +260,13 @@
     uc_eligible_rent: [4_000, 4_500]
     housing_benefit_eligible_rent: [4_000, 4_500]
 
-- name: Eighteen-year-old Lee owes rent with her responsible parent
+- name: Lee, 18 and in sixth form, owes rent with her responsible parent
   period: 2026
   input:
     <<: *joint
     people:
       jo: {<<: *jo_pays, age: 45}
-      lee: {<<: *lee_pays, age: 18, is_qualifying_young_person_for_universal_credit: true, is_child_or_qualifying_young_person_for_universal_credit: true}
+      lee: {<<: *lee_pays, age: 18, current_education: UPPER_SECONDARY}
   output:
     # UC paras 2 and 24. £6,000 × 2/2. HB regs 8 and 12B(4) give 1/2.
     uc_eligible_rent: 6_000
@@ -277,13 +277,29 @@
     housing_benefit_LHA_allowed_bedrooms: 2
     housing_benefit_shares_accommodation: false
 
-- name: Joint tenant Lee needs overnight care at eighteen
+- name: Lee, 18 and working, owes rent with her parent
   period: 2026
   input:
     <<: *joint
     people:
       jo: {<<: *jo_pays, age: 45}
-      lee: {<<: *lee_pays, age: 18, is_qualifying_young_person_for_universal_credit: true, is_child_or_qualifying_young_person_for_universal_credit: true, meets_lha_overnight_care_condition: true}
+      lee: {<<: *lee_pays, age: 18, current_education: NOT_IN_EDUCATION}
+  output:
+    # Lee is not a young person in Jo's family (UC reg 5, HB reg 19), so Lee is
+    # a separate joint tenant. £6,000 × 1/2 and one room.
+    uc_eligible_rent: 3_000
+    housing_benefit_eligible_rent: 3_000
+    LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_shares_accommodation: true
+
+- name: Joint tenant Lee, 18 and in sixth form, needs overnight care
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      jo: {<<: *jo_pays, age: 45}
+      lee: {<<: *lee_pays, age: 18, current_education: UPPER_SECONDARY, meets_lha_overnight_care_condition: true}
   output:
     # HB reg 13D(3A)(a)(iii). Jo, Lee and one room for the carer.
     housing_benefit_LHA_additional_bedrooms: 1
