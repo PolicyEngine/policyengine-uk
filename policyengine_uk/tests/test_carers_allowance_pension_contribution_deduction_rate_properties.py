@@ -31,6 +31,7 @@ that no floor binds:
 from decimal import Decimal
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -192,3 +193,55 @@ def test_the_share_is_one_half_in_every_year():
             parameters = system.parameters(f"{year}-{day}")
             share = parameters.gov.dwp.carers_allowance
             assert share.pension_contribution_deduction_rate == 0.5, (year, day)
+
+
+def employed_carer(pay, employee=0, personal=0):
+    return dict(
+        country="ENGLAND",
+        age=45,
+        employment_income=pay,
+        # Hold actual wages fixed through the projected salary sacrifice cap.
+        salary_sacrifice_broad_base_haircut=0,
+        employee_pension_contributions=employee,
+        personal_pension_contributions=personal,
+    )
+
+
+def test_personal_pension_deduction_preserves_the_full_weekly_taper():
+    year = 2031
+    carer = employed_carer(12_537.27, personal=104.14)
+    sim = Simulation(situation=situation([carer], year))
+    # (£12,537.27 - £104.14 / 2) / 52 = £240.10 a week.
+    # The 100% taper takes (£240.10 - £234) × 52 = £317.20 off the annual award.
+    rate = system.parameters("2031-04-30").gov.dwp.carers_allowance.rate
+    award = float(sim.calculate("carers_allowance", year)[0])
+    assert rate * 52 - award == pytest.approx(317.20, abs=0.005)
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    assert float(excess[0]) == pytest.approx(6.10, abs=0.00001)
+    assert sim.calculate("is_gainfully_employed_for_carers_allowance", year)[0]
+
+
+@pytest.mark.parametrize("year", [2026, 2031])
+def test_weekly_earnings_after_pensions_match_decimal(year):
+    # Pay is below the personal allowance and Primary Threshold. Each weekly
+    # result exceeds both years' limits, so the excess reveals the pence counted.
+    # The last two rows give exactly £236.01 a week and half an annual penny less.
+    cases = [
+        # Annual pay, employee contribution, personal contribution in pence.
+        (1_253_727, 10_414, 0),
+        (1_247_563, 10_105, 30_517),
+        (1_247_563, 10_105, 30_518),
+    ]
+    people = [
+        employed_carer(pay / 100, employee / 100, personal / 100)
+        for pay, employee, personal in cases
+    ]
+    sim = Simulation(situation=situation(people, year))
+    limit = system.parameters(f"{year}-04-30").gov.dwp.carers_allowance.earnings_limit
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    for i, (pay, employee, personal) in enumerate(cases):
+        # Halve the combined contributions (DMG 15386), then disregard only
+        # the fraction of a penny in weekly earnings (reg. 5).
+        net_pence = Decimal(pay) - Decimal(employee + personal) / 2
+        weekly = (net_pence // 52) / 100
+        assert limit + float(excess[i]) == pytest.approx(float(weekly), abs=0.00001)
