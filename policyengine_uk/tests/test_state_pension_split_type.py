@@ -10,6 +10,7 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.model_api import YEAR, Person, Variable
+from policyengine_uk.tests.test_bsp_dataset_projection import InMemoryCore, core_arrays
 from policyengine_uk.tests.test_state_pension_components import (
     calculate,
     year_dataset,
@@ -183,7 +184,7 @@ def test_marginal_rate_branch_can_delete_unrelated_values():
     branch = sim.get_branch("unrelated")
     branch.delete_arrays("state_pension_age_addition")
     assert not branch._external_input_change_pending
-    assert np.isfinite(calculate(sim, "marginal_tax_rate", D)).all()
+    assert calculate(sim, "marginal_tax_rate", D).tolist() == [0.19999998807907104]
     assert parts(sim, D)[2, 0] == 8320
 
 
@@ -340,3 +341,151 @@ def test_default_split_preserves_the_unmodified_projected_birthday():
         np.testing.assert_array_equal(
             calculate(supplied, name, 2033), calculate(plain, name, 2033)
         )
+
+
+class BranchBasicPension(Reform):
+    def apply(self):
+        types = self.variables[TYPE].possible_values
+
+        class state_pension_type(Variable):
+            def formula(person, period, parameters):
+                return np.where(person("is_SP_age", period), types.BASIC, types.NONE)
+
+        class branch_gross_pension(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+            label = "Pension after storing basic pension on a branch"
+
+            def formula(person, period, parameters):
+                person("additional_state_pension", period)
+                person("new_state_pension", period)
+                branch = person.simulation.get_branch("stored_basic")
+                branch.set_input("basic_state_pension", period, [8320])
+                return branch.calculate("state_pension", period)
+
+        self.update_variable(state_pension_type)
+        self.add_variable(branch_gross_pension)
+
+
+def test_branch_component_write_discards_both_cached_siblings():
+    sim = from_year(observed())
+    sim.apply_reform(BranchBasicPension)
+    assert calculate(sim, "branch_gross_pension", D).tolist() == [8320]
+
+
+def core_pension(**inputs):
+    data = year_dataset([pensioner(75, 114.75)], D, person_inputs=inputs)
+    source = InMemoryCore(core_arrays(data))
+    source.years = [D]
+    return Simulation(dataset=source)
+
+
+def test_late_type_completes_the_core_dataset_split():
+    sim = core_pension(**{FLAT_SHARE: 0.5, ADDON_WEEKLY: 30})
+    sim.set_input(FITTED, D, ["BASIC"])
+    np.testing.assert_array_equal(parts(sim, D)[:, 0], [4407, 0, 1560, 0])
+    assert SPLIT <= set(UKSingleYearDataset.from_simulation(sim, D).person)
+
+
+def test_core_dataset_pair_without_a_type_warns():
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="1 type"):
+        sim = core_pension(**{FLAT_SHARE: 0.5, ADDON_WEEKLY: 30})
+        np.testing.assert_array_equal(parts(sim, D)[:, 0], [5967, 0, 0, 0])
+    assert SPLIT.isdisjoint(UKSingleYearDataset.from_simulation(sim, D).person)
+
+
+def test_core_dataset_share_without_an_addon_raises():
+    with pytest.raises(ValueError, match=rf"{ADDON_WEEKLY} .*{D}"):
+        parts(core_pension(**{FLAT_SHARE: 0.5}), D)
+
+
+@pytest.mark.parametrize("omitted", sorted(SPLIT))
+def test_situation_snapshot_keeps_each_supplied_split_input(omitted):
+    data = situation(75, "BASIC", 160, 2025)
+    for name, value in TRIPLE.items():
+        if name != omitted:
+            data["people"]["person"][name] = {2025: value}
+    sim = Simulation(situation=data)
+    assert SPLIT.intersection(sim.dataset.person) == SPLIT - {omitted}
+    assert SPLIT.isdisjoint(UKSingleYearDataset.from_simulation(sim, 2025).person)
+
+
+class TypeFromCareHours(Reform):
+    def apply(self):
+        types = self.variables[TYPE].possible_values
+
+        class state_pension_type(Variable):
+            def formula(person, period, parameters):
+                return np.where(
+                    person("care_hours", period) > 0, types.BASIC, types.NEW
+                )
+
+        self.update_variable(state_pension_type)
+
+
+def test_deleting_an_input_to_a_reformed_type_matches_a_fresh_calculation():
+    sim = from_year(observed())
+    sim.apply_reform(TypeFromCareHours)
+    sim.set_input("care_hours", D, [1])
+    assert calculate(sim, TYPE, D).tolist() == ["BASIC"]
+    calculate(sim, "state_pension", D)
+    sim.delete_arrays("care_hours", D)
+    fresh = from_year(observed())
+    fresh.apply_reform(TypeFromCareHours)
+    assert (
+        calculate(sim, TYPE, D).tolist()
+        == calculate(fresh, TYPE, D).tolist()
+        == ["NEW"]
+    )
+    np.testing.assert_array_equal(parts(sim, D), parts(fresh, D))
+    np.testing.assert_array_equal(parts(sim, D)[:, 0], [0, 8320, 0, 0])
+
+
+def abolished_split(name):
+    sim = core_pension(**{FITTED: "BASIC", FLAT_SHARE: 0.5, ADDON_WEEKLY: 30})
+    sim.apply_reform(abolish(name))
+    return sim
+
+
+def test_abolished_fitted_type_defaults_and_warns():
+    sim = abolished_split(FITTED)
+    assert calculate(sim, FITTED, D).tolist() == ["NOT_SUPPLIED"]
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="1 type"):
+        np.testing.assert_array_equal(parts(sim, D)[:, 0], [5967, 0, 0, 0])
+
+
+@pytest.mark.parametrize("name", [FLAT_SHARE, ADDON_WEEKLY])
+def test_abolished_monetary_input_is_missing(name):
+    sim = abolished_split(name)
+    with pytest.raises(ValueError, match=rf"{name} .*{D} .*row 0"):
+        parts(sim, D)
+
+
+@pytest.mark.parametrize("name", sorted(SPLIT))
+def test_single_year_export_omits_the_split_if_an_input_is_abolished(name):
+    sim = abolished_split(name)
+    assert SPLIT.isdisjoint(UKSingleYearDataset.from_simulation(sim, D).person)
+
+
+def mixed_pensioners(missing):
+    data = situation(75, "BASIC", 160, D)
+    data["people"]["other"] = situation(75, "BASIC", 160, D)["people"]["person"]
+    for person in data["people"].values():
+        person.update({name: {D: value} for name, value in TRIPLE.items()})
+    del data["people"]["other"][missing]
+    data["benunits"]["benunit"]["members"].append("other")
+    data["households"]["household"]["members"].append("other")
+    return data
+
+
+@pytest.mark.parametrize("missing", [FLAT_SHARE, ADDON_WEEKLY])
+def test_omitted_amount_in_a_mixed_household_is_not_a_supplied_zero(missing):
+    sim = Simulation(situation=mixed_pensioners(missing))
+    with pytest.raises(ValueError, match=rf"{missing} .*{D} .*row 1"):
+        parts(sim, D)
+    exported = UKSingleYearDataset.from_simulation(sim, D)
+    assert exported.person[FITTED].tolist() == ["BASIC", "NOT_SUPPLIED"]
+    assert exported.person[ADDON_WEEKLY].tolist() == [160, 0]
+    sim.set_input(missing, D, [TRIPLE[missing]] * 2)
+    np.testing.assert_array_equal(parts(sim, D)[2], [8320, 8320])

@@ -112,6 +112,81 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
+def record_split_omissions(person, situation, builder):
+    """Keep the row information lost when Core fills other people with zero."""
+    people = situation.get("people", {})
+    if len(people) < 2:
+        return
+    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if name not in builder.input_buffer:
+            continue
+        supplied = {}
+        for row, inputs in enumerate(people.values()):
+            values = inputs.get(name, {})
+            if not isinstance(values, dict):
+                values = {builder.default_period: values}
+            for when, value in values.items():
+                if value is not None:
+                    supplied.setdefault(period_(when), set()).add(row)
+        for group in builder.axes:
+            for axis in group:
+                if axis["name"] == name:
+                    when = axis.get("period") or builder.default_period
+                    supplied.setdefault(period_(when), set()).add(axis.get("index", 0))
+
+        # Axes repeat the prototype household. Use the resulting IDs so that
+        # a subset of households still checks the right people.
+        holder = person.get_holder(name)
+        omitted = {}
+        for when, rows in supplied.items():
+            if len(rows) != len(people):
+                # Core dispatches subannual inputs to annual stores.
+                if when.unit != "year":
+                    when = when.start.period("year")
+                omitted["default", holder._storage_period(when)] = frozenset(
+                    key
+                    for i, key in enumerate(person.ids)
+                    if i % len(people) not in rows
+                )
+        if omitted:
+            holder._split_omissions = omitted
+
+
+def split_amount_rows(person, name, period, value):
+    """Rows supplied by the visible store, including explicit zeros."""
+    if value is None:
+        return np.zeros(person.count, dtype=bool)
+    holder = person.get_holder(name)
+    omitted = getattr(holder, "_split_omissions", None)
+    if omitted:
+        # Use the same store as supplied_input. A cache on the child does
+        # not replace an input inherited from its parent.
+        simulation = person.simulation
+        for branch in _visible_branch_names(simulation):
+            if (
+                name,
+                branch,
+                period,
+            ) in simulation._user_input_keys and holder._stores_user_input(
+                period, branch
+            ):
+                missing = omitted.get((branch, period))
+                if missing:
+                    return np.array(
+                        [key not in missing for key in person.ids], dtype=bool
+                    )
+                break
+    return np.ones(person.count, dtype=bool)
+
+
+def supplied_split_input(person, name, period):
+    """Read an exact-year split input only if Core can use it that year."""
+    value = supplied_input(person, name, period)
+    if value is not None and _abolished(person.simulation, name, period):
+        return None
+    return value
+
+
 def components_follow_formulas(person, period) -> bool:
     """Whether Core works out basic, new and additional State Pension for
     the period from the model's own formulas.
@@ -261,7 +336,7 @@ def state_pension_split_input(person, period, name):
     """Preserve direct reads of projected inputs without copying their stores."""
     data_year = state_pension_data_year(person, period)
     if period.start.year > data_year:
-        supplied = supplied_input(person, name, period_(data_year))
+        supplied = supplied_split_input(person, name, period_(data_year))
         if supplied is not None:
             return supplied
     share, addon = data_year_cap_split(person, period)
@@ -553,8 +628,8 @@ def _split_in_use(person, period):
     """Use only a split fitted to this person's live type and net report."""
     data_year = state_pension_data_year(person, period)
     data_period = period_(data_year)
-    share = supplied_input(person, FLAT_SHARE, data_period)
-    addon = supplied_input(person, ADDON_WEEKLY_BASE, data_period)
+    share = supplied_split_input(person, FLAT_SHARE, data_period)
+    addon = supplied_split_input(person, ADDON_WEEKLY_BASE, data_period)
     if share is None and addon is None:
         return None, None
 
@@ -568,31 +643,37 @@ def _split_in_use(person, period):
             f"a component is stored for {period}, redefined or abolished",
         )
         return None, None
-    if share is None or addon is None:
+    has_share = split_amount_rows(person, FLAT_SHARE, data_period, share)
+    has_addon = split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon)
+    incomplete = np.flatnonzero(has_share != has_addon)
+    if incomplete.size:
+        row = incomplete[0]
         missing, given = (
             (FLAT_SHARE, ADDON_WEEKLY_BASE)
-            if share is None
+            if not has_share[row]
             else (ADDON_WEEKLY_BASE, FLAT_SHARE)
         )
         raise ValueError(
-            f"{missing} must be supplied for {data_year} with {given} (missing from row 0)."
+            f"{missing} must be supplied for {data_year} with {given} (missing from row {row})."
         )
+    if not has_share.any():
+        return None, None
 
     report = _report(person, period)
     raw = person("state_pension_reported", data_year)
     share, addon = np.asarray(share, dtype=float), np.asarray(addon, dtype=float)
-    stored = supplied_input(person, SPLIT_TYPE, data_period)
+    stored = supplied_split_input(person, SPLIT_TYPE, data_period)
     fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
     weekly, tolerance = _check_split_inputs(
         data_year, report.reported, fitted == "NONE", share, addon, raw
     )
     data_type = person("state_pension_type", data_year)
     kind = data_type.decode_to_str()
-    matches = (fitted != "NOT_SUPPLIED") & (kind == fitted)
+    matches = has_share & (fitted != "NOT_SUPPLIED") & (kind == fitted)
     rate = rate_by_type(data_type, current_law_state_pension(), data_year)
     fits = np.abs(share * rate + addon - weekly) <= tolerance
 
-    present = (fitted != "NOT_SUPPLIED") | (share != 0) | (addon != 0)
+    present = has_share & ((fitted != "NOT_SUPPLIED") | (share != 0) | (addon != 0))
     changed = np.count_nonzero((raw > 0) & present & ~matches)
     misfit = np.count_nonzero((raw > 0) & matches & ~fits)
     if changed or misfit:

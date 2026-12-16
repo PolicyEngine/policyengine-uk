@@ -90,8 +90,7 @@ class BranchComponentProbe(Reform):
 
 def test_branch_write_during_parent_formula_cannot_mix_cached_siblings():
     sim = Simulation(situation=basic_situation(), reform=BranchComponentProbe)
-    with pytest.raises(RuntimeError, match=CACHE_CONTRACT):
-        sim.calculate("branch_component_probe", YEAR_2024)
+    assert sim.calculate("branch_component_probe", YEAR_2024).tolist() == [5200]
 
 
 class DeleteComponentProbe(Reform):

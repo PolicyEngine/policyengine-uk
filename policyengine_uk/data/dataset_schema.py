@@ -15,6 +15,8 @@ from policyengine_uk.utils.state_pension import (
     FLAT_SHARE,
     SPLIT_INPUTS,
     SPLIT_TYPE,
+    split_amount_rows,
+    supplied_split_input,
 )
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
@@ -253,17 +255,22 @@ class UKSingleYearDataset:
         fiscal_year: int = 2025,
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
         savings_income_projection: str | None = None,
+        *,
+        _for_rebuild: bool = False,
     ):
         # The input list dates from construction. Read the actual stores,
         # excluding deleted, calculated and carried-forward values.
         period = period_(fiscal_year)
-        split = {
-            name: supplied_input(simulation.populations["person"], name, period)
-            for name in SPLIT_INPUTS
-        }
+        person = simulation.populations["person"]
+        read = supplied_input if _for_rebuild else supplied_split_input
+        split = {name: read(person, name, period) for name in SPLIT_INPUTS}
+        has_share = split_amount_rows(person, FLAT_SHARE, period, split[FLAT_SHARE])
+        has_addon = split_amount_rows(
+            person, ADDON_WEEKLY_BASE, period, split[ADDON_WEEKLY_BASE]
+        )
         # Other exported columns can calculate pension components. A deleted
         # half must not make those calculations read an incomplete pair.
-        if (split[FLAT_SHARE] is None) != (split[ADDON_WEEKLY_BASE] is None):
+        if np.any(has_share != has_addon):
             from policyengine_uk.utils.subsample import _copy_sharing_arrays
 
             simulation = _copy_sharing_arrays(simulation)
@@ -287,11 +294,21 @@ class UKSingleYearDataset:
                     input_variables, period=fiscal_year
                 )
 
-        if all(value is not None for value in split.values()):
+        # The constructors rebuild the input stores from this snapshot.
+        # Only a single-year export may discard a partial split.
+        if _for_rebuild or all(value is not None for value in split.values()):
+            paired = has_share & has_addon
             for name, value in split.items():
-                entity_dfs["person"][name] = (
-                    value.decode_to_str() if name == SPLIT_TYPE else value
-                )
+                if value is None:
+                    continue
+                if name == SPLIT_TYPE:
+                    value = value.decode_to_str()
+                if not _for_rebuild and not paired.all():
+                    # Don't let a zero filled by Core complete a pair on reload.
+                    value = np.where(
+                        paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0
+                    )
+                entity_dfs["person"][name] = value
 
         return UKSingleYearDataset(
             person=entity_dfs["person"],

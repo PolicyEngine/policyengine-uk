@@ -1111,11 +1111,11 @@ def test_each_component_alone_equals_the_full_calculation_in_the_data_year():
     "weekly, basic, split, gross, overlap",
     [
         # Review r2's case: the split would pay the £100 again as add-on.
-        (100, 5200, {FLAT_SHARE: 0, ADDON_WEEKLY: 100}, 5200, 5200),
+        (100, 5200, {FITTED: "BASIC", FLAT_SHARE: 0, ADDON_WEEKLY: 100}, 5200, 5200),
         (
             200,
             3000,
-            {FLAT_SHARE: 0.5, ADDON_WEEKLY: 200 - 0.5 * 169.50},
+            {FITTED: "BASIC", FLAT_SHARE: 0.5, ADDON_WEEKLY: 200 - 0.5 * 169.50},
             3000 + 30.5 * WEEKS_IN_YEAR,
             3000,
         ),
@@ -1186,7 +1186,10 @@ def test_a_component_core_reads_from_its_cache_keeps_the_cap_split():
 
     expected = cached({})
     assert calculate(expected, "state_pension", DATA_YEAR).tolist() == [5200]
-    for inputs in ({FLAT_SHARE: 0, ADDON_WEEKLY: 100}, {FLAT_SHARE: 0}):
+    for inputs in (
+        {FITTED: "BASIC", FLAT_SHARE: 0, ADDON_WEEKLY: 100},
+        {FLAT_SHARE: 0},
+    ):
         assert_same_components_and_totals(cached(inputs), expected, label=inputs)
 
 
@@ -1211,7 +1214,9 @@ class neutralize_additional_state_pension(Reform):
         self.neutralize_variable("additional_state_pension")
 
 
-@pytest.mark.parametrize("split", [{}, {FLAT_SHARE: 0.5, ADDON_WEEKLY: 115.25}])
+@pytest.mark.parametrize(
+    "split", [{}, {FITTED: "BASIC", FLAT_SHARE: 0.5, ADDON_WEEKLY: 115.25}]
+)
 def test_a_reform_that_removes_a_component_keeps_the_overlap_of_what_is_paid(
     split,
 ):
