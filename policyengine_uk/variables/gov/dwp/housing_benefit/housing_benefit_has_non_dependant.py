@@ -4,6 +4,7 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
+    hb_tenant_other_than_householder,
 )
 
 
@@ -16,9 +17,7 @@ def has_other_family_non_dependant(benunit, period, include=True):
         benunit, period, include & person("is_non_dependant_of_household_head", period)
     )
     commercial = commercial_payer_to_head_only(person, period, housing_benefit=True)
-    other_tenant = benunit.any(
-        person("is_liable_for_household_rent", period)
-    ) & ~benunit("benunit_contains_household_head", period)
+    other_tenant = benunit.any(hb_tenant_other_than_householder(person, period))
     return (outside > 0) | (
         other_tenant & benunit.any(person.household.any(include & commercial))
     )

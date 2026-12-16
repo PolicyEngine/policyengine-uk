@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class is_claimant_or_partner(Variable):
@@ -57,6 +58,9 @@ class is_claimant_or_partner(Variable):
       adult is, that adult is the partner whatever the age gap (for example an
       unflagged grandparent head with a flagged daughter is read as a couple).
       Supply this variable for such households.
+    - If potential partners tie on age and the household has named tenants,
+      the model prefers a named tenant and breaks any remaining tie by
+      person ID. Supply the couple directly if the co-tenant is unrelated.
     - Any further adults are neither claimant nor partner.
     """
 
@@ -94,8 +98,15 @@ class is_claimant_or_partner(Variable):
         parents_are_couple = (person.benunit.sum(other_parent) >= 2) & ~(
             claimant_is_parent
         )
+        # Use only supplied tenancy information. The default liability
+        # itself depends on the couple we are identifying.
+        tenant = supplied_input(person, "is_liable_for_household_rent", period)
+        priority = -age
+        if tenant is not None:
+            order = np.lexsort((person.ids, ~tenant, -age))
+            priority = where(person.benunit.any(tenant), order.argsort(), -age)
         parent_couple = other_parent & (
-            person.get_rank(person.benunit, -age, condition=other_parent) < 2
+            person.get_rank(person.benunit, priority, condition=other_parent) < 2
         )
         gap = claimant_age - age
         large_gap = gap >= p.minimum_age_gap
@@ -109,5 +120,7 @@ class is_claimant_or_partner(Variable):
         )
         other_adult = adult & ~claimant & ~presumed_child
         pool = where(person.benunit.any(other_parent), other_parent, other_adult)
-        partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
+        partner = pool & (
+            person.get_rank(person.benunit, priority, condition=pool) == 0
+        )
         return where(parents_are_couple, parent_couple, claimant | partner)

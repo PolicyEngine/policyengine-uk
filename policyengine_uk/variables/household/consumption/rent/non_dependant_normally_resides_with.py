@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
+    hb_tenant_other_than_householder,
 )
 
 
@@ -257,7 +258,7 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # round an exact half penny down.
     parts = [(deductions * every, min_(upper_bound(share), 1) * (share > 0))]
     for joint_occupier, amounts in _deductions_by_residence(
-        benunit, period, deductions, other_only, tenant_family
+        benunit, period, deductions, 0, tenant_family
     ):
         share_of_joint_occupiers = _household_total_over_families(
             benunit, period, share, joint_occupier
@@ -276,9 +277,15 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # Reg 74(5). The family can include another joint tenant outside
     # the claim. Apply both shares before rounding each weekly deduction.
     claim = claim_share_of_direct_rent(benunit, period)
-    return _sum_of_rounded_shares(
-        benunit, [(amounts, share * claim) for amounts, share in parts]
-    )
+    parts = [(amounts, fraction * claim) for amounts, fraction in parts]
+    if other_only.any():
+        # Reg 3(2)(e). Only the tenants the lodger does not pay share
+        # this deduction, even if one lives in the head's survey family.
+        other = benunit.any(hb_tenant_other_than_householder(person, period))
+        weight = share * claim
+        total = _household_total_over_families(benunit, period, weight, other)
+        parts.append((other_only, other * weight / where(total > 0, total, 1)))
+    return _sum_of_rounded_shares(benunit, parts)
 
 
 def _sum_of_rounded_shares(benunit, parts):
