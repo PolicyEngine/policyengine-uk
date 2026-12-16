@@ -1,4 +1,19 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    uc_disallowed_householder_rent,
+)
+
+
+def claim_home(benunit, period):
+    """Use the claimant's home even if a child is temporarily away (para 11)."""
+    household = benunit.simulation.populations["household"]
+    member_home = household.members_entity_id
+    claimant = benunit.members("is_uc_assessed_claimant", period)
+    # With no claimant, or claimants in two homes, use household order.
+    candidates = claimant | ~benunit.project(benunit.any(claimant))
+    home = np.full(benunit.count, household.count, dtype=int)
+    np.minimum.at(home, benunit.members_entity_id[candidates], member_home[candidates])
+    return home
 
 
 def housing_claims(benunit, period):
@@ -19,9 +34,16 @@ def housing_claims(benunit, period):
     renting = benunit("benunit_is_renting", period)
     # Keep indicative size and deduction calculations in owner-occupied
     # homes, but an owner cannot take a tenant's non-dependants.
-    has_tenant = person.household.any(benunit.project(liable & renting))
-    direct = liable & claims & (renting | ~benunit.any(has_tenant))
-    lodging = benunit.any(listed & person("pays_rent_to_householder", period))
+    home = claim_home(benunit, period)
+    has_tenant = np.bincount(home, weights=liable & renting) > 0
+    direct = liable & claims & (renting | ~has_tenant[home])
+    # Sch 2 para 5. A barred payment creates no lodging liability under
+    # Sch 4 para 9(2)(e). The external tenancy still counts.
+    lodging = benunit.any(
+        listed
+        & person("pays_rent_to_householder", period)
+        & ~uc_disallowed_householder_rent(person, period)
+    )
     separate = (
         claims
         & ~direct
@@ -43,7 +65,9 @@ class uc_non_dependants_counted(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/11",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
     )
 
@@ -51,5 +75,7 @@ class uc_non_dependants_counted(Variable):
         claims, _, _ = housing_claims(benunit, period)
         head = benunit("benunit_contains_household_head", period)
         key = where(claims, where(head, -1, np.arange(benunit.count)), np.inf)
-        first = benunit.members.household.min(benunit.project(key))
-        return claims & (key == benunit.value_from_first_person(first))
+        home = claim_home(benunit, period)
+        first = np.full(benunit.simulation.populations["household"].count, np.inf)
+        np.minimum.at(first, home, key)
+        return claims & (key == first[home])
