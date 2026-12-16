@@ -2456,7 +2456,10 @@
         local_authority: MAIDSTONE
   output:
     # SI 2012/2885 Sch 1 para 7(3)-(5). Two £900 shares leave £900
-    # for the report after the pensioner's £900 award.
+    # for the report after the pensioner's £900 award. The excluded
+    # student counts herself in her own divisor (1/3) but gets nothing.
+    council_tax_benefit: [900, 900, 0]
+    council_tax_reduction_joint_liability_share: [0.5, 0.5, 0.33333333]
     council_tax_reduction: 1_800
 
 - name: Newham pays a full-time student 70 percent of her share
@@ -2477,6 +2480,98 @@
     # Newham paras 24 and 29(5) refer to the blank para 75.
     # Paras 16, 29 and 32 give 70% × (£1,800 / 2) = £630.
     council_tax_reduction: 630
+
+- name: Newham leaves a pensioner the whole bill when a full-time student shares the rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *applicant
+        age: 72
+      student:
+        age: 25
+        is_claimant_or_partner: true
+        in_HE: true
+    benunits:
+      pensioner: *claiming_owner
+      sharer:
+        members: [student]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home: &rented_home
+        <<: *shared_home
+        members: [head, student]
+        local_authority: NEWHAM
+        tenure_type: RENT_PRIVATELY
+  output:
+    # SI 2012/2885 reg 14(2) and Sch 1 para 7(3)-(5) apply to the pensioner.
+    # SI 2012/2886 Sch paras 3(2), 74 and 75(1)(a) exclude the student
+    # from her divisor. She gets £1,800 / 1. Newham counts both tenants
+    # for the working-age claim (paras 24, 29(5) and 75).
+    council_tax_reduction: 1_800
+    council_tax_reduction_joint_liability_share: [1, 0.5]
+    council_tax_reduction_claimant_benunit: [true, true]
+
+- name: Merton leaves out a 64-year-old full-time student whose partner is a pensioner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &working_age_head
+        <<: *tenant_head
+        age: 40
+      partner:
+        age: 70
+        is_claimant_or_partner: true
+      student:
+        age: 64
+        is_claimant_or_partner: true
+        in_HE: true
+    benunits:
+      claimant: *claiming_owner
+      couple:
+        members: [partner, student]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home:
+        <<: *rented_home
+        members: [head, partner, student]
+        local_authority: MERTON
+  output:
+    # Merton paras 3(2), 29(3)-(5), 74 and 75(1)(a). Only the partner
+    # has reached Pension Credit age. The head gets £1,800 / 2 = £900.
+    council_tax_reduction: 900
+    council_tax_reduction_joint_liability_share: [0.5, 0.5]
+
+- name: Merton counts a 72-year-old full-time student in a working-age claimant's unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: *working_age_head
+      student:
+        age: 72
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        in_HE: true
+    benunits:
+      claimant:
+        <<: *claiming_owner
+        members: [head, student]
+    households:
+      home:
+        <<: *rented_home
+        local_authority: MERTON
+  output:
+    # Merton paras 3(2), 29(3)-(5) and 74. The independent tenant is a
+    # pensioner, so both tenants count. The head gets £1,800 / 2 = £900.
+    council_tax_reduction: 900
+    council_tax_reduction_joint_liability_share: 0.5
 
 - name: Merton recognises a joint tenant in full-time further education without current_education
   period: 2026

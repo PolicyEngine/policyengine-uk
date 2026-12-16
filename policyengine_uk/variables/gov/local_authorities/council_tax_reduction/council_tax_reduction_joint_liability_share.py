@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    is_on_legacy_income_related_benefit,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
-    is_newham_area,
+    is_newham_working_age,
     is_oxford_working_age,
 )
 from policyengine_uk.variables.household.demographic.highest_education import (
@@ -23,8 +26,8 @@ def is_full_time_ctr_student(person, period):
     )
 
 
-def is_student_excluded_from_council_tax_reduction(person, period):
-    """Whether the student is excluded from a claim and its liability split."""
+def _default_scheme_excludes_student(person, period):
+    """SI 2012/2886 Sch paras 3(2), 74 and 75(1)(a)."""
     # Enrolment alone can include part-time courses. For shared liability
     # require higher education or confirmation that the course is full time.
     student = is_full_time_ctr_student(person, period) & (
@@ -32,16 +35,37 @@ def is_student_excluded_from_council_tax_reduction(person, period):
     )
     if not student.any():
         return student
-    # Merton paras 74 and 75 apply to working-age applicants. An independent
-    # student tenant can still share a pensioner's benefit unit.
-    pensioner = person("is_council_tax_reduction_applicant_or_partner", period) & (
-        person.benunit("council_tax_reduction_pensioner", period)
+    # The student must reach Pension Credit age personally. For the
+    # applicant and partner the claim already tests both partners' benefits.
+    pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
+    if not (student & pension_age).any():
+        return student
+    applicant_or_partner = person(
+        "is_council_tax_reduction_applicant_or_partner", period
     )
-    # Newham paras 24 and 29(5) both refer to para 75, which is blank.
-    newham = is_newham_area(
-        person.household("local_authority", period), person.household("country", period)
+    pensioner = pension_age & person.benunit("council_tax_reduction_pensioner", period)
+    # An independent tenant in the same unit has their own benefit status.
+    independent = student & pension_age & ~applicant_or_partner
+    if independent.any():
+        own_benefit = is_on_legacy_income_related_benefit(person, period) | (
+            person("is_uc_single_or_joint_claimant", period)
+            & person.benunit("is_uc_entitled", period)
+        )
+        pensioner = where(independent, ~own_benefit, pensioner)
+    return student & ~pensioner
+
+
+def is_student_excluded_from_council_tax_reduction(person, period):
+    """Whether the student's own scheme excludes them from a joint claim."""
+    excluded = _default_scheme_excludes_student(person, period)
+    if not excluded.any():
+        return excluded
+    # Newham paras 24 and 29(5) refer to para 75, which is blank.
+    return excluded & ~is_newham_working_age(
+        person.household("local_authority", period),
+        person.household("country", period),
+        person.benunit("council_tax_reduction_pensioner", period),
     )
-    return student & ~pensioner & ~newham
 
 
 def oxford_working_age_scheme(benunit, period):
@@ -69,9 +93,23 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     # Para 7(5): a student excluded from the scheme (Default Scheme Sch
     # para 75(1)) is not counted among those jointly liable with the
     # applicant. The applicant always counts.
-    counted = liable & ~is_student_excluded_from_council_tax_reduction(person, period)
+    counted = liable & ~_default_scheme_excludes_student(person, period)
     counted_people = benunit.max(person.household.sum(counted))
     own_counted = benunit.sum(counted & applicant_or_partner)
+    # Newham's working-age scheme counts all liable students. A pensioner
+    # sharing the same home uses SI 2012/2885 reg 14(2) and Sch 1 para 7(5).
+    newham = is_newham_working_age(
+        benunit.household("local_authority", period),
+        benunit.household("country", period),
+        benunit("council_tax_reduction_pensioner", period),
+    )
+    if newham.any():
+        counted_people = where(
+            newham, benunit.max(person.household.sum(liable)), counted_people
+        )
+        own_counted = where(
+            newham, benunit.sum(liable & applicant_or_partner), own_counted
+        )
     jointly_with_others = benunit.any(liable & applicant_or_partner) & (
         counted_people > own_counted
     )
@@ -109,8 +147,11 @@ class council_tax_reduction_joint_liability_share(Variable):
         "equally between them. The people jointly liable are those the model "
         "treats as liable for the council tax "
         "(council_tax_reduction_liable_person), including adults explicitly "
-        "identified as independent joint tenants. The student exclusion "
-        "applies to working-age claims outside Newham. It covers higher "
+        "identified as independent joint tenants. Newham's working-age "
+        "scheme counts students. Pensioner claims in Newham follow the "
+        "national student exclusion. A student must meet the Pension Credit "
+        "age test personally and satisfy the benefit conditions to count as "
+        "a pensioner. The student exclusion covers higher "
         "education (in_HE) and full-time study recorded through "
         "current_education or in_FE. Oxford's "
         "working-age scheme leaves the applicant's own partner out of the "
@@ -127,8 +168,11 @@ class council_tax_reduction_joint_liability_share(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/14/section/75",
         "https://www.legislation.gov.uk/ukpga/1992/14/section/77",
         "https://www.legislation.gov.uk/ukpga/1992/14/section/77A",
+        "https://www.legislation.gov.uk/uksi/2012/2885/regulation/14",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/3",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/74",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/75",
         "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
         "https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526",
