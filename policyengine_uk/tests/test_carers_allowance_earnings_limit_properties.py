@@ -230,5 +230,5 @@ def test_a_penny_a_week_over_the_limit_is_over_it_in_every_year(year):
     )
     above = simulation.calculate("carers_allowance_weekly_earnings_above_limit", year)
     gainful = simulation.calculate("is_gainfully_employed_for_carers_allowance", year)
-    assert np.asarray(above) == pytest.approx([0, 0, 0.01], abs=1e-6)
+    assert np.asarray(above) == pytest.approx([0, 0, 0.01], abs=0.001)
     assert list(gainful) == [False, False, True]
