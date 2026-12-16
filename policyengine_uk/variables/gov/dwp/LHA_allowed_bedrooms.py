@@ -204,7 +204,7 @@ class LHA_allowed_bedrooms(Variable):
         person = benunit.members
         # A child is a person under 16 (WRA 2012 s.40).
         aged_16_or_over = person("age", period) >= 16
-        family_member = aged_16_or_over & ~person("is_claimant_or_partner", period)
+        family_member = aged_16_or_over & ~person("is_uc_assessed_claimant", period)
         qualifying = person("is_qualifying_young_person_for_universal_credit", period)
         # UC Regs 2013 reg 4: a person is responsible for a child or
         # qualifying young person who normally lives with them, but no one is

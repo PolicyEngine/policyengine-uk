@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import lower_bound, upper_bound
+from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
+)
 
 
 class NonDependantResidence(Enum):
@@ -270,7 +273,12 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         # lowest of the others'.
         highest = upper_bound(weight) / where(borne, upper_bound(weight) + others, 1)
         parts.append((amounts, joint_occupier * borne * (weight > 0) * highest))
-    return _sum_of_rounded_shares(benunit, parts)
+    # Reg 74(5). The family can include another joint tenant outside
+    # the claim. Apply both shares before rounding each weekly deduction.
+    claim = claim_share_of_direct_rent(benunit, period)
+    return _sum_of_rounded_shares(
+        benunit, [(amounts, share * claim) for amounts, share in parts]
+    )
 
 
 def _sum_of_rounded_shares(benunit, parts):

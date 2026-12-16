@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    non_dependants_residing_with,
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
+    has_other_family_non_dependant,
 )
 
 
@@ -63,15 +63,5 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         ) | person("is_child_or_young_person_placed_with_family", period)
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         within = benunit.any(adult_non_dependant & in_unit & ~young_person)
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
-        # Outside the family, reg 3(1), (2)(d) and (4): the non-dependants
-        # who normally reside with this joint occupier
-        # (non_dependant_normally_resides_with; LHA Guidance Manual paras
-        # 2.093 and 2.110). A member of a joint occupier's family is no one's
-        # non-dependant, even where the family has no rent of its own.
-        outside = non_dependants_residing_with(
-            benunit,
-            period,
-            adult_non_dependant & person("is_non_dependant_of_household_head", period),
-        )
-        return all_qualify & ~within & ~(liable_family & (outside > 0))
+        outside = has_other_family_non_dependant(benunit, period, adult_non_dependant)
+        return all_qualify & ~within & ~outside

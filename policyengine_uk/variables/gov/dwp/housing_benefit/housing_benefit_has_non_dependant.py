@@ -2,6 +2,26 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_head_only,
+)
+
+
+def has_other_family_non_dependant(benunit, period, include=True):
+    """HB reg 3(2)(d)-(e) and (4). A commercial lodger is excluded for
+    the person they pay but can reside with another joint tenant.
+    """
+    person = benunit.members
+    outside = non_dependants_residing_with(
+        benunit, period, include & person("is_non_dependant_of_household_head", period)
+    )
+    commercial = commercial_payer_to_head_only(person, period, housing_benefit=True)
+    other_tenant = benunit.any(
+        person("is_liable_for_household_rent", period)
+    ) & ~benunit("benunit_contains_household_head", period)
+    return (outside > 0) | (
+        other_tenant & benunit.any(person.household.any(include & commercial))
+    )
 
 
 class housing_benefit_has_non_dependant(Variable):
@@ -45,14 +65,4 @@ class housing_benefit_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         within_benefit_unit = benunit.any(in_unit & ~child_or_young_person)
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
-        # Reg 3(1), (2)(d) and (4): a non-dependant of several joint
-        # occupiers resides with each of them (LHA Guidance Manual paras
-        # 2.050 and 2.110); one who lives with one joint tenant only resides
-        # with that tenant alone (para 2.093, example 2). A member of a joint
-        # occupier's family is no one's non-dependant, even where the family
-        # has no rent of its own.
-        non_dependants = non_dependants_residing_with(
-            benunit, period, person("is_non_dependant_of_household_head", period)
-        )
-        return within_benefit_unit | (liable_family & (non_dependants > 0))
+        return within_benefit_unit | has_other_family_non_dependant(benunit, period)

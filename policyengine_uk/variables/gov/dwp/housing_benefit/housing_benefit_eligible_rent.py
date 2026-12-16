@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
     hb_excluded_householder_rent,
     rent_after_householder_liability_test,
 )
@@ -17,7 +18,8 @@ def eligible_rent_pence(benunit, period):
     liable = person("is_liable_for_household_rent", period)
     liable_people = benunit.max(person.household.sum(liable))
     claimant = person("is_claimant_or_partner", period)
-    share = benunit.sum(liable & claimant) / max_(liable_people, 1)
+    claim = claim_share_of_direct_rent(benunit, period)
+    share = claim * benunit.sum(liable) / max_(liable_people, 1)
     paid_to_householder = sum(
         exact_pence(person(payment, period))
         for payment in ["rent_paid_as_boarder", "rent_paid_as_lodger"]
@@ -57,10 +59,4 @@ class housing_benefit_eligible_rent(Variable):
     )
 
     def formula(benunit, period, parameters):
-        person = benunit.members
-        return rent_after_householder_liability_test(
-            benunit,
-            period,
-            person("is_claimant_or_partner", period),
-            hb_excluded_householder_rent(person, period),
-        )
+        return rent_after_householder_liability_test(benunit, period)
