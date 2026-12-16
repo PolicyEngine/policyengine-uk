@@ -23,6 +23,7 @@ freely:
    leave carers_allowance_earnings unchanged.
 5. Pennies: in every year, net earnings of a penny a week over that year's
    limit are over it, and net earnings a penny a year short of that are not.
+   A reformed limit keeps any fraction of a penny.
 """
 
 from decimal import Decimal
@@ -232,3 +233,28 @@ def test_a_penny_a_week_over_the_limit_is_over_it_in_every_year(year):
     gainful = simulation.calculate("is_gainfully_employed_for_carers_allowance", year)
     assert np.asarray(above) == pytest.approx([0, 0, 0.01], abs=0.001)
     assert list(gainful) == [False, False, True]
+
+
+@pytest.mark.parametrize("limit, above", [(204.009, 0.001), (204.011, 0)])
+def test_a_reformed_limit_keeps_its_fraction_of_a_penny(limit, above):
+    """£10,608.52 a year is £204.01 a week."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "carer": {
+                    "age": {2026: 45},
+                    "care_hours": {2026: 40},
+                    "carers_allowance_earnings": {2026: 10_608.52},
+                }
+            },
+            "benunits": {"family": {"members": ["carer"]}},
+            "households": {
+                "home": {"members": ["carer"], "country": {2026: "ENGLAND"}}
+            },
+        },
+        reform={
+            "gov.dwp.carers_allowance.earnings_limit": {"2026-01-01.2026-12-31": limit}
+        },
+    )
+    excess = simulation.calculate("carers_allowance_weekly_earnings_above_limit", 2026)
+    assert float(excess[0]) == pytest.approx(above, abs=1e-6)

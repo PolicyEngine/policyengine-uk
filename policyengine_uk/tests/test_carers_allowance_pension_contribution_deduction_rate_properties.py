@@ -21,7 +21,8 @@ that no floor binds:
 3. Eligibility follows earnings through the limit: on both sides the person
    is gainfully employed exactly when weekly earnings, with a fraction of a
    penny disregarded (reg. 5), exceed the limit, and then has no underlying
-   entitlement. A lower share can only end entitlement and a higher share can
+   entitlement, except in England and Wales in 2030, when the Budget 2026 taper
+   starts. A lower share can only end entitlement and a higher share can
    only restore it.
 4. Current law: the share is 0.5 in every year from 2015 (the first year the
    model simulates) to 2030.
@@ -174,7 +175,8 @@ def test_earnings_fall_by_contributions_times_the_change_in_share(people, shares
             over = over_limit(values["carers_allowance_earnings"][i], limit)
             gainful = bool(values["is_gainfully_employed_for_carers_allowance"][i])
             assert gainful == over, case
-            if gainful:
+            tapers = year == 2030 and carer["country"] in ("ENGLAND", "WALES")
+            if gainful and not tapers:
                 assert values["carers_allowance_pre_overlap"][i] == 0, case
         was = bool(base["is_gainfully_employed_for_carers_allowance"][i])
         now = bool(moved["is_gainfully_employed_for_carers_allowance"][i])

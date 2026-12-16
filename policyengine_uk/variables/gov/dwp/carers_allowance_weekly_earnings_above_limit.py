@@ -36,4 +36,4 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
         annual = exact_amount(person("carers_allowance_earnings", period))
         # Disregard a fraction of a penny, after removing binary noise.
         weekly_pence = np.floor(np.round(annual * 100 / WEEKS_IN_YEAR, 6))
-        return max_(0, weekly_pence - np.round(limit * 100)) / 100
+        return max_(0, weekly_pence / 100 - limit)
