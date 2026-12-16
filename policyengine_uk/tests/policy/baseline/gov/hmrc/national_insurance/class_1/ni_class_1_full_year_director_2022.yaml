@@ -3,7 +3,7 @@
 # Annual model amounts, not interim payroll deductions. All are adults below SPA.
 - name: Full-year category A director below the annual primary threshold
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 11000
@@ -15,7 +15,7 @@
 
 - name: Full-year category A director at the annual primary threshold
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 11908
@@ -27,79 +27,79 @@
 
 - name: Full-year category A director one pound above the primary threshold
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 11909
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 0.1273
+    ni_class_1_employee_primary: 0.13
     ni_class_1_employee_additional: 0
-    ni_class_1_employee: 0.1273
+    ni_class_1_employee: 0.13
 
 - name: Full-year category A director in the main band
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 30000
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 2303.1116
+    ni_class_1_employee_primary: 2303.11
     ni_class_1_employee_additional: 0
-    ni_class_1_employee: 2303.1116
+    ni_class_1_employee: 2303.11
 
 - name: Full-year category A director one pound below the upper earnings limit
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 50269
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 4883.3553
+    ni_class_1_employee_primary: 4883.36
     ni_class_1_employee_additional: 0
-    ni_class_1_employee: 4883.3553
+    ni_class_1_employee: 4883.36
 
 - name: Full-year category A director at the upper earnings limit
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 50270
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 4883.4826
+    ni_class_1_employee_primary: 4883.48
     ni_class_1_employee_additional: 0
-    ni_class_1_employee: 4883.4826
+    ni_class_1_employee: 4883.48
 
 - name: Full-year category A director one pound above the upper earnings limit
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 50271
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 4883.4826
-    ni_class_1_employee_additional: 0.0273
-    ni_class_1_employee: 4883.5099
+    ni_class_1_employee_primary: 4883.48
+    ni_class_1_employee_additional: 0.03
+    ni_class_1_employee: 4883.51
 
 - name: Full-year category A director above the upper band
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     employment_income: 100000
     is_full_year_category_a_director: true
   output:
-    ni_class_1_employee_primary: 4883.4826
-    ni_class_1_employee_additional: 1357.629
-    ni_class_1_employee: 6241.1116
+    ni_class_1_employee_primary: 4883.48
+    ni_class_1_employee_additional: 1357.63
+    ni_class_1_employee: 6241.11
 
 - name: Natural salary household pays director NI and unchanged income tax
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     region: LONDON
@@ -111,8 +111,8 @@
     ni_class_1_income: 30000
     ni_liable: true
     income_tax: 3486
-    ni_class_1_employee: 2303.1116
-    national_insurance: 2303.1116
+    ni_class_1_employee: 2303.11
+    national_insurance: 2303.11
     # Existing calendar-2022 support: council-tax rebate 150 + EBSS 199.
     ebr_council_tax_rebate: 150
     ebr_energy_bills_credit: 199
@@ -121,7 +121,7 @@
 
 - name: Natural higher salary household reconciles both director bands and cash
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     age: 40
     region: LONDON
@@ -132,12 +132,27 @@
   output:
     ni_class_1_income: 60000
     income_tax: 11432
-    ni_class_1_employee_primary: 4883.4826
-    ni_class_1_employee_additional: 265.629
-    ni_class_1_employee: 5149.1116
-    national_insurance: 5149.1116
+    ni_class_1_employee_primary: 4883.48
+    ni_class_1_employee_additional: 265.63
+    ni_class_1_employee: 5149.11
+    national_insurance: 5149.11
     # Existing calendar-2022 support: council-tax rebate 150 + EBSS 199.
     ebr_council_tax_rebate: 150
     ebr_energy_bills_credit: 199
     household_benefits: 349
     tv_licence: 0
+
+- name: A director's salary sacrifice charge is the difference between rounded annual charges
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    employment_income: 12258
+    is_full_year_category_a_director: true
+    salary_sacrifice_pension_ni_excess: 0.01
+  output:
+    # An explicit excess tests the director calculation before the cap starts.
+    # Reg. 12(1) drops the halfpenny on £350 × 12.73% = £44.555.
+    # £350.01 × 12.73% = £44.556273, so £44.56 - £44.55 = £0.01.
+    ni_class_1_employee: 44.56
+    salary_sacrifice_pension_ni_employee: 0.01

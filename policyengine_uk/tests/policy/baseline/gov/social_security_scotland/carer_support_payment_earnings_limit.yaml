@@ -1,5 +1,5 @@
 # CSP earnings condition: SSI2023/302reg14 andSch2para4.
-# Constant-through-year actual pay; no earnings/eligibility/award overrides.
+# Pay is constant through the year. The last case supplies net earnings directly.
 - name: Scottish carer with forty thousand pounds of pay gets no CSP
   period: 2026
   absolute_error_margin: 0.01
@@ -471,3 +471,34 @@
     # 12,576.77 - 1.36 - 0.41 - 1,966.48 = 10,608.52, or 204.01 a week.
     carers_allowance_earnings: 10608.52
     carer_support_payment_pre_overlap: 0
+
+- name: A fraction of a penny in pay leaves the full Scottish award
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 10_608.515625
+    care_hours: 40
+    country: SCOTLAND
+  output:
+    # SSI 2023/302 Sch 2 para 4 disregards the fraction in net earnings.
+    # £10,608.51 / 52 counts as £204.00, so all 52 weeks qualify for
+    # both the payment and the supplement.
+    carers_allowance_earnings: 10_608.51
+    carer_support_payment: 86.45 * 52
+    scottish_carer_supplement: 11.70 * 52
+
+- name: The same amount supplied as net earnings gives the same Scottish award
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    carers_allowance_earnings: 10_608.515625
+    care_hours: 40
+    country: SCOTLAND
+  output:
+    # £10,608.515625 / 52 = £204.009915... a week. SSI 2023/302 Sch 2
+    # para 4 disregards the fraction, leaving £204.00 and both full awards.
+    carers_allowance_weekly_earnings_above_limit: 0
+    carer_support_payment: 86.45 * 52
+    scottish_carer_supplement: 11.70 * 52

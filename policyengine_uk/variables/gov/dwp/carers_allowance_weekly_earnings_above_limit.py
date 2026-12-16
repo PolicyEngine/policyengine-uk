@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.whole_pence import whole_pence
+from policyengine_uk.utils.capital_valuation import exact_amount
+from policyengine_uk.utils.whole_pence import pence_rounded_down
 
 
 class carers_allowance_weekly_earnings_above_limit(Variable):
@@ -8,13 +9,11 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
     label = "weekly earnings above the Carer's Allowance earnings limit"
     documentation = (
         "How far the person's weekly net earnings exceed the Carer's Allowance "
-        "earnings limit, or zero at or below it. The regulation tests the "
-        "earnings of the preceding week; annual earnings are spread evenly "
-        "over 52 weeks. The model disregards a fraction of a penny, as regulation 5 "
-        "of the Computation of Earnings Regulations requires when that favours "
-        "the claimant. Any excess means the person is gainfully employed; "
-        "where the Budget 2026 earnings taper applies, the allowance tapers "
-        "away on it instead of stopping."
+        "earnings limit, or zero at or below it. The law tests the preceding "
+        "week. The model divides annual net earnings by 52 and disregards any "
+        "fraction of a penny in the weekly amount (regulation 5). Any excess "
+        "means the person is gainfully employed. Where the Budget 2026 "
+        "earnings taper applies, the excess reduces the weekly award."
     )
     definition_period = YEAR
     unit = GBP
@@ -31,8 +30,6 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.dwp.carers_allowance.earnings_limit
-        annual_pence = whole_pence(person("carers_allowance_earnings", period))
-        # Disregard a fraction of a penny. Float64 divides whole pence exactly
-        # wherever 52 goes into them, so no tolerance is needed.
-        weekly_pence = np.floor(annual_pence / WEEKS_IN_YEAR)
+        annual = exact_amount(person("carers_allowance_earnings", period))
+        weekly_pence = pence_rounded_down(annual * 100 / WEEKS_IN_YEAR)
         return max_(0, weekly_pence - np.round(limit * 100, 6)) / 100
