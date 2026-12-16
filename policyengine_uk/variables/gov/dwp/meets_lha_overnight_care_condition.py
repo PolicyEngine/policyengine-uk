@@ -30,9 +30,15 @@ class meets_lha_overnight_care_condition(Variable):
     )
 
     def formula(person, period, parameters):
+        # UC Sch 4 para 12(3)(b)-(c) and HB reg 2(1), (b). Read the awards only
+        # if someone has such a carer: attendance allowance has no rates before
+        # 2015, so reading it for an earlier year raises an error.
+        has_carer = person("has_non_resident_overnight_carer", period)
+        if not has_carer.any():
+            return has_carer
+
         p = parameters(period).gov.dwp.LHA
         # UC Regs 2013 Sch 4 para 12(3)(a); HB Regs 2006 reg 2(1), "person
         # who requires overnight care", (a)(i)-(iib).
         qualifying_benefit = add(person, period, p.overnight_care_benefits) > 0
-        # UC para 12(3)(b)-(c); HB reg 2(1), (b).
-        return qualifying_benefit & person("has_non_resident_overnight_carer", period)
+        return qualifying_benefit & has_carer
