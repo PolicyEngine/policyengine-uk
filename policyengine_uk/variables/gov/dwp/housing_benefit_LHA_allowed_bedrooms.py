@@ -36,10 +36,14 @@ def housing_benefit_other_occupiers(benunit, period, other_occupier):
 def housing_benefit_occupiers_total(benunit, period):
     """A function that totals a person-level quantity over the occupiers in
     the claim's Housing Benefit size criteria (HB Regs 2006 reg 13D(3), with
-    "occupiers" as defined in 13D(12)). Under reg 3(2)(a) an adult
-    non-dependant in a tenant's benefit unit is outside the statutory
-    family. Count them once for each joint tenant they live with, by default
-    every one (see housing_benefit_other_occupiers)."""
+    "occupiers" as defined in 13D(12)): the family's own members and, for a
+    family liable for the household's rent, everyone else who lives there
+    except another joint tenant and their family. That takes in non-dependants
+    and people paying the householder, with their children. An adult in a
+    tenant's benefit unit who is outside their family under reg 3(2)(a), such
+    as a grown-up son, is a non-dependant too. He counts once for each joint
+    tenant he normally lives with, by default every one (see
+    housing_benefit_other_occupiers)."""
     person = benunit.members
     liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
     # Reg 13D(12) excludes the other joint tenant, not an adult lodger

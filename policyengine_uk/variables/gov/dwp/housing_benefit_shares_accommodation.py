@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
     joint_tenant_outside_hb_family,
 )
 
@@ -33,9 +34,22 @@ class housing_benefit_shares_accommodation(Variable):
         )
         boarder_or_lodger = benunit.any(person("pays_rent_to_householder", period))
         liable = person("is_liable_for_household_rent", period)
-        claimant = liable & person("is_claimant_or_partner", period)
         other_families = benunit.max(person.household.sum(liable)) > benunit.sum(liable)
-        shared = other_families | benunit.any(
-            joint_tenant_outside_hb_family(person, period)
+        # A separate bill does not itself imply shared accommodation.
+        # Keep the survey presumption if the household already shares rent.
+        flagged = benunit.any(
+            person.household.any(
+                person.benunit("liable_for_share_of_household_rent", period)
+            )
         )
-        return household_input | boarder_or_lodger | (benunit.any(claimant) & shared)
+        tenant = benunit.any(liable & person("is_claimant_or_partner", period))
+        shared = where(
+            benunit.any(liable),
+            tenant
+            & (
+                other_families
+                | benunit.any(joint_tenant_outside_hb_family(person, period))
+            ),
+            flagged & (claim_share_of_direct_rent(benunit, period) > 0),
+        )
+        return household_input | boarder_or_lodger | shared

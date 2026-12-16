@@ -103,9 +103,13 @@ def test_flags_agree_with_rooms_and_deductions_in_any_order(
         young = ages.count(16) if before_september else 0
         family_rooms = 1 + (children + 1) // 2 + young
         for flag, rooms, deductions in SCHEMES:
-            # Both claim UC (Sch 4 para 9(2)(f)). HB counts shared
-            # non-dependants for both tenants (regs 3, 13D(12), 74(5)).
-            residents = household_ages if flag == HB and shared else ages
+            # Only one UC claim can count each non-dependant, by default the
+            # head's (Sch 4 para 9(2)(f)). In HB each tenant counts everyone
+            # they live with (regs 3, 13D(12) and 74(5)).
+            if flag == UC:
+                residents = household_ages if tenant == "head" else []
+            else:
+                residents = household_ages if shared else ages
             non_deps = sum(age >= (17 if before_september else 16) for age in residents)
             assert original[rooms][tenant] == family_rooms + non_deps
             assert original[flag][tenant] == (original[rooms][tenant] > family_rooms)

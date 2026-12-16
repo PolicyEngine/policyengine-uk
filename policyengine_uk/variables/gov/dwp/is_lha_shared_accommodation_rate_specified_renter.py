@@ -61,14 +61,20 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         excepted_foster_parent = benunit(
             "lha_renter_meets_foster_parent_condition", period
         )
+        # Para 28(3), UC reg 4. A child of a non-dependant in this benefit unit
+        # is that parent's responsibility and follows them to the claim that
+        # counts them (para 9(2)(g)).
+        child = person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        ) & ~person("is_uc_claimant", period)
+        with_non_dependant = (person("uc_non_dependant_claim", period) > 0) & (
+            benunit.project(benunit.any(person("is_liable_for_household_rent", period)))
+        )
+        responsible_for_child = benunit.any(child & ~with_non_dependant)
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Sch 4 para 28(3) and (4) apply the two UC tests separately.
-            & ~benunit(
-                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-                period,
-            )
+            & ~responsible_for_child
             & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
             & ~excepted_foster_parent

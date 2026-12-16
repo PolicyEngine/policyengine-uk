@@ -157,7 +157,6 @@
 
 - name: Ben normally resides with Jo alone and Ruth receives PIP
   period: 2026
-  absolute_error_margin: 0.01
   input:
     people:
       jo: {age: 34, is_household_head: true}
@@ -187,7 +186,6 @@
 
 - name: Ben normally resides with both tenants and Ruth receives PIP
   period: 2026
-  absolute_error_margin: 0.01
   input:
     people:
       jo: {age: 34, is_household_head: true}
@@ -325,3 +323,48 @@
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_LHA_allowed_bedrooms: [1, 2]
     housing_benefit_LHA_category: [A, C]
+
+- name: Pat rents separately from Jo and lives with Pat's adult son Dev
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      pat: {age: 33, is_claimant_or_partner: true}
+      dev: {age: 25, is_claimant_or_partner: false}
+    benunits:
+      jo_family: {members: [jo], benunit_rent: 4800}
+      pat_family: {members: [pat, dev], benunit_rent: 6000}
+    households:
+      home: {members: [jo, pat, dev], rent: 4800, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB reg 3(1), (2)(a) and (4). Dev normally resides with Pat, who has
+    # another tenancy, so Jo bears no deduction under reg 74 for Dev.
+    benunits:
+      jo_family:
+        housing_benefit_has_non_dependant: false
+        housing_benefit_non_dep_deductions: 0
+      pat_family:
+        housing_benefit_has_non_dependant: true
+
+- name: Jo's claim counts Ruth's adult son Dev and his baby Kit
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      ruth: {age: 34, is_claimant_or_partner: true, is_parent: false}
+      dev: {age: 22, is_claimant_or_partner: false, is_parent: true}
+      kit: {age: 0, is_claimant_or_partner: false}
+    benunits:
+      jo_family: {members: [jo], claims_universal_credit: true}
+      ruth_family: {members: [ruth, dev, kit], liable_for_share_of_household_rent: true, claims_universal_credit: true}
+    households:
+      home: {members: [jo, ruth, dev, kit], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # UC Sch 4 paras 9(1)(c), (2)(f)-(g), 10 and 28(3)-(4). Dev is
+    # responsible for Kit, so both count for Jo, 1 + 1 + 1 = 3. Ruth, at 34,
+    # is responsible for no one and has no non-dependant, so gets A.
+    uc_non_dependant_claim: [0, 0, 1, 1]
+    lha_renter_has_non_dependant: [true, false]
+    is_lha_shared_accommodation_rate_specified_renter: [false, true]
+    LHA_allowed_bedrooms: [3, 1]
+    LHA_category: [D, A]

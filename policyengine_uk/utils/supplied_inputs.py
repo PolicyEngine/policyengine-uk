@@ -92,7 +92,6 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "adp_mobility_category",
         "basic_state_pension",
         "benefit_cap_welfare_benefits",
-        "benunit_is_rent_liable",
         "bus_fare_spending",
         "bus_in_london_trips",
         "carbon_consumption",

@@ -1593,7 +1593,7 @@
     # person (UC reg 5). The sharer's family does not count the household's
     # non-dependants, so the head's claim counts the foster child as a
     # non-dependant with a bedroom (renter 1 + 1 = 2; see
-    # other_family_non_dependants).
+    # uc_non_dependant_claim).
     uc_non_dependants_counted: [true, false]
     LHA_allowed_bedrooms: [2, 2]
     # The third condition in para 28(4) fails, so the head, single and

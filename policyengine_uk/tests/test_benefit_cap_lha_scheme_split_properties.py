@@ -593,7 +593,7 @@ def situation(population, year=PERIOD):
         household_members = list(members)
         if f["lodger"]:
             name = f"lodger{i}"
-            people[name] = {"age": {year: 45}}
+            people[name] = {"age": {year: 45}, "is_claimant_or_partner": {year: True}}
             lodger_units[f"lodger_unit{i}"] = {"members": [name]}
             household_members.append(name)
         if f["legacy"]:

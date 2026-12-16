@@ -1,41 +1,55 @@
 from policyengine_uk.model_api import *
 
 
+def housing_claims(benunit, period):
+    """Which families can claim for the common tenancy, which pay the
+    householder, and which can claim only for a separate bill."""
+    person = benunit.members
+    listed = person("is_uc_assessed_claimant", period) | person(
+        "is_child_or_qualifying_young_person_for_universal_credit", period
+    )
+    liable = benunit.any(listed & person("is_liable_for_household_rent", period))
+    claims = (
+        benunit("uc_householder_rent_is_allowed", period)
+        & benunit("is_uc_eligible", period)
+        & benunit("claims_universal_credit", period)
+        & benunit("would_claim_uc_housing_costs_element", period)
+        & ~benunit("in_specified_or_temporary_accommodation", period)
+    )
+    renting = benunit("benunit_is_renting", period)
+    # Keep indicative size and deduction calculations in owner-occupied
+    # homes, but an owner cannot take a tenant's non-dependants.
+    has_tenant = person.household.any(benunit.project(liable & renting))
+    direct = liable & claims & (renting | ~benunit.any(has_tenant))
+    lodging = benunit.any(listed & person("pays_rent_to_householder", period))
+    separate = (
+        claims
+        & ~direct
+        & ~benunit("benunit_contains_household_head", period)
+        & benunit("benunit_is_rent_liable", period)
+    )
+    return direct, lodging, separate
+
+
 class uc_non_dependants_counted(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Universal Credit claim that counts the household's non-dependants"
+    label = "Default Universal Credit claim for shared non-dependants"
     documentation = (
-        "Whether this family's Universal Credit claim counts the household's "
-        "non-dependants. A non-dependant normally lives with every renter "
-        "liable for the household's rent, but is not one for a renter if "
-        "already treated as a non-dependant in another Universal Credit claim "
-        "by someone liable for the same accommodation. The model gives them "
-        "to the first such claim: the household head's family if it is "
-        "eligible for and claims Universal Credit, otherwise the first family "
-        "liable for a share of the rent that does (in the order the families "
-        "are given). A boarder or lodger has "
-        "none: the householder's household is excluded from their extended "
-        "benefit unit."
+        "The model assumes the eligible household head's family comes first, "
+        "then the remaining eligible tenants in input order. The actual "
+        "choice for each person is uc_non_dependant_claim. A nil award "
+        "does not rule out a claim."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
+    )
 
     def formula(benunit, period, parameters):
-        # UC Regs 2013 Sch 4 para 9(2)(e)-(f).
-        person = benunit.members
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
-        claims = (
-            liable_family
-            & benunit("uc_householder_rent_is_allowed", period)
-            & benunit("is_uc_eligible", period)
-            & benunit("claims_universal_credit", period)
-        )
-        head_family = benunit("benunit_contains_household_head", period)
-        # Order the claims: the household head's family first, then the
-        # others in the order the families were given.
-        position = np.arange(len(head_family))
-        order = where(head_family, -1, position)
-        key = where(claims, order, np.inf)
-        first = benunit.max(person.household.min(benunit.project(key)))
-        return claims & (key == first)
+        claims, _, _ = housing_claims(benunit, period)
+        head = benunit("benunit_contains_household_head", period)
+        key = where(claims, where(head, -1, np.arange(benunit.count)), np.inf)
+        first = benunit.members.household.min(benunit.project(key))
+        return claims & (key == benunit.value_from_first_person(first))

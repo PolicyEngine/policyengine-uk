@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import lower_bound, upper_bound
+from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
+)
 
 
 class NonDependantResidence(Enum):
@@ -31,15 +34,15 @@ class non_dependant_normally_resides_with(Variable):
         "family sharing the rent with the household head's family, the third "
         "value covers all of those families together. Where no family shares "
         "the rent, every value means the household head's family. This input "
-        "also applies in Housing Benefit to non-dependants within a "
-        "tenant's own benefit unit. It applies to boarders and lodgers whom the close-relative or "
-        "noncommercial agreement rules treat as non-dependants, and to "
-        "non-paying members of a lodger's family. For HB and Council Tax Reduction "
-        "it also identifies other joint tenants a known commercial lodger "
-        "resides with when the household head receives the rent. Universal Credit does "
-        "not use this input because a "
-        "non-dependant counts in one Universal Credit claim only (see "
-        "uc_non_dependants_counted)."
+        "also applies to boarders and lodgers whom the close-relative or "
+        "noncommercial agreement rules treat as non-dependants, to "
+        "non-paying members of a lodger's family and, in Housing Benefit, to "
+        "non-dependants in a joint tenant's own benefit unit. For Housing "
+        "Benefit and Council Tax Reduction it also identifies other joint "
+        "tenants a known commercial lodger resides with when the household "
+        "head receives the rent. Universal Credit does not use this input "
+        "because a non-dependant counts in one Universal Credit claim only "
+        "(see uc_non_dependant_claim)."
     )
     definition_period = YEAR
     reference = (
@@ -266,7 +269,12 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         # lowest of the others'.
         highest = upper_bound(weight) / where(borne, upper_bound(weight) + others, 1)
         parts.append((amounts, joint_occupier * borne * (weight > 0) * highest))
-    return _sum_of_rounded_shares(benunit, parts)
+    # Reg 74(5). The family can include another joint tenant outside
+    # the claim. Apply both shares before rounding each weekly deduction.
+    claim = claim_share_of_direct_rent(benunit, period)
+    return _sum_of_rounded_shares(
+        benunit, [(amounts, share * claim) for amounts, share in parts]
+    )
 
 
 def _sum_of_rounded_shares(benunit, parts):

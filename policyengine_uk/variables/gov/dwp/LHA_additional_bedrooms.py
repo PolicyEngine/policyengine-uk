@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
-    other_family_non_dependants,
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
+    sum_by_claim,
 )
 
 
@@ -15,10 +15,8 @@ class LHA_additional_bedrooms(Variable):
         "people do; and one if the renter or a joint renter meets the foster "
         "parent condition (see lha_renter_meets_foster_parent_condition), "
         "however many children are placed. The extended benefit unit "
-        "includes the household's non-dependants and their children, in the "
-        "one Universal Credit claim that counts them (see "
-        "uc_non_dependants_counted), as the size criteria count them (see "
-        "other_family_non_dependants in LHA_allowed_bedrooms). "
+        "includes each non-dependant in the claim that counts them "
+        "(uc_non_dependant_claim). "
         "Before 1 April 2017 only the renter could meet the overnight care "
         "condition. Plus the bedrooms for children and couples who cannot "
         "share a bedroom because of disability (see LHA_cannot_share_bedrooms)."
@@ -36,7 +34,7 @@ class LHA_additional_bedrooms(Variable):
         responsible = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        renter = person("is_claimant_or_partner", period)
+        renter = person("is_uc_assessed_claimant", period)
         non_dependant = person(
             "is_benefit_unit_non_dependant_for_universal_credit", period
         )
@@ -45,21 +43,15 @@ class LHA_additional_bedrooms(Variable):
         # young person no one is responsible for (paras 9(1) and 9(2)(g));
         # (c): a child for whom the renter meets the foster parent condition.
         foster_child = person("is_lha_foster_child", period)
-        own = overnight_care & (renter | responsible | non_dependant | foster_child)
-        # Para 9(1)(c): non-dependants from other families, and their
-        # children, as the size criteria count them.
-        other = overnight_care & other_family_non_dependants(benunit, period)
-        # Universal Credit counts the household's non-dependants in one claim
-        # only (para 9(2)(f); see uc_non_dependants_counted).
-        counted = benunit("uc_non_dependants_counted", period)
-        others = counted * benunit.max(person.household.sum(other))
-        # Before 1 April 2017 (SI 2017/213 reg 6) only the renter could meet
-        # the overnight care condition.
-        p = parameters(period).gov.dwp.LHA
-        own = where(p.overnight_care_beyond_claimant, own, overnight_care & renter)
-        others = others * p.overnight_care_beyond_claimant
-        # Para 12(9)(a)-(b): one bedroom for each condition met.
-        overnight_room = benunit.any(own) | (others > 0)
+        # Para 12(A1)(c) includes a foster placement independently of
+        # whether another renter can count the young person.
+        care = sum_by_claim(
+            benunit, period, overnight_care, responsible | non_dependant
+        )
+        beyond = parameters(period).gov.dwp.LHA.overnight_care_beyond_claimant
+        overnight_room = benunit.any(overnight_care & renter) | (
+            beyond & ((care > 0) | benunit.any(overnight_care & foster_child))
+        )
         foster_room = benunit("lha_renter_meets_foster_parent_condition", period)
         # Para 12(8) and (9)(c)-(d): the disabled child and disabled person
         # conditions.
