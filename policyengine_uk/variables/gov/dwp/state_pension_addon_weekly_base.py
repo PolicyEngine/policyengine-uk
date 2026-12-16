@@ -1,0 +1,77 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.state_pension import data_year_cap_split
+
+
+class state_pension_addon_weekly_base(Variable):
+    label = "Weekly CPI-linked State Pension in the data year"
+    documentation = (
+        "Microcosm can supply the part of the reported State Pension linked to "
+        "September CPI, in data-year pounds per week. Exclude the age addition. Supply "
+        "it with state_pension_flat_share for the data year itself; the model ignores "
+        "either part supplied for another year. The data year is the first year of the "
+        "dataset or, in a simulation without a dataset, the year being calculated. The "
+        "model uses the pair only for a person over State Pension age in the data year "
+        "whose BASIC or NEW type stays the same, and only in a year in which the "
+        "model's own formulas give basic, new and additional State Pension: none is "
+        "stored for the year or redefined or abolished by a reform; a dataset column "
+        "for one turns the pair off in every year that holds it. A data-year reform "
+        "that redefines a State Pension type or age rule or a variable it reads, or "
+        "changes the State Pension age timetable's active structure, evaluated values "
+        "or evaluation class in the data year, or changes the new State Pension's "
+        "start, turns off the pair for everyone in the "
+        "simulation. Redefinitions of person_id, person_weight or household_weight "
+        "count only in simulations built from data where Core reads no non-derived "
+        "months_since_last_birthday value for the data year on the simulation's "
+        "branch. Data-year redefinitions of gender and months_since_last_birthday "
+        "always count. Setting a data-year input through Simulation.set_input or the "
+        "holder's set_input after the dataset loads for state_pension_type, is_SP_age, "
+        "months_since_state_pension_age, state_pension_age, is_male, age, date_of_birth "
+        "or months_since_last_birthday also turns off the pair. The dataset's own "
+        "columns can pin those variables and leave the pair in use if it fits. "
+        "The first detected type or age cause disables the supplied split and is named "
+        "in a StatePensionSplitIgnoredWarning once per simulation and data year for "
+        "the reform reason. A component override in the calculation period takes "
+        "precedence and has its own warning once per simulation and data year. "
+        "The change from a baseline using the pair includes the gap "
+        "between the two splits. A value given with no dates is in "
+        "force from 2023 in a reform dict, and from 2000 through Reform.from_dict or "
+        "parameter_changes. To keep the pair, give such a reform a date range that "
+        "starts after the data year, such as 2026-01-01.2100-12-31 for a 2024 data "
+        'year, or drop both inputs. A bare year key such as "2026" sets fiscal year '
+        "2026 only in a reform dict or parameter_changes, and applies from 1 January "
+        "2026 on through Reform.from_dict. Build both inputs with the policyengine-uk "
+        "version that reads them. Otherwise, and when neither part is supplied, the "
+        "model assigns the part of the report above the full rate to this part. The "
+        "pair holds only in a dataset whose first year is the year it was built for: "
+        "in a later year saved as a dataset of its own, it need not add up to that "
+        "year's report, and the model then raises an error."
+        "\n\nAn infeasible row raises an error naming the input, row and data year. "
+        "An undetected change can come from an input in a dataset column, for "
+        "example an is_SP_age column that contradicts the type rules. Drop both inputs "
+        "to use the cap split. If the cause is a reform, another option is to date "
+        "it from after the data year, for example 2026-01-01.2100-12-31 for 2024. "
+        "An undetected change that leaves the pair feasible can still use it without "
+        "a warning. For example, a previously NONE row with a zero flat share can "
+        "move to BASIC or NEW and keep the whole report in the add-on. The "
+        "whole report then follows September CPI in years when the split applies."
+        "\n\nThe State Pension split cache-reset contract covers both split inputs, "
+        "state_pension_reported, the eight type and age inputs listed above, basic_state_pension, "
+        "new_state_pension and additional_state_pension. After a calculation, "
+        "call simulation.reset_calculations() after any raw holder write "
+        "(put_in_cache or the holder's own set_input) or raw deletion of any of "
+        "these values, before calculating again. Simulation.delete_arrays() "
+        "schedules a refresh for the next outermost calculation, as idle "
+        "Simulation.set_input() does. Another calculation within the same call "
+        "raises a cache-reset error. The model checks for a changed applicability "
+        "decision when a formula checks the split. It can miss a raw write after "
+        "all three components are cached, a write that leaves the decision the "
+        "same, or a write that removes the last supplied split input."
+    )
+    entity = Person
+    definition_period = YEAR
+    value_type = float
+    unit = f"{GBP}/week"
+    quantity_type = STOCK
+
+    def formula(person, period, parameters):
+        return data_year_cap_split(person, period)[1]

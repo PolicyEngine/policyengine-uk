@@ -157,15 +157,19 @@ def test_budget_and_energy_support_variables_have_fiscal_classifications(raw):
 
 def test_dropped_when_matches_the_council_tax_abolition_formulas(shipped):
     switch = "gov.contrib.abolish_council_tax"
-    assert shipped.dropped("gov_tax", [switch]) == {
+    council_taxes = {
         "council_tax",
         "high_value_council_tax_surcharge",
+        "scottish_high_value_council_tax",
     }
+    assert shipped.dropped("gov_tax", [switch]) == council_taxes
     assert shipped.dropped("gov_spending", [switch]) == {"council_tax_benefit"}
     assert shipped.dropped("gov_tax") == set()
-    assert set(shipped.components("gov_tax")) - set(
-        shipped.components("gov_tax", [switch])
-    ) == {"council_tax", "high_value_council_tax_surcharge"}
+    assert (
+        set(shipped.components("gov_tax"))
+        - set(shipped.components("gov_tax", [switch]))
+        == council_taxes
+    )
 
 
 def test_group_labels_read_as_sentence_case():

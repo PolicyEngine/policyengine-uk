@@ -8,6 +8,7 @@ from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     income_tax_with_inputs_zeroed,
+    person_variable_with_inputs_zeroed,
 )
 
 
@@ -154,4 +155,39 @@ def test_unearned_income_counterfactual_preserves_qualifying_payroll_giving():
     # Removing only pension gives (20000-1200-12570)*20%=1246. Clearing
     # payroll giving as well would incorrectly produce1486.
     np.testing.assert_allclose(tax_without_pension, [1_246], atol=0.01, rtol=0)
+    assert sim.branches == {}
+
+
+@pytest.mark.parametrize(
+    "variables, person_mask, expected",
+    [
+        (EMPLOYED_EARNINGS, None, [0, 0, 0, 0, 0, 0]),
+        (
+            EMPLOYED_EARNINGS,
+            [True, False, False, False, False, False],
+            [0, 100, 0, 500, 0, 0],
+        ),
+        (
+            ["employment_income"],
+            [True, False, False, False, False, False],
+            [1_200, 100, 0, 500, 0, 0],
+        ),
+    ],
+)
+def test_payroll_giving_counterfactual_respects_selected_people_and_sources(
+    variables, person_mask, expected
+):
+    """Remove a donation only with its employee's full employment sources."""
+    sim = Simulation(situation=earnings_families())
+    donations = [1_200, 100, 0, 500, 0, 0]
+    sim.set_input("payroll_giving", YEAR, donations)
+    result = person_variable_with_inputs_zeroed(
+        sim,
+        periods.period(YEAR),
+        variables,
+        lambda person, period: person("payroll_giving", period),
+        person_mask=None if person_mask is None else np.array(person_mask),
+    )
+    np.testing.assert_array_equal(result, expected)
+    np.testing.assert_array_equal(sim.calculate("payroll_giving", YEAR), donations)
     assert sim.branches == {}
