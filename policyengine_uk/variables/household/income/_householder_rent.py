@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent.is_liable_for_household_rent import (
+    unit_rent_liability,
+)
 
 
 def householder_rent_facts_known(person, period):
@@ -57,6 +60,13 @@ def commercial_payer_to_householder(person, period):
     return payer & ~noncommercial & ~inherited
 
 
+def uc_commercial_payer(person, period):
+    """UC Sch 4 para 9(2)(d) covers both tenants and commercial lodgers."""
+    return person(
+        "is_liable_for_household_rent", period
+    ) | commercial_payer_to_householder(person, period)
+
+
 def ctr_commercial_payer(person, period):
     # CTR reg 9(3)(a) and HB regs 3(3) and 9(1)(a)-(b).
     return commercial_payer_to_householder(
@@ -71,6 +81,18 @@ def hb_commercial_payer(person, period):
     )
 
 
+def joint_tenant_outside_hb_family(person, period):
+    """HB reg 13D(12) leaves out a joint tenant only if they are "not a member
+    of the claimant's household". The claimant's child or young person is a
+    member, even with their name on the tenancy.
+    """
+    return (
+        person("is_liable_for_household_rent", period)
+        & ~person("is_claimant_or_partner", period)
+        & ~person("is_child_or_young_person_for_legacy_benefits", period)
+    )
+
+
 def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
     """HB reg 3(2)(e)(i), SSI 2012/319 reg 3(2)(e) and SI 2012/2885
     reg 9(2)(e) exclude a commercial payer only for the person they pay.
@@ -81,9 +103,12 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
         return known
     commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    sharer = person.benunit(
-        "liable_for_share_of_household_rent", period
-    ) & ~person.benunit("benunit_contains_household_head", period)
+    liable = (
+        person("is_liable_for_household_rent", period)
+        if housing_benefit
+        else person.benunit("liable_for_share_of_household_rent", period)
+    )
+    sharer = liable & ~person.benunit("benunit_contains_household_head", period)
     return (
         commercial(person, period)
         & known
@@ -184,30 +209,46 @@ def householder_rent_amounts(benunit, period):
     return landlord_rent, personal
 
 
-def rent_after_householder_liability_test(benunit, period, barred=None):
-    """Remove a barred liability without changing the gross expenses.
+def rent_after_householder_liability_test(benunit, period, listed, barred):
+    """Apply only the within-family share to direct rent, then add lodging.
 
-    Explicit personal and family rent amounts retain their usual precedence.
-    Reserve the joint tenant's rent before apportioning any remaining family
-    total using the personal expenses. Programme eligible rent can be supplied
-    directly.
+    The gross amount already includes the family's share of the common
+    rent or a supplied family bill. A separate board or lodging liability
+    belongs only to the person who owes it (including unpaid amounts).
     """
     person = benunit.members
     gross = benunit("benunit_rent", period)
-    if barred is None:
-        barred = hb_excluded_householder_rent(person, period)
-    if not barred.any():
-        return gross
-    landlord_rent, personal = householder_rent_amounts(benunit, period)
-    total = benunit.sum(personal)
-    disallowed = benunit.sum(personal * barred)
+    liable = person("is_liable_for_household_rent", period)
+    share = benunit.sum(liable & listed) / max_(benunit.sum(liable), 1)
     payer = person("pays_rent_to_householder", period)
-    only_barred_payers = benunit.any(payer) & benunit.all(~payer | barred)
-    fraction = np.divide(disallowed, total, out=np.zeros_like(total), where=total > 0)
-    # A supplied family amount may have no person-level expense allocation.
-    fraction = where((total <= 0) & only_barred_payers, 1, fraction)
-    excluded = max_(0, gross - landlord_rent) * fraction
-    return where(benunit.any(barred), max_(0, gross - excluded), gross)
+    if not payer.any():
+        return gross * share
+
+    # Reserve the external tenancy before allocating the remaining amount
+    # in proportion to personal bills. A supplied family total may have no
+    # personal breakdown, including when the lodger is in arrears.
+    landlord_rent, personal = householder_rent_amounts(benunit, period)
+    direct = where(benunit.any(payer), min_(gross, landlord_rent), gross)
+    allowed = payer & listed & ~barred
+    total = benunit.sum(personal)
+    lodging_share = np.divide(
+        benunit.sum(personal * allowed),
+        total,
+        out=benunit.any(allowed).astype(float),
+        where=total > 0,
+    )
+    return direct * share + (gross - direct) * lodging_share * unit_rent_liability(
+        benunit, period
+    )
+
+
+def housing_benefit_rent_liability(benunit, period):
+    """HB regs 8 and 9. A tenant or lodger can be liable at zero charge."""
+    person = benunit.members
+    direct = person("is_liable_for_household_rent", period)
+    lodger = person("pays_rent_to_householder", period)
+    liable = direct | (lodger & benunit.project(unit_rent_liability(benunit, period)))
+    return benunit.any(person("is_claimant_or_partner", period) & liable)
 
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):

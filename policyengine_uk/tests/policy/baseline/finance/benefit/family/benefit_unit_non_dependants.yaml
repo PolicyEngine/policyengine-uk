@@ -1239,15 +1239,18 @@
     people:
       grandmother:
         age: 70
+        is_liable_for_household_rent: true
         is_household_head: true
         is_claimant_or_partner: false
       son:
         age: 30
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
         employment_income: 25_000
         weekly_hours: 37.5
       partner:
         age: 29
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
     benunits:
       benunit:

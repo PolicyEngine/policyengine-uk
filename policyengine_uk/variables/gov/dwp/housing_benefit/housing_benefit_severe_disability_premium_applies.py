@@ -61,7 +61,8 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         young_person = person(
             "is_child_or_young_person_for_legacy_benefits", period
         ) | person("is_child_or_young_person_placed_with_family", period)
-        within = benunit.any(adult_non_dependant & ~claimant_or_partner & ~young_person)
+        in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+        within = benunit.any(adult_non_dependant & in_unit & ~young_person)
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         # Outside the family, reg 3(1), (2)(d) and (4): the non-dependants
         # who normally reside with this joint occupier

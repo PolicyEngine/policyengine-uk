@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
     householder_housing_claim_allowed,
+    housing_benefit_rent_liability,
 )
 
 
@@ -11,7 +12,7 @@ class housing_benefit_eligible(Variable):
     documentation = (
         "Supplied resident-householder relationship and noncommercial-agreement "
         "facts also bar a claim with no eligible rent under HB reg 9(1)(a) and (b). "
-        "Gross rent and tenure alone do not open that claim. "
+        "The claimant or partner must be liable, even at zero charge. "
         "Whether this family can receive Housing Benefit. A family whose "
         "claimant and any partner have reached the qualifying age for State "
         "Pension Credit can make a new claim, unless DWP moved it to "
@@ -47,6 +48,7 @@ class housing_benefit_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
@@ -146,6 +148,7 @@ class housing_benefit_eligible(Variable):
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting)
+            & housing_benefit_rent_liability(benunit, period)
             & (capital <= limit)
             & householder_housing_claim_allowed(
                 benunit, period, "housing_benefit_eligible_rent"

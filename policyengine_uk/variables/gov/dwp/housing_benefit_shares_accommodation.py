@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    joint_tenant_outside_hb_family,
+)
 
 
 class housing_benefit_shares_accommodation(Variable):
@@ -29,10 +32,10 @@ class housing_benefit_shares_accommodation(Variable):
             person.household("is_shared_accommodation", period)
         )
         boarder_or_lodger = benunit.any(person("pays_rent_to_householder", period))
-        rent_is_shared = benunit.any(
-            person.household.any(
-                person.benunit("liable_for_share_of_household_rent", period)
-            )
+        liable = person("is_liable_for_household_rent", period)
+        claimant = liable & person("is_claimant_or_partner", period)
+        other_families = benunit.max(person.household.sum(liable)) > benunit.sum(liable)
+        shared = other_families | benunit.any(
+            joint_tenant_outside_hb_family(person, period)
         )
-        liable = benunit("benunit_is_rent_liable", period)
-        return household_input | boarder_or_lodger | (rent_is_shared & liable)
+        return household_input | boarder_or_lodger | (benunit.any(claimant) & shared)

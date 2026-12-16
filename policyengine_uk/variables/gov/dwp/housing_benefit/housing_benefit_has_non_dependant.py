@@ -33,7 +33,7 @@ class housing_benefit_has_non_dependant(Variable):
     def formula(benunit, period, parameters):
         # HB Regs 2006 reg 3(1)-(2), (4) and reg 74(5).
         person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         age = person("age", period)
         # Reg 3(2)(c): a child or young person living with the claimant who
         # is not a member of the household by virtue of reg 21, such as one
@@ -44,7 +44,7 @@ class housing_benefit_has_non_dependant(Variable):
             | person("is_child_or_young_person_placed_with_family", period)
             | ((age >= 16) & (age < 17))
         )
-        within_benefit_unit = benunit.any(~claimant_or_partner & ~child_or_young_person)
+        within_benefit_unit = benunit.any(in_unit & ~child_or_young_person)
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         # Reg 3(1), (2)(d) and (4): a non-dependant of several joint
         # occupiers resides with each of them (LHA Guidance Manual paras

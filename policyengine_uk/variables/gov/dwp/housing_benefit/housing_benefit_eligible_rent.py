@@ -16,16 +16,14 @@ def eligible_rent_pence(benunit, period):
     person = benunit.members
     liable = person("is_liable_for_household_rent", period)
     liable_people = benunit.max(person.household.sum(liable))
-    head_family = benunit("benunit_contains_household_head", period)
-    share = where(
-        liable_people > 0, benunit.sum(liable) / max_(liable_people, 1), head_family
-    )
+    claimant = person("is_claimant_or_partner", period)
+    share = benunit.sum(liable & claimant) / max_(liable_people, 1)
     paid_to_householder = sum(
         exact_pence(person(payment, period))
         for payment in ["rent_paid_as_boarder", "rent_paid_as_lodger"]
     )
     worked_out = exact_pence(benunit.household("rent", period)) * share + benunit.sum(
-        paid_to_householder * ~hb_excluded_householder_rent(person, period)
+        paid_to_householder * claimant * ~hb_excluded_householder_rent(person, period)
     )
     return exact_pence(benunit("housing_benefit_eligible_rent", period), worked_out)
 
@@ -37,7 +35,7 @@ class housing_benefit_eligible_rent(Variable):
     unit = GBP
     label = "Gross rent meeting the householder liability conditions"
     documentation = (
-        "Family gross rent before caps and ineligible charges, excluding rent "
+        "The claimant and partner’s share of rent before caps and charges, excluding rent "
         "owed to a resident close relative, the parent of a child the claimant "
         "or partner is responsible for, or under a known noncommercial "
         "agreement. A joint tenant retains their separate share of the household "
@@ -59,4 +57,10 @@ class housing_benefit_eligible_rent(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return rent_after_householder_liability_test(benunit, period)
+        person = benunit.members
+        return rent_after_householder_liability_test(
+            benunit,
+            period,
+            person("is_claimant_or_partner", period),
+            hb_excluded_householder_rent(person, period),
+        )
