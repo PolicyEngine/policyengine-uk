@@ -717,6 +717,20 @@ relative. The payer's own housing support is barred for a known resident-close-r
 payment or noncommercial agreement. These rules leave actual payments, received rent,
 and gross personal/family rent expenses recorded.
 
+For shared homes, `uc_non_dependant_first_treated_by` records which UC claim
+first counted a person. Choose `HOUSEHOLD_HEAD_FAMILY` or `OTHER_JOINT_OCCUPIERS`
+(first eligible other renter). With `NOT_KNOWN` (default) or an ineligible
+claim, the model tries the head's family first, then other renters in benefit
+unit order. This order is a modelling assumption.
+[Schedule 4 paragraph 9(2)(f)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
+requires a single claim but gives no priority when the history is missing.
+
+`uc_non_dependant_claim` gives the selected unit's position in the home,
+starting at one, or zero for no claim. Give explicit claimant roles and mark
+the non-dependant `is_parent` when recorded with their children in a renter's
+unit. Otherwise the model uses the unit's claimant and partner. When parents
+count in different claims, it assumes the child follows the earlier unit.
+
 For Housing Benefit and Council Tax Reduction, a known commercial agreement with
 the head excludes an unrelated lodger from the head's non-dependants. The lodger
 can still count for another joint tenant they normally live with, even as an adult

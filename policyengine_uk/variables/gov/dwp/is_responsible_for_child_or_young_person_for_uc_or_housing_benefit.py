@@ -33,6 +33,7 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     label = "Responsible for a child or young person (UC or Housing Benefit)"
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/28",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
     )
@@ -41,7 +42,7 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
         person = benunit.members
         age = person("age", period)
         sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
-        return (
+        responsible = (
             benunit(
                 "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
                 period,
@@ -51,3 +52,17 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
             )
             | benunit.any(sixteen)
         )
+        # Paras 9(2)(g) and 28(3). A child counted with a non-dependant
+        # parent is that parent's responsibility, even in a renter's unit.
+        child = (age < 16) & (person("uc_non_dependant_claim", period) > 0)
+        renter = benunit.any(person("is_liable_for_household_rent", period))
+        remaining = sixteen | (
+            ~child
+            & (
+                person(
+                    "is_child_or_qualifying_young_person_for_universal_credit", period
+                )
+                | person("is_child_or_young_person_for_legacy_benefits", period)
+            )
+        )
+        return responsible & (~renter | ~benunit.any(child) | benunit.any(remaining))
