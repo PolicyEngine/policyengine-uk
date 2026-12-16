@@ -74,7 +74,7 @@ class LHA_allowed_bedrooms(Variable):
         young = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        own = (young & ~person("is_claimant_or_partner", period)) | person(
+        own = (young & ~person("is_uc_assessed_claimant", period)) | person(
             "is_benefit_unit_non_dependant_for_universal_credit", period
         )
         rooms = sum_by_claim(benunit, period, person("age", period) >= 16, own)

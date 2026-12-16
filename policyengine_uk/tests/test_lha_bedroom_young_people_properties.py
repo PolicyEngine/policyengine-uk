@@ -19,7 +19,8 @@ Invariants, for any generated population of households:
      family's foster child (under 18, para 9(2)(c)), or another claim
      counts them instead of their family's claim (para 9(2)(f));
    - their family gains one Housing Benefit bedroom unless they are placed
-     with it as a foster child (HB reg 21(3));
+     with it as a foster child (HB reg 21(3)) or are a joint tenant
+     outside the claimant's household (reg 13D(12));
    - a family they are placed with as a foster child gains the foster
      parent's (UC, para 12) or qualifying parent or carer's (HB,
      13D(3A)(b)) bedroom if it did not already have it;
@@ -57,17 +58,18 @@ Invariants, for any generated population of households:
    count of the size criteria made by the test itself. The added person's
    status comes from the test's own predicates on the inputs (UC reg 5
    qualifying young person, the Child Benefit qualifying young person for
-   HB reg 19, looked after and under 18 for a foster child), not from the
-   model; which claim counts the non-dependants, which families make a
-   claim of their own, and which families are liable for the rent, are read
-   from the model and tested elsewhere. Children's rooms come from a
+   HB reg 19, looked after and under 18 for a foster child, claimant and
+   family roles for rent liability). Which claim counts the non-dependants
+   and which families make a claim of their own are read from the model and
+   tested elsewhere. Children's rooms come from a
    brute-force pairing. The count applies the same legal readings as the
    model, so it checks the implementation of those readings, not the
    readings themselves:
    - one for the claimant or couple;
    - one for each other member aged 16 or over (UC: as in invariant 2,
      including anyone counted from another family; HB: except one
-     placed with the family as a foster child);
+     placed with the family as a foster child or a joint tenant outside
+     the claimant's household);
    - for a family liable for the rent
      (HB), one for the couple or single adult of each non-dependant's,
      boarder's or lodger's family and one for each other member aged 16 or
@@ -367,16 +369,35 @@ def bedrooms(situation):
     return sim, uc, hb
 
 
-def claim_roles(sim):
+def household_rent_payers(situation):
+    """In build's households only the claimant and partner of the head's
+    family and of each sharer's family owe the landlord. The added person
+    can head the household without being either. Only claimants in these
+    examples pay the householder for board or lodging."""
+    people = situation["people"]
+    payers = set()
+    for unit in situation["benunits"].values():
+        members = unit["members"]
+        if unit.get("liable_for_share_of_household_rent") or any(
+            people[name]["is_household_head"] for name in members
+        ):
+            payers.update(
+                name for name in members if people[name]["is_claimant_or_partner"]
+            )
+    return payers
+
+
+def claim_roles(sim, situation):
     """Per benefit unit: whether it counts the household's non-dependants
     for Universal Credit, and whether it is liable for the household's
     rent."""
     counted = np.asarray(sim.calculate("uc_non_dependants_counted", YEAR))
-    liable = (
-        np.asarray(
-            sim.calculate("is_liable_for_household_rent", YEAR, map_to="benunit")
-        )
-        > 0
+    payers = household_rent_payers(situation)
+    liable = np.array(
+        [
+            not payers.isdisjoint(unit["members"])
+            for unit in situation["benunits"].values()
+        ]
     )
     return counted.astype(bool), liable
 
@@ -535,18 +556,25 @@ def child_benefit_qualifying_young_person(p):
     )
 
 
-def flags(p):
+def flags(situation, target):
     """The added person's status, from the inputs alone."""
+    name = f"h{target[0]}_f{target[1]}_added"
+    p = situation["people"][name]
+    liable = name in household_rent_payers(situation)
     # Only a person under 18 can be looked after (Children Act 1989 s.105).
     looked_after = p.get("is_looked_after_by_local_authority", False) and p["age"] < 18
     qualifying = uc_qualifying_young_person(p)
+    hb_young = child_benefit_qualifying_young_person(p)
+    placed = looked_after and hb_young
     return dict(
         qualifying=qualifying,
         # The family's foster child: looked after and under 18 (UC reg 2,
         # "foster parent"; para 9(3)).
         fostered=looked_after,
-        # Placed with the family by a local authority (HB reg 21(3)).
-        placed=looked_after and child_benefit_qualifying_young_person(p),
+        # HB regs 21(3) and 13D(12) exclude a placement with the family
+        # and a joint tenant who is outside the claimant's household.
+        placed=placed,
+        own_hb_room=not placed and (hb_young or not liable),
         overnight=p.get("has_non_resident_overnight_carer", False),
     )
 
@@ -582,6 +610,33 @@ def lone(role, age):
 
 @PROPERTY_SETTINGS
 @given(scenario())
+# A non-paying 17-year-old head outside education is a non-dependant
+# of the 40-year-old renter (UC Sch 4 paras 9(2)(d) and 10(1)(c)).
+@example(
+    (
+        [[lone("head", 40)]],
+        (0, 0),
+        dict(
+            LOOKED_AFTER_QYP,
+            current_education="NOT_IN_EDUCATION",
+            is_looked_after_by_local_authority=False,
+            is_household_head=True,
+        ),
+    )
+)
+# A non-paying foster child heading the household can count for the
+# sharer when their foster parent is over pension age (para 9(2)(c)-(d)).
+@example(
+    (
+        [[lone("head", 70), lone("sharer", 40)]],
+        (0, 0),
+        dict(
+            LOOKED_AFTER_QYP,
+            current_education="NOT_IN_EDUCATION",
+            is_household_head=True,
+        ),
+    )
+)
 # A qualifying young person a local authority looks after, added to the
 # head's family: no Universal Credit bedroom (para 9(2)(g)).
 @example(([[lone("head", 40)]], (0, 0), LOOKED_AFTER_QYP))
@@ -686,15 +741,15 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
     after, _ = build(population, (target, person))
     sim_before, uc_before, hb_before = bedrooms(before)
     sim, uc_after, hb_after = bedrooms(after)
-    counted, liable = claim_roles(sim)
+    counted, liable = claim_roles(sim, after)
     # Adding a dependant changes neither who counts the non-dependants nor
     # who is liable for the rent.
-    counted_before, liable_before = claim_roles(sim_before)
+    counted_before, liable_before = claim_roles(sim_before, before)
     assert np.array_equal(counted, counted_before)
     assert np.array_equal(liable, liable_before)
-    added = flags(person)
+    added = flags(after, target)
     fam = population[target[0]][target[1]]
-    in_unit_non_dependants(sim)
+    in_unit_non_dependants(sim, after)
     # 2. Exact effect.
     expected_uc = added_uc_bedrooms(
         population,
@@ -707,7 +762,7 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
     expected_hb = np.zeros(len(keys))
     t = keys.index(target)
     expected_uc[t] += int(added["fostered"] and not fosters(fam))
-    expected_hb[t] += 0 if added["placed"] else 1
+    expected_hb[t] += int(added["own_hb_room"])
     expected_hb[t] += int(added["placed"] and not fosters(fam))
     same_household = np.array([h == target[0] for h, _ in keys])
     if fam["role"] in OCCUPIER_ROLES:
@@ -746,7 +801,7 @@ def test_a_placed_child_adds_the_carers_bedroom(case):
     after, _ = build(population, added_child=(target, added_child))
     sim, uc_before, hb_before = bedrooms(before)
     _, uc_after, hb_after = bedrooms(after)
-    counted, liable = claim_roles(sim)
+    counted, liable = claim_roles(sim, before)
     # 4. Placed children.
     fam = population[target[0]][target[1]]
     t = keys.index(target)
@@ -862,7 +917,7 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
     population, target, person = case
     situation, keys = build(population, (target, person), num_bedrooms=num_bedrooms)
     sim, uc, hb = bedrooms(situation)
-    counted, liable = claim_roles(sim)
+    counted, liable = claim_roles(sim, situation)
     uc_additional = np.asarray(sim.calculate("LHA_additional_bedrooms", YEAR))
     hb_additional = np.asarray(
         sim.calculate("housing_benefit_LHA_additional_bedrooms", YEAR)
@@ -870,8 +925,8 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
     hb_cannot_share = np.asarray(
         sim.calculate("housing_benefit_LHA_cannot_share_bedrooms", YEAR)
     )
-    added = flags(person)
-    in_unit_non_dependants(sim)
+    added = flags(situation, target)
+    in_unit_non_dependants(sim, situation)
     added_rooms = added_uc_bedrooms(
         population,
         keys,
@@ -886,7 +941,7 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         fam = families[f]
         is_target = (h, f) == target
         uc_rooms = 1 + added_rooms[b]
-        hb_rooms = 1 + int(is_target and not added["placed"])
+        hb_rooms = 1 + int(is_target and added["own_hb_room"])
         # Children: UC counts the children the family is responsible for
         # (not foster children); HB counts occupiers (not children placed
         # with the family as foster children or for adoption).
@@ -900,7 +955,7 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         if added["overnight"]:
             uc_overnight |= bool(added_rooms[b]) or (is_target and added["fostered"])
         if is_target and added["overnight"]:
-            hb_overnight = True
+            hb_overnight |= added["placed"] or added["own_hb_room"]
         uc_foster = fosters(fam) or (is_target and added["fostered"])
         hb_carer = fosters(fam) or (is_target and added["placed"])
         # Couples who cannot share: UC only the renter's own (para 12(6A));
@@ -957,16 +1012,23 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         assert hb[b] == able_to_share + extra
 
 
-def in_unit_non_dependants(sim):
-    """Only claimants and partners in these examples can owe any rent,
-    whoever heads the household (UC Sch 4 para 9(2)(d))."""
-    age = np.asarray(sim.calculate("age", YEAR))
-    claimant_or_partner = np.asarray(sim.calculate("is_claimant_or_partner", YEAR))
-    qualifying = np.asarray(
-        sim.calculate("is_qualifying_young_person_for_universal_credit", YEAR)
+def in_unit_non_dependants(sim, situation):
+    """Check the model against the people left after the exclusions in
+    UC Regs 2013 Sch 4 para 9(2), including a non-paying household head."""
+    payers = household_rent_payers(situation)
+    marked = np.array(
+        [
+            p["age"] >= 16
+            and not p["is_claimant_or_partner"]
+            and name not in payers
+            and not p.get(
+                "is_qualifying_young_person_for_universal_credit",
+                uc_qualifying_young_person(p),
+            )
+            and not (p["age"] < 18 and p.get("is_looked_after_by_local_authority"))
+            for name, p in situation["people"].items()
+        ]
     )
-    foster_child = np.asarray(sim.calculate("is_lha_foster_child", YEAR))
-    marked = (age >= 16) & ~claimant_or_partner & ~qualifying & ~foster_child
     model = np.asarray(
         sim.calculate("is_benefit_unit_non_dependant_for_universal_credit", YEAR)
     )
@@ -981,7 +1043,7 @@ def test_every_in_unit_non_dependant_has_a_bedroom(case):
     person = without_overnight_care(person)
     situation, keys = build(population, (target, person))
     sim, uc, _ = bedrooms(situation)
-    marked = in_unit_non_dependants(sim)
+    marked = in_unit_non_dependants(sim, situation)
     names = list(situation["people"])
     # 6. Only the added member can be marked. Compare their bedroom as a
     # non-dependant and as a qualifying young person (paras 9 and 10).
@@ -1012,7 +1074,7 @@ def test_every_in_unit_non_dependant_has_a_bedroom(case):
         },
     }
     sim_as_dependants, uc_as_dependants, _ = bedrooms(as_dependants)
-    assert not in_unit_non_dependants(sim_as_dependants).any()
+    assert not in_unit_non_dependants(sim_as_dependants, as_dependants).any()
     assert np.array_equal(uc_as_dependants - uc, expected_change)
 
 
@@ -1031,7 +1093,7 @@ def as_close_relative_adopters(situation):
 def test_a_close_relative_adopter_loses_only_the_foster_room(case):
     population, target, person = case
     situation, keys = build(population, (target, person))
-    added = flags(person)
+    added = flags(situation, target)
     outputs = []
     for variant in (situation, as_close_relative_adopters(situation)):
         sim, uc, hb = bedrooms(variant)
@@ -1285,10 +1347,10 @@ def test_a_child_who_cannot_share_adds_at_most_one_bedroom(case):
     after, _ = build(population, flagged_child=flagged)
     sim_before, uc_before, hb_before = bedrooms(before)
     sim, uc_after, hb_after = bedrooms(after)
-    counted, liable = claim_roles(sim)
+    counted, liable = claim_roles(sim, after)
     # Flagging a child changes neither who counts the non-dependants nor who
     # is liable for the rent.
-    counted_before, liable_before = claim_roles(sim_before)
+    counted_before, liable_before = claim_roles(sim_before, before)
     assert np.array_equal(counted, counted_before)
     assert np.array_equal(liable, liable_before)
     # 10. One more child who cannot share raises any family's bedrooms by
@@ -1364,10 +1426,10 @@ def test_a_couple_who_cannot_share_adds_one_bedroom_however_many_qualify(case):
     after, _ = build(population)
     sim_before, uc_before, hb_before = bedrooms(before)
     sim, uc_after, hb_after = bedrooms(after)
-    counted, liable = claim_roles(sim)
+    counted, liable = claim_roles(sim, after)
     # Flagging the couple changes neither who counts the non-dependants nor
     # who is liable for the rent.
-    counted_before, liable_before = claim_roles(sim_before)
+    counted_before, liable_before = claim_roles(sim_before, before)
     assert np.array_equal(counted, counted_before)
     assert np.array_equal(liable, liable_before)
     # 12. Flagging one or both members of a couple from another family, with

@@ -45,7 +45,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     def formula(person, period, parameters):
         # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
         not_a_child = ~person("is_child_for_universal_credit", period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )

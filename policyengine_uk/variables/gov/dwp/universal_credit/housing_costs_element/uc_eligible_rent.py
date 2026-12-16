@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
     rent_after_householder_liability_test,
-    uc_disallowed_householder_rent,
 )
 
 
@@ -35,9 +34,7 @@ class uc_eligible_rent(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        listed = person("is_claimant_or_partner", period) | person(
+        listed = person("is_uc_assessed_claimant", period) | person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        return rent_after_householder_liability_test(
-            benunit, period, listed, uc_disallowed_householder_rent(person, period)
-        )
+        return rent_after_householder_liability_test(benunit, period, uc_listed=listed)

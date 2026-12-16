@@ -1,7 +1,36 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.income._householder_rent import (
-    householder_rent_amounts,
-)
+
+
+def personal_direct_rent(person, period):
+    """Personal rents net of payments to the householder."""
+    paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    return max_(0, person("personal_rent", period) - paid)
+
+
+def householder_rent_amounts(benunit, period):
+    """Separate each family's external rent from members' lodging liabilities."""
+    person = benunit.members
+    share = benunit("share_of_household_rent", period)
+    landlord_rent = where(
+        benunit("benunit_contains_household_head", period),
+        0,
+        max_(0, share * benunit.household("rent", period)),
+    )
+    # Reserve the landlord's rent against the tenants' own amounts first.
+    # Only the balance sits on the family head by default (personal_rent).
+    amounts = personal_direct_rent(person, period) * person(
+        "is_liable_for_household_rent", period
+    )
+    total = benunit.sum(amounts)
+    fraction = min_(1, landlord_rent / where(total > 0, total, 1))
+    balance = max_(0, landlord_rent - total)
+    personal = max_(
+        0,
+        person("personal_rent", period)
+        - amounts * benunit.project(fraction)
+        - benunit.project(balance) * person("is_benunit_head", period),
+    )
+    return landlord_rent, personal
 
 
 class pays_rent_to_householder(Variable):

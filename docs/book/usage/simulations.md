@@ -728,7 +728,8 @@ requires a single claim but gives no priority when the history is missing.
 `uc_non_dependant_claim` gives the selected unit's position in the home,
 starting at one, or zero for no claim. Give explicit claimant roles and mark
 the non-dependant `is_parent` when recorded with their children in a renter's
-unit. Otherwise the model uses the unit's claimant and partner. When parents
+unit. Otherwise, or if the claimant or partner is marked too, the child stays
+with the unit's claimant and partner. When parents
 count in different claims, it assumes the child follows the earlier unit.
 
 For Housing Benefit and Council Tax Reduction, a known commercial agreement with

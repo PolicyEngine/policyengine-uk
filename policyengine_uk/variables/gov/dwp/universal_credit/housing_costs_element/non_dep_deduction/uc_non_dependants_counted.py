@@ -2,9 +2,10 @@ from policyengine_uk.model_api import *
 
 
 def housing_claims(benunit, period):
-    """Potential claims on the common tenancy and on separate lodging."""
+    """Which families can claim for the common tenancy, which pay the
+    householder, and which can claim only for a separate bill."""
     person = benunit.members
-    listed = person("is_claimant_or_partner", period) | person(
+    listed = person("is_uc_assessed_claimant", period) | person(
         "is_child_or_qualifying_young_person_for_universal_credit", period
     )
     liable = benunit.any(listed & person("is_liable_for_household_rent", period))
@@ -21,7 +22,13 @@ def housing_claims(benunit, period):
     has_tenant = person.household.any(benunit.project(liable & renting))
     direct = liable & claims & (renting | ~benunit.any(has_tenant))
     lodging = benunit.any(listed & person("pays_rent_to_householder", period))
-    return direct, claims & lodging & benunit("benunit_is_rent_liable", period)
+    separate = (
+        claims
+        & ~direct
+        & ~benunit("benunit_contains_household_head", period)
+        & benunit("benunit_is_rent_liable", period)
+    )
+    return direct, lodging, separate
 
 
 class uc_non_dependants_counted(Variable):
@@ -41,7 +48,7 @@ class uc_non_dependants_counted(Variable):
     )
 
     def formula(benunit, period, parameters):
-        claims, _ = housing_claims(benunit, period)
+        claims, _, _ = housing_claims(benunit, period)
         head = benunit("benunit_contains_household_head", period)
         key = where(claims, where(head, -1, np.arange(benunit.count)), np.inf)
         first = benunit.members.household.min(benunit.project(key))

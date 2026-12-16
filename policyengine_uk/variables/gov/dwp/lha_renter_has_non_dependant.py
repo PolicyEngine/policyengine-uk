@@ -36,7 +36,7 @@ class lha_renter_has_non_dependant(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         # A child or young person under either scheme (UC reg 5; HB reg 19)
         # is a dependant, not a non-dependant.
         age = person("age", period)

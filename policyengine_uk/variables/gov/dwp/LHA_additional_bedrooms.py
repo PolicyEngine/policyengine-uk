@@ -34,7 +34,7 @@ class LHA_additional_bedrooms(Variable):
         responsible = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        renter = person("is_claimant_or_partner", period)
+        renter = person("is_uc_assessed_claimant", period)
         non_dependant = person(
             "is_benefit_unit_non_dependant_for_universal_credit", period
         )

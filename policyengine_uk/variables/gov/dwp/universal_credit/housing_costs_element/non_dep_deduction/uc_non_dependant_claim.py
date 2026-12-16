@@ -58,7 +58,7 @@ class uc_non_dependant_claim(Variable):
     def formula(person, period, parameters):
         benunit = person.simulation.populations["benunit"]
         order, start, size = household_units(benunit)
-        direct, lodging = housing_claims(benunit, period)
+        direct, lodging, separate = housing_claims(benunit, period)
         head = benunit("benunit_contains_household_head", period)
         default = benunit("uc_non_dependants_counted", period)
         history = person("uc_non_dependant_first_treated_by", period)
@@ -70,7 +70,7 @@ class uc_non_dependant_claim(Variable):
             "is_qualifying_young_person_for_universal_credit", period
         )
         payer = uc_commercial_payer(person, period)
-        claimant = person("is_claimant_or_partner", period)
+        claimant = person("is_uc_assessed_claimant", period)
         child = (
             person("is_child_or_qualifying_young_person_for_universal_credit", period)
             & ~payer
@@ -79,10 +79,11 @@ class uc_non_dependant_claim(Variable):
         # unit or one without a recorded responsible adult.
         independent = ~young | (child & (claimant | ~person.benunit.any(claimant)))
         pool = (outside | local | foster) & independent & ~payer
-        # A separate lodging claim keeps its own adults. A renter paying
-        # the head cannot count the payee's family (para 9(2)(e)).
+        # A claim for a separate bill, such as lodging, keeps its own adults.
+        # A renter paying the head cannot count the payee's family (para
+        # 9(2)(e)).
         source = benunit.members_entity_id
-        own_lodging = local & lodging[source] & ~direct[source]
+        keeps_own = local & separate[source]
         claim = np.zeros_like(source)
         best = np.zeros_like(source)
         # Compare one family position at a time across all homes, without
@@ -92,15 +93,19 @@ class uc_non_dependant_claim(Variable):
             same = unit == source
             eligible = direct[unit] & ~(lodging[unit] & head[source])
             eligible &= ~((foster | claimant) & same)
-            eligible = where(own_lodging, same, eligible)
+            eligible = where(keeps_own, same, eligible)
             priority = where(other & ~head[unit], 3, where(default[unit], 2, 1))
             choose = pool & (slot < size) & eligible & (priority > best)
             claim[choose] = slot + 1
             best[choose] = priority[choose]
 
-        # Para 9(2)(g). Use identified parents if supplied, otherwise the
-        # claimant and partner. The earlier unit breaks a split-parent tie.
+        # Para 9(2)(g). The claimant and partner are responsible, unless the
+        # only parents marked are non-dependants. The earlier unit breaks a
+        # split-parent tie.
         parent = person("is_parent", period)
-        responsible = where(person.benunit.any(parent), parent, claimant)
+        other_parent = person.benunit.any(parent) & ~person.benunit.any(
+            parent & claimant
+        )
+        responsible = where(other_parent, parent, claimant)
         first = person.benunit.min(where(responsible & (claim > 0), claim, np.inf))
         return where(child & ~claimant & np.isfinite(first), first, claim)
