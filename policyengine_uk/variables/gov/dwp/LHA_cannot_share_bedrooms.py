@@ -60,10 +60,6 @@ class LHA_cannot_share_bedrooms(Variable):
         disabled_child_rooms = universal_credit_child_bedrooms(
             benunit, period, cannot_share
         ) - universal_credit_child_bedrooms(benunit, period)
-        p = parameters(period).gov.dwp.LHA.cannot_share_bedroom
-        if not p.couple_member.in_effect:
-            return disabled_child_rooms
-
         # Para 12(6A) and (9)(d): one additional bedroom if the renter or a
         # joint renter satisfies the disabled person condition. The renter
         # must otherwise be expected to share a bedroom "with a joint
@@ -81,6 +77,11 @@ class LHA_cannot_share_bedrooms(Variable):
         couple_member_cannot_share = benunit.any(
             person("is_member_of_couple_who_cannot_share_bedroom", period)
         )
+        # Read the claim tests only if someone qualifies: they need benefit
+        # rates the model doesn't have before 2015.
+        if not couple_member_cannot_share.any():
+            return disabled_child_rooms
+
         claims_as_single_person = benunit(
             "uc_member_of_couple_claims_as_single_person", period
         )

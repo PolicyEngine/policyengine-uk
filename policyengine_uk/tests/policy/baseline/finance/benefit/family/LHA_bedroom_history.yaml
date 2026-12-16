@@ -78,6 +78,32 @@
     LHA_cannot_share_bedrooms: 0
     housing_benefit_LHA_cannot_share_bedrooms: 0
 
+- name: A couple member supplied as qualifying gets the extra bedroom in 2016
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        is_member_of_couple_who_cannot_share_bedroom: true
+      partner:
+        age: 38
+    benunits:
+      couple:
+        members: [claimant, partner]
+        claims_universal_credit: true
+    households:
+      home:
+        members: [claimant, partner]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        num_bedrooms: 2
+  output:
+    # The 2017 start date decides who qualifies by rule. It doesn't cancel
+    # an answer that a user or a reform supplies.
+    LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+
 - name: Joint claimants who cannot share get one extra bedroom in 2017
   period: 2017
   input: *joint_claimants

@@ -1,11 +1,11 @@
 description: Non-dependent deduction amount for the housing element of the Universal Credit.
 values:
-  # Each rate applies from the first assessment period starting on or after
-  # 6 April 2015, 10 April 2017 and 9 April 2018. The 2016 up-rating order
-  # left the 2015 rate unchanged.
-  2015-04-01: 69.37
-  2017-04-01: 70.06
-  2018-04-01: 72.16
+  # 2015-16 to 2018-19: each rate applies from the first assessment period
+  # starting on or after the date shown. The 2016 up-rating order left the
+  # 2015 rate unchanged.
+  2015-04-06: 69.37
+  2017-04-10: 70.06
+  2018-04-09: 72.16
   # 2019-20 to 2026-27: DWP Benefit and pension rates (gov.uk), each
   # year's rate as listed in that year's publication.
   2019-04-01: 73.89
