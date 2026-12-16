@@ -42,7 +42,7 @@ from policyengine_uk.utils.supplied_inputs import (
 # suite; pyproject.toml requires it as the floor. See
 # tests/code_health/test_core_version_gate.py for the test files and version
 # checks.
-QUALIFIED_CORE_VERSIONS = frozenset({"3.43.0"})
+QUALIFIED_CORE_VERSIONS = frozenset({"3.49.12"})
 
 # Core 3.34.9 cannot enumerate disk keys for branch names with underscores.
 # Core 3.34.10 fixed that parsing case. Stored-draw reads still require memory storage.

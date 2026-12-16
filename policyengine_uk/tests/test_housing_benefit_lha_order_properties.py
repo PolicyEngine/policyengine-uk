@@ -8,10 +8,10 @@ income over the applicable amount is deducted from it (SSCBA 1992
 s.130(3)(b); reg 71; SPC reg 51). So, with taper = 0.65 * max(0, income -
 applicable amount):
 
-    HB = max(0, eligible rent - non-dependant deductions - taper)
+    HB = payable_hb(eligible rent - non-dependant deductions - taper)
 
 where the eligible rent is min(rent, LHA) for LHA tenants and the rent for
-social tenants.
+social tenants. Awards below 49.5p a week round below the 50p minimum.
 
 Invariants, for any generated population of benefit units:
 
@@ -27,10 +27,9 @@ Invariants, for any generated population of benefit units:
    rate, raising the rent further leaves HB unchanged.
 5. Differential against the formula before this change, which capped after
    the taper (max(0, min(max(0, rent - taper), LHA_cap) - deductions)):
-   the two agree for social tenants, where the rent is at or below the LHA,
-   where there is no taper, and where the old award was 0. Otherwise the new
-   award is lower, and old - new = min(rent - LHA_cap, taper, old) exactly.
-   This difference is intended.
+   before applying the minimum, both orders agree for social tenants, for
+   rent at or below the LHA, with no taper or with a nil old award. Otherwise
+   old - new = min(rent - LHA_cap, taper, old) before the minimum.
 6. End to end: for pension-age renters, some with a working-age
    non-dependant, housing_benefit satisfies the closed form in the model's
    own applicable income, applicable amount and non-dependant deductions.
@@ -45,6 +44,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import exact_pounds, payable_hb
 
 YEAR = 2026
 # Engine values are float32; 0.05 covers rounding on amounts up to 100,000.
@@ -157,6 +157,21 @@ DIFFERENCE_EXAMPLES = [
     ),
 ]
 
+# 4,160 - 0.65 * 6,360.40 = 25.74 a year, exactly 49.5p a week.
+EXACTLY_PAYABLE = dict(
+    tenure="RENT_FROM_COUNCIL",
+    lha_rate=8_000.0,
+    rent=4_160.0,
+    applicable_amount=12_000.0,
+    income=18_360.40,
+    non_dep_deductions=0.0,
+)
+# 25.7395 and 25.7335 a year, which round to 49p a week.
+ALMOST_PAYABLE = [
+    {**EXACTLY_PAYABLE, "rent": 3_925.85, "income": 18_000.17},
+    {**EXACTLY_PAYABLE, "income": 18_360.41},
+]
+
 
 def calculate(population):
     """Housing Benefit inputs and entitlement for independent benefit units.
@@ -196,6 +211,24 @@ def calculate(population):
             "housing_benefit_non_dep_deductions",
         ]
     }
+    # Work out expectations from the amounts as drawn. The engine's 32-bit
+    # copies can put an award of exactly 49.5p a week on the wrong side.
+    drawn = {
+        variable: np.array([unit[field] for unit in population], dtype=float)
+        for variable, field in [
+            ("benunit_rent", "rent"),
+            ("housing_benefit_LHA_rate", "lha_rate"),
+            ("housing_benefit_applicable_amount", "applicable_amount"),
+            ("housing_benefit_applicable_income", "income"),
+            ("housing_benefit_non_dep_deductions", "non_dep_deductions"),
+        ]
+    }
+    drawn["LHA_cap"] = np.minimum(
+        drawn["benunit_rent"], drawn["housing_benefit_LHA_rate"]
+    )
+    for variable, amounts in drawn.items():
+        assert np.allclose(values[variable], amounts, atol=TOLERANCE), variable
+    values.update(drawn)
     rate = sim.tax_benefit_system.parameters(
         YEAR
     ).gov.dwp.housing_benefit.means_test.withdrawal_rate
@@ -222,6 +255,7 @@ def old_entitlement(values):
 @PROPERTY_SETTINGS
 @given(POPULATION)
 @example(DIFFERENCE_EXAMPLES)
+@example([EXACTLY_PAYABLE, *ALMOST_PAYABLE])
 def test_bounds_closed_form_and_differential(population):
     values = calculate(population)
     hb = values["housing_benefit_entitlement"]
@@ -230,11 +264,6 @@ def test_bounds_closed_form_and_differential(population):
     tenures = np.array([unit["tenure"] for unit in population])
     # LHA tenants are exactly the private renters here.
     assert np.array_equal(lha, tenures == "RENT_PRIVATELY")
-    assert np.allclose(
-        values["LHA_cap"],
-        np.minimum(rent, values["housing_benefit_LHA_rate"]),
-        atol=TOLERANCE,
-    )
 
     # 1. Bounds.
     assert np.all(hb >= 0)
@@ -243,11 +272,10 @@ def test_bounds_closed_form_and_differential(population):
     assert np.all(hb[lha] <= values["LHA_cap"][lha] + TOLERANCE)
 
     # 2. Closed form.
-    expected = np.maximum(
-        0,
+    expected = payable_hb(
         values["eligible_rent"]
         - values["housing_benefit_non_dep_deductions"]
-        - values["taper"],
+        - values["taper"]
     )
     assert np.allclose(hb, expected, atol=TOLERANCE), population
 
@@ -255,13 +283,13 @@ def test_bounds_closed_form_and_differential(population):
     old = old_entitlement(values)
     rent_excess = rent - values["LHA_cap"]
     agree = ~lha | (rent_excess <= 0) | (values["taper"] == 0) | (old == 0)
-    assert np.allclose(hb[agree], old[agree], atol=TOLERANCE), population
+    assert np.allclose(hb[agree], payable_hb(old[agree]), atol=TOLERANCE), population
     assert np.all(hb <= old + TOLERANCE)
     # Intended difference: the taper now comes off the LHA, not the rent.
     difference = np.where(
         lha, np.minimum(np.minimum(rent_excess, values["taper"]), old), 0
     )
-    assert np.allclose(old - hb, difference, atol=TOLERANCE), population
+    assert np.allclose(hb, payable_hb(old - difference), atol=TOLERANCE), population
 
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
@@ -387,7 +415,7 @@ def end_to_end(population):
         situation={"people": people, "benunits": benunits, "households": households}
     )
     values = {
-        variable: np.asarray(sim.calculate(variable, YEAR), dtype=float)
+        variable: exact_pounds(sim.calculate(variable, YEAR))
         for variable in [
             "housing_benefit",
             "housing_benefit_eligible",
@@ -424,11 +452,10 @@ def test_end_to_end_pension_age_housing_benefit(population):
     rent = values["benunit_rent"]
     lha = values["lha"]
     eligible_rent = np.where(lha, values["LHA_cap"], rent)
-    expected = np.maximum(
-        0,
-        eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
-    )
     hb = values["housing_benefit"]
+    expected = payable_hb(
+        eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"]
+    )
     eligible = values["housing_benefit_eligible"].astype(bool)
     assert np.allclose(hb[eligible], expected[eligible], atol=TOLERANCE), population
     assert np.all(hb[~eligible] == 0)
