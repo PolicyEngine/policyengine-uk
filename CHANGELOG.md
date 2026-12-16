@@ -1,3 +1,10 @@
+## [3.6.9] - 2026-12-16
+
+### Fixed
+
+- Correct Universal Credit housing cost contributions for 2015–16 to 2018–19, and prevent errors in Universal Credit and Housing Benefit bedroom calculations for years before the rules they read.
+
+
 ## [3.6.8] - 2026-12-16
 
 ### Fixed
