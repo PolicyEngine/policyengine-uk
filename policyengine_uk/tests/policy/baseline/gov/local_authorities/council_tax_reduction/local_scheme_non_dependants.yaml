@@ -1968,6 +1968,36 @@
     council_tax_reduction: 1_800
     council_tax_reduction_joint_liability_share: 1
 
+- name: Merton leaves a couple the whole £1,800 when their son is on a full-time further education course
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_tenant
+    people:
+      <<: *student_tenant_people
+      son: &further_education_son
+        <<: *student_son
+        in_HE: false
+        in_FE: true
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+  output: *whole_bill
+
+- name: Merton counts a son on a part-time further education course among the people who share the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_tenant
+    people:
+      <<: *student_tenant_people
+      son:
+        <<: *further_education_son
+        is_in_full_time_education: false
+  output:
+    # £1,800 divided by the three people liable (paragraph 29(4)).
+    council_tax_reduction_joint_liability_share: 0.333333
+    council_tax_reduction: 600
+
 - name: Merton also leaves the couple the whole deduction for their working non-dependant
   period: 2026
   absolute_error_margin: 0.01
@@ -2247,3 +2277,111 @@
     # Paras 9(2)(e) and 30(5). £900 + (£900 - £691.60 / 2).
     council_tax_reduction: 1_454.20
     merton_council_tax_reduction_non_dep_deductions: [0, 345.80, 0]
+
+# Para 29(5) leaves the excluded student out of the people a deduction is
+# apportioned between, whichever family the student is in.
+- name: Merton charges only the head for a worker whose family includes an excluded student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: *applicant
+      tenant: *other_tenant
+      worker:
+        <<: *worker
+        is_claimant_or_partner: true
+      student:
+        age: 25
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        in_HE: true
+    benunits:
+      family:
+        members: [head]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      other: *other_unit
+      workers:
+        members: [worker, student]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        <<: *shared_home
+        members: [head, tenant, worker, student]
+        council_tax: 1_200
+  output:
+    # Each tenant claims on £600. The head's £691.60 deduction exceeds it.
+    merton_council_tax_reduction_non_dep_deductions: [691.60, 0, 0]
+    council_tax_reduction: 600
+
+# Para 30(6)(b) keeps the exemption while a hospital stay suspends the benefit.
+- name: Merton makes no deduction while a hospital stay suspends the applicant's PIP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_and_son
+    people:
+      parent:
+        <<: *parent
+        pip_dl: 0
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son: *working_son
+  output: &no_deduction_in_hospital
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+    council_tax_reduction: 1_800
+
+- name: Merton makes no deduction while a hospital stay suspends the applicant's DLA care component
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_and_son
+    people:
+      parent:
+        <<: *parent
+        dla_sc: 0
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      son: *working_son
+  output: *no_deduction_in_hospital
+
+# Joint owners supplied as liable for the council tax, without the rent flag.
+- name: Merton pays nothing to an excluded student who jointly owns the home with a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 52
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      partner:
+        age: 50
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      student:
+        age: 25
+        is_claimant_or_partner: true
+        in_HE: true
+        council_tax_reduction_liable_person: true
+    benunits:
+      couple:
+        members: [head, partner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 0
+      student:
+        members: [student]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 0
+    households:
+      home:
+        members: [head, partner, student]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_claimant_benunit: [true, false]
+    council_tax_reduction: 1_800

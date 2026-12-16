@@ -3,6 +3,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
     in_other_non_liable_family,
     joint_tenant_non_dependant_of_head,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
+)
 
 
 class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
@@ -45,7 +48,9 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         # student excluded from a joint claim does not share the bill with
         # a non-student (in Scotland, LGFA 1992 s.75(4)).
         liable = person("council_tax_reduction_liable_person", period)
-        jointly_liable = liable & ~person("in_HE", period)
+        jointly_liable = liable & ~is_student_excluded_from_council_tax_reduction(
+            person, period
+        )
         joint_tenant = joint_tenant_non_dependant_of_head(person, period)
         return (person("age", period) >= 18) & (
             ((other_family | in_unit) & ~jointly_liable) | joint_tenant

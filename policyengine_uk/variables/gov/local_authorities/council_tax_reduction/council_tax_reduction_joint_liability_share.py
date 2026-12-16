@@ -2,6 +2,21 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
 )
+from policyengine_uk.variables.household.demographic.highest_education import (
+    EducationType,
+)
+
+
+def is_student_excluded_from_council_tax_reduction(person, period):
+    """Whether the scheme excludes this person as a full-time student (Default
+    Scheme Sch para 75(1)), who then can't claim on a shared liability and
+    isn't counted among the people who share it (SI 2012/2885 Sch 1 para
+    7(5)). The model takes a person in higher education as one, and a person
+    in any education marked as on a full-time course."""
+    in_education = person("current_education", period) != EducationType.NOT_IN_EDUCATION
+    return person("in_HE", period) | (
+        person("is_in_full_time_education", period) & in_education
+    )
 
 
 def oxford_working_age_scheme(benunit, period):
@@ -29,7 +44,7 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     # Para 7(5): a student excluded from the scheme (Default Scheme Sch
     # para 75(1)) is not counted among those jointly liable with the
     # applicant. The applicant always counts.
-    counted = liable & ~person("in_HE", period)
+    counted = liable & ~is_student_excluded_from_council_tax_reduction(person, period)
     counted_people = benunit.max(person.household.sum(counted))
     own_counted = benunit.sum(counted & applicant_or_partner)
     jointly_with_others = benunit.any(liable & applicant_or_partner) & (
@@ -69,8 +84,10 @@ class council_tax_reduction_joint_liability_share(Variable):
         "equally between them. The people jointly liable are those the model "
         "treats as liable for the council tax "
         "(council_tax_reduction_liable_person), including adults explicitly "
-        "identified as independent joint tenants. The model uses higher "
-        "education as a proxy for an excluded full-time student. Oxford's "
+        "identified as independent joint tenants. The model takes a person "
+        "as an excluded full-time student if they are in higher education "
+        "(in_HE), or in any education on a full-time course "
+        "(is_in_full_time_education). Oxford's "
         "working-age scheme leaves the applicant's own partner out of the "
         "number the tax is divided by, and counts every couple once when it "
         "divides a deduction. The other schemes use a share per liable person "

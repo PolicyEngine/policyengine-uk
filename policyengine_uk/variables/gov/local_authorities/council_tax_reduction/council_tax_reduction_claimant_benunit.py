@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
+)
 
 
 class council_tax_reduction_claimant_benunit(Variable):
@@ -49,12 +52,11 @@ class council_tax_reduction_claimant_benunit(Variable):
         # each through a member treated as liable (aged 18 or over).
         liable = person("council_tax_reduction_liable_person", period)
         # Where the rent is shared, a full-time student is excluded from
-        # entitlement (Default Scheme Sch para 75(1)); the model takes a
-        # person in higher education as one, so a family there claims through
-        # a liable non-student.
+        # entitlement (Default Scheme Sch para 75(1)), so a family there
+        # claims through a liable non-student.
         excluded_student = person.household(
             "council_tax_reduction_claims_are_joint", period
-        ) & person("in_HE", period)
+        ) & is_student_excluded_from_council_tax_reduction(person, period)
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
         )

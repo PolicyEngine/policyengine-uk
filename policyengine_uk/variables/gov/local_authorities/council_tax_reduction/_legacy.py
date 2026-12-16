@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     has_earned_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
     joint_liability_part,
     oxford_working_age_scheme,
 )
@@ -116,8 +117,13 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     family_head = person("is_benunit_head", period)
     counted = family_head * benunit.project(family_amount)
     # An independent tenant can share the rent even when their benefit
-    # unit's claimant does not. Residence still groups tenants by unit.
-    independent = benunit.any(is_independent_ctr_joint_tenant(person, period))
+    # unit's claimant does not. Residence still groups tenants by unit. A
+    # student excluded from the scheme isn't one of the people a deduction is
+    # apportioned between (joint_liability_part).
+    independent = benunit.any(
+        is_independent_ctr_joint_tenant(person, period)
+        & ~is_student_excluded_from_council_tax_reduction(person, period)
+    )
     every = resides_with_every_joint_occupier(benunit, period, independent)
     in_household = benunit.max(person.household.sum(counted * every))
     own = where(benunit.any(every), family_amount, 0)

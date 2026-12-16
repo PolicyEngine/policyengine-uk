@@ -10,7 +10,8 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         "Council Tax Reduction because the applicant or partner is blind, or "
         "receives in respect of themselves Attendance Allowance, the care "
         "component of Disability Living Allowance, the daily living component "
-        "of Personal Independence Payment or Armed Forces Independence Payment. "
+        "of Personal Independence Payment or Armed Forces Independence Payment, "
+        "or would receive one of them but for a stay in hospital. "
         "The model also counts Adult Disability Payment daily living and "
         "Child Disability Payment care in Scotland. "
         "The exemption belongs to each applicant: where families share the "
@@ -32,7 +33,8 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         # SI 2012/2885 Sch 1 para 8(6): "No deduction is to be made in respect
         # of any non-dependants occupying an applicant's dwelling if the
         # applicant or his partner is" blind or receiving one of the listed
-        # benefits "in respect of himself".
+        # benefits "in respect of himself", or who "would be receiving" it but
+        # for a hospital stay.
         person = benunit.members
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
@@ -45,5 +47,10 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
             | (person("adp_daily_living", period) > 0)
             | (person("cdp_care", period) > 0)
             | (person("armed_forces_independence_payment", period) > 0)
+            | person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+            | person(
+                "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+                period,
+            )
         )
         return benunit.any(applicant_or_partner & exempting)

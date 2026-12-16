@@ -9,8 +9,9 @@ class council_tax_reduction_claims_are_joint(Variable):
     entity = Household
     label = "Families in the household claim Council Tax Reduction on their shares"
     documentation = (
-        "Whether families share the household's rent or an independent "
-        "joint tenant shares the liability. Each claim, joint or "
+        "Whether families share the household's rent, people in more than one "
+        "family are liable for the council tax, or an independent joint "
+        "tenant shares the liability. Each claim, joint or "
         "not, is assessed on the applicant's own family: its scheme "
         "(council_tax_reduction_pensioner) and its exemption from "
         "non-dependant deductions "
@@ -30,4 +31,9 @@ class council_tax_reduction_claims_are_joint(Variable):
             "is_council_tax_reduction_applicant_or_partner", period
         )
         independent_joint_tenant = household.any(liable & ~applicant_or_partner)
-        return shares_rent | independent_joint_tenant
+        # Joint owners in separate families, supplied as liable without the
+        # rent-sharing flag.
+        liable_families = household.sum(
+            person("is_benunit_head", period) * person.benunit.any(liable)
+        )
+        return shares_rent | independent_joint_tenant | (liable_families > 1)

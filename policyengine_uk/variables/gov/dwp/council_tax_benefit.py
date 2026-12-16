@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_full_time_student_non_dep,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
+)
 
 
 class council_tax_benefit(Variable):
@@ -16,7 +19,8 @@ class council_tax_benefit(Variable):
         "claimant's reported reduction is limited to its own share, so the "
         "two cannot together exceed the bill; the share is the one the "
         "simulated claims use. The share leaves out only people in higher "
-        "education (in_HE), so where a jointly liable person it counts may be "
+        "education (in_HE) or marked as on a full-time course "
+        "(is_in_full_time_education), so where a jointly liable person it counts may be "
         "a student the law leaves out (the model's student test for "
         "non-dependants, or in_FE), the report is kept. That test reads "
         "current_education, which defaults to tertiary education at 18 and "
@@ -62,7 +66,8 @@ class council_tax_benefit(Variable):
             * share
         )
         # Para 7(5) leaves students excluded from the scheme out of the
-        # divisor. The share leaves out people in higher education (in_HE);
+        # divisor. The share leaves out people in higher education (in_HE)
+        # or marked as on a full-time course (is_in_full_time_education);
         # a jointly liable person it counts who may be a student (the
         # model's student test for non-dependants, or in_FE) could be left
         # out too, making the share too small, so the report is kept there.
@@ -71,7 +76,7 @@ class council_tax_benefit(Variable):
         # part-time study or find the students para 75(2) brings back in.
         counted_may_be_student = (
             person("council_tax_reduction_liable_person", period)
-            & ~person("in_HE", period)
+            & ~is_student_excluded_from_council_tax_reduction(person, period)
             & (is_full_time_student_non_dep(person, period) | person("in_FE", period))
         )
         share_may_count_student = (
