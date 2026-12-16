@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 
 
 class NonDependantResidence(Enum):
@@ -138,25 +139,45 @@ def resides_with_every_joint_occupier(benunit, period):
     )
 
 
-def apportioned_non_dependant_deductions(
-    benunit, period, deductions, equally, other_only=None
-):
-    """For each family, its part of the deductions for the household's
-    non-dependants who normally reside with only some of the joint occupiers
-    (``deductions``, one amount per person and zero for anyone who is not a
-    non-dependant; amounts on people for whom
-    resides_with_every_joint_occupier holds are left out, as the callers
-    apportion those themselves), each split between the joint occupiers the
-    non-dependant normally resides with. ``other_only`` is an
-    additional amount per person to apportion among the other joint
-    occupiers alone, even where the person also lives with the head.
+def _deductions_by_residence(benunit, period, deductions, other_only):
+    """Pairs of (whether each family is one of the joint occupiers, one amount
+    per person that those joint occupiers bear between them), for the
+    non-dependants who normally reside with only some of the joint occupiers.
 
-    With ``equally`` false (Housing Benefit, reg 74(5)), each joint
-    occupier's part is its share of the rent over the shares of all of them,
-    or its people liable for the rent over theirs where those shares sum to
-    zero. With ``equally`` true (Council Tax Reduction, SI 2012/2885 Sch 1
-    para 8(5)), each part is one over the number of people liable for the
-    council tax among them, counted as
+    ``deductions`` has one amount per person, zero for anyone who is not a
+    non-dependant. Amounts on people for whom resides_with_every_joint_occupier
+    holds are left out. ``other_only`` is an additional amount per person for
+    the other joint occupiers alone, even where the person also lives with the
+    head."""
+    residence = benunit.members.benunit("non_dependant_normally_resides_with", period)
+    source = deductions * ~resides_with_every_joint_occupier(benunit, period)
+    values = NonDependantResidence
+    for value, joint_occupier in _joint_occupiers_by_residence(benunit, period):
+        if value == values.EVERY_JOINT_OCCUPIER:
+            continue
+        amounts = source * (residence == value)
+        if value == values.OTHER_JOINT_OCCUPIERS:
+            amounts = amounts + other_only
+        yield joint_occupier, amounts
+
+
+def _liable_people(benunit, liable, joint_occupier):
+    """The household's ``liable`` people in the families marked by
+    ``joint_occupier``."""
+    person = benunit.members
+    return benunit.max(person.household.sum(liable & benunit.project(joint_occupier)))
+
+
+def council_tax_reduction_deductions_by_residence(
+    benunit, period, deductions, other_only
+):
+    """For each family, its part of the Council Tax Reduction deductions for
+    the household's non-dependants who normally reside with only some of the
+    joint occupiers (see _deductions_by_residence), each split between the
+    joint occupiers the non-dependant normally resides with.
+
+    Each part is one over the number of people liable for the council tax
+    among them (SI 2012/2885 Sch 1 para 8(5)), counted as
     council_tax_reduction_joint_liability_share counts them (see
     council_tax_reduction_liable_person; students excluded from the scheme
     are left out), and the whole where only the family is liable. A family
@@ -167,48 +188,102 @@ def apportioned_non_dependant_deductions(
     spouses (s.9).
     """
     person = benunit.members
-    residence = person.benunit("non_dependant_normally_resides_with", period)
-    source = deductions * ~resides_with_every_joint_occupier(benunit, period)
-    if equally:
-        # The people council_tax_reduction_joint_liability_share divides by:
-        # those liable for the council tax, less students excluded from the
-        # scheme (SI 2012/2885 Sch 1 para 7(5)), the applicant always counted.
-        liable = person("council_tax_reduction_liable_person", period)
-        counted = liable & ~person("in_HE", period)
-        applicant_is_student = benunit.sum(counted) == 0
-    else:
-        liable = person("is_liable_for_household_rent", period)
+    # The people council_tax_reduction_joint_liability_share divides by:
+    # those liable for the council tax, less students excluded from the
+    # scheme (SI 2012/2885 Sch 1 para 7(5)), the applicant always counted.
+    liable = person("council_tax_reduction_liable_person", period)
+    counted = liable & ~person("in_HE", period)
+    applicant_is_student = benunit.sum(counted) == 0
     liable_in_family = benunit.sum(liable)
-    share = benunit("share_of_household_rent", period)
-    values = NonDependantResidence
     total = 0
-    for value, joint_occupier in _joint_occupiers_by_residence(benunit, period):
-        if value == values.EVERY_JOINT_OCCUPIER:
-            continue
-        liable_in_joint_occupiers = benunit.max(
-            person.household.sum(liable & benunit.project(joint_occupier))
-        )
-        if equally:
-            counted_in_joint_occupiers = benunit.max(
-                person.household.sum(counted & benunit.project(joint_occupier))
-            )
-            part = where(
-                (liable_in_family > 0) & (liable_in_joint_occupiers > liable_in_family),
-                1 / max_(counted_in_joint_occupiers + applicant_is_student, 1),
+    for joint_occupier, amounts in _deductions_by_residence(
+        benunit, period, deductions, other_only
+    ):
+        part = where(
+            (liable_in_family > 0)
+            & (_liable_people(benunit, liable, joint_occupier) > liable_in_family),
+            1
+            / max_(
+                _liable_people(benunit, counted, joint_occupier) + applicant_is_student,
                 1,
-            )
-        else:
-            share_of_joint_occupiers = _household_total_over_families(
-                benunit, period, share, joint_occupier
-            )
-            part = where(
-                share_of_joint_occupiers > 0,
-                share
-                / where(share_of_joint_occupiers > 0, share_of_joint_occupiers, 1),
-                liable_in_family / max_(liable_in_joint_occupiers, 1),
-            )
-        pool = benunit.max(person.household.sum(source * (residence == value)))
-        if value == values.OTHER_JOINT_OCCUPIERS and other_only is not None:
-            pool = pool + benunit.max(person.household.sum(other_only))
+            ),
+            1,
+        )
+        pool = benunit.max(person.household.sum(amounts))
         total = total + joint_occupier * part * pool
     return total
+
+
+def housing_benefit_deductions_by_share(benunit, period, deductions, other_only):
+    """For each family, its part of the Housing Benefit deductions for the
+    household's non-dependants (``deductions`` and ``other_only``, as for
+    _deductions_by_residence), by the joint occupiers' shares of the rent (HB
+    reg 74(5)).
+
+    A non-dependant of every joint occupier is split by
+    share_of_household_rent. For one of only some of them, each family's part
+    is its share over the shares of all of those, or its people liable for the
+    rent over theirs where those shares sum to zero. Round each family's part
+    of each non-dependant's deduction to the nearest penny a week, half up,
+    before adding them."""
+    person = benunit.members
+    share = benunit("share_of_household_rent", period)
+    every = resides_with_every_joint_occupier(benunit, period)
+    # The shares are 32-bit numbers. Use the most they allow, so as not to
+    # round an exact half penny down.
+    parts = [(deductions * every, min_(upper_bound(share), 1) * (share > 0))]
+    liable = person("is_liable_for_household_rent", period)
+    for joint_occupier, amounts in _deductions_by_residence(
+        benunit, period, deductions, other_only
+    ):
+        share_of_joint_occupiers = _household_total_over_families(
+            benunit, period, share, joint_occupier
+        )
+        weight = where(share_of_joint_occupiers > 0, share, benunit.sum(liable))
+        others = _household_total_over_families(
+            benunit, period, lower_bound(weight), joint_occupier
+        ) - joint_occupier * lower_bound(weight)
+        borne = (share_of_joint_occupiers > 0) | (
+            _liable_people(benunit, liable, joint_occupier) > 0
+        )
+        # The most the family's part can be: its highest weight beside the
+        # lowest of the others'.
+        highest = upper_bound(weight) / where(borne, upper_bound(weight) + others, 1)
+        parts.append((amounts, joint_occupier * borne * (weight > 0) * highest))
+    return _sum_of_rounded_shares(benunit, parts)
+
+
+def _sum_of_rounded_shares(benunit, parts):
+    """Each family's share of each person's amounts, to the nearest penny a
+    week, added up in 64 bits.
+
+    ``parts`` pairs one annual amount per person with the share of it each
+    family bears. A person's amounts are for one deduction, so add their
+    shares before rounding. A family that bears a whole deduction has nothing
+    apportioned, so its amount is not rounded."""
+    household = benunit.members.household
+    position = household.members_position
+    total = np.zeros(benunit.count)
+    for place in np.unique(position[sum(amounts != 0 for amounts, _ in parts) > 0]):
+        whole, weekly_pence, apportioned = 0, 0, False
+        for amounts, share in parts:
+            amount = benunit.max(household.sum(where(position == place, amounts, 0)))
+            whole = whole + amount * share
+            weekly_pence = weekly_pence + _weekly_pence(amount) * share
+            apportioned = apportioned | ((amount > 0) & (share > 0) & (share < 1))
+        rounded = np.floor(weekly_pence + 0.5) * WEEKS_IN_YEAR / 100
+        total = total + where(apportioned, rounded, whole)
+    return total
+
+
+def _weekly_pence(deduction):
+    """The most an annual deduction can be in pence a week. The regulations
+    set whole pence, so use those where they give the same 32-bit amount. A
+    projected or reformed deduction need not be whole pence."""
+    whole = np.round(deduction * 100 / WEEKS_IN_YEAR)
+    annual = (whole * WEEKS_IN_YEAR / 100).astype(np.float32)
+    return where(
+        annual == deduction.astype(np.float32),
+        whole,
+        upper_bound(deduction) * 100 / WEEKS_IN_YEAR,
+    )

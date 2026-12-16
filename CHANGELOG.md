@@ -1,3 +1,35 @@
+## [3.6.7] - 2026-12-16
+
+### Fixed
+
+- Apply the June 2023 childcare limits for Scottish Council Tax Reduction applicants who receive Universal Credit. The model spreads charges uniformly from 1 April to 31 March, rounds the weekly charge to the nearest penny with halves up, and applies each limit for the days it covers. Negative charges give no childcare deduction. In a reform dictionary, a single date or month changes only that day or month for these limits, without an annual parameter warning. A bare year starts on 6 April. Use both dates to change a full Scottish year, for example 2025-04-01.2026-03-31.
+
+
+## [3.6.6] - 2026-12-16
+
+### Fixed
+
+- Use stored carbon intensities when sector aggregates are missing and calculate only the emissions each carbon charge needs. Use carried UK sector spending when any component is nonzero, preserving zero emissions and offsetting signed spending, and correct the food and non-alcoholic beverage label. Honour neutralised footprints and any footprints, shares or weights supplied during spending calculations. Reject negative or non-finite household weights when calculating weighted emissions, corporate wealth or UK totals for household extracts.
+
+
+## [3.6.5] - 2026-12-16
+
+### Changed
+
+- Require policyengine-core 3.49.12 or later and lock it; 3.49.12 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Preserve cached parameter values when probing reforms and round OBR wage projections to the nearest penny using exact decimal inputs.
+
+
+## [3.6.4] - 2026-12-15
+
+### Fixed
+
+- Apply the weekly Housing Benefit payment minimum before averaging within-year awards, testing it in exact pence, and round each joint tenant's weekly non-dependant deduction share to the nearest penny.
+
+
 ## [3.6.3] - 2026-12-15
 
 ### Fixed
