@@ -1,10 +1,9 @@
-"""Income tax attributable to Part 2 receipts in legacy means tests."""
+"""Income tax attributable to Part 2 receipts in pension-age means tests."""
 
 import numpy as np
 
 from policyengine_uk.model_api import max_, min_, where
 from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
-from policyengine_uk.utils.part_2_capital import part_2_capital_income_components
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
@@ -87,27 +86,6 @@ def tax_on_disregarded_income(
     # Cap at the person's own deduction, keeping signed changes to a
     # partner's tax, for example through Marriage Allowance.
     return min_(full - remaining, max_(0, deductible))
-
-
-def working_age_part_2_tax(
-    person, period, members, *, output="legacy_means_test_deducted_income_tax"
-):
-    """Return the excluded receipt and the estimate without its tax.
-
-    Keep wages and pensions in both calculations. They can use up the
-    personal allowance even when the trust receipt alone would bear no tax.
-    IS Sch 9 para 1, HB Sch 5 para 1 and English default CTR Sch 8 para 4
-    allow tax only on income taken into account.
-    """
-    tax = person(output, period)
-    matched, _, _ = part_2_capital_income_components(person, period)
-    if not matched:
-        return np.zeros_like(tax), tax
-    excluded = matched["miscellaneous_income"] * members
-    removed = tax_on_disregarded_income(
-        person, period, {}, {"miscellaneous_income": excluded}, tax, output
-    )
-    return excluded, where(members, tax - removed, tax)
 
 
 def _capital_tax(person, period):

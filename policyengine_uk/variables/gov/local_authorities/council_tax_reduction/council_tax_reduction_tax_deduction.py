@@ -1,9 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
-from policyengine_uk.utils.part_2_tax import (
-    tax_on_disregarded_income,
-    working_age_part_2_tax,
-)
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -123,9 +120,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "outside Great Britain, the formula deducts what the legacy means "
         "tests deduct: the applicant's and partner's "
         "legacy_means_test_deducted_income_tax, with their sum floored at "
-        "nil, and all their National Insurance. At working age in England "
-        "and Northern Ireland, the estimate excludes tax on miscellaneous "
-        "receipts matched to Part 2 capital. With an award of Universal "
+        "nil, and all their National Insurance. With an award of Universal "
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
@@ -143,8 +138,6 @@ class council_tax_reduction_tax_deduction(Variable):
     definition_period = YEAR
     unit = GBP
     reference = [
-        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8",
-        "https://www.legislation.gov.uk/nisr/2006/405/schedule/6",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/51",
@@ -203,13 +196,7 @@ class council_tax_reduction_tax_deduction(Variable):
                 )
                 * ~pensioner
             )
-            # Wales uses its own working-age miscellaneous income rules.
-            applies = ~pensioner & (
-                (country == Country.ENGLAND) | (country == Country.NORTHERN_IRELAND)
-            )
-            _, estimated = working_age_part_2_tax(
-                person, period, members & benunit.project(applies)
-            )
+            estimated = person("legacy_means_test_deducted_income_tax", period)
             payroll = 0
             oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
             if oxford.any():

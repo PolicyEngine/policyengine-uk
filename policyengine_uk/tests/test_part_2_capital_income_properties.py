@@ -1,4 +1,4 @@
-"""Properties of Part 2 receipts under the legacy means tests.
+"""Properties of Part 2 receipts under the legacy pension-age means tests.
 
 The general Housing Benefit and Council Tax Reduction routes use the
 claimant's and partner's combined Part 2 value. Pension Credit counts the
@@ -140,44 +140,6 @@ print(json.dumps({
         stdout=subprocess.PIPE,
     )
     return json.loads(result.stdout)
-
-
-@PROPERTY_SETTINGS
-@given(
-    YEARS,
-    st.sampled_from(LOCATIONS[::2]),
-    st.integers(0, 25_000),
-    st.integers(0, 105_000),
-    MONEY,
-    st.integers(1, 5_000),
-)
-@example(2026, LOCATIONS[0], 12_570, 100, 0, 2_000)
-@example(2026, LOCATIONS[2], 0, 16_000, 1_000, 2_000)
-@example(2026, LOCATIONS[0], 10_000, 89_000, 1_500, 3_000)
-def test_working_age_trust_receipt_leaves_assessed_income_unchanged(
-    year, location, pension, wages, other, trust
-):
-    # The trust payment is separate from the non-negative receipts eligible
-    # for trading relief. Keep those receipts and the £5,000 capital fixed.
-    cases = []
-    for amount in (0, trust):
-        person = dict(
-            age=60,
-            private_pension_income=pension,
-            employment_income=wages,
-            miscellaneous_income=other + amount,
-            income_not_otherwise_charged=other,
-            part_2_capital_income=amount,
-            part_2_capital_value=5_000,
-        )
-        cases.append((location, [person], 0, False))
-    simulation = Simulation(situation=situation(year, cases))
-    incomes = ["income_support_applicable_income", HB_INCOME]
-    if location == LOCATIONS[0]:
-        incomes.append(CTR_INCOME)
-    for variable in incomes:
-        before, after = simulation.calculate(variable, year)
-        assert after == pytest.approx(before, abs=0.01), variable
 
 
 @PROPERTY_SETTINGS
