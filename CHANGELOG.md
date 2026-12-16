@@ -1,3 +1,14 @@
+## [3.6.5] - 2026-12-16
+
+### Changed
+
+- Require policyengine-core 3.49.12 or later and lock it; 3.49.12 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Preserve cached parameter values when probing reforms and round OBR wage projections to the nearest penny using exact decimal inputs.
+
+
 ## [3.6.4] - 2026-12-15
 
 ### Fixed
