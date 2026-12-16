@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
@@ -124,18 +125,34 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
     ]
 
     def formula(person, period, parameters):
+        benunit = person.simulation.populations["benunit"]
+        members = person("is_council_tax_reduction_applicant_or_partner", period)
+
+        # With no self-employment in the claim, removing wages already removes
+        # all earnings. Keep that tax even if another unit has self-employment.
+        # A supplied assessment without any earnings takes precedence.
+        tax_name = "pension_credit_income_tax_without_earnings"
+        actual = person(tax_name, period)
+        self_employed = person("self_employment_income", period) != 0
+        if self_employed.any() and not is_supplied_input(
+            person, tax_name, period, actual
+        ):
+            actual = where(
+                benunit.project(benunit.any(members & self_employed)),
+                actual,
+                person("pension_credit_income_tax_without_employment_income", period),
+            )
+
         sources = (
             PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES + ["part_2_capital_income"]
         )
-        has_source = np.logical_or.reduce(
+        has_source = members & np.logical_or.reduce(
             [person(variable, period) != 0 for variable in sources]
         )
-        actual = person("pension_credit_income_tax_without_earnings", period)
         if not has_source.any():
             return actual
         # Keep the tax as it stands, supplied or calculated, for a unit with
         # nothing to leave out. Partners stay together for Marriage Allowance.
-        benunit = person.simulation.populations["benunit"]
         recalculated = benunit.project(benunit.any(has_source))
         counted, _ = ctr_part_2_income(benunit, period)
         if counted:
@@ -144,10 +161,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             # branches, then apply just the difference to the original tax.
             tagged = benunit.project(
                 benunit("council_tax_reduction_pensioner", period)
-                & benunit.any(
-                    person("is_council_tax_reduction_applicant_or_partner", period)
-                    & (person("part_2_capital_income", period) > 0)
-                )
+                & benunit.any(members & (person("part_2_capital_income", period) > 0))
             )
             earnings = employed_earnings_sources(parameters, period) + [
                 "self_employment_income"

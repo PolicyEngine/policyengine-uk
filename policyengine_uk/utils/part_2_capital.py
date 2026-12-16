@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import max_, min_, where
 from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
+from policyengine_uk.utils.single_precision import exact_pence
 
 PART_2_CAPITAL_SCHEDULES = (
     "https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II",
@@ -31,7 +32,9 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
         income, max_(0, person("part_2_capital_income_in_private_pension", period))
     )
     pension = min_(pension_tag, max_(0, person("private_pension_income", period)))
-    remaining = income - pension_tag
+    # Keep the balance in pence so a fully matched source cannot leave a
+    # fraction of a penny of ordinary income at an award threshold.
+    remaining = exact_pence(income) - exact_pence(pension_tag)
     matched = {}
     source_tag = person("part_2_capital_income_source", period)
     sources = source_tag.possible_values
@@ -39,9 +42,10 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
         eligible = (source_tag == sources.UNSPECIFIED) | (
             source_tag == sources[source.upper()]
         )
-        amount = min_(remaining, max_(0, person(source, period)))
-        matched[source] = where(eligible, amount, 0)
-        remaining = remaining - matched[source]
+        amount = min_(remaining, max_(0, exact_pence(person(source, period))))
+        used = where(eligible, amount, 0)
+        remaining -= used
+        matched[source] = (used / 100).astype(income.dtype)
 
     disregard = person("part_2_capital_income_disregarded", period)
     if council_disregard is not None:
