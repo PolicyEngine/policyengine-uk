@@ -1,0 +1,10 @@
+description: Whether Housing Benefit allows a child who cannot share because of disability a bedroom of their own in Northern Ireland.
+values:
+  2011-04-01: false
+  2017-01-23: true
+metadata:
+  label: Housing Benefit bedroom for a child who cannot share in Northern Ireland
+  unit: bool
+  reference:
+    - title: Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (SR 2016/326) regs 1(3), 3 and 4
+      href: https://www.legislation.gov.uk/nisr/2016/326/made

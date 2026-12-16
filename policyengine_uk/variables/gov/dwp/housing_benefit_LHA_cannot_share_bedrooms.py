@@ -17,7 +17,9 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         "child who cannot share a bedroom because of disability (see "
         "is_child_who_cannot_share_bedroom) has a room of their own and the "
         "other children share as usual, so there is no extra room where such "
-        "a child would not otherwise share. A couple of occupiers, the "
+        "a child would not otherwise share. The child rule applies from "
+        "4 December 2013 in Great Britain and 23 January 2017 in Northern "
+        "Ireland. A couple of occupiers, the "
         "claimant's own or another family's, has a bedroom each instead of "
         "one between them if either member cannot share with the other (see "
         "is_member_of_couple_who_cannot_share_bedroom). These bedrooms count "
@@ -35,6 +37,8 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2013/2828/made",
+        "https://www.legislation.gov.uk/nisr/2016/326/made",
         "https://www.legislation.gov.uk/uksi/2017/213/made",
     )
 
@@ -43,7 +47,14 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         occupiers_total = housing_benefit_occupiers_total(benunit, period)
         # HB Regs 2006 reg 13D(3)(ba): a child who cannot share a bedroom is
         # a category of their own, ahead of the pairs in (c) and (d).
-        cannot_share = person("is_child_who_cannot_share_bedroom", period)
+        # Northern Ireland reg 14D(3)(ba) starts later (SR 2016/326 reg 3).
+        country = person.household("country", period)
+        child = parameters(period).gov.dwp.LHA.cannot_share_bedroom.child
+        cannot_share = where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            child.housing_benefit_northern_ireland,
+            child.in_effect,
+        ) & person("is_child_who_cannot_share_bedroom", period)
         child_rooms = housing_benefit_child_bedrooms(
             benunit, period, cannot_share
         ) - housing_benefit_child_bedrooms(benunit, period)
