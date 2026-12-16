@@ -43,7 +43,10 @@ class council_tax_reduction_applicable_income(Variable):
         "income-related ESA, tax credits, Pension Credit) and its children "
         "belong to its claimant and partner, so they are outside the head's "
         "assessment. English working-age schemes attribute Universal Credit "
-        "to its single or joint claimants. Oxford's fallback before the "
+        "to its single or joint claimants. Merton, Newham and Kingston upon "
+        "Thames deduct the Schedule 7 working-age earnings disregard from "
+        "net earnings where paragraph 37's Universal Credit assessment "
+        "does not apply. Oxford's fallback before the "
         "modelled Appendix 3 rules and other routes through this income "
         "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
@@ -428,11 +431,13 @@ class council_tax_reduction_applicable_income(Variable):
         # means tests deduct (council_tax_reduction_tax_deduction).
         tax = benunit("council_tax_reduction_tax_deduction", period)
         # SI 2012/2885 Sch 1 para 17(9) and Sch 4; WSI 2013/3029 Sch 1 para
-        # 11(9) and Sch 3; SSI 2012/319 reg 31(8) and Sch 2: the pensioner
-        # earnings disregards, capped at net earnings. Zero for working-age
-        # families.
-        earnings_disregard = benunit(
-            "council_tax_reduction_pensioner_earnings_disregard", period
+        # 11(9) and Sch 3; SSI 2012/319 reg 31(8) and Sch 2 cover pensioners.
+        # Merton, Newham and Kingston paras 52(2) and 61(2) cover workers
+        # outside para 37. Scotland and Wales assess working-age income separately.
+        earnings_disregard = where(
+            (country == Country.ENGLAND) & ~pensioner & ~universal_credit_route,
+            benunit("council_tax_reduction_working_age_earnings_disregard", period),
+            benunit("council_tax_reduction_pensioner_earnings_disregard", period),
         )
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for

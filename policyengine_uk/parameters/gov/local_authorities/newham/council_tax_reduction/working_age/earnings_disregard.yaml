@@ -1,0 +1,136 @@
+description: Newham Council Tax Reduction earnings disregards for working-age applicants without Universal Credit.
+metadata:
+  label: Newham working-age Council Tax Reduction earnings disregards
+in_effect:
+  description: Whether the model applies Schedule 7 to working-age earnings in Newham.
+  values:
+    0001-01-01: false
+    2023-04-01: true
+    2024-04-01: false
+    2026-04-01: true
+  metadata:
+    label: Newham working-age earnings disregard applies
+    unit: bool
+    period: year
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, paras. 37, 52(2) and 61(2) and Sch. 7
+        href: &scheme_2023 https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+      - title: Newham Council Tax Reduction Scheme 2026, paras. 37, 52(2) and 61(2) and Sch. 7
+        href: &scheme_2026 https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
+single:
+  description: Weekly earnings disregard for an applicant who has no higher disregard in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 5
+  metadata:
+    label: Newham working-age CTR earnings disregard, single applicant
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 11
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 11
+        href: *scheme_2026
+couple:
+  description: Weekly earnings disregard for a couple who have no higher disregard, also the limit for an ordinary working partner of a carer in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 10
+  metadata:
+    label: Newham working-age CTR earnings disregard, couple
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 paras. 7(b) and 8
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 paras. 7(b) and 8
+        href: *scheme_2026
+lone_parent:
+  description: Weekly earnings disregard for a lone parent in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 25
+  metadata:
+    label: Newham working-age CTR earnings disregard, lone parent
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 5
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 5
+        href: *scheme_2026
+disability_or_carer:
+  description: Weekly earnings disregard for a family with a qualifying disability premium or ESA component, or for a carer's earnings in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 20
+  metadata:
+    label: Newham working-age CTR earnings disregard, disability or caring
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 paras. 4, 6 and 7
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 paras. 4, 6 and 7
+        href: *scheme_2026
+exempt_work_partner:
+  description: Weekly earnings disregard for the earnings of a partner whose work is not exempt, within the exempt worker's limit in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 20
+  metadata:
+    label: Newham working-age CTR earnings disregard, partner of an exempt worker
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 12(4)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 12(4)
+        href: *scheme_2026
+additional:
+  description: Weekly earnings disregard for an applicant meeting the work and net earnings tests, in addition to the ordinary disregard in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 17.10
+  metadata:
+    label: Newham working-age CTR earnings disregard, additional amount
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18
+        href: *scheme_2026
+additional_full_time_hours:
+  description: Minimum weekly hours of work for the full-time route to the additional earnings disregard in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 30
+  metadata:
+    label: Newham working-age CTR earnings disregard, full-time hours
+    unit: hour
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2026
+additional_full_time_age:
+  description: Minimum age for the full-time route to the additional earnings disregard in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 25
+  metadata:
+    label: Newham working-age CTR earnings disregard, full-time worker age
+    unit: year
+    period: year
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2026
+remunerative_work_hours:
+  description: Minimum weekly hours for the family and disability routes to the additional earnings disregard in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2023-04-01: 16
+  metadata:
+    label: Newham working-age CTR earnings disregard, remunerative work hours
+    unit: hour
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2026

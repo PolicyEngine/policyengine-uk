@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    person_net_earnings,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
@@ -7,9 +10,32 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     working_age_lone_parent,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_kingston_upon_thames_working_age,
+    is_merton_working_age,
+    is_newham_working_age,
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
 )
+
+
+def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit):
+    """Schedule 7 para 12 allows the higher of the applicable work limits."""
+    person = benunit.members
+    p = parameters(period).gov.dwp.ESA.exempt_work
+    limit = where(
+        person("esa_income_remunerative_work_hours", period) < p.hours_limit,
+        person("esa_exempt_work_higher_earnings_limit", period),
+        p.lower_earnings_limit,
+    )
+    pay = person("esa_exempt_work_earnings", period)
+    qualifies = (
+        add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0
+    ) | person("receives_limited_capability_for_work_credits", period)
+    worker = working_age_applicant_or_partner(person, period) & qualifies
+    exempt = worker & (pay > 0) & (pay <= limit)
+    # The family earnings cap limits this to the partner's actual earnings.
+    worker_pay = benunit.sum(exempt * earnings)
+    return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
 
 
 class council_tax_reduction_working_age_earnings_disregard(Variable):
@@ -18,10 +44,11 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
     label = "Working-age council tax reduction earnings disregard"
     documentation = (
         "Annual earnings disregarded in a working-age council tax reduction "
-        "claim in Scotland or Wales. One weekly disregard applies: £25 for a "
-        "lone parent; otherwise £20 of the family's earnings where the "
+        "claim in Scotland, Wales, Merton, Newham or Kingston upon Thames. "
+        "A lone parent gets £25 a week. Other families get £20 where the "
         "applicable amount includes a disability or severe disability "
-        "premium. In Scotland it also applies to an applicant on Universal "
+        "premium. In the three London schemes the ESA support component "
+        "also qualifies. In Scotland it also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
         "2022 uses the 30 April rules, which require the applicant's award to "
@@ -45,10 +72,11 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "condition, the disabled member must be the one in remunerative work, "
         "and in Scotland from April 2022 only employed earnings count. "
         "Scotland applies the disregards to Universal Credit earnings too, "
-        "without the £17.10. A Welsh applicant with Universal Credit uses the "
-        "Secretary of State's income figure, which has no disregards. The "
-        "disregard is never more than the earnings. The £20 disregards for "
-        "special occupations and permitted work are not modelled."
+        "without the £17.10. Wales and the London schemes use the Secretary "
+        "of State's Universal Credit income figure without further disregards. "
+        "The London schemes also allow exempt work and disregard all earnings "
+        "on passporting benefits. The model omits supervised work and special "
+        "occupations. The disregard cannot exceed net earnings."
     )
     definition_period = YEAR
     unit = GBP
@@ -56,25 +84,59 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/3",
         "https://www.legislation.gov.uk/ssi/2022/161/regulation/3/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/8",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/45",
+        "https://www.legislation.gov.uk/uksi/1995/311/regulation/17",
+        "https://www.legislation.gov.uk/uksi/2013/379/regulation/39",
     )
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.local_authorities
-        scotland = is_scotland_scheme(benunit.household("country", period))
+        country = benunit.household("country", period)
+        scotland = is_scotland_scheme(country)
         scotland_working_age = p.scotland.council_tax_reduction.working_age
         scot = scotland_working_age.earnings_disregard
         wales = p.wales.council_tax_reduction.working_age.earnings_disregard
+        merton, newham, kingston = (
+            council.council_tax_reduction.working_age.earnings_disregard
+            for council in (p.merton, p.newham, p.kingston_upon_thames)
+        )
+        area = benunit.household("local_authority", period)
+        pensioner = benunit("council_tax_reduction_pensioner", period)
+        in_merton = is_merton_working_age(area, country, pensioner) & merton.in_effect
+        in_newham = is_newham_working_age(area, country, pensioner) & newham.in_effect
+        in_kingston = (
+            is_kingston_upon_thames_working_age(area, country, pensioner)
+            & kingston.in_effect
+        )
+        london = in_merton | in_newham | in_kingston
 
         def rate(name):
-            return where(scotland, getattr(scot, name), getattr(wales, name))
+            return select(
+                [scotland, in_merton, in_newham, in_kingston],
+                [getattr(scheme, name) for scheme in (scot, merton, newham, kingston)],
+                default=getattr(wales, name),
+            )
 
         person = benunit.members
         claimant_or_partner = working_age_applicant_or_partner(person, period)
-        weekly_person_earnings = (
-            person("council_tax_reduction_working_age_person_earned_income", period)
-            / WEEKS_IN_YEAR
+        share = benunit(
+            "council_tax_reduction_pension_contribution_deduction_rate", period
         )
-        earnings = benunit("council_tax_reduction_working_age_earned_income", period)
+        net_pay = person_net_earnings(person, period, benunit.project(share))
+        person_earnings = where(
+            benunit.project(london),
+            claimant_or_partner * net_pay,
+            person("council_tax_reduction_working_age_person_earned_income", period),
+        )
+        weekly_person_earnings = person_earnings / WEEKS_IN_YEAR
+        earnings = where(
+            london,
+            benunit("council_tax_reduction_net_earnings", period),
+            benunit("council_tax_reduction_working_age_earned_income", period),
+        )
         weekly_earnings = earnings / WEEKS_IN_YEAR
 
         lone_parent = working_age_lone_parent(benunit, period)
@@ -118,9 +180,16 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         has_disability_premium, _, has_severe_disability_premium, _ = (
             working_age_adult_premium_conditions(benunit, period, parameters)
         )
+        support = (
+            benunit.project(london)
+            & claimant_or_partner
+            & (person("esa_contrib", period) > 0)
+            & person("esa_includes_support_component", period)
+        )
         disability = (
             has_disability_premium
             | has_severe_disability_premium
+            | benunit.any(support)
             | scottish_uc_limited_capability
         )
         # The carer disregard needs a carer benefit in payment (Wales Sch 8
@@ -166,6 +235,14 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             min_(rate("single"), weekly_earnings),
         )
 
+        partner_limit = select(
+            [in_merton, in_newham, in_kingston],
+            [scheme.exempt_work_partner for scheme in (merton, newham, kingston)],
+        )
+        exempt = _exempt_work_disregard(
+            benunit, period, parameters, weekly_person_earnings, partner_limit
+        )
+        base = where(london, max_(base, exempt), base)
         hours = person("weekly_hours", period)
         age = person("age", period)
         remunerative = hours >= benunit.project(rate("remunerative_work_hours"))
@@ -184,11 +261,15 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             & remunerative
         )
         children = benunit.sum(working_age_child(person, period))
+        # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
+        # family premium, nil for new claims under Schedule 3 para 4.
+        family = (children > 0) & ~(in_merton | in_kingston)
         work_condition = (
             full_time_25_or_over
-            | (couple & (children > 0) & in_work)
+            | (couple & family & in_work)
             | (lone_parent & in_work)
             | (has_disability_premium & disabled_worker)
+            | benunit.any(support & remunerative)
         )
         childcare = benunit(
             "council_tax_reduction_working_age_childcare_deduction", period
@@ -199,10 +280,18 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             "council_tax_reduction_working_age_employed_earned_income", period
         )
         tested_earnings = where(employed_only, employed, earnings)
-        covers_additional = (tested_earnings > 0) & (
-            tested_earnings >= (base + additional) * WEEKS_IN_YEAR + childcare
+        required = (base + additional) * WEEKS_IN_YEAR + childcare
+        # Schedule 7 para 18 includes equality. Compare annual sums in pence.
+        covers_additional = (tested_earnings > 0) & where(
+            london,
+            np.round(tested_earnings.astype(float), 2) >= np.round(required, 2),
+            tested_earnings >= required,
         )
         additional_applies = work_condition & covers_additional & ~has_universal_credit
         weekly = base + additional * additional_applies
+        # Schedule 7 para 14 exempts earnings on the legacy benefits.
+        passported = benunit("council_tax_reduction_working_age_passported", period)
         weekly = where(has_universal_credit & ~scotland, 0, weekly)
-        return min_(earnings, weekly * WEEKS_IN_YEAR)
+        devolved = benunit("council_tax_reduction_devolved_working_age", period)
+        annual = where(london & passported, earnings, weekly * WEEKS_IN_YEAR)
+        return where(london | devolved, min_(earnings, annual), 0)
