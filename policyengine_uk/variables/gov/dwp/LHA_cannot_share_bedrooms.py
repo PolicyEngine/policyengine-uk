@@ -10,9 +10,10 @@ class LHA_cannot_share_bedrooms(Variable):
     label = "Universal Credit bedrooms for children and couples who cannot share"
     documentation = (
         "Additional bedrooms in the Universal Credit size criteria under the "
-        "disabled child and disabled person conditions. Disabled child "
-        "condition: each child in the renter's extended benefit unit who "
-        "cannot share a bedroom because of disability (see "
+        "disabled child and disabled person conditions. From 4 December 2013 "
+        "until 1 April 2017 only children could qualify for these rooms. "
+        "Disabled child condition: each child in the renter's extended "
+        "benefit unit who cannot share a bedroom because of disability (see "
         "is_child_who_cannot_share_bedroom) has a bedroom of their own and "
         "the other children share as usual; the additional bedrooms are as "
         "many as that takes beyond the rooms the children would otherwise "
@@ -59,6 +60,10 @@ class LHA_cannot_share_bedrooms(Variable):
         disabled_child_rooms = universal_credit_child_bedrooms(
             benunit, period, cannot_share
         ) - universal_credit_child_bedrooms(benunit, period)
+        p = parameters(period).gov.dwp.LHA.cannot_share_bedroom
+        if not p.couple_member.in_effect:
+            return disabled_child_rooms
+
         # Para 12(6A) and (9)(d): one additional bedroom if the renter or a
         # joint renter satisfies the disabled person condition. The renter
         # must otherwise be expected to share a bedroom "with a joint
