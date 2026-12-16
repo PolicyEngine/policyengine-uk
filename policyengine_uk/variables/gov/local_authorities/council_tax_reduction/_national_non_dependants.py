@@ -16,6 +16,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     disregarded_for_child_benefit,
     is_full_time_student_non_dep,
+    scottish_working_age_excludes_young_person,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
@@ -173,4 +174,9 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
     )
     weekly = where(in_remunerative_work, banded, not_in_remunerative_work)
     exempt = non_dep_deduction_exempt(person, period, parameters, pensioner_applicant)
-    return where(exempt, 0, weekly * WEEKS_IN_YEAR)
+    # A Scottish pensioner and a working-age applicant can live with
+    # the same young person. Only the pensioner can bear this deduction.
+    excluded = ~pensioner_applicant & scottish_working_age_excludes_young_person(
+        person, period, parameters
+    )
+    return where(exempt | excluded, 0, weekly * WEEKS_IN_YEAR)

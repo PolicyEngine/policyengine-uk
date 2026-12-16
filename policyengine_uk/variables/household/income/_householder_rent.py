@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
     shares_council_tax_with_head,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
@@ -93,7 +94,9 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
     else:
         commercial = ctr_commercial_payer(person, period)
         liable = person("council_tax_reduction_liable_person", period)
-        sharer = shares_council_tax_with_head(person, period)
+        sharer = shares_council_tax_with_head(
+            person, period
+        ) & ~is_student_excluded_from_council_tax_reduction(person, period)
     residence = person.benunit("non_dependant_normally_resides_with", period)
     return (
         commercial

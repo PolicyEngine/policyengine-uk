@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_student_excluded_from_council_tax_reduction,
 )
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class council_tax_reduction_claimant_benunit(Variable):
@@ -21,8 +24,9 @@ class council_tax_reduction_claimant_benunit(Variable):
         "Each benefit unit can claim through a liable applicant or "
         "partner aged 18 or over. An independent joint tenant can enter "
         "the liability calculation through council_tax_reduction_liable_person. "
-        "For shared liability the model applies the full-time student "
-        "exclusion to the applicant and partner. "
+        "The model applies the full-time student exclusion when families "
+        "share the rent or the council tax claims are joint. A rent sharer "
+        "can be too young to share council tax liability. "
         "For joint owners in separate families, supply "
         "council_tax_reduction_liable_person for each resident. The model "
         "does not identify liability of non-resident owners."
@@ -51,12 +55,14 @@ class council_tax_reduction_claimant_benunit(Variable):
         person = benunit.members
         # Each family claims through a member liable for the council tax.
         liable = person("council_tax_reduction_liable_person", period)
-        # Where council tax is shared, a full-time student is excluded from
-        # entitlement (Default Scheme Sch para 75(1)), so a family there
-        # claims through a liable non-student.
-        excluded_student = person.household(
-            "council_tax_reduction_claims_are_joint", period
-        ) & is_student_excluded_from_council_tax_reduction(person, period)
+        # Merton para 75(1) and Default Scheme para 75(1). A family can
+        # share the rent even if none of its members is liable for council tax.
+        shared_home = person.household.any(
+            shares_rent_with_head(person.benunit, period)
+        ) | person.household("council_tax_reduction_claims_are_joint", period)
+        excluded_student = shared_home & is_student_excluded_from_council_tax_reduction(
+            person, period
+        )
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
         )

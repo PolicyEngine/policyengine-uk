@@ -7,6 +7,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     joint_liability_part,
     shares_council_tax_with_head,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     council_tax_reduction_deductions_by_residence,
     resides_with_every_joint_occupier,
@@ -46,6 +49,20 @@ def joint_tenant_non_dependant_of_head(person, period):
     )
 
 
+def scottish_working_age_excludes_young_person(person, period, parameters):
+    """SSI 2021/249 regs 6–8 use the UC young person test even when
+    another family is responsible. Reg 8(3)(a) restores a person paying
+    a close relative or paying under a non-commercial agreement.
+    """
+    scheme = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    return (
+        is_scotland_scheme(person.household("country", period))
+        & scheme.working_age.young_person_follows_universal_credit
+        & person("is_qualifying_young_person_for_universal_credit", period)
+        & ~disallowed_householder_rent(person, period)
+    )
+
+
 def in_other_non_liable_family(person, period):
     """Whether an adult outside the liable families could be a non-dependant
     of at least one applicant (SI 2012/2885 reg 9(2)(a), (d)-(e) and the Welsh
@@ -54,12 +71,9 @@ def in_other_non_liable_family(person, period):
     # Merton para 9(2)(a), (d) excludes the applicant's own family and
     # joint tenants. An excluded student's child in another family can
     # still be the applicant's non-dependant, even if that family pays rent.
-    other_tenant = person(
-        "council_tax_reduction_liable_person", period
-    ) & ~person.benunit("benunit_contains_household_head", period)
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
-        & ~other_tenant
+        & ~shares_council_tax_with_head(person, period)
         & (
             ~ctr_commercial_payer(person, period)
             | commercial_payer_to_head_only(person, period)
@@ -107,14 +121,16 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     person = benunit.members
     family_head = person("is_benunit_head", period)
     counted = family_head * benunit.project(family_amount)
-    # Residence groups joint owners and tenants by family. Excluded
-    # students do not share the deduction (Merton paras 29(5) and 30(5)).
+    # Keep every liable family for residence. joint_liability_part excludes
+    # students when dividing the deduction (Merton paras 29(5) and 30(5)).
     sharers = benunit.any(shares_council_tax_with_head(person, period))
     every = resides_with_every_joint_occupier(benunit, period, sharers)
     in_household = benunit.max(person.household.sum(counted * every))
-    own = where(benunit.any(every), family_amount, 0)
+    # For a shared deduction, remove the applicant's own family but keep
+    # their in-unit non-dependants. A restricted deduction is routed below.
+    own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
     share = joint_liability_part(benunit, period)
-    of_every_joint_occupier = (in_household - own + own_in_unit) * share
+    of_every_joint_occupier = (in_household - own_family) * share
     of_some_joint_occupiers = council_tax_reduction_deductions_by_residence(
         benunit,
         period,

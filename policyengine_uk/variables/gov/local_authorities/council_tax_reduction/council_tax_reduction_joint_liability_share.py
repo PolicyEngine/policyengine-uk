@@ -20,11 +20,9 @@ def is_student_excluded_from_council_tax_reduction(person, period):
 
 
 def shares_council_tax_with_head(person, period):
-    """Liable residents in other families who can share a deduction."""
-    return (
-        ~person.benunit("benunit_contains_household_head", period)
-        & person("council_tax_reduction_liable_person", period)
-        & ~is_student_excluded_from_council_tax_reduction(person, period)
+    """Other liable occupiers, including students who cannot bear a deduction."""
+    return ~person.benunit("benunit_contains_household_head", period) & person(
+        "council_tax_reduction_liable_person", period
     )
 
 
@@ -60,26 +58,20 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     )
     applicant_is_student = own_counted == 0
     oxford = oxford_working_age_scheme(benunit, period)
+    # Oxford para 41 leaves out the applicant's own partner for the bill.
+    own_partner = max_(own_counted - 1, 0)
     if of_the_tax:
-        # Oxford para. 41 leaves out "a partner of the applicant". Another
-        # family's couple are both among the people jointly liable.
-        excluded = oxford * max_(own_counted - 1, 0)
+        excluded = oxford * own_partner
     else:
-        # Oxford para 45 counts each liable couple once, even when the
-        # household head applies alone. Merton para 30(5) and SI 2012/2885
-        # Sch 1 para 8(5) exclude only liability through a partner. Infer
-        # that when just one member of the couple is liable for rent.
-        partners = counted & person("is_claimant_or_partner", period)
-        couple = benunit.sum(partners) == 2
-        one_tenant = (
-            benunit.sum(partners & person("is_liable_for_household_rent", period)) == 1
+        # Oxford para 45 covers only the applicant's own marriage or civil
+        # partnership. The other schemes exclude liability solely under LGFA
+        # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
+        spouse_only = counted & person("council_tax_liable_only_as_spouse", period)
+        excluded = where(
+            oxford,
+            own_partner * benunit("is_married", period),
+            benunit.max(person.household.sum(spouse_only)),
         )
-        family_head = person("is_benunit_head", period)
-        couples = family_head & benunit.project(couple)
-        excluded = benunit.max(
-            person.household.sum(couples & benunit.project(one_tenant))
-        )
-        excluded = where(oxford, benunit.max(person.household.sum(couples)), excluded)
     divisor = counted_people - excluded + applicant_is_student
     return where(jointly_with_others, 1 / max_(divisor, 1), 1)
 
@@ -89,23 +81,16 @@ class council_tax_reduction_joint_liability_share(Variable):
     entity = BenUnit
     label = "Share of the council tax for a jointly liable Council Tax Reduction claim"
     documentation = (
-        "Where the claimant is jointly and severally liable for the council "
-        "tax with people other than their partner, the council tax used for "
-        "the maximum reduction is divided by the number of people jointly and "
-        "severally liable, leaving out students excluded from the scheme, and "
-        "a deduction for a non-dependant of two or more of them is apportioned "
-        "equally between them. The people jointly liable are those the model "
-        "treats as liable for the council tax "
-        "(council_tax_reduction_liable_person), including adults explicitly "
-        "identified as independent joint tenants. The model takes a person "
-        "as an excluded full-time student if they are in higher education "
-        "(in_HE), or in any education on a full-time course "
-        "(is_in_full_time_education). Oxford's "
-        "working-age scheme leaves the applicant's own partner out of the "
-        "number the tax is divided by, and counts every couple once when it "
-        "divides a deduction. Other schemes exclude a partner liable solely "
-        "through the relationship from the deduction split. The model infers "
-        "this when only one partner is liable for the household rent."
+        "When people outside the applicant and partner share council tax "
+        "liability, each claim covers one share of the bill. The divisor "
+        "counts liable people, including independent joint tenants, and "
+        "leaves out excluded full-time students. The model treats people in "
+        "higher education or on a full-time course as full-time students. "
+        "Oxford’s working-age scheme leaves out the applicant’s partner for "
+        "the bill and the applicant’s spouse or civil partner for a deduction. "
+        "Other schemes count a person liable solely through marriage or civil "
+        "partnership for the bill and leave them out of the deduction divisor "
+        "when council_tax_liable_only_as_spouse is true."
     )
     definition_period = YEAR
     unit = "/1"
