@@ -370,3 +370,37 @@
     legacy_means_test_deducted_income_tax: [97, 20_838, 0]
     pension_credit_self_employment_income_tax: [940]
     pension_credit_income: [960]
+
+- name: Another household's profit cannot turn a pensioner's supplied tax into tax on trade
+  # SPC regs 17(10)-(11), 17A and 17B apply Computation of Earnings
+  # regs 13-14 to the claimant's and partner's own profits. The £500 is
+  # wages. With no trade, tax without wages and without all earnings is
+  # the same supplied £350. Actual tax to replace is £350 - £350 = £0.
+  # The other pensioner's £1 profit is below the personal allowance.
+  period: 2026
+  input:
+    people:
+      employee:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 500
+        pension_credit_income_tax_without_employment_income: 350
+      trader:
+        age: 72
+        self_employment_income: 1
+        pension_credit_income_tax_without_employment_income: 0
+    benunits:
+      employee:
+        members: [employee]
+      trader:
+        members: [trader]
+    households:
+      employee:
+        members: [employee]
+        region: SOUTH_EAST
+      trader:
+        members: [trader]
+        region: SOUTH_EAST
+  output:
+    pension_credit_self_employment_income_tax: [0, 0]
+    pension_credit_income_tax_without_earnings: [350, 0]

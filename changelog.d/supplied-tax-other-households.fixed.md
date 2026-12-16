@@ -1,0 +1,1 @@
+Pension Credit and other legacy benefits now keep each household’s tax deductions independent of other households. Pensioner Council Tax Reduction keeps supplied tax when excluding savings interest and other disregarded income.

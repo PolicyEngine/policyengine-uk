@@ -79,10 +79,12 @@ Invariants, for any generated population of families:
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.simulations import SimulationBuilder
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 PROPERTY_SETTINGS = settings(
     max_examples=8,
@@ -260,6 +262,122 @@ EARNINGS_DISREGARDS = {
     ),
 }
 EARNINGS = ["employment_income", "self_employment_income"]
+
+
+@st.composite
+def tax_unit(draw):
+    age = PENSION_AGE if draw(st.booleans()) else WORKING_AGE
+    adult = st.fixed_dictionaries(
+        dict(
+            age=age,
+            employment_income=st.integers(0, 20_000),
+            self_employment_income=st.one_of(st.just(0), st.integers(1, 16_000)),
+            private_pension_income=st.integers(0, 20_000),
+            savings_interest_income=st.one_of(st.just(0), st.integers(1, 8_000)),
+            pension_credit_income_tax_without_employment_income=st.integers(0, 4_000),
+        )
+    )
+    return draw(st.lists(adult, min_size=1, max_size=2))
+
+
+@pytest.fixture(scope="module")
+def tax_system():
+    # Share only the rules. Each comparison builds fresh populations and holders.
+    return CountryTaxBenefitSystem()
+
+
+@settings(max_examples=6, deadline=None, derandomize=True)
+@given(tax_unit(), tax_unit(), st.booleans())
+# The trader's profit must not change the employee's tax without wages.
+# Nor should a trust receipt in the second home make the first person's
+# means-test subtotal replace raw receipts in a tax calculation.
+@example(
+    [
+        dict(
+            age=72,
+            employment_income=500,
+            private_pension_income=14_070,
+            savings_interest_income=1,
+            legacy_benefits_miscellaneous_income=4_000,
+            pension_credit_income_tax_without_employment_income=350,
+        )
+    ],
+    [
+        dict(
+            age=72,
+            self_employment_income=1,
+            other_investment_income=1,
+            part_2_capital_income=1,
+            pension_credit_income_tax_without_employment_income=0,
+        )
+    ],
+    True,
+)
+def test_other_households_cannot_change_deductions_or_awards(
+    tax_system, first, second, supplied
+):
+    variables = [
+        "pension_credit_self_employment_income_tax",
+        "pension_credit_employment_income_tax",
+        "pension_credit_self_employment_deductions",
+        "legacy_means_test_deducted_income_tax",
+        "national_insurance",
+        "housing_benefit_net_earnings",
+        "income_support_net_earnings",
+        "esa_exempt_work_earnings",
+        "council_tax_reduction_income_tax_on_other_counted_income",
+        "council_tax_reduction_tax_deduction",
+        "pension_credit",
+        "housing_benefit",
+        "council_tax_reduction",
+        "income_support",
+    ] + MEANS_TEST_INCOMES
+
+    def results(*units):
+        year = 2026
+        inputs = situation(
+            [
+                dict(
+                    members=[("adult", person) for person in adults],
+                    region="SOUTH_EAST",
+                    tenure="RENT_FROM_COUNCIL",
+                    rent=7_000,
+                    savings=0,
+                    reported=True,
+                    universal_credit=0,
+                )
+                for adults in units
+            ],
+            year,
+        )
+        for unit in inputs["benunits"].values():
+            unit["claims_all_entitled_benefits"] = {year: True}
+        for person in inputs["people"].values():
+            del person["marriage_allowance"]  # Allow effects on a partner's tax.
+            if person["age"][year] < 65:
+                person["care_hours"] = {year: 35}
+                person["would_claim_carers_allowance"] = {year: False}
+            # Core accepts a whole input array for a variable and period.
+            if not supplied:
+                del person["pension_credit_income_tax_without_employment_income"]
+        builder = SimulationBuilder()
+        builder.set_default_period(year)
+        try:
+            sim = builder.build_from_dict(tax_system, inputs)
+            return {name: sim.calculate(name, year).copy() for name in variables}
+        finally:
+            # Core links the system back to its most recent simulation.
+            tax_system.simulation = None
+
+    a, b = results(first), results(second)
+    for joined, left, right in (
+        (results(first, second), a, b),
+        (results(second, first), b, a),
+    ):
+        for name in variables:
+            np.testing.assert_array_equal(
+                joined[name], np.concatenate([left[name], right[name]]), err_msg=name
+            )
 
 
 def calculate_with_taxes(units, year, variables, **kwargs):

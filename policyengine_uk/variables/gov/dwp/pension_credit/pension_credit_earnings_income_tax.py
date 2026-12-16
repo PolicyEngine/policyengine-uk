@@ -91,7 +91,9 @@ class pension_credit_income_tax_without_earnings(Variable):
         "The person's income tax before the winter fuel payment charge if "
         "nobody in the simulation had employed "
         "earnings (employment income and statutory sick, maternity and "
-        "paternity pay) or self-employment income. " + DECISION
+        "paternity pay) or self-employment income. Where neither partner "
+        "has a trade this is their tax without employed earnings, including "
+        "any supplied amount. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -100,13 +102,21 @@ class pension_credit_income_tax_without_earnings(Variable):
         without_employment = person(
             "pension_credit_income_tax_without_employment_income", period
         )
-        if not (person("self_employment_income", period) != 0).any():
+        self_employed = person("self_employment_income", period) != 0
+        if not self_employed.any():
             return without_employment
-        return income_tax_with_inputs_zeroed(
+        # A trade can affect the other partner through Marriage Allowance.
+        # Everyone else keeps their tax without wages, even when supplied.
+        members = person("is_claimant_or_partner", period)
+        affected = self_employed | (
+            members & person.benunit.any(members & self_employed)
+        )
+        without_earnings = income_tax_with_inputs_zeroed(
             person.simulation,
             period,
             employed_earnings_sources(parameters, period) + ["self_employment_income"],
         )
+        return where(affected, without_earnings, without_employment)
 
 
 class pension_credit_employment_income_tax(Variable):
