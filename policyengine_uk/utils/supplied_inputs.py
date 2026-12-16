@@ -95,6 +95,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "benunit_is_rent_liable",
         "bus_fare_spending",
         "bus_in_london_trips",
+        "carbon_consumption",
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
@@ -159,7 +160,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",
+        "uc_childcare_element",
         "uc_LCWRA_element",
+        "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",
         # Stored inputs the dataset build assigns. Their readers ask whether a
