@@ -94,6 +94,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "benefit_cap_welfare_benefits",
         "bus_fare_spending",
         "bus_in_london_trips",
+        "carbon_consumption",
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
