@@ -2396,6 +2396,18 @@ def ratio(new, old):
     return round(new / old - 1, 6)
 
 
+def test_parameter_values_accepts_a_rate_from_year_zero(tmp_path, monkeypatch):
+    monkeypatch.setattr(import_obr_forecasts, "get_repo_root", lambda: tmp_path)
+    path = tmp_path / "policyengine_uk/parameters/test_rate.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("values:\n  0000-01-01: 1\n  2025-10-01: 2\n")
+
+    assert import_obr_forecasts.parameter_values("test_rate") == (
+        (date.min, 1),
+        (date(2025, 10, 1), 2),
+    )
+
+
 def test_gambling_bases_take_out_the_rates_the_model_charges():
     """Synthetic March 2026 tables: growth from HMRC's 2024-25 receipts into
     the table's first year (2025-26), then the table's own years. Remote
@@ -3365,6 +3377,14 @@ def test_an_estimate_just_below_half_a_penny_takes_the_nearest_growth():
         assert projected == pytest.approx(wage, abs=1e-9), growth
     assert values[2028] == 0.030658
     assert wages[2028] == pytest.approx(13.61, abs=1e-9)
+
+
+def test_dated_values_accepts_a_rate_from_year_zero():
+    values = {"0000-01-01": 1, "2025-10": 2}
+    assert import_obr_forecasts.dated_values("rate", values) == {
+        date.min: 1,
+        date(2025, 10, 1): 2,
+    }
 
 
 def test_the_anchor_is_the_last_national_living_wage_rate_in_its_file():

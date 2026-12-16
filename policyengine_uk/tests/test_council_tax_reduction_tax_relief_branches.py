@@ -352,7 +352,7 @@ def test_branch_is_removed_when_the_final_tax_calculation_raises(
     simulation = Simulation(situation=situation())
     population_type = type(simulation.populations["person"])
     original = population_type.__call__
-    original_drop = type(simulation).drop_computed_arrays
+    original_delete = type(simulation).delete_arrays
     original_inputs = list(simulation.input_variables)
     tax_failed = False
 
@@ -366,12 +366,10 @@ def test_branch_is_removed_when_the_final_tax_calculation_raises(
     def fails_on_cache_release(current, *args, **kwargs):
         if cleanup_raises and tax_failed and current.branch_name.startswith(BRANCH):
             raise RuntimeError("controlled cache-release failure")
-        return original_drop(current, *args, **kwargs)
+        return original_delete(current, *args, **kwargs)
 
     monkeypatch.setattr(population_type, "__call__", fails_on_final_tax)
-    monkeypatch.setattr(
-        type(simulation), "drop_computed_arrays", fails_on_cache_release
-    )
+    monkeypatch.setattr(type(simulation), "delete_arrays", fails_on_cache_release)
     error = "cache-release" if cleanup_raises else "final-tax"
     with pytest.raises(RuntimeError, match=f"controlled {error} failure"):
         values(simulation)
@@ -450,3 +448,613 @@ def test_disposed_tax_branches_release_computed_caches_with_gc_disabled(monkeypa
     finally:
         if gc_was_enabled:
             gc.enable()
+
+
+PC_WITHOUT_EMPLOYMENT = "pension_credit_income_tax_without_employment_income"
+PC_WITHOUT_EARNINGS = "pension_credit_income_tax_without_earnings"
+
+
+def shared_baseline_situation(*, self_employment=0, years=(YEAR,), couple=False):
+    supplied = situation(
+        [
+            {
+                "state_pension": 13_036,
+                "employment_income": 600,
+                "self_employment_income": self_employment,
+                "savings_interest_income": 100,
+            }
+        ],
+        years=years,
+    )
+    if couple:
+        supplied["people"]["partner"] = {
+            "age": {year: 70 for year in years},
+            "employment_income": {year: 0 for year in years},
+            "self_employment_income": {year: 0 for year in years},
+            "private_pension_income": {year: 9_000 for year in years},
+            "savings_interest_income": {year: 0 for year in years},
+        }
+        supplied["benunits"]["benunit1"]["members"].append("partner")
+        supplied["households"]["household1"]["members"].append("partner")
+    for person in supplied["people"].values():
+        for source in (
+            "employment_income",
+            "self_employment_income",
+            "statutory_sick_pay",
+            "statutory_maternity_pay",
+            "statutory_paternity_pay",
+        ):
+            person.setdefault(source, {year: 0 for year in years})
+    return supplied
+
+
+def count_real_tax_formula_evaluations(monkeypatch, simulation, supplied, request):
+    """Observe original formula code without computed reads or formula replacement.
+
+    Strong branch references are confined to these small synthetic fixtures.
+    The separate GC/cache-release tests do not install this observer.
+    """
+    import sys
+
+    from policyengine_core.periods import period as model_period
+
+    years = {
+        str(year)
+        for person in supplied["people"].values()
+        for values_by_year in person.values()
+        for year in values_by_year
+    }
+    source_names = {
+        year: tuple(
+            namespace(simulation)["employed_earnings_sources"](
+                simulation.tax_benefit_system.parameters, model_period(year)
+            )
+        )
+        + ("self_employment_income",)
+        for year in years
+    }
+    watched = set().union(*source_names.values(), {"savings_interest_income"})
+    inputs = {
+        (year, name): (
+            None
+            if any(
+                int(year) not in person.get(name, {})
+                for person in supplied["people"].values()
+            )
+            else np.array(
+                [person[name][int(year)] for person in supplied["people"].values()]
+            )
+        )
+        for year in years
+        for name in watched
+    }
+    events = []
+    branches = {
+        id(simulation): {
+            "branch": simulation,
+            "owner": "parent",
+            "direct": True,
+            "ordinal": 0,
+            "parent_id": None,
+            "caller": "fixture",
+            "inputs": inputs,
+            "writes": {},
+            "lineage": [{"branch_id": id(simulation), "parent_id": None}],
+            "native_trial": None,
+        }
+    }
+    creating = []
+    pending = {}
+    original_get_branch = type(simulation).get_branch
+    original_set_input = type(simulation).set_input
+    pc_globals = (
+        simulation.tax_benefit_system.variables[PC_WITHOUT_EARNINGS]
+        .get_formula(model_period(str(YEAR)))
+        .__globals__
+    )
+    pc_code = pc_globals["person_variable_with_inputs"].__code__
+    ctr_code = namespace(simulation)["income_tax_on_other_counted_income"].__code__
+    election_codes = {
+        simulation.tax_benefit_system.variables["makes_marriage_allowance_election"]
+        .get_formula(model_period(year))
+        .__globals__["tax_position"]
+        .__code__
+        for year in years
+    }
+
+    def copied(values):
+        return {
+            key: None if value is None else value.copy()
+            for key, value in values.items()
+        }
+
+    def capture_branch(current, name, *args, **kwargs):
+        caller = sys._getframe(1)
+        parent = branches.get(id(current))
+        owner = parent["owner"] if parent is not None else "unknown"
+        if current is simulation:
+            owner = (
+                "ctr"
+                if caller.f_code is ctr_code
+                else "pc"
+                if caller.f_code is pc_code and caller.f_locals.get("output") == TAX
+                else "other"
+            )
+        native_trial = None
+        if caller.f_code in election_codes:
+            native_trial = {
+                "period": str(caller.f_locals["period"]),
+                "relinquished": np.asanyarray(caller.f_locals["relinquished"]).copy(),
+                "receivable": (
+                    None
+                    if caller.f_locals["receivable"] is None
+                    else np.asanyarray(caller.f_locals["receivable"]).copy()
+                ),
+            }
+        creation = {
+            "parent": parent,
+            "parent_id": id(current),
+            "owner": owner,
+            "caller": caller.f_code.co_name,
+            "native_trial": native_trial,
+        }
+        creating.append(creation)
+        try:
+            branch = original_get_branch(current, name, *args, **kwargs)
+        finally:
+            creating.pop()
+        if parent is not None and id(branch) not in branches:
+            known = copied(parent["inputs"])
+            initial_writes = pending.pop(id(branch), None)
+            if initial_writes is not None:
+                known.update(initial_writes["inputs"])
+            branches[id(branch)] = {
+                "branch": branch,
+                "owner": owner,
+                "direct": current is simulation,
+                "ordinal": len(branches),
+                "parent_id": id(current),
+                "caller": creation["caller"],
+                "inputs": known,
+                "writes": {}
+                if initial_writes is None
+                else copied(initial_writes["inputs"]),
+                "lineage": parent["lineage"]
+                + [
+                    {
+                        "branch_id": id(branch),
+                        "parent_id": id(current),
+                        "native_election_creator": native_trial is not None,
+                    }
+                ],
+                "native_trial": native_trial,
+            }
+        return branch
+
+    def capture_input(current, variable_name, period, value):
+        result = original_set_input(current, variable_name, period, value)
+        recorded = branches.get(id(current))
+        key = (str(period), variable_name)
+        observed = np.asanyarray(value).copy()
+        if recorded is not None:
+            recorded["inputs"][key] = observed
+            recorded["writes"][key] = observed.copy()
+        elif creating:
+            created = pending.setdefault(id(current), {"branch": current, "inputs": {}})
+            created["inputs"][key] = observed
+        return result
+
+    monkeypatch.setattr(type(simulation), "get_branch", capture_branch)
+    monkeypatch.setattr(type(simulation), "set_input", capture_input)
+    formula_codes = {
+        formula.__code__
+        for formula in simulation.tax_benefit_system.variables[TAX].formulas.values()
+    } | {ctr_code}
+    active = {}
+
+    def profile(frame, event, result):
+        if frame.f_code not in formula_codes:
+            return
+        if event == "call":
+            person = frame.f_locals.get("person")
+            current = (
+                frame.f_locals["simulation"] if person is None else person.simulation
+            )
+            period = str(frame.f_locals["period"])
+            recorded = branches.get(
+                id(current),
+                {
+                    "owner": "unknown",
+                    "direct": False,
+                    "ordinal": None,
+                    "parent_id": None,
+                    "caller": "unknown",
+                    "inputs": {},
+                    "writes": {},
+                    "lineage": [],
+                    "native_trial": None,
+                },
+            )
+            known = recorded["inputs"]
+            sources = source_names.get(period)
+            earnings = [known.get((period, name)) for name in sources or ()]
+            interest = known.get((period, "savings_interest_income"))
+            unknown = (
+                sources is None
+                or interest is None
+                or any(array is None for array in earnings)
+            )
+            zero_earnings = not unknown and all(not np.any(array) for array in earnings)
+            phase = (
+                "helper"
+                if frame.f_code is ctr_code
+                else "unknown"
+                if unknown
+                else "baseline"
+                if zero_earnings and np.any(interest)
+                else "residual"
+                if zero_earnings and not np.any(interest)
+                else "other"
+            )
+            income_phase = phase
+            trial = recorded["native_trial"]
+            trial_state = None
+            if trial is not None:
+                writes = recorded["writes"]
+                election = writes.get((period, "makes_marriage_allowance_election"))
+                relinquished = writes.get((period, "marriage_allowance_relinquished"))
+                receivable = writes.get(
+                    (period, "marriage_allowance_if_income_conditions_met")
+                )
+                lineage = recorded["lineage"]
+                qualified = (
+                    trial["period"] == period
+                    and bool(lineage)
+                    and lineage[0]["branch_id"] == id(simulation)
+                    and lineage[-1]["branch_id"] == id(current)
+                    and all(
+                        child["parent_id"] == parent["branch_id"]
+                        for parent, child in zip(lineage, lineage[1:])
+                    )
+                    and election is not None
+                    and not np.any(election)
+                    and relinquished is not None
+                    and np.array_equal(relinquished, trial["relinquished"])
+                    and (
+                        receivable is None
+                        if trial["receivable"] is None
+                        else receivable is not None
+                        and np.array_equal(receivable, trial["receivable"])
+                    )
+                )
+                phase = (
+                    "election_trial" if qualified and not unknown else "unknown_trial"
+                )
+                if qualified:
+                    trial_state = {
+                        "kind": (
+                            "receiving"
+                            if receivable is not None
+                            else "relinquishing"
+                            if np.any(relinquished)
+                            else "without_election"
+                        ),
+                        "election": election.tolist(),
+                        "relinquished": relinquished.tolist(),
+                        "receivable": None
+                        if receivable is None
+                        else receivable.tolist(),
+                    }
+            elif recorded["caller"] == "tax_position":
+                # A matching name alone cannot qualify an unfamiliar definition.
+                phase = "unknown_trial"
+            entry = {
+                "owner": recorded["owner"],
+                "direct": recorded["direct"],
+                "phase": phase,
+                "income_phase": income_phase,
+                "election_trial": trial_state,
+                "lineage": recorded["lineage"],
+                "branch": current.branch_name,
+                "branch_id": id(current),
+                "parent_id": recorded["parent_id"],
+                "creation_ordinal": recorded["ordinal"],
+                "creation_caller": recorded["caller"],
+                "period": period,
+                "outcome": "entered",
+                "known_inputs": {
+                    name: None if values is None else values.tolist()
+                    for (year, name), values in known.items()
+                    if year == period
+                },
+            }
+            events.append(entry)
+            active[id(frame)] = entry
+        elif event == "return":
+            entry = active.pop(id(frame), None)
+            if entry is not None:
+                # The tax body returns an array. A None return is retained as
+                # unresolved/unwound, never relabelled as a successful retry.
+                entry["outcome"] = (
+                    "returned" if result is not None else "unwound_or_none"
+                )
+                entry["return_type"] = type(result).__name__
+
+    previous = sys.getprofile()
+    request.addfinalizer(lambda: sys.setprofile(previous))
+    sys.setprofile(profile)
+    return events
+
+
+def assert_one_shared_baseline(events):
+    from collections import Counter
+    import json
+
+    assert not [
+        event
+        for event in events
+        if event["phase"]
+        not in {"helper", "baseline", "residual", "other", "election_trial"}
+        or event["owner"] == "unknown"
+    ], events
+    assert all(event["outcome"] == "returned" for event in events), events
+    trials = [event for event in events if event["phase"] == "election_trial"]
+    grouped_trials = {}
+    for event in trials:
+        key = (event["parent_id"], event["period"])
+        grouped_trials.setdefault(key, []).append(event)
+    for group in grouped_trials.values():
+        # Count every body return: a repeated state fails rather than deduplicates.
+        assert Counter(event["election_trial"]["kind"] for event in group) == {
+            "without_election": 1,
+            "relinquishing": 1,
+            "receiving": 1,
+        }, events
+        assert all(
+            event["election_trial"]["election"]
+            == [False] * len(event["election_trial"]["relinquished"])
+            for event in group
+        ), events
+    print(
+        "REAL_TAX_WORK_ACCOUNTING",
+        json.dumps(
+            {
+                "completed_by_owner_and_phase": {
+                    str(key): value
+                    for key, value in Counter(
+                        (event["owner"], event["phase"]) for event in events
+                    ).items()
+                },
+                "completed_election_trials": len(trials),
+                "trial_states": [event["election_trial"] for event in trials],
+            },
+            sort_keys=True,
+        ),
+    )
+    assert not [
+        event
+        for event in events
+        if event["owner"] == "ctr" and event["phase"] == "other"
+    ], events
+    completed_baselines = [
+        event
+        for event in events
+        if event["phase"] == "baseline" and event["outcome"] == "returned"
+    ]
+    assert len(completed_baselines) == 1, events
+    assert completed_baselines[0]["owner"] == "pc", events
+    assert completed_baselines[0]["direct"], events
+    # Only qualified native election trials are separate from ordinary baselines.
+    # Every other CTR descendant remains subject to the zero-baseline assertion.
+    assert not [
+        event
+        for event in events
+        if event["owner"] == "ctr"
+        and event["phase"] == "baseline"
+        and event["outcome"] == "returned"
+    ], events
+    successful_helpers = [
+        event
+        for event in events
+        if event["phase"] == "helper" and event["outcome"] == "returned"
+    ]
+    assert successful_helpers, events
+    residuals = [
+        event
+        for event in events
+        if event["owner"] == "ctr"
+        and event["phase"] == "residual"
+        and event["outcome"] == "returned"
+    ]
+    assert len(residuals) == len(successful_helpers), events
+
+
+def request_pc_and_ctr(simulation, first, year=YEAR):
+    order = (PC_WITHOUT_EARNINGS, VARIABLE)
+    if first == VARIABLE:
+        order = order[::-1]
+    return {name: values(simulation, name, year) for name in order}
+
+
+@pytest.mark.parametrize("first", [PC_WITHOUT_EARNINGS, VARIABLE])
+@pytest.mark.parametrize("self_employment", [0, 4_000])
+def test_pc_raw_tax_reuse_avoids_real_baseline_evaluation(
+    monkeypatch, request, first, self_employment
+):
+    """Both consumers share one real baseline; residual tax still evaluates."""
+    supplied = shared_baseline_situation(self_employment=self_employment)
+    reference = Simulation(situation=copy.deepcopy(supplied))
+    expected = request_pc_and_ctr(reference, first)
+    simulation = Simulation(situation=copy.deepcopy(supplied))
+    events = count_real_tax_formula_evaluations(
+        monkeypatch, simulation, supplied, request
+    )
+    initial = request_pc_and_ctr(simulation, first)
+    for name in expected:
+        np.testing.assert_array_equal(initial[name], expected[name])
+    import json
+
+    print("OBSERVER_NUMERIC_CONTROL_MATCHED")
+    print("REAL_TAX_FORMULA_EVENTS", json.dumps(events, sort_keys=True, default=str))
+    assert_one_shared_baseline(events)
+    events.clear()
+    repeated = request_pc_and_ctr(simulation, first)
+    print("UNCHANGED_READ_EVENTS", json.dumps(events, sort_keys=True, default=str))
+    assert events == []
+    for name in initial:
+        np.testing.assert_array_equal(initial[name], repeated[name])
+    assert simulation.branches == {}
+
+
+@pytest.mark.parametrize("first", [PC_WITHOUT_EARNINGS, VARIABLE])
+def test_shared_raw_tax_refreshes_after_inputs_and_across_periods(
+    monkeypatch, request, first
+):
+    """Native cache invalidation owns each new input/period baseline."""
+    years = (2026, 2027, 2028, 2030)
+    supplied = shared_baseline_situation(years=years)
+    simulation = Simulation(situation=copy.deepcopy(supplied))
+    events = count_real_tax_formula_evaluations(
+        monkeypatch, simulation, supplied, request
+    )
+    for year in reversed(years):
+        events.clear()
+        actual = request_pc_and_ctr(simulation, first, year)
+        assert_one_shared_baseline(events)
+        fresh = Simulation(situation=copy.deepcopy(supplied))
+        for name, result in actual.items():
+            np.testing.assert_allclose(
+                result, values(fresh, name, year), atol=0.01, rtol=0
+            )
+    for name, amount, explicit_drop in (
+        ("employment_income", 900, True),
+        ("savings_interest_income", 150.40, False),
+        ("personal_allowance", 12_600, True),
+    ):
+        simulation.set_input(name, YEAR, [amount])
+        if explicit_drop:
+            simulation.drop_computed_arrays()
+        supplied["people"]["person1"][name] = {
+            **supplied["people"]["person1"].get(name, {}),
+            YEAR: amount,
+        }
+        events.clear()
+        actual = request_pc_and_ctr(simulation, first)
+        assert_one_shared_baseline(events)
+        fresh = Simulation(situation=copy.deepcopy(supplied))
+        for output, result in actual.items():
+            np.testing.assert_allclose(result, values(fresh, output), atol=0.01, rtol=0)
+    assert simulation.branches == {}
+
+
+@pytest.mark.parametrize("intermediate", [PC_WITHOUT_EMPLOYMENT, PC_WITHOUT_EARNINGS])
+@pytest.mark.parametrize("storage", ["supplied", "model", "inherited"])
+def test_stored_pc_intermediate_keeps_original_ctr_pricing(intermediate, storage):
+    """A stored PC intermediate is not a substitute for CTR's raw tax baseline."""
+    simulation = Simulation(situation=situation())
+    if storage == "model":
+        from policyengine_uk.utils.supplied_inputs import set_model_value
+
+        set_model_value(simulation, intermediate, YEAR, np.array([999.0]))
+    else:
+        simulation.set_input(intermediate, YEAR, [999.0])
+    simulation.drop_computed_arrays()
+    target = (
+        simulation.get_branch("stored_pc_input")
+        if storage == "inherited"
+        else simulation
+    )
+    np.testing.assert_allclose(values(target), [93.20], atol=0.01, rtol=0)
+    assert values(target, intermediate)[0] == 999
+    assert target.branches == {}
+    if target is not simulation:
+        assert simulation.branches == {"stored_pc_input": target}
+        del simulation.branches["stored_pc_input"]
+    assert simulation.branches == {}
+
+
+@pytest.mark.parametrize("intermediate", [PC_WITHOUT_EMPLOYMENT, PC_WITHOUT_EARNINGS])
+@pytest.mark.parametrize("kind", ["neutralized", "dated_formula"])
+def test_redefined_pc_intermediate_keeps_original_ctr_pricing(intermediate, kind):
+    """Neutralized/dated PC methods do not change the ordinary CTR baseline."""
+    from policyengine_uk.model_api import Reform, Variable
+
+    def formula_2027_01_01(person, period, parameters):
+        return person.filled_array(999)
+
+    replacement = type(
+        intermediate,
+        (Variable,),
+        {"formula_2027_01_01": formula_2027_01_01},
+    )
+
+    class changed_pc_method(Reform):
+        def apply(self):
+            if kind == "neutralized":
+                self.neutralize_variable(intermediate)
+            else:
+                self.update_variable(replacement)
+
+    simulation = Simulation(
+        situation=situation(years=(2026, YEAR)), reform=changed_pc_method
+    )
+    for year in (YEAR, 2026):
+        np.testing.assert_allclose(
+            values(simulation, year=year), [93.20], atol=0.01, rtol=0
+        )
+    assert simulation.branches == {}
+
+
+def test_shared_raw_tax_keeps_couple_reliefs_and_parameter_reforms(
+    monkeypatch, request
+):
+    """The same array-only native result works for couples and changed parameters."""
+    supplied = shared_baseline_situation(couple=True)
+    fresh = Simulation(
+        situation=copy.deepcopy(supplied),
+        reform={PTA_SWITCH: {str(YEAR): False}},
+    )
+    expected = request_pc_and_ctr(fresh, VARIABLE)
+    simulation = Simulation(
+        situation=copy.deepcopy(supplied),
+        reform={PTA_SWITCH: {str(YEAR): False}},
+    )
+    events = count_real_tax_formula_evaluations(
+        monkeypatch, simulation, supplied, request
+    )
+    actual = request_pc_and_ctr(simulation, VARIABLE)
+    assert_one_shared_baseline(events)
+    for name, result in actual.items():
+        np.testing.assert_allclose(result, expected[name], atol=0.01, rtol=0)
+    # Allowance facts still evaluate their native election trials; these are
+    # reported separately, never omitted from the completed-work accounting.
+    events.clear()
+    repeated = request_pc_and_ctr(simulation, VARIABLE)
+    assert events == []
+    for name, result in actual.items():
+        np.testing.assert_array_equal(result, repeated[name])
+    assert simulation.branches == {}
+
+
+def test_raw_tax_reuse_preserves_mixed_tagged_and_ordinary_rows():
+    """Part2 pricing and ordinary reuse keep their own rows in a mixed batch."""
+    cases = [
+        {
+            "state_pension": 13_036,
+            "employment_income": 600,
+            "savings_interest_income": 100,
+            "part_2_capital_income": 100,
+            "part_2_capital_value": 12_000,
+        },
+        {
+            "state_pension": 13_036,
+            "employment_income": 600,
+            "savings_interest_income": 100,
+        },
+    ]
+    mixed = Simulation(situation=situation(cases))
+    actual = values(mixed)
+    expected = [values(Simulation(situation=situation([case])))[0] for case in cases]
+    np.testing.assert_allclose(actual, expected, atol=0.01, rtol=0)
+    np.testing.assert_array_equal(values(mixed, "part_2_capital_income"), [100, 0])
+    assert mixed.branches == {}
