@@ -13,6 +13,8 @@ from policyengine_uk.tax_benefit_system import statutory_parameters
     "instant, monthly_rate",
     [
         # SI 2015/457 arts 1(2)(l) and 24(3); left alone by the 2016 order.
+        # The file holds no earlier rate, so the day before has none.
+        ("2015-04-05", None),
         ("2015-04-06", 69.37),
         ("2016-04-11", 69.37),
         # SI 2017/260 arts 1(2)(o) and 28(3).
