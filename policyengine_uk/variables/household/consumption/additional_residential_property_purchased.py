@@ -22,3 +22,8 @@ class additional_residential_property_purchased(Variable):
         title="Finance Act 2003 Schedule 4ZA",
         href="https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA",
     )
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable=baseline_variable)
+        # Preserve pence when the purchase is taxed at the main residential rates.
+        self.dtype = np.float64

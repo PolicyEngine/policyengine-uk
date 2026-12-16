@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
+)
 
 
 class marriage_allowance_appropriate_percentage(Variable):
@@ -11,8 +15,7 @@ class marriage_allowance_appropriate_percentage(Variable):
         "person's income bears (ITA 2007 s. 55B(3)). The Scottish rates of "
         "s. 11A start in 2016-17, so before then the formula gives a Scottish "
         "taxpayer the basic rate. Section 55B(3) gives a Welsh taxpayer the "
-        "Welsh basic rate, but the model has no Welsh rates, so a Welsh "
-        "taxpayer takes the basic rate."
+        "Welsh basic rate."
     )
     definition_period = YEAR
     reference = [
@@ -29,7 +32,11 @@ class marriage_allowance_appropriate_percentage(Variable):
 
     def formula(person, period, parameters):
         rates = parameters(period).gov.hmrc.income_tax.rates
-        basic_rate = rates.uk.rates[0]
+        basic_rate = where(
+            uses_welsh_income_tax(person, period),
+            welsh_income_tax_scale(rates).rates[0],
+            rates.uk.rates[0],
+        )
         if period.start.year < 2016:
             return basic_rate
         # The Scottish basic rate band is the second band of the Scottish

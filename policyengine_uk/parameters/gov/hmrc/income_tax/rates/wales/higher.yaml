@@ -1,0 +1,13 @@
+description: The Welsh higher component added to the reduced reserved UK main income tax rate.
+metadata:
+  label: Welsh higher income tax component
+  unit: /1
+  period: year
+  reference:
+    - title: Income Tax Act 2007, section 6B
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/6B
+    - title: Welsh Government, Welsh rates of income tax
+      href: https://www.gov.wales/welsh-rates-income-tax
+values:
+  0000-01-01: 0
+  2019-04-06: 0.1
