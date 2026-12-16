@@ -15,8 +15,9 @@ class LHA_cannot_share_bedrooms(Variable):
         "There is no increase if the child would already qualify for a "
         "separate room. If several children qualify, the model gives them "
         "all their own rooms at the same time under paragraph 12(8). "
-        "Universal Credit allows one extra bedroom if the renter or a joint "
-        "renter cannot share with the other because of disability (see "
+        "From 1 April 2017, Universal Credit also allows one extra bedroom "
+        "if the renter or a joint renter cannot share with the other "
+        "because of disability (see "
         "is_member_of_couple_who_cannot_share_bedroom). The condition needs "
         "a joint renter to share with (para 12(6A)), and joint renters are "
         "joint claimants (para 1(2)). So the bedroom needs two Universal "
@@ -73,6 +74,11 @@ class LHA_cannot_share_bedrooms(Variable):
         couple_member_cannot_share = benunit.any(
             person("is_member_of_couple_who_cannot_share_bedroom", period)
         )
+        # Read the claim tests only if someone qualifies: they need benefit
+        # rates the model doesn't have before 2015.
+        if not couple_member_cannot_share.any():
+            return disabled_child_rooms
+
         claims_as_single_person = benunit(
             "uc_member_of_couple_claims_as_single_person", period
         )
