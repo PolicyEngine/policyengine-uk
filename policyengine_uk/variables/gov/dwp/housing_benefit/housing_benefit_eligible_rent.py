@@ -1,7 +1,33 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.income._householder_rent import (
+    hb_excluded_householder_rent,
     rent_after_householder_liability_test,
 )
+
+
+def eligible_rent_pence(benunit, period):
+    """housing_benefit_eligible_rent in pence, in 64 bits.
+
+    A joint tenant's share of a whole-penny rent can be a fraction of a penny,
+    which 32-bit storage moves. Work it out again from the household's rent,
+    the people liable for it and what members pay the householder. A rent
+    supplied or reformed at any step differs from that and stays as stored."""
+    person = benunit.members
+    liable = person("is_liable_for_household_rent", period)
+    liable_people = benunit.max(person.household.sum(liable))
+    head_family = benunit("benunit_contains_household_head", period)
+    share = where(
+        liable_people > 0, benunit.sum(liable) / max_(liable_people, 1), head_family
+    )
+    paid_to_householder = sum(
+        exact_pence(person(payment, period))
+        for payment in ["rent_paid_as_boarder", "rent_paid_as_lodger"]
+    )
+    worked_out = exact_pence(benunit.household("rent", period)) * share + benunit.sum(
+        paid_to_householder * ~hb_excluded_householder_rent(person, period)
+    )
+    return exact_pence(benunit("housing_benefit_eligible_rent", period), worked_out)
 
 
 class housing_benefit_eligible_rent(Variable):

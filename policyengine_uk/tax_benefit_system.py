@@ -473,7 +473,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         returned is never this system's own.
         """
         probe = copy.copy(self)
-        _install_parameters(probe, self.parameters.clone())
+        # Core clears both trees on replacement. Detach the shallow copy
+        # before any modifier can clear the original's dated views.
+        probe.parameters = self.parameters.clone()
         probe.apply_parameter_assignments(assignments)
         return probe.parameters
 
