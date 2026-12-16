@@ -1,10 +1,14 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_pence
 
 
-def personal_direct_rent(person, period):
-    """Personal rents net of payments to the householder."""
-    paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-    return max_(0, person("personal_rent", period) - paid)
+def personal_rent_amounts(person, period):
+    """Direct rent and payments to the head, in pence for HB regs 12B and 74."""
+    paid = sum(
+        exact_pence(person(name, period))
+        for name in ("rent_paid_as_boarder", "rent_paid_as_lodger")
+    )
+    return max_(0, exact_pence(person("personal_rent", period)) - paid), paid
 
 
 def householder_rent_amounts(benunit, period):
@@ -16,21 +20,19 @@ def householder_rent_amounts(benunit, period):
         0,
         max_(0, share * benunit.household("rent", period)),
     )
-    # Reserve the landlord's rent against the tenants' own amounts first.
-    # Only the balance sits on the family head by default (personal_rent).
-    amounts = personal_direct_rent(person, period) * person(
-        "is_liable_for_household_rent", period
-    )
-    total = benunit.sum(amounts)
-    fraction = min_(1, landlord_rent / where(total > 0, total, 1))
-    balance = max_(0, landlord_rent - total)
-    personal = max_(
-        0,
-        person("personal_rent", period)
-        - amounts * benunit.project(fraction)
-        - benunit.project(balance) * person("is_benunit_head", period),
-    )
-    return landlord_rent, personal
+    # The landlord's rent comes first out of the tenants' own amounts.
+    # The survey can also put the whole bill on someone outside the tenancy.
+    # Never use an identified lodging payment to meet that bill.
+    net, paid = personal_rent_amounts(person, period)
+    liable = person("is_liable_for_household_rent", period)
+    balance = exact_pence(landlord_rent)
+    personal = max_(0, paid)
+    for amounts in (net * liable, net * ~liable):
+        total = benunit.sum(amounts)
+        fraction = min_(1, balance / where(total > 0, total, 1))
+        personal = personal + amounts * benunit.project(1 - fraction)
+        balance = max_(0, balance - total)
+    return landlord_rent, personal / 100
 
 
 class pays_rent_to_householder(Variable):

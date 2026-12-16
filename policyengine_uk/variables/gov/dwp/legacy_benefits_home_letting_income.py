@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    in_other_non_liable_family,
     joint_tenant_non_dependant_of_head,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
@@ -20,14 +21,15 @@ def pays_disregarded_rent_to_head(benunit, period, *, housing_benefit=False):
     lives_only_with_others = benunit.project(
         rent_shared_with_another_family(benunit, period)
     ) & (residence == residence.possible_values.OTHER_JOINT_OCCUPIERS)
-    non_dependant = person("is_non_dependant_of_household_head", period)
     if housing_benefit:
+        non_dependant = person("is_non_dependant_of_household_head", period)
         disregarded = non_dependant & hb_excluded_householder_rent(person, period)
     else:
-        # Welsh reg 9(3)(a) and English Default Scheme para 9(3)(a)
-        # restore joint tenants for CTR even when the HB flag is false.
+        # Welsh reg 9(3)(a) and Sch 9 para 25. A relative who pays
+        # the applicant can be a CTR non-dependant even on the tenancy.
         disregarded = (
-            non_dependant & disallowed_householder_rent(person, period)
+            in_other_non_liable_family(person, period)
+            & disallowed_householder_rent(person, period)
         ) | joint_tenant_non_dependant_of_head(person, period)
     return (
         ~person.benunit("benunit_contains_household_head", period)

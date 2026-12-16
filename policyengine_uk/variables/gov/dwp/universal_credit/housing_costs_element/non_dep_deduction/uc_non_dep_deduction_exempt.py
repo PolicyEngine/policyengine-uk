@@ -40,12 +40,12 @@ class uc_non_dep_deduction_exempt(Variable):
             < p.child_responsibility_age_limit
         )
         return (
-            # Para 16(2)(b). Only the claimant and partner share the unit's
-            # award. For anyone else use their own reported receipt.
-            where(
-                person("is_claimant_or_partner", period),
-                person.benunit("uc_non_dep_receives_pension_credit", period),
-                person("pension_credit_reported", period) > 0,
+            # Para 16(2)(b). A person's own award counts even when the
+            # survey family also contains a tenant who claims UC.
+            (person("pension_credit_reported", period) > 0)
+            | (
+                person("is_claimant_or_partner", period)
+                & person.benunit("uc_non_dep_receives_pension_credit", period)
             )
             | person("dla_sc_middle_plus", period)
             | (person("pip_dl", period) > 0)

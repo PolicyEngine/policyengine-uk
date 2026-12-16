@@ -245,6 +245,7 @@
 
 - name: Alex and Cam share a supplied amount while Bea pays a different amount
   period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
       alex: {<<: *jo_pays, age: 40}
@@ -256,8 +257,9 @@
     households:
       home: {<<: *two, members: [alex, cam, bea], rent: 12_500}
   output:
-    # UC paras 24, 35 and HB reg 12B(4). £8,000 × 1/2 and £4,500 × 1/1.
-    uc_eligible_rent: [4_000, 4_500]
+    # UC Sch 4 para 35(4). Each claim covers one of three tenants, £12,500 ÷ 3.
+    # HB reg 12B(4) follows the supplied amounts, £8,000 × 1/2 and £4,500.
+    uc_eligible_rent: [4_166.67, 4_166.67]
     housing_benefit_eligible_rent: [4_000, 4_500]
 
 - name: Lee, 18 and in sixth form, owes rent with her responsible parent
