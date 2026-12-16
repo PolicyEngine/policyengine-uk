@@ -2,9 +2,11 @@
 # reproduces the bug (.github/check_fix_pr.py; docs/engineering/skills/github-prs.md).
 #
 # The pull_request workflow uses a read-only token and needs no secrets.
-# The PR merge configuration selects the workflow; an explicit base-SHA
-# checkout supplies the trusted checker. The checker reads PR files only as
-# git objects and never executes, installs or imports PR code.
+# A PR can edit its own workflow and bypass its configured check. Review
+# edits here and to .github/check_fix_pr.py before relying on a passing result.
+# As configured, the explicit base-SHA checkout supplies the base checker.
+# The checker reads PR files as git objects, without executing, installing
+# or importing PR code.
 #
 # It also reports on merge queue groups (merge_group), so a branch rule can
 # require it with a merge queue on: a group passes, because each pull
