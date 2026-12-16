@@ -450,39 +450,58 @@ ALLOCATED_EXCLUSIONS = (
 IGNORED_EXCLUSIONS = ("marriage_allowance",)
 
 
-_tax_position = ContextVar("tax_position", default=None)
+_shared_allocation = ContextVar("shared_allocation", default=None)
 
 
 @contextmanager
-def share_allocation_in_tax_position(person, period):
-    """Share work only while pricing one fixed election counterfactual.
+def share_allocation_within_calculation(person, period):
+    """Let formulas share allocation work during one calculation of ``person``.
 
-    The branch has set all its inputs and is discarded after this comparison.
-    Both deduction formulas search for the same pair. The rate test reads the
-    same search inputs, but must still read the deductions Core actually
-    stored, including any supplied amounts and float32 rounding.
+    Open this around a single top-level calculation in an election branch,
+    once the branch holds all its inputs. The savings and dividend deductions
+    both search for the same pair, so the second formula reuses the first's
+    search, and both reuse its inputs.
 
-    Nothing is kept on a population or simulation. A child counterfactual
-    has a different population, and an ordinary calculation after an input
-    change or deletion must always read the new values.
+    Core deletes the values it has marked invalid when a top-level calculation
+    ends. So work shared beyond that point could rest on a value the next
+    calculation would work out again. Inside it, the values stay as they are.
+
+    A traced simulation shares nothing, because Core records what each value
+    was calculated from as its formula reads it. When the block ends, the work
+    is dropped, also for a copied context that outlives the block.
     """
-    token = _tax_position.set((person, period, {}))
+    if person.simulation.trace:
+        yield
+        return
+    shared = SimpleNamespace(person=person, period=period, results=[])
+    token = _shared_allocation.set(shared)
     try:
         yield
     finally:
-        _tax_position.reset(token)
+        _shared_allocation.reset(token)
+        shared.person = None
+        shared.results.clear()
 
 
-def _once_per_tax_position(function):
+def _once_per_calculation(function):
+    """Reuse ``function``'s result inside ``share_allocation_within_calculation``.
+
+    ``rules`` is the parameter object the function reads. A reform can apply
+    current-law rules in one formula and its own in another, so only a call
+    with the very same object reuses a result.
+    """
+
     @wraps(function)
-    def calculate(person, period, *args, **kwargs):
-        position = _tax_position.get()
-        if position is None or position[0] is not person or position[1] != period:
-            return function(person, period, *args, **kwargs)
-        results = position[2]
-        if function not in results:
-            results[function] = function(person, period, *args, **kwargs)
-        return results[function]
+    def calculate(person, period, rules):
+        shared = _shared_allocation.get()
+        if shared is None or shared.person is not person or shared.period != period:
+            return function(person, period, rules)
+        for known_function, known_rules, result in shared.results:
+            if known_function is function and known_rules is rules:
+                return result
+        result = function(person, period, rules)
+        shared.results.append((function, rules, result))
+        return result
 
     return calculate
 
@@ -505,7 +524,7 @@ def _tax(income, schedule):
     return sum(step * np.maximum(income - t, 0) for t, step in zip(thresholds, steps))
 
 
-@_once_per_tax_position
+@_once_per_calculation
 def _inputs(person, period, income_tax):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
@@ -1553,7 +1572,7 @@ def share_meets_marriage_allowance_rate_test(person, period, parameters):
     )[:, 0]
 
 
-@_once_per_tax_position
+@_once_per_calculation
 def allocate_deductions(person, period, parameters):
     """Deductions against savings and dividend income in the share that gives
     the least Income Tax after the Marriage Allowance (ITA 2007 s. 25(2) and

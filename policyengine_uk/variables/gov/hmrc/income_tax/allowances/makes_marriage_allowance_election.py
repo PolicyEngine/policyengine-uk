@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax_allocation import share_allocation_in_tax_position
+from policyengine_uk.utils.income_tax_allocation import (
+    share_allocation_within_calculation,
+)
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
@@ -69,9 +71,9 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
     there, so without these values the branch would make that choice again
     for the counterfactual it represents. The branch reads the simulation's
     cached arrays, copying each as it first reads it, and is dropped
-    afterwards so a later period starts from a fresh branch. Only after
-    all inputs are fixed can the two deductions share their allocation
-    search. A different cut or proposed receipt can change the share.
+    afterwards so a later period starts from a fresh branch. Within each
+    output's calculation the two deductions share one allocation search (see
+    ``share_allocation_within_calculation``).
     """
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -93,10 +95,11 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
             )
         hold(branch, period, held)
         population = branch.populations["person"]
-        with share_allocation_in_tax_position(population, period):
-            return {
-                variable: population(variable, period) for variable in BRANCH_OUTPUTS
-            }
+        outputs = {}
+        for variable in BRANCH_OUTPUTS:
+            with share_allocation_within_calculation(population, period):
+                outputs[variable] = population(variable, period)
+        return outputs
     finally:
         del simulation.branches[name]
         release(branch)

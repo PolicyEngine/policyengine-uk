@@ -39,13 +39,18 @@ generated population of couples and singles:
    drawn for each adult.
 """
 
+from contextvars import copy_context
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.model_api import YEAR, Reform, Variable
 from policyengine_core.periods import period as as_period
 
 from policyengine_uk import Simulation
+from policyengine_uk.entities import Person
 from policyengine_uk.utils import income_tax_allocation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.scenario import Scenario
@@ -56,6 +61,9 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_all
     hold,
     holds,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.meets_marriage_allowance_income_conditions import (
+    liable_only_at_marriage_allowance_rates,
+)
 
 PROPERTY_SETTINGS = settings(
     max_examples=3,
@@ -64,6 +72,10 @@ PROPERTY_SETTINGS = settings(
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
 )
 YEARS = [2026, 2027]
+DEDUCTIONS = (
+    "received_allowances_savings_income",
+    "received_allowances_dividend_income",
+)
 ELECTION = "makes_marriage_allowance_election"
 OUTPUTS = [
     ELECTION,
@@ -355,10 +367,12 @@ def test_the_election_releases_its_branches(monkeypatch):
     assert simulation.get_array("adjusted_net_income", year) is not None
 
 
-def test_each_election_position_searches_for_both_deductions_once(monkeypatch):
-    # The same couple is priced on each property route and once more on
-    # the chosen route. Each position needs its own inputs and one search,
-    # even though two deductions and the rate test read those inputs.
+def test_each_election_copy_searches_for_both_deductions_once(monkeypatch):
+    # The election is weighed on each property route and once more on the
+    # chosen route, so each position has three copies of the simulation. The
+    # two deductions in a copy share one search. The copy prepares the
+    # search's inputs once for its tax and once for its rate test, which is
+    # a separate calculation (see share_allocation_within_calculation).
     year = 2026
     sim = Simulation(situation=situation(ELECTING_COUPLE, year))
     inputs = income_tax_allocation._can_hide_an_excess
@@ -367,7 +381,7 @@ def test_each_election_position_searches_for_both_deductions_once(monkeypatch):
     searched = []
 
     def record_inputs(person, *args):
-        prepared.append(person.simulation.branch_name)
+        prepared.append(person.simulation)
         return inputs(person, *args)
 
     def record_search(*args, **kwargs):
@@ -379,7 +393,160 @@ def test_each_election_position_searches_for_both_deductions_once(monkeypatch):
     assert sim.calculate(ELECTION, year).any()
     for position in ("without_election", "relinquishing", "receiving"):
         name = f"marriage_allowance_{position}"
-        assert prepared.count(name) == searched.count(name) == 3
+        copies = {id(branch) for branch in prepared if branch.branch_name == name}
+        assert len(copies) == 3
+        for copy in copies:
+            assert [id(branch) for branch in searched].count(copy) == 1
+            assert [id(branch) for branch in prepared].count(copy) <= 2
+
+
+class current_law_rate_test(Reform):
+    """Keep current law's rate limits for the Marriage Allowance."""
+
+    def apply(self):
+        class meets_marriage_allowance_income_conditions(Variable):
+            entity = Person
+            definition_period = YEAR
+            value_type = bool
+
+            def formula(person, period, parameters):
+                current_law = person.simulation.current_law_system.parameters
+                return liable_only_at_marriage_allowance_rates(
+                    person, period, current_law
+                )
+
+        self.update_variable(meets_marriage_allowance_income_conditions)
+
+
+def test_a_reform_can_keep_current_law_limits_for_the_rate_test():
+    # A higher rate threshold of 45,000 taxes the first spouse's 39,430 at
+    # the basic rate only. Under current law's 37,700 some of it is taxed at
+    # the higher rate, so they can't receive the allowance (s. 55B(2)(b)).
+    year = 2026
+    couple = dict(
+        ELECTING_COUPLE[0],
+        adults=[
+            dict(age=40, employment_income=52_000.0),
+            dict(age=38, employment_income=12_000.0),
+        ],
+        children=[],
+    )
+    threshold = {
+        "gov.hmrc.income_tax.rates.uk[1].threshold": {
+            f"{year}-01-01.{year}-12-31": 45_000
+        }
+    }
+    sim = Simulation(
+        situation=situation([couple], year), reform=(threshold, current_law_rate_test)
+    )
+    assert sim.calculate(ELECTION, year).tolist() == [False, False]
+    assert sim.calculate("income_tax", year).tolist() == [7_886, 0]
+
+
+def test_a_value_core_deletes_is_read_again_for_the_rate_test():
+    # Core deletes a value marked invalid when the next calculation ends.
+    # Here that is the tax in each copy, so the rate test that follows works
+    # the taxpayer status out from the region: the Scottish limit, 43,662,
+    # is below the first spouse's income and the couple can't elect.
+    year = 2026
+    couple = dict(
+        ELECTING_COUPLE[0],
+        adults=[
+            dict(age=40, employment_income=46_000.0, pays_scottish_income_tax=False),
+            dict(age=38, employment_income=9_000.0, pays_scottish_income_tax=False),
+        ],
+        children=[],
+        region="SCOTLAND",
+    )
+    sim = Simulation(situation=situation([couple], year))
+    sim.invalidate_cache_entry("pays_scottish_income_tax", as_period(year))
+    assert sim.calculate(ELECTION, year).tolist() == [False, False]
+    assert sim.calculate("pays_scottish_income_tax", year).tolist() == [True, True]
+
+
+def test_a_recorded_election_shows_what_each_deduction_reads():
+    # A formula that reused the other deduction's search while Core records
+    # dependencies would show none of the values and parameters behind it.
+    year = 2026
+    couple = dict(
+        ELECTING_COUPLE[0],
+        adults=[
+            dict(age=40, employment_income=30_000.0),
+            dict(age=38, employment_income=9_000.0, dividend_income=500.0),
+        ],
+        children=[],
+    )
+    sim = Simulation(situation=situation([couple], year))
+    with sim.record_dependencies() as recorder:
+        assert sim.calculate(ELECTION, year).any()
+    recorded = {
+        variable: [
+            record
+            for key, record in recorder.record().keys.items()
+            if key.variable == variable
+            and key.branch_path
+            and key.branch_path[-1] == "marriage_allowance_receiving"
+        ]
+        for variable in DEDUCTIONS
+    }
+    for records in recorded.values():
+        assert records
+        for record in records:
+            assert "taxable_dividend_income" in {read.variable for read in record.reads}
+            assert any(
+                path.startswith("gov.hmrc.income_tax.rates")
+                for path in record.parameter_paths
+            )
+
+
+def test_shared_work_is_kept_apart_and_dropped():
+    calls = []
+
+    @income_tax_allocation._once_per_calculation
+    def work(person, period, rules):
+        calls.append((person, period, rules))
+        return object()
+
+    def population():
+        return SimpleNamespace(simulation=SimpleNamespace(trace=False))
+
+    share = income_tax_allocation.share_allocation_within_calculation
+    person, other = population(), population()
+    rules, reformed = {"limit": 1}, {"limit": 1}
+    with share(person, 2026):
+        result = work(person, 2026, rules)
+        assert work(person, 2026, rules) is result
+        # Equal rules held in another object may belong to another system.
+        for different in (
+            (other, 2026, rules),
+            (person, 2027, rules),
+            (person, 2026, reformed),
+        ):
+            assert work(*different) is not result
+        # A nested calculation shares its own work only.
+        with share(other, 2026):
+            nested = work(other, 2026, rules)
+            assert work(other, 2026, rules) is nested
+            assert work(person, 2026, rules) is not result
+        assert work(person, 2026, rules) is result
+        outliving = copy_context()
+    assert work(person, 2026, rules) is not result
+    # A context copied inside the block shares nothing after it.
+    late = outliving.run(work, person, 2026, rules)
+    assert late is not result
+    assert outliving.run(work, person, 2026, rules) is not late
+    # Nor does a later block, also after an error.
+    with pytest.raises(ZeroDivisionError):
+        with share(person, 2026):
+            failed = work(person, 2026, rules)
+            1 / 0
+    assert work(person, 2026, rules) is not failed
+    with share(person, 2026):
+        assert work(person, 2026, rules) not in (result, failed)
+    # A traced calculation repeats the work.
+    person.simulation.trace = True
+    with share(person, 2026):
+        assert work(person, 2026, rules) is not work(person, 2026, rules)
 
 
 def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
