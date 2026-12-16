@@ -35,6 +35,8 @@ from policyengine_uk.utils.supplied_inputs import (
     REQUIRED_STORED_INPUTS,
     SUPPLIED_INPUT_VARIABLES,
     _counted_input,
+    is_model_value,
+    is_supplied_input,
     latest_supplied_input_period,
     set_model_value,
     supplied_by,
@@ -237,3 +239,22 @@ def test_an_input_on_disk_under_a_memory_cache_is_supplied_but_not_counted(
     population = sim.get_variable_population(OTHER)
     assert supplied_input_periods(population, OTHER) == [source]
     np.testing.assert_array_equal(supplied_input(population, OTHER, source), [100])
+
+
+def test_a_branch_can_hold_an_unregistered_calculated_value():
+    simulation = built()
+    year = period(2025)
+    name = "net_income"
+    value = simulation.calculate(name, year)
+    branch = simulation.get_branch("holds_net_income")
+    set_model_value(branch, name, year, value)
+    assert is_model_value(branch, name, year, value)
+    population = branch.get_variable_population(name)
+    assert not is_supplied_input(population, name, year, value)
+
+    branch.set_input(name, year, value)
+    assert is_supplied_input(population, name, year, value)
+    assert not is_model_value(branch, name, year, value)
+    assert not is_supplied_input(
+        simulation.get_variable_population(name), name, year, value
+    )

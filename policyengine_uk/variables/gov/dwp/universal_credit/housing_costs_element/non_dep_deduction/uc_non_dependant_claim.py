@@ -1,134 +1,111 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependants_counted import (
-    uc_non_dependant_claim_candidates,
+    housing_claims,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    uc_commercial_payer,
 )
 
 
-def sum_by_uc_non_dependant_claim(benunit, claim, weights=None):
-    """Sum person-level weights for each assigned claim, skipping position zero."""
-    return np.bincount(claim, weights=weights, minlength=benunit.count + 1)[1:]
+def household_units(benunit):
+    """Group units stably by home. Each person gets their home's start and size."""
+    household = benunit.simulation.populations["household"]
+    home = benunit.value_from_first_person(household.members_entity_id)
+    size = np.bincount(home, minlength=household.count)
+    order = np.argsort(home, kind="stable")
+    return order, household.project(size.cumsum() - size), household.project(size)
 
 
-def assigned_from_renter_family(person, period, claim):
-    """Whether the assignment replaces the source renter's own route."""
-    rents_household = person.benunit.any(person("is_liable_for_household_rent", period))
-    return (claim > 0) & rents_household
-
-
-def uc_other_family_non_dependants(person, period):
-    """Outside non-dependants of the household's rent sharers."""
-    # The liability flags identify the rent sharers even at zero rent.
-    liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
-    return person("is_uc_non_dependant_of_household_head", period) & ~liable_family
-
-
-def uc_non_dependant_child_claim(person, period, claim):
-    """Route a non-renting family's child with an assigned claimant or partner."""
-    claimant_or_partner = person("is_claimant_or_partner", period)
-    responsible_child = (
-        person("is_child_or_qualifying_young_person_for_universal_credit", period)
-        & ~claimant_or_partner
+def sum_by_claim(benunit, period, values, local=None):
+    """Sum whole contributions, or combine incoming people with local size criteria."""
+    person = benunit.members
+    claim = person("uc_non_dependant_claim", period)
+    order, start, size = household_units(benunit)
+    assigned = (claim > 0) & (claim <= size)
+    target = order[start + where(assigned, claim - 1, 0)]
+    own = 0
+    if local is not None:
+        # Non-claimants retain their own indicative size criteria.
+        assigned &= target != benunit.members_entity_id
+        moved = (
+            assigned
+            & person.benunit.any(person("is_liable_for_household_rent", period))
+            & person.benunit("claims_universal_credit", period)
+            & person.benunit("is_uc_eligible", period)
+        )
+        own = benunit.sum(values * (local & ~moved))
+    return own + np.bincount(
+        target[assigned], values[assigned], minlength=benunit.count
     )
-    # Sch 4 para 9(2)(g) ties the child to someone in the renter's extended
-    # benefit unit. If a couple goes to two claims, use the lower position.
-    # The legislation and ADM give no order for that case.
-    parent_claim = person.benunit.min(
-        where(claimant_or_partner & (claim > 0), claim, np.inf)
-    )
-    return where(
-        responsible_child
-        & uc_other_family_non_dependants(person, period)
-        & (claim == 0)
-        & np.isfinite(parent_claim),
-        parent_claim,
-        0,
-    ).astype(int)
 
 
 class uc_non_dependant_claim(Variable):
     value_type = int
     entity = Person
-    label = "Universal Credit claim that counts this non-dependant"
+    label = "Universal Credit claim counting this non-dependant"
     documentation = (
-        "The position of the benefit unit that counts this non-dependant, "
-        "starting at one. Zero means no household rent sharer's claim counts "
-        "them through this route. Candidates are eligible Universal Credit "
-        "claims in rental tenure with household-rent liability and "
-        "would_claim_uc_housing_costs_element set, outside specified or "
-        "temporary accommodation. These criteria apply even if the "
-        "calculated element is zero. An ordinary adult follows the first "
-        "treatment input or the model's default claim order. An older foster child "
-        "who falls outside the qualifying young person definition follows "
-        "the same input among claims other than the foster family's "
-        "(paragraph 9(2)(c) and (f))."
+        "One-based position of the benefit unit in this household, or zero "
+        "if none. Each person follows their first eligible treatment. Children "
+        "and qualifying young people follow the responsible adult. If two "
+        "parents go to different claims the model assumes the earlier unit."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+    )
 
     def formula(person, period, parameters):
         benunit = person.simulation.populations["benunit"]
-        position = benunit.project(np.arange(1, benunit.count + 1))
-        counted = person.benunit("uc_non_dependants_counted", period)
-        candidates = benunit.project(uc_non_dependant_claim_candidates(benunit, period))
-        head_family = person.benunit("benunit_contains_household_head", period)
+        order, start, size = household_units(benunit)
+        direct, lodging, separate = housing_claims(benunit, period)
+        head = benunit("benunit_contains_household_head", period)
+        default = benunit("uc_non_dependants_counted", period)
+        history = person("uc_non_dependant_first_treated_by", period)
+        other = history == history.possible_values.OTHER_JOINT_OCCUPIERS
+        foster = person("is_lha_foster_child", period)
+        local = person("is_benefit_unit_non_dependant_for_universal_credit", period)
+        outside = person("is_uc_non_dependant_of_household_head", period)
+        young = person("is_child_for_universal_credit", period) | person(
+            "is_qualifying_young_person_for_universal_credit", period
+        )
+        payer = uc_commercial_payer(person, period)
+        claimant = person("is_uc_assessed_claimant", period)
+        child = (
+            person("is_child_or_qualifying_young_person_for_universal_credit", period)
+            & ~payer
+        )
+        # Keep the model's fallback for a young person heading a separate
+        # unit or one without a recorded responsible adult.
+        independent = ~young | (child & (claimant | ~person.benunit.any(claimant)))
+        pool = (outside | local | foster) & independent & ~payer
+        # A claim for a separate bill, such as lodging, keeps its own adults.
+        # A renter paying the head cannot count the payee's family (para
+        # 9(2)(e)).
+        source = benunit.members_entity_id
+        keeps_own = local & separate[source]
+        claim = np.zeros_like(source)
+        best = np.zeros_like(source)
+        # Compare one family position at a time across all homes, without
+        # forming a population-wide person-by-family matrix.
+        for slot in range(size.max(initial=0)):
+            unit = order[start + np.minimum(slot, size - 1)]
+            same = unit == source
+            eligible = direct[unit] & ~(lodging[unit] & head[source])
+            eligible &= ~((foster | claimant) & same)
+            eligible = where(keeps_own, same, eligible)
+            priority = where(other & ~head[unit], 3, where(default[unit], 2, 1))
+            choose = pool & (slot < size) & eligible & (priority > best)
+            claim[choose] = slot + 1
+            best[choose] = priority[choose]
 
-        def first_position(candidate):
-            missing = benunit.count + 1
-            first = person.household.min(where(candidate, position, missing))
-            return where(first == missing, 0, first)
-
-        default = first_position(counted)
-        first_sharer = first_position(candidates & ~head_family)
-        first_treatment = person("uc_non_dependant_first_treated_by", period)
-        # A head's claim takes the default position whenever it is a candidate.
-        preferred = where(
-            first_treatment == first_treatment.possible_values.OTHER_JOINT_OCCUPIERS,
-            first_sharer,
-            default,
+        # Para 9(2)(g). The claimant and partner are responsible, unless the
+        # only parents marked are non-dependants. The earlier unit breaks a
+        # split-parent tie.
+        parent = person("is_parent", period)
+        other_parent = person.benunit.any(parent) & ~person.benunit.any(
+            parent & claimant
         )
-        destination = where(preferred > 0, preferred, default)
-
-        in_unit = person("is_benefit_unit_non_dependant_for_universal_credit", period)
-        other_family = uc_other_family_non_dependants(person, period)
-        # Keep a lodger's or boarder's own claimant's treatment of their family.
-        own_claim = (
-            person.benunit("benunit_is_rent_liable", period)
-            & person.benunit("is_uc_eligible", period)
-            & person.benunit("claims_universal_credit", period)
-        )
-        rents_from_householder = person.benunit.any(
-            person("pays_rent_to_householder", period)
-        )
-        non_dependant = other_family | (in_unit & ~(own_claim & rents_from_householder))
-        # Para 9(2)(b): is_liable_for_household_rent already excludes the
-        # renter's own reg 3(3) partner as a member of the liable couple.
-        # A reg 3(3) partner of a non-renter can count as a non-dependant.
-        can_count = ~(
-            person("is_child_for_universal_credit", period)
-            | person("is_qualifying_young_person_for_universal_credit", period)
-            | person("is_liable_for_household_rent", period)
-            | person("is_resolved_household_head", period)
-            | person("pays_rent_to_householder", period)
-        )
-        foster_child = person("is_lha_foster_child", period)
-        # Paragraph 9(2)(c) excludes the foster parent's claim. If that claim
-        # comes first, every remaining candidate is a sharer, or the head's
-        # family is ineligible to count the household's non-dependants.
-        foster_destination = where(
-            default != position, default, first_position(candidates & ~counted)
-        )
-        next_sharer = first_position(
-            candidates & ~head_family & (position != first_sharer)
-        )
-        foster_sharer = where(first_sharer != position, first_sharer, next_sharer)
-        foster_preferred = where(
-            first_treatment == first_treatment.possible_values.OTHER_JOINT_OCCUPIERS,
-            foster_sharer,
-            foster_destination,
-        )
-        foster_claim = where(foster_preferred > 0, foster_preferred, foster_destination)
-        return where(
-            can_count,
-            where(foster_child, foster_claim, where(non_dependant, destination, 0)),
-            0,
-        )
+        responsible = where(other_parent, parent, claimant)
+        first = person.benunit.min(where(responsible & (claim > 0), claim, np.inf))
+        return where(child & ~claimant & np.isfinite(first), first, claim)

@@ -49,8 +49,8 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         renter_age = benunit.max(where(renter, person("age", period), -np.inf))
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence
-        # payment, reg 2), DLA care at the middle or highest rate, or the PIP
-        # daily living component is excepted. Other para 29 exceptions (care
+        # payment, reg 2), DLA or CDP care at the middle or highest rate, or
+        # PIP or ADP daily living is excepted. Other para 29 exceptions (care
         # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
         # are not observed.
         excepted_disabled_renter = benunit.any(
@@ -64,11 +64,10 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Paras 9(2)(f) and 28(3)-(4): the non-dependant flag counts
-            # Housing Benefit young people outside the UC definition when
-            # the assignment sends them to this claim. The responsibility
-            # proxy keeps members with no assignment, including in a
-            # boarder's or lodger's own claim or a family with no candidate.
+            # Para 28(3)-(4). A Housing Benefit young person who is not a
+            # Universal Credit qualifying young person is a non-dependant
+            # (para 9), which the household composition proxy does not
+            # identify; either way the renter is not a specified renter.
             & ~benunit(
                 "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
                 period,

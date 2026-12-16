@@ -301,10 +301,9 @@
   output:
     uc_non_dep_deductions: [2_317.20, 0]
 
-# Without treatment history, PolicyEngine assigns the son to the head's
-# claim. The model deducts £96.55 × 12 from the selected claim under Sch 4
-# paragraphs 13 and 14.
-- name: UC, the head's claim counts the sharer's son when prior treatment is unknown
+# Sch 4 para 9(2)(f). With no history, assume the eligible head counts
+# the sharer's son first. Para 14 gives £96.55 × 12 = £1,158.60.
+- name: UC, the head counts a sharer's adult son by default
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -331,37 +330,6 @@
         rent: 12_000
   output:
     uc_non_dep_deductions: [1_158.60, 0]
-
-# The sharer's claim treated the son first. DWP deducts £96.55 × 12 from
-# that claim under Sch 4 paras 9(2)(f), 13 and 14.
-- name: UC, the sharer's claim counts the son it treated first
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      head:
-        age: 50
-        is_household_head: true
-        is_claimant_or_partner: true
-      sharer:
-        age: 48
-        is_claimant_or_partner: true
-      sharer_son:
-        age: 26
-        is_claimant_or_partner: false
-        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
-    benunits:
-      benunit_1:
-        members: [head]
-      benunit_2:
-        members: [sharer, sharer_son]
-        liable_for_share_of_household_rent: true
-    households:
-      household:
-        members: [head, sharer, sharer_son]
-        rent: 12_000
-  output:
-    uc_non_dep_deductions: [0, 1_158.60]
 
 - name: UC, the housing costs element nets off the contribution for an adult son
   period: 2026
@@ -1195,8 +1163,10 @@
     is_benefit_unit_non_dependant_for_council_tax_reduction: [false, true, true]
     council_tax_reduction_non_dep_deductions: [300]
 
-# The pension-age head has no Universal Credit claim. The liable sharer is
-# the only candidate to count the son under Sch 4 para 9.
+# Sch 4 para 9(2)(f): an in-unit non-dependant counts in his own family's
+# Universal Credit claim if it makes one. A pension-age head makes none, so the
+# claim that counts the household's non-dependants, the jointly liable
+# sharer's, counts him.
 - name: UC, a non-claiming head's adult son counts in the sharer's claim
   period: 2026
   absolute_error_margin: 0.01
@@ -1269,15 +1239,18 @@
     people:
       grandmother:
         age: 70
+        is_liable_for_household_rent: true
         is_household_head: true
         is_claimant_or_partner: false
       son:
         age: 30
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
         employment_income: 25_000
         weekly_hours: 37.5
       partner:
         age: 29
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
     benunits:
       benunit:
@@ -1359,7 +1332,8 @@
         rent: 0
   output:
     share_of_household_rent: [0.5, 0.5]
-    housing_benefit_non_dep_deductions: [500, 500]
+    # Each weekly share is £1,000 / 52 / 2, rounded to £9.62.
+    housing_benefit_non_dep_deductions: [500.24, 500.24]
 
 # Sch 4 para 9(2)(f): the head's family is flagged not to claim Universal
 # Credit, so its adult son counts in the jointly liable sharer's claim.

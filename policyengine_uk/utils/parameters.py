@@ -58,6 +58,9 @@ def fiscal_year_average(param, year: int):
 
     changes = []
     for value_at_instant in param.values_list:
+        # A start in year zero can supply the opening value but never a change.
+        if value_at_instant.instant_str.startswith("0000"):
+            continue
         try:
             instant = datetime.date.fromisoformat(value_at_instant.instant_str)
         except ValueError:

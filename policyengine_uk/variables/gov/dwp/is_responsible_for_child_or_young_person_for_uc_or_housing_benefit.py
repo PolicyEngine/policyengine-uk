@@ -9,13 +9,11 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     a child or qualifying young person (UC Regs 2013 regs 4-5); Housing
     Benefit counts a child or young person, whose young-person test follows
     Child Benefit (HB Regs 2006 regs 2, 19). A Housing Benefit young person
-    who falls outside the UC qualifying young person definition counts as a
-    non-dependant under Sch 4 para 9. lha_renter_has_non_dependant identifies
-    them when uc_non_dependant_claim assigns them to a household-rent claim.
-    Under para 9(2)(f), the legacy and age-16 proxies leave out people another
-    claim counts. They still cover members with no assignment, such as
-    those in a boarder's or lodger's own claim or in a family with no
-    candidate claim.
+    who is not a UC qualifying young person is, under UC, a non-dependant
+    (UC Sch 4 para 9), which the household composition proxy
+    (lha_renter_has_non_dependant) does not identify. Either way the renter
+    is not limited to the shared accommodation rate (UC Sch 4 para
+    28(3)-(4)), so the UC test reads responsibility under either scheme.
     Housing Benefit's own test does not read this: housing_benefit_LHA_category
     reads is_housing_benefit_young_individual (is_single_person and age) and
     housing_benefit_has_non_dependant (HB reg 13D(2)(a)(i)). The benefit
@@ -24,9 +22,10 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
 
     The UC test includes reg 5(1)(a), which makes a 16-year-old a qualifying
     young person until the 1 September after their 16th birthday, whatever
-    their education. The annual age-16 proxy also counts any 16-year-old
-    benefit-unit member other than the claimant or partner unless another
-    claim counts them.
+    their education. Housing Benefit's young person follows Child Benefit,
+    whose school-leaver rules (Child Benefit (General) Regulations 2006 regs 4,
+    5 and 7) are not modelled, so a 16-year-old in the benefit unit who is not
+    a claimant or partner also counts here for the year.
     """
 
     value_type = bool
@@ -34,36 +33,36 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     label = "Responsible for a child or young person (UC or Housing Benefit)"
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/28",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
-        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
     )
 
     def formula(benunit, period, parameters):
         person = benunit.members
         age = person("age", period)
-        claim = person("uc_non_dependant_claim", period)
-        own_position = benunit.project(np.arange(1, benunit.count + 1))
-        # Sch 4 para 9(2)(f): leave out a person another claim counts.
-        counted_elsewhere = (claim > 0) & (claim != own_position)
-        sixteen = (
-            (age >= 16)
-            & (age < 17)
-            & ~person("is_claimant_or_partner", period)
-            & ~counted_elsewhere
-        )
-        legacy_person = person("is_child_or_young_person_for_legacy_benefits", period)
-        legacy_before = benunit(
-            "is_responsible_for_child_or_young_person_for_legacy_benefits", period
-        )
-        moved_legacy = benunit.any(legacy_person & counted_elsewhere)
-        remaining_legacy = benunit.any(legacy_person & ~counted_elsewhere)
-        legacy = legacy_before & (~moved_legacy | remaining_legacy)
-        return (
+        sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+        responsible = (
             benunit(
                 "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
                 period,
             )
-            | legacy
+            | benunit(
+                "is_responsible_for_child_or_young_person_for_legacy_benefits", period
+            )
             | benunit.any(sixteen)
         )
+        # Paras 9(2)(g) and 28(3). A child counted with a non-dependant
+        # parent is that parent's responsibility, even in a renter's unit.
+        child = (age < 16) & (person("uc_non_dependant_claim", period) > 0)
+        renter = benunit.any(person("is_liable_for_household_rent", period))
+        remaining = sixteen | (
+            ~child
+            & (
+                person(
+                    "is_child_or_qualifying_young_person_for_universal_credit", period
+                )
+                | person("is_child_or_young_person_for_legacy_benefits", period)
+            )
+        )
+        return responsible & (~renter | ~benunit.any(child) | benunit.any(remaining))

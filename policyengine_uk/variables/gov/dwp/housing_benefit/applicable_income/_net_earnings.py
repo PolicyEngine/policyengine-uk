@@ -1,4 +1,123 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic.country import Country
+
+HB_STATUTORY_PAY = [
+    "statutory_sick_pay",
+    "statutory_maternity_pay",
+    "statutory_paternity_pay",
+]
+
+
+def _legacy_payroll_report(
+    person,
+    period,
+    parameters,
+    statutory_pay_is_earnings,
+    pension_contribution_deduction_rate,
+):
+    """Return each report and whether it applies to both income and earnings."""
+    reported = person("employment_income_tax_paid", period)
+    valid_report = np.isfinite(reported) & (reported >= 0)
+    if not valid_report.any():
+        return reported, valid_report
+
+    has_earnings = person("employment_income", period) > 0
+    statutory_pay = person("employment_benefits", period)
+    if statutory_pay_is_earnings:
+        has_earnings |= statutory_pay > 0
+    else:
+        # Income Support counts each payment separately as other income,
+        # even when the employment_benefits aggregate is overridden.
+        has_earnings &= statutory_pay == 0
+        for payment in HB_STATUTORY_PAY:
+            has_earnings &= person(payment, period) == 0
+    country = person.household("country", period)
+    in_great_britain = (
+        (country == Country.ENGLAND)
+        | (country == Country.SCOTLAND)
+        | (country == Country.WALES)
+    )
+    # Keep the existing split where trade also contributes to earnings.
+    can_use_report = (
+        has_earnings
+        & (person("self_employment_income", period) == 0)
+        & in_great_britain
+        & valid_report
+    )
+    if not can_use_report.any():
+        return reported, can_use_report
+
+    if statutory_pay_is_earnings:
+        # Pension-age HB reg 27 keeps Pension Credit's assessment. A report
+        # would reduce only the extra earnings disregard on this route.
+        savings_credit_only = person.benunit(
+            "housing_benefit_pension_age_regulations_apply", period
+        ) & person.benunit("in_receipt_of_savings_credit_only", period)
+        can_use_report &= ~savings_credit_only
+
+    # The applicable-income estimate can include tax on other income and
+    # charges caused by earnings. In that case keep both estimates, so a
+    # report cannot reduce just the earnings disregard.
+    p = parameters(period)
+    other_tax = (person("income_tax_charges", period) != 0) | (
+        person("legacy_means_test_uncounted_income_tax_without_earnings", period) != 0
+    )
+    for component in p.gov.hmrc.income_tax.adjusted_net_income_components:
+        if component != "taxable_employment_income":
+            other_tax |= person(component, period) != 0
+    if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        other_tax |= person("basic_income", period) != 0
+    # Limit both uses of the report to the person's remaining earnings.
+    # HB counts the individual statutory payments in applicable income,
+    # even if the employment_benefits aggregate has been overridden.
+    earnings = person("employment_income", period)
+    if statutory_pay_is_earnings:
+        earnings = earnings + add(person, period, HB_STATUTORY_PAY)
+    class_1 = add(person, period, ["ni_class_1_employee"])
+    pension = (
+        person("pension_contributions", period) * pension_contribution_deduction_rate
+    )
+    remaining = max_(0, earnings - class_1 - pension)
+    return min_(reported, remaining), can_use_report & ~other_tax
+
+
+def legacy_applicable_income_tax(
+    benunit,
+    period,
+    parameters,
+    pension_contribution_deduction_rate,
+    statutory_pay_is_earnings,
+    estimated_tax=None,
+):
+    """Claimant and partner's tax deduction for HB or Income Support.
+
+    ``estimated_tax`` takes a mask of people and returns each benefit unit's
+    estimated deduction for them. Housing Benefit passes one that adjusts the
+    tax on Part 2 capital income.
+    """
+    person = benunit.members
+    members = person("is_claimant_or_partner", period)
+    if estimated_tax is None:
+        estimate = person("legacy_means_test_deducted_income_tax", period)
+
+        def estimated_tax(people):
+            return benunit.sum(estimate * people)
+
+    reported, use_report = _legacy_payroll_report(
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings,
+        pension_contribution_deduction_rate,
+    )
+    # A report by someone outside the assessment changes nothing.
+    use_report = use_report & members
+    # With estimates alone, a Step 7 charge can move between the two
+    # partners, so floor only their combined deduction. A report replaces its
+    # person's whole estimate, and the floor then stops a partner's negative
+    # estimate from cancelling tax withheld from that person's pay.
+    estimated = max_(0, estimated_tax(members & ~use_report))
+    return estimated + benunit.sum(where(use_report, reported, 0))
 
 
 def person_net_earnings(
@@ -6,6 +125,9 @@ def person_net_earnings(
     period,
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings=True,
+    *,
+    use_reported_employment_tax=False,
+    parameters=None,
 ):
     """A person's net earnings under the legacy means tests' earnings rules.
 
@@ -37,7 +159,7 @@ def person_net_earnings(
     of the Class 1 base (ni_class_1_income). Pension
     contributions are not split between earnings and sick/leave pay.
 
-    The existing tax-attribution approximation uses earnings' share of an
+    The fallback tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
     before the Winter Fuel Payment charge. This is independent of the income
     tax definition of total_income and its component list. Benefits in kind
@@ -46,7 +168,13 @@ def person_net_earnings(
     the base, though not in the earnings themselves. Housing Benefit
     (housing_benefit_net_earnings), Council Tax Reduction
     (council_tax_reduction_net_earnings) and Income Support
-    (income_support_net_earnings) use these deductions.
+    (income_support_net_earnings) use these deductions. In Great Britain,
+    HB and IS use reported payroll tax only when the same report replaces
+    the person's estimated tax in applicable income. Other taxable income
+    or charges included in the estimate leave both estimates in place.
+    Council Tax Reduction uses the estimate in this helper. In Wales and
+    Scotland, the working-age schemes take Universal Credit recipients'
+    earnings from Universal Credit, including any qualifying payroll report.
     """
     employment_income = person("employment_income", period)
     self_employment_income = person("self_employment_income", period)
@@ -90,6 +218,15 @@ def person_net_earnings(
     # payment and is not deducted from earnings.
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
     income_tax = tax * min_(earnings_share, 1)
+    if use_reported_employment_tax:
+        reported, use_report = _legacy_payroll_report(
+            person,
+            period,
+            parameters,
+            statutory_pay_is_earnings,
+            pension_contribution_deduction_rate,
+        )
+        income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
             person, period, ["ni_class_1_employee", "ni_class_2", "ni_class_4"]

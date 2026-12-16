@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     in_other_non_liable_family,
+    joint_tenant_non_dependant_of_head,
 )
 
 
@@ -17,7 +18,8 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         "a boarder's or lodger's adult son. Someone jointly and severally "
         "liable for the council tax with the applicant (a joint tenant or "
         "other sharer of the rent) and a boarder or lodger who pays the "
-        "applicant are not non-dependants."
+        "applicant are normally excluded. A joint tenant paying a resident "
+        "close relative or paying non-commercially counts for the payee."
     )
     definition_period = YEAR
     reference = (
@@ -37,4 +39,5 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         in_unit = person(
             "is_benefit_unit_non_dependant_for_council_tax_reduction", period
         )
-        return (person("age", period) >= 18) & (other_family | in_unit)
+        joint_tenant = joint_tenant_non_dependant_of_head(person, period)
+        return (person("age", period) >= 18) & (other_family | in_unit | joint_tenant)
