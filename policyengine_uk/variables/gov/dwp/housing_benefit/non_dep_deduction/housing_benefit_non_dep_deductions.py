@@ -21,9 +21,11 @@ class housing_benefit_non_dep_deductions(Variable):
         "and one for each other non-dependant. The council apportions each "
         "between the joint occupiers the non-dependant normally resides with "
         "by their shares of the rent. The residence input also applies "
-        "within a joint tenant's benefit unit. By default all tenants "
-        "share the deduction. Round each occupier's share of each weekly "
-        "deduction to the nearest penny (half up) before adding them. "
+        "within a joint tenant's benefit unit. A tenant paying the head "
+        "commercially bears no deduction for the head's household. A "
+        "family on a separate tenancy bears its own non-dependants' "
+        "deductions. Round each occupier's share of each weekly deduction "
+        "to the nearest penny (half up) before adding them. "
         "An occupier bearing a whole deduction pays it unrounded. An exempt "
         "claimant or partner incurs no deduction. A boarder or lodger bears "
         "none, even for a non-dependant in "
@@ -97,9 +99,19 @@ class housing_benefit_non_dep_deductions(Variable):
         from_joint_occupiers = housing_benefit_deductions_by_share(
             benunit, period, counted, other_only
         )
-        # A boarder or lodger, with no share of the rent, bears none, even
-        # for a non-dependant in its own benefit unit (see the documentation).
+        # HB regs 3(4) and 74(5). A family with a tenancy of its own
+        # bears the whole deduction for its own non-dependants. A boarder
+        # or lodger paying only the householder has no separate tenancy.
+        separate_tenancy = (
+            benunit("benunit_is_liable_for_household_rent", period)
+            & ~benunit.any(person("is_liable_for_household_rent", period))
+            & (benunit("share_of_household_rent", period) == 0)
+        )
+        own = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+        total = where(
+            separate_tenancy, benunit.sum(deductions * own), from_joint_occupiers
+        )
         claimant_exempt = benunit(
             "housing_benefit_non_dep_deductions_claimant_exempt", period
         )
-        return where(claimant_exempt, 0, from_joint_occupiers)
+        return where(claimant_exempt, 0, total)

@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
+    hb_commercial_payer,
 )
 
 
@@ -232,6 +233,39 @@ def council_tax_reduction_deductions_by_residence(
     return total
 
 
+def housing_benefit_non_dependants_by_residence(
+    benunit, period, tenant_family, values, other_only
+):
+    """Group non-dependant flags or deductions by the claims they count for.
+
+    Return the values shared by all tenants and pairs of tenants and values
+    for those who count for only some of them.
+    """
+    person = benunit.members
+    # HB reg 3(2)(e)(ii)-(iii). A claimant or partner paying the head
+    # commercially excludes the head and members of the head's household.
+    # Reg 13D(12) counts occupiers separately for bedrooms.
+    pays_head = tenant_family & benunit.any(
+        person("is_claimant_or_partner", period) & hb_commercial_payer(person, period)
+    )
+    landlord_household = person.benunit(
+        "benunit_contains_household_head", period
+    ) & person.household.any(benunit.project(pays_head))
+    ordinary = values * ~landlord_household
+    every = resides_with_every_joint_occupier(benunit, period, tenant_family)
+    groups = list(
+        _deductions_by_residence(benunit, period, ordinary, other_only, tenant_family)
+    )
+    if landlord_household.any():
+        residence = person.benunit("non_dependant_normally_resides_with", period)
+        for value, tenants in _joint_occupiers_by_residence(
+            benunit, period, tenant_family
+        ):
+            members = landlord_household & (residence == value)
+            groups.append((tenants & ~pays_head, values * members))
+    return ordinary * every, groups
+
+
 def housing_benefit_deductions_by_share(benunit, period, deductions, other_only):
     """For each family, its part of the Housing Benefit deductions for the
     household's non-dependants (``deductions`` and ``other_only``, as for
@@ -248,13 +282,13 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     share = benunit("share_of_household_rent", period)
     liable = person("is_liable_for_household_rent", period)
     tenant_family = benunit.any(liable)
-    every = resides_with_every_joint_occupier(benunit, period, tenant_family)
+    shared, groups = housing_benefit_non_dependants_by_residence(
+        benunit, period, tenant_family, deductions, other_only
+    )
     # The shares are 32-bit numbers. Use the most they allow, so as not to
     # round an exact half penny down.
-    parts = [(deductions * every, min_(upper_bound(share), 1) * (share > 0))]
-    for joint_occupier, amounts in _deductions_by_residence(
-        benunit, period, deductions, other_only, tenant_family
-    ):
+    parts = [(shared, min_(upper_bound(share), 1) * (share > 0))]
+    for joint_occupier, amounts in groups:
         share_of_joint_occupiers = _household_total_over_families(
             benunit, period, share, joint_occupier
         )

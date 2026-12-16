@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    non_dependants_residing_with,
+    housing_benefit_non_dependants_by_residence,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
@@ -30,14 +30,15 @@ def has_resident_non_dependant(benunit, period, include=True):
     person = benunit.members
     liable = benunit.any(person("is_liable_for_household_rent", period))
     shared, commercial = housing_benefit_non_dependants(person, period)
-    residents = non_dependants_residing_with(benunit, period, shared & include)
-    other_tenant = ~benunit("benunit_contains_household_head", period)
-    paying = benunit.any(person.household.any(commercial & include))
+    every, groups = housing_benefit_non_dependants_by_residence(
+        benunit, period, liable, shared & include, commercial & include
+    )
+    residents = benunit.any(person.household.any(every))
+    for tenants, members in groups:
+        residents = residents | (tenants & benunit.any(person.household.any(members)))
     # A lodger, boarder or family with a separate bill counts only its own.
     own = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
-    return where(
-        liable, (residents > 0) | (other_tenant & paying), benunit.any(own & include)
-    )
+    return where(liable, residents, benunit.any(own & include))
 
 
 class housing_benefit_has_non_dependant(Variable):
@@ -51,9 +52,11 @@ class housing_benefit_has_non_dependant(Variable):
         "relative recorded in one joint tenant's benefit unit can be, for "
         "every tenant they normally live with: by default all of them, or "
         "those non_dependant_normally_resides_with names (reg 3(1) and (4)). "
-        "Each of those tenants also counts them as an occupier under reg "
-        "13D(12). A lodger, a boarder or a family with a tenancy of its own "
-        "counts only the non-dependants in its own benefit unit."
+        "A tenant paying the head commercially excludes members of the "
+        "head's household (reg 3(2)(e)(iii)) even when they count as "
+        "occupiers under reg 13D(12). A lodger, a boarder or a family "
+        "with a tenancy of its own counts only the non-dependants in "
+        "its own benefit unit."
     )
     definition_period = YEAR
     reference = (

@@ -22,7 +22,8 @@ Invariants, each over generated families and the explicit examples:
    that rate. Where they differ, the old rate was the scheme the family
    claimed under for a reg. 3(3) single claim (legacy: Housing Benefit;
    otherwise Universal Credit), and otherwise the family rate whenever
-   either scheme gave it (the old test took responsibility under either).
+   either scheme gave it. The old test counted a non-claimant aged 16
+   for the whole year even when neither scheme counted a young person.
 2. Exceptions. With nobody at State Pension age and no armed forces
    independence payment: where the schemes agree, the old exception is
    theirs; with no reg. 3(3) single claim, the old exception is exactly the
@@ -97,11 +98,19 @@ def _single_claim_in_shared_rules(benunit, period):
 
 
 def _responsible_in_shared_rules(benunit, period):
-    # The historical comparison combined UC reg 5 and HB reg 19.
-    return benunit(
-        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-        period,
-    ) | benunit("is_responsible_for_child_or_young_person_for_legacy_benefits", period)
+    person = benunit.members
+    age = person("age", period)
+    sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+    return (
+        benunit(
+            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+            period,
+        )
+        | benunit(
+            "is_responsible_for_child_or_young_person_for_legacy_benefits", period
+        )
+        | benunit.any(sixteen)
+    )
 
 
 def _other_member_in_shared_rules(person, period):
@@ -445,6 +454,7 @@ def families(draw):
             dict(
                 age=draw(st.integers(0, 19)),
                 in_education=draw(st.booleans()),
+                before_september=draw(st.booleans()),
             )
             for _ in range(draw(st.integers(0, 3)))
         ],
@@ -537,6 +547,11 @@ def example_families():
         # A single claimant earning between the 2025-26 and 2026-27 earnings
         # thresholds (10,152 and 10,572): no earnings exception in 2026.
         family(adult_inputs(40, employment_income=10_400.0)),
+        # A 16-year-old school leaver past the first September.
+        family(
+            adult_inputs(33),
+            children=[dict(age=16, in_education=False, before_september=False)],
+        ),
     ]
 
 
@@ -570,6 +585,12 @@ def situation(population, year=PERIOD):
                     else "NOT_IN_EDUCATION"
                 },
             }
+            if child["age"] == 16:
+                # Annual ages put every 16-year-old before the cut-off
+                # unless the birthday test is supplied directly.
+                people[name]["is_before_first_september_following_16th_birthday"] = {
+                    year: child["before_september"]
+                }
             if child["age"] == 19 and child["in_education"]:
                 # Started at 17 and past UC's terminal date: a Child Benefit
                 # (HB) young person but not a UC qualifying young person.
@@ -649,7 +670,9 @@ CATEGORIES = ["LHA_category", "housing_benefit_LHA_category", "reference_LHA_cat
 
 @cache
 def _reference_template():
-    return Simulation(situation={"people": {"renter": {"age": 33}}}, reform=REFERENCE)
+    return Simulation(
+        situation={"people": {"renter": {"age": {PERIOD: 33}}}}, reform=REFERENCE
+    )
 
 
 def calculate(population):
@@ -885,7 +908,17 @@ def test_examples_reach_the_cases():
         hb_lcwra,
         hb_floor,
         earner_in_gap,
-    ) = range(9)
+        school_leaver,
+    ) = range(10)
+    # Both young person tests have ended. The shared cap still counted
+    # every 16-year-old who was neither claimant nor partner.
+    assert not v[
+        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit"
+    ][school_leaver]
+    assert not v["is_responsible_for_child_or_young_person_for_legacy_benefits"][
+        school_leaver
+    ]
+    assert not v["reference_is_benefit_cap_single_claimant_rate"][school_leaver]
     # Reg. 3(3): single for UC, a couple for HB, whatever the legacy claim.
     for i in (uc_family, legacy_family):
         assert v["uc_member_of_couple_claims_as_single_person"][i]

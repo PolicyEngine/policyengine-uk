@@ -46,12 +46,11 @@ def housing_benefit_occupiers_total(benunit, period):
     housing_benefit_other_occupiers)."""
     person = benunit.members
     liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
-    # Reg 13D(12) excludes the other joint tenant, not an adult lodger
-    # recorded in that tenant's unit. Count the lodger among the shared
-    # occupiers instead of counting them a second time in their own unit.
+    # Reg 13D(3)(b) and (12). A commercial subtenant occupies the home
+    # even if they are a young person in a joint tenant's family. Count
+    # them once among the shared occupiers.
     lodger = (
         liable_family
-        & ~person("is_child_or_qualifying_young_person_for_child_benefit", period)
         & separate_lodger_liability(person, period)
         & hb_commercial_payer(person, period)
     )
