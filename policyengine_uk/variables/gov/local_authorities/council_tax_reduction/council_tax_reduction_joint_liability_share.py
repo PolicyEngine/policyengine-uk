@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_newham_area,
     is_oxford_working_age,
 )
 from policyengine_uk.variables.household.demographic.highest_education import (
@@ -7,16 +8,40 @@ from policyengine_uk.variables.household.demographic.highest_education import (
 )
 
 
-def is_student_excluded_from_council_tax_reduction(person, period):
-    """Whether the scheme excludes this person as a full-time student (Default
-    Scheme Sch para 75(1)), who then can't claim on a shared liability and
-    isn't counted among the people who share it (SI 2012/2885 Sch 1 para
-    7(5)). The model takes a person in higher education as one, and a person
-    in any education marked as on a full-time course."""
-    in_education = person("current_education", period) != EducationType.NOT_IN_EDUCATION
-    return person("in_HE", period) | (
-        person("is_in_full_time_education", period) & in_education
+def is_full_time_student_non_dep(person, period):
+    """Housing Benefit uses enrolment as its proxy for full-time study."""
+    return (person("current_education", period) != EducationType.NOT_IN_EDUCATION) | (
+        person("in_HE", period)
     )
+
+
+def is_full_time_ctr_student(person, period):
+    # Merton paras 30(7)(c) and 73. A full-time course in further education
+    # also counts when the level is supplied only through in_FE.
+    return is_full_time_student_non_dep(person, period) | (
+        person("in_FE", period) & person("is_in_full_time_education", period)
+    )
+
+
+def is_student_excluded_from_council_tax_reduction(person, period):
+    """Whether the student is excluded from a claim and its liability split."""
+    # Enrolment alone can include part-time courses. For shared liability
+    # require higher education or confirmation that the course is full time.
+    student = is_full_time_ctr_student(person, period) & (
+        person("in_HE", period) | person("is_in_full_time_education", period)
+    )
+    if not student.any():
+        return student
+    # Merton paras 74 and 75 apply to working-age applicants. An independent
+    # student tenant can still share a pensioner's benefit unit.
+    pensioner = person("is_council_tax_reduction_applicant_or_partner", period) & (
+        person.benunit("council_tax_reduction_pensioner", period)
+    )
+    # Newham paras 24 and 29(5) both refer to para 75, which is blank.
+    newham = is_newham_area(
+        person.household("local_authority", period), person.household("country", period)
+    )
+    return student & ~pensioner & ~newham
 
 
 def oxford_working_age_scheme(benunit, period):
@@ -84,10 +109,10 @@ class council_tax_reduction_joint_liability_share(Variable):
         "equally between them. The people jointly liable are those the model "
         "treats as liable for the council tax "
         "(council_tax_reduction_liable_person), including adults explicitly "
-        "identified as independent joint tenants. The model takes a person "
-        "as an excluded full-time student if they are in higher education "
-        "(in_HE), or in any education on a full-time course "
-        "(is_in_full_time_education). Oxford's "
+        "identified as independent joint tenants. The student exclusion "
+        "applies to working-age claims outside Newham. It covers higher "
+        "education (in_HE) and full-time study recorded through "
+        "current_education or in_FE. Oxford's "
         "working-age scheme leaves the applicant's own partner out of the "
         "number the tax is divided by, and counts every couple once when it "
         "divides a deduction. The other schemes use a share per liable person "
@@ -105,6 +130,9 @@ class council_tax_reduction_joint_liability_share(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/75",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.legislation.gov.uk/wsi/2013/3029",
         "https://www.legislation.gov.uk/ssi/2021/249",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",

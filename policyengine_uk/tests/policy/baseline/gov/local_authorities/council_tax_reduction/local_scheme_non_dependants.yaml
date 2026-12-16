@@ -2385,3 +2385,216 @@
   output:
     council_tax_reduction_claimant_benunit: [true, false]
     council_tax_reduction: 1_800
+
+- name: Merton pays a pensioner in full-time further education her half of the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &studying_owner
+    people:
+      head: &studying_head
+        age: 72
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+        current_education: POST_SECONDARY
+        in_FE: true
+        is_in_full_time_education: true
+      owner: &joint_owner
+        <<: *other_tenant
+        council_tax_reduction_liable_person: true
+    benunits:
+      head_family: &claiming_owner
+        members: [head]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 0
+      owner_family: &non_claiming_owner
+        members: [owner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home: &owned_home
+        <<: *shared_home
+        members: [head, owner]
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # Merton paras 13, 29(3), 32 and 74. The pensioner gets £1,800 / 2.
+    council_tax_reduction: 900
+
+- name: Maidstone caps a part-time student's report beside a pensioner's award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *applicant
+        age: 72
+        council_tax_reduction_liable_person: true
+      owner:
+        <<: *joint_owner
+        current_education: POST_SECONDARY
+        in_FE: true
+        is_in_full_time_education: false
+        council_tax_benefit_reported: 1_200
+      student:
+        <<: *studying_head
+        age: 25
+        is_household_head: false
+        council_tax_benefit_reported: 0
+    benunits:
+      head_family: *claiming_owner
+      owner_family:
+        members: [owner]
+        would_claim_uc: false
+      student_family:
+        members: [student]
+        would_claim_uc: false
+    households:
+      home:
+        <<: *owned_home
+        members: [head, owner, student]
+        local_authority: MAIDSTONE
+  output:
+    # SI 2012/2885 Sch 1 para 7(3)-(5). Two £900 shares leave £900
+    # for the report after the pensioner's £900 award.
+    council_tax_reduction: 1_800
+
+- name: Newham pays a full-time student 70 percent of her share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *studying_owner
+    people:
+      head:
+        <<: *studying_head
+        age: 25
+      owner: *joint_owner
+    households:
+      home:
+        <<: *owned_home
+        local_authority: NEWHAM
+  output:
+    # Newham paras 24 and 29(5) refer to the blank para 75.
+    # Paras 16, 29 and 32 give 70% × (£1,800 / 2) = £630.
+    council_tax_reduction: 630
+
+- name: Merton recognises a joint tenant in full-time further education without current_education
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_tenant
+    people:
+      <<: *student_tenant_people
+      son:
+        <<: *student_son
+        in_HE: false
+        in_FE: true
+        is_in_full_time_education: true
+  output:
+    # Merton paras 29(4)-(5), 73 and 75. Only the couple count, so
+    # they keep 100% of £1,800.
+    council_tax_reduction: 1_800
+
+- name: Merton makes no deduction for a working son in full-time further education
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_and_son
+    people:
+      parent: *parent
+      son:
+        <<: *working_son
+        in_FE: true
+        is_in_full_time_education: true
+  output:
+    # Merton paras 30(7)(c) and 73. The student exemption removes
+    # the £13.30 × 52 deduction, leaving £1,800.
+    council_tax_reduction: 1_800
+
+- name: Merton assigns a worker living only with the blind head to that head despite a student's rent flag
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *applicant
+        is_blind: true
+        council_tax_reduction_liable_person: true
+      tenant: *joint_owner
+      worker: *worker
+      student:
+        age: 25
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+        in_HE: true
+    benunits:
+      family: *claiming_owner
+      other: *other_unit
+      workers:
+        members: [worker, student]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        <<: *shared_home
+        members: [head, tenant, worker, student]
+        council_tax: 1_200
+  output:
+    # Merton paras 29(5) and 30(5)-(6). Only the blind head hosts
+    # the worker and is exempt. Each tenant gets £1,200 / 2.
+    council_tax_benefit: [600, 600, 0]
+    council_tax_reduction: 1_200
+
+- name: Merton deducts for a commercial lodger who pays only the excluded student owner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *studying_head
+        age: 25
+      owner: *joint_owner
+      lodger:
+        <<: *worker
+        is_claimant_or_partner: true
+        pays_rent_to_householder: true
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family:
+        <<: *claiming_owner
+        would_claim_council_tax_reduction: false
+      owner_family:
+        <<: *non_claiming_owner
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 0
+      lodger_family:
+        members: [lodger]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
+    households:
+      home:
+        <<: *owned_home
+        members: [head, owner, lodger]
+        council_tax: 1_383.20
+  output:
+    # Merton paras 9(2)(e), 29(5) and 30. The lodger pays only the
+    # student, so the other owner gets £1,383.20 - 52 × £13.30.
+    council_tax_reduction: 691.60
+
+- name: Merton keeps the exemption for suspended lower-rate DLA care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_and_son
+    people:
+      parent:
+        <<: *parent
+        dla_sc_category: LOWER
+        dla_sc: 0
+      son: *working_son
+  output:
+    # Merton para 30(6)(b)(ii) covers every care rate. No deduction
+    # of £13.30 × 52 applies, so the parent keeps £1,800.
+    council_tax_reduction: 1_800

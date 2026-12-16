@@ -19,12 +19,12 @@ class council_tax_reduction_claimant_benunit(Variable):
         "owned or rented) as that resident, and families liable for a share "
         "of the household's rent as jointly liable with the head's family. "
         "Each benefit unit can claim through a liable applicant or "
-        "partner aged 18 or over. An independent joint tenant can enter "
-        "the liability calculation through council_tax_reduction_liable_person. "
-        "For shared liability the model applies the full-time student "
-        "exclusion to the applicant and partner. "
-        "Joint owners in separate families, and dwellings where the owner "
-        "rather than a resident is liable, are not identified."
+        "partner aged 18 or over. Explicit liability through "
+        "council_tax_reduction_liable_person identifies independent joint "
+        "tenants and joint owners in separate families. For shared liability "
+        "the model applies the scheme's student exclusion to the applicant "
+        "and partner. It does not identify dwellings where a non-resident "
+        "owner is liable."
     )
     definition_period = YEAR
     reference = (
@@ -48,12 +48,9 @@ class council_tax_reduction_claimant_benunit(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # The head's family and families liable for a share of the rent claim,
-        # each through a member treated as liable (aged 18 or over).
         liable = person("council_tax_reduction_liable_person", period)
-        # Where the rent is shared, a full-time student is excluded from
-        # entitlement (Default Scheme Sch para 75(1)), so a family there
-        # claims through a liable non-student.
+        # A joint claim needs a liable applicant or partner whom the
+        # scheme does not exclude as a student.
         excluded_student = person.household(
             "council_tax_reduction_claims_are_joint", period
         ) & is_student_excluded_from_council_tax_reduction(person, period)

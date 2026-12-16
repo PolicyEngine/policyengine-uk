@@ -4,6 +4,8 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     has_earned_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_full_time_ctr_student,
+    is_full_time_student_non_dep as is_full_time_student_non_dep,
     is_student_excluded_from_council_tax_reduction,
     joint_liability_part,
     oxford_working_age_scheme,
@@ -15,13 +17,11 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
     council_tax_reduction_deductions_by_residence,
     resides_with_every_joint_occupier,
 )
-from policyengine_uk.variables.household.demographic.highest_education import (
-    EducationType,
-)
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
     ctr_commercial_payer,
     disallowed_householder_rent,
+    householder_rent_facts_known,
 )
 
 
@@ -50,6 +50,27 @@ def joint_tenant_non_dependant_of_head(person, period):
     )
 
 
+def lodges_with_excluded_student_owner(person, period):
+    # Merton paras 9(2)(e) and 29(5). If the student whom the lodger
+    # pays cannot claim, the other owner bears the whole deduction.
+    known = householder_rent_facts_known(person, period)
+    if not known.any():
+        return known
+    residence = person.benunit("non_dependant_normally_resides_with", period)
+    claimant = person.benunit("council_tax_reduction_claimant_benunit", period)
+    head = person("is_resolved_household_head", period)
+    excluded_owner = (
+        head & person("council_tax_reduction_liable_person", period) & ~claimant
+    )
+    return (
+        known
+        & ~person("is_liable_for_household_rent", period)
+        & (residence == residence.possible_values.EVERY_JOINT_OCCUPIER)
+        & person.household.any(excluded_owner)
+        & person.household.any(claimant)
+    )
+
+
 def in_other_non_liable_family(person, period):
     """Whether an adult outside the liable families could be a non-dependant
     of at least one applicant (SI 2012/2885 reg 9(2)(a), (d)-(e) and the Welsh
@@ -61,14 +82,8 @@ def in_other_non_liable_family(person, period):
         & (
             ~ctr_commercial_payer(person, period)
             | commercial_payer_to_head_only(person, period)
+            | lodges_with_excluded_student_owner(person, period)
         )
-    )
-
-
-def is_full_time_student_non_dep(person, period):
-    # Enrolment is the model's proxy for full-time study.
-    return (person("current_education", period) != EducationType.NOT_IN_EDUCATION) | (
-        person("in_HE", period)
     )
 
 
@@ -124,7 +139,12 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
         is_independent_ctr_joint_tenant(person, period)
         & ~is_student_excluded_from_council_tax_reduction(person, period)
     )
-    every = resides_with_every_joint_occupier(benunit, period, independent)
+    # A rent flag cannot make the family a host if its only liable
+    # applicant is an excluded student (Merton paras 29(5) and 30(5)).
+    sharers = shares_rent_with_head(benunit, period, independent) & (
+        benunit("council_tax_reduction_claimant_benunit", period) | independent
+    )
+    every = resides_with_every_joint_occupier(benunit, period, sharers)
     in_household = benunit.max(person.household.sum(counted * every))
     own = where(benunit.any(every), family_amount, 0)
     share = where(
@@ -138,7 +158,7 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
         period,
         counted,
         family_head * benunit.project(other_only),
-        additional_sharers=independent,
+        sharers=sharers,
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 
@@ -397,7 +417,7 @@ def normal_gross_income_non_dep_deduction(
         ctr.non_dep_deduction.amount.calc(max_(0, weekly_gross_income)),
         ctr.non_dep_deduction.amount.calc(0),
     )
-    full_time_student = is_full_time_student_non_dep(person, period)
+    full_time_student = is_full_time_ctr_student(person, period)
     # No deduction for a non-dependant "who is on" Income Support, State
     # Pension Credit, income-based JSA or income-related ESA (para 30(8)(a)).
     # A person is on income-based JSA or income-related ESA when it is payable
