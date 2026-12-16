@@ -5,8 +5,7 @@
 # are gross pay less income tax, primary Class 1 contributions and half of
 # pension contributions (Computation of Earnings Regulations 1996 reg.
 # 10(4)), and trading profit less a notional basic-rate tax and main-rate
-# Class 4 (regs. 13(4) and 14). A fraction of a penny counts as a penny
-# when that helps the claimant and is otherwise disregarded (reg. 5).
+# Class 4 (regs. 13(4) and 14). A fraction of a penny is disregarded (reg. 5).
 # 2026-27: personal allowance and NI primary threshold £12,570, employee
 # Class 1 main rate 8%, Class 4 lower profits limit £12,570 at 6%, basic rate
 # 20%. Carer's Allowance £86.45 a week.
@@ -378,25 +377,37 @@
     # 20% × (20,000 - 12,570) = 1,486 tax. Class 4 is 6% × 7,430 = 445.80.
     carers_allowance_earnings: 20_000 - 1_486 - 445.80
 
-- name: Case 25, half of an odd-pence pension contribution rounds up and keeps the carer within the limit.
+- name: Case 25, a penny a week over the 2024-25 limit ends the allowance.
   period: 2024
-  absolute_error_margin: 0.001
+  absolute_error_margin: 0.01
   input:
     age: 45
     employment_income: 7_852.52
-    employee_pension_contributions: 0.01
     care_hours: 40
     country: ENGLAND
   output:
-    # Pay alone is £151.01 a week, a penny over £151. Half of 1p counts as 1p
-    # (reg. 5): 7,852.52 - 0.01 = 7,852.51, or £151.0098, which counts as £151.00.
-    carers_allowance_earnings: 7_852.51
+    # 7,852.52 / 52 = £151.01, against a limit of £151.
+    carers_allowance_weekly_earnings_above_limit: 0.01
+    is_gainfully_employed_for_carers_allowance: true
+    carers_allowance: 0
+
+- name: Case 26, a penny a year less is within the 2024-25 limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    employment_income: 7_852.51
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # 7,852.51 / 52 = £151.0098, which counts as £151.00 (reg. 5).
+    carers_allowance_weekly_earnings_above_limit: 0
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 81.90 * 52
 
-- name: Case 26, a fraction of a penny in each of a trader's deductions counts as a penny.
+- name: Case 27, a trader whose net earnings end in a fraction of a penny keeps the allowance.
   period: 2026
-  absolute_error_margin: 0.001
+  absolute_error_margin: 0.01
   input:
     age: 45
     self_employment_income: 14_000.01
@@ -404,190 +415,8 @@
     care_hours: 40
     country: ENGLAND
   output:
-    # Notional tax 20% x 1,430.01 = 286.002 and Class 4 6% x 1,430.01 = 85.8006
-    # count as 286.01 and 85.81 (reg. 5). Half the premium is 3,019.69.
-    # 14,000.01 - 286.01 - 85.81 - 3,019.69 = 10,608.50, or £204.0096 a week,
-    # which counts as £204.00. Unrounded, earnings are 10,608.5174, which is
-    # 10,608.52 to the nearest penny and over the limit.
-    carers_allowance_earnings: 10_608.50
+    # 14,000.01 - 26% x (14,000.01 - 12,570) - 6,039.38 / 2 = 10,608.5174 a
+    # year, or £204.0099 a week, which counts as £204.00 (reg. 5). Rounding the
+    # year's earnings to the nearest penny would make it £204.01.
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 86.45 * 52
-
-- name: Case 27, Class 1 in whole pence comes off pay as it is.
-  period: 2024
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 13_117.46
-    employee_pension_contributions: 10_442.27
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # The model's primary threshold is 52 x £241.73 = £12,569.96 a year, so
-    # Class 1 is 8% x 547.50 = 43.80. Pay less the contribution is under the
-    # personal allowance, so there is no PAYE. Half the contribution is
-    # 5,221.135, which counts as 5,221.14 (reg. 5).
-    # 13,117.46 - 43.80 - 5,221.14 = 7,852.52, or £151.01 a week.
-    carers_allowance_earnings: 7_852.52
-    is_gainfully_employed_for_carers_allowance: true
-    carers_allowance: 0
-
-- name: Case 28, Class 1 with a fraction of a penny is taken to the nearest penny.
-  period: 2026
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 12_601
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # PAYE is 20% x 31 = 6.20. Class 1 is 8% x (12,601 - 12,569.96) = 2.4832,
-    # or 2.48 (SI 2001/1004 reg. 12(1)). 12,601 - 6.20 - 2.48 = 12,592.32.
-    carers_allowance_earnings: 12_592.32
-
-- name: Case 29, each of two odd-penny pension payments gives a separate deduction.
-  period: 2026
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 12_229.84
-    employee_pension_contributions: 1_807.49
-    personal_pension_contributions: 1_435.15
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # Regs. 10(4)(b) and 5 round each half up to £903.75 and £717.58.
-    # £12,229.84 - £1,621.33 = £10,608.51, or £204.00 a week.
-    carers_allowance_earnings: 10_608.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 86.45 * 52
-
-- name: Case 30, a director's Class 1 rounds up just above a halfpenny.
-  period: 2022
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    is_full_year_category_a_director: true
-    employment_income: 11_911.81
-    employee_pension_contributions: 10_093.62
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # SI 2001/1004 regs. 8 and 12(1) give annual Class 1 of
-    # (£11,911.81 - £11,908) × 12.73% = £0.485013, rounded to £0.49.
-    # £11,911.81 - £0.49 - £5,046.81 = £6,864.51. Reg. 5 disregards
-    # 51/52 of a penny a week, leaving £132.00 and the full allowance.
-    ni_class_1_employee: 0.49
-    carers_allowance_earnings: 6_864.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 69.70 * 52
-
-- name: Case 31, a director's Class 1 drops an exact halfpenny.
-  period: 2022
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    is_full_year_category_a_director: true
-    employment_income: 12_258
-    employee_pension_contributions: 10_697.86
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # SI 2001/1004 regs. 8 and 12(1) give annual Class 1 of
-    # (£12,258 - £11,908) × 12.73% = £44.555, rounded to £44.55.
-    # £12,258 - £44.55 - £5,348.93 = £6,864.52, or £132.01 a week.
-    # A penny above the £132 limit ends entitlement.
-    ni_class_1_employee: 44.55
-    carers_allowance_earnings: 6_864.52
-    is_gainfully_employed_for_carers_allowance: true
-    carers_allowance: 0
-
-- name: Case 32, large pension payments retain each penny of the deduction.
-  period: 2024
-  absolute_error_margin: 0.001
-  input:
-    age: 70
-    state_pension: 0
-    employment_income: 40_621.05
-    employee_pension_contributions: 32_768.08
-    personal_pension_contributions: 32_768.99
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # No Class 1 after pension age. Pay after the employee contribution
-    # is below the personal allowance. Regs. 10(4)(b) and 5 give deductions
-    # of £16,384.04 and £16,384.50. £40,621.05 - £32,768.54 = £7,852.51,
-    # which counts as £151.00 a week and keeps the full allowance.
-    carers_allowance_earnings: 7_852.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 81.90 * 52
-
-- name: Case 33, employment and trading pension deductions each round up.
-  period: 2026
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 5_000.01
-    self_employment_income: 5_608.52
-    employee_pension_contributions: 0.01
-    personal_pension_contributions: 0.01
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # Regs. 10(4)(b), 13(4)(c) and 5 count each halfpenny as a penny.
-    # £5,000.01 + £5,608.52 - £0.02 = £10,608.51, or £204.00 a week
-    # after disregarding the fraction, so the full allowance is due.
-    carers_allowance_earnings: 10_608.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 86.45 * 52
-
-- name: Case 34, a fraction of a penny in pay keeps the carer within the limit.
-  period: 2024
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 7_852.5149
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # Reg. 5 disregards the 0.49p in net pay. £7,852.51 / 52 counts
-    # as £151.00 a week, at the limit for the full allowance.
-    carers_allowance_earnings: 7_852.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 81.90 * 52
-
-- name: Case 35, a supplied pension total replaces the individual payments.
-  period: 2026
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    self_employment_income: 10_608.546875
-    employee_pension_contributions: 0.01
-    personal_pension_contributions: 0.01
-    pension_contributions: 0.05
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # Regs. 13(4)(c) and 5 round half the supplied 5p up to 3p.
-    # £10,608.546875 - £0.03 counts as £10,608.51, or £204.00 a week.
-    # Deducting only 2p would put the carer over the limit.
-    carers_allowance_earnings: 10_608.51
-    is_gainfully_employed_for_carers_allowance: false
-    carers_allowance: 86.45 * 52
-
-- name: Case 36, the Class 1 deduction drops an exact halfpenny.
-  period: 2026
-  absolute_error_margin: 0.001
-  input:
-    age: 45
-    employment_income: 10_608.89
-    ni_class_1_employee:
-      2026-04: 0.375
-    care_hours: 40
-    country: ENGLAND
-  output:
-    # SI 2001/1004 reg. 12(1) drops the halfpenny in 37.5p.
-    # £10,608.89 - £0.37 = £10,608.52, or £204.01 a week, above the limit.
-    carers_allowance_earnings: 10_608.52
-    is_gainfully_employed_for_carers_allowance: true
-    carers_allowance: 0

@@ -7,10 +7,12 @@ class is_gainfully_employed_for_carers_allowance(Variable):
     label = "gainfully employed for Carer's Allowance"
     documentation = (
         "Whether the person's weekly net earnings exceed the Carer's Allowance "
-        "earnings limit. The model spreads annual earnings over 52 weeks and "
-        "disregards any fraction of a penny in the weekly amount under "
-        "regulation 5. Earnings above the limit end entitlement unless the "
-        "projected taper applies. Under the taper the excess reduces the award."
+        "earnings limit, so that they are treated as gainfully employed and "
+        "are not entitled to the allowance. The regulation tests the earnings "
+        "of the preceding week; annual earnings are spread evenly over 52 "
+        "weeks. A fraction of a penny is disregarded, as regulation 5 of the "
+        "Computation of Earnings Regulations requires when that favours the "
+        "claimant."
     )
     definition_period = YEAR
     reference = [

@@ -218,22 +218,16 @@ def test_csp_first_excluded_penny_in_the_actual_holder_dtype(record_property):
         situation=_situation(year, employment_income={year: 10_608.52})
     )
     earnings = critical.calculate("carers_allowance_earnings", year)
+    encoded_boundary = np.asarray(10_608.52, dtype=earnings.dtype)
     assert critical.calculate("carer_support_payment", year)[0] == 0
     observations = []
-    # The encoded £10,608.52 is the first excluded whole penny. Its lower
-    # neighbour is a genuine fraction below that penny, so Schedule 2 para 4
-    # leaves the carer within the £204.00 weekly limit.
-    within = np.asarray(10_608.51, dtype=earnings.dtype)
-    boundary = np.asarray(10_608.52, dtype=earnings.dtype)
-    cases = [
-        (np.nextafter(within, -np.inf, dtype=earnings.dtype), 4_495.40),
-        (within, 4_495.40),
-        (np.nextafter(within, np.inf, dtype=earnings.dtype), 4_495.40),
-        (np.nextafter(boundary, -np.inf, dtype=earnings.dtype), 4_495.40),
-        (boundary, 0),
-        (np.nextafter(boundary, np.inf, dtype=earnings.dtype), 0),
-    ]
-    for pay, expected in cases:
+    # These neighbours check the model's encoded legal penny boundary, rather
+    # than claim that arbitrary binary fractions are a separate statutory rule.
+    for pay, expected in [
+        (np.nextafter(encoded_boundary, -np.inf, dtype=earnings.dtype), 4_495.40),
+        (encoded_boundary, 0),
+        (np.nextafter(encoded_boundary, np.inf, dtype=earnings.dtype), 0),
+    ]:
         sim = Simulation(
             situation=_situation(year, employment_income={year: float(pay)})
         )

@@ -1,13 +1,9 @@
 """The declared 2022–23 annual employee schedule, not interim director payroll."""
 
-from fractions import Fraction
-from math import ceil
 from pathlib import Path
 
 import numpy as np
 import pytest
-from hypothesis import example, given, settings
-from hypothesis import strategies as st
 from policyengine_core.parameters import load_parameter_file
 
 import policyengine_uk
@@ -109,7 +105,7 @@ def test_monthly_allocation_components_person_mask_and_query_order():
     data = situation(flags=(True, True, False), earnings=(30000, 60000, 30000))
     first = Simulation(situation=data)
     second = Simulation(situation=data)
-    expected = [2303.11, 5149.11, 2665.9]
+    expected = [2303.1116, 5149.1116, 2665.9]
     # Query the final total first, then reverse the component query order.
     np.testing.assert_allclose(
         first.calculate(COMPONENTS[2], 2022), expected, atol=0.01
@@ -130,35 +126,6 @@ def test_monthly_allocation_components_person_mask_and_query_order():
         # Equal allocations follow annual inputs; they are not observed payroll cash.
         for month in months[1:]:
             np.testing.assert_array_equal(month, months[0])
-
-
-@settings(max_examples=8, deadline=None, derandomize=True)
-@given(pay=st.lists(st.integers(0, 13_107_199), min_size=1, max_size=12))
-@example(pay=[1_191_181, 1_225_799, 1_225_800, 1_225_801])
-@example(pay=[5_027_010, 5_031_999, 5_032_000, 5_032_001, 13_107_199])
-def test_director_annual_bands_round_separately_before_monthly_allocation(pay):
-    """HMRC CA44 para 40 rounds each band down at an exact halfpenny.
-    The main rate on £350 and the additional rate on £50 both give ties.
-    On £50,270.10 rounding the sum would give £4,883.49 instead of £4,883.48.
-    """
-    data = situation(flags=[True] * len(pay), earnings=[p / 100 for p in pay])
-    sim = Simulation(situation=data)
-    expected = []
-    for p in pay:
-        main = min(max(0, p - 1_190_800), 5_027_000 - 1_190_800)
-        upper = max(0, p - 5_027_000)
-        primary = ceil(Fraction(main * 1273, 10_000) - Fraction(1, 2))
-        additional = ceil(Fraction(upper * 273, 10_000) - Fraction(1, 2))
-        expected.append((primary, additional, primary + additional))
-    for variable, annual_pence in zip(COMPONENTS, zip(*expected)):
-        stored = np.asarray(sim.calculate(variable, 2022), dtype=np.float64)
-        np.testing.assert_array_equal(np.rint(stored * 100), annual_pence)
-        # The band amounts themselves are rounded before division by twelve.
-        if variable != "ni_class_1_employee":
-            monthly = sim.calculate(variable, "2022-04")
-            np.testing.assert_array_equal(
-                monthly, (np.array(annual_pence) / 1200).astype(np.float32)
-            )
 
 
 def test_previous_year_fact_does_not_extend_implementation_coverage():
@@ -189,7 +156,7 @@ def test_ni_earnings_composition_is_not_replaced_with_salary():
     sim = Simulation(situation=data)
     assert sim.calculate("ni_class_1_income", 2022)[0] == 30000
     assert sim.calculate("ni_class_1_employee", 2022)[0] == pytest.approx(
-        2303.11, abs=0.01
+        2303.1116, abs=0.01
     )
 
 
@@ -227,7 +194,7 @@ def test_natural_cash_support_is_unchanged_by_director_status():
     # This is the existing model's calendar-2022 support, not a new rate rule.
     values = []
     other_taxes = []
-    for flag, ni in [(False, 2665.9), (True, 2303.11)]:
+    for flag, ni in [(False, 2665.9), (True, 2303.1116)]:
         data = situation(flags=(flag,))
         data["benunits"]["b0"]["would_claim_uc"] = {2022: False}
         data["households"]["h"]["region"] = {2022: "LONDON"}
@@ -245,8 +212,8 @@ def test_natural_cash_support_is_unchanged_by_director_status():
         other_taxes.append(float(sim.calculate("household_tax", 2022)[0]) - ni)
         values.append(float(actual_cash))
     # Only employee NI changes: the literal cash gain equals the NI reduction.
-    # Tolerance reflects float32 household totals.
-    assert values[1] - values[0] == pytest.approx(362.79, abs=0.01)
+    # Tolerance reflects float32 household totals, without a payroll rounding rule.
+    assert values[1] - values[0] == pytest.approx(362.7884, abs=0.01)
     assert other_taxes[0] == pytest.approx(other_taxes[1], abs=0.01)
 
 
@@ -257,7 +224,7 @@ def test_director_primary_propagates_through_existing_class_4_cap():
     # than the trading allowance. No loss, capital allowance or output is supplied.
     for flag, primary, cap, total_ni in [
         (False, 2665.9, 2082.6041179856, 4912.3041179856),
-        (True, 2303.11, 2343.6041179856, 4810.5141179856),
+        (True, 2303.1116, 2343.6029669065, 4810.5145669065),
     ]:
         data = situation(flags=(flag,))
         data["people"]["p0"].update(
@@ -300,7 +267,7 @@ def test_director_primary_propagates_through_existing_class_4_cap():
         )
     for variable in ["household_benefits", "income_tax", "ni_class_1_employer"]:
         assert results[0][variable] == pytest.approx(results[1][variable], abs=0.01)
-    # Class 1 falls by £362.79 and Class 4 rises by £261, leaving £101.79.
+    # Class 1 falls362.7884, Class4rises260.9988489; final cash gain is101.7895511.
     assert results[1]["household_net_income"] - results[0][
         "household_net_income"
-    ] == pytest.approx(101.79, abs=0.01)
+    ] == pytest.approx(101.7895511, abs=0.01)

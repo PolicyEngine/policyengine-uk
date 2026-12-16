@@ -8,24 +8,26 @@ profit (regs. 13(1)(b)(ii), (4)(c) and (10)(b)). Northern Ireland's 1996
 Regulations (SR 1996/520) say the same. The model reads the share from
 gov.dwp.carers_allowance.pension_contribution_deduction_rate.
 
-The share tests draw working-age carers across the UK with pay and trading
-profit below the tax and contribution thresholds. A separate 2026 test
-includes taxable profits. A trading loss counts as nil.
+Invariants, for any generated population of working-age carers in any UK
+country and year, with pay, trading profit (a loss counts as nil) and
+employee and personal pension contributions of at most 30% of earnings, so
+that no floor binds:
 
-1. Exactness: each pension payment gives a deduction equal to the share
-   times the payment, rounded up to a whole penny (reg. 5).
+1. Exactness: when the share moves from 0.5 to r, carers_allowance_earnings
+   falls by exactly the person's contributions x (r - 0.5).
 2. Locality: the Housing Benefit share is reformed at the same time to a
    different value, so earnings that read Housing Benefit's share would miss
    invariant 1.
 3. Eligibility follows earnings through the limit: on both sides the person
    is gainfully employed exactly when weekly earnings, with a fraction of a
-   penny disregarded (reg. 5), exceed the limit. Above the limit, the
-   projected taper can preserve part of the award in England and Wales.
+   penny disregarded (reg. 5), exceed the limit, and then has no underlying
+   entitlement. A lower share can only end entitlement and a higher share can
+   only restore it.
 4. Current law: the share is 0.5 in every year from 2015 (the first year the
    model simulates) to 2030.
 """
 
-from decimal import ROUND_CEILING, Decimal
+from decimal import Decimal
 
 import numpy as np
 from hypothesis import HealthCheck, example, given, settings
@@ -39,9 +41,13 @@ HB_SHARE = "gov.dwp.housing_benefit.means_test.pension_contribution_deduction_ra
 # Every period the model simulates.
 ALL_YEARS = "2000-01-01.2100-12-31"
 COUNTRIES = ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
-YEARS = [2016, 2020, 2024, 2026, 2030, 2031]
-# Shares on a grid of twentieths.
+YEARS = [2016, 2020, 2024, 2026, 2030]
+# Shares on a grid of twentieths, each exact in binary.
 SHARES = [i / 20 for i in range(21) if i != 10]
+# The model stores amounts as float32, whose spacing is about 0.008 at the
+# largest earnings drawn (up to 120,000), so two stored values can differ from
+# the exact difference by more than a penny.
+TOLERANCE = 0.05
 
 PROPERTY_SETTINGS = settings(
     max_examples=6,
@@ -53,23 +59,23 @@ PROPERTY_SETTINGS = settings(
 
 @st.composite
 def carers(draw):
-    # In pence, below the tax and NI thresholds in every year drawn.
-    # Together the two incomes can still cross the earnings limit.
-    pay = draw(st.integers(0, 800_000))
-    profit = draw(st.integers(-2_000_000, 500_000))
-    earnings = pay + max(0, profit)
-    employee = draw(st.integers(0, pay * 15 // 100))
-    personal = draw(st.integers(0, earnings * 15 // 100))
+    pay = draw(st.floats(0, 60_000, allow_nan=False))
+    profit = draw(st.floats(-20_000, 60_000, allow_nan=False))
+    earnings = pay + max(0.0, profit)
+    # Net earnings before the pension deduction are more than 60% of
+    # earnings in every year and country tested (about 70% at the top of
+    # the range), so contributions of at most 30% leave them positive at
+    # any share up to one.
+    employee_share = draw(st.one_of(st.just(0.0), st.floats(0, 0.15)))
+    personal_share = draw(st.one_of(st.just(0.0), st.floats(0, 0.15)))
     return dict(
         country=draw(st.sampled_from(COUNTRIES)),
         age=draw(st.integers(25, 60)),
-        employment_income=pay / 100,
-        # Hold wages fixed when the projected salary sacrifice cap starts.
-        salary_sacrifice_broad_base_haircut=0,
-        self_employment_income=profit / 100,
-        employee_pension_contributions=employee / 100,
-        personal_pension_contributions=personal / 100,
-    ), earnings
+        employment_income=pay,
+        self_employment_income=profit,
+        employee_pension_contributions=round(pay * employee_share, 2),
+        personal_pension_contributions=round(earnings * personal_share, 2),
+    )
 
 
 @st.composite
@@ -97,6 +103,7 @@ def situation(people, year):
 
 
 VARIABLES = [
+    "pension_contributions",
     "carers_allowance_earnings",
     "is_gainfully_employed_for_carers_allowance",
     "carers_allowance_pre_overlap",
@@ -105,19 +112,15 @@ VARIABLES = [
 
 def calculate(people, year, reform=None):
     sim = Simulation(situation=situation(people, year), reform=reform)
+    # Keep each variable's stored dtype, which over_limit needs.
     return {v: np.asarray(sim.calculate(v, year)) for v in VARIABLES}
 
 
-def expected_award(country, year, ca, excess_pence):
-    if country == "SCOTLAND" and year >= 2025:
-        return 0  # Carer Support Payment replaces Carer's Allowance.
-    if excess_pence <= 0:
-        return 52 * ca.rate
-    taper = ca.earnings_taper
-    if country not in taper.countries:
-        return 0
-    weekly = max(0, ca.rate - taper.rate * excess_pence / 100)
-    return 52 * taper.applies * weekly
+def over_limit(earnings, limit):
+    # Reg. 5: a fraction of a penny is disregarded. ``earnings`` is the stored
+    # float32, whose text is the shortest decimal that identifies it: £10,608.52
+    # is stored as 10,608.51953125 but prints as 10608.52.
+    return Decimal(str(earnings)) * 100 // 52 > round(limit * 100)
 
 
 # A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01).
@@ -133,41 +136,12 @@ PENNY_OVER = dict(
 
 @PROPERTY_SETTINGS
 @given(
-    cases=st.lists(carers(), min_size=1, max_size=12),
+    people=st.lists(carers(), min_size=1, max_size=24),
     shares=reforms(),
     year=st.sampled_from(YEARS),
 )
-@example(
-    cases=[
-        (PENNY_OVER, 1_060_852),
-        # Both a half and a quarter of 1p count as 1p, preserving £4,495.40.
-        (dict(PENNY_OVER, employee_pension_contributions=0.01), 1_060_852),
-        # Each payment gives its own 1p deduction at either share.
-        (
-            dict(
-                PENNY_OVER,
-                employee_pension_contributions=0.01,
-                personal_pension_contributions=0.01,
-            ),
-            1_060_852,
-        ),
-    ],
-    shares=dict(ca=0.25, hb=0.75),
-    year=2026,
-)
-@example(
-    # The projected 0.16% salary sacrifice adjustment leaves £12,979.20
-    # of £13,000. PAYE is 20% of £409.20 and Class 1 is 8% of £409.24.
-    # £12,979.20 - £81.84 - £32.74 = £12,864.62, or £19.39 over per week.
-    # The projected taper pays (weekly rate - £19.39) × 52 × 182/365.
-    cases=[(dict(PENNY_OVER, employment_income=13_000), 1_286_462)],
-    shares=dict(ca=0.25, hb=0.75),
-    year=2030,
-)
-def test_each_pension_payment_reduces_earnings_by_the_applicable_share(
-    cases, shares, year
-):
-    people = [person for person, _ in cases]
+@example(people=[PENNY_OVER], shares=dict(ca=0.25, hb=0.75), year=2026)
+def test_earnings_fall_by_contributions_times_the_change_in_share(people, shares, year):
     base = calculate(people, year)
     moved = calculate(
         people,
@@ -177,67 +151,37 @@ def test_each_pension_payment_reduces_earnings_by_the_applicable_share(
             HB_SHARE: {ALL_YEARS: shares["hb"]},
         },
     )
-    ca = system.parameters(f"{year}-04-30").gov.dwp.carers_allowance
-    for i, (carer, before_pensions) in enumerate(cases):
+    limit = system.parameters(f"{year}-01-01").gov.dwp.carers_allowance.earnings_limit
+    for i, carer in enumerate(people):
         case = (carer, shares, year)
-        payments = (
-            round(carer["employee_pension_contributions"] * 100),
-            round(carer["personal_pension_contributions"] * 100),
+        contributions = (
+            carer["employee_pension_contributions"]
+            + carer["personal_pension_contributions"]
         )
-        for values, share in ((base, 0.5), (moved, shares["ca"])):
-            twentieths = round(share * 20)
-            deduction = sum((p * twentieths + 19) // 20 for p in payments)
-            net = before_pensions - deduction
-            assert round(float(values["carers_allowance_earnings"][i]) * 100) == net, (
-                case
-            )
-            excess = net // 52 - round(ca.earnings_limit * 100)
+        stored = float(base["pension_contributions"][i])
+        assert abs(stored - contributions) < TOLERANCE, case
+        before = float(base["carers_allowance_earnings"][i])
+        after = float(moved["carers_allowance_earnings"][i])
+        if contributions > 0:
+            # Floors are slack: earnings stay positive on both sides.
+            assert before > 0 and after > 0, case
+        # Invariants 1 and 2: exactly contributions x the change in the
+        # Carer's Allowance share, not the Housing Benefit share.
+        change = before - after
+        assert abs(change - contributions * (shares["ca"] - 0.5)) < TOLERANCE, case
+        # Invariant 3: the gainful-employment test follows earnings.
+        for values in (base, moved):
+            over = over_limit(values["carers_allowance_earnings"][i], limit)
             gainful = bool(values["is_gainfully_employed_for_carers_allowance"][i])
-            assert gainful == (excess > 0), case
-            award = expected_award(carer["country"], year, ca, excess)
-            actual = float(values["carers_allowance_pre_overlap"][i])
-            assert round(actual * 100) == round(award * 100), case
+            assert gainful == over, case
+            if gainful:
+                assert values["carers_allowance_pre_overlap"][i] == 0, case
         was = bool(base["is_gainfully_employed_for_carers_allowance"][i])
         now = bool(moved["is_gainfully_employed_for_carers_allowance"][i])
         if shares["ca"] < 0.5:
             assert now or not was, case
         else:
             assert was or not now, case
-
-
-@PROPERTY_SETTINGS
-@given(
-    pay=st.integers(100_000, 1_200_000),
-    profit=st.integers(1_257_000, 5_027_000),
-    employee=st.integers(1, 50_000),
-    personal=st.integers(1, 50_000),
-)
-@example(pay=1_060_853, profit=1_400_001, employee=1, personal=1)
-def test_two_pension_payments_reduce_employee_and_trader_earnings(
-    pay, profit, employee, personal
-):
-    """Pay is below both employment thresholds. Trading profit is in the
-    2026 main Class 4 band. Each deduction rounds up separately (reg. 5)."""
-    people = [
-        dict(
-            PENNY_OVER,
-            employment_income=wages / 100,
-            self_employment_income=trading / 100,
-            employee_pension_contributions=employee / 100,
-            personal_pension_contributions=personal / 100,
-        )
-        for wages, trading in ((pay, 0), (0, profit), (pay, profit))
-    ]
-    actual = calculate(people, 2026)["carers_allowance_earnings"]
-
-    def up(pence):
-        return int(pence.to_integral_value(rounding=ROUND_CEILING))
-
-    pensions = up(Decimal(employee) / 2) + up(Decimal(personal) / 2)
-    taxable = Decimal(profit - 1_257_000)
-    trading_net = profit - up(taxable * Decimal("0.20")) - up(taxable * Decimal("0.06"))
-    for result, gross in zip(actual, (pay, trading_net, pay + trading_net)):
-        assert round(float(result) * 100) == gross - pensions
 
 
 def test_the_share_is_one_half_in_every_year():

@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.employee_ni import director_class_1, employee_additional_rate
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -15,9 +14,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         "top slice of earnings: it bears the main rate between the primary "
         "threshold and the upper earnings limit, the additional rate above "
         "the limit, and nothing below the threshold or for a person who is "
-        "not liable to primary contributions (ni_liable). For a full-year "
-        "category A director in 2022–23 the model rounds each annual band "
-        "before comparing the charges with and without the excess."
+        "not liable to primary contributions (ni_liable). "
         "\n\n"
         "This measures part of ni_class_1_employee, which already charges the "
         "NIC-only excess. Do not add it to a National Insurance total."
@@ -56,16 +53,11 @@ class salary_sacrifice_pension_ni_employee(Variable):
                 )
             directors = class_1.directors.full_year_category_a_2022_23
             if directors.in_effect:
-                annual_earnings = exact_amount(person("ni_class_1_income", period))
-                annual_excess = exact_amount(
-                    person("salary_sacrifice_pension_ni_excess", period)
-                )
-                director_scale = directors.employee_scale
-                annual_charge = sum(
-                    director_class_1(annual_earnings, director_scale)
-                ) - sum(
-                    director_class_1(annual_earnings - annual_excess, director_scale)
-                )
+                annual_earnings = person("ni_class_1_income", period)
+                annual_excess = person("salary_sacrifice_pension_ni_excess", period)
+                annual_charge = directors.employee_scale.calc(
+                    annual_earnings
+                ) - directors.employee_scale.calc(annual_earnings - annual_excess)
                 monthly_charge = where(
                     person("is_full_year_category_a_director", period),
                     annual_charge / MONTHS_IN_YEAR,
