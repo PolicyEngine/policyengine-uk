@@ -266,7 +266,13 @@
     <<: *joint
     people:
       jo: {<<: *jo_pays, age: 45}
-      lee: {<<: *lee_pays, age: 18, is_qualifying_young_person_for_universal_credit: true, is_child_or_qualifying_young_person_for_universal_credit: true}
+      lee: &lee_student
+        <<: *lee_pays
+        age: 18
+        is_qualifying_young_person_for_universal_credit: true
+        is_child_or_qualifying_young_person_for_universal_credit: true
+        # HB reg 19 follows Child Benefit independently of UC reg 5.
+        is_qualifying_young_person_for_child_benefit: true
   output:
     # UC paras 2 and 24. £6,000 × 2/2. HB regs 8 and 12B(4) give 1/2.
     uc_eligible_rent: 6_000
@@ -283,7 +289,7 @@
     <<: *joint
     people:
       jo: {<<: *jo_pays, age: 45}
-      lee: {<<: *lee_pays, age: 18, is_qualifying_young_person_for_universal_credit: true, is_child_or_qualifying_young_person_for_universal_credit: true, meets_lha_overnight_care_condition: true}
+      lee: {<<: *lee_student, meets_lha_overnight_care_condition: true}
   output:
     # HB reg 13D(3A)(a)(iii). Jo, Lee and one room for the carer.
     housing_benefit_LHA_additional_bedrooms: 1

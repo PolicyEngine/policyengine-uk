@@ -401,7 +401,8 @@
     # UC: not responsible for the foster child (reg 4(6)(a)), who is not a
     # non-dependant (para 9(2)(c)), but excepted as a renter who satisfies
     # the foster parent condition (para 29(9A)).
-    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: false
+    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
+    is_responsible_for_child_or_young_person_for_legacy_benefits: false
     lha_renter_has_non_dependant: false
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_allowed_bedrooms: 2
@@ -1597,7 +1598,9 @@
     LHA_allowed_bedrooms: [2, 2]
     # The third condition in para 28(4) fails, so the head, single and
     # under 35, is not a specified renter (para 27): category C, not A.
-    lha_renter_has_non_dependant: [true, true]
+    # The sharer's own foster child is excluded under Sch 4 para 9(2)(c)
+    # and (3). Only the head counts them under para 9(2)(f).
+    lha_renter_has_non_dependant: [true, false]
     is_lha_shared_accommodation_rate_specified_renter: [false, false]
     LHA_category: [C, C]
     # The head's £13,000 share of the rent exceeds Maidstone's two-bedroom

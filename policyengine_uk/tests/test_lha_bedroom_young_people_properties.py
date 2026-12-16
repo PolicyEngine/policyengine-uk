@@ -16,9 +16,9 @@ Invariants, for any generated population of households:
    partner:
    - their family gains one Universal Credit bedroom unless they are a
      qualifying young person no one is responsible for (para 9(2)(g)), the
-     family's foster child (under 18, para 9(2)(c)), or the household head
-     and not a qualifying young person (the formula treats the head as
-     liable for the rent: paras 1(2), 9(1)(a) and 9(2)(d));
+     family's foster child (under 18, para 9(2)(c)) or liable for rent
+     outside the family (para 9(2)(d)). The added member owes no rent,
+     even when they head the household;
    - their family gains one Housing Benefit bedroom unless they are placed
      with it as a foster child (HB reg 21(3));
    - a family they are placed with as a foster child gains the foster
@@ -34,9 +34,9 @@ Invariants, for any generated population of households:
    - if they are the foster child, not a qualifying young person, of
      the head's, a sharer's, a boarder's or a lodger's family, the
      claim that counts the household's non-dependants gains one
-     Universal Credit bedroom unless it is that family's or they head
-     the household: para 9(2)(c) takes them out of their foster
-     parent's extended benefit unit only;
+     Universal Credit bedroom unless it is that family's (para 9(2)(c));
+   - if they join a joint tenant's unit and are no longer a young person,
+     each other tenant gains one HB bedroom (regs 3(2)(a) and 13D(12));
    - if they join a non-dependant's, boarder's or lodger's family, every
      family liable for the rent gains one Housing Benefit bedroom, even if
      they are placed with that family: reg 21(3) takes out only a child or
@@ -73,16 +73,16 @@ Invariants, for any generated population of households:
    readings themselves:
    - one for the claimant or couple;
    - one for each other member aged 16 or over (UC: except a qualifying
-     young person no one is responsible for, a foster child under 18 and a
-     household head who is not a qualifying young person; HB: except one
+     young person no one is responsible for or a foster child under 18;
+     HB: except one
      placed with the family as a foster child);
    - for the claim counting the non-dependants (UC), one for each person
      aged 16 or over in a non-dependant's family, except one no one is
      responsible for, one for each in-unit non-dependant of a family
      that makes no claim of its own, and one for each foster child of
-     another family who is not a qualifying young person and does not
-     head the household; for a family liable for the rent
-     (HB), one for the couple or single adult of each non-dependant's,
+     another family who is not a qualifying young person. For a tenant
+     (HB), one for each other joint tenant's in-unit non-dependant,
+     one for the couple or single adult of each non-dependant's,
      boarder's or lodger's family and one for each other member aged 16 or
      over, including one placed with that family;
    - the fewest rooms that hold the counted children under 16 two to a
@@ -110,9 +110,7 @@ Invariants, for any generated population of households:
      share (reg 13D(3), closing words); unreported (0) means no limit.
 6. In-unit non-dependants: every member of a benefit unit aged 16 or over
    who is neither the claimant nor partner nor a Universal Credit
-   qualifying young person nor the household head (the householder in
-   whose name the accommodation is rented, whom the formula reads as liable
-   for the rent, so that para 9(2)(d) excludes them) nor the family's
+   qualifying young person nor liable for rent (para 9(2)(d)) nor the family's
    foster child (para 9(2)(c)) is a non-dependant (para 9(2)) with a
    bedroom (para 10(1)(c)). So their family has one more Universal Credit
    bedroom with them than without them, and making them qualifying young
@@ -168,6 +166,8 @@ Invariants, for any generated population of households:
     occupiers it counts (a non-dependant's, boarder's or lodger's family);
     no other family changes.
 """
+
+from functools import cache
 
 import numpy as np
 from hypothesis import HealthCheck, assume, example, given, settings
@@ -382,8 +382,22 @@ def build(
     return situation, keys
 
 
+@cache
+def _template():
+    return Simulation(situation={"people": {"renter": {"age": 33}}})
+
+
+def _simulation(situation):
+    # Reuse the unchanged rules across draws, with fresh populations and inputs.
+    sim = _template().clone(clone_tax_benefit_system=False)
+    sim.build_from_situation(situation)
+    sim.input_variables = sim.get_known_variables()
+    sim.calculated_periods = []
+    return sim
+
+
 def bedrooms(situation):
-    sim = Simulation(situation=situation)
+    sim = _simulation(situation)
     uc = np.asarray(sim.calculate("LHA_allowed_bedrooms", YEAR))
     hb = np.asarray(sim.calculate("housing_benefit_LHA_allowed_bedrooms", YEAR))
     return sim, uc, hb
@@ -536,7 +550,6 @@ def flags(p):
     # Only a person under 18 can be looked after (Children Act 1989 s.105).
     looked_after = p.get("is_looked_after_by_local_authority", False) and p["age"] < 18
     qualifying = uc_qualifying_young_person(p)
-    head = p.get("is_household_head", False)
     return dict(
         # A qualifying young person no one is responsible for (UC para
         # 9(2)(g); reg 4(6)(a)).
@@ -545,10 +558,10 @@ def flags(p):
         # "foster parent"; para 9(3)).
         fostered=looked_after,
         # A UC bedroom of their own: a qualifying young person the renter is
-        # responsible for (para 10(1)(b)), or a non-dependant (para
-        # 10(1)(c)) who neither heads the household (para 9(2)(d)) nor is a
-        # foster child (para 9(2)(c)).
-        own_uc_room=not looked_after and (qualifying or not head),
+        # responsible for (para 10(1)(b)) or a non-dependant (para 10(1)(c)).
+        # No added member owes the rent, even if they head the household.
+        own_uc_room=not looked_after,
+        hb_non_dependant=not child_benefit_qualifying_young_person(p),
         # Placed with the family by a local authority (HB reg 21(3)).
         placed=looked_after and child_benefit_qualifying_young_person(p),
         overnight=p.get("has_non_resident_overnight_carer", False),
@@ -723,7 +736,6 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
         fam["role"] != "non_dependant"
         and added["fostered"]
         and not added["unclaimed"]
-        and not person.get("is_household_head", False)
         and not counted[t]
     )
     if (
@@ -732,8 +744,9 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
         or fostered_on
     ):
         expected_uc[same_household & counted] += 1
-    if fam["role"] in OCCUPIER_ROLES:
-        expected_hb[same_household & liable] += 1
+    if fam["role"] in OCCUPIER_ROLES or added["hb_non_dependant"]:
+        # HB regs 3(2)(a) and 13D(12). The target already counted them.
+        expected_hb[same_household & liable & (np.arange(len(keys)) != t)] += 1
     assert np.array_equal(uc_after - uc_before, expected_uc)
     assert np.array_equal(hb_after - hb_before, expected_hb)
     # 3. A bedroom another family's person gives the counting claim is a
@@ -941,11 +954,7 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
                 passed_on = (
                     marked[names.index(f"h{h}_f{g}_added")]
                     and not own_claim[keys.index((h, g))]
-                ) or (
-                    added["fostered"]
-                    and not added["unclaimed"]
-                    and not person.get("is_household_head", False)
-                )
+                ) or (added["fostered"] and not added["unclaimed"])
                 uc_rooms += int(passed_on)
                 uc_overnight |= bool(passed_on and added["overnight"])
             if liable[b] and other["role"] in OCCUPIER_ROLES:
@@ -960,6 +969,10 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
                 )
                 hb_overnight |= joins and added["overnight"]
                 hb_couples += int(couple_cannot_share(other))
+            elif liable[b] and joins and added["hb_non_dependant"]:
+                # Another tenant's non-dependant, HB reg 13D(12) and (3A).
+                hb_rooms += 1
+                hb_overnight |= added["overnight"]
         # Children who cannot share: the fewest rooms in which none of them
         # shares, beyond the rooms the children would otherwise need (UC
         # para 12(6) and (8); HB reg 13D(3)(ba)).
@@ -991,9 +1004,8 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
 
 def in_unit_non_dependants(sim):
     """Each person: aged 16 or over, neither the claimant nor partner, not a
-    Universal Credit qualifying young person, not the household head (UC
-    Regs 2013 Sch 4 para 9(2), with (d) for the head, the householder in
-    whose name the accommodation is rented) and not the family's foster
+    Universal Credit qualifying young person, not liable for rent (UC
+    Regs 2013 Sch 4 para 9(2)(d)) and not the family's foster
     child (para 9(2)(c)). Checks that the model's
     is_benefit_unit_non_dependant_for_universal_credit marks the same
     people."""
@@ -1002,15 +1014,9 @@ def in_unit_non_dependants(sim):
     qualifying = np.asarray(
         sim.calculate("is_qualifying_young_person_for_universal_credit", YEAR)
     )
-    household_head = np.asarray(sim.calculate("is_resolved_household_head", YEAR))
+    liable = np.asarray(sim.calculate("is_liable_for_household_rent", YEAR))
     foster_child = np.asarray(sim.calculate("is_lha_foster_child", YEAR))
-    marked = (
-        (age >= 16)
-        & ~claimant_or_partner
-        & ~qualifying
-        & ~household_head
-        & ~foster_child
-    )
+    marked = (age >= 16) & ~claimant_or_partner & ~qualifying & ~liable & ~foster_child
     model = np.asarray(
         sim.calculate("is_benefit_unit_non_dependant_for_universal_credit", YEAR)
     )
@@ -1190,7 +1196,7 @@ def in_own_benefit_unit(population, target, person, would_claim):
 
 
 def claim_and_contributions(situation):
-    sim = Simulation(situation=situation)
+    sim = _simulation(situation)
 
     def calc(variable):
         return np.asarray(sim.calculate(variable, YEAR))
@@ -1226,12 +1232,12 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     names = list(after["people"])
     i = names.index(f"h{target[0]}_f{target[1]}_added")
     in_unit = calc("is_benefit_unit_non_dependant_for_universal_credit")[i]
-    head = calc("is_resolved_household_head")[i]
+    liable = calc("is_liable_for_household_rent")[i]
     # The added member is never a claimant. Outside education, they count as
     # a qualifying young person only before the 1 September after their 16th
     # birthday (UC reg 5(1)(a)), which the formula reads.
     qualifying = calc("is_qualifying_young_person_for_universal_credit")[i]
-    assert in_unit == (person["age"] >= 16 and not head and not qualifying)
+    assert in_unit == (person["age"] >= 16 and not liable and not qualifying)
     if not in_unit:
         return
     # An in-unit non-dependant owes a contribution unless aged under 21 or

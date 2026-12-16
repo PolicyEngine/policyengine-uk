@@ -3,8 +3,8 @@ from policyengine_uk.utils.single_precision import exact_weekly_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     housing_benefit_deductions_by_share,
 )
-from policyengine_uk.variables.household.income._householder_rent import (
-    commercial_payer_to_head_only,
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
+    housing_benefit_non_dependants,
 )
 
 
@@ -20,10 +20,9 @@ class housing_benefit_non_dep_deductions(Variable):
         "each non-dependant couple, the higher of the two members' amounts, "
         "and one for each other non-dependant. The council apportions each "
         "between the joint occupiers the non-dependant normally resides with "
-        "by their shares of the rent: every joint occupier for a "
-        "non-dependant within a joint occupier's own benefit unit, and those "
-        "that non_dependant_normally_resides_with gives for another family's, "
-        "by default every one. Round each occupier's share of each weekly "
+        "by their shares of the rent. The residence input also applies "
+        "within a joint tenant's benefit unit. By default all tenants "
+        "share the deduction. Round each occupier's share of each weekly "
         "deduction to the nearest penny (half up) before adding them. "
         "An occupier bearing a whole deduction pays it unrounded. An exempt "
         "claimant or partner incurs no deduction. A boarder or lodger bears "
@@ -66,10 +65,7 @@ class housing_benefit_non_dep_deductions(Variable):
         # household's rent bears its share; a boarder or lodger bears none of it.
         # For one who resides with only one joint occupier, the council takes
         # the whole deduction from that occupier (HB Guidance Manual A5 para
-        # 5.622). Which joint occupiers another family's non-dependant resides
-        # with is non_dependant_normally_resides_with.
-        # A direct tenant is excluded even if the rent is nil. A supplied
-        # positive share also identifies a joint occupier (reg 3(2)(d)).
+        # 5.622). Residence follows non_dependant_normally_resides_with.
         person = benunit.members
         deductions = (
             exact_weekly_pence(
@@ -77,24 +73,7 @@ class housing_benefit_non_dep_deductions(Variable):
             )
             / 100
         )
-        in_joint_occupier_family = person.benunit("share_of_household_rent", period) > 0
-        other_family = (
-            person("is_non_dependant_of_household_head", period)
-            & ~in_joint_occupier_family
-        )
-        # A member of a rent-liable family who is not in its claimant's
-        # family under reg 3(2)(a) and (c) is a non-dependant too. That takes
-        # in a boarder's or lodger's adult son, whom other_family also counts:
-        # what a family pays the householder makes it rent-liable here.
-        in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
-        rent_liable = person.benunit("benunit_is_rent_liable", period)
-        own_family = in_unit & (~other_family | rent_liable)
-        # By default a non-dependant normally resides with all joint
-        # occupiers (reg 3(1) and (4)). A supplied residence group can limit
-        # that to some occupiers. Reg 3(2)(e)(i) excludes the person liable
-        # to pay the claimant.
-        commercial = commercial_payer_to_head_only(person, period, housing_benefit=True)
-        shared = (other_family | own_family) & ~commercial
+        shared, commercial = housing_benefit_non_dependants(person, period)
         couple = person("is_claimant_or_partner", period)
         one_partner = couple & (
             person.get_rank(

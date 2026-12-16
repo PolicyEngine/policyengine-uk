@@ -157,6 +157,7 @@
         benunit_rent: 100_000
       benunit_2:
         members: [person_2]
+        liable_for_share_of_household_rent: true
         LHA_category: C
         benunit_rent: 100_000
     households:
@@ -253,6 +254,7 @@
         benunit_rent: 100_000
       benunit_2:
         members: [person_2]
+        liable_for_share_of_household_rent: true
         LHA_category: D
         benunit_rent: 100_000
     households:

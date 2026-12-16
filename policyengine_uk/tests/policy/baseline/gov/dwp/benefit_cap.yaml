@@ -185,11 +185,10 @@
         region: SOUTH_EAST
   output:
     is_claimant_or_partner: [true, false]
-    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: true
-    # UC reg 5(1)(a): "up to, but not including, the 1st September following
-    # their 16th birthday";
-    # HB reg 19 uses Child Benefit's school-leaver terminal dates. Annual ages
-    # cannot place either date, so both schemes give the family rate here.
+    # The default birthday puts the start of the year before September
+    # under UC reg 5(1)(a) and HB reg 19 with Child Benefit reg 4.
+    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: true
+    is_responsible_for_child_or_young_person_for_legacy_benefits: true
     is_uc_benefit_cap_single_claimant_rate: false
     is_housing_benefit_benefit_cap_single_claimant_rate: false
     uc_benefit_cap: 22_020

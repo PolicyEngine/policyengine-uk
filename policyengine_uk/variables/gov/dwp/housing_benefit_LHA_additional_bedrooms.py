@@ -1,9 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
-    housing_benefit_other_occupiers,
-)
-from policyengine_uk.variables.household.income._householder_rent import (
-    joint_tenant_outside_hb_family,
+    housing_benefit_occupiers_total,
 )
 
 
@@ -44,42 +41,17 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
     def formula(benunit, period, parameters):
         person = benunit.members
         overnight_care = person("meets_lha_overnight_care_condition", period)
-        # HB Regs 2006 reg 13D(3A)(a)(iii): "a person (other than the
-        # claimant or the claimant's partner) who occupies the claimant's
-        # dwelling as their home". The model counts the occupiers of the
-        # size criteria (13D(12); see housing_benefit_LHA_allowed_bedrooms):
-        # for a claim by a family liable for the rent, everyone in the
-        # families not liable for it (non-dependants, boarders and lodgers
-        # and their children), including a child placed with one of them as
-        # a foster child or for adoption, since reg 21(3) takes out only a
-        # child placed with the claimant or partner. A joint tenant outside
-        # the claimant's household is not counted: A21/2013 para 25 bases
-        # private-sector joint tenants' size criteria on each tenant's own
-        # household. A boarder's or lodger's own claim counts only their own
-        # family.
-        liable_family = person.benunit.any(
-            person("is_liable_for_household_rent", period)
-        )
-        other = overnight_care & ~liable_family
-        is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
-        # A non-dependant counts for each joint occupier they normally reside
-        # with (see housing_benefit_other_occupiers).
-        others = where(
-            is_liable_claim, housing_benefit_other_occupiers(benunit, period, other), 0
-        )
-        # Reg 13D(3A)(a)(i)-(iv): the claimant, partner, other members of the
-        # family, and a child or young person for whom the claimant or
-        # partner is a qualifying parent or carer. Before 1 April 2017 (SI
-        # 2017/213 reg 4) only the claimant and partner.
+        # HB reg 13D(3A)(a)(i)-(iv). From April 2017 include all occupiers
+        # and children placed with the claimant, who have no ordinary room.
         p = parameters(period).gov.dwp.LHA
-        claimant = person("is_claimant_or_partner", period)
-        own = where(
+        occupiers_total = housing_benefit_occupiers_total(benunit, period)
+        placed = person("is_child_or_young_person_placed_with_family", period)
+        overnight_room = where(
             p.overnight_care_beyond_claimant,
-            overnight_care & ~joint_tenant_outside_hb_family(person, period),
-            overnight_care & claimant,
+            (occupiers_total(overnight_care) > 0)
+            | benunit.any(placed & overnight_care),
+            benunit.any(person("is_claimant_or_partner", period) & overnight_care),
         )
-        others = others * p.overnight_care_beyond_claimant
-        overnight_room = benunit.any(own) | (others > 0)
         # Reg 13D(3A)(b).
         carer_room = benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         # Reg 13D(3B): two additional bedrooms where both apply.

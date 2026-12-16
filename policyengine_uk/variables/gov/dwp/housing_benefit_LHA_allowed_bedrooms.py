@@ -36,13 +36,10 @@ def housing_benefit_other_occupiers(benunit, period, other_occupier):
 def housing_benefit_occupiers_total(benunit, period):
     """A function that totals a person-level quantity over the occupiers in
     the claim's Housing Benefit size criteria (HB Regs 2006 reg 13D(3), with
-    "occupiers" as defined in 13D(12)): the family's own members and, for a
-    family liable for the household's rent (the household head's or a
-    sharer's), the members of the household's families not liable for it
-    (non-dependants and people paying the householder), with their
-    children. Where the rent is shared, a non-dependant and their children
-    count for each joint occupier they normally reside with, by default every
-    one (see housing_benefit_other_occupiers)."""
+    "occupiers" as defined in 13D(12)). Under reg 3(2)(a) an adult
+    non-dependant in a tenant's benefit unit is outside the statutory
+    family. Count them once for each joint tenant they live with, by default
+    every one (see housing_benefit_other_occupiers)."""
     person = benunit.members
     liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
     # Reg 13D(12) excludes the other joint tenant, not an adult lodger
@@ -50,10 +47,13 @@ def housing_benefit_occupiers_total(benunit, period):
     # occupiers instead of counting them a second time in their own unit.
     lodger = (
         liable_family
+        & ~person("is_child_or_qualifying_young_person_for_child_benefit", period)
         & separate_lodger_liability(person, period)
         & hb_commercial_payer(person, period)
     )
-    other = ~liable_family | lodger
+    in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+    shared = lodger | (liable_family & in_unit)
+    other = ~liable_family | shared
     is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
     # HB Regs 2006 reg 21(3): a child or young person placed with the
     # claimant or partner as a foster child or for adoption does not occupy
@@ -71,7 +71,7 @@ def housing_benefit_occupiers_total(benunit, period):
     joint_tenant = joint_tenant_outside_hb_family(person, period)
 
     def occupiers_total(values):
-        own = benunit.sum(values * ~placed * ~lodger * ~joint_tenant)
+        own = benunit.sum(values * ~placed * ~shared * ~joint_tenant)
         others = housing_benefit_other_occupiers(benunit, period, values * other)
         return own + where(is_liable_claim, others, 0)
 

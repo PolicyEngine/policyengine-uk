@@ -57,12 +57,13 @@ Invariants, each over generated families and the explicit examples:
 5. Awards. Where a scheme's cap equals the old cap and neither reg. 81's
    childcare offset nor reg. 75D(2)'s minimum applies, its award equals the
    award under the old shared cap.
-6. The maximum rent (LHA) is the rent capped at the Housing Benefit LHA
+6. The maximum rent (LHA) is eligible rent capped at the Housing Benefit LHA
    rate, which equals the Universal Credit category's weekly rate wherever
    the two categories agree.
 """
 
 import copy
+from functools import cache
 
 import numpy as np
 from hypothesis import HealthCheck, example, given, settings
@@ -95,6 +96,14 @@ def _single_claim_in_shared_rules(benunit, period):
     )
 
 
+def _responsible_in_shared_rules(benunit, period):
+    # The historical comparison combined UC reg 5 and HB reg 19.
+    return benunit(
+        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+        period,
+    ) | benunit("is_responsible_for_child_or_young_person_for_legacy_benefits", period)
+
+
 def _other_member_in_shared_rules(person, period):
     return (
         person("uc_is_ineligible_partner", period)
@@ -113,10 +122,7 @@ class reference_is_benefit_cap_single_claimant_rate(Variable):
         single_claimant = ~benunit("is_couple", period) | _single_claim_in_shared_rules(
             benunit, period
         )
-        return single_claimant & ~benunit(
-            "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-            period,
-        )
+        return single_claimant & ~_responsible_in_shared_rules(benunit, period)
 
 
 class reference_is_benefit_cap_exempt_health_disability(Variable):
@@ -302,10 +308,7 @@ class reference_is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            & ~benunit(
-                "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-                period,
-            )
+            & ~_responsible_in_shared_rules(benunit, period)
             & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
         )
@@ -634,7 +637,7 @@ BENUNIT_VARIABLES = [
     "housing_benefit",
     "reference_universal_credit",
     "reference_housing_benefit",
-    "benunit_rent",
+    "housing_benefit_eligible_rent",
     "LHA_allowed_bedrooms",
     "housing_benefit_LHA_allowed_bedrooms",
     "LHA_cap",
@@ -644,8 +647,16 @@ BENUNIT_VARIABLES = [
 CATEGORIES = ["LHA_category", "housing_benefit_LHA_category", "reference_LHA_category"]
 
 
+@cache
+def _reference_template():
+    return Simulation(situation={"people": {"renter": {"age": 33}}}, reform=REFERENCE)
+
+
 def calculate(population):
-    sim = Simulation(situation=situation(population), reform=REFERENCE)
+    sim = _reference_template().clone(clone_tax_benefit_system=False)
+    sim.build_from_situation(situation(population))
+    sim.input_variables = sim.get_known_variables()
+    sim.calculated_periods = []
     values = {v: np.asarray(sim.calculate(v, PERIOD)) for v in BENUNIT_VARIABLES}
     for v in CATEGORIES:
         values[v] = np.asarray(sim.calculate(v, PERIOD)).astype(str)
@@ -846,7 +857,9 @@ def test_maximum_rent_reads_the_housing_benefit_category(population):
     v = calculate(population)
     np.testing.assert_allclose(
         v["LHA_cap"],
-        np.minimum(v["benunit_rent"], v["housing_benefit_LHA_rate"]),
+        # HB regs 12B(4) and 13D(5). Only the rent the claimant or
+        # partner owes can be capped, even if a lodger heads the household.
+        np.minimum(v["housing_benefit_eligible_rent"], v["housing_benefit_LHA_rate"]),
         atol=0.01,
         err_msg=str(population),
     )

@@ -738,18 +738,16 @@
         brma: MAIDSTONE
   output:
     is_claimant_or_partner: [true, true, false, true]
-    # The son is a non-dependant within the sharer's own benefit unit. The
-    # input is on a non-dependant's family, not a joint occupier's, so the
-    # deduction formulas keep him as every joint occupier's. Each bears
+    # The son normally resides with both tenants by default. Each bears
     # £3.85 a week for HB (reg 74(5)) and half of 200 for CTR (Sch 1 para
     # 8(5)). The friend
     # resides with the head only, who bears all of 1,000 and of 300 (HBGM A5
     # para 5.622).
     housing_benefit_non_dep_deductions: [1_200.20, 200.20, 0]
     council_tax_reduction_non_dep_deductions: [400, 100, 0]
-    # Size criteria: the head counts the friend; the sharer counts the son,
-    # a member of the sharer's own family, and not the friend.
-    housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
+    # HB regs 3(2)(a), (4) and 13D(12). Both count the son. The head also
+    # counts the friend, so has 1 + 1 + 1 = 3 rooms.
+    housing_benefit_LHA_allowed_bedrooms: [3, 2, 1]
     housing_benefit_has_non_dependant: [true, true, false]
 
 - name: A lodger's adult son who pays nothing follows the input while the lodger stays an occupier for each joint tenant
