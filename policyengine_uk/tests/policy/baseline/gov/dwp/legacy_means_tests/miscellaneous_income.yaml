@@ -55,7 +55,8 @@
   # Tax on £21,000 is £1,686, or £1,646.33 in Scotland. Subtract tax,
   # Class 1 and £260 from £21,000 for HB.
   # HB reg 71 and Sch 3 (NI reg 69 and Sch 4) take 65% of the excess over
-  # 52 × £95.55 from £9,000, down to nil. Glasgow's taper exceeds the rent.
+  # 52 × £95.55 from £9,000. Glasgow's taper exceeds the rent. Elsewhere
+  # £22.85 a year is 44p a week, below the 50p minimum (HB reg 75, NI reg 73).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -74,7 +75,7 @@
     council_tax: [2_000, 2_000, 2_000, 2_000]
   output:
     housing_benefit_applicable_income: [18_779.60, 18_779.60, 18_779.60, 18_819.27]
-    housing_benefit_entitlement: [22.85, 22.85, 22.85, 0]
+    housing_benefit_entitlement: [0, 0, 0, 0]
 
 - name: Pension-age council tenants in Maidstone, Cardiff, Belfast and Glasgow
   # HB (SPC) regs 29, 33 and 51 (NI regs 27 and 49). Pensions of £15,000
@@ -209,9 +210,10 @@
   # IS reg 40, HB reg 40 and the English default scheme Sch para 54
   # count other income. Income from capital follows IS Sch 9 para 22
   # and HB Sch 5 para 17. The second claimant has £2,000 of trust income.
-  # Pay uses the personal allowance, so tax attributed to earnings includes
-  # all £1,686 and Class 1 is £274.40. For CTR, £16,000 + £5,000 or £3,000
-  # less both deductions gives £19,039.60 or £17,039.60. Merton takes 20%
+  # Only tax on counted income comes off (IS Sch 9 para 1, HB Sch 5 para 1,
+  # CTR Sch 8 para 4). Tax is 20% × (£21,000 or £19,000 less £12,570),
+  # giving £1,686 or £1,286. After Class 1 of £274.40 the council counts
+  # £19,039.60 or £17,439.60. Merton takes 20%
   # of the excess over 52 × £95.55 from £4,000. HB and IS also deduct
   # 52 × £5 for earnings (HB Sch 4 and IS Sch 8).
   period: 2026
@@ -229,7 +231,102 @@
     would_claim_council_tax_reduction: [true, true]
     council_tax: [4_000, 4_000]
   output:
-    income_support_applicable_income: [18_779.60, 16_779.60]
-    housing_benefit_applicable_income: [18_779.60, 16_779.60]
-    council_tax_reduction_applicable_income: [19_039.60, 17_039.60]
-    council_tax_reduction: [1_185.80, 1_585.80]
+    income_support_applicable_income: [18_779.60, 17_179.60]
+    housing_benefit_applicable_income: [18_779.60, 17_179.60]
+    council_tax_reduction_applicable_income: [19_039.60, 17_439.60]
+    council_tax_reduction: [1_185.80, 1_505.80]
+
+- name: Merton excludes none, half or all of a working-age tenant's £2,000 receipt and its tax
+  # IS Sch 9 paras 1 and 22, HB Sch 5 paras 1 and 17, CTR Sch 8 paras 4
+  # and 22. The pension uses the allowance. Add 80% of £2,000, £1,000 or
+  # nil to £12,570. All exceed £95.55 × 52 = £4,968.60, so IS is nil.
+  # Subtract 65% of the excess from £9,000 and 20% from £4,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [60, 60, 60]
+    private_pension_income: [12_570, 12_570, 12_570]
+    miscellaneous_income: [2_000, 2_000, 2_000]
+    part_2_capital_income: [0, 1_000, 2_000]
+    part_2_capital_value: [5_000, 5_000, 5_000]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [MERTON, MERTON, MERTON]
+    would_claim_uc: [false, false, false]
+    housing_benefit_reported: [1, 1, 1]
+    would_claim_council_tax_reduction: [true, true, true]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    in_social_housing: [true, true, true]
+    rent: [9_000, 9_000, 9_000]
+    council_tax: [4_000, 4_000, 4_000]
+  output:
+    income_tax: [400, 400, 400]
+    council_tax_reduction_tax_deduction: [400, 200, 0]
+    income_support_applicable_income: [14_170, 13_370, 12_570]
+    housing_benefit_applicable_income: [14_170, 13_370, 12_570]
+    council_tax_reduction_applicable_income: [14_170, 13_370, 12_570]
+    income_support: [0, 0, 0]
+    housing_benefit: [3_019.09, 3_539.09, 4_059.09]
+    council_tax_reduction: [2_159.72, 2_319.72, 2_479.72]
+
+- name: Only the partner in a working-age Merton couple receives trust income
+  # Marriage Allowance reduces the tax on £2,000 from £400 to £148.
+  # None is deductible. The pension exceeds £150.15 × 52 by £4,762.20,
+  # so IS is nil. Deduct 65% of that excess
+  # from £9,000 for HB and 20% from £4,000 for CTR.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 61
+        in_social_housing: true
+        housing_benefit_reported: 1
+      partner:
+        age: 60
+        private_pension_income: 12_570
+        miscellaneous_income: 2_000
+        part_2_capital_income: 2_000
+        part_2_capital_value: 5_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 9_000
+        council_tax: 4_000
+  output:
+    income_support_applicable_income: 12_570
+    housing_benefit_applicable_income: 12_570
+    council_tax_reduction_applicable_income: 12_570
+    income_support: 0
+    housing_benefit: 5_904.57
+    council_tax_reduction: 3_047.56
+
+- name: Belfast keeps the working-age pension and its tax when a mark spans two sources
+  # NI IS Sch 9 paras 1 and 22 and HB Sch 6 paras 1 and 18.
+  # Keep the £1,000 pension share and exclude £2,000 of trust income.
+  # £13,570 less 20% of £1,000 is £13,370. NI has no council tax award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    private_pension_income: 13_570
+    miscellaneous_income: 2_000
+    part_2_capital_income: 3_000
+    part_2_capital_income_in_private_pension: 1_000
+    part_2_capital_value: 5_000
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_uc: false
+  output:
+    income_tax: 600
+    income_support_applicable_income: 13_370
+    housing_benefit_applicable_income: 13_370
+    council_tax_reduction_tax_deduction: 200
+    council_tax_reduction_applicable_income: 13_370

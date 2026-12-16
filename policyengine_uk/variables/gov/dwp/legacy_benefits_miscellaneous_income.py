@@ -19,19 +19,33 @@ class legacy_benefits_miscellaneous_income(Variable):
         "count. The survey combines royalties and overseas pensions with "
         "odd jobs, spare-time pay and other receipts. Until these are split "
         "(#1961), counting them all is a modelling assumption. The law "
-        "does not require every receipt in this category to count."
+        "does not require every receipt in this category to count. "
+        "The model gives royalties no earnings disregard, even when the "
+        "first copyright owner qualifies for one at pension age. "
+        "At working age it leaves out annuity payments marked here as "
+        "Part 2 income even though the law counts them."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/40",
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/41",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/40",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/41",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/38",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/15",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/16",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/15",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/33",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/16",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/17",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/54",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/55",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/10",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/11",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/27",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/31",
     )
 
     def formula(person, period, parameters):

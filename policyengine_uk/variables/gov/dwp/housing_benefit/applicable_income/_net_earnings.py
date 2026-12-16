@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import working_age_part_2_tax
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -87,22 +88,15 @@ def legacy_applicable_income_tax(
     parameters,
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings,
-    estimated_tax=None,
+    estimated_tax,
 ):
     """Claimant and partner's tax deduction for HB or Income Support.
 
     ``estimated_tax`` takes a mask of people and returns each benefit unit's
-    estimated deduction for them. Housing Benefit passes one that adjusts the
-    tax on Part 2 capital income.
+    estimated deduction for them after excluding tax on disregarded income.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
-    if estimated_tax is None:
-        estimate = person("legacy_means_test_deducted_income_tax", period)
-
-        def estimated_tax(people):
-            return benunit.sum(estimate * people)
-
     reported, use_report = _legacy_payroll_report(
         person,
         period,
@@ -208,16 +202,7 @@ def person_net_earnings(
     benefits_in_kind = person("benefits_in_kind", period)
     income_before_losses = income_before_losses + benefits_in_kind
     taxed_with_earnings = earnings + benefits_in_kind
-    earnings_share = np.divide(
-        taxed_with_earnings,
-        income_before_losses,
-        out=np.zeros_like(taxed_with_earnings),
-        where=income_before_losses > 0,
-    )
-    # Tax before the winter fuel payment charge: the charge recovers a
-    # payment and is not deducted from earnings.
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
-    income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
             person,
@@ -226,6 +211,30 @@ def person_net_earnings(
             statutory_pay_is_earnings,
             pension_contribution_deduction_rate,
         )
+        # When the disregard is capped at net pay, both the tax and the
+        # income used to apportion it must omit the same trust receipts.
+        estimated = person("is_claimant_or_partner", period) & ~use_report
+        if statutory_pay_is_earnings:
+            estimated &= ~person.benunit(
+                "housing_benefit_pension_age_regulations_apply", period
+            )
+        excluded, tax = working_age_part_2_tax(
+            person,
+            period,
+            estimated,
+            output="income_tax_before_winter_fuel_payment_charge",
+        )
+        income_before_losses = income_before_losses - excluded
+    earnings_share = np.divide(
+        taxed_with_earnings,
+        income_before_losses,
+        out=np.zeros_like(taxed_with_earnings),
+        where=income_before_losses > 0,
+    )
+    # Tax before the winter fuel payment charge: the charge recovers a
+    # payment and is not deducted from earnings.
+    income_tax = tax * min_(earnings_share, 1)
+    if use_reported_employment_tax:
         income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(

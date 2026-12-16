@@ -3,7 +3,10 @@ from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
 )
-from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.part_2_tax import (
+    part_2_legacy_income_tax,
+    working_age_part_2_tax,
+)
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
@@ -155,18 +158,21 @@ def hb_income_before_deductions(benunit, period, parameters):
                 benunit, period, people, housing_benefit=True
             ),
         )
+        # Pension-age rules price the excluded receipts beneath earnings.
+        # At working age the trust receipt comes off with earnings in place.
+        pensioners = benunit.project(pension_age)
+        working_age = people & ~pensioners
+        _, tax = working_age_part_2_tax(person, period, working_age)
         return (
-            part_2_legacy_income_tax(
+            benunit.sum(tax * working_age)
+            + part_2_legacy_income_tax(
                 benunit,
                 period,
                 parameters,
-                people,
+                people & pensioners,
                 counted,
                 pension_disregard,
-                # At pension age deduct tax only on counted income, including
-                # in Northern Ireland (SR 2006/406 reg 31), where the model
-                # does not add back Part 2 receipts under the GB rules.
-                miscellaneous_disregard * benunit.project(pension_age),
+                miscellaneous_disregard,
             )
             - uncounted_rent_tax
         )
@@ -250,6 +256,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/40",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/1",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/6",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/56",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",

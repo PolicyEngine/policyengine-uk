@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import working_age_part_2_tax
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -48,6 +49,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/19",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/22",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
+        "https://www.legislation.gov.uk/nisr/1987/459/schedule/9",
     )
 
     def formula(benunit, period, parameters):
@@ -78,12 +80,18 @@ class income_support_applicable_income(Variable):
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
+
+        def estimated_tax(people):
+            _, tax = working_age_part_2_tax(person, period, people)
+            return benunit.sum(tax * people)
+
         income_tax = legacy_applicable_income_tax(
             benunit,
             period,
             parameters,
             IS.means_test.pension_contribution_deduction_rate,
             statutory_pay_is_earnings=False,
+            estimated_tax=estimated_tax,
         )
         tax = income_tax + add_for_members(
             benunit, period, ["national_insurance"], members
