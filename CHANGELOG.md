@@ -1,3 +1,10 @@
+## [3.6.10] - 2026-12-16
+
+### Fixed
+
+- Households with miscellaneous income now have it counted alongside its tax for Income Support, Housing Benefit, Pension Credit and Council Tax Reduction. This stops extra income from increasing awards just because its tax was deducted.
+
+
 ## [3.6.9] - 2026-12-16
 
 ### Fixed

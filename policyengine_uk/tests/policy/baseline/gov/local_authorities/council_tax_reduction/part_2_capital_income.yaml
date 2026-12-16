@@ -786,9 +786,11 @@
 
 - name: Cardiff and Glasgow deduct tax on only the assessable part of a trust receipt
   # WSI 2013/3029 Sch 1 para 11(13) and SSI 2012/319 reg 31(12).
-  # Of £2,000, £1,260 is tagged and £260 separately disregarded, leaving
-  # £1,000 taxable at 20% or 19%. Cardiff includes retained Equitable Life
-  # capital in the £10,000 test. At exactly £10,000 there is no deduction.
+  # The £740 outside the trust always counts. Above £10,000 of capital
+  # add £1,260 less £260 disregarded. Cardiff includes the £1 retained
+  # Equitable Life payment. At exactly £10,000 only the £740 counts.
+  # Add £1,740 or £740 to £12,570 and deduct 20% (19% in Glasgow)
+  # of the amount above the personal allowance.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -807,8 +809,8 @@
     council_tax: [2_000, 2_000, 2_000]
   output:
     income_tax: [400, 380, 400]
-    council_tax_reduction_tax_deduction: [200, 190, 0]
-    council_tax_reduction_applicable_income: [13_370, 13_380, 12_570]
+    council_tax_reduction_tax_deduction: [348, 330.60, 148]
+    council_tax_reduction_applicable_income: [13_962, 13_979.40, 13_162]
 
 - name: Pensioner means tests in Maidstone deduct the tax on tagged interest, other investment, dividends and property only
   # SI 2012/2885 Sch 1 para 17(13), HB reg 33(12) and SPC reg 17(10)(a).

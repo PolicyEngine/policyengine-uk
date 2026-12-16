@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
@@ -9,7 +10,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
 # pensioner schemes' general route: the Scottish Carer Supplement (SSI
-# 2012/319 reg 27(1)(j)(xxib)), miscellaneous income, benefits in kind (no
+# 2012/319 reg 27(1)(j)(xxib)), benefits in kind (no
 # scheme counts a payment in kind as earnings), and income from capital:
 # savings interest, other investment income, dividends and the profits of a
 # property business (property_income), such as rent from a property the
@@ -30,7 +31,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
     "benefits_in_kind",
-    *PART_2_OTHER_SOURCES,
+    *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
 
 # The Step 7 charges of ITA 2007 s. 23 that income_tax_charges holds,
@@ -54,6 +55,13 @@ def pensioner_income_tax_inputs(person, period, parameters, counted):
     )
     inputs = dict.fromkeys(excluded, np.zeros(person.count))
     inputs.update(retained_receipts(person, period, counted))
+    if counted:
+        # Only the trust share can be excluded. Keep the rest in its
+        # original tax base, where the trading allowance can still apply.
+        inputs["miscellaneous_income"] = (
+            person("legacy_benefits_miscellaneous_income", period)
+            + counted["miscellaneous_income"]
+        )
     return inputs
 
 
@@ -66,12 +74,13 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "nobody in the simulation had employed earnings (employment income "
         "and statutory sick, maternity and paternity pay), self-employment "
         "income, or the income sources this tax calculation excludes: the "
-        "Scottish Carer Supplement, miscellaneous income, benefits in kind, "
+        "Scottish Carer Supplement, benefits in kind, "
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
         "reduction that goes with them. On the pensioner general route, the "
         "formula retains the counted share of each Part 2 receipt in its "
-        "original source above £10,000 of combined Part 2 capital. It excludes "
+        "original source above £10,000 of combined Part 2 capital. It keeps "
+        "miscellaneous income outside Part 2 at any capital value. It excludes "
         "any separate disregard from those shares in matching order, then "
         "from the tagged pension. England Sch 1 para 17(13), Wales Sch 1 "
         "para 11(13) and Scotland reg 31(12) require tax on income taken "
@@ -116,10 +125,35 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
-        if not any((person(variable, period) != 0).any() for variable in zeroed):
-            return person("pension_credit_income_tax_without_earnings", period)
         benunit = person.simulation.populations["benunit"]
+        members = person("is_council_tax_reduction_applicant_or_partner", period)
+
+        # With no self-employment in the claim, removing wages already removes
+        # all earnings. Keep that tax even if another unit has self-employment.
+        # A supplied assessment without any earnings takes precedence.
+        tax_name = "pension_credit_income_tax_without_earnings"
+        actual = person(tax_name, period)
+        self_employed = person("self_employment_income", period) != 0
+        if self_employed.any() and not is_supplied_input(
+            person, tax_name, period, actual
+        ):
+            actual = where(
+                benunit.project(benunit.any(members & self_employed)),
+                actual,
+                person("pension_credit_income_tax_without_employment_income", period),
+            )
+
+        sources = (
+            PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES + ["part_2_capital_income"]
+        )
+        has_source = members & np.logical_or.reduce(
+            [person(variable, period) != 0 for variable in sources]
+        )
+        if not has_source.any():
+            return actual
+        # Keep the tax as it stands, supplied or calculated, for a unit with
+        # nothing to leave out. Partners stay together for Marriage Allowance.
+        recalculated = benunit.project(benunit.any(has_source))
         counted, _ = ctr_part_2_income(benunit, period)
         if counted:
             # Include both partners for Marriage Allowance and fully excluded
@@ -127,10 +161,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             # branches, then apply just the difference to the original tax.
             tagged = benunit.project(
                 benunit("council_tax_reduction_pensioner", period)
-                & benunit.any(
-                    person("is_council_tax_reduction_applicant_or_partner", period)
-                    & (person("part_2_capital_income", period) > 0)
-                )
+                & benunit.any(members & (person("part_2_capital_income", period) > 0))
             )
             earnings = employed_earnings_sources(parameters, period) + [
                 "self_employment_income"
@@ -140,7 +171,6 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             )
             inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
             retained = calculated_tax(person, period, inputs)
-            actual = person("pension_credit_income_tax_without_earnings", period)
             adjusted = max_(0, actual - (full - retained))
             if tagged.all():
                 return adjusted
@@ -152,4 +182,5 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             pensioner_income_tax_inputs(person, period, parameters, {}),
             PRE_CHARGE_TAX,
         )
-        return where(tagged, adjusted, ordinary) if counted else ordinary
+        tax = where(tagged, adjusted, ordinary) if counted else ordinary
+        return where(recalculated, tax, actual)
