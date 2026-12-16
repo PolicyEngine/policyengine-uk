@@ -6,9 +6,9 @@ description: >
   `incapacity_benefit` stands for long-term incapacity benefit (para.
   4(1)(a)(i)); the model does not separate the short-term rates. Not modelled:
   the war pensions mobility supplement (v), which has no variable; pension age
-  disability payment (iiia, from 21 October 2024), Scottish adult disability
-  living allowance (iva, from 21 March 2025) and adult disability payment
-  (viiia, from 21 March 2022), which have no separate variables. Working tax
+  disability payment (iiia, from 21 October 2024) and Scottish adult disability
+  living allowance (iva, from 21 March 2025), which have no separate variables.
+  Adult Disability Payment qualifies from 21 March 2022 (viiia). Working tax
   credit with its disability or severe disability element (vi) is a
   benefit-unit award, tested in the formula of
   `pension_credit_earnings_disregard`.
@@ -24,6 +24,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/388/schedule/paragraph/27
     - title: "The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 Sch. para. 23(8)(b) (AFIP, from 8 April 2013)"
       href: https://www.legislation.gov.uk/uksi/2013/591/schedule/paragraph/23
+    - title: The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 art. 8
+      href: https://www.legislation.gov.uk/uksi/2022/177/article/8
 values:
   2003-10-06:
     - incapacity_benefit
@@ -44,3 +46,12 @@ values:
     - esa_contrib
     - pip
     - armed_forces_independence_payment
+  2022-03-21:
+    - incapacity_benefit
+    - sda
+    - attendance_allowance
+    - dla
+    - esa_contrib
+    - pip
+    - armed_forces_independence_payment
+    - adult_disability_payment

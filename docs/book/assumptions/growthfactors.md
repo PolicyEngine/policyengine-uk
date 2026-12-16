@@ -106,7 +106,7 @@ We derive these rates as calendar-year nominal GDP growth from the OBR's October
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 10.0% | 5.2% | 4.0% | 4.6% | 4.0% | 3.1% | 3.4% | 3.6% | 3.4% | 3.3% |
 
-We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_residential_property_secured_debt`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
+We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_residential_property_secured_debt`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
 
 ## Capital gains
 
@@ -131,15 +131,19 @@ We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `sa
 
 ## Council tax
 
-We project each country's council tax receipts, net of council tax reduction, with the OBR's figures (October 2026 EFO, Expenditure Table 5.1) from 2025-26, and official outturns before then: MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit.
+We project each country's council tax receipts with the OBR's October 2026 figures (Expenditure Table 5.1) from 2025-26 for England and Wales and from 2027-28 for Scotland. Earlier figures use MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit. For Scotland in 2025-26 and 2026-27, we estimate growth in billed liability from the average Band D rate times the number of Band D equivalents after Council Tax Reduction.
 
 | Fiscal year | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 |
 |-------------|------|------|------|------|------|------|------|------|------|
 | England | 6.6% | 6.5% | 7.0% | 6.1% | 5.2% | 5.6% | 5.5% | 5.4% | 5.3% |
-| Scotland | 6.4% | 2.4% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
+| Scotland | 6.4% | 2.4% | 9.9% | 7.7% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
 | Wales | 7.1% | 9.9% | 7.7% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% |
 
 Receipts are the Band D level times the tax base, the number of Band D equivalent dwellings, so they grow with the number of homes as well as with bills. Household weights grow with population, so each household's `council_tax` grows by its country's receipts growth divided by population growth: (1 + receipts growth) / (1 + population growth) − 1. Each country's weighted total then grows with its receipts. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
+
+For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply when the model projects a dataset's stored bills and reported reductions.
+
+For a gross estimate of Scotland's proposed Bands I and J from 2028-29, enable `gov.contrib.scotland.high_value_council_tax.in_effect`. The model subtracts the old gross band charge from the proposed gross charge for owner-occupied main residences using the local Band D amount and a house-price index proxy for April 2026 valuations. Transitional protection, exemptions, discounts and Council Tax Reduction are outside this gross estimate. Population estimates require data covering Scottish homes above the thresholds. [Scottish Parliament bill](https://www.parliament.scot/bills-and-laws/bills/s7/council-tax-high-value-dwellings-etc-scotland-bill).
 
 ## Domestic rates
 

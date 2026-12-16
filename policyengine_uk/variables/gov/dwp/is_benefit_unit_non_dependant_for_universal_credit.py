@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    uc_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_universal_credit(Variable):
@@ -6,6 +9,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Universal Credit"
     documentation = (
+        "A known noncommercial agreement does not exclude a payer. A commercial "
+        "close-relative payer remains excluded here, while their own housing support "
+        "is separately barred under Schedule 2 paragraph 5. "
         "A member of the benefit unit, aged 16 or over, who is neither the "
         "claimant or partner nor a qualifying young person. The benefit unit "
         "follows the survey's family, which can include an adult child or a "
@@ -21,11 +27,10 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). For para 9(2)(d), the formula uses the "
-        "household-rent and board-or-lodging indicators "
-        "(is_liable_for_household_rent and pays_rent_to_householder) to "
-        "approximate commercial liability for occupation. Where the renter "
-        "claims as a single person under reg 3(3) (uc_is_ineligible_partner), "
+        "LHA_allowed_bedrooms). A person liable for the household rent or "
+        "for commercial payments to the householder is excluded under "
+        "para 9(2)(d), whoever heads the household. Where the renter claims as a "
+        "single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
     )
     definition_period = YEAR
@@ -44,16 +49,12 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )
-        # Para 9(2)(d): check both sources of commercial liability.
-        liable_for_household_rent = person("is_liable_for_household_rent", period)
-        pays_householder = person("pays_rent_to_householder", period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
         return (
             not_a_child
             & ~claimant_or_partner
             & ~qualifying_young_person
-            & ~liable_for_household_rent
-            & ~pays_householder
+            & ~uc_commercial_payer(person, period)
             & ~foster_child
         )

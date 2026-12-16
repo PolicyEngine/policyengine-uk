@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    householder_housing_claim_allowed,
+    housing_benefit_rent_liability,
+)
 
 
 class housing_benefit_eligible(Variable):
@@ -6,6 +10,9 @@ class housing_benefit_eligible(Variable):
     entity = BenUnit
     label = "eligible for the Housing Benefit"
     documentation = (
+        "Supplied resident-householder relationship and noncommercial-agreement "
+        "facts also bar a claim with no eligible rent under HB reg 9(1)(a) and (b). "
+        "The claimant or partner must be liable, even at zero charge. "
         "Whether this family can receive Housing Benefit. A family whose "
         "claimant and any partner have reached the qualifying age for State "
         "Pension Credit can make a new claim, unless DWP moved it to "
@@ -30,14 +37,7 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The tenure and capital tests still apply. The "
-        "claimant or partner must be liable, or treated as liable, for the "
-        "rent, including qualifying payments for board or lodging owed to "
-        "the householder (SSCBA 1992 s.130(1)(a); regs 8 and 9). "
-        "The household-rent and board-or-lodging indicators approximate the "
-        "statutory actual and treated liability rules when an adjudicated "
-        "housing_benefit_rent_liability_status is absent. "
-        "The variable "
+        "don't pay it twice. The tenure and capital tests still apply, and "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
         "other working-age award to end without a claim (SI 2025/1148 art. "
@@ -48,11 +48,11 @@ class housing_benefit_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.legislation.gov.uk/ukpga/1992/4/section/130",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
-        "https://www.legislation.gov.uk/uksi/2006/214/regulation/8",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/9",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/6A",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/4",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/8",
@@ -66,12 +66,7 @@ class housing_benefit_eligible(Variable):
         "https://www.legislation.gov.uk/uksi/2025/1148/article/7",
         "https://www.legislation.gov.uk/nisr/2025/176/article/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12",
-        "https://www.legislation.gov.uk/ukpga/1992/7/section/129",
-        "https://www.legislation.gov.uk/nisr/2006/405/regulation/8",
-        "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13",
-        "https://www.legislation.gov.uk/nisr/2006/406/regulation/8",
-        "https://www.legislation.gov.uk/nisr/2006/406/regulation/9",
     )
 
     def formula(benunit, period, parameters):
@@ -140,14 +135,6 @@ class housing_benefit_eligible(Variable):
         # benunit_is_renting, not LHA_eligible, and a supplied LHA_eligible
         # selects the eligible-rent calculation without changing eligibility.
         renting = benunit("benunit_is_renting", period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        # SSCBA 1992 s.130(1)(a) (NI: SSCB(NI)A 1992 s.129(1)(a)) requires
-        # liability for the claimant's dwelling. Use the model's qualifying
-        # liability under regulations 8 and 9, including at zero charge.
-        claimant_liable = benunit.any(
-            claimant_or_partner
-            & person("housing_benefit_has_qualifying_rent_liability", period)
-        )
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
@@ -161,6 +148,9 @@ class housing_benefit_eligible(Variable):
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting)
-            & claimant_liable
+            & housing_benefit_rent_liability(benunit, period)
             & (capital <= limit)
+            & householder_housing_claim_allowed(
+                benunit, period, "housing_benefit_eligible_rent"
+            )
         )

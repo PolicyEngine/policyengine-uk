@@ -6,11 +6,9 @@ class benunit_rent(Variable):
     entity = BenUnit
     label = "Rent"
     documentation = (
-        "Gross rent attributed to the survey benefit unit. It includes the "
-        "unit's share of household rent and any board or lodging payments "
-        "by its members. The attributed amount can include rent owed by "
-        "someone outside the claimant's family or a fallback allocation "
-        "when no liability is identified."
+        "Rent that members of this family are liable for: the family's share "
+        "of the household's rent, plus anything its members pay the "
+        "householder as boarders or lodgers."
     )
     definition_period = YEAR
     unit = GBP

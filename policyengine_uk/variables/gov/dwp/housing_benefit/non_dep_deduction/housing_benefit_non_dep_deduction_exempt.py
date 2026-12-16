@@ -16,10 +16,7 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         "SI 2006/214 reg 55(7)(e)); a non-dependant on State Pension Credit "
         "(reg 74(10); reg 55(9)); and a non-dependant under 25 on Income "
         "Support or income-based JSA, or entitled to Universal Credit "
-        "calculated on no earned income (reg 74(8); reg 55(8)). Supply "
-        "has_own_uc_entitlement_without_earned_income for an independently "
-        "established Universal Credit entitlement outside the modelled claim. "
-        "Not modelled: "
+        "calculated on no earned income (reg 74(8); reg 55(8)). Not modelled: "
         "a working student's summer vacation (reg 74(7)(d)), under-25s on "
         "assessment-phase income-related ESA (no ESA group input), youth "
         "training allowances, a normal home elsewhere, and absence in hospital, "
@@ -46,10 +43,7 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         entitled_to_universal_credit = person("is_uc_assessed_claimant", period) & (
             person.benunit("universal_credit_pre_benefit_cap", period) > 0
         )
-        independent_uc_entitlement = person(
-            "has_own_uc_entitlement_without_earned_income", period
-        )
-        universal_credit_without_earned_income = independent_uc_entitlement | (
+        universal_credit_without_earned_income = (
             entitled_to_universal_credit & ~has_earned_income(person, period)
         )
         under_age_limit = person("age", period) < p.income_related_benefit_age_limit
