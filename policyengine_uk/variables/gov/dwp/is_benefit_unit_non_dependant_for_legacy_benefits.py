@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_head_only,
+    hb_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
@@ -6,6 +10,9 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Housing Benefit and Council Tax Reduction"
     documentation = (
+        "The commercial-payer exclusion is subject to supplied "
+        "resident-close-relative and noncommercial facts under HB reg 3(3) and reg "
+        "9(1). UNKNOWN retains the prior assumptions. "
         "A member of the benefit unit who is neither the claimant or partner "
         "nor a child or young person: someone aged 16 or over who is not a "
         "Child Benefit qualifying young person. The benefit unit follows the "
@@ -23,9 +30,9 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         "(is_resolved_household_head), a householder in whose name the "
         "accommodation is rented, is liable for it and so never a "
         "non-dependant (HB reg 3(2)(d)-(e)), even where the benefit unit's "
-        "claimant and partner are someone else. Nor is a member who pays the "
-        "household head as a boarder or lodger (pays_rent_to_householder), "
-        "who is liable for their own occupation (HB reg 3(2)(e)(i)). Council "
+        "claimant and partner are someone else. A known commercial payer to "
+        "the head may count for another joint tenant they normally live with "
+        "(HB reg 3(2)(e)(i)). Council "
         "Tax Reduction uses "
         "is_benefit_unit_non_dependant_for_council_tax_reduction, built on "
         "the CTR applicant."
@@ -55,10 +62,13 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         # Reg 3(2)(d)-(e): the household head is liable for the dwelling, and
         # a member who pays the head for their occupation is liable too.
         household_head = person("is_resolved_household_head", period)
-        pays_householder = person("pays_rent_to_householder", period)
+        lives_with_other_tenant = person.benunit(
+            "liable_for_share_of_household_rent", period
+        ) & commercial_payer_to_head_only(person, period, housing_benefit=True)
+        pays_householder = hb_commercial_payer(person, period)
         return (
             ~claimant_or_partner
             & ~child_or_young_person
             & ~household_head
-            & ~pays_householder
+            & (~pays_householder | lives_with_other_tenant)
         )

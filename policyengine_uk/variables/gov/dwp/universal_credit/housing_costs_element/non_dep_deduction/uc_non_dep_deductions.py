@@ -47,6 +47,7 @@ class uc_non_dep_deductions(Variable):
         )
         own_claim = (
             benunit("benunit_is_rent_liable", period)
+            & benunit("uc_householder_rent_is_allowed", period)
             & benunit("is_uc_eligible", period)
             & benunit("claims_universal_credit", period)
         )
