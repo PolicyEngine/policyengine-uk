@@ -22,13 +22,16 @@ Invariants, for any generated household:
    over £20 a week).
 4. Monotone: more rent from a boarder or lodger who already pays never lowers
    taxable rent-a-room income or counted home-letting income, and never raises
-   Income Support, Housing Benefit, Pension Credit or council tax reduction.
+   Income Support, Housing Benefit, Pension Credit or council tax reduction,
+   with each couple's Marriage Allowance election held at its choice with the
+   lower rent.
 5. Boarders keep more: the same weekly amount counts no more when paid for
    board and lodging than when paid for lodging only.
 6. Universal Credit unearned income and household market income do not depend
    on the rent paid between members of the household.
-7. Rent a programme does not count: UC earned income does not change with the
-   rent. On the council tax reduction routes that do not count it (the
+7. Rent a programme does not count: with each couple's Marriage Allowance
+   election held at its choice with the full rent, UC earned income does not
+   change with the rent. On the council tax reduction routes that do not count it (the
    Universal Credit route, and the Scottish working-age scheme), income does
    not change with the rent where the applicant and partner have no
    earnings; with earnings it falls by the extra tax earnings cause on the
@@ -41,6 +44,14 @@ Invariants, for any generated household:
    for a person whose only counted income is rent-a-room income,
    rent_a_room_income_tax_after_reductions equals
    legacy_means_test_income_tax.
+
+In 4 and 7 the rent can change whether the household head's couple elects
+Marriage Allowance: the head's taxable rent decides which rate the allowance
+they would give up bears, and so whether electing lowers the couple's tax
+(ITA 2007 s. 55B(6)). The election then changes the partner's tax on their
+earnings. That is the election responding to the rent, which these
+invariants do not concern, so they hold it fixed
+(PolicyEngine/policyengine-uk#1947).
 
 Person-level liability:
 
@@ -121,7 +132,12 @@ def households(draw):
     )
 
 
-def situation(h, year, scale=1.0, as_kind=None):
+ELECTION = "makes_marriage_allowance_election"
+
+
+def situation(h, year, scale=1.0, as_kind=None, election=None):
+    """``election``, one value per person in order, fixes who elects
+    Marriage Allowance."""
     people, benunits = {}, {}
     names = []
     for i, attrs in enumerate(h["head_unit"]):
@@ -159,6 +175,9 @@ def situation(h, year, scale=1.0, as_kind=None):
         if any(attrs.get("forgoes_universal_credit") for attrs in unit):
             benunits[f"payer_{j}"]["would_claim_uc"] = {year: False}
         names += members
+    if election is not None:
+        for name, elects in zip(names, election):
+            people[name][ELECTION] = {year: bool(elects)}
     return {
         "people": people,
         "benunits": benunits,
@@ -289,8 +308,8 @@ def test_more_rent_is_monotone(h, year, scale):
         "taxable_rent_a_room_income",
         "legacy_benefits_home_letting_income",
     ] + AWARDS
-    base = calculate(h, year, variables)
-    more = calculate(h, year, variables, scale=scale)
+    base = calculate(h, year, variables + [ELECTION])
+    more = calculate(h, year, variables, scale=scale, election=base[ELECTION])
     for v in ["taxable_rent_a_room_income", "legacy_benefits_home_letting_income"]:
         assert np.all(more[v] >= base[v] - 0.01), v
     for v in AWARDS:
@@ -405,8 +424,8 @@ def test_programmes_that_exclude_the_rent_deduct_only_the_tax_earnings_cause(
         "council_tax_reduction_universal_credit_award",
         "council_tax_reduction_pensioner",
     ]
-    full = calculate(h, year, variables)
-    part = calculate(h, year, variables, scale=scale)
+    full = calculate(h, year, variables + [ELECTION])
+    part = calculate(h, year, variables, scale=scale, election=full[ELECTION])
     np.testing.assert_allclose(
         full["uc_earned_income"], part["uc_earned_income"], atol=0.01
     )

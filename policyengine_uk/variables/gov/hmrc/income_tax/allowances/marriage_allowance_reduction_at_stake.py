@@ -1,6 +1,16 @@
 from policyengine_uk.model_api import *
 
 
+def reduction_at_stake(person, period, parameters):
+    """Calculate the proposed reduction when the Step 6 list includes it."""
+    reductions = parameters(period).gov.hmrc.income_tax.step_6_tax_reductions
+    if "marriage_allowance_tax_reduction" not in reductions:
+        return np.zeros(person.count)
+    return person("marriage_allowance_appropriate_percentage", period) * person(
+        "marriage_allowance_if_income_conditions_met", period
+    )
+
+
 class marriage_allowance_reduction_at_stake(Variable):
     value_type = float
     entity = Person
@@ -28,6 +38,4 @@ class marriage_allowance_reduction_at_stake(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return person("marriage_allowance_appropriate_percentage", period) * person(
-            "marriage_allowance_if_income_conditions_met", period
-        )
+        return reduction_at_stake(person, period, parameters)
