@@ -9,9 +9,10 @@ class pays_rent_to_householder(Variable):
     entity = Person
     label = "liable to pay the householder rent as a boarder or lodger"
     documentation = (
-        "Whether this person, outside the household head's benefit unit, is "
-        "liable to pay the household head for their occupation as a boarder "
-        "or lodger. A payment identifies the payer. For unpaid rent, a "
+        "Whether this person is liable to pay the household head for their "
+        "occupation as a boarder or lodger. Within the head's own benefit "
+        "unit the model infers no payment, so supply pays_rent_to_householder "
+        "explicitly. Elsewhere a payment identifies the payer. For unpaid rent, a "
         "known householder_rent_agreement_type and rent owed beyond the "
         "external tenancy identify a current liability. A classification "
         "carried forward alone does not. A claimant or partner "

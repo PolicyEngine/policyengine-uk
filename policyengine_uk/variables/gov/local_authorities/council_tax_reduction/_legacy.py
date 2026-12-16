@@ -7,6 +7,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     joint_liability_part,
     oxford_working_age_scheme,
 )
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     council_tax_reduction_deductions_by_residence,
     resides_with_every_joint_occupier,
@@ -53,7 +56,7 @@ def in_other_non_liable_family(person, period):
     uses this, for the national and local schemes alike."""
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
-        & ~person.benunit("liable_for_share_of_household_rent", period)
+        & ~shares_rent_with_head(person.benunit, period)
         & (
             ~ctr_commercial_payer(person, period)
             | commercial_payer_to_head_only(person, period)
@@ -338,6 +341,7 @@ def normal_gross_income_non_dep_deduction(
     exempt_uc_no_earned_income=True,
     additional_gross_income=0,
     exempt_for_child_benefit=True,
+    use_either_partners_work=False,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -372,12 +376,16 @@ def normal_gross_income_non_dep_deduction(
     weekly_gross_income = (
         where(claimant_or_partner, couple_gross_income, gross_income) / WEEKS_IN_YEAR
     )
-    # Remunerative work is each person's own (para 10 and para 30(1)(a)). A
-    # couple paying one deduction pays the higher, so the working member's
-    # band on their joint income.
+    # Paras 10 and 30(1)(a) test each person's own hours. Oxford para 44
+    # uses either partner's work, even if that worker is exempt under para 47.
     in_remunerative_work = (
         person("weekly_hours", period) >= ctr.non_dep_deduction.remunerative_work_hours
     )
+    if use_either_partners_work:
+        in_remunerative_work = in_remunerative_work | (
+            claimant_or_partner
+            & person.benunit.any(claimant_or_partner & in_remunerative_work)
+        )
     weekly_deduction = where(
         in_remunerative_work,
         ctr.non_dep_deduction.amount.calc(max_(0, weekly_gross_income)),

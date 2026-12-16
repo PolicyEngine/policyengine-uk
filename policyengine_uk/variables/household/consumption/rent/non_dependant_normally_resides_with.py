@@ -3,6 +3,9 @@ from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     joint_liability_part,
 )
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class NonDependantResidence(Enum):
@@ -61,9 +64,7 @@ class non_dependant_normally_resides_with(Variable):
 def _joint_occupier_families(benunit, period, additional_sharers=False):
     """CTR also counts benefit units containing an independent joint tenant."""
     head_family = benunit("benunit_contains_household_head", period)
-    sharer = ~head_family & (
-        benunit("liable_for_share_of_household_rent", period) | additional_sharers
-    )
+    sharer = shares_rent_with_head(benunit, period, additional_sharers)
     rent_is_shared = benunit.any(benunit.members.household.any(benunit.project(sharer)))
     return head_family, sharer, rent_is_shared
 
@@ -100,8 +101,7 @@ def outside_joint_occupiers(benunit, period):
     joint occupier, and the size criteria in his own family."""
     person = benunit.members
     head_family = person.benunit("benunit_contains_household_head", period)
-    sharer = person.benunit("liable_for_share_of_household_rent", period)
-    return ~head_family & ~sharer
+    return ~head_family & ~shares_rent_with_head(person.benunit, period)
 
 
 def _household_total_over_families(benunit, period, value, families):
@@ -207,10 +207,22 @@ def council_tax_reduction_deductions_by_residence(
     """
     person = benunit.members
     total = 0
+    # A commercial lodger living with everyone pays only the head. An
+    # independent tenant in the head's unit still shares this deduction.
+    if other_only.any():
+        residence = person.benunit("non_dependant_normally_resides_with", period)
+        lodgers = other_only * (residence == NonDependantResidence.EVERY_JOINT_OCCUPIER)
+        other_only = other_only - lodgers
+        sharers = shares_rent_with_head(benunit, period, additional_sharers)
+        in_head_unit = person.benunit("benunit_contains_household_head", period)
+        applicant = person("is_council_tax_reduction_applicant_or_partner", period)
+        hosts = benunit.project(sharers) | (in_head_unit & ~applicant)
+        pool = benunit.max(person.household.sum(lodgers))
+        total = sharers * joint_liability_part(benunit, period, hosts) * pool
     for joint_occupier, amounts in _deductions_by_residence(
         benunit, period, deductions, other_only, additional_sharers
     ):
-        part = joint_liability_part(benunit, period, joint_occupier)
+        part = joint_liability_part(benunit, period, benunit.project(joint_occupier))
         pool = benunit.max(person.household.sum(amounts))
         total = total + joint_occupier * part * pool
     return total

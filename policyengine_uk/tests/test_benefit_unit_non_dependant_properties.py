@@ -33,18 +33,22 @@ population of households:
    partner banded on the couple's joint earnings and the couple deducted once
    at the higher amount (each member in Merton, Kingston upon Thames and
    Westminster when the couple has Universal Credit), any other adult banded
-   on their own earnings, each on their own hours; the benefit-receipt
+   on their own earnings, each on their own hours except that Oxford uses
+   either partner's work for a couple. The benefit-receipt
    exemptions for the person on the award, Universal Credit's tested on their
    own earnings (none in Oxford), the Child Benefit disregard in all but
    Westminster, and the household's pool charged to each
    claiming family by its share, less its own applicant, partner and
    children, unless the applicant is exempt. Every other council's variables
-   are zero. Conservation: the claiming families together bear the pool
-   times the sum of their shares. Oxford leaves the applicant's own partner
+   are zero. The claiming families together bear the whole pool except
+   where a couple shares liability with others outside Oxford.
+   Oxford leaves the applicant's own partner
    out of the number the tax is divided by (para. 41), and counts every
    couple once when it divides a deduction (para. 45).
 6. Local independence: zeroing the extra adults' earnings leaves the
    individual deductions of each claimant and partner unchanged.
+7. Setting the rent-sharing flag on the head's own unit leaves all Council
+   Tax Reduction results unchanged.
 """
 
 import numpy as np
@@ -52,8 +56,9 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_core.periods import period as make_period
+from policyengine_core.simulations import Simulation
 
-from policyengine_uk import Simulation
+from policyengine_uk.tax_benefit_system import system
 from policyengine_uk.tests.hb_oracles import hb_share, shared_hb_deductions
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
@@ -77,6 +82,16 @@ PROPERTY_SETTINGS = settings(
 #   non_dependant: aged 16 or over and not a qualifying young person.
 KINDS = ["dependant", "looked_after", "non_dependant"]
 ROLES = ["sharer", "lodger", "non_dependant"]
+
+
+def simulate(situation):
+    # Each example needs fresh populations, but none changes the UK rules.
+    return Simulation(
+        tax_benefit_system=system,
+        situation=situation,
+        default_input_period=YEAR,
+        default_calculation_period=YEAR,
+    )
 
 
 @st.composite
@@ -404,7 +419,7 @@ def pool_under_own_scheme(person_rows, family_rows, v, mask=None):
 
 def run(population, convert=None):
     situation, person_rows, family_rows = build(population, convert)
-    sim = Simulation(situation=situation)
+    sim = simulate(situation)
     values = dict(
         uc=calc(sim, "uc_individual_non_dep_deduction"),
         hb=calc(sim, "household_benefits_individual_non_dep_deduction"),
@@ -805,11 +820,10 @@ def local_oracle(
             income = sum(member["earnings"] for member in couple)
         else:
             income = row["earnings"]
-        weekly = (
-            weekly_scale(scheme, income / 52)
-            if row["hours"] >= 16
-            else scheme["amounts"][0]
-        )
+        works = row["hours"] >= 16
+        if row["local_authority"] == "OXFORD" and row["claimant_or_partner"]:
+            works = any(member["hours"] >= 16 for member in couple)
+        weekly = weekly_scale(scheme, income / 52) if works else scheme["amounts"][0]
         exempt = False
         if scheme["benefit_exemptions"]:
             # Para 30(8)(a): the person the award is payable to. Para
@@ -875,7 +889,7 @@ def calc_local(sim, variable):
 
 def run_local(population, zero_extra_earnings=False):
     situation, person_rows, family_rows = build_local(population, zero_extra_earnings)
-    sim = Simulation(situation=situation)
+    sim = simulate(situation)
     uc_award = (calc_local(sim, "universal_credit_pre_benefit_cap") > 0) | (
         calc_local(sim, "universal_credit") > 0
     )
@@ -965,23 +979,28 @@ def test_local_scheme_deductions_match_the_oracle(population):
             np.where(family_council == council, totals, 0),
             atol=0.01,
         ), name
-    # Conservation: no claiming family's own applicant, partner or child has a
-    # deduction, so where no applicant is exempt the claiming families of a
-    # household together bear its pool times the sum of their shares: the
-    # whole pool, each non-dependant once, where the shares sum to one.
+    # Without an exempt applicant the claims must cover the whole pool.
     family_totals = sum(
         calc_local(sim, f"{scheme['name']}_council_tax_reduction_non_dep_deductions")
         for scheme in LOCAL_SCHEMES.values()
     )
     for h in {family["household"] for family in family_rows}:
         families = [i for i, f in enumerate(family_rows) if f["household"] == h]
-        if any(family_rows[i]["renter_pip"] for i in families):
+        claimants = [i for i in families if claims[i]]
+        if any(family_rows[i]["renter_pip"] for i in claimants):
             continue
         borne = sum(family_totals[i] for i in families)
-        shares = sum(claims[i] * ctr_share[i] for i in families)
-        assert np.isclose(borne, shares * pools[families[0]], atol=0.01)
-        if np.isclose(shares, 1):
-            assert np.isclose(borne, pools[families[0]], atol=0.01)
+        expected = pools[families[0]]
+        # Only a couple sharing the bill with someone else can have a
+        # second person's share with no separate claim. Oxford counts the
+        # couple once, so even then the full deduction must be represented.
+        if (
+            len(claimants) > 1
+            and any(family_rows[i]["n_liable"] == 2 for i in claimants)
+            and family_council[claimants[0]] != "OXFORD"
+        ):
+            expected *= sum(ctr_share[i] for i in claimants)
+        assert np.isclose(borne, expected, atol=0.01)
 
 
 def with_an_earning_adult_beside_its_claimant(population):
@@ -1037,3 +1056,49 @@ def test_local_scheme_in_unit_earnings_affect_only_their_own_deduction(populatio
             calc_local(without, variable)[claimant_or_partner],
             atol=0.01,
         ), variable
+
+
+@PROPERTY_SETTINGS
+@given(local_household(), st.booleans(), st.none() | local_family("sharer"))
+def test_head_rent_flag_leaves_ctr_unchanged(house, student_head, sharer):
+    # Compare matching halves of one simulation across all eight schemes.
+    areas = [*LOCAL_SCHEMES, "PENSIONER", "SCOTLAND", "WALES"]
+    if sharer:
+        house = dict(house, families=[*house["families"], sharer])
+    situation, _, _ = build_local([house] * (2 * len(areas)))
+    for i, area in enumerate(areas * 2):
+        home = situation["households"][f"h{i}"]
+        family = situation["benunits"][f"h{i}_f0"]
+        family["liable_for_share_of_household_rent"] = {LOCAL_YEAR: i >= len(areas)}
+        home["council_tax"] = {LOCAL_YEAR: 1_800}
+        if area in LOCAL_SCHEMES:
+            home["local_authority"] = {LOCAL_YEAR: area}
+        elif area == "PENSIONER":
+            for j in range(len(house["families"][0]["adult_ages"])):
+                situation["people"][f"h{i}_f0_adult_{j}"]["age"] = {LOCAL_YEAR: 72}
+        else:
+            home["country"] = {LOCAL_YEAR: area}
+        head = situation["people"][f"h{i}_f0_adult_0"]
+        head["in_HE"] = {LOCAL_YEAR: student_head}
+        if sharer:
+            # A known commercial payer is excluded only for the payee.
+            name = f"h{i}_lodger"
+            situation["people"][name] = {
+                "age": {LOCAL_YEAR: 25},
+                "is_claimant_or_partner": {LOCAL_YEAR: False},
+                "pays_rent_to_householder": {LOCAL_YEAR: True},
+                "householder_rent_agreement_type": {LOCAL_YEAR: "COMMERCIAL"},
+            }
+            family["members"].append(name)
+            home["members"].append(name)
+    # Keep each added lodger beside the other members of their household.
+    situation["people"] = {
+        name: situation["people"][name]
+        for home in situation["households"].values()
+        for name in home["members"]
+    }
+    sim = simulate(situation)
+    for variable in sim.tax_benefit_system.variables:
+        if "council_tax_reduction" in variable or variable == "council_tax_benefit":
+            without, with_flag = np.split(calc_local(sim, variable), 2)
+            np.testing.assert_array_equal(without, with_flag, err_msg=variable)

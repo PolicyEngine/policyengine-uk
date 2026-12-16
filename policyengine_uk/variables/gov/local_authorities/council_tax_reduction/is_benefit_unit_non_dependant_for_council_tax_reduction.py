@@ -48,9 +48,7 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         # Reg 9(2)(e) and its equivalents: a person liable to pay the applicant
         # on a commercial basis for their occupation is not a non-dependant.
         pays_householder = ctr_commercial_payer(person, period)
-        lives_with_other_tenant = person.benunit(
-            "liable_for_share_of_household_rent", period
-        ) & commercial_payer_to_head_only(person, period)
+        lives_with_other_tenant = commercial_payer_to_head_only(person, period)
         return (
             ~applicant_or_partner
             & ~child_or_young_person

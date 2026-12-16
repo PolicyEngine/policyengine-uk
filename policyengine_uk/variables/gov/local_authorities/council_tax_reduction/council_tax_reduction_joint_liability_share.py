@@ -14,7 +14,7 @@ def oxford_working_age_scheme(benunit, period):
 
 def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False):
     """Each family's part of an amount split equally between the people
-    jointly liable for the council tax: those in the families marked by
+    jointly liable for the council tax: those people marked by
     ``joint_occupier``, or everyone in the household. ``of_the_tax`` is for
     the council tax, which Oxford splits differently from a deduction."""
     # SI 2012/2885 Sch 1 para 7(3)-(4) and para 8(5); the Welsh and
@@ -22,14 +22,9 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     person = benunit.members
     liable = person("council_tax_reduction_liable_person", period)
     if joint_occupier is not None:
-        liable = liable & benunit.project(joint_occupier)
-    liable_people = benunit.max(person.household.sum(liable))
+        liable = liable & joint_occupier
     applicant_or_partner = person(
         "is_council_tax_reduction_applicant_or_partner", period
-    )
-    applicant_and_partner = benunit.sum(liable & applicant_or_partner)
-    jointly_with_others = (applicant_and_partner > 0) & (
-        liable_people > applicant_and_partner
     )
     # Para 7(5): a student excluded from the scheme (Default Scheme Sch
     # para 75(1)) is not counted among those jointly liable with the
@@ -37,6 +32,9 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     counted = liable & ~person("in_HE", period)
     counted_people = benunit.max(person.household.sum(counted))
     own_counted = benunit.sum(counted & applicant_or_partner)
+    jointly_with_others = benunit.any(liable & applicant_or_partner) & (
+        counted_people > own_counted
+    )
     applicant_is_student = own_counted == 0
     if of_the_tax:
         # Oxford para. 41 leaves out "a partner of the applicant". Another

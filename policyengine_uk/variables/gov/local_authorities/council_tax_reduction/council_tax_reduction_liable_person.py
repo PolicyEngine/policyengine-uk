@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_independent_ctr_joint_tenant,
 )
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class council_tax_reduction_liable_person(Variable):
@@ -38,9 +41,7 @@ class council_tax_reduction_liable_person(Variable):
         head_is_claimant_or_partner = person.benunit.any(head & claimant_or_partner)
         head_family = person.benunit.any(head)
         heads_partner = head_family & head_is_claimant_or_partner & claimant_or_partner
-        sharer = ~head_family & person.benunit(
-            "liable_for_share_of_household_rent", period
-        )
+        sharer = shares_rent_with_head(person.benunit, period)
         return (
             adult & (head | heads_partner | (sharer & claimant_or_partner))
         ) | is_independent_ctr_joint_tenant(person, period)
