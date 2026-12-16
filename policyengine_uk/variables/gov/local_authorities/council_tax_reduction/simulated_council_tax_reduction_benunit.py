@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_total,
+    pension_credit_supplies_capital,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_scotland_scheme,
@@ -98,7 +103,36 @@ class simulated_council_tax_reduction_benunit(Variable):
             - non_dep_deductions,
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
-        capital_eligible = capital <= capital_limit
+        # Scottish councils count Part 2 capital for the reg 40 limit
+        # under reg 41(2) and exclude it from tariff income under
+        # reg 31(11)(b). English and Welsh councils exclude it from both
+        # under England Sch 1 para 31(2) and Wales Sch 1 para 25(2),
+        # following CTB (SPC) reg 34(2), SI 2012/2885 Explanatory
+        # Memorandum para 7.5 and DWP HBGM BP1 para P1.210.
+        part_2_capital = part_2_capital_total(
+            benunit,
+            period,
+            benunit.members("is_council_tax_reduction_applicant_or_partner", period),
+        )
+        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+        # On savings credit only, councils use the Secretary of State's
+        # capital calculation for the award under HB (SPC) reg 27(6),
+        # England Sch 1 para 14(1), Wales Sch 1 para 8(1) and Scotland reg
+        # 25(1) and (4). The model takes pension_credit_assessable_capital
+        # from a report or infers it. DWP excludes Part 2 capital from
+        # deemed income under SPC reg 17(8)(b), the award's only use of
+        # capital. The model omits local recalculation during an assessed
+        # income period.
+        # Recover both amounts' pennies, so that binary noise can't put a total
+        # of exactly the limit above it.
+        capital = exact_amount(capital) + where(
+            scotland
+            & has_pensioner
+            & ~(applicant_family & pension_credit_supplies_capital(benunit, period)),
+            part_2_capital,
+            0,
+        )
+        capital_eligible = exact_total(capital) <= capital_limit
         national_ctr = (
             national_scheme
             * is_household_head_benunit

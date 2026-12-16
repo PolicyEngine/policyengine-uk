@@ -3,6 +3,8 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
 )
 
 
@@ -14,11 +16,10 @@ class property_income_tax(Variable):
     """
 
     documentation = (
-        "Property income uses the UK main scale before 2017-18. From "
-        "2017-18, Scottish taxpayers use the Scottish main scale. Other "
-        "UK taxpayers use the UK main scale until separate property rates "
-        "apply from 2027-28. Property income is stacked after other "
-        "non-savings income."
+        "Property income uses the UK main scale before 2017-18. "
+        "From 2017-18, property income uses the applicable national main "
+        "scale until separate property rates apply from 2027-28. Property "
+        "income is stacked after other non-savings income."
     )
 
     value_type = float
@@ -111,6 +112,11 @@ class property_income_tax(Variable):
             other_earned_taxable + property_after_allowances,
             gross_gift,
         ) - calc_income_tax_with_gift_aid(rates.uk, other_earned_taxable, gross_gift)
+        welsh_scale = welsh_income_tax_scale(rates)
+        welsh_tax = calc_income_tax_with_gift_aid(
+            welsh_scale, other_earned_taxable + property_after_allowances, gross_gift
+        ) - calc_income_tax_with_gift_aid(welsh_scale, other_earned_taxable, gross_gift)
+        ruk_tax = where(uses_welsh_income_tax(person, period), welsh_tax, ruk_tax)
         first_extended = first_extended_scottish_threshold(rates.scotland.rates)
         scottish_tax = calc_income_tax_with_gift_aid(
             rates.scotland.rates,
