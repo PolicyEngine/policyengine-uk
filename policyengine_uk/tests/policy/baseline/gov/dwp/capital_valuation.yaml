@@ -125,6 +125,7 @@
       benunit:
         members: person
         would_claim_uc: false
+        benunit_is_rent_liable: true
     households:
       household:
         members: person
@@ -253,6 +254,7 @@
       benunit:
         members: person
         would_claim_uc: false
+        benunit_is_rent_liable: true
     households:
       household:
         members: person
