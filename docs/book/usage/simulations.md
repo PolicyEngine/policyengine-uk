@@ -90,6 +90,26 @@ marginal_tax_rate = sim.calculate("marginal_tax_rate", 2025)
 These calculations return arrays because simulations can handle multiple people, benefit units or households simultaneously. Each variable gives you results at the appropriate level - income tax is calculated per person, Universal Credit per benefit unit, and council tax per household.
 ```
 
+## Main-home land inputs
+
+`main_residence_land_value` supplies the land component of a household's
+`main_residence_value`, as an annual stock in GBP. A nonnegative value,
+including zero, replaces the main home's regional estimate in
+`household_land_value`. Omit it or supply `-1` to keep that estimate. Households
+in the same simulation can use different paths. The fallback uses `region`;
+it does not use the default or a supplied `local_authority`.
+
+For example, a London household with a £100,000 main home and no other property
+has £85,000 of estimated land under the existing regional intensity. Supplying
+£25,000 of main-home land changes `household_land_value` to £25,000 and leaves
+`property_wealth` at £100,000. The land already belongs to that property's value
+and adds nothing to `total_wealth` or means-tested capital.
+
+Both situation carry-forward and dataset projection grow a supplied value by
+the same annual OBR house-price index as `main_residence_value`. A negative
+missing marker stays negative when uprated and continues to select the fallback.
+An explicit input for a later year replaces the carried value for that year.
+
 ## Apprenticeship inputs
 
 Apprentice status and entitlement to the apprentice minimum wage use separate

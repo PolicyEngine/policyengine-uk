@@ -6,10 +6,12 @@ class household_land_value(Variable):
     entity = Household
     label = "Land value"
     documentation = (
-        "Estimated UK land value: regional land intensity applied to property "
-        "excluding direct UK land and identified overseas holdings, plus "
-        "direct UK land at full value. Unclassified other real estate retains "
-        "the regional approximation because its geography is not identified."
+        "Estimated UK land value: a supplied nonnegative main_residence_land_value "
+        "replaces the regional estimate for the main home. The regional intensity "
+        "still applies to other residential, non-residential and unclassified "
+        "other property. Without a supplied main-home value, the regional "
+        "estimate applies to all those property components. Direct UK land "
+        "counts at full value; identified overseas holdings are excluded."
     )
     unit = GBP
     definition_period = YEAR
@@ -66,4 +68,24 @@ class household_land_value(Variable):
             default=regional.UNKNOWN,
         )
 
-        return domestic_property * property_wealth_intensity + owned_land
+        main_home_land = household("main_residence_land_value", period)
+        other_property = add(
+            household,
+            period,
+            [
+                "other_residential_property_value",
+                "non_residential_property_value",
+                "other_property_value",
+            ],
+        )
+        # Retain the existing fallback, including a supplied residential total.
+        # The supplied path reads components directly, avoiding subtraction of
+        # the home from an aggregate and its possible precision loss.
+        return (
+            where(
+                main_home_land >= 0,
+                main_home_land + other_property * property_wealth_intensity,
+                domestic_property * property_wealth_intensity,
+            )
+            + owned_land
+        )

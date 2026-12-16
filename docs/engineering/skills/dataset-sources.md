@@ -196,6 +196,23 @@ to zero, so a change to an ISA limit changes nothing on such data.
 [Microcosm issue 1415](https://github.com/PolicyEngine/microcosm/issues/1415)
 covers imputing the subscriptions and balances.
 
+## Main-home land component
+
+A dataset may store `main_residence_land_value` as a household annual GBP stock.
+It is the land already included in `main_residence_value`, not an additional
+asset. Supply a nonnegative amount, including zero, where a home's land is known;
+use `-1` for each household without a value. An absent column uses the variable's
+`-1` default. This supports partial coverage within a dataset without imputing
+missing households from `local_authority`, whose engine default is Maidstone.
+`household_land_value` uses the existing regional intensity for those households.
+
+The dataset projector uses the same cumulative house-price-index ratio and
+storage precision as `main_residence_value`, so a supplied land share stays
+constant. Beyond the materialized horizon the variable's house-price index
+continues that projection. Negative missing markers remain negative under
+uprating and continue to select the fallback. The component adds nothing to
+property wealth, total wealth or means-test capital sources.
+
 ## Defaults
 
 `policyengine_uk` does not silently choose a default dataset when no situation is
