@@ -55,8 +55,8 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         # is under 16.
         claimant_or_partner = person("is_claimant_or_partner", period)
         child_or_young_person = person(
-            "is_child_or_qualifying_young_person_for_child_benefit", period
-        )
+            "is_child_or_young_person_for_legacy_benefits", period
+        ) | person("is_child_or_young_person_placed_with_family", period)
         # Reg 3(2)(d)-(e) and (3): joint tenants and commercial payers.
         liable = person("is_liable_for_household_rent", period)
         lives_with_other_tenant = (

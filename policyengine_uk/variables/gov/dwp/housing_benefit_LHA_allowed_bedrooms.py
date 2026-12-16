@@ -55,8 +55,6 @@ def housing_benefit_occupiers_total(benunit, period):
         & hb_commercial_payer(person, period)
     )
     in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
-    shared = lodger | (liable_family & in_unit)
-    other = ~liable_family | shared
     is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
     # HB Regs 2006 reg 21(3): a child or young person placed with the
     # claimant or partner as a foster child or for adoption does not occupy
@@ -66,6 +64,8 @@ def housing_benefit_occupiers_total(benunit, period):
     # dwelling as their home (13D(12)) and counts in the claimant's size
     # criteria, while the carer's own claim leaves them out.
     placed = person("is_child_or_young_person_placed_with_family", period)
+    shared = ~placed & (lodger | (liable_family & in_unit))
+    other = ~liable_family | shared
 
     # A non-dependant shared by joint tenants counts in each one's size
     # criteria (LHA Guidance Manual para 2.110); one who lives with one joint

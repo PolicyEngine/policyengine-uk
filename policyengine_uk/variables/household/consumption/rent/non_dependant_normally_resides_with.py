@@ -176,6 +176,18 @@ def _deductions_by_residence(benunit, period, deductions, other_only, rent_liabl
             continue
         amounts = source * (residence == value)
         if value == values.OTHER_JOINT_OCCUPIERS:
+            if rent_liable is not None:
+                # HB reg 3(2)(a). Exclude each young commercial payer
+                # only from their own family among the other tenants.
+                person = benunit.members
+                young = (other_only != 0) & person(
+                    "is_child_or_young_person_for_legacy_benefits", period
+                )
+                position = person.household.members_position
+                for place in np.unique(position[young]):
+                    member = young & (position == place)
+                    yield joint_occupier & ~benunit.any(member), other_only * member
+                other_only = other_only * ~young
             amounts = amounts + other_only
         yield joint_occupier, amounts
 
@@ -248,8 +260,9 @@ def housing_benefit_non_dependants_by_residence(
     pays_head = tenant_family & benunit.any(
         person("is_claimant_or_partner", period) & hb_commercial_payer(person, period)
     )
-    landlord_household = person.benunit(
-        "benunit_contains_household_head", period
+    residence = person.benunit("non_dependant_normally_resides_with", period)
+    landlord_household = (
+        residence != NonDependantResidence.OTHER_JOINT_OCCUPIERS
     ) & person.household.any(benunit.project(pays_head))
     ordinary = values * ~landlord_household
     every = resides_with_every_joint_occupier(benunit, period, tenant_family)
@@ -257,7 +270,6 @@ def housing_benefit_non_dependants_by_residence(
         _deductions_by_residence(benunit, period, ordinary, other_only, tenant_family)
     )
     if landlord_household.any():
-        residence = person.benunit("non_dependant_normally_resides_with", period)
         for value, tenants in _joint_occupiers_by_residence(
             benunit, period, tenant_family
         ):

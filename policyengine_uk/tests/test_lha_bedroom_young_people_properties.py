@@ -155,6 +155,7 @@ Invariants, for any generated population of households:
 from functools import cache
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
@@ -369,7 +370,13 @@ def build(
 
 @cache
 def _template():
-    return Simulation(situation={"people": {"renter": {"age": 33}}})
+    return Simulation(situation={"people": {"renter": {"age": {YEAR: 33}}}})
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_cached_simulations():
+    yield
+    _template.cache_clear()
 
 
 def _simulation(situation):

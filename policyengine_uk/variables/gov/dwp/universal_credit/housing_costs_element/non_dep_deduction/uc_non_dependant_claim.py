@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependants_counted import (
     housing_claims,
 )
@@ -46,11 +47,14 @@ class uc_non_dependant_claim(Variable):
     documentation = (
         "One-based position of the benefit unit in this household, or zero "
         "if none. Each person follows their first eligible treatment. Children "
-        "and qualifying young people follow the responsible adult. If two "
-        "parents go to different claims the model assumes the earlier unit."
+        "and qualifying young people follow the responsible adult. A supplied "
+        "decision that the claimant is responsible takes precedence over "
+        "parentage. If two parents go to different claims the model assumes "
+        "the earlier unit."
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
     )
@@ -99,12 +103,21 @@ class uc_non_dependant_claim(Variable):
             claim[choose] = slot + 1
             best[choose] = priority[choose]
 
-        # Para 9(2)(g). The claimant and partner are responsible, unless the
-        # only parents marked are non-dependants. The earlier unit breaks a
-        # split-parent tie.
+        # Reg 4(4)-(5) and Sch 4 para 9(2)(g). A nominated claimant
+        # keeps the child even if the only recorded parent is a
+        # non-dependant. The earlier unit breaks a split-parent tie.
+        name = (
+            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit"
+        )
+        decision = benunit(name, period)
+        nominated = (
+            is_supplied_input(benunit, name, period, decision) & decision[source]
+        )
         parent = person("is_parent", period)
-        other_parent = person.benunit.any(parent) & ~person.benunit.any(
-            parent & claimant
+        other_parent = (
+            ~nominated
+            & person.benunit.any(parent)
+            & ~person.benunit.any(parent & claimant)
         )
         responsible = where(other_parent, parent, claimant)
         first = person.benunit.min(where(responsible & (claim > 0), claim, np.inf))

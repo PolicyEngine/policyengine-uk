@@ -1,4 +1,4 @@
-"""Shared-rate flags for two joint tenants with young relatives in their units."""
+"""Shared-rate flags for joint tenants with young relatives in their units."""
 
 import pytest
 from hypothesis import example, given, settings
@@ -18,7 +18,7 @@ AGES = st.lists(st.integers(14, 22), max_size=4)
 
 @pytest.fixture(scope="module")
 def template():
-    return Simulation(situation={"people": {"tenant": {"age": 33}}})
+    return Simulation(situation={"people": {"tenant": {"age": {2025: 33}}}})
 
 
 def results(
@@ -134,3 +134,73 @@ def test_uc_ignores_housing_benefit_young_person_status(
     after = results(template, families, shared, before_cb_terminal=False)
     assert not before[HB]["head"] and after[HB]["head"]
     assert before[UC] == after[UC] == {"head": True, "sharer": False}
+
+
+@settings(max_examples=12, deadline=None, derandomize=True)
+@given(st.integers(2, 3), st.integers(16, 24), st.booleans())
+@example(3, 17, False)
+@example(2, 18, True)
+def test_exclusion_only_affects_the_tenant_it_applies_to(template, count, age, reverse):
+    # HB reg 3(2)(a), (e)(i). A young commercial payer belongs to Ruth's
+    # family while in school. For an adult, vary the payment to Jo instead.
+    # Keep the deduction shares fixed (reg 74(5)). Under 18 there is no
+    # deduction, and the adult lives only with the other tenants.
+    tenants = ("jo", "ruth", "lee")[:count]
+    young = age < 18
+    excluded_for = "ruth" if young else "jo"
+
+    def other_claims(exclusion):
+        people = {
+            tenant: {
+                "age": {2026: 33},
+                "is_household_head": {2026: tenant == "jo"},
+                "is_claimant_or_partner": {2026: True},
+            }
+            for tenant in tenants
+        }
+        units = {
+            tenant: {
+                "members": [tenant],
+                "liable_for_share_of_household_rent": {2026: tenant != "jo"},
+            }
+            for tenant in tenants
+        }
+        units["ruth"]["members"].append("sam")
+        if not young:
+            units["ruth"]["non_dependant_normally_resides_with"] = {
+                2026: "OTHER_JOINT_OCCUPIERS"
+            }
+        people["sam"] = {
+            "age": {2026: age},
+            "is_claimant_or_partner": {2026: False},
+            "is_before_first_september_following_16th_birthday": {2026: False},
+            "current_education": {
+                2026: "UPPER_SECONDARY" if young and exclusion else "NOT_IN_EDUCATION"
+            },
+        }
+        if young or exclusion:
+            people["sam"].update(
+                rent_paid_as_lodger={2026: 5200},
+                householder_relationship={2026: "NOT_CLOSE_RELATIVE"},
+                householder_rent_agreement_type={2026: "COMMERCIAL"},
+            )
+        if reverse:
+            units = dict(reversed(units.items()))
+            people = dict(reversed(people.items()))
+        home = {
+            "members": list(people),
+            "rent": {2026: 15600},
+            "tenure_type": {2026: "RENT_PRIVATELY"},
+        }
+        sim = template.clone(clone_tax_benefit_system=False)
+        sim.build_from_situation(
+            {"people": people, "benunits": units, "households": {"home": home}}
+        )
+        return {
+            (tenant, variable): value
+            for variable in SCHEMES[1]
+            for tenant, value in zip(units, sim.calculate(variable, 2026))
+            if tenant != excluded_for
+        }
+
+    assert other_claims(True) == other_claims(False)

@@ -67,6 +67,7 @@ import copy
 from functools import cache
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -673,6 +674,12 @@ def _reference_template():
     return Simulation(
         situation={"people": {"renter": {"age": {PERIOD: 33}}}}, reform=REFERENCE
     )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_cached_simulations():
+    yield
+    _reference_template.cache_clear()
 
 
 def calculate(population):

@@ -13,13 +13,18 @@ def housing_benefit_non_dependants(person, period):
     tenant_family = person.benunit.any(person("is_liable_for_household_rent", period))
     shares_rent = person.benunit("share_of_household_rent", period) > 0
     commercial = commercial_payer_to_head_only(person, period, housing_benefit=True)
-    # Reg 3(2)(a). An adult son outside a tenant's family can live with every
-    # joint tenant. A payment cannot make a tenant's own partner or young
-    # person a non-dependant. A family with a separate bill keeps its own.
+    # Reg 3(2)(a) and (e)(i). A young person paying the head commercially
+    # can be a non-dependant of a third tenant. The residence calculation
+    # excludes the payee and the young person's own family.
     in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+    young_payer = commercial & person(
+        "is_child_or_young_person_for_legacy_benefits", period
+    )
     outside = person("is_non_dependant_of_household_head", period) & ~shares_rent
     eligible = where(
-        tenant_family, in_unit, outside | commercial | (in_unit & shares_rent)
+        tenant_family,
+        in_unit | young_payer,
+        outside | commercial | (in_unit & shares_rent),
     )
     return eligible & ~commercial, eligible & commercial
 
