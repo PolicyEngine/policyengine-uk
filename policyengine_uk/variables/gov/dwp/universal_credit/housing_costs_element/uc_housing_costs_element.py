@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    only_landlord_rent_remains,
+    uc_disallowed_householder_rent,
+)
 
 
 class uc_housing_costs_element(Variable):
@@ -6,6 +10,9 @@ class uc_housing_costs_element(Variable):
     entity = BenUnit
     label = "Universal Credit housing costs element"
     documentation = (
+        "The rent first meets the supplied resident-householder relationship and "
+        "commercial-agreement liability tests (uc_eligible_rent); gross expenses "
+        "remain recorded even where support is barred. "
         "The Universal Credit housing costs element for a family liable for "
         "rent (benunit_is_rent_liable): eligible rent, limited for a private "
         "renter by the Local Housing Allowance (uc_LHA_cap), less "
@@ -31,6 +38,10 @@ class uc_housing_costs_element(Variable):
     unit = GBP
     defined_for = "would_claim_uc_housing_costs_element"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3A",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3B",
@@ -66,7 +77,18 @@ class uc_housing_costs_element(Variable):
         social_provider = benunit(
             "qualifying_site_or_mooring_provider_is_social", period
         )
-        rent = benunit("benunit_rent", period)
+        # UC Sch 2 para 5 can also bar lodging because of a child's
+        # relationship to a non-parent. Only the joint tenancy remains for UC,
+        # even if HB still recognises the private agreement.
+        landlord_only = only_landlord_rent_remains(
+            benunit, period, uc_disallowed_householder_rent(benunit.members, period)
+        )
+        household_tenure = benunit.household("tenure_type", period)
+        social = (tenure_types.RENT_FROM_COUNCIL, tenure_types.RENT_FROM_HA)
+        social_rent = where(
+            landlord_only, is_in(household_tenure, *social), is_in(tenure_type, *social)
+        )
+        rent = benunit("uc_eligible_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)
@@ -80,9 +102,7 @@ class uc_housing_costs_element(Variable):
         # alone cannot admit an otherwise non-qualifying owner payment.
         max_housing_costs = select(
             [
-                (tenure_type == tenure_types.RENT_FROM_COUNCIL)
-                | (tenure_type == tenure_types.RENT_FROM_HA)
-                | (site_or_mooring & social_provider),
+                social_rent | (site_or_mooring & social_provider),
                 (tenure_type == tenure_types.RENT_PRIVATELY) | site_or_mooring,
             ],
             [rent, capped_rent_amount],

@@ -5,6 +5,8 @@ values:
     - armed_forces_independence_payment
     - dla_sc_middle_plus
     - pip_dl
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living
 metadata:
   unit: list
   label: LHA overnight care qualifying benefits

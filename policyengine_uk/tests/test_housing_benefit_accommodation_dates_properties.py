@@ -70,6 +70,7 @@ from policyengine_core.periods import period as make_period
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation
 from policyengine_uk.system import system
+from policyengine_uk.tests.hb_oracles import payable_hb
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_specified_or_temporary_accommodation_disregard import (
     hb_accommodation_segments,
 )
@@ -258,8 +259,7 @@ def direct_award(unit, weekly, year=2026):
         - childcare
         - additional,
     )
-    return max(
-        0,
+    return payable_hb(
         unit["rent"]
         - unit["non_dep"]
         - p.withdrawal_rate * max(0, income - unit["applicable"]),

@@ -182,3 +182,23 @@
         members: [parent, teenager]
   output:
     is_child_for_working_tax_credit_childcare_element: [false, true]
+
+- name: Negative childcare expenses give no Working Tax Credit childcare element
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        employment_income: 14_000
+        working_tax_credit_reported: 100
+      child:
+        age: 4
+        childcare_expenses: -520
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    is_WTC_eligible: true
+    WTC_childcare_element: 0

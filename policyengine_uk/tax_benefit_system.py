@@ -80,6 +80,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
     canonicalize_lsr_parameter_path,
 )
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
+from policyengine_uk.utils.uc_reclaim import check_reclaim_situation
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
     CALENDAR_YEAR_SERIES,
@@ -304,6 +305,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variable_parts: Dict[str, Tuple[str, ...]] = {
         award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
     }
+
+    def preprocess_situation(self, situation: dict, default_period=None) -> dict:
+        check_reclaim_situation(situation, default_period)
+        return situation
 
     def neutralize_variable(self, variable_name: str) -> None:
         super().neutralize_variable(variable_name)

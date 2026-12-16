@@ -665,3 +665,97 @@
   output:
     universal_credit: [12364.44, 13498.8]
     uc_housing_costs_element: [7265.64, 8400]
+
+- name: Case 23, an omitted rent input leaves a reported award recorded but no UC housing element.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        housing_benefit_reported: 5_200
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: true
+        would_claim_housing_benefit: false
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        # No rent is supplied, even though the reported award remains an input.
+  output:
+    housing_benefit_reported: 5_200
+    benunit_rent: 0
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+    uc_eligible_rent: 0
+    uc_housing_costs_element: 0
+
+- name: Case 24, qualifying and social-provider facts do not bypass known householder exclusions for UC.
+  period: 2026
+  input:
+    people:
+      householder:
+        age: 70
+        is_household_head: true
+        is_claimant_or_partner: true
+      relative:
+        age: 40
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 5_200
+      noncommercial:
+        age: 40
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 5_200
+    benunits:
+      head_family:
+        members: [householder]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+      relative_family:
+        members: [relative]
+        is_married: false
+        would_claim_uc: true
+        would_claim_housing_benefit: false
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+      noncommercial_family:
+        members: [noncommercial]
+        is_married: false
+        would_claim_uc: true
+        would_claim_housing_benefit: false
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+    households:
+      household:
+        members: [householder, relative, noncommercial]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+  output:
+    # Neither route-selection fact restores rent barred by the main liability test.
+    pays_rent_to_householder: [false, true, true]
+    housing_benefit_reported: [0, 5_200, 5_200]
+    benunit_rent: [0, 5_200, 5_200]
+    benunit_is_rent_liable: [false, true, true]
+    uc_eligible_rent: [0, 0, 0]
+    uc_housing_costs_element: [0, 0, 0]
