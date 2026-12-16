@@ -451,7 +451,7 @@
   input:
     <<: *inside
     benunits:
-      a: *a
+      a: {<<: *a, benunit_rent: 12_000}
       b: {<<: *b, liable_for_share_of_household_rent: false, benunit_rent: 6_000}
   output:
     # Paras 9(2)(f) and 14. Ben owes £6,000 of his own, less £1,158.60 for Noor.

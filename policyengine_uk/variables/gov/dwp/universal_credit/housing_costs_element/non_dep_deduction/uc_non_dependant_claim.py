@@ -22,7 +22,7 @@ def sum_by_claim(benunit, period, values, local=None):
     claim = person("uc_non_dependant_claim", period)
     order, start, size = household_units(benunit)
     assigned = (claim > 0) & (claim <= size)
-    target = order[start + where(assigned, claim - 1, 0)]
+    target = order[where(assigned, start + claim - 1, 0)]
     own = 0
     if local is not None:
         # Non-claimants retain their own indicative size criteria.
@@ -78,7 +78,7 @@ class uc_non_dependant_claim(Variable):
         # Keep the model's fallback for a young person heading a separate
         # unit or one without a recorded responsible adult.
         independent = ~young | (child & (claimant | ~person.benunit.any(claimant)))
-        pool = (outside | local | foster) & independent & ~payer
+        pool = (outside | local | (foster & ~payer)) & independent
         # A claim for a separate bill, such as lodging, keeps its own adults.
         # A renter paying the head cannot count the payee's family (para
         # 9(2)(e)).
