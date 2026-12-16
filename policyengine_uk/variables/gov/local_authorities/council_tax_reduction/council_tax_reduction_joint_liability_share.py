@@ -58,18 +58,22 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     )
     applicant_is_student = own_counted == 0
     oxford = oxford_working_age_scheme(benunit, period)
-    # Oxford para 41 leaves out the applicant's own partner for the bill.
-    own_partner = max_(own_counted - 1, 0)
     if of_the_tax:
+        # Oxford para 41 leaves out the applicant's own partner for the bill.
+        own_partner = max_(own_counted - 1, 0)
         excluded = oxford * own_partner
     else:
-        # Oxford para 45 covers only the applicant's own marriage or civil
-        # partnership. The other schemes exclude liability solely under LGFA
+        # Oxford para 45 counts each applicant couple once in every claim.
+        # Mark one person per couple when both partners would count.
+        couple_head = person("is_benunit_head", period) & benunit.project(
+            own_counted == 2
+        )
+        # The other schemes exclude liability solely under LGFA
         # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
         spouse_only = counted & person("council_tax_liable_only_as_spouse", period)
         excluded = where(
             oxford,
-            own_partner * benunit("is_married", period),
+            benunit.max(person.household.sum(couple_head)),
             benunit.max(person.household.sum(spouse_only)),
         )
     divisor = counted_people - excluded + applicant_is_student
@@ -86,8 +90,11 @@ class council_tax_reduction_joint_liability_share(Variable):
         "counts liable people, including independent joint tenants, and "
         "leaves out excluded full-time students. The model treats people in "
         "higher education or on a full-time course as full-time students. "
-        "Oxford’s working-age scheme leaves out the applicant’s partner for "
-        "the bill and the applicant’s spouse or civil partner for a deduction. "
+        "Oxford’s working-age scheme leaves out only the applicant’s own "
+        "partner for the bill. The model reads ‘spouse or civil partner’ in "
+        "Oxford paragraph 45 to include couples living together as if married "
+        "or civil partners. For deductions, every claim counts each applicant "
+        "couple once if both partners would otherwise count. "
         "Other schemes count a person liable solely through marriage or civil "
         "partnership for the bill and leave them out of the deduction divisor "
         "when council_tax_liable_only_as_spouse is true."

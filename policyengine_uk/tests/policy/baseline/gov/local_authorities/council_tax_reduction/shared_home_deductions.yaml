@@ -162,7 +162,7 @@
     council_tax_reduction: 1_529.60
     merton_council_tax_reduction_non_dep_deductions: [270.40, 0]
 
-- name: Oxford counts both married co-owners for the grandmother's deduction
+- name: Oxford counts married co-owners separately when the grandmother applies alone
   period: 2026
   absolute_error_margin: 0.01
   input: &grandmother
@@ -195,9 +195,8 @@
         members: [grandmother, daughter, son_in_law, adult]
         local_authority: OXFORD
   output:
-    # Para 41 includes both other owners in the grandmother's bill.
-    # Neither is her spouse under para 45. The para 43 deduction
-    # also divides by three. £1,800 / 3 - (52 × £5.20) / 3 = £509.87.
+    # Neither co-owner is the grandmother's partner. Paras 41 and 45
+    # both count three owners. £1,800 / 3 - (52 × £5.20) / 3 = £509.87.
     council_tax_reduction: 509.87
     oxford_council_tax_reduction_non_dep_deductions: 90.13
 
@@ -367,7 +366,7 @@
     merton_council_tax_reduction_non_dep_deductions: [0, 691.60]
     council_tax_reduction: 1_108.40
 
-- name: Oxford counts both unmarried co-owners for the grandmother's deduction
+- name: Oxford counts unmarried co-owners separately when the grandmother applies alone
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -380,7 +379,7 @@
     council_tax_reduction: 509.87
     oxford_council_tax_reduction_non_dep_deductions: 90.13
 
-- name: Oxford counts the daughter and her spouse once for her own claim
+- name: Oxford counts the daughter and her spouse once for both her bill and deduction
   period: 2026
   absolute_error_margin: 0.01
   input: &daughter_claim
@@ -398,7 +397,7 @@
     council_tax_reduction: 764.80
     oxford_council_tax_reduction_non_dep_deductions: 135.20
 
-- name: Oxford counts an unmarried applicant's partner only for the deduction
+- name: Oxford counts the daughter and her unmarried partner once for both her bill and deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -406,9 +405,70 @@
     benunits:
       family: *unmarried
   output:
-    # Para 41 excludes any partner. Para 45 requires marriage or civil partnership.
-    council_tax_reduction: 809.87
-    oxford_council_tax_reduction_non_dep_deductions: 90.13
+    # The model reads "spouse or civil partner" in para 45 to include
+    # couples living together as if married or civil partners (Annex 1).
+    # SI 2012/2885 Sch 1 para 8(5) excludes liability under LGFA 1992
+    # s 9, which treats these couples alike under s 9(3).
+    council_tax_reduction: 764.80
+    oxford_council_tax_reduction_non_dep_deductions: 135.20
+
+- name: Oxford splits the deduction equally between a married applicant couple and a sharer
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &oxford_sharers
+    people:
+      head:
+        <<: *tenant_head
+        council_tax_reduction_liable_person: true
+      partner:
+        <<: *spouse
+        council_tax_reduction_liable_person: true
+      sharer:
+        age: 42
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      friend:
+        age: 25
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+    benunits: &oxford_units
+      couple: &oxford_couple
+        <<: *claim
+        members: [head, partner]
+        is_married: true
+      sharer:
+        <<: *claim
+        members: [sharer]
+      friend:
+        members: [friend]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
+    households:
+      home:
+        <<: *oxford
+        members: [head, partner, sharer, friend]
+  output:
+    # Para 41 gives the couple £1,800 / 2 and the sharer £1,800 / 3.
+    # Both claims deduct (52 × £5.20) / 2 = £135.20 under paras 43 and 45.
+    council_tax_reduction_joint_liability_share: [0.5, 0.333333, 1]
+    oxford_council_tax_reduction_non_dep_deductions: [135.20, 135.20, 0]
+    oxford_council_tax_reduction: [764.80, 464.80, 0]
+
+- name: Oxford splits the deduction equally between an unmarried applicant couple and a sharer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford_sharers
+    benunits:
+      <<: *oxford_units
+      couple:
+        <<: *oxford_couple
+        is_married: false
+  output:
+    # Para 45 counts the couple once in both claims. Each deducts £270.40 / 2.
+    council_tax_reduction_joint_liability_share: [0.5, 0.333333, 1]
+    oxford_council_tax_reduction_non_dep_deductions: [135.20, 135.20, 0]
+    oxford_council_tax_reduction: [764.80, 464.80, 0]
 
 - name: Edinburgh excludes the other family's young person in approved training
   period: 2026

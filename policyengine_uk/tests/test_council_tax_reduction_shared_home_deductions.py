@@ -111,15 +111,13 @@ def test_shared_home_deductions(
             hosts.append(2)
 
     # Para (5) of each national provision and Merton para 30(5) divide by
-    # independently liable hosts. Each claim bears one part. Oxford para 45
-    # counts a married couple once only for their own claim.
+    # independently liable hosts. Oxford para 45 counts each applicant
+    # couple once for every claim. Each family bears one part.
+    divisor = len(hosts)
+    if divisor > 1 and couple and 0 in hosts and council != "OXFORD":
+        divisor += 1
     expected = [0.0] * len(families)
     for host in hosts:
-        divisor = len(hosts)
-        if len(hosts) > 1 and couple and 0 in hosts:
-            own_spouse = council == "OXFORD" and arrangement == "married" and host == 0
-            if not own_spouse:
-                divisor += 1
         expected[host] = annual / divisor
     assert deductions.tolist() == pytest.approx(expected, abs=0.01)
     assert awards.sum() <= bill + 0.01
