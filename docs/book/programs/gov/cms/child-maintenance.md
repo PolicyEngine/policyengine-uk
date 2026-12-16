@@ -25,7 +25,8 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
   [HB (SPC) Sch. 5 para. 20](https://www.legislation.gov.uk/uksi/2006/214/schedule/5/paragraph/20)).
   On the pension-age savings-credit-only route, the law adjusts Pension
   Credit's income for maintenance from a former partner or a parent of a
-  child or young person in the family. The model instead applies its
+  child or young person in the family, except where that parent is the
+  claimant or the claimant's partner. The model instead applies its
   paragraph 20 disregard to this pooled input
   ([HB (SPC) reg. 27(4)(c)(ii)](https://www.legislation.gov.uk/uksi/2006/214/regulation/27)).
 - Both are added to `market_income`, `household_market_income` and

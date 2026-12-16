@@ -170,8 +170,9 @@ For cohabiting partners entitled as a result of that Order:
 - If the partner died from **30 August 2018 to 8 February 2023**, a claim
   within 12 months of 9 February 2023 qualifies for the initial payment
   and the full 18-month period starting on that date. A later claim,
-  made no more than 21 months after that date, starts the period three
-  months before the claim; it still ends 18 months after 9 February
+  made no more than three months after the date that 18-month period
+  finishes, starts the period three months before the claim. It still
+  finishes at the end of the 18-month period beginning with 9 February
   2023 ([reg. 2(4) to (6)](https://www.legislation.gov.uk/uksi/2017/410/regulation/2);
   [reg. 3(2)(b)][bsp-reg-3]).
 - If the partner died from **6 April 2017 to 29 August 2018**, there is no
