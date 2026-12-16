@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    shares_council_tax_with_head,
+)
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
 )
@@ -77,18 +80,25 @@ def hb_commercial_payer(person, period):
 def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
     """HB reg 3(2)(e)(i), SSI 2012/319 reg 3(2)(e) and SI 2012/2885
     reg 9(2)(e) exclude a commercial payer only for the person they pay.
-    A joint tenant personally liable for rent stays excluded under (d).
+    The joint liability exclusion in (d) concerns rent for HB and council
+    tax for CTR (also Merton para 9(2)(d)-(e)).
     """
     known = householder_rent_facts_known(person, period)
     if not known.any():
         return known
-    commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
+    if housing_benefit:
+        commercial = hb_commercial_payer(person, period)
+        liable = person("is_liable_for_household_rent", period)
+        sharer = shares_rent_with_head(person.benunit, period)
+    else:
+        commercial = ctr_commercial_payer(person, period)
+        liable = person("council_tax_reduction_liable_person", period)
+        sharer = shares_council_tax_with_head(person, period)
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    sharer = shares_rent_with_head(person.benunit, period)
     return (
-        commercial(person, period)
+        commercial
         & known
-        & ~person("is_liable_for_household_rent", period)
+        & ~liable
         & person.household.any(sharer)
         & (residence != residence.possible_values.HOUSEHOLD_HEAD_FAMILY)
     )

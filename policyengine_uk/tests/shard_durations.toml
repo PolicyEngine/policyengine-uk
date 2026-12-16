@@ -698,6 +698,7 @@
 "policyengine_uk/tests/test_pension_tax_allowance_properties.py::test_people_reaching_state_pension_age_after_the_year_get_nothing" = 35
 "policyengine_uk/tests/test_benefit_cap_specified_benefits_properties.py::test_an_element_a_reform_gives_is_decided_by_its_value[uc_carer_element]" = 34
 "policyengine_uk/tests/test_council_tax_reduction_pensioner_children_tariff_properties.py::test_no_new_amounts_without_a_child_or_capital_over_10000_or_at_working_age" = 34
+"policyengine_uk/tests/test_council_tax_reduction_shared_home_deductions.py::test_shared_home_deductions" = 34
 "policyengine_uk/tests/test_direct_modifier_inputs.py::test_direct_writes_survive_obr_dynamics[formula-override]" = 34
 "policyengine_uk/tests/test_disable_simulated_benefits_winter_heating.py::test_household_benefits_include_the_report_once" = 34
 "policyengine_uk/tests/test_hbai_property_income_properties.py::test_finance_costs_lower_market_and_hbai_income" = 34

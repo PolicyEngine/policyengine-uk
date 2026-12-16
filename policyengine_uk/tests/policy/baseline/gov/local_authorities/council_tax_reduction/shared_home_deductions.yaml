@@ -1,0 +1,269 @@
+# Merton Local Council Tax Support Scheme 2026, paras 9, 29, 30 and 75.
+# Oxford Council Tax Reduction Scheme 2026-27, paras 41, 43 and 45.
+# All the applicants have no income. Weekly deductions use 52 weeks.
+
+- name: Two Merton owners share liability but only the non-student can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &owners
+    people: &owners_people
+      student:
+        age: 35
+        is_household_head: true
+        in_HE: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 42
+        council_tax_reduction_liable_person: true
+    benunits: &owner_units
+      first: &claim
+        members: [student]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      second:
+        <<: *claim
+        members: [owner]
+    households:
+      home: &merton
+        members: [student, owner]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    # Paras 29(3)-(5) and 75(1) leave one eligible owner. £1,800 / 1.
+    council_tax_reduction_claims_are_joint: true
+    simulated_council_tax_reduction_benunit: [0, 1_800]
+    council_tax_reduction: 1_800
+
+- name: A lodger pays only the student owner in Merton
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *owners_people
+      lodger: &lodger
+        age: 25
+        employment_income: 30_000
+        weekly_hours: 37
+        pays_rent_to_householder: true
+        householder_rent_agreement_type: COMMERCIAL
+        council_tax_reduction_liable_person: false
+    benunits:
+      <<: *owner_units
+      lodger:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        <<: *merton
+        members: [student, owner, lodger]
+  output:
+    # Para 9(2)(e) excludes the lodger only for the student. Under paras
+    # 29(5) and 30(2)(c), £30,000 / 52 = £576.92 in the £485 to <£605 band.
+    # The other owner's £1,800 falls by 52 × £13.30 = £691.60.
+    council_tax_reduction: 1_108.40
+    merton_council_tax_reduction_non_dep_deductions: [0, 691.60, 0]
+
+- name: A spouse liable only by marriage shares the Merton bill but not the deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &tenants
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      spouse:
+        age: 52
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: false
+      child:
+        age: 25
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: false
+        employment_income: 30_000
+        weekly_hours: 37
+      tenant:
+        age: 42
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head, spouse, child]
+      second:
+        <<: *claim
+        members: [tenant]
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        <<: *merton
+        members: [head, spouse, child, tenant]
+  output:
+    # Merton paras 29(3) and 30(5), like SI 2012/2885 Sch 1 paras 7(3)
+    # and 8(5), count three people for the bill and two for the deduction.
+    # Para 30(2)(c) gives £13.30 a week at £30,000 / 52. Each claim
+    # bears £691.60 / 2 = £345.80. Together 2 × (£1,800 / 3 - £345.80).
+    council_tax_reduction: 508.40
+    merton_council_tax_reduction_non_dep_deductions: [345.80, 345.80]
+    simulated_council_tax_reduction_benunit: [254.20, 254.20]
+
+- name: Merton counts both tenants in the couple when personal rent liability is unspecified
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *tenants
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+      spouse:
+        age: 52
+        is_claimant_or_partner: true
+      child:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 30_000
+        weekly_hours: 37
+      tenant:
+        age: 42
+        is_claimant_or_partner: true
+  output:
+    # Both partners default to rent liability. Paras 29(3) and 30(5)
+    # give each claim (£1,800 - £691.60) / 3, or £738.93 together.
+    is_liable_for_household_rent: [true, true, false, true]
+    merton_council_tax_reduction_non_dep_deductions: [230.53, 230.53]
+    council_tax_reduction: 738.93
+
+- name: Merton charges the head for an excluded student's school leaver
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+      student:
+        age: 40
+        in_HE: true
+        is_claimant_or_partner: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+      second:
+        <<: *claim
+        members: [student, leaver]
+        liable_for_share_of_household_rent: true
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, student, leaver]
+  output:
+    # Paras 9(2)(a) and 29(5). The leaver belongs to the excluded
+    # student's family. With no Child Benefit claim, para 30(8)(b)
+    # gives no disregard (LGFA 1992 Sch 1 para 3, SSAA 1992 s 1).
+    # Para 30(1)(b) leaves the head £1,800 - 52 × £5.20 = £1,529.60.
+    council_tax_reduction: 1_529.60
+    merton_council_tax_reduction_non_dep_deductions: [270.40, 0]
+
+- name: Oxford counts two married co-owners once for the grandmother's deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &grandmother
+    people:
+      grandmother:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: true
+      daughter:
+        age: 40
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      son_in_law:
+        age: 41
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      adult:
+        age: 25
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+    benunits:
+      family:
+        <<: *claim
+        members: [grandmother, daughter, son_in_law, adult]
+    households:
+      home: &oxford
+        <<: *merton
+        members: [grandmother, daughter, son_in_law, adult]
+        local_authority: OXFORD
+  output:
+    # Para 41 includes both other owners in the grandmother's bill.
+    # Paras 43 and 45 count the couple once for the unemployed adult's
+    # deduction. £1,800 / 3 - (52 × £5.20) / 2 = £464.80.
+    council_tax_reduction: 464.80
+    oxford_council_tax_reduction_non_dep_deductions: 135.20
+
+- name: Merton counts both independently liable co-owners for the grandmother's deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother
+    households:
+      home:
+        <<: *oxford
+        local_authority: MERTON
+  output:
+    # Paras 29(3) and 30(1)(b), (5) give (£1,800 - 52 × £5.20) / 3.
+    council_tax_reduction: 509.87
+    merton_council_tax_reduction_non_dep_deductions: 90.13
+
+- name: A Merton lodger is the claimant in the household head's benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 52
+        is_household_head: true
+        is_claimant_or_partner: false
+      lodger:
+        age: 25
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+        pays_rent_to_householder: true
+        householder_rent_agreement_type: COMMERCIAL
+      tenant:
+        age: 42
+        is_claimant_or_partner: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head, lodger]
+      second:
+        <<: *claim
+        members: [tenant]
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        <<: *merton
+        members: [head, lodger, tenant]
+  output:
+    # Paras 9(2)(e) and 29(3) leave the head £900. The other tenant
+    # bears the full para 30(2)(c) deduction at £576.92 a week.
+    # £900 + (£900 - 52 × £13.30) = £1,108.40.
+    council_tax_reduction: 1_108.40
+    council_tax_reduction_liable_person: [true, false, true]
+    merton_council_tax_reduction_non_dep_deductions: [0, 691.60]

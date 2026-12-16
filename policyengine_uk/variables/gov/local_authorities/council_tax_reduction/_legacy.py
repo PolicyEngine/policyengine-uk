@@ -4,12 +4,8 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     has_earned_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
-    is_student_excluded_from_council_tax_reduction,
     joint_liability_part,
-    oxford_working_age_scheme,
-)
-from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
-    shares_rent_with_head,
+    shares_council_tax_with_head,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     council_tax_reduction_deductions_by_residence,
@@ -55,9 +51,15 @@ def in_other_non_liable_family(person, period):
     of at least one applicant (SI 2012/2885 reg 9(2)(a), (d)-(e) and the Welsh
     and Scottish equivalents). The eligibility for a non-dependant deduction
     uses this, for the national and local schemes alike."""
+    # Merton para 9(2)(a), (d) excludes the applicant's own family and
+    # joint tenants. An excluded student's child in another family can
+    # still be the applicant's non-dependant, even if that family pays rent.
+    other_tenant = person(
+        "council_tax_reduction_liable_person", period
+    ) & ~person.benunit("benunit_contains_household_head", period)
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
-        & ~shares_rent_with_head(person.benunit, period)
+        & ~other_tenant
         & (
             ~ctr_commercial_payer(person, period)
             | commercial_payer_to_head_only(person, period)
@@ -97,48 +99,28 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     A non-dependant of every joint occupier is apportioned equally between
     the liable people (SI 2012/2885 Sch 1 para 8(5); WSI 2013/3029 Sch 1 para
     3(5) and Sch 6 para 5(5); SSI 2021/249 reg 90(5); SSI 2012/319 reg
-    48(5)), each family bearing one person's part as for the council tax
-    itself (council_tax_reduction_joint_liability_share): each family has
-    every other family's deductions and its own in-unit ones, times that
-    share. Oxford's working-age scheme divides a deduction between fewer
-    people than the tax (joint_liability_part). Where no family other than the
-    household head's shares the rent, that is every non-dependant, as before.
-
-    Where one does, another family's non-dependant can instead reside with
-    only some of the joint occupiers (non_dependant_normally_resides_with).
-    That one is apportioned equally between the liable people among those
-    joint occupiers, and one who resides with only one of them is deducted in
-    full from that family, a couple included: the model cannot tell whether
-    both partners are named tenants liable under LGFA 1992 s.6 (when the
-    literal para 8(5) would split it between them) or liable only as spouses
-    (s.9).
+    48(5)). Each family bears one share of the other families' deductions
+    and its own in-unit ones. The deduction can be divided between fewer
+    people than the tax (joint_liability_part). If the non-dependant lives
+    with only some of the joint occupiers, only those occupiers share it.
     """
     person = benunit.members
     family_head = person("is_benunit_head", period)
     counted = family_head * benunit.project(family_amount)
-    # An independent tenant can share the rent even when their benefit
-    # unit's claimant does not. Residence still groups tenants by unit. A
-    # student excluded from the scheme isn't one of the people a deduction is
-    # apportioned between (joint_liability_part).
-    independent = benunit.any(
-        is_independent_ctr_joint_tenant(person, period)
-        & ~is_student_excluded_from_council_tax_reduction(person, period)
-    )
-    every = resides_with_every_joint_occupier(benunit, period, independent)
+    # Residence groups joint owners and tenants by family. Excluded
+    # students do not share the deduction (Merton paras 29(5) and 30(5)).
+    sharers = benunit.any(shares_council_tax_with_head(person, period))
+    every = resides_with_every_joint_occupier(benunit, period, sharers)
     in_household = benunit.max(person.household.sum(counted * every))
     own = where(benunit.any(every), family_amount, 0)
-    share = where(
-        oxford_working_age_scheme(benunit, period),
-        joint_liability_part(benunit, period),
-        benunit("council_tax_reduction_joint_liability_share", period),
-    )
+    share = joint_liability_part(benunit, period)
     of_every_joint_occupier = (in_household - own + own_in_unit) * share
     of_some_joint_occupiers = council_tax_reduction_deductions_by_residence(
         benunit,
         period,
         counted,
         family_head * benunit.project(other_only),
-        additional_sharers=independent,
+        sharers,
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 

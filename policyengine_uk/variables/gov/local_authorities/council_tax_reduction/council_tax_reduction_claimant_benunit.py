@@ -23,8 +23,9 @@ class council_tax_reduction_claimant_benunit(Variable):
         "the liability calculation through council_tax_reduction_liable_person. "
         "For shared liability the model applies the full-time student "
         "exclusion to the applicant and partner. "
-        "Joint owners in separate families, and dwellings where the owner "
-        "rather than a resident is liable, are not identified."
+        "For joint owners in separate families, supply "
+        "council_tax_reduction_liable_person for each resident. The model "
+        "does not identify liability of non-resident owners."
     )
     definition_period = YEAR
     reference = (
@@ -48,10 +49,9 @@ class council_tax_reduction_claimant_benunit(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # The head's family and families liable for a share of the rent claim,
-        # each through a member treated as liable (aged 18 or over).
+        # Each family claims through a member liable for the council tax.
         liable = person("council_tax_reduction_liable_person", period)
-        # Where the rent is shared, a full-time student is excluded from
+        # Where council tax is shared, a full-time student is excluded from
         # entitlement (Default Scheme Sch para 75(1)), so a family there
         # claims through a liable non-student.
         excluded_student = person.household(

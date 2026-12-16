@@ -14,7 +14,8 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
     label = "eligible person for CTR non-dependent deduction"
     documentation = (
         "A non-dependant aged 18 or over can be an adult in another unit "
-        "that neither claims Council Tax Reduction nor shares the rent, "
+        "that cannot claim Council Tax Reduction, including the adult child "
+        "of an excluded student who shares the rent, "
         "or a member of any family's benefit unit who is not its "
         "applicant, partner or a child or young person (see "
         "is_benefit_unit_non_dependant_for_council_tax_reduction), including "
