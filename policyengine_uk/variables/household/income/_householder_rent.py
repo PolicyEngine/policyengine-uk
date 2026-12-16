@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     householder_rent_amounts,
+    household_total_over_families,
     personal_rent_amounts,
 )
 
@@ -211,12 +212,13 @@ def only_landlord_rent_remains(benunit, period, barred):
     )
 
 
-def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
-    """Fraction of the family’s direct rent owed by the claim.
+def direct_rent_weights(benunit, period, *, uc_listed=None):
+    """Return the claim's and family's weights and whether they are rent in pence.
 
-    UC Sch 4 paras 2, 24 and 35 count listed tenants. HB reg 12B(4)
-    follows personal rent proportions where at least two are recorded.
-    A single amount is also how personal_rent records an unsplit bill.
+    UC Sch 4 paras 24 and 35 count tenants. HB regs 12B(4) and 74(5)
+    follow payments across families when they account for the bill.
+    Otherwise keep any breakdown within a family. A single amount can
+    stand for an unsplit bill.
     """
     person = benunit.members
     liable = person("is_liable_for_household_rent", period)
@@ -224,17 +226,20 @@ def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
         claimant = person("is_uc_assessed_claimant", period)
         listed = uc_listed
         weights = liable
+        complete = False
     else:
         listed = claimant = person("is_claimant_or_partner", period)
-        net, _ = personal_rent_amounts(person, period)
+        net, _, accounted_for = personal_rent_amounts(person, period)
         amounts = net * liable
-        split = benunit.sum(amounts > 0) >= 2
+        complete = benunit.any(accounted_for & (person.household.sum(amounts > 0) >= 2))
+        split = complete | (benunit.sum(amounts > 0) >= 2)
         weights = where(benunit.project(split), amounts, liable)
     # Another family can have its own bill without sharing the head's
     # tenancy. Its claimant and partner owe that bill in full.
     payer = person("pays_rent_to_householder", period)
     own_bill = (
-        ~benunit("benunit_contains_household_head", period)
+        ~benunit.any(liable)
+        & ~benunit("benunit_contains_household_head", period)
         & benunit("benunit_is_rent_liable", period)
         & benunit.any(claimant)
         & (
@@ -246,13 +251,17 @@ def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
             | (benunit("share_of_household_rent", period) > 0)
         )
     )
-    total = benunit.sum(weights)
-    return np.divide(
-        benunit.sum(weights * listed),
-        total,
-        out=own_bill.astype(float),
-        where=total > 0,
+    return (
+        benunit.sum(weights * listed) + own_bill,
+        benunit.sum(weights) + own_bill,
+        complete,
     )
+
+
+def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
+    """Fraction of the family's direct rent owed by the claim."""
+    claim, family, _ = direct_rent_weights(benunit, period, uc_listed=uc_listed)
+    return claim / where(family > 0, family, 1)
 
 
 def _lodging_rent(benunit, period, gross, uc_listed):
@@ -263,10 +272,16 @@ def _lodging_rent(benunit, period, gross, uc_listed):
         return 0, 0
     landlord_rent, personal = householder_rent_amounts(benunit, period)
     total = benunit.sum(personal * payer)
-    # Only infer arrears from the family total when there is no personal
-    # breakdown. A known payment belongs to its payer.
+    # A claimant who owes only lodging owes the unpaid balance too
+    # (HB reg 9 and UC Sch 2 para 5). Another adult's payment can
+    # instead sit alongside the claimant's separate bill.
     unallocated = max_(0, gross - landlord_rent) * benunit.any(payer)
-    lodging = where(total > 0, min_(gross, total), unallocated)
+    lodging_only = (
+        benunit.any(payer & person("is_claimant_or_partner", period))
+        & (benunit("share_of_household_rent", period) == 0)
+        & ~benunit.any(person("is_liable_for_household_rent", period))
+    )
+    lodging = where((total > 0) & ~lodging_only, min_(gross, total), unallocated)
     if uc_listed is not None:
         allowed = uc_listed & ~uc_disallowed_householder_rent(person, period)
     else:
@@ -287,15 +302,43 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
     """Apply the claim's share to direct rent and add its eligible lodging."""
     gross = benunit("benunit_rent", period)
     lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
-    direct = gross - lodging
+    person = benunit.members
+    liable = person("is_liable_for_household_rent", period)
+    bill = benunit.household("rent", period)
+    tenant_family = benunit.any(liable) | (
+        benunit("share_of_household_rent", period) > 0
+    )
+    # The head's family cannot add a member's payment to the head to
+    # its own rent. Other families' independent bills stay separate.
+    internal = benunit.sum(
+        add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    )
+    head_family = benunit("benunit_contains_household_head", period)
+    direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
+    # HB reg 12B(4). Even if families report overlapping amounts,
+    # their direct shares cannot exceed the bill between them.
+    total = household_total_over_families(benunit, max_(0, direct), tenant_family)
+    direct = where(
+        tenant_family & (bill > 0) & (total > bill),
+        direct * bill / where(total > 0, total, 1),
+        direct,
+    )
     if uc_listed is not None:
         # UC Sch 4 paras 24(4) and 35(4) divide one bill by everyone
         # liable, even if tenants in different families pay unequal amounts.
-        person = benunit.members
-        liable = person("is_liable_for_household_rent", period)
+        # A supplied positive family share is part of this same bill,
+        # even if the survey did not flag the family as a sharer.
+        unnamed = (
+            ~benunit.any(liable)
+            & ~head_family
+            & tenant_family
+            & benunit("benunit_is_rent_liable", period)
+        )
+        liable = liable | (
+            benunit.project(unnamed) & person("is_uc_assessed_claimant", period)
+        )
         tenants = benunit.sum(liable)
         all_tenants = benunit.max(person.household.sum(liable))
-        bill = benunit.household("rent", period)
         direct = where(
             (tenants > 0) & (all_tenants > tenants) & (bill > 0),
             bill * tenants / max_(1, all_tenants),

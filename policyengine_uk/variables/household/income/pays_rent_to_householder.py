@@ -1,5 +1,15 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def household_total_over_families(benunit, value, families):
+    """For each family, the household total of a family-level ``value`` over
+    the families marked by ``families``."""
+    person = benunit.members
+    # Project the same value onto exactly one member of each family.
+    once = (benunit.members_position == 0) * benunit.project(value * families)
+    return benunit.max(person.household.sum(once))
 
 
 def personal_rent_amounts(person, period):
@@ -8,7 +18,19 @@ def personal_rent_amounts(person, period):
         exact_pence(person(name, period))
         for name in ("rent_paid_as_boarder", "rent_paid_as_lodger")
     )
-    return max_(0, exact_pence(person("personal_rent", period)) - paid), paid
+    personal = person("personal_rent", period)
+    net = max_(0, exact_pence(personal) - paid)
+    # When the tenants account for the bill, unequal direct payments
+    # are not evidence of additional lodging. The default personal rent
+    # puts an entire family's share on one person and is not a breakdown.
+    direct = net * person("is_liable_for_household_rent", period)
+    bill = exact_pence(person.household("rent", period))
+    accounted_for = (
+        is_supplied_input(person, "personal_rent", period, personal)
+        & (bill > 0)
+        & (person.household.sum(direct) == bill)
+    )
+    return net, paid, accounted_for
 
 
 def householder_rent_amounts(benunit, period):
@@ -23,16 +45,35 @@ def householder_rent_amounts(benunit, period):
     # The landlord's rent comes first out of the tenants' own amounts.
     # The survey can also put the whole bill on someone outside the tenancy.
     # Never use an identified lodging payment to meet that bill.
-    net, paid = personal_rent_amounts(person, period)
+    net, paid, accounted_for = personal_rent_amounts(person, period)
     liable = person("is_liable_for_household_rent", period)
-    balance = exact_pence(landlord_rent)
+    landlord_pence = where(
+        benunit.any(accounted_for & liable),
+        benunit.sum(net * liable),
+        exact_pence(landlord_rent),
+    )
+    # A family total can be the only breakdown of the landlord's rent.
+    # Do not infer arrears from the model's default personal amounts.
+    gross = benunit("benunit_rent", period)
+    family_rent = max_(0, exact_pence(gross) - benunit.sum(paid))
+    bill = exact_pence(benunit.household("rent", period))
+    tenant = benunit.any(liable) | (share > 0)
+    family_split = (
+        is_supplied_input(benunit, "benunit_rent", period, gross)
+        & tenant
+        & (bill > 0)
+        & (household_total_over_families(benunit, family_rent, tenant) == bill)
+    )
+    landlord_pence = where(family_split, family_rent, landlord_pence)
+    balance = landlord_pence
     personal = max_(0, paid)
     for amounts in (net * liable, net * ~liable):
         total = benunit.sum(amounts)
         fraction = min_(1, balance / where(total > 0, total, 1))
         personal = personal + amounts * benunit.project(1 - fraction)
         balance = max_(0, balance - total)
-    return landlord_rent, personal / 100
+    personal = where(benunit.project(family_split), max_(0, paid), personal)
+    return landlord_pence / 100, personal / 100
 
 
 class pays_rent_to_householder(Variable):

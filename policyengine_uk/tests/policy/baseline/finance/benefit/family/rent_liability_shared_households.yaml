@@ -1,0 +1,172 @@
+- name: Three single tenants report thirds but only the second has a sharer flag
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true}
+      b: {age: 40}
+      c: {age: 35}
+    benunits:
+      first: &third {members: [a], share_of_household_rent: 0.3333333333333333, benunit_is_rent_liable: true}
+      second: {<<: *third, members: [b], liable_for_share_of_household_rent: true}
+      third: {<<: *third, members: [c]}
+    households:
+      home: &council {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
+  output:
+    # UC Sch 4 para 35(4) and HB reg 12B(4). Each owes £12,000 ÷ 3.
+    uc_eligible_rent: [4_000, 4_000, 4_000]
+    uc_housing_costs_element: [4_000, 4_000, 4_000]
+    housing_benefit_eligible_rent: [4_000, 4_000, 4_000]
+
+- name: A joint tenant pays unequal direct rent and commercial lodging to the other tenant
+  period: 2026
+  input: &joint
+    people:
+      a: &host {age: 50, is_household_head: true, is_liable_for_household_rent: true, personal_rent: 3_000}
+      b: &payer {age: 40, is_liable_for_household_rent: true, personal_rent: 11_000, rent_paid_as_lodger: 2_000, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      home: {<<: *council, members: [a, b]}
+  output: &joint_rent
+    # UC reg 25 and Sch 4 para 35(4). Each gets £6,000 and B adds £2,000.
+    # HB reg 12B(4). A pays £3,000 and B pays £9,000 plus £2,000 lodging.
+    uc_eligible_rent: [6_000, 8_000]
+    housing_benefit_eligible_rent: [3_000, 11_000]
+
+- name: The same lodging payment is recorded without an agreement type
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      a: *host
+      b: {<<: *payer, householder_rent_agreement_type: UNKNOWN}
+  # UC reg 25 and Sch 4 para 35(4). B still gets £12,000 ÷ 2 + £2,000.
+  output: *joint_rent
+
+- name: A part-paid family lodging bill is owed to a resident close relative
+  period: 2026
+  input:
+    people:
+      head: {age: 60, is_household_head: true}
+      payer: {age: 30, rent_paid_as_lodger: 2_600, householder_relationship: CLOSE_RELATIVE, householder_rent_agreement_type: COMMERCIAL, housing_benefit_reported: 1}
+    benunits:
+      head_family: {members: [head], benunit_rent: 10_400, would_claim_uc: false}
+      payer_family: {members: [payer], benunit_rent: 5_200, would_claim_uc: false, housing_benefit_LHA_rate: 10_000, uc_LHA_cap: 10_000}
+    households:
+      home: {<<: *council, members: [head, payer], rent: 10_400}
+  output:
+    # HB reg 9(1)(b) and UC Sch 2 para 5 exclude £2,600 paid and £2,600 unpaid.
+    housing_benefit_eligible_rent: [10_400, 0]
+    uc_eligible_rent: [10_400, 0]
+    benunits:
+      payer_family:
+        housing_benefit_eligible: false
+        uc_householder_rent_is_allowed: false
+        housing_benefit: 0
+        uc_housing_costs_element: 0
+
+- name: A non-dependant lives with three joint occupiers in two families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *host, is_claimant_or_partner: true}
+      b: {age: 35, is_claimant_or_partner: false, is_liable_for_household_rent: true, personal_rent: 1_000}
+      c: {age: 40, is_claimant_or_partner: true, is_liable_for_household_rent: true, personal_rent: 8_000}
+      sam: {age: 30, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+    benunits:
+      first: {members: [a, b]}
+      second: {members: [c]}
+      friend: {members: [sam]}
+    households:
+      home: {<<: *council, members: [a, b, c, sam]}
+  output:
+    # HB regs 12B(4) and 74(5). A and C bear 3/12 and 8/12 of £20.40 × 52.
+    # B's 1/12 is outside both claims.
+    housing_benefit_non_dep_deductions: [265.20, 707.20, 0]
+    housing_benefit_eligible_rent: [3_000, 8_000, 0]
+
+- name: Jo pays £2,371 of £9,370 and bears half a penny above £11.85 a week
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working
+    people:
+      jo: &jo {<<: *host, is_claimant_or_partner: true, personal_rent: 2_371}
+      lee: &lee {age: 35, is_claimant_or_partner: false, is_liable_for_household_rent: true, personal_rent: 6_999}
+      sam: &worker {age: 30, is_claimant_or_partner: true, is_liable_for_household_rent: false, employment_income: 12_480, weekly_hours: 20}
+    benunits:
+      tenants: {members: [jo, lee]}
+      friend: {members: [sam]}
+    households:
+      home: {<<: *council, members: [jo, lee, sam], rent: 9_370}
+  output:
+    # HB reg 74(2)(b) and (5). 4,685p × 2,371 ÷ 9,370 = 1,185.5p → 1,186p × 52.
+    housing_benefit_non_dep_deductions: [616.72, 0]
+
+- name: Jo pays £3,125 of £9,370 and bears half a penny above £15.62 a week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working
+    people:
+      jo: {<<: *jo, personal_rent: 3_125}
+      lee: {<<: *lee, personal_rent: 6_245}
+      sam: *worker
+  output:
+    # HB reg 74(2)(b) and (5). 4,685p × 3,125 ÷ 9,370 = 1,562.5p → 1,563p × 52.
+    housing_benefit_non_dep_deductions: [812.76, 0]
+
+- name: A Cardiff tenant disregards her son's payment without supplied rent shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, is_household_head: true, is_liable_for_household_rent: true, private_pension_income: 6_000}
+      son: {age: 30, is_liable_for_household_rent: true, rent_paid_as_lodger: 5_200, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      first: {members: [mother], would_claim_uc: false}
+      second: {members: [son], would_claim_uc: false}
+    households:
+      home: {<<: *council, members: [mother, son], region: WALES, local_authority: CARDIFF, council_tax: 1_800, rent: 6_000}
+  output:
+    # WSI 2013/3029 reg 9(3) and Sch 9 para 25 disregard the whole payment.
+    # The reduction keeps 20% × (£5,200 − 52 × £20) = £832.
+    council_tax_reduction: 1_310.84
+
+- name: Pat and Lee claim lodging with Lee listed before Kim
+  period: 2026
+  input:
+    people:
+      alex: &alex {age: 50, is_household_head: true, is_liable_for_household_rent: true}
+      pat: &pat {age: 45, rent_paid_as_lodger: 3_000, householder_rent_agreement_type: COMMERCIAL}
+      lee: &partner {age: 40, rent_paid_as_lodger: 2_000, householder_rent_agreement_type: COMMERCIAL}
+      kim: &kim {age: 40, rent_paid_as_lodger: 1_000, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      host: {members: [alex]}
+      lodgers: {members: [pat, lee, kim]}
+    households:
+      home: {<<: *council, members: [alex, pat, lee, kim]}
+  output: &couple
+    # HB reg 8 and UC reg 25. The couple owe £3,000 + £2,000.
+    benunits:
+      lodgers:
+        uc_eligible_rent: 5_000
+        housing_benefit_eligible_rent: 5_000
+
+- name: Pat and Lee claim lodging with Kim listed before Lee
+  period: 2026
+  input:
+    people:
+      alex: *alex
+      pat: *pat
+      kim: *kim
+      lee: *partner
+    benunits:
+      host: {members: [alex]}
+      lodgers: {members: [pat, kim, lee]}
+    households:
+      home: {<<: *council, members: [alex, pat, kim, lee]}
+  # HB reg 8 and UC reg 25. The same couple owe £3,000 + £2,000.
+  output: *couple

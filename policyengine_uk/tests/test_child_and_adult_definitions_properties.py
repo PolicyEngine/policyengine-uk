@@ -298,7 +298,7 @@ def claimants_or_partners(family, any_age_gap=20):
     # flagged as a parent whose flag no such under-20 member explains, or at
     # least 20 years younger at any age. If the claimant is not a flagged
     # parent but two or more others are, the two eldest of those are the
-    # couple instead. Age ties go to the earlier member. any_age_gap=None is
+    # couple instead. Age ties go to the highest person ID. any_age_gap=None is
     # the rule without the any-age gap, kept for the differential test.
     n = len(family)
     claimant, adult, presumed = presumption(family, any_age_gap)
@@ -308,12 +308,12 @@ def claimants_or_partners(family, any_age_gap=20):
     parent = [adult[i] and family[i]["is_parent"] for i in range(n)]
     other_parents = [i for i in range(n) if parent[i] and i != claimant]
     if len(other_parents) >= 2 and not parent[claimant]:
-        couple = sorted(other_parents, key=lambda i: (-ages[i], i))[:2]
+        couple = sorted(other_parents, key=lambda i: (-ages[i], -i))[:2]
         return [i in couple for i in range(n)]
     pool = other_parents or [
         i for i in range(n) if adult[i] and i != claimant and not presumed[i]
     ]
-    partner = max(pool, key=lambda i: (ages[i], -i)) if pool else None
+    partner = max(pool, key=lambda i: (ages[i], i)) if pool else None
     return [i == claimant or i == partner for i in range(n)]
 
 
@@ -328,7 +328,7 @@ def presumption(family, any_age_gap=20):
     adults = [i for i in range(n) if adult[i]]
     if not adults:
         return None, adult, [False] * n
-    claimant = max(heads or adults, key=lambda i: (ages[i], -i))
+    claimant = max(heads or adults, key=lambda i: (ages[i], i))
     young_child = any(ages[j] < 20 and ages[claimant] - ages[j] >= 16 for j in range(n))
     flag_unexplained = family[claimant]["is_parent"] and not young_child
 
