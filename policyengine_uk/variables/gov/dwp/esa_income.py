@@ -2,12 +2,19 @@ from policyengine_uk.model_api import *
 
 
 def income_related_esa_award(benunit, period, reported_award):
-    """Income-related ESA paid on a reported award: the award less tariff
-    income from capital, or nothing if the benefit unit fails the age, Pension
-    Credit, work and capital screen in esa_income_eligible."""
+    """Screen the couple's report and limit it to the income shortfall where
+    a claimant or partner has reached State Pension age."""
     tariff_income = benunit("esa_income_tariff_income", period)
     eligible = benunit("esa_income_eligible", period)
-    return where(eligible, max_(0, reported_award - tariff_income), 0)
+    award = where(eligible, max_(0, reported_award - tariff_income), 0)
+    person = benunit.members
+    pensioner = benunit.any(
+        person("is_claimant_or_partner", period) & person("is_SP_age", period)
+    )
+    if not (pensioner & (award > 0)).any():
+        return award
+    limit = benunit("esa_income_mixed_age_limit", period)
+    return where(pensioner, min_(award, limit), award)
 
 
 def income_related_esa_award_on_reports(benunit, period, reported, members=None):
@@ -51,7 +58,9 @@ class esa_income(Variable):
     documentation = (
         "Reported income-related ESA screened through bounded pensionable "
         "age, Pension Credit, capital and remunerative work tests "
-        "(esa_income_eligible). Reports whose award "
+        "(esa_income_eligible). Where the claimant or partner has reached "
+        "State Pension age, the couple's payment is also limited to their "
+        "income shortfall (esa_income_mixed_age_limit). Reports whose award "
         "has ended are left out (esa_income_report_closed): the owner's "
         "legacy benefits have closed, the owner is the claimant or "
         "partner of a family that claims Universal Credit, or the abolition "

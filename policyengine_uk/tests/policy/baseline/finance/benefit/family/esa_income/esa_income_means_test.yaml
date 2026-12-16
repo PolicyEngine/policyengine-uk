@@ -1,0 +1,190 @@
+# Welfare Reform Act 2007 s.4(1) and Sch 1 para 6(1)(a), (c), (d) and (2).
+# The couple cannot get income-related ESA while they get Pension Credit.
+# Otherwise ESA covers at most the shortfall in their joint income.
+# ESA Regs 2008 reg 67 and Sch 4 paras 1, 3, 5 and 11 to 13. The pensioner
+# premium falls by the amount of either component. No enhanced disability
+# premium is payable with it. In 2018 the weekly total is £114.85 + £133.95
+# = £114.85 + £96.30 + £37.65 with the support component, or £114.85 +
+# £104.90 + £29.05 with the work-related activity component.
+# The guarantee is the same £248.80 a week, £12,937.60 a year (State Pension
+# Credit Act 2002 s.2 and SPC Regs 2002 reg 6(1)(a)). Neither partner reached
+# pensionable age before April 2016, so no Savings Credit (s.3(1)).
+# The miscellaneous income is a purchased annuity. The Part 2 tag identifies
+# the same payment for Pension Credit (SPC Regs Sch IV para 18 and Sch V
+# Part II para 26). ESA counts the payment under regs 104 and 105(2).
+
+- name: Pension Credit covers the shortfall of a couple with £3,880 of miscellaneous income
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        miscellaneous_income: 3_880
+        part_2_capital_income: 3_880
+      older:
+        age: 66
+        date_of_birth: 19520701
+        gender: MALE
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £12,937.60 - (£9,000 + £3,880) = £57.60.
+    pension_credit_income: 12_880
+    pension_credit: 57.60
+    esa_income: 0
+
+- name: Neither award is payable with £3,990 of miscellaneous income
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        miscellaneous_income: 3_990
+        part_2_capital_income: 3_990
+      older:
+        age: 66
+        date_of_birth: 19520701
+        gender: MALE
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £9,000 + £3,990 = £12,990, £52.40 above both limits.
+    pension_credit_income: 12_990
+    pension_credit: 0
+    esa_income: 0
+    claimant_or_partner_esa_income: 0
+    is_on_income_related_esa: [false, false]
+
+# In 2025 the couple allowance and pensioner premium total £144.65 +
+# £201.95 = £346.60 a week, £18,023.20 a year (ESA Regs Sch 4 paras 1
+# and 11). SI 2025/295 art 29(2)(a) sets the same couple guarantee.
+- name: A protected mixed-age couple above the 2025 guarantee gets no ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 8_024
+      older:
+        age: 72
+        date_of_birth: 19530301
+        gender: MALE
+        state_pension: 10_000
+        # Continuous receipt as a couple since May 2019 (SI 2019/37 art 4).
+        pension_credit_reported: 1
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £18,024 exceeds £18,023.20 by 80p.
+    has_mixed_age_couple_pension_credit_saving: true
+    pension_credit: 0
+    esa_income: 0
+
+- name: A mixed-age couple without protection gets only the shortfall after tariff income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        esa_includes_support_component: true
+        private_pension_income: 7_000
+      older:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+        savings: 7_000
+  output:
+    # State Pension Credit Act 2002 s.4(1A) excludes this couple.
+    # ESA Regs reg 118 gives (£7,000 - £6,000) / £250 = £4 a week.
+    # (£144.65 + £153.45 + £48.50) x 52 - £17,000 - £208 = £815.20.
+    has_mixed_age_couple_pension_credit_saving: false
+    pension_credit: 0
+    esa_income_tariff_income: 208
+    esa_income: 815.20
+    claimant_or_partner_esa_income: 815.20
+
+- name: A mixed-age couple qualifies for two severe disability rates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl: 5_000
+      older:
+        age: 68
+        state_pension: 11_000
+        attendance_allowance: 5_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # Both receive qualifying benefits and neither has a paid carer.
+    # ESA Regs Sch 4 paras 6 and 11(2), Sch 8 para 11.
+    # (£346.60 + £165.80) x 52 - £22,000 = £4,644.80.
+    severe_disability_premium: 8_621.60
+    esa_income: 4_644.80
+
+- name: A working-age couple keeps the reported award despite high pension income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 55
+        esa_income_reported: 3_000
+      older:
+        age: 60
+        private_pension_income: 30_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # Neither has reached State Pension age. The model accepts the
+    # reported £3,000 and there is no tariff income to deduct.
+    is_SP_age: [false, false]
+    esa_income: 3_000

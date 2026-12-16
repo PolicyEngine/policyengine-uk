@@ -14,6 +14,36 @@ screen passes. The couple's part stays £2,792. A working outside reporter canno
 raise the total; failure of the couple's own screen cannot erase another eligible
 person's separate award. These examples presume separate preassessed claims.
 
+When the claimant or partner has reached State Pension age, the model also
+limits the couple's income-related ESA to the gap between their applicable
+amount and their income, with a floor of zero. Pension Credit still bars
+payment. The limit applies to the couple's award after the tariff deduction
+and before the adjustment for part of a year. It leaves separate claims and
+the reports of working-age families unchanged
+([Welfare Reform Act 2007 section 4](https://www.legislation.gov.uk/ukpga/2007/5/section/4)
+and [Schedule 1 paragraph 6](https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6)).
+
+The applicable amount includes the couple allowance, pensioner premium and
+any severe disability and carer premiums. The pensioner premium falls by
+the amount of the support or work-related activity component, so the total
+is the same with either component or neither. The enhanced disability
+premium cannot accompany the pensioner premium. The model omits housing
+costs and the special cases in regulations 68 to 70
+([ESA Regulations 2008 regulation 67](https://www.legislation.gov.uk/uksi/2008/794/regulation/67)
+and [Schedule 4](https://www.legislation.gov.uk/uksi/2008/794/schedule/4)).
+
+`esa_income_mixed_age_limit` uses the couple's
+`income_support_applicable_income` as a proxy. It replaces Income Support's
+tariff income with ESA's, counts positive miscellaneous receipts as other
+income and disregards the younger claimant's permitted earnings. Pension
+Credit can count different income. For instance, it counts an annuity
+reported as miscellaneous income when the receipt is also identified by
+`part_2_capital_income`. Where the two schemes have the same income limit
+and count the same income, both awards reach zero at that limit
+([ESA Regulations 2008 regulation 105](https://www.legislation.gov.uk/uksi/2008/794/regulation/105),
+[Schedule 7 paragraph 5](https://www.legislation.gov.uk/uksi/2008/794/schedule/7/paragraph/5)
+and [State Pension Credit Regulations 2002 Schedule V Part II](https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II)).
+
 The Secretary of State appointed 1 July 2026 for the abolition of income-related
 ESA to reach every remaining award in Great Britain, and the Department for
 Communities appointed 1 October 2026 in Northern Ireland (SI 2025/1148 art. 3A;

@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.guarantee_credit import (
@@ -93,7 +95,8 @@ def pension_credit_without_income_related_esa(benunit, period):
     the claim (would_claim_pc) and an entered award. Where the branch's
     Pension Credit exceeds nil, the screen refuses the couple's award, and
     the simulation's own Pension Credit then equals the branch's. Where it
-    comes to nil, the model pays the award, and pension_credit pays nothing
+    comes to nil, the couple's award is still subject to the income limit
+    where a partner has reached State Pension age. Pension Credit pays nothing
     while the couple has it, even where the family would get Pension Credit
     with the award through the higher earnings disregard. With Pension
     Credit in payment the award would stop, and with it the disregard of SPC
@@ -120,10 +123,18 @@ def pension_credit_without_income_related_esa(benunit, period):
     its parent branches as well, so a branch of either keeps both sets of
     inputs.
     """
+    with without_income_related_esa(
+        benunit, period, NO_INCOME_RELATED_ESA_BRANCH
+    ) as family:
+        return family("pension_credit", period)
+
+
+@contextmanager
+def without_income_related_esa(benunit, period, name):
+    """Read the family's benefits without letting the ESA award feed into itself."""
     simulation = benunit.simulation
     # get_branch returns an existing branch of that name, or this simulation
     # if it has that name, so take a name in use by neither.
-    name = NO_INCOME_RELATED_ESA_BRANCH
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
@@ -133,7 +144,7 @@ def pension_credit_without_income_related_esa(benunit, period):
         branch.set_input("esa_income_eligible", period, benunit.filled_array(False))
         # Through the population, so a microsimulation returns an
         # unweighted array.
-        return branch.populations[benunit.entity.key]("pension_credit", period)
+        yield branch.populations[benunit.entity.key]
     finally:
         simulation.branches.pop(name, None)
 
