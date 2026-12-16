@@ -1,3 +1,31 @@
+## [3.6.9] - 2026-12-16
+
+### Fixed
+
+- Correct Universal Credit housing cost contributions for 2015–16 to 2018–19, and prevent errors in Universal Credit and Housing Benefit bedroom calculations for years before the rules they read.
+
+
+## [3.6.8] - 2026-12-16
+
+### Fixed
+
+- Property wealth now includes directly owned UK land, overseas property and other real estate. The last two are new inputs, `overseas_property_value` and `other_property_value`, and every means test that counts household property reads them. Pension Credit now adds land and property, other than the main residence, to a financial-only capital report. Before, the report replaced them. Household land now applies each region's land share to residential, non-residential and other real estate rather than to `property_wealth`, and adds directly owned UK land at full value. This changes household land only for a dataset that stores its own `property_wealth`: on policyengine-uk-data 1.58.1 it rises from about £5,113bn to £5,521bn ([measurement](https://github.com/PolicyEngine/policyengine-uk/pull/2688#issuecomment-6449462413)). A household whose region is unknown now gets the average land share rather than none.
+
+
+## [3.6.7] - 2026-12-16
+
+### Fixed
+
+- Apply the June 2023 childcare limits for Scottish Council Tax Reduction applicants who receive Universal Credit. The model spreads charges uniformly from 1 April to 31 March, rounds the weekly charge to the nearest penny with halves up, and applies each limit for the days it covers. Negative charges give no childcare deduction. In a reform dictionary, a single date or month changes only that day or month for these limits, without an annual parameter warning. A bare year starts on 6 April. Use both dates to change a full Scottish year, for example 2025-04-01.2026-03-31.
+
+
+## [3.6.6] - 2026-12-16
+
+### Fixed
+
+- Use stored carbon intensities when sector aggregates are missing and calculate only the emissions each carbon charge needs. Use carried UK sector spending when any component is nonzero, preserving zero emissions and offsetting signed spending, and correct the food and non-alcoholic beverage label. Honour neutralised footprints and any footprints, shares or weights supplied during spending calculations. Reject negative or non-finite household weights when calculating weighted emissions, corporate wealth or UK totals for household extracts.
+
+
 ## [3.6.5] - 2026-12-16
 
 ### Changed
