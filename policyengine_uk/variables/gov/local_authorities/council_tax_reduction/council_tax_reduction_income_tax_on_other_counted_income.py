@@ -127,9 +127,16 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         sources = (
             PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES + ["part_2_capital_income"]
         )
-        if not any((person(variable, period) != 0).any() for variable in sources):
-            return person("pension_credit_income_tax_without_earnings", period)
+        has_source = np.logical_or.reduce(
+            [person(variable, period) != 0 for variable in sources]
+        )
+        actual = person("pension_credit_income_tax_without_earnings", period)
+        if not has_source.any():
+            return actual
+        # Keep the tax as it stands, supplied or calculated, for a unit with
+        # nothing to leave out. Partners stay together for Marriage Allowance.
         benunit = person.simulation.populations["benunit"]
+        recalculated = benunit.project(benunit.any(has_source))
         counted, _ = ctr_part_2_income(benunit, period)
         if counted:
             # Include both partners for Marriage Allowance and fully excluded
@@ -150,7 +157,6 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             )
             inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
             retained = calculated_tax(person, period, inputs)
-            actual = person("pension_credit_income_tax_without_earnings", period)
             adjusted = max_(0, actual - (full - retained))
             if tagged.all():
                 return adjusted
@@ -162,4 +168,5 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             pensioner_income_tax_inputs(person, period, parameters, {}),
             PRE_CHARGE_TAX,
         )
-        return where(tagged, adjusted, ordinary) if counted else ordinary
+        tax = where(tagged, adjusted, ordinary) if counted else ordinary
+        return where(recalculated, tax, actual)

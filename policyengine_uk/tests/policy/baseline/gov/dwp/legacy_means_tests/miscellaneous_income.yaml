@@ -233,3 +233,132 @@
     housing_benefit_applicable_income: [12_000, 11_000, 9_000]
     council_tax_reduction_applicable_income: [12_000, 11_000, 9_000]
     council_tax_reduction: [2_593.72, 2_793.72, 3_193.72]
+
+- name: Merton pays the 50p minimum on a receipt that is partly trust income
+  # £9,981.40 less £1,991.60 marked is £7,989.80, or £153.65 a week. Rent of
+  # £38.26 less 65% of the excess over £95.55 is 49.5p, which rounds to the
+  # 50p minimum (HB reg 75), and tax is nil. The second claimant receives the
+  # same £7,989.80 with nothing marked.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    miscellaneous_income: [9_981.40, 7_989.80]
+    part_2_capital_income: [1_991.60, 0]
+    part_2_capital_value: [5_000, 0]
+    in_social_housing: [true, true]
+    housing_benefit_reported: [1, 1]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [MERTON, MERTON]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [1_989.52, 1_989.52]
+  output:
+    housing_benefit: [25.74, 25.74]
+
+- name: A carer whose unmarked receipt equals the applicable amount gets no Income Support
+  # £8,706.10 less £4,000.10 marked is £4,706, the whole £90.50 × 52. Any
+  # award above zero, however small, would passport the carer to other benefits.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    age: 40
+    care_hours: 35
+    would_claim_carers_allowance: false
+    income_support_reported: 1
+    would_claim_IS: true
+    would_claim_uc: false
+    miscellaneous_income: 8_706.10
+    part_2_capital_income: 4_000.10
+    part_2_capital_value: 5_000
+  output:
+    income_support_applicable_income: 4_706
+    income_support: 0
+
+- name: Maidstone deducts a pensioner's supplied tax beside an unrelated saver
+  # SI 2012/2885 Sch 1 paras 16-17. £12,570 + £2,000 - £350 = £14,220. Deduct
+  # 20% of the excess over £256 × 52 from £2,000. The saver's £1 of interest
+  # is left out of their own assessment and has no bearing on the first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12_570
+        miscellaneous_income: 2_000
+        pension_credit_income_tax_without_earnings: 350
+      saver:
+        age: 72
+        state_pension: 12_570
+        savings_interest_income: 1
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      saver:
+        members: [saver]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      pensioner:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+      saver:
+        members: [saver]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction: [1_818.40, 2_000]
+
+- name: Merton leaves a couple's trust income and their son's rent out, with the tax on both
+  # HB reg 40 and Sch 5 paras 1 and 17, and Merton's scheme. Neither the £2,000
+  # from a £5,000 trust nor the son's £9,500 counts, so neither bears deductible
+  # tax. £10,570 + £15,000 - 20% × (£15,000 - £12,570) = £25,084.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        private_pension_income: 10_570
+        miscellaneous_income: 2_000
+        part_2_capital_income: 2_000
+        part_2_capital_value: 5_000
+      second:
+        age: 61
+        is_claimant_or_partner: true
+        private_pension_income: 15_000
+      son:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 9_500
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      couple:
+        members: [first, second]
+        is_married: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      son:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second, son]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: RENT_PRIVATELY
+        rent: 15_000
+        council_tax: 2_000
+  output:
+    housing_benefit_applicable_income: [25_084, 0]
+    council_tax_reduction_applicable_income: [25_084, 0]

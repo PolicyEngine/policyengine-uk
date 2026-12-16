@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.part_2_capital import part_2_capital_income_components
 
 
@@ -51,4 +52,7 @@ class legacy_benefits_miscellaneous_income(Variable):
     def formula(person, period, parameters):
         gross = person("miscellaneous_income_before_trading_allowance", period)
         matched, _, _ = part_2_capital_income_components(person, period)
-        return max_(0, gross - matched.get("miscellaneous_income", 0))
+        # Recover each operand's pennies first. A float32 difference can fall
+        # a fraction of a penny to either side of an award's threshold.
+        marked = exact_amount(matched.get("miscellaneous_income", 0))
+        return max_(0, exact_amount(gross) - marked)
