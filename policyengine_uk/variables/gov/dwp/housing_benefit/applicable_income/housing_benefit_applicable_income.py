@@ -79,6 +79,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         "employment_income",
         "self_employment_income",
         "private_pension_income",
+        "legacy_benefits_miscellaneous_income",
         # Rent for letting part of the home, less the sub-tenant disregard.
         # At working age councils treat ordinary income from capital as
         # capital (HB Regs 2006 reg 46(4), Sch 5 para 17). The separate Part 2
@@ -162,7 +163,10 @@ def hb_income_before_deductions(benunit, period, parameters):
                 people,
                 counted,
                 pension_disregard,
-                miscellaneous_disregard,
+                # At pension age deduct tax only on counted income, including
+                # in Northern Ireland (SR 2006/406 reg 31), where the model
+                # does not add back Part 2 receipts under the GB rules.
+                miscellaneous_disregard * benunit.project(pension_age),
             )
             - uncounted_rent_tax
         )
@@ -200,7 +204,8 @@ class housing_benefit_applicable_income(Variable):
         "assessment of income plus the savings credit payable, less childcare "
         "charges and the earnings disregards. Otherwise it is the family's "
         "income under the Housing Benefit rules, including the separate "
-        "Working Tax Credit disregard before childcare. For working-age "
+        "Working Tax Credit disregard before childcare. The model counts "
+        "miscellaneous income outside Part 2 capital as other income. For working-age "
         "claimants, councils treat ordinary rent, interest and dividends as "
         "capital under regulation 46(4) and Schedule 5 paragraph 17. On the "
         "pension-age general route in Great Britain, the formula applies "
@@ -238,6 +243,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/32",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/21",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/27",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/31",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/4",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/4",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
