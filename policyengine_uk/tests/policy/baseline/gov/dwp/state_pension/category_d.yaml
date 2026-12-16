@@ -469,3 +469,102 @@
     category_d_state_pension: 3_382.60
     state_pension_age_addition: 13
     state_pension: 7_035.60
+
+- name: Case 21, assessed awards and reported split pensions keep their own components in a mixed population.
+  # The assessed person retains Case 2's externally sourced full-year award:
+  # basic 2,600 + additional 1,040 + D 3,159 + age addition 13 = 6,812.
+  # A conflicting reported split cannot replace the assessed additional pension.
+  # For the unselected person, a reported 5,213 comprises 100 * 52 + 13;
+  # the supplied all-additional split preserves that total. The carer overlap
+  # still uses the cap split of the report, as on current main: 5,200, or
+  # 5,213 where the Scottish carer payment's age addition overlaps.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 5_213
+        state_pension_flat_share: 0
+        state_pension_addon_weekly_base: 100
+      person2:
+        age: 82
+        gender: MALE
+        state_pension_reported: 5_213
+        state_pension_flat_share: 0
+        state_pension_addon_weekly_base: 100
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+  output:
+    basic_state_pension: [2_600, 0]
+    additional_state_pension: [1_040, 5_200]
+    new_state_pension: [0, 0]
+    category_d_state_pension: [3_159, 0]
+    state_pension_age_addition: [13, 13]
+    state_pension: [6_812, 5_213]
+    overlapping_state_pension: [5_759, 5_200]
+    carer_support_payment_overlapping_state_pension: [5_772, 5_213]
+
+# The unused assessed-row split is infeasible; source selection still uses
+# Case 2 amounts and preserves the valid unselected row.
+
+- name: Case 22, an invalid unused reported split cannot poison an assessed award in a mixed population.
+  # The assessed person retains Case 2's externally sourced full-year award:
+  # basic 2,600 + additional 1,040 + D 3,159 + age addition 13 = 6,812.
+  # A conflicting reported split cannot replace the assessed additional pension.
+  # For the unselected person, a reported 5,213 comprises 100 * 52 + 13;
+  # the supplied all-additional split preserves that total. The carer overlap
+  # still uses the cap split of the report, as on current main: 5,200, or
+  # 5,213 where the Scottish carer payment's age addition overlaps.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 5_213
+        state_pension_flat_share: 2
+        state_pension_addon_weekly_base: 100
+      person2:
+        age: 82
+        gender: MALE
+        state_pension_reported: 5_213
+        state_pension_flat_share: 0
+        state_pension_addon_weekly_base: 100
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+  output:
+    basic_state_pension: [2_600, 0]
+    additional_state_pension: [1_040, 5_200]
+    new_state_pension: [0, 0]
+    category_d_state_pension: [3_159, 0]
+    state_pension_age_addition: [13, 13]
+    state_pension: [6_812, 5_213]
+    overlapping_state_pension: [5_759, 5_200]
+    carer_support_payment_overlapping_state_pension: [5_772, 5_213]

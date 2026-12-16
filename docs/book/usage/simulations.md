@@ -334,13 +334,24 @@ Whatever the data source, keep identifiers to whole numbers from
 -2,147,483,648 to 2,147,483,647. A simulation stores them as 32-bit integers,
 so within that range the identifiers it returns (for example
 `sim.calculate("person_household_id", 2025)`) are the ones in your tables.
-Outside it, the simulation gives an `EntityIdWarning`: the identifiers it
-returns differ from yours, and so may anything rebuilt from them.
+Outside it, the simulation gives an `EntityIdWarning` and keeps the low 32
+bits of each identifier: the identifiers it returns differ from yours, and so
+may anything rebuilt from them.
 
-Benefit-unit and household rows can be in any order. The loader aligns each
-year's group inputs by its ID column to the simulation's sorted group IDs;
-person rows keep their supplied order. This alignment does not reorder the
-caller's tables. Multi-year tables must still describe the same population.
+Each table's identifiers must be its own, and every `person_benunit_id` and
+`person_household_id` must name a benefit unit or household of the same year.
+A multi-year dataset holds the same people, benefit units and households in
+every year, with each person in the same benefit unit and household. Rows can
+be in any order: the loader, uprating, the frozen-assumptions reset and
+`subsample` match each year's rows to the first year's by exact identifier,
+without reordering the caller's tables, and the loader encodes its own copy
+of the dataset, leaving yours as it was. An identifier given as text, bytes or
+a boolean, a missing or fractional identifier, a repeated identifier, a link
+to no group, two identifiers that become the same 32-bit integer, or a later
+year with other people, groups or memberships raises
+`UKDatasetContractError` (a `ValueError`). Its message names the column, the
+year when the data gives one and the first row at fault; it quotes no
+identifier.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
@@ -614,22 +625,31 @@ This is particularly useful for debugging unexpected results or understanding th
 
 ### Comparing baseline and reformed simulations
 
-The `compare` method creates a DataFrame showing differences between simulations:
+Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
-baseline = Microsimulation()
-reformed = Microsimulation()  # Apply your reforms here
+from policyengine_uk import Microsimulation, Scenario
 
-# Compare specific variables between simulations
-comparison_df = baseline.compare(
-    reformed, baseline.get_variable_dependencies("income_tax", depth=1), 2029
+baseline = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5",
+    scenario=scenario,
 )
 
-# The DataFrame has columns for each variable:
-# - variable_self: baseline value
-# - variable_other: reformed value
-# - variable_change: difference between reformed and baseline
+variables = baseline.get_variable_dependencies("income_tax", depth=1)
+before = baseline.calculate_dataframe(variables, 2029)
+after = reformed.calculate_dataframe(variables, 2029)
+
+# One column per variable: the reformed value minus the baseline value.
+# On a Microsimulation the result keeps the survey weights, so
+# change.sum() gives weighted totals.
+change = after - before
 ```
+
+Use variables of one entity whose values are amounts. `after - before` fails for true/false, text and category columns, and `calculate_dataframe` puts every column on the entity of the first variable in the list (or the one named by `map_to`): person values are added up within each benefit unit or household, and benefit-unit or household values are copied to every member, so a weighted sum of a copied column counts each group once per member.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 
@@ -643,3 +663,122 @@ This makes it easy to trace through exactly how a reform affects different compo
 ```
 
 The simulation system is designed to be flexible and powerful. Start with simple examples and gradually build up to more complex analyses as you become familiar with the structure and capabilities.
+
+
+## Rent paid to a resident householder
+
+Two annual person inputs describe a boarder or lodger's known circumstances:
+
+| Input | Values | Meaning |
+| --- | --- | --- |
+| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE`, `PARENT` | The person's relationship to the resident householder. Use `PARENT` when the householder is this person's parent. A parent is also a statutory close relative. |
+| `householder_rent_agreement_type` | `UNKNOWN`, `COMMERCIAL`, `NON_COMMERCIAL` | Whether this person's occupation agreement with the householder has a commercial basis. |
+
+For example, supply an adult son's relationship separately from his rent payment:
+
+```python
+"son": {
+    "age": {2026: 30},
+    "rent_paid_as_boarder": {2026: 5200},
+    "householder_relationship": {2026: "CLOSE_RELATIVE"},
+    "householder_rent_agreement_type": {2026: "COMMERCIAL"},
+}
+```
+
+These inputs describe rent owed to the household head by people outside the head's
+benefit unit. Record the amount owed in `personal_rent` or `benunit_rent` and
+the actual payments in `rent_paid_as_boarder` or `rent_paid_as_lodger`. Use
+`liable_for_share_of_household_rent` to record a separate joint tenancy with the
+external landlord. Enter claimant and partner roles separately.
+
+The agreement type can carry forward between years. With no current payment,
+the model checks for rent owed above the family's share of the external tenancy.
+For example, if the council share is £10,400 and the tenant owes £13,000 in
+total, the known agreement still applies to £2,600 of unpaid rent. When the
+agreement ends, record zero board and lodging payments and only the rent still
+due. The old classification alone does not create a liability.
+
+A known relationship of either member of a claimant couple applies to both for the
+statutory partner test. A non-paying adult child remains
+subject to the ordinary non-dependant rules. A non-paying partner inferred from a
+payer shares a known noncommercial agreement unless that partner has their own
+supplied agreement classification.
+
+Both inputs default to `UNKNOWN`. With no supplied facts, the model retains its
+existing assumption that a boarder or lodger is unrelated and pays under a commercial
+agreement. `UNKNOWN` does not establish either fact. The model does not infer a close
+relationship from ages, family membership, or a board payment. A payment to a relative
+can be commercial; the two inputs answer separate questions.
+
+Housing Benefit and Council Tax Reduction treat a resident-close-relative payer or a
+known noncommercial payer as a non-dependant, subject to the other exemptions. Universal
+Credit excludes a commercial payer from its non-dependants even when that payer is a
+relative. The payer's own housing support is barred for a known resident-close-relative
+payment or noncommercial agreement. These rules leave actual payments, received rent,
+and gross personal/family rent expenses recorded.
+
+For Housing Benefit and Council Tax Reduction, a known commercial agreement with
+the head excludes an unrelated lodger from the head's non-dependants. The lodger
+can still count for another joint tenant they normally live with, even as an adult
+child in that tenant's benefit unit. Housing Benefit and Universal Credit
+exclude the lodger's own bill from the tenant's claim. Housing Benefit counts
+the commercial lodger as an occupier for bedroom entitlement in either unit.
+Use `non_dependant_normally_resides_with` to specify which tenants they live with.
+For Housing Benefit, sharing just a bathroom, toilet or communal area does not
+establish residence under regulation 3(4). Under the English pensioner scheme,
+the English Default Scheme and Welsh Council Tax Reduction, a joint tenant who
+owes the head rent under a non-commercial agreement counts as the head's
+non-dependant. The English Default Scheme and Wales disregard that payment
+when calculating the working-age head's income.
+With both facts unknown, the existing commercial exclusion applies to all tenants.
+Housing Benefit counts a couple as sharing a room only in claims that include both
+partners.
+
+Also supply `householder_relationship` on each child or qualifying young person
+the claimant or partner is responsible for, even if the child pays no rent.
+When the resident landlord is the parent of a child under 16, set `PARENT` on
+the child. Housing Benefit regulation 9(1)(d) excludes the claimant's liability
+to that landlord regardless of the relationship between the adults.
+Universal Credit Schedule 2 paragraph 5(1)(c)(iii) covers both `PARENT` and
+`CLOSE_RELATIVE` for children and qualifying young people in Great Britain and
+Northern Ireland. For example, a child's adult half-sibling through their other
+parent can trigger this Universal Credit rule without triggering the Housing
+Benefit parent rule.
+
+`housing_benefit_eligible_rent` and
+`uc_eligible_rent` record the gross amount meeting these liability tests before caps
+and other reductions. The exclusion covers arrears as well as amounts paid. A joint
+tenant keeps their liability to the external landlord and the tenure of that rent.
+Meals supplied under an excluded board agreement do not reduce the surviving
+tenancy's eligible rent for Housing Benefit. By default the family setting
+`meals_included_in_rent` applies to everyone. The model skips the charge for
+each person whose board is excluded. If all board is excluded, the default
+meals deduction for the family is zero.
+When meals are specified and a known agreement is wholly unpaid, the model
+assumes the meals come with that agreement. If the surviving tenancy supplies
+meals itself, or agreements cover different people, set
+`housing_benefit_meals_in_eligible_rent` for each person to `NONE`,
+`BREAKFAST_ONLY`, `FEWER_THAN_THREE_A_DAY` or `AT_LEAST_THREE_A_DAY`.
+
+The model reserves their share of the household rent before apportioning the rest
+of a supplied family total using personal expenses. Supply the programme's
+eligible-rent variable directly when the eligible amount is known independently.
+
+Working-age Housing Benefit and the English default and Welsh working-age Council
+Tax Reduction schemes disregard payments from the head's own non-dependants
+identified by these facts. For mixed receipts, the model allocates rent tax in
+proportion to gross payments, limiting each share to between zero and one. The
+Welsh working-age calculation without Universal Credit deducts the tax on counted
+receipts after taking account of any personal allowance used by earnings.
+
+Pension-age rules retain their board and lodging income calculation. Scottish
+working-age Council Tax Reduction already omits home-letting income from its
+income list. Local English schemes retain the model's shared income conventions.
+With both facts unknown, the model preserves supplied rent and legacy letting
+income values, including negative amounts.
+
+Dataset producers and callers can export both inputs as annual person columns, with
+the enum names above. Supported H5 files, copies, input frames and household extraction
+retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
+survey records, migrate existing releases, or measure population effects. Producers must
+supply verified relationship and agreement classifications for those uses.

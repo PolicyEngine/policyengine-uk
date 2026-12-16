@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_applicant_is_uc_claimant,
+)
 
 
 class oxford_council_tax_reduction_universal_credit_income(Variable):
@@ -33,8 +36,8 @@ class oxford_council_tax_reduction_universal_credit_income(Variable):
         "Annexes 5 and 6 and Appendix 5 only to applicants without Universal "
         "Credit, so its tariff income from capital (para. 15) and its Child "
         "Benefit disregard do not reach these applicants. DWP's figures and "
-        "the award belong to the benefit unit's claimant and partner, so the "
-        "model counts none of them where the household head applies alone. "
+        "the award belong to their single or joint claimants, including a "
+        "household head who applies alone and owns the award. "
         "oxford_council_tax_reduction bands on this income from April 2026 "
         "(gov.local_authorities.oxford.council_tax_reduction.universal_credit."
         "in_effect)."
@@ -91,7 +94,5 @@ class oxford_council_tax_reduction_universal_credit_income(Variable):
         # applies the benefit cap to the award itself.
         award = benunit("universal_credit", period) + benunit("uc_deductions", period)
         award = max_(0, award - carer_disregard - disabled_child_disregard)
-        # DWP's figures and the award belong to the claimant and partner, not
-        # to a household head who applies alone.
-        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
-        return max_(0, applicant_family * (earned_income + award) + other_income)
+        owns_uc_assessment = ctr_applicant_is_uc_claimant(benunit, period)
+        return max_(0, owns_uc_assessment * (earned_income + award) + other_income)
