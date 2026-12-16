@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
+from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -384,7 +385,9 @@ def extend_single_year_dataset(
         # inputs that belong exclusively to that year.
         if year > start_year:
             for table in next_year.tables:
-                for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns):
+                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
+                    table.columns
+                ):
                     del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -1257,6 +1260,8 @@ def reset_uprating(
         for name, target, source in zip(
             reset.table_names, reset.tables, current.tables
         ):
+            # Reset replaces the demographics. Never transplant a fitted split.
+            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
             for column in YEAR_SPECIFIC_INPUTS:
                 if column in source:
                     target[column] = getattr(aligned[year], name)[column]

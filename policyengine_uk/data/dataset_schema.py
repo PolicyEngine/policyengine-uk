@@ -9,6 +9,14 @@ if TYPE_CHECKING:
 from pathlib import Path
 import h5py
 import json
+from policyengine_core.periods import period as period_
+from policyengine_uk.utils.state_pension import (
+    ADDON_WEEKLY_BASE,
+    FLAT_SHARE,
+    SPLIT_INPUTS,
+    SPLIT_TYPE,
+)
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -246,13 +254,30 @@ class UKSingleYearDataset:
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
         savings_income_projection: str | None = None,
     ):
+        # The input list dates from construction. Read the actual stores,
+        # excluding deleted, calculated and carried-forward values.
+        period = period_(fiscal_year)
+        split = {
+            name: supplied_input(simulation.populations["person"], name, period)
+            for name in SPLIT_INPUTS
+        }
+        # Other exported columns can calculate pension components. A deleted
+        # half must not make those calculations read an incomplete pair.
+        if (split[FLAT_SHARE] is None) != (split[ADDON_WEEKLY_BASE] is None):
+            from policyengine_uk.utils.subsample import _copy_sharing_arrays
+
+            simulation = _copy_sharing_arrays(simulation)
+            for name in SPLIT_INPUTS:
+                simulation.delete_arrays(name, period)
+
         entity_dfs = {}
 
         for entity in ["person", "benunit", "household"]:
             input_variables = [
                 variable
                 for variable in simulation.input_variables
-                if simulation.tax_benefit_system.variables[variable].entity.key
+                if variable not in SPLIT_INPUTS
+                and simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
             ]
             if len(input_variables) == 0:
@@ -260,6 +285,12 @@ class UKSingleYearDataset:
             else:
                 entity_dfs[entity] = simulation.calculate_dataframe(
                     input_variables, period=fiscal_year
+                )
+
+        if all(value is not None for value in split.values()):
+            for name, value in split.items():
+                entity_dfs["person"][name] = (
+                    value.decode_to_str() if name == SPLIT_TYPE else value
                 )
 
         return UKSingleYearDataset(
