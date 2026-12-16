@@ -301,9 +301,9 @@
   output:
     uc_non_dep_deductions: [2_317.20, 0]
 
-# A sharer of the rent bears the non-dependant in its own benefit unit; the
-# household head's family does not (para 9(2)(f)).
-- name: UC, a sharer of the rent bears the non-dependant in its own benefit unit
+# Sch 4 para 9(2)(f). With no history, assume the eligible head counts
+# the sharer's son first. Para 14 gives £96.55 × 12 = £1,158.60.
+- name: UC, the head counts a sharer's adult son by default
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -329,7 +329,7 @@
         members: [head, sharer, sharer_son]
         rent: 12_000
   output:
-    uc_non_dep_deductions: [0, 1_158.60]
+    uc_non_dep_deductions: [1_158.60, 0]
 
 - name: UC, the housing costs element nets off the contribution for an adult son
   period: 2026
@@ -1239,15 +1239,18 @@
     people:
       grandmother:
         age: 70
+        is_liable_for_household_rent: true
         is_household_head: true
         is_claimant_or_partner: false
       son:
         age: 30
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
         employment_income: 25_000
         weekly_hours: 37.5
       partner:
         age: 29
+        is_liable_for_household_rent: false
         is_claimant_or_partner: true
     benunits:
       benunit:

@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    householder_rent_amounts,
+    personal_direct_rent,
+)
 
 
 def householder_rent_facts_known(person, period):
@@ -38,9 +42,8 @@ def householder_is_childs_parent(person, period):
     return person("is_claimant_or_partner", period) & person.benunit.any(parent & child)
 
 
-def commercial_payer_to_householder(person, period):
-    """Commercial occupation, retaining the existing assumption for unknowns."""
-    payer = person("pays_rent_to_householder", period)
+def commercial_agreement(person, period):
+    """Commercial terms, retaining the existing assumption for unknowns."""
     agreement = person("householder_rent_agreement_type", period)
     types = agreement.possible_values
     noncommercial = agreement == types.NON_COMMERCIAL
@@ -54,7 +57,20 @@ def commercial_payer_to_householder(person, period):
         & claimant
         & person.benunit.any(noncommercial & claimant)
     )
-    return payer & ~noncommercial & ~inherited
+    return ~noncommercial & ~inherited
+
+
+def commercial_payer_to_householder(person, period):
+    return person("pays_rent_to_householder", period) & commercial_agreement(
+        person, period
+    )
+
+
+def uc_commercial_payer(person, period):
+    """UC Sch 4 para 9(2)(d) covers both tenants and commercial lodgers."""
+    return person(
+        "is_liable_for_household_rent", period
+    ) | commercial_payer_to_householder(person, period)
 
 
 def ctr_commercial_payer(person, period):
@@ -64,10 +80,29 @@ def ctr_commercial_payer(person, period):
     ) & ~close_relative_of_householder(person, period)
 
 
+def disallowed_householder_rent(person, period):
+    # The common exclusions under UC reg 25 and Sch 2 para 5, and HB reg 9(1)(a)-(b).
+    return person("pays_rent_to_householder", period) & ~ctr_commercial_payer(
+        person, period
+    )
+
+
 def hb_commercial_payer(person, period):
     # HB reg 3(3) also restores a payer caught by reg 9(1)(d).
     return ctr_commercial_payer(person, period) & ~householder_is_childs_parent(
         person, period
+    )
+
+
+def joint_tenant_outside_hb_family(person, period):
+    """HB reg 13D(12) leaves out a joint tenant only if they are "not a member
+    of the claimant's household". The claimant's child or young person is a
+    member, even with their name on the tenancy.
+    """
+    return (
+        person("is_liable_for_household_rent", period)
+        & ~person("is_claimant_or_partner", period)
+        & ~person("is_child_or_young_person_for_legacy_benefits", period)
     )
 
 
@@ -81,9 +116,12 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
         return known
     commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    sharer = person.benunit(
-        "liable_for_share_of_household_rent", period
-    ) & ~person.benunit("benunit_contains_household_head", period)
+    liable = (
+        person("is_liable_for_household_rent", period)
+        if housing_benefit
+        else person.benunit("liable_for_share_of_household_rent", period)
+    )
+    sharer = liable & ~person.benunit("benunit_contains_household_head", period)
     return (
         commercial(person, period)
         & known
@@ -98,13 +136,6 @@ def commercial_payer_excluded_by_uc(person, period):
     return commercial_payer_to_householder(person, period) & (
         close_relative_of_householder(person, period)
         | householder_is_childs_parent(person, period)
-    )
-
-
-def disallowed_householder_rent(person, period):
-    # The common exclusions under UC reg 25 and Sch 2 para 5, and HB reg 9(1)(a)-(b).
-    return person("pays_rent_to_householder", period) & ~ctr_commercial_payer(
-        person, period
     )
 
 
@@ -131,7 +162,7 @@ def hb_excluded_householder_rent(person, period):
 def uc_disallowed_householder_rent(person, period):
     """UC also bars rent owed to a responsible child's close relative."""
     relationship = person("householder_relationship", period)
-    claimant = person("is_claimant_or_partner", period)
+    claimant = person("is_uc_assessed_claimant", period)
     responsible_child = (
         person("is_child_or_qualifying_young_person_for_universal_credit", period)
         & ~claimant
@@ -142,7 +173,7 @@ def uc_disallowed_householder_rent(person, period):
     # GB and NI UC Schedule 2 paragraph 5(1)(c)(iii).
     return (
         disallowed_householder_rent(person, period)
-        | separate_lodger_liability(person, period)
+        | (~claimant & separate_lodger_liability(person, period))
         | (person("pays_rent_to_householder", period) & claimant & child_relative)
     )
 
@@ -165,49 +196,77 @@ def only_landlord_rent_remains(benunit, period, barred):
     )
 
 
-def householder_rent_amounts(benunit, period):
-    """Separate each family's external rent from members' lodging liabilities."""
-    person = benunit.members
-    # HB reg 9 and UC Sch 2 bar what is owed, including arrears. As in
-    # personal_rent, a sharer's landlord rent sits on the family's head.
-    share = benunit("share_of_household_rent", period)
-    landlord_rent = where(
-        benunit("benunit_contains_household_head", period),
-        0,
-        max_(0, share * benunit.household("rent", period)),
-    )
-    personal = max_(
-        0,
-        person("personal_rent", period)
-        - benunit.project(landlord_rent) * person("is_benunit_head", period),
-    )
-    return landlord_rent, personal
+def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
+    """Fraction of the family’s direct rent owed by the claim.
 
-
-def rent_after_householder_liability_test(benunit, period, barred=None):
-    """Remove a barred liability without changing the gross expenses.
-
-    Explicit personal and family rent amounts retain their usual precedence.
-    Reserve the joint tenant's rent before apportioning any remaining family
-    total using the personal expenses. Programme eligible rent can be supplied
-    directly.
+    UC Sch 4 paras 2, 24 and 35 count listed tenants. HB reg 12B(4)
+    follows personal rent proportions where at least two are recorded.
+    A single amount is also how personal_rent records an unsplit bill.
     """
     person = benunit.members
-    gross = benunit("benunit_rent", period)
-    if barred is None:
-        barred = hb_excluded_householder_rent(person, period)
-    if not barred.any():
-        return gross
-    landlord_rent, personal = householder_rent_amounts(benunit, period)
-    total = benunit.sum(personal)
-    disallowed = benunit.sum(personal * barred)
+    liable = person("is_liable_for_household_rent", period)
+    if uc_listed is not None:
+        claimant = person("is_uc_assessed_claimant", period)
+        listed = uc_listed
+        weights = liable
+    else:
+        listed = claimant = person("is_claimant_or_partner", period)
+        amounts = personal_direct_rent(person, period) * liable
+        split = benunit.sum(amounts > 0) >= 2
+        weights = where(benunit.project(split), amounts, liable)
+    # Another family can have its own bill without sharing the head's
+    # tenancy. Its claimant and partner owe that bill in full.
     payer = person("pays_rent_to_householder", period)
-    only_barred_payers = benunit.any(payer) & benunit.all(~payer | barred)
-    fraction = np.divide(disallowed, total, out=np.zeros_like(total), where=total > 0)
-    # A supplied family amount may have no person-level expense allocation.
-    fraction = where((total <= 0) & only_barred_payers, 1, fraction)
-    excluded = max_(0, gross - landlord_rent) * fraction
-    return where(benunit.any(barred), max_(0, gross - excluded), gross)
+    own_bill = (
+        ~benunit("benunit_contains_household_head", period)
+        & benunit("benunit_is_rent_liable", period)
+        & benunit.any(claimant)
+        & (
+            ~benunit.any(payer)
+            | benunit.any(~payer & (person("personal_rent", period) > 0))
+            | (benunit("share_of_household_rent", period) > 0)
+        )
+    )
+    total = benunit.sum(weights)
+    return np.divide(
+        benunit.sum(weights * listed),
+        total,
+        out=own_bill.astype(float),
+        where=total > 0,
+    )
+
+
+def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
+    """Apply the claim's share to direct rent and add its eligible lodging."""
+    person = benunit.members
+    gross = benunit("benunit_rent", period)
+    share = claim_share_of_direct_rent(benunit, period, uc_listed=uc_listed)
+    payer = person("pays_rent_to_householder", period)
+    if not payer.any():
+        return gross * share
+
+    # Reserve the external tenancy before allocating the remaining amount
+    # in proportion to personal bills. A supplied family total may have no
+    # personal breakdown, including when the lodger is in arrears.
+    landlord_rent, personal = householder_rent_amounts(benunit, period)
+    # An independent bill can sit alongside another member's lodging.
+    direct = landlord_rent + benunit.sum(personal * ~payer)
+    direct = where(benunit.any(payer), min_(gross, direct), gross)
+    if uc_listed is not None:
+        allowed = uc_listed & ~uc_disallowed_householder_rent(person, period)
+    else:
+        allowed = person(
+            "is_claimant_or_partner", period
+        ) & ~hb_excluded_householder_rent(person, period)
+    allowed = payer & allowed
+    total = benunit.sum(personal * payer)
+    lodging_share = np.divide(
+        benunit.sum(personal * allowed),
+        total,
+        out=benunit.any(allowed).astype(float),
+        where=total > 0,
+    )
+    return direct * share + (gross - direct) * lodging_share
 
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):

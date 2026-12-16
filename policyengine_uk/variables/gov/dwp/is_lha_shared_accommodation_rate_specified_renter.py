@@ -16,7 +16,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "(para 29(5); armed forces independence payment counts as attendance "
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
         "not responsible for a child or qualifying young person; and with no "
-        "non-dependant under the household composition proxy. The age and "
+        "Universal Credit non-dependant. The age and "
         "the exceptions are the renter's own: the other member of a couple "
         "claiming as a single person is neither the renter nor a "
         "non-dependant (para 9(2)(b)). Other paragraph 29 exceptions are not "
@@ -61,17 +61,26 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         excepted_foster_parent = benunit(
             "lha_renter_meets_foster_parent_condition", period
         )
+        # UC reg 4(4) and Sch 4 para 28(3). Keep the UC responsibility
+        # decision unless every child follows a non-dependant parent
+        # to the claim that counts them (para 9(2)(g)).
+        responsible_for_child = benunit(
+            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+            period,
+        )
+        child = person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        ) & ~person("is_uc_claimant", period)
+        follows_parent = person("uc_non_dependant_claim", period) > 0
+        all_children_transferred = (
+            benunit.any(person("is_liable_for_household_rent", period))
+            & benunit.any(child & follows_parent)
+            & ~benunit.any(child & ~follows_parent)
+        )
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Para 28(3)-(4). A Housing Benefit young person who is not a
-            # Universal Credit qualifying young person is a non-dependant
-            # (para 9), which the household composition proxy does not
-            # identify; either way the renter is not a specified renter.
-            & ~benunit(
-                "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-                period,
-            )
+            & (~responsible_for_child | all_children_transferred)
             & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
             & ~excepted_foster_parent

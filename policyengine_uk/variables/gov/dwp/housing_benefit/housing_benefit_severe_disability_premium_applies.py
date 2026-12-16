@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    non_dependants_residing_with,
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
+    has_resident_non_dependant,
 )
 
 
@@ -14,10 +14,7 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "receives a qualifying disability benefit, and no non-dependant aged "
         "18 or over normally resides with them, other than one who receives "
         "a qualifying benefit or is blind. Where the rent is shared, another "
-        "family's non-dependant resides with each joint occupier that "
-        "non_dependant_normally_resides_with gives, by default every one, "
-        "and a joint occupier's own family is never another's "
-        "non-dependant, whatever its rent (as for "
+        "tenant's non-dependant counts wherever they normally reside (see "
         "housing_benefit_has_non_dependant). A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
@@ -49,28 +46,7 @@ class housing_benefit_severe_disability_premium_applies(Variable):
             qualifying | blind | ~claimant_or_partner
         ) & benunit.any(claimant_or_partner & qualifying)
         # Para 14(2)(a)(ii), (b)(iii) with (4): no non-dependant aged 18 or
-        # over, disregarding one who receives a qualifying benefit or is
-        # blind. Within the family, an adult who is neither claimant nor
-        # partner nor a child or young person; outside it, as for
-        # housing_benefit_has_non_dependant.
-        age = person("age", period)
-        adult_non_dependant = (age >= 18) & ~qualifying & ~blind
-        # A child or young person placed with the family as a foster child or
-        # for adoption is not a non-dependant either (reg 3(2)(c) with reg
-        # 21(3)).
-        young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
-        ) | person("is_child_or_young_person_placed_with_family", period)
-        within = benunit.any(adult_non_dependant & ~claimant_or_partner & ~young_person)
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
-        # Outside the family, reg 3(1), (2)(d) and (4): the non-dependants
-        # who normally reside with this joint occupier
-        # (non_dependant_normally_resides_with; LHA Guidance Manual paras
-        # 2.093 and 2.110). A member of a joint occupier's family is no one's
-        # non-dependant, even where the family has no rent of its own.
-        outside = non_dependants_residing_with(
-            benunit,
-            period,
-            adult_non_dependant & person("is_non_dependant_of_household_head", period),
-        )
-        return all_qualify & ~within & ~(liable_family & (outside > 0))
+        # over lives with the claimant, disregarding one who receives a
+        # qualifying benefit or is blind.
+        counted = (person("age", period) >= 18) & ~qualifying & ~blind
+        return all_qualify & ~has_resident_non_dependant(benunit, period, counted)

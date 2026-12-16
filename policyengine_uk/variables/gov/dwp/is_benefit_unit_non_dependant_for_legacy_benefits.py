@@ -26,11 +26,9 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         "being a non-dependant. Such a person's own benefit awards are not "
         "modelled, so the exemptions for a non-dependant on an income-related "
         "benefit or on Universal Credit with no earned income (HB reg 74(8), "
-        "CTR Sch 1 para 8(8)) never apply to them. The household head "
-        "(is_resolved_household_head), a householder in whose name the "
-        "accommodation is rented, is liable for it and so never a "
-        "non-dependant (HB reg 3(2)(d)-(e)), even where the benefit unit's "
-        "claimant and partner are someone else. A known commercial payer to "
+        "CTR Sch 1 para 8(8)) never apply to them. Joint tenants are "
+        "excluded regardless of who heads the household (HB reg 3(2)(d)). "
+        "A known commercial payer to "
         "the head may count for another joint tenant they normally live with "
         "(HB reg 3(2)(e)(i)). Council "
         "Tax Reduction uses "
@@ -57,18 +55,19 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         # is under 16.
         claimant_or_partner = person("is_claimant_or_partner", period)
         child_or_young_person = person(
-            "is_child_or_qualifying_young_person_for_child_benefit", period
+            "is_child_or_young_person_for_legacy_benefits", period
+        ) | person("is_child_or_young_person_placed_with_family", period)
+        # Reg 3(2)(d)-(e) and (3): joint tenants and commercial payers.
+        liable = person("is_liable_for_household_rent", period)
+        lives_with_other_tenant = (
+            person.benunit.any(liable)
+            & ~person.benunit("benunit_contains_household_head", period)
+            & commercial_payer_to_head_only(person, period, housing_benefit=True)
         )
-        # Reg 3(2)(d)-(e): the household head is liable for the dwelling, and
-        # a member who pays the head for their occupation is liable too.
-        household_head = person("is_resolved_household_head", period)
-        lives_with_other_tenant = person.benunit(
-            "liable_for_share_of_household_rent", period
-        ) & commercial_payer_to_head_only(person, period, housing_benefit=True)
         pays_householder = hb_commercial_payer(person, period)
         return (
             ~claimant_or_partner
             & ~child_or_young_person
-            & ~household_head
+            & ~liable
             & (~pays_householder | lives_with_other_tenant)
         )

@@ -22,7 +22,8 @@ Invariants, each over generated families and the explicit examples:
    that rate. Where they differ, the old rate was the scheme the family
    claimed under for a reg. 3(3) single claim (legacy: Housing Benefit;
    otherwise Universal Credit), and otherwise the family rate whenever
-   either scheme gave it (the old test took responsibility under either).
+   either scheme gave it. The old test counted a non-claimant aged 16
+   for the whole year even when neither scheme counted a young person.
 2. Exceptions. With nobody at State Pension age and no armed forces
    independence payment: where the schemes agree, the old exception is
    theirs; with no reg. 3(3) single claim, the old exception is exactly the
@@ -57,14 +58,16 @@ Invariants, each over generated families and the explicit examples:
 5. Awards. Where a scheme's cap equals the old cap and neither reg. 81's
    childcare offset nor reg. 75D(2)'s minimum applies, its award equals the
    award under the old shared cap.
-6. The maximum rent (LHA) is the rent capped at the Housing Benefit LHA
+6. The maximum rent (LHA) is eligible rent capped at the Housing Benefit LHA
    rate, which equals the Universal Credit category's weekly rate wherever
    the two categories agree.
 """
 
 import copy
+from functools import cache
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -95,6 +98,22 @@ def _single_claim_in_shared_rules(benunit, period):
     )
 
 
+def _responsible_in_shared_rules(benunit, period):
+    person = benunit.members
+    age = person("age", period)
+    sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+    return (
+        benunit(
+            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+            period,
+        )
+        | benunit(
+            "is_responsible_for_child_or_young_person_for_legacy_benefits", period
+        )
+        | benunit.any(sixteen)
+    )
+
+
 def _other_member_in_shared_rules(person, period):
     return (
         person("uc_is_ineligible_partner", period)
@@ -113,10 +132,7 @@ class reference_is_benefit_cap_single_claimant_rate(Variable):
         single_claimant = ~benunit("is_couple", period) | _single_claim_in_shared_rules(
             benunit, period
         )
-        return single_claimant & ~benunit(
-            "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-            period,
-        )
+        return single_claimant & ~_responsible_in_shared_rules(benunit, period)
 
 
 class reference_is_benefit_cap_exempt_health_disability(Variable):
@@ -302,10 +318,7 @@ class reference_is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            & ~benunit(
-                "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-                period,
-            )
+            & ~_responsible_in_shared_rules(benunit, period)
             & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
         )
@@ -442,6 +455,7 @@ def families(draw):
             dict(
                 age=draw(st.integers(0, 19)),
                 in_education=draw(st.booleans()),
+                before_september=draw(st.booleans()),
             )
             for _ in range(draw(st.integers(0, 3)))
         ],
@@ -534,6 +548,11 @@ def example_families():
         # A single claimant earning between the 2025-26 and 2026-27 earnings
         # thresholds (10,152 and 10,572): no earnings exception in 2026.
         family(adult_inputs(40, employment_income=10_400.0)),
+        # A 16-year-old school leaver past the first September.
+        family(
+            adult_inputs(33),
+            children=[dict(age=16, in_education=False, before_september=False)],
+        ),
     ]
 
 
@@ -567,6 +586,12 @@ def situation(population, year=PERIOD):
                     else "NOT_IN_EDUCATION"
                 },
             }
+            if child["age"] == 16:
+                # Annual ages put every 16-year-old before the cut-off
+                # unless the birthday test is supplied directly.
+                people[name]["is_before_first_september_following_16th_birthday"] = {
+                    year: child["before_september"]
+                }
             if child["age"] == 19 and child["in_education"]:
                 # Started at 17 and past UC's terminal date: a Child Benefit
                 # (HB) young person but not a UC qualifying young person.
@@ -590,7 +615,7 @@ def situation(population, year=PERIOD):
         household_members = list(members)
         if f["lodger"]:
             name = f"lodger{i}"
-            people[name] = {"age": {year: 45}}
+            people[name] = {"age": {year: 45}, "is_claimant_or_partner": {year: True}}
             lodger_units[f"lodger_unit{i}"] = {"members": [name]}
             household_members.append(name)
         if f["legacy"]:
@@ -634,7 +659,7 @@ BENUNIT_VARIABLES = [
     "housing_benefit",
     "reference_universal_credit",
     "reference_housing_benefit",
-    "benunit_rent",
+    "housing_benefit_eligible_rent",
     "LHA_allowed_bedrooms",
     "housing_benefit_LHA_allowed_bedrooms",
     "LHA_cap",
@@ -644,8 +669,24 @@ BENUNIT_VARIABLES = [
 CATEGORIES = ["LHA_category", "housing_benefit_LHA_category", "reference_LHA_category"]
 
 
+@cache
+def _reference_template():
+    return Simulation(
+        situation={"people": {"renter": {"age": {PERIOD: 33}}}}, reform=REFERENCE
+    )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_cached_simulations():
+    yield
+    _reference_template.cache_clear()
+
+
 def calculate(population):
-    sim = Simulation(situation=situation(population), reform=REFERENCE)
+    sim = _reference_template().clone(clone_tax_benefit_system=False)
+    sim.build_from_situation(situation(population))
+    sim.input_variables = sim.get_known_variables()
+    sim.calculated_periods = []
     values = {v: np.asarray(sim.calculate(v, PERIOD)) for v in BENUNIT_VARIABLES}
     for v in CATEGORIES:
         values[v] = np.asarray(sim.calculate(v, PERIOD)).astype(str)
@@ -846,7 +887,9 @@ def test_maximum_rent_reads_the_housing_benefit_category(population):
     v = calculate(population)
     np.testing.assert_allclose(
         v["LHA_cap"],
-        np.minimum(v["benunit_rent"], v["housing_benefit_LHA_rate"]),
+        # HB regs 12B(4) and 13D(5). Only the rent the claimant or
+        # partner owes can be capped, even if a lodger heads the household.
+        np.minimum(v["housing_benefit_eligible_rent"], v["housing_benefit_LHA_rate"]),
         atol=0.01,
         err_msg=str(population),
     )
@@ -872,7 +915,17 @@ def test_examples_reach_the_cases():
         hb_lcwra,
         hb_floor,
         earner_in_gap,
-    ) = range(9)
+        school_leaver,
+    ) = range(10)
+    # Both young person tests have ended. The shared cap still counted
+    # every 16-year-old who was neither claimant nor partner.
+    assert not v[
+        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit"
+    ][school_leaver]
+    assert not v["is_responsible_for_child_or_young_person_for_legacy_benefits"][
+        school_leaver
+    ]
+    assert not v["reference_is_benefit_cap_single_claimant_rate"][school_leaver]
     # Reg. 3(3): single for UC, a couple for HB, whatever the legacy claim.
     for i in (uc_family, legacy_family):
         assert v["uc_member_of_couple_claims_as_single_person"][i]
