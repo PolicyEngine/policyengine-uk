@@ -6,15 +6,17 @@ in_effect:
   values:
     0001-01-01: false
     2023-04-01: true
-    2024-04-01: false
-    2026-04-01: true
   metadata:
     label: Newham working-age earnings disregard applies
     unit: bool
     period: year
     reference:
-      - title: Newham Council Tax Reduction Scheme 2023, paras. 37, 52(2) and 61(2) and Sch. 7
+      - title: Newham Council Tax Reduction Scheme 2023, paras. 1(1) to (2), 37, 52(2) and 61(2) and Sch. 7
         href: &scheme_2023 https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+      - title: Newham Council Tax booklet 2024-25, page 2, continuation of the scheme
+        href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet#page=2
+      - title: Newham Council Tax Reduction Scheme 2025, paras. 37, 52(2) and 61(2) and Sch. 7
+        href: &scheme_2025 https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
       - title: Newham Council Tax Reduction Scheme 2026, paras. 37, 52(2) and 61(2) and Sch. 7
         href: &scheme_2026 https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
 single:
@@ -28,6 +30,8 @@ single:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 11
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 11
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 11
         href: *scheme_2026
 couple:
@@ -41,6 +45,8 @@ couple:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 paras. 7(b) and 8
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 paras. 7(b) and 8
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 paras. 7(b) and 8
         href: *scheme_2026
 lone_parent:
@@ -54,6 +60,8 @@ lone_parent:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 5
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 5
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 5
         href: *scheme_2026
 disability_or_carer:
@@ -67,6 +75,8 @@ disability_or_carer:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 paras. 4, 6 and 7
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 paras. 4, 6 and 7
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 paras. 4, 6 and 7
         href: *scheme_2026
 exempt_work_partner:
@@ -80,6 +90,8 @@ exempt_work_partner:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 12(4)
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 12(4)
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 12(4)
         href: *scheme_2026
 additional:
@@ -93,6 +105,8 @@ additional:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 18
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18
         href: *scheme_2026
 additional_full_time_hours:
@@ -106,6 +120,8 @@ additional_full_time_hours:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2026
 additional_full_time_age:
@@ -119,6 +135,8 @@ additional_full_time_age:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2026
 remunerative_work_hours:
@@ -132,5 +150,37 @@ remunerative_work_hours:
     reference:
       - title: Newham Council Tax Reduction Scheme 2023, Sch. 7 para. 18(2)(b)(ii) to (iv)
         href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2026
+childcare_one_child:
+  description: Newham limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
+  values:
+    2023-04-01: 175
+  metadata:
+    label: Newham working-age CTR childcare cap for one child
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2026
+childcare_two_or_more_children:
+  description: Newham limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for two or more children.
+  values:
+    2023-04-01: 300
+  metadata:
+    label: Newham working-age CTR childcare cap for two or more children
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2023, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
         href: *scheme_2026

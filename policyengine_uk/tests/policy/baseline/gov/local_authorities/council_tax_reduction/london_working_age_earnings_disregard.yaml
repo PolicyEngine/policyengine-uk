@@ -187,9 +187,9 @@
     council_tax_reduction_applicable_income: 8_160
     council_tax_reduction_working_age_earnings_disregard: 6_240
 
-- name: Merton applies the 2025 scheme to self-employed profits
-  # Merton 2025 para 61(2) and Sch 7 para 11. No tax or NI on 6,000,
-  # less 5 x 52 = 260. Newham and Kingston retain all 6,000.
+- name: All three boroughs disregard part of self-employed profits in 2025
+  # Para 61(2) and Sch 7 para 11. No tax or NI on 6,000.
+  # Each council counts 6,000 - 52 x 5 = 5,740.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -199,8 +199,8 @@
     region: [LONDON, LONDON, LONDON]
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES]
   output:
-    council_tax_reduction_applicable_income: [5_740, 6_000, 6_000]
-    council_tax_reduction_working_age_earnings_disregard: [260, 0, 0]
+    council_tax_reduction_applicable_income: [5_740, 5_740, 5_740]
+    council_tax_reduction_working_age_earnings_disregard: [260, 260, 260]
 
 - name: Newham applies the 2023 scheme to wages
   # Newham 2023 para 52(2) and Sch 7 para 11. No tax or NI on 8,000,
@@ -234,3 +234,289 @@
   output:
     council_tax_reduction_applicable_income: 10_960
     council_tax_reduction_working_age_earnings_disregard: 1_040
+
+- name: Newham's 2023 scheme continues in 2024
+  # Para 1(2), para 61(2) and Sch 7 para 11. 6,000 - 52 x 5 = 5,740.
+  period: 2024
+  input:
+    age: 40
+    self_employment_income: 6_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_applicable_income: 5_740
+    council_tax_reduction_working_age_earnings_disregard: 260
+
+- name: Merton caps the disregard at wages after payroll tax
+  # Para 52(3). Net pay is 260 - 52 = 208. Total tax is
+  # (15,600 - 12,570) x 20% = 606. This leaves 15,600 - 606 - 208.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    employment_income: 260
+    employment_income_tax_paid: 52
+    private_pension_income: 15_340
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 14_786
+    council_tax_reduction_working_age_earnings_disregard: 208
+    council_tax_reduction_working_age_earned_income: 208
+
+- name: Merton does not charge pension tax against a small trade
+  # Paras 61(3) and 62. No notional tax or NI on 260. The trading
+  # allowance leaves tax of (15,340 - 12,570) x 20% = 554 on the pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    self_employment_gross_receipts: 260
+    self_employment_income: 260
+    private_pension_income: 15_340
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 14_786
+    council_tax_reduction_working_age_earnings_disregard: 260
+    council_tax_reduction_working_age_earned_income: 260
+
+- name: A partner's ESA work-related activity component qualifies a Merton couple
+  # Sch 3 paras 18 and 21 and Sch 7 para 4(2). The partner has a
+  # limited capability decision. 8,000 + 4,000 - 52 x 20 = 10,960.
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 8_000, weekly_hours: 12}
+      partner:
+        age: 42
+        esa_contrib: 4_000
+        esa_includes_support_component: false
+        uc_limited_capability_for_work: true
+    benunits:
+      family: {members: [worker, partner], would_claim_uc: false, disability_premium: 0}
+    households:
+      home: {members: [worker, partner], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_applicable_income: 10_960
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+
+- name: The worker's own ESA component qualifies at 16 hours in Kingston
+  # Sch 7 paras 4 and 18(2)(b)(iv). An ESA payment alone does not
+  # establish a component. Both workers with a decision get 52 x 37.10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    employment_income: [8_000, 8_000, 8_000]
+    weekly_hours: [16, 16, 16]
+    esa_contrib: [4_000, 4_000, 4_000]
+    esa_includes_support_component: [false, true, false]
+    uc_limited_capability_for_work: [true, true, false]
+    disability_premium: [0, 0, 0]
+    would_claim_uc: [false, false, false]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [KINGSTON_UPON_THAMES, KINGSTON_UPON_THAMES, KINGSTON_UPON_THAMES]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_929.20, 1_929.20, 260]
+
+- name: A single Newham worker with the disability premium qualifies at 16 hours
+  # Sch 7 para 18(2)(b)(iv)(bb) identifies the worker only in couples.
+  # 11,000 - 52 x (20 + 17.10) = 9,070.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 11_000
+    weekly_hours: 16
+    disability_premium: 1_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_applicable_income: 9_070.80
+    council_tax_reduction_working_age_earnings_disregard: 1_929.20
+
+- name: Merton includes childcare for an incapacitated partner in the earnings threshold
+  # Paras 57(1)(c), 58(1)(c)(i) and 58(10)(c), Sch 7 para 18(3).
+  # 11,000 falls short of 52 x (20 + 175 + 17.10) = 11,029.20.
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, self_employment_income: 11_000, weekly_hours: 30}
+      partner: {age: 42, esa_contrib: 4_000, esa_includes_support_component: true}
+      child: {age: 5, childcare_expenses: 9_100}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+
+- name: A Merton parent aged 35 qualifies at 30 hours without a family premium
+  # Sch 7 para 18(2)(b)(i). Sch 3 para 4 removes the family premium
+  # for new claims. 11,000 - 52 x (10 + 17.10) = 9,590.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 35, employment_income: 11_000, weekly_hours: 30}
+      partner: {age: 36}
+      child: {age: 12}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false, child_benefit: 0}
+    households:
+      home: {members: [worker, partner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_applicable_income: 9_590.80
+    council_tax_reduction_working_age_earnings_disregard: 1_409.20
+
+- name: Merton gives a current carer the higher disregard at seven hours
+  # Sch 7 paras 6 and 11. At 100 a week the current carer keeps 20,
+  # and the worker with no carer benefit keeps 5.
+  period: 2026
+  input:
+    age: [40, 40]
+    employment_income: [5_200, 5_200]
+    weekly_hours: [7, 7]
+    carers_allowance: [4_000, 0]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [MERTON, MERTON]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_040, 260]
+
+- name: Newham counts the 30-hour element in a 2023 Working Tax Credit award
+  # Sch 7 para 18(2)(a). The disabled worker is under 25 and has no
+  # CTR disability premium. Only the first award includes the element.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: [22, 22, 22]
+    employment_income: [11_000, 11_000, 11_000]
+    weekly_hours: [30, 20, 30]
+    is_disabled_for_benefits: [true, true, true]
+    disability_premium: [0, 0, 0]
+    working_tax_credit_reported: [1_500, 1_500, 1_500]
+    would_claim_WTC: [true, true, false]
+    would_claim_uc: [false, false, false]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [NEWHAM, NEWHAM, NEWHAM]
+  output:
+    WTC_worker_element: [950, 0, 950]
+    council_tax_reduction_working_age_earnings_disregard: [1_149.20, 260, 260]
+
+- name: Each of the three passporting benefits exempts all Newham earnings
+  # Sch 7 para 14. No tax or NI on these earnings.
+  period: 2023
+  input:
+    age: [40, 40, 40]
+    employment_income: [5_200, 5_200, 5_200]
+    income_support: [1_000, 0, 0]
+    jsa_income: [0, 1_000, 0]
+    esa_income: [0, 0, 1_000]
+    would_claim_uc: [false, false, false]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [NEWHAM, NEWHAM, NEWHAM]
+  output:
+    council_tax_reduction_working_age_passported: [true, true, true]
+    council_tax_reduction_working_age_earnings_disregard: [5_200, 5_200, 5_200]
+
+- name: Schedule 7 paragraph 18 includes equality but excludes one penny less
+  # A single full-time worker needs 52 x (5 + 17.10) = 1,149.20.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: [25, 25]
+    self_employment_income: [1_149.20, 1_149.19]
+    weekly_hours: [30, 30]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [MERTON, MERTON]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_149.20, 260]
+
+- name: A past Working Tax Credit element cannot qualify a Newham worker in 2025
+  # Tax credits ended on 5 April 2025. The supplied amounts alone
+  # cannot trigger Sch 7 para 18(2)(a) after that date.
+  period: 2025
+  input:
+    age: 22
+    employment_income: 11_000
+    weekly_hours: 30
+    working_tax_credit: 1_500
+    WTC_worker_element: 1_015
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 260
+
+- name: Only a qualifying partner who works can meet the couple's disability test
+  # Sch 7 para 18(2)(b)(iv). Both couples have the disability premium.
+  # Only the first couple's disabled partner works 16 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 11_000, weekly_hours: 16, is_disabled_for_benefits: true}
+      b: {age: 42}
+      c: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      d: {age: 42, is_disabled_for_benefits: true}
+    benunits:
+      first: {members: [a, b], would_claim_uc: false, disability_premium: 1_000}
+      second: {members: [c, d], would_claim_uc: false, disability_premium: 1_000}
+    households:
+      first: {members: [a, b], region: LONDON, local_authority: NEWHAM}
+      second: {members: [c, d], region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_929.20, 1_040]
+
+- name: Kingston counts capped childcare only when the other parent qualifies
+  # Paras 57(3) and 58(1)(c), (11)(c). One paid place costs over
+  # the cap. With two paid places, 11,029.20 cannot cover 52 x 300
+  # plus both disregards. The third partner has no incapacity.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, self_employment_income: 11_029.20, weekly_hours: 30}
+      b: {age: 42, esa_contrib: 4_000, esa_includes_support_component: false, uc_limited_capability_for_work: true}
+      c: {age: 5, childcare_expenses: 10_000}
+      d: {age: 8}
+      e: {age: 40, self_employment_income: 11_029.20, weekly_hours: 30}
+      f: {age: 42, is_disabled_for_benefits: true}
+      g: {age: 5, childcare_expenses: 5_000}
+      h: {age: 8, childcare_expenses: 5_000}
+      i: {age: 40, self_employment_income: 10_000, weekly_hours: 30}
+      j: {age: 42}
+      k: {age: 5, childcare_expenses: 9_100}
+    benunits:
+      one: {members: [a, b, c, d], would_claim_uc: false, disability_premium: 0}
+      two: {members: [e, f, g, h], would_claim_uc: false, disability_premium: 1_000}
+      none: {members: [i, j, k], would_claim_uc: false}
+    households:
+      one: {members: [a, b, c, d], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      two: {members: [e, f, g, h], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      none: {members: [i, j, k], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_929.20, 1_040, 1_409.20]
+
+- name: London schemes give a trade its own reliefs and deduct Class 4
+  # Para 62. The blind person's allowance raises relief above 15,000.
+  # Class 4 is 6% x (15,000 - 12,570) = 145.80. The other trader
+  # also pays notional basic-rate tax of 20% x 2,430 = 486.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    self_employment_income: [15_000, 15_000]
+    blind_persons_allowance: [3_250, 0]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [KINGSTON_UPON_THAMES, NEWHAM]
+  output:
+    council_tax_reduction_working_age_earned_income: [14_854.20, 14_368.20]

@@ -1,18 +1,16 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
-    person_net_earnings,
-)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    applicant_family,
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
     working_age_child,
     working_age_couple,
     working_age_lone_parent,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    london_disregard_schemes,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
-    is_kingston_upon_thames_working_age,
-    is_merton_working_age,
-    is_newham_working_age,
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
 )
@@ -38,6 +36,60 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
 
 
+def _london_childcare_charges(
+    benunit, period, remunerative, main_phase_esa, disability_premium, london_rate
+):
+    """Charges in Schedule 7 para 18(3)(b), before the earnings limit.
+
+    If earnings cannot cover the full capped charges, the charges already
+    use up the earnings left after the ordinary disregard. The applicant
+    cannot also cover £17.10, even where tax credits meet the shortfall.
+    """
+    person = benunit.members
+    adults = working_age_applicant_or_partner(person, period)
+    # Merton para 58(10), Kingston para 58(11), Newham para 58B(11).
+    # Attribute the incapacity to the partner who is not working.
+    incapacity_benefits = [
+        "attendance_allowance",
+        "sda",
+        "dla",
+        "pip",
+        "armed_forces_independence_payment",
+        "adult_disability_payment",
+    ]
+    incapacitated = (
+        main_phase_esa
+        | (
+            benunit.project(disability_premium)
+            & person("is_disabled_for_benefits", period)
+        )
+        | (add(person, period, incapacity_benefits) > 0)
+        | person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+        | person(
+            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+            period,
+        )
+    )
+    qualifies = benunit.any(adults & remunerative) & ~benunit.any(
+        adults & ~remunerative & ~incapacitated
+    )
+    # Use the annual age test for the September after the child's 15th
+    # birthday, or 16th if disabled (para 58(6), Newham 58B(6)).
+    child = working_age_child(person, period) & person(
+        "is_child_for_working_tax_credit_childcare_element", period
+    )
+    expenses = max_(0, person("childcare_expenses", period))
+    # Paragraph 57(3) counts children with paid care. Charges recorded
+    # on a parent alone use the single-child cap.
+    cap = where(
+        benunit.sum(child & (expenses > 0)) >= 2,
+        london_rate("childcare_two_or_more_children"),
+        london_rate("childcare_one_child"),
+    )
+    charges = benunit.sum((child | adults) * expenses)
+    return where(qualifies & benunit.any(child), min_(charges, cap * WEEKS_IN_YEAR), 0)
+
+
 class council_tax_reduction_working_age_earnings_disregard(Variable):
     value_type = float
     entity = BenUnit
@@ -47,8 +99,11 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "claim in Scotland, Wales, Merton, Newham or Kingston upon Thames. "
         "A lone parent gets £25 a week. Other families get £20 where the "
         "applicable amount includes a disability or severe disability "
-        "premium. In the three London schemes the ESA support component "
-        "also qualifies. In Scotland it also applies to an applicant on Universal "
+        "premium. In the three London schemes either the ESA work-related "
+        "activity component or the support component also qualifies. The "
+        "model uses a contributory ESA award with a limited capability "
+        "decision or a support component to identify main-phase ESA. "
+        "In Scotland the £20 also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
         "2022 uses the 30 April rules, which require the applicant's award to "
@@ -56,21 +111,30 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "needs a capability assessment and an award of Universal Credit. "
         "The model checks the named applicant, or either liable partner if no "
         "single liable applicant is named. Either member of the "
-        "couple can meet each of the age and employment conditions. Otherwise, with a "
-        "carer benefit in payment, £20 of the carers' own "
-        "earnings, plus up to £10 of a non-carer partner's earnings within the "
-        "same £20. In Scotland, where the carer premium is included but no "
-        "one in the family has a carer benefit in payment (an award of "
-        "Universal Credit with the carer element, or a carer benefit an "
-        "overlapping benefit reduces to nil), the £20 is approximated against "
-        "the family's earnings, which can exceed the £10 limit on a non-carer "
-        "partner's earnings. Otherwise £10 for a couple and £5 for a single "
-        "applicant. "
+        "couple can meet each of the age and employment conditions. "
+        "Otherwise carers with a benefit in payment get up to £20 of their "
+        "own earnings disregarded. Up to £10 of a non-carer partner's "
+        "earnings can count towards the same £20. In Scotland a family can "
+        "get the carer premium through the Universal Credit carer element "
+        "or when an overlapping benefit reduces a carer benefit to nil. "
+        "If nobody receives a carer benefit the model applies the £20 to "
+        "family earnings, which can exceed the £10 limit on a non-carer "
+        "partner's earnings. Other couples get £10 and single applicants £5. "
         "Applicants without Universal Credit who meet a work condition have "
         "£17.10 more disregarded if their earnings cover the other disregard, "
-        "their childcare charges and the £17.10; for a couple's disability "
-        "condition, the disabled member must be the one in remunerative work, "
-        "and in Scotland from April 2022 only employed earnings count. "
+        "their qualifying childcare charges and the £17.10. In a couple "
+        "the worker must meet the disability or ESA condition to qualify "
+        "through that route. In Scotland from April 2022 only employed "
+        "earnings count. The London schemes count eligible childcare when "
+        "a working parent's partner is incapacitated. The model assumes "
+        "qualifying care and uses annual ages for the September cut-offs. "
+        "It does not track work before leave, custody or hospital stays "
+        "apart from reported benefit suspensions. "
+        "An award of Working Tax Credit with the 30-hour element also "
+        "meets the London work condition while tax credits are in force. "
+        "The model does not track continuous claims that protect the "
+        "family premium from 30 April 2016 under Schedule 3 paragraph 4A. "
+        "The model does not track the eight weeks after a carer benefit ends. "
         "Scotland applies the disregards to Universal Credit earnings too, "
         "without the £17.10. Wales and the London schemes use the Secretary "
         "of State's Universal Credit income figure without further disregards. "
@@ -84,6 +148,8 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/3",
         "https://www.legislation.gov.uk/ssi/2022/161/regulation/3/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/8",
+        "https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023",
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2023-04-02",
         "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
@@ -99,44 +165,27 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         scotland_working_age = p.scotland.council_tax_reduction.working_age
         scot = scotland_working_age.earnings_disregard
         wales = p.wales.council_tax_reduction.working_age.earnings_disregard
-        merton, newham, kingston = (
-            council.council_tax_reduction.working_age.earnings_disregard
-            for council in (p.merton, p.newham, p.kingston_upon_thames)
-        )
-        area = benunit.household("local_authority", period)
-        pensioner = benunit("council_tax_reduction_pensioner", period)
-        in_merton = is_merton_working_age(area, country, pensioner) & merton.in_effect
-        in_newham = is_newham_working_age(area, country, pensioner) & newham.in_effect
-        in_kingston = (
-            is_kingston_upon_thames_working_age(area, country, pensioner)
-            & kingston.in_effect
-        )
-        london = in_merton | in_newham | in_kingston
+        areas, schemes = london_disregard_schemes(benunit, period, parameters)
+        in_merton, _, in_kingston = areas
+        london = np.logical_or.reduce(areas)
+
+        def london_rate(name):
+            return select(areas, [getattr(scheme, name) for scheme in schemes])
 
         def rate(name):
-            return select(
-                [scotland, in_merton, in_newham, in_kingston],
-                [getattr(scheme, name) for scheme in (scot, merton, newham, kingston)],
-                default=getattr(wales, name),
+            return where(
+                london,
+                london_rate(name),
+                where(scotland, getattr(scot, name), getattr(wales, name)),
             )
 
         person = benunit.members
         claimant_or_partner = working_age_applicant_or_partner(person, period)
-        share = benunit(
-            "council_tax_reduction_pension_contribution_deduction_rate", period
+        weekly_person_earnings = (
+            person("council_tax_reduction_working_age_person_earned_income", period)
+            / WEEKS_IN_YEAR
         )
-        net_pay = person_net_earnings(person, period, benunit.project(share))
-        person_earnings = where(
-            benunit.project(london),
-            claimant_or_partner * net_pay,
-            person("council_tax_reduction_working_age_person_earned_income", period),
-        )
-        weekly_person_earnings = person_earnings / WEEKS_IN_YEAR
-        earnings = where(
-            london,
-            benunit("council_tax_reduction_net_earnings", period),
-            benunit("council_tax_reduction_working_age_earned_income", period),
-        )
+        earnings = benunit("council_tax_reduction_working_age_earned_income", period)
         weekly_earnings = earnings / WEEKS_IN_YEAR
 
         lone_parent = working_age_lone_parent(benunit, period)
@@ -156,10 +205,8 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             named | ~benunit.project(has_named_applicant)
         )
         lcwra = person("uc_limited_capability_for_WRA", period)
-        applicant_has_assessment = benunit.any(
-            eligible_uc_applicant
-            & (person("uc_limited_capability_for_work", period) | lcwra)
-        )
+        assessed = person("uc_limited_capability_for_work", period) | lcwra
+        applicant_has_assessment = benunit.any(eligible_uc_applicant & assessed)
         applicant_has_award_element = benunit.any(eligible_uc_applicant) & (
             (benunit("uc_LCWRA_element", period) > 0)
             | benunit("council_tax_reduction_working_age_uc_has_lcw_element", period)
@@ -180,16 +227,19 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         has_disability_premium, _, has_severe_disability_premium, _ = (
             working_age_adult_premium_conditions(benunit, period, parameters)
         )
-        support = (
+        # Schedule 3 paras 18 to 22. A limited capability decision identifies
+        # the work-related activity group when there is no support component.
+        main_phase_esa = (
             benunit.project(london)
             & claimant_or_partner
             & (person("esa_contrib", period) > 0)
-            & person("esa_includes_support_component", period)
+            & (person("esa_includes_support_component", period) | assessed)
         )
+        esa_component = main_phase_esa & ~benunit.project(has_disability_premium)
         disability = (
             has_disability_premium
             | has_severe_disability_premium
-            | benunit.any(support)
+            | benunit.any(esa_component)
             | scottish_uc_limited_capability
         )
         # The carer disregard needs a carer benefit in payment (Wales Sch 8
@@ -235,12 +285,12 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             min_(rate("single"), weekly_earnings),
         )
 
-        partner_limit = select(
-            [in_merton, in_newham, in_kingston],
-            [scheme.exempt_work_partner for scheme in (merton, newham, kingston)],
-        )
         exempt = _exempt_work_disregard(
-            benunit, period, parameters, weekly_person_earnings, partner_limit
+            benunit,
+            period,
+            parameters,
+            weekly_person_earnings,
+            london_rate("exempt_work_partner"),
         )
         base = where(london, max_(base, exempt), base)
         hours = person("weekly_hours", period)
@@ -264,15 +314,37 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
         # family premium, nil for new claims under Schedule 3 para 4.
         family = (children > 0) & ~(in_merton | in_kingston)
+        # Paragraph 18(2)(a) requires an actual award with the element.
+        wtc_worker = (
+            london
+            & parameters(period).gov.dwp.tax_credits.active
+            & applicant_family(benunit, period)
+            & (benunit("working_tax_credit", period) > 0)
+            & (benunit("WTC_worker_element", period) > 0)
+        )
+        # Paragraph 18(2)(b)(iv)(bb) identifies the worker only for a couple.
+        disability_work = has_disability_premium & (
+            disabled_worker | (london & ~couple & in_work)
+        )
         work_condition = (
-            full_time_25_or_over
+            wtc_worker
+            | full_time_25_or_over
             | (couple & family & in_work)
             | (lone_parent & in_work)
-            | (has_disability_premium & disabled_worker)
-            | benunit.any(support & remunerative)
+            | disability_work
+            | benunit.any(esa_component & remunerative)
         )
-        childcare = benunit(
-            "council_tax_reduction_working_age_childcare_deduction", period
+        childcare = where(
+            london,
+            _london_childcare_charges(
+                benunit,
+                period,
+                remunerative,
+                main_phase_esa,
+                has_disability_premium,
+                london_rate,
+            ),
+            benunit("council_tax_reduction_working_age_childcare_deduction", period),
         )
         additional = rate("additional")
         employed_only = scotland & (scot.additional_employed_earnings_only > 0)

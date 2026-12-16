@@ -5,110 +5,156 @@ in_effect:
   description: Whether the model applies Schedule 7 to working-age earnings in Kingston upon Thames.
   values:
     0001-01-01: false
-    2026-04-01: true
+    2025-04-01: true
   metadata:
     label: Kingston upon Thames working-age earnings disregard applies
     unit: bool
     period: year
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, paras. 37, 52(2) and 61(2) and Sch. 7
+        href: &scheme_2025 https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, paras. 37, 52(2) and 61(2) and Sch. 7
         href: &scheme_2026 https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
 single:
   description: Weekly earnings disregard for an applicant who has no higher disregard in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 5
+    2025-04-01: 5
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, single applicant
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 11
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 11
         href: *scheme_2026
 couple:
   description: Weekly earnings disregard for a couple who have no higher disregard, also the limit for an ordinary working partner of a carer in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 10
+    2025-04-01: 10
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, couple
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 paras. 7(b) and 8
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 paras. 7(b) and 8
         href: *scheme_2026
 lone_parent:
   description: Weekly earnings disregard for a lone parent in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 25
+    2025-04-01: 25
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, lone parent
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 5
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 5
         href: *scheme_2026
 disability_or_carer:
   description: Weekly earnings disregard for a family with a qualifying disability premium or ESA component, or for a carer's earnings in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 20
+    2025-04-01: 20
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, disability or caring
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 paras. 4, 6 and 7
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 paras. 4, 6 and 7
         href: *scheme_2026
 exempt_work_partner:
   description: Weekly earnings disregard for the earnings of a partner whose work is not exempt, within the exempt worker's limit in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 20
+    2025-04-01: 20
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, partner of an exempt worker
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 12(4)
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 12(4)
         href: *scheme_2026
 additional:
   description: Weekly earnings disregard for an applicant meeting the work and net earnings tests, in addition to the ordinary disregard in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 17.10
+    2025-04-01: 17.10
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, additional amount
     unit: currency-GBP
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 18
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 18
         href: *scheme_2026
 additional_full_time_hours:
   description: Minimum weekly hours of work for the full-time route to the additional earnings disregard in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 30
+    2025-04-01: 30
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, full-time hours
     unit: hour
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2026
 additional_full_time_age:
   description: Minimum age for the full-time route to the additional earnings disregard in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 25
+    2025-04-01: 25
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, full-time worker age
     unit: year
     period: year
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(i)
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(i)
         href: *scheme_2026
 remunerative_work_hours:
   description: Minimum weekly hours for the family and disability routes to the additional earnings disregard in Kingston upon Thames's working-age Council Tax Reduction scheme.
   values:
-    2026-04-01: 16
+    2025-04-01: 16
   metadata:
     label: Kingston upon Thames working-age CTR earnings disregard, remunerative work hours
     unit: hour
     period: week
     reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 7 para. 18(2)(b)(ii) to (iv)
+        href: *scheme_2026
+childcare_one_child:
+  description: Kingston upon Thames limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
+  values:
+    2025-04-01: 175
+  metadata:
+    label: Kingston upon Thames working-age CTR childcare cap for one child
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, paras. 57(3), 58(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, paras. 57(3), 58(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2026
+childcare_two_or_more_children:
+  description: Kingston upon Thames limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for two or more children.
+  values:
+    2025-04-01: 300
+  metadata:
+    label: Kingston upon Thames working-age CTR childcare cap for two or more children
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, paras. 57(3), 58(1) and (11) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, paras. 57(3), 58(1) and (11) and Sch. 7 para. 18(3)(b)
         href: *scheme_2026

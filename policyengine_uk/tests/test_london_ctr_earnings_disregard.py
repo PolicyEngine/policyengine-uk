@@ -1,6 +1,7 @@
 """Schedule 7 earnings disregards in the three London working-age schemes."""
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings, strategies as st
 
 from policyengine_uk import Simulation
@@ -10,15 +11,13 @@ COUNCILS = ("MERTON", "NEWHAM", "KINGSTON_UPON_THAMES")
 DISREGARD = "council_tax_reduction_working_age_earnings_disregard"
 
 
-def households(pay, hours, pension):
+@pytest.fixture(scope="module")
+def households():
     people, benunits, homes = {}, {}, {}
     for i, council in enumerate(COUNCILS):
         worker = f"worker{i}"
         people[worker] = {
             "age": {YEAR: 40},
-            "employment_income": {YEAR: pay},
-            "weekly_hours": {YEAR: hours},
-            "employee_pension_contributions": {YEAR: pension},
             "private_pension_income": {YEAR: 5_000},
         }
         members = [worker]
@@ -37,7 +36,9 @@ def households(pay, hours, pension):
             "local_authority": {YEAR: council},
             "council_tax": {YEAR: 3_000},
         }
-    return {"people": people, "benunits": benunits, "households": homes}
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": homes}
+    )
 
 
 @settings(
@@ -52,14 +53,32 @@ def households(pay, hours, pension):
     pension_percent=st.integers(0, 30),
 )
 @example(pay=100, hours=1, pension_percent=20)
-def test_earnings_disregard_never_reduces_support(pay, hours, pension_percent):
-    pension = pay * pension_percent / 100
-    claim = Simulation(situation=households(pay, hours, pension))
-    control = Simulation(situation=households(pay, hours, pension))
+@example(pay=11_000, hours=16, pension_percent=0)
+@example(pay=11_000, hours=30, pension_percent=0)
+def test_earnings_disregard_never_reduces_support(
+    households, pay, hours, pension_percent
+):
+    claim = households.clone(clone_tax_benefit_system=False)
+    workers = claim.calculate("age", YEAR) == 40
+    claim.set_input("employment_income", YEAR, workers * pay)
+    claim.set_input("weekly_hours", YEAR, workers * hours)
+    claim.set_input(
+        "employee_pension_contributions", YEAR, workers * pay * pension_percent / 100
+    )
+    control = claim.clone(clone_tax_benefit_system=False)
     control.set_input(DISREGARD, YEAR, np.zeros(len(COUNCILS)))
 
     disregard = claim.calculate(DISREGARD, YEAR)
-    net = claim.calculate("council_tax_reduction_net_earnings", YEAR)
+    net = claim.calculate("council_tax_reduction_working_age_earned_income", YEAR)
+    # Schedule 7 paras 5, 8, 11 and 18. Only Newham's lone parent
+    # qualifies at 16 hours. All three workers qualify at 30 hours.
+    ordinary = 52 * np.array([5, 25, 10])
+    extra = 52 * 17.10
+    qualifies = (hours >= np.array([30, 16, 30])) & (
+        np.round(net.astype(float), 2) >= ordinary + extra
+    )
+    expected = np.minimum(net, ordinary + qualifies * extra)
+    np.testing.assert_allclose(disregard, expected, atol=0.01, rtol=0)
     assert np.all((disregard >= 0) & (disregard <= net))
 
     income = "council_tax_reduction_applicable_income"

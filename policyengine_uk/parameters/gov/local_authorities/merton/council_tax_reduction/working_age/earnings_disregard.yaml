@@ -132,3 +132,29 @@ remunerative_work_hours:
         href: *scheme_2025
       - title: Merton Council Tax Support Scheme 2026, Sch. 7 para. 18(2)(b)(ii) to (iv)
         href: *scheme_2026
+childcare_one_child:
+  description: Merton limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
+  values:
+    2025-04-01: 175
+  metadata:
+    label: Merton working-age CTR childcare cap for one child
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Merton Council Tax Support Scheme 2025, paras. 57(3), 58(1) and (10) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Merton Council Tax Support Scheme 2026, paras. 57(3), 58(1) and (10) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2026
+childcare_two_or_more_children:
+  description: Merton limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for two or more children.
+  values:
+    2025-04-01: 300
+  metadata:
+    label: Merton working-age CTR childcare cap for two or more children
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Merton Council Tax Support Scheme 2025, paras. 57(3), 58(1) and (10) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2025
+      - title: Merton Council Tax Support Scheme 2026, paras. 57(3), 58(1) and (10) and Sch. 7 para. 18(3)(b)
+        href: *scheme_2026

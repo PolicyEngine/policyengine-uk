@@ -13,17 +13,19 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
     label = "Working-age council tax reduction net earned income (person)"
     documentation = (
         "An applicant's or partner's annual net earnings for a working-age "
-        "council tax reduction claim in Scotland or Wales, before earnings "
-        "disregards. Only income tax and National Insurance in respect of the "
-        "employment or trade are deducted (not tax on pensions, benefits, "
-        "property, savings or dividends, nor voluntary Class 3 "
-        "contributions). With Universal Credit, Wales uses the Universal "
+        "council tax reduction claim in Scotland or Wales and for the "
+        "Schedule 7 disregard in Merton, Newham and Kingston upon Thames. "
+        "Only income tax and National Insurance on the employment or trade "
+        "come off earnings. The three London schemes use reported payroll "
+        "tax where available and estimate the tax on pay otherwise. "
+        "With Universal Credit, Wales uses the Universal "
         "Credit earned income the award is based on, after the minimum income "
         "floor, and Scotland the Universal Credit measure without the floor. "
         "Without Universal Credit, self-employed profit is reduced by the "
         "schemes' notional basic-rate tax and Class 4 (and, before April "
-        "2024, Class 2) contributions rather than the tax paid, and half of "
-        "pension contributions are deducted. Children's and other members' "
+        "2024, Class 2) contributions. The London schemes apply personal "
+        "reliefs to the trade's own profits. The schemes deduct half of "
+        "pension contributions. Children's and other members' "
         "earnings do not count."
     )
     definition_period = YEAR
@@ -33,6 +35,9 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
     )
 
     def formula(person, period, parameters):
