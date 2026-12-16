@@ -16,6 +16,12 @@ description: >
   and an account is valued at its balance (H1675). Countable property is
   valued through property_sources with the same rate, and real property always
   has costs of sale (H1606).
+  `overseas_property_value` covers overseas land and property, and
+  `other_property_value` covers other real estate with unspecified
+  geography and type. Both use the real-property sale-expense treatment
+  through their separate property valuations. These broad household sources
+  cannot identify individual beneficial ownership or every statutory
+  disregard; no separate secured debt is available for either category.
 metadata:
   label: Universal Credit capital sources with sale expenses
   period: year
