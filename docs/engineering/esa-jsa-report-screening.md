@@ -31,18 +31,30 @@ premium cannot accompany the pensioner premium. The model omits housing
 costs and the special cases in regulations 68 to 70
 ([ESA Regulations 2008 regulation 67](https://www.legislation.gov.uk/uksi/2008/794/regulation/67)
 and [Schedule 4](https://www.legislation.gov.uk/uksi/2008/794/schedule/4)).
+It has no input for transitional additions preserved by
+[SI 2010/1907 Schedule 2 paragraph 4A](https://www.legislation.gov.uk/uksi/2010/1907/schedule/2).
+The cap uses each member's own State Pension age, so reaching Pension Credit
+age earlier did not by itself bring a man within the cap.
 
-`esa_income_mixed_age_limit` uses the couple's
-`income_support_applicable_income` as a proxy. It replaces Income Support's
-tariff income with ESA's, counts positive miscellaneous receipts as other
-income and disregards the younger claimant's permitted earnings. Pension
-Credit can count different income. For instance, it counts an annuity
-reported as miscellaneous income when the receipt is also identified by
-`part_2_capital_income`. Where the two schemes have the same income limit
-and count the same income, both awards reach zero at that limit
-([ESA Regulations 2008 regulation 105](https://www.legislation.gov.uk/uksi/2008/794/regulation/105),
-[Schedule 7 paragraph 5](https://www.legislation.gov.uk/uksi/2008/794/schedule/7/paragraph/5)
-and [State Pension Credit Regulations 2002 Schedule V Part II](https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II)).
+Only the younger member can claim ESA. A blind partner without a qualifying
+benefit can be treated as absent for the severe disability premium under
+[Schedule 4 paragraph 6(3)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/6).
+The same exception cannot make the blind claimant absent.
+
+`esa_income_mixed_age_limit` counts the couple's pensions, benefits, spousal
+maintenance, rent from letting part of their home, other income and ESA
+tariff income. It treats positive miscellaneous receipts as countable once,
+including annuities, because the inputs do not identify all exempt receipts.
+It deducts tax on counted income before applying the zero floor
+([regulations 104 and 105](https://www.legislation.gov.uk/uksi/2008/794/regulation/104)
+and [Schedule 8](https://www.legislation.gov.uk/uksi/2008/794/schedule/8)).
+
+ESA disregards the claimant's permitted earnings and up to £20 a week of
+the partner's net earnings, limited by the unused permitted-work allowance
+where [Schedule 7 paragraph 6](https://www.legislation.gov.uk/uksi/2008/794/schedule/7)
+applies. Where the schemes have the same limit and count the same income,
+both awards reach zero at that limit. Pension Credit can count more of
+the claimant's earnings, leaving an ESA shortfall when Pension Credit ends.
 
 The Secretary of State appointed 1 July 2026 for the abolition of income-related
 ESA to reach every remaining award in Great Britain, and the Department for

@@ -133,9 +133,10 @@ def pension_credit_without_income_related_esa(benunit, period):
 def without_income_related_esa(benunit, period, name):
     """Read the family's benefits without letting the ESA award feed into itself."""
     simulation = benunit.simulation
-    # get_branch returns an existing branch of that name, or this simulation
-    # if it has that name, so take a name in use by neither.
-    while name in simulation.branches or name == simulation.branch_name:
+    # Core checks storage under the new name before reading parent inputs.
+    # Reusing an ancestor's name can hide a nearer override.
+    visible = simulation._get_visible_branch_names()
+    while name in simulation.branches or name in visible:
         name += "_"
     branch = simulation.get_branch(name)
     try:

@@ -1,10 +1,11 @@
-description: Threshold for income for a couple, above which the income-based Employment
-  and Support Allowance amount is reduced.
+description: Maximum weekly disregard for an income-related ESA partner's net earnings, limited by the claimant's unused permitted earnings under paragraph 6.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA couple earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
+  label: Income-related ESA partner earnings disregard
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 7 paragraphs 6 and 7
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/7
   unit: currency-GBP
 values:
-  2015-04-01: 10
+  2015-04-01: 20
