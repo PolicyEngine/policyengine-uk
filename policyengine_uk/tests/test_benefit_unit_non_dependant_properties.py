@@ -14,7 +14,7 @@ population of households:
    occupiers is apportioned (by rent or liability share, whichever family
    the non-dependant is in).
 2. Conservation: every Housing Benefit non-dependant deduction (a couple's
-   counted once) is borne in full across the joint occupiers unless a
+   counted once) is split into rounded shares across joint occupiers unless a
    claimant is exempt, and a boarder or lodger bears none, even for a
    non-dependant in its own benefit unit; each Council Tax Reduction
    claiming family bears every non-dependant, under its own scheme, in
@@ -37,6 +37,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as make_period
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import hb_share, shared_hb_deductions
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
     individual_non_dep_deduction,
@@ -292,10 +293,8 @@ def oracle(
                 "dependant",
                 "looked_after",
             )
-            # UC: a member of a family not liable for rent counts in the
-            # claim that counts the household's non-dependants; a non-QYP
-            # member aged 16+ of any other family counts in their own family's
-            # claim if it makes one, otherwise in that same counted claim.
+            # UC Sch 4 para 9(2)(e)–(f). Joint tenants share the default
+            # order. A lodger claiming for separate lodging keeps their own.
             # Para 16: Attendance Allowance or PIP daily living, or Pension
             # Credit, which only a claimant or partner receives.
             uc_exempt = row["disability_benefit"] or (
@@ -304,7 +303,7 @@ def oracle(
             uc_non_dependant = other_family or own_family
             if uc_non_dependant and row["age"] >= 21 and not uc_exempt:
                 expected_uc_individual[p] = UC_CONTRIBUTION
-            own_claim = own_family and not other_family and uc_own_claim[f]
+            own_claim = own_family and role == "lodger" and uc_own_claim[f]
             bearer = f if own_claim else counted_family
             if (
                 uc_non_dependant
@@ -317,7 +316,7 @@ def oracle(
             # joint occupier, bears none, even for its own (#2894).
             if other_family or own_family or lodgers_young_person:
                 for i in fams:
-                    exp_hb[i] += share[i] * hb[p]
+                    exp_hb[i] += hb_share(hb[p], share[i])[0]
             # CTR: every non-dependant, a lodger's included, is pooled across
             # the claiming families by joint-liability share, except that a
             # family's own claimant or partner is not its non-dependant.
@@ -453,8 +452,9 @@ def test_deductions_match_the_oracle(population):
         )
 
     # Any family's own non-dependants, a boarder's or lodger's included. HB
-    # eligibility also excludes an exempt non-dependant (reg 74(7)-(10)); CTR
-    # applies its exemptions in the amount.
+    # eligibility also excludes an exempt non-dependant (reg 74(7), (8) and
+    # (10); at pension age, reg 55(7) to (9)); CTR applies its exemptions in
+    # the amount.
     everyone = eligible(("head", "sharer", "lodger", "non_dependant"))
     hb_exempt = calc(sim, "housing_benefit_non_dep_deduction_exempt") > 0
     assert np.array_equal(
@@ -473,13 +473,16 @@ def test_conservation_and_exemptions(population):
     sim, person_rows, family_rows, v = run(population)
     ages = np.array([row["age"] for row in person_rows])
     kinds = np.array([row["kind"] for row in person_rows])
-    # 2. Conservation. HB: each deduction, a couple's once, is borne in full
-    # across the joint occupiers, where no claimant is exempt.
+    # 2. The total before exemptions includes each rounded share, so it can
+    # differ from the original deduction even where no claimant is exempt.
     hb_counted = counted_once_per_couple(person_rows, v["hb"])
     hb_families = sim.map_result(
         calc(sim, "housing_benefit_non_dep_deductions"), "benunit", "household"
     )
-    hb_people = sim.map_result(hb_counted, "person", "household")
+    shares = calc(sim, "share_of_household_rent")
+    hb_people = sim.map_result(
+        shared_hb_deductions(sim, hb_counted, shares), "benunit", "household"
+    )
     hb_exempt = (
         sim.map_result(
             calc(sim, "housing_benefit_non_dep_deductions_claimant_exempt"),
@@ -576,7 +579,9 @@ def test_no_op_without_non_dependants_in_a_benefit_unit(population):
         np.where(
             hb_claimant_exempt,
             0,
-            calc(sim, "share_of_household_rent") * other_families(hb_counted),
+            shared_hb_deductions(
+                sim, hb_counted * other, calc(sim, "share_of_household_rent")
+            ),
         ),
         atol=0.01,
     )

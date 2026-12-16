@@ -73,13 +73,13 @@
     housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
     housing_benefit_has_non_dependant: [true, true, false]
     housing_benefit_LHA_category: [C, C, A]
-    # Reg 74(5): equal shares of the rent, so half of the deduction each.
-    housing_benefit_non_dep_deductions: [500, 500, 0]
+    # Reg 74(5) rounds each half of £19.23 a week up to £9.62.
+    housing_benefit_non_dep_deductions: [500.24, 500.24, 0]
     # CTR Sch 1 para 8(5): equally between the two liable persons.
     council_tax_reduction_non_dep_deductions: [150, 150, 0]
     # UC: Peter counts in John's claim only (Sch 4 para 9(2)(f)).
     LHA_allowed_bedrooms: [2, 1, 1]
-    universal_credit_renter_has_non_dependant: [true, false, false]
+    lha_renter_has_non_dependant: [true, false, false]
 
 - name: A joint tenant's sister counts only for that tenant (LHA Guidance Manual 2.093 example 2)
   period: 2026
@@ -98,7 +98,6 @@
         is_male: false
         household_benefits_individual_non_dep_deduction: 1_000
         council_tax_reduction_individual_non_dep_deduction: 300
-        merton_council_tax_reduction_individual_non_dep_deduction: 300
     benunits:
       sarah_family:
         members: [sarah]
@@ -128,7 +127,6 @@
     # liable persons.
     housing_benefit_non_dep_deductions: [1_000, 0, 0]
     council_tax_reduction_non_dep_deductions: [300, 0, 0]
-    merton_council_tax_reduction_non_dep_deductions: [300, 0, 0]
 
 - name: The sister of a joint tenant who is not the household head counts only for her
   period: 2026
@@ -236,7 +234,7 @@
     # Four people liable: the couple's share is 2/4, each single sharer's
     # 1/4 (reg 12B(4)), and the deduction follows (reg 74(5)).
     share_of_household_rent: [0.5, 0.25, 0.25, 0]
-    housing_benefit_non_dep_deductions: [500, 250, 250, 0]
+    housing_benefit_non_dep_deductions: [500.24, 250.12, 250.12, 0]
     # CTR: equally between the four liable persons; the applicant couple's
     # family bears one person's part, as for the council tax itself (see
     # council_tax_reduction_joint_liability_share).
@@ -285,7 +283,7 @@
     # deduction (equal shares of the rent between them) and half the CTR
     # deduction; the household head's couple bears none and does not count
     # the friend.
-    housing_benefit_non_dep_deductions: [0, 500, 500, 0]
+    housing_benefit_non_dep_deductions: [0, 500.24, 500.24, 0]
     council_tax_reduction_non_dep_deductions: [0, 150, 150, 0]
     housing_benefit_LHA_allowed_bedrooms: [1, 2, 2, 1]
 
@@ -487,7 +485,7 @@
   output:
     # Reg 74(5): "having regard to ... the proportion of the payments in
     # respect of the dwelling payable by each of them".
-    housing_benefit_non_dep_deductions: [750, 250, 0]
+    housing_benefit_non_dep_deductions: [749.84, 250.12, 0]
 
 - name: A non-dependant of some joint tenants is split by their supplied rent shares
   period: 2026
@@ -527,8 +525,8 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # 0.3 / (0.3 + 0.2) and 0.2 / (0.3 + 0.2) of the deduction.
-    housing_benefit_non_dep_deductions: [0, 600, 400, 0]
+    # 60% and 40% of £19.23 round to £11.54 and £7.69 a week.
+    housing_benefit_non_dep_deductions: [0, 600.08, 399.88, 0]
 
 - name: A sharer with no rent is never its own or the head's non-dependant
   period: 2026
@@ -703,9 +701,9 @@
   output:
     # As for the default value: the household head's family's supplied
     # share of the rent times the deduction.
-    housing_benefit_non_dep_deductions: [600, 0]
+    housing_benefit_non_dep_deductions: [600.08, 0]
 
-- name: A sharer's adult son's deduction is apportioned between joint tenants while the head bears the friend's full deduction
+- name: A sharer's own adult son is every joint tenant's non-dependant while the head's friend is the head's alone
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -729,7 +727,6 @@
       sharer_family:
         members: [sharer, son]
         liable_for_share_of_household_rent: true
-        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
       friend_family:
         members: [friend]
         non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
@@ -741,13 +738,15 @@
         brma: MAIDSTONE
   output:
     is_claimant_or_partner: [true, true, false, true]
-    # The son normally resides with both occupiers, so each bears half
-    # of his 400 HB deduction and half of his 200 CTR deduction. The head
-    # bears all of the friend's deductions.
-    housing_benefit_non_dep_deductions: [1_200, 200, 0]
+    # The son normally resides with both tenants by default. Each bears
+    # £3.85 a week for HB (reg 74(5)) and half of 200 for CTR (Sch 1 para
+    # 8(5)). The friend
+    # resides with the head only, who bears all of 1,000 and of 300 (HBGM A5
+    # para 5.622).
+    housing_benefit_non_dep_deductions: [1_200.20, 200.20, 0]
     council_tax_reduction_non_dep_deductions: [400, 100, 0]
-    # For HB bedrooms both tenants count the son and the head also counts
-    # the friend.
+    # HB regs 3(2)(a), (4) and 13D(12). Both count the son. The head also
+    # counts the friend, so has 1 + 1 + 1 = 3 rooms.
     housing_benefit_LHA_allowed_bedrooms: [3, 2, 1]
     housing_benefit_has_non_dependant: [true, true, false]
 
@@ -935,13 +934,247 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # With no rent of its own the sharer's family is not rent-liable, so the
-    # rent-based flag marks the sharer. A joint occupier is still no one's
+    # A zero charge does not end liability. A joint occupier is still no one's
     # non-dependant (reg 3(2)(d)): the head, on the PIP daily living
     # component, meets para 14(2)(a). Both lack exclusive use of
     # self-contained accommodation; the head has the one-bedroom rate (B)
     # all the same, and the sharer the shared accommodation rate (A).
-    is_non_dependant_of_household_head: [false, true]
+    is_non_dependant_of_household_head: [false, false]
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_severe_disability_premium_applies: [true, false]
     housing_benefit_LHA_category: [B, A]
+
+# Native Scottish care awards qualify where the authority has determined
+# that the occupier cannot reasonably share. The other liable tenant lives
+# separately from the non-dependant family. The two tenants each pay £30,000,
+# above their Lothian LHA limits. The fixed income, deduction and benefit-cap
+# inputs isolate the room-to-award path.
+# https://www.gov.scot/publications/local-housing-allowance-rates/pages/2026-to-2027/
+
+- name: Native middle-rate CDP gives a separate bedroom for the head's claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &native_cdp_input
+    people: &native_cdp_people
+      head: {age: 40, is_household_head: true}
+      other: {age: 40}
+      non_dependant: {age: 32}
+      child: &native_cdp_child
+        age: 8
+        is_male: false
+        cdp_care: 3_988.40
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      sibling: {age: 7, is_male: false}
+    benunits:
+      head_family:
+        members: [head]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      other_family:
+        members: [other]
+        liable_for_share_of_household_rent: true
+        housing_benefit_shares_accommodation: true
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      non_dependant_family:
+        members: [non_dependant, child, sibling]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+        would_claim_housing_benefit: false
+    households:
+      home:
+        members: [head, other, non_dependant, child, sibling]
+        region: SCOTLAND
+        rent: 60_000
+        tenure_type: RENT_PRIVATELY
+        brma: LOTHIAN
+        num_bedrooms: 4
+  output: &native_cdp_output
+    is_child_who_cannot_share_bedroom: [false, false, false, true, false]
+    housing_benefit_LHA_allowed_bedrooms: [4, 1, 3]
+    # Lothian four bedrooms: £501.70 a week. Shared rate: £109.32.
+    LHA_cap: [26_088.40, 5_684.64, 0]
+    housing_benefit: [26_088.40, 5_684.64, 0]
+
+- name: Middle-rate DLA care gives the same bedroom and Housing Benefit as CDP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_cdp_input
+    people:
+      <<: *native_cdp_people
+      child:
+        <<: *native_cdp_child
+        cdp_care: 0
+        dla_sc_middle_plus: true
+  output: *native_cdp_output
+
+- name: Lower-rate CDP care does not qualify for the separate Housing Benefit bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_cdp_input
+    people:
+      <<: *native_cdp_people
+      child:
+        <<: *native_cdp_child
+        cdp_care: 1_575.60
+  output:
+    is_child_who_cannot_share_bedroom: [false, false, false, false, false]
+    housing_benefit_LHA_allowed_bedrooms: [3, 1, 2]
+    housing_benefit: [16_454.88, 5_684.64, 0]
+
+- name: Native ADP daily living gives the head's non-dependant couple two bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &native_adp_input
+    people: &native_adp_people
+      head: {age: 40, is_household_head: true}
+      other: {age: 40}
+      non_dependant: &native_adp_member
+        age: 36
+        adp_daily_living: 3_988.40
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner: {age: 35}
+    benunits:
+      head_family:
+        members: [head]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      other_family:
+        members: [other]
+        liable_for_share_of_household_rent: true
+        housing_benefit_shares_accommodation: true
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      non_dependant_family:
+        members: [non_dependant, partner]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+        would_claim_housing_benefit: false
+    households:
+      home:
+        members: [head, other, non_dependant, partner]
+        region: SCOTLAND
+        rent: 60_000
+        tenure_type: RENT_PRIVATELY
+        brma: LOTHIAN
+        num_bedrooms: 3
+  output: &native_adp_output
+    is_member_of_couple_who_cannot_share_bedroom: [false, false, true, false]
+    housing_benefit_LHA_allowed_bedrooms: [3, 1, 2]
+    # Lothian three bedrooms: £316.44 a week. Shared rate: £109.32.
+    LHA_cap: [16_454.88, 5_684.64, 0]
+    housing_benefit: [16_454.88, 5_684.64, 0]
+
+- name: PIP daily living gives the same bedrooms and Housing Benefit as ADP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_adp_input
+    people:
+      <<: *native_adp_people
+      non_dependant:
+        <<: *native_adp_member
+        adp_daily_living: 0
+        pip_dl: 3_988.40
+  output: *native_adp_output
+
+- name: ADP mobility alone does not qualify the couple for separate bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_adp_input
+    people:
+      <<: *native_adp_people
+      non_dependant:
+        <<: *native_adp_member
+        adp_daily_living: 0
+        adp_mobility: 1_575.60
+  output:
+    is_member_of_couple_who_cannot_share_bedroom: [false, false, false, false]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1, 1]
+    housing_benefit: [11_607.96, 5_684.64, 0]
+
+# HB reg 3(3) keeps a sister who pays commercially as a non-dependant.
+# Each tenant owes £20,800 / 2 = £10,400. With the sister, two bedrooms
+# give min(£208.27 × 52, £10,400) = £10,400. Without her, the shared
+# kitchen means £102.37 × 52 = £5,323.24. Zero deductions isolate the LHA.
+- name: A paying sister who lives with the head gives only the head a second bedroom
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &paying_sister
+    people:
+      head: {age: 55, is_household_head: true, housing_benefit_reported: 1}
+      other: {age: 55, housing_benefit_reported: 1}
+      sister:
+        age: 45
+        rent_paid_as_lodger: 5_200
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 0
+    benunits: &sister_families
+      head_family:
+        members: [head]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+      other_family:
+        members: [other]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+      sister_family:
+        members: [sister]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        members: [head, other, sister]
+        rent: 20_800
+        tenure_type: RENT_PRIVATELY
+        is_shared_accommodation: true
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    housing_benefit: [10_400, 5_323.24, 0]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1, 1]
+    housing_benefit_LHA_category: [C, A, A]
+
+- name: A paying sister who lives with the other tenant gives only that tenant a second bedroom
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *paying_sister
+    benunits:
+      <<: *sister_families
+      sister_family:
+        members: [sister]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+  output:
+    housing_benefit: [5_323.24, 10_400, 0]
+    housing_benefit_LHA_allowed_bedrooms: [1, 2, 1]
+    housing_benefit_LHA_category: [A, C, A]
+
+- name: A paying sister who lives with both joint tenants gives each a second bedroom
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *paying_sister
+    benunits:
+      <<: *sister_families
+      sister_family:
+        members: [sister]
+        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
+  output:
+    housing_benefit: [10_400, 10_400, 0]
+    housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
+    housing_benefit_LHA_category: [C, C, A]

@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     council_tax_reduction_joint_liability_non_dep_deductions,
+    joint_tenant_non_dependant_of_head,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
@@ -11,6 +12,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._nati
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_wales_scheme,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_head_only,
 )
 
 
@@ -71,31 +75,52 @@ class council_tax_reduction_non_dep_deductions(Variable):
             )
             * individual_non_dep_deduction(person, period, parameters, ~head_pensioner),
         }
-        # Every eligible non-dependant normally resides with each liable
-        # person (SI 2012/2885 reg 9(1)): another family's adult, an
-        # applicant's own adult son, or a boarder's or lodger's (reg 9(2)(e)
-        # excludes only the person liable to pay the applicant). Members of
-        # the applicant's own family are not its non-dependants (reg
-        # 9(2)(a)); the non-dependants in its benefit unit are.
+        # By default a non-dependant normally resides with all jointly
+        # liable people (SI 2012/2885 reg 9(1)). A supplied residence group
+        # can limit that to some applicants. Reg 9(2)(e) excludes the
+        # person liable to pay the applicant. Reg 9(2)(a) excludes members
+        # of the applicant's own family.
         in_unit = person(
             "is_benefit_unit_non_dependant_for_council_tax_reduction", period
         )
         head_family_pensioner = benunit.any(head_pensioner)
+        commercial = commercial_payer_to_head_only(person, period)
+        joint_tenant = joint_tenant_non_dependant_of_head(person, period)
         non_dependants = {}
         for scheme, amounts in deductions.items():
             pensioner = head_family_pensioner ^ (scheme == "other")
             both = universal_credit_couple & ~pensioner
+            # Reg 9(3)(a) restores the joint tenant for the payee alone.
+            # Keep that couple's deduction out of the shared amounts.
+            head_only = deduction_per_family(
+                benunit, period, amounts * joint_tenant, both
+            )
+            amounts = amounts * ~joint_tenant
             family_amount = deduction_per_family(benunit, period, amounts, both)
-            own_in_unit = deduction_per_family(benunit, period, amounts * in_unit, both)
+            # Recompute the couple's maximum without a commercial payer
+            # before apportioning. Only the difference is exclusive to the
+            # other tenants when the payer's partner is a non-dependant too.
+            shared = deduction_per_family(benunit, period, amounts * ~commercial, both)
+            # The other tenants alone already bear the commercial payer's
+            # deduction, including when the payer belongs to their unit.
+            own_in_unit = deduction_per_family(
+                benunit, period, amounts * in_unit * ~commercial, both
+            )
             # A non-dependant of two or more jointly liable people is
             # apportioned equally between them (Sch 1 para 8(5)), and one who
             # resides with only one of them is that one's alone: each
             # family's amount counted once, between the applicants the
             # non-dependant normally resides with.
+            head_deduction = benunit.max(
+                person.household.sum(
+                    person("is_benunit_head", period) * benunit.project(head_only)
+                )
+            )
             non_dependants[scheme] = (
                 council_tax_reduction_joint_liability_non_dep_deductions(
-                    benunit, period, family_amount, own_in_unit
+                    benunit, period, shared, family_amount - shared, own_in_unit
                 )
+                + benunit("benunit_contains_household_head", period) * head_deduction
             )
         own_scheme_is_heads = (
             benunit("council_tax_reduction_pensioner", period) == head_family_pensioner

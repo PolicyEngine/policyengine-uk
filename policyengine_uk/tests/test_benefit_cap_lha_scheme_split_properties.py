@@ -12,10 +12,7 @@ benefits. ``REFERENCE`` re-adds those formulas from the parent commit
 under ``reference_`` names, so one simulation computes the old and the new
 values for the same families. They are verbatim except for the names they
 read, the inlined stopgap helpers, the earnings exception's dead code and its
-threshold, which now follows the national living wage (#2523), and the
-specified renter test, which reads the Universal Credit responsibility and
-non-dependant tests in place of the union of both schemes', as the
-production test now does (UC Sch 4 para 28(3)-(4)).
+threshold, which now follows the national living wage (#2523).
 The reference awards read the current ``uc_deductions``, which these
 single-household simulations leave at nil.
 
@@ -60,12 +57,13 @@ Invariants, each over generated families and the explicit examples:
 5. Awards. Where a scheme's cap equals the old cap and neither reg. 81's
    childcare offset nor reg. 75D(2)'s minimum applies, its award equals the
    award under the old shared cap.
-6. The maximum rent (LHA) is the rent capped at the Housing Benefit LHA
+6. The maximum rent (LHA) is eligible rent capped at the Housing Benefit LHA
    rate, which equals the Universal Credit category's weekly rate wherever
    the two categories agree.
 """
 
 import copy
+from functools import cache
 
 import numpy as np
 from hypothesis import HealthCheck, example, given, settings
@@ -89,14 +87,21 @@ PROPERTY_SETTINGS = settings(
 
 # ---------------------------------------------------------------------------
 # The shared rules before the split (parent commit 17b9b8a16), verbatim but
-# for the names, the inlined stopgap helpers and the specified renter's
-# Universal Credit responsibility and non-dependant tests.
+# for the names and the inlined stopgap helpers.
 
 
 def _single_claim_in_shared_rules(benunit, period):
     return benunit("uc_member_of_couple_claims_as_single_person", period) & ~benunit(
         "claims_legacy_benefits", period
     )
+
+
+def _responsible_in_shared_rules(benunit, period):
+    # The historical comparison combined UC reg 5 and HB reg 19.
+    return benunit(
+        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+        period,
+    ) | benunit("is_responsible_for_child_or_young_person_for_legacy_benefits", period)
 
 
 def _other_member_in_shared_rules(person, period):
@@ -117,10 +122,7 @@ class reference_is_benefit_cap_single_claimant_rate(Variable):
         single_claimant = ~benunit("is_couple", period) | _single_claim_in_shared_rules(
             benunit, period
         )
-        return single_claimant & ~benunit(
-            "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-            period,
-        )
+        return single_claimant & ~_responsible_in_shared_rules(benunit, period)
 
 
 class reference_is_benefit_cap_exempt_health_disability(Variable):
@@ -306,15 +308,8 @@ class reference_is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # The Universal Credit responsibility and non-dependant tests
-            # that the production test now reads (UC Sch 4 para 28(3)-(4)),
-            # not the union of both schemes': that change is not the split
-            # these tests compare.
-            & ~benunit(
-                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-                period,
-            )
-            & ~benunit("universal_credit_renter_has_non_dependant", period)
+            & ~_responsible_in_shared_rules(benunit, period)
+            & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
         )
 
@@ -598,7 +593,7 @@ def situation(population, year=PERIOD):
         household_members = list(members)
         if f["lodger"]:
             name = f"lodger{i}"
-            people[name] = {"age": {year: 45}}
+            people[name] = {"age": {year: 45}, "is_claimant_or_partner": {year: True}}
             lodger_units[f"lodger_unit{i}"] = {"members": [name]}
             household_members.append(name)
         if f["legacy"]:
@@ -642,7 +637,7 @@ BENUNIT_VARIABLES = [
     "housing_benefit",
     "reference_universal_credit",
     "reference_housing_benefit",
-    "benunit_rent",
+    "housing_benefit_eligible_rent",
     "LHA_allowed_bedrooms",
     "housing_benefit_LHA_allowed_bedrooms",
     "LHA_cap",
@@ -652,8 +647,16 @@ BENUNIT_VARIABLES = [
 CATEGORIES = ["LHA_category", "housing_benefit_LHA_category", "reference_LHA_category"]
 
 
+@cache
+def _reference_template():
+    return Simulation(situation={"people": {"renter": {"age": 33}}}, reform=REFERENCE)
+
+
 def calculate(population):
-    sim = Simulation(situation=situation(population), reform=REFERENCE)
+    sim = _reference_template().clone(clone_tax_benefit_system=False)
+    sim.build_from_situation(situation(population))
+    sim.input_variables = sim.get_known_variables()
+    sim.calculated_periods = []
     values = {v: np.asarray(sim.calculate(v, PERIOD)) for v in BENUNIT_VARIABLES}
     for v in CATEGORIES:
         values[v] = np.asarray(sim.calculate(v, PERIOD)).astype(str)
@@ -854,7 +857,9 @@ def test_maximum_rent_reads_the_housing_benefit_category(population):
     v = calculate(population)
     np.testing.assert_allclose(
         v["LHA_cap"],
-        np.minimum(v["benunit_rent"], v["housing_benefit_LHA_rate"]),
+        # HB regs 12B(4) and 13D(5). Only the rent the claimant or
+        # partner owes can be capped, even if a lodger heads the household.
+        np.minimum(v["housing_benefit_eligible_rent"], v["housing_benefit_LHA_rate"]),
         atol=0.01,
         err_msg=str(population),
     )
@@ -941,82 +946,3 @@ def test_examples_reach_the_cases():
     # the reference reads the same threshold, so neither is exempt.
     assert not v["is_uc_benefit_cap_exempt"][earner_in_gap]
     assert not v["reference_is_benefit_cap_exempt"][earner_in_gap]
-
-
-def test_the_reference_specified_renter_reads_universal_credit_responsibility():
-    """The reference specified renter reads Universal Credit responsibility
-    (UC Sch 4 para 28(3)), not the union of both schemes' tests, which also
-    counts every member aged 16 who is not the claimant or partner.
-
-    A lodger aged 25 lives with her son aged 16, who has left education, is
-    past the 1 September after his 16th birthday and pays the householder for
-    his own room. He is not a Universal Credit qualifying young person (reg
-    5(1)) or a Child Benefit young person, so the lodger is responsible for
-    him under neither scheme, but the union counts him as a 16-year-old. He is
-    liable on a commercial basis for his own occupation, so he is not her
-    non-dependant (Sch 4 para 9(2)(d)). She is a specified renter under the
-    production test and the reference alike; the union would make the
-    reference say she is not.
-    """
-    year = PERIOD
-    past_first_september = {
-        "is_before_first_september_following_16th_birthday": {year: False}
-    }
-    situation = {
-        "people": {
-            "householder": {
-                "age": {year: 30},
-                "is_household_head": {year: True},
-                "is_claimant_or_partner": {year: True},
-                **past_first_september,
-            },
-            "lodger": {
-                "age": {year: 25},
-                "is_claimant_or_partner": {year: True},
-                "rent_paid_as_lodger": {year: 4_000.0},
-                **past_first_september,
-            },
-            "son": {
-                "age": {year: 16},
-                "is_claimant_or_partner": {year: False},
-                "current_education": {year: "NOT_IN_EDUCATION"},
-                "rent_paid_as_lodger": {year: 2_000.0},
-                **past_first_september,
-            },
-        },
-        "benunits": {
-            "householder_family": {"members": ["householder"]},
-            "lodger_family": {"members": ["lodger", "son"]},
-        },
-        "households": {
-            "home": {
-                "members": ["householder", "lodger", "son"],
-                "rent": {year: 9_000.0},
-                "tenure_type": {year: "RENT_PRIVATELY"},
-            }
-        },
-    }
-    sim = Simulation(situation=situation, reform=REFERENCE)
-    son, lodger_family = 2, 1
-
-    def value(variable, index):
-        return bool(np.asarray(sim.calculate(variable, PERIOD))[index])
-
-    assert value("pays_rent_to_householder", son)
-    assert value(
-        "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
-        lodger_family,
-    )
-    assert not value(
-        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-        lodger_family,
-    )
-    assert not value(
-        "is_responsible_for_child_or_young_person_for_legacy_benefits",
-        lodger_family,
-    )
-    assert not value("universal_credit_renter_has_non_dependant", lodger_family)
-    assert value("is_lha_shared_accommodation_rate_specified_renter", lodger_family)
-    assert value(
-        "reference_is_lha_shared_accommodation_rate_specified_renter", lodger_family
-    )

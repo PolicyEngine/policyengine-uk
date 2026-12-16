@@ -97,8 +97,10 @@
     hbai_benefits: 24_211.10
     hbai_household_net_income: 24_211.10
 
-- name: 2024 a Scottish pensioner on Pension Credit has PAWHP counted with the Pension Credit
-  # Reg. 10(c) as made: under 80 and entitled to a relevant benefit, £200.
+- name: 2024 a Scottish pensioner on Pension Credit receives both Scottish winter heating payments
+  # SSI 2024/351 reg. 10(c) as made pays £200 in PAWHP to an eligible person under 80.
+  # Pension Credit also qualifies for the separate £58.75 Winter Heating Payment
+  # under SSI 2023/16 reg. 4 and the 2024 uprating (SSI 2024/105).
   period: 2024
   absolute_error_margin: 0.1
   input:
@@ -119,11 +121,14 @@
   output:
     winter_fuel_allowance: 0
     pawhp: 200
+    winter_heating_payment: 58.75
     cost_of_living_support_payment: 0
-    household_benefits: 11_200
-    household_net_income: 11_200
+    # £10,000 State Pension + £1,000 Pension Credit + £200 PAWHP + £58.75 WHP.
+    household_benefits: 11_258.75
+    household_net_income: 11_258.75
+    # HBAI classifies WHP as miscellaneous income.
     hbai_benefits: 11_200
-    hbai_household_net_income: 11_200
+    hbai_household_net_income: 11_258.75
 
 - name: 2023 a Scottish pensioner keeps the Winter Fuel Payment and the pensioner Cost-of-Living Payment
   # SI 2000/729 covered Great Britain up to the 2023 qualifying week, so the

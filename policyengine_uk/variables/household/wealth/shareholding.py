@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
-from policyengine_uk.utils.uk_totals import carried_uk_total
+from policyengine_uk.utils.uk_totals import carried_uk_total, validate_household_weights
 
 
 class shareholding(Variable):
@@ -14,7 +14,8 @@ class shareholding(Variable):
         "corporate_sector_wealth over that total, whichever households are "
         "simulated. Otherwise, in a simulation built from data, it is over the "
         "simulation's weighted total, so the shares sum to one, and 0 where "
-        "that total is 0. A household situation that carries no UK total has "
+        "that total is 0. Weights used for this total must be finite and "
+        "non-negative. A household situation that carries no UK total has "
         "no population to take a share of, so its share is 0 unless set."
     )
     entity = Household
@@ -29,7 +30,9 @@ class shareholding(Variable):
         share = np.divide(wealth, uk_total, out=np.zeros(len(wealth)), where=carried)
         if carried.all() or not built_from_data(household.simulation):
             return share
-        weighted_total = (wealth * household("household_weight", period)).sum()
+        weights = household("household_weight", period)
+        validate_household_weights(weights)
+        weighted_total = (wealth * weights).sum()
         if weighted_total == 0:
             return share
         return where(carried, share, wealth / weighted_total)

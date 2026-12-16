@@ -36,6 +36,7 @@ CLAIMANT_BENEFITS = [
 # responsible" (reg 83(1)(f)).
 CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "dla",
+    "child_disability_payment",
 ]
 
 # "a claimant, or a qualifying young person for whom a claimant is
@@ -44,6 +45,7 @@ CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
 # to" them, even if an overlapping benefit reduces the payment to nil.
 QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "pip",
+    "adult_disability_payment",
     "is_entitled_to_carer_benefit",
 ]
 
@@ -72,6 +74,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/83",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",

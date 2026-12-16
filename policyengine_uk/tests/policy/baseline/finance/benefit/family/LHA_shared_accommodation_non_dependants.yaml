@@ -1,748 +1,370 @@
-# The non-dependant condition of the LHA shared accommodation rate, by scheme.
-#
-# The third condition for a specified renter is that "no person is a
-# non-dependant in relation to the renter" (UC Schedule 4 paragraph 28(4)).
-# Paragraph 9 and regulation 5 set the UC non-dependant and qualifying
-# young person tests. Paragraph 28(3) sets the responsibility condition.
-#
-# The HB young-individual route requires no resident non-dependant and
-# absence of the severe disability premium exemption (HB reg 13D(2)(a)(i)).
-# Regulations 3 and 19 set the non-dependant and young person definitions.
-#
-# In the first three cases, ordinary parent-and-child households, a child aged
-# 16 or over is a dependant only within each scheme's young person test.
-# Outside it, they are a non-dependant. Either way the renter misses the shared
-# rate. Later cases cover looked-after and foster children, joint tenants,
-# lodgers, a payer and the household head. The cases with a 16-year-old set
-# is_before_first_september_following_16th_birthday to false for every person,
-# so that neither UC reg 5(1)(a) nor Child Benefit (General) Regs 2006 reg 4
-# holds: a 16-year-old in education is a young person through education alone.
-#
-# Bedrooms: in those three cases the child aged 16 or over has a bedroom of
-# their own (UC Sch 4 para 10(1)(b)-(c); HB reg 13D(3)(b)), so 1 + 1 = 2: C.
+# UC Sch 4 paras 10 and 27-28 and HB reg 13D(2)-(3). A is the shared
+# rate, B one bedroom, C two and D three. The annual model accepts the
+# September test directly. No school leaver here has a further extension
+# or terminal period under Child Benefit (General) Regs 2006 regs 5 and 7.
 
-- name: A 16-year-old who has left education is a non-dependant under both schemes
+- name: Sam left school at 16 and the first September has yet to come
   period: 2026
   input:
     people:
-      parent:
-        age: 33
-        is_household_head: true
-        is_claimant_or_partner: true
-        is_before_first_september_following_16th_birthday: false
-      son:
+      jo: {age: 33, is_household_head: true}
+      sam:
         age: 16
-        is_claimant_or_partner: false
         current_education: NOT_IN_EDUCATION
-        is_before_first_september_following_16th_birthday: false
+        is_before_first_september_following_16th_birthday: true
     benunits:
-      family:
-        members: [parent, son]
+      jo_family: {members: [jo, sam]}
     households:
-      home:
-        members: [parent, son]
+      home: {members: [jo, sam]}
   output:
-    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
-    # UC: not a qualifying young person, so a non-dependant (para 9(2)).
-    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
-    universal_credit_renter_has_non_dependant: true
-    is_lha_shared_accommodation_rate_specified_renter: false
-    LHA_category: C
-    # HB: not a Child Benefit qualifying young person, so the parent is a
-    # single claimant under 35, but the son is a non-dependant residing with
-    # them: not 13D(2)(a)(i), and 2 bedrooms: C.
-    is_single_person: true
-    is_housing_benefit_young_individual: true
-    housing_benefit_has_non_dependant: true
-    housing_benefit_LHA_category: C
-
-- name: A 16-year-old in full-time education is a dependant under both schemes
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 33
-        is_household_head: true
-        is_claimant_or_partner: true
-        is_before_first_september_following_16th_birthday: false
-      son:
-        age: 16
-        is_claimant_or_partner: false
-        current_education: UPPER_SECONDARY
-        # As the previous case but in education: that alone makes him a
-        # young person.
-        is_before_first_september_following_16th_birthday: false
-    benunits:
-      family:
-        members: [parent, son]
-    households:
-      home:
-        members: [parent, son]
-  output:
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    # UC: responsible for a qualifying young person (para 28(3)).
+    # UC reg 5(1)(a) and HB reg 19 with Child Benefit reg 4. Both count
+    # Sam as a young person. Jo and Sam get one bedroom each, 1 + 1 = 2.
     is_responsible_for_child_or_qualifying_young_person_for_universal_credit: true
-    universal_credit_renter_has_non_dependant: false
-    is_lha_shared_accommodation_rate_specified_renter: false
+    is_responsible_for_child_or_young_person_for_legacy_benefits: true
+    lha_renter_has_non_dependant: false
+    housing_benefit_has_non_dependant: false
     LHA_category: C
-    # HB: a lone parent, not a single claimant, so not a young individual.
-    is_single_person: false
-    is_housing_benefit_young_individual: false
-    housing_benefit_has_non_dependant: false
     housing_benefit_LHA_category: C
 
-- name: A 19-year-old past the UC terminal date is a UC non-dependant but an HB young person
+- name: Sam has left school and the first September has passed at age 16
   period: 2026
   input:
     people:
-      parent:
-        age: 34
-        is_household_head: true
-        is_claimant_or_partner: true
-      daughter:
-        age: 19
-        is_claimant_or_partner: false
-        current_education: POST_SECONDARY
-        age_started_or_accepted_current_education_or_training: 18
-        is_before_universal_credit_qualifying_young_person_terminal_date: false
-    benunits:
-      family:
-        members: [parent, daughter]
-    households:
-      home:
-        members: [parent, daughter]
-  output:
-    # UC reg 5(1)(b): a qualifying young person only up to the 1 September
-    # after the 19th birthday, which has passed: a non-dependant.
-    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
-    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
-    universal_credit_renter_has_non_dependant: true
-    is_lha_shared_accommodation_rate_specified_renter: false
-    LHA_category: C
-    # Child Benefit (General) Regs 2006 reg 3(4): in non-advanced education
-    # begun before 19, so a young person (HB reg 19) in the parent's family:
-    # not a non-dependant (reg 3(2)(a)), but the parent is a lone parent.
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    housing_benefit_has_non_dependant: false
-    is_single_person: false
-    is_housing_benefit_young_individual: false
-    housing_benefit_LHA_category: C
-
-- name: A looked-after 17-year-old in education placed with a renter is not a non-dependant
-  period: 2026
-  input:
-    people:
-      renter:
-        age: 28
-        is_household_head: true
-        is_claimant_or_partner: true
-      placed:
-        age: 17
-        is_claimant_or_partner: false
-        current_education: POST_SECONDARY
-        is_looked_after_by_local_authority: true
-    benunits:
-      family:
-        members: [renter, placed]
-    households:
-      home:
-        members: [renter, placed]
-  output:
-    # UC: a qualifying young person no one is responsible for (reg 4(6)(a))
-    # is not a non-dependant (Sch 4 para 9(2)(g)). The renter is a foster
-    # parent, so excepted from the shared rate anyway (para 29(9A)).
-    is_child_or_young_person_placed_with_family: [false, true]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
-    universal_credit_renter_has_non_dependant: false
-    lha_renter_meets_foster_parent_condition: true
-    is_lha_shared_accommodation_rate_specified_renter: false
-    # HB: a young person placed by a local authority is not a member of the
-    # household (reg 21(3)(a)) and not a non-dependant (reg 3(2)(c)).
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    housing_benefit_has_non_dependant: false
-
-- name: A looked-after 17-year-old who has left education is a UC foster child but an HB non-dependant
-  period: 2026
-  input:
-    people:
-      renter:
-        age: 28
-        is_household_head: true
-        is_claimant_or_partner: true
-      placed:
-        age: 17
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        is_looked_after_by_local_authority: true
-    benunits:
-      family:
-        members: [renter, placed]
-    households:
-      home:
-        members: [renter, placed]
-  output:
-    # UC: not a qualifying young person, but a looked-after person under 18
-    # placed with the renter, so the renter's foster child (para 9(3), with
-    # the foster parent definition in reg 2) and not a non-dependant (para
-    # 9(2)(c); is_lha_foster_child). This is the model's reading; the WRA
-    # 2012 s.40 definition of a child (under 16) would make them a
-    # non-dependant. HB: not a young person (reg 19), so reg 21(3) and reg
-    # 3(2)(c) do not apply: a non-dependant.
-    is_lha_foster_child: [false, true]
-    is_child_or_young_person_placed_with_family: [false, false]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
-    universal_credit_renter_has_non_dependant: false
-    housing_benefit_has_non_dependant: true
-
-- name: A foster child under 16 is a non-dependant under neither scheme
-  period: 2026
-  input:
-    people:
-      renter:
-        age: 28
-        is_household_head: true
-        is_claimant_or_partner: true
-      foster_child:
-        age: 9
-        is_claimant_or_partner: false
-        is_looked_after_by_local_authority: true
-    benunits:
-      family:
-        members: [renter, foster_child]
-    households:
-      home:
-        members: [renter, foster_child]
-  output:
-    # UC Sch 4 para 9(2)(c); HB reg 3(2)(c) with reg 21(3)(a).
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    universal_credit_renter_has_non_dependant: false
-    housing_benefit_has_non_dependant: false
-
-- name: A joint tenant's adult son resides with both tenants and counts in one UC claim
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      head:
-        age: 45
-        is_household_head: true
-        is_claimant_or_partner: true
-      son:
-        age: 22
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        household_benefits_individual_non_dep_deduction: 400
-      sharer:
-        age: 28
-        is_claimant_or_partner: true
-    benunits:
-      head_family:
-        members: [head, son]
-        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
-      sharer_family:
-        members: [sharer]
-        liable_for_share_of_household_rent: true
-    households:
-      home:
-        members: [head, son, sharer]
-        rent: 18_000
-        tenure_type: RENT_PRIVATELY
-  output:
-    # UC: the son is the head's non-dependant and already counted in the
-    # head's claim, so not the sharer's (Sch 4 para 9(2)(f)). The sharer is a
-    # specified renter: A. Head: 1 + son = 2: C.
-    universal_credit_renter_has_non_dependant: [true, false]
-    is_lha_shared_accommodation_rate_specified_renter: [false, true]
-    LHA_category: [C, A]
-    # The son occupies both dwellings as his home. Both tenants count him
-    # for bedrooms and share the deduction in proportion to their rent.
-    housing_benefit_shares_accommodation: [true, true]
-    housing_benefit_LHA_allowed_bedrooms: [2, 2]
-    housing_benefit_has_non_dependant: [true, true]
-    is_housing_benefit_young_individual: [false, true]
-    housing_benefit_LHA_category: [C, C]
-    housing_benefit_non_dep_deductions: [200, 200]
-
-- name: A joint tenant with exclusive use gets the HB shared rate only because the other tenant's adult son is not their non-dependant
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      head:
-        age: 45
-        is_household_head: true
-        is_claimant_or_partner: true
-      son:
-        age: 22
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        household_benefits_individual_non_dep_deduction: 400
-      sharer:
-        age: 28
-        is_claimant_or_partner: true
-    benunits:
-      head_family:
-        members: [head, son]
-        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
-        # As the presumption gives: an input for one family replaces the
-        # formula for every family.
-        housing_benefit_shares_accommodation: true
-      sharer_family:
-        members: [sharer]
-        liable_for_share_of_household_rent: true
-        # The presumption rebutted: the sharer has, for example, an
-        # exclusive bedroom and sitting room (13D(2)(b)(i)).
-        housing_benefit_shares_accommodation: false
-    households:
-      home:
-        members: [head, son, sharer]
-        rent: 18_000
-        tenure_type: RENT_PRIVATELY
-  output:
-    # The son normally resides with the head alone. The sharer gets A
-    # under reg 13D(2)(a)(i) even with exclusive use of two rooms.
-    housing_benefit_shares_accommodation: [true, false]
-    housing_benefit_LHA_allowed_bedrooms: [2, 1]
-    housing_benefit_has_non_dependant: [true, false]
-    is_housing_benefit_young_individual: [false, true]
-    housing_benefit_LHA_category: [C, A]
-    housing_benefit_non_dep_deductions: [400, 0]
-
-- name: A lodger's adult son is the householder's HB non-dependant but counts in the lodger's UC claim
-  period: 2026
-  input:
-    people:
-      householder:
-        age: 30
-        is_household_head: true
-        is_claimant_or_partner: true
-      lodger:
-        age: 35
-        is_claimant_or_partner: true
-        rent_paid_as_lodger: 5_200
-      lodger_son:
-        age: 22
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-    benunits:
-      householder_family:
-        members: [householder]
-      lodger_family:
-        members: [lodger, lodger_son]
-    households:
-      home:
-        members: [householder, lodger, lodger_son]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-  output:
-    # UC: the lodger is liable on a commercial basis (Sch 4 para 9(2)(d));
-    # the son is a non-dependant in the lodger's claim, so not the
-    # householder's (para 9(2)(f)). The householder is a specified renter: A.
-    universal_credit_renter_has_non_dependant: [false, true]
-    is_lha_shared_accommodation_rate_specified_renter: [true, false]
-    # HB: reg 3(2)(e)(i) excludes only the lodger, who pays the householder,
-    # so the son resides with the householder as a non-dependant (reg 3(1),
-    # (4)), and with the lodger as a member of their benefit unit outside
-    # their family. The householder is a young individual, but not one with
-    # no non-dependant (13D(2)(a)(i)).
-    housing_benefit_has_non_dependant: [true, true]
-    is_housing_benefit_young_individual: [true, false]
-
-- name: A lodger's adult son who pays the householder himself is no one's non-dependant
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      householder:
-        age: 30
-        is_household_head: true
-        is_claimant_or_partner: true
-      lodger:
-        age: 25
-        is_claimant_or_partner: true
-        rent_paid_as_lodger: 4_000
-      lodger_son:
-        age: 22
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        rent_paid_as_lodger: 2_000
-        employment_income: 20_000
-    benunits:
-      householder_family:
-        members: [householder]
-      lodger_family:
-        members: [lodger, lodger_son]
-    households:
-      home:
-        members: [householder, lodger, lodger_son]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
-  output:
-    # Unlike the previous case, the son pays the householder for his own
-    # room. The model takes the payment to be commercial
-    # (pays_rent_to_householder); a non-commercial one would keep him a
-    # non-dependant (HB reg 3(3) with reg 9).
-    pays_rent_to_householder: [false, true, true]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false, false]
-    # UC: he is liable on a commercial basis for his occupation, "whether to
-    # the renter, joint renters or another person" (Sch 4 para 9(2)(d)), so
-    # he is neither the lodger's nor the householder's non-dependant. Both
-    # are specified renters: A.
-    universal_credit_renter_has_non_dependant: [false, false]
-    is_lha_shared_accommodation_rate_specified_renter: [true, true]
-    LHA_category: [A, A]
-    # HB: he pays the householder (reg 3(2)(e)(i)), and he and the lodger are
-    # each separately liable to the landlord, so he does not reside with the
-    # lodger (reg 3(4)). Both are young individuals with no non-dependant:
-    # A (13D(2)(a)(i)).
-    housing_benefit_has_non_dependant: [false, false]
-    is_housing_benefit_young_individual: [true, true]
-    housing_benefit_LHA_category: [A, A]
-    # The deductions already left him out.
-    uc_non_dep_deductions: [0, 0]
-    housing_benefit_non_dep_deductions: [0, 0]
-
-- name: A household head in the claimant's benefit unit is not the claimant's non-dependant
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      claimant:
-        age: 25
-        is_claimant_or_partner: true
-      head:
-        age: 40
-        is_household_head: true
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        employment_income: 20_000
-    benunits:
-      family:
-        members: [claimant, head]
-    households:
-      home:
-        members: [claimant, head]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
-  output:
-    # The model excludes the resolved household head as a proxy for
-    # commercial liability. The statutory exclusions depend on the actual
-    # liability, ownership or letting arrangement.
-    is_resolved_household_head: [false, true]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    universal_credit_renter_has_non_dependant: false
-    is_lha_shared_accommodation_rate_specified_renter: true
-    LHA_category: A
-    housing_benefit_has_non_dependant: false
-    is_housing_benefit_young_individual: true
-    housing_benefit_LHA_category: A
-    uc_non_dep_deductions: 0
-    housing_benefit_non_dep_deductions: 0
-
-- name: A lodger on attendance allowance whose adult son pays the householder keeps the severe disability premium
-  period: 2026
-  input:
-    people:
-      householder:
-        age: 30
-        is_household_head: true
-        is_claimant_or_partner: true
-      lodger:
-        age: 25
-        is_claimant_or_partner: true
-        rent_paid_as_lodger: 4_000
-        attendance_allowance: 5_000
-      lodger_son:
-        age: 22
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        rent_paid_as_lodger: 2_000
-        employment_income: 20_000
-    benunits:
-      householder_family:
-        members: [householder]
-      lodger_family:
-        members: [lodger, lodger_son]
-    households:
-      home:
-        members: [householder, lodger, lodger_son]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
-  output:
-    # As the case of the lodger's son who pays the householder, but the
-    # lodger receives attendance allowance. The son pays the householder
-    # (HB reg 3(2)(e)(i), 3(4)), so he is not a non-dependant aged 18 or
-    # over for the severe disability premium either (Sch 3 para
-    # 14(2)(a)(ii)). The premium applies, so the shared rate does not
-    # (13D(2)(a)): the lodger's category follows the size criteria, C. UC's
-    # own exception for attendance allowance (Sch 4 para 29(5)) makes the
-    # lodger's UC category B.
-    housing_benefit_has_non_dependant: [false, false]
-    housing_benefit_severe_disability_premium_applies: [false, true]
-    housing_benefit_LHA_category: [A, C]
-    is_lha_shared_accommodation_rate_specified_renter: [true, false]
-    LHA_category: [A, B]
-
-- name: A claimant on PIP daily living with the household head in their benefit unit keeps the severe disability premium
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      claimant:
-        age: 25
-        is_claimant_or_partner: true
-        pip_dl: 5_000
-      head:
-        age: 40
-        is_household_head: true
-        is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
-        employment_income: 20_000
-    benunits:
-      family:
-        members: [claimant, head]
-        in_specified_or_temporary_accommodation: true
-        housing_benefit_applicable_income: 6_000
-    households:
-      home:
-        members: [claimant, head]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
-  output:
-    # The head meets the model's default exclusion. The claimant receives
-    # the PIP daily living component, so both the HB shared-rate exemption
-    # and the cash premium apply. UC's own PIP exception gives category B.
-    housing_benefit_has_non_dependant: false
-    housing_benefit_severe_disability_premium_applies: true
-    housing_benefit_LHA_category: C
-    is_lha_shared_accommodation_rate_specified_renter: false
-    LHA_category: B
-    housing_benefit_severe_disability_premium: 4_474.60
-    benefits_premiums: 4_474.60
-    housing_benefit_applicable_amount: 9_443.20
-    housing_benefit_entitlement: 9_000
-
-- name: A looked-after 16-year-old school leaver stops a young single HB claimant's shared rate
-  period: 2026
-  input:
-    people:
-      claimant:
-        age: 30
-        is_household_head: true
-        is_claimant_or_partner: true
-        is_before_first_september_following_16th_birthday: false
-      placed:
+      jo: {age: 33, is_household_head: true}
+      sam:
         age: 16
-        is_claimant_or_partner: false
         current_education: NOT_IN_EDUCATION
-        is_looked_after_by_local_authority: true
         is_before_first_september_following_16th_birthday: false
     benunits:
-      family:
-        members: [claimant, placed]
+      jo_family: {members: [jo, sam]}
     households:
-      home:
-        members: [claimant, placed]
-        rent: 10_400
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
+      home: {members: [jo, sam]}
   output:
-    # HB: not a Child Benefit qualifying young person, so neither in the
-    # claimant's family nor placed under reg 21(3): a non-dependant (reg 3).
-    # The claimant is a young individual with a non-dependant, so not
-    # 13D(2)(a)(i); 2 bedrooms (13D(3)(b)): C.
-    is_child_or_young_person_placed_with_family: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    # UC reg 5(1)(a) and Child Benefit reg 4 have ended. As a non-dependant
+    # Sam still gets a room and prevents A (UC Sch 4 paras 9 and 28(4),
+    # HB regs 3 and 13D(2)(a)(i)). Jo is 33 and gets 1 + 1 = 2 bedrooms.
+    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
+    is_responsible_for_child_or_young_person_for_legacy_benefits: false
+    lha_renter_has_non_dependant: true
     housing_benefit_has_non_dependant: true
-    is_housing_benefit_young_individual: true
-    housing_benefit_LHA_category: C
-    # UC: the renter's foster child (para 9(2)(c)), and the renter meets the
-    # foster parent condition (para 29(9A)): not a specified renter.
-    is_lha_foster_child: [false, true]
-    universal_credit_renter_has_non_dependant: false
     is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+    housing_benefit_LHA_category: C
 
-- name: A household head without joint liability, co-ownership or commercial liability is a non-dependant
+- name: Kit is looked after at 16 and has left school past September
   period: 2026
   input:
     people:
-      claimant:
-        age: 25
-        is_claimant_or_partner: true
-        is_liable_for_household_rent: true
-        rent_paid_as_lodger: 0
-      head:
-        age: 40
-        is_household_head: true
-        household_head_non_dependant_exclusion: NEITHER_SCHEME
-        is_claimant_or_partner: false
-        is_liable_for_household_rent: false
-        rent_paid_as_lodger: 0
+      pat: {age: 33, is_household_head: true}
+      kit:
+        age: 16
+        is_looked_after_by_local_authority: true
+        current_education: NOT_IN_EDUCATION
+        is_before_first_september_following_16th_birthday: false
     benunits:
-      family:
-        members: [claimant, head]
+      pat_family: {members: [pat, kit]}
     households:
-      home:
-        members: [claimant, head]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
+      home: {members: [pat, kit]}
   output:
-    is_resolved_household_head: [false, true]
-    is_liable_for_household_rent: [true, false]
-    pays_rent_to_householder: [false, false]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
-    universal_credit_renter_has_non_dependant: true
+    # UC Sch 4 paras 9(2)(c), 12 and 29(9A). Pat gets 1 + 1 foster room.
+    # HB regs 19, 21(3) and 3(2)(c). Kit is no longer a young person,
+    # so counts as a non-dependant with a room under reg 13D(3)(b).
+    is_lha_foster_child: [false, true]
+    is_child_or_young_person_placed_with_family: [false, false]
+    lha_renter_has_non_dependant: false
     housing_benefit_has_non_dependant: true
+    LHA_category: C
+    housing_benefit_LHA_category: C
 
-- name: A household head who lets to the claimant commercially is excluded by both schemes
+- name: Mia at 19 studies beyond the UC terminal date
   period: 2026
   input:
     people:
-      claimant:
-        age: 25
-        is_claimant_or_partner: true
-        is_liable_for_household_rent: true
-        # The claimant pays the head for occupation under a commercial letting.
-        rent_paid_as_lodger: 6_000
-        pays_rent_to_householder: true
-      head:
-        age: 40
-        is_household_head: true
-        household_head_non_dependant_exclusion: BOTH_SCHEMES
-        is_claimant_or_partner: false
-        is_liable_for_household_rent: false
-        rent_paid_as_lodger: 0
-    benunits:
-      family:
-        members: [claimant, head]
-    households:
-      home:
-        members: [claimant, head]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
-  output:
-    is_resolved_household_head: [false, true]
-    is_liable_for_household_rent: [true, false]
-    pays_rent_to_householder: [true, false]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    universal_credit_renter_has_non_dependant: false
-    housing_benefit_has_non_dependant: false
-
-- name: Housing Benefit excludes a resident co-owner without commercial liability
-  period: 2026
-  input:
-    people:
-      claimant:
-        age: 25
-        is_claimant_or_partner: true
-        is_liable_for_household_rent: false
-        rent_paid_as_lodger: 0
-      head:
-        age: 40
-        is_household_head: true
-        household_head_non_dependant_exclusion: HOUSING_BENEFIT_ONLY
-        is_claimant_or_partner: false
-        is_liable_for_household_rent: false
-        rent_paid_as_lodger: 0
-    benunits:
-      family:
-        members: [claimant, head]
-    households:
-      home:
-        members: [claimant, head]
-        rent: 0
-        tenure_type: OWNED_OUTRIGHT
-        brma: MAIDSTONE
-  output:
-    is_resolved_household_head: [false, true]
-    is_liable_for_household_rent: [false, false]
-    pays_rent_to_householder: [false, false]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
-    universal_credit_renter_has_non_dependant: true
-    housing_benefit_has_non_dependant: false
-
-- name: A lodger can get the UC shared rate when a Child Benefit young person pays commercially
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      householder:
-        age: 45
-        is_household_head: true
-        is_claimant_or_partner: true
-      lodger:
-        age: 34
-        is_claimant_or_partner: true
-        rent_paid_as_lodger: 6_000
-      daughter:
+      lee: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      mia:
         age: 19
         is_claimant_or_partner: false
         current_education: POST_SECONDARY
         age_started_or_accepted_current_education_or_training: 18
         is_before_universal_credit_qualifying_young_person_terminal_date: false
-        rent_paid_as_lodger: 3_000
     benunits:
-      householder_family:
-        members: [householder]
-      lodger_family:
-        members: [lodger, daughter]
+      lee_family: {members: [lee, mia]}
     households:
-      home:
-        members: [householder, lodger, daughter]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
+      home: {members: [lee, mia]}
   output:
-    is_child_or_qualifying_young_person_for_child_benefit: [false, false, true]
+    # UC reg 5(1)(b) has ended, so Mia prevents A under para 28(4). Under HB reg 19
+    # and Child Benefit reg 3 the course begun at 18 still counts. Both
+    # allow Lee and Mia a room each (UC Sch 4 para 10, HB reg 13D(3)).
+    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
+    is_responsible_for_child_or_young_person_for_legacy_benefits: true
+    lha_renter_has_non_dependant: true
+    housing_benefit_has_non_dependant: false
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+    housing_benefit_LHA_category: C
+
+- name: Mia at 19 pays the householder for her own room
+  period: 2026
+  input:
+    people:
+      alex: {age: 45, is_household_head: true, is_claimant_or_partner: true}
+      lee: {age: 34, is_claimant_or_partner: true, rent_paid_as_lodger: 6000}
+      mia:
+        age: 19
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 3000
+        current_education: POST_SECONDARY
+        age_started_or_accepted_current_education_or_training: 18
+        is_before_universal_credit_qualifying_young_person_terminal_date: false
+    benunits:
+      owner: {members: [alex]}
+      lodgers: {members: [lee, mia]}
+    households:
+      home: {members: [alex, lee, mia], rent: 9000, tenure_type: RENT_PRIVATELY}
+  output:
+    # UC Sch 4 paras 9(2)(d) and 28(3)-(4). Lee is under 35, responsible
+    # for nobody in UC and has zero non-dependants, so gets A. Alex gets
+    # one room at 45. HB responsibility for Mia cannot change either rate.
+    is_responsible_for_child_or_young_person_for_legacy_benefits: [false, true]
     is_responsible_for_child_or_qualifying_young_person_for_universal_credit: [false, false]
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false, false]
-    universal_credit_renter_has_non_dependant: [false, false]
+    lha_renter_has_non_dependant: [false, false]
     is_lha_shared_accommodation_rate_specified_renter: [false, true]
     LHA_category: [B, A]
-    uc_housing_costs_element: [9_000, 5_337.96]
 
-- name: A 17-year-old non-dependant does not prevent the HB severe disability premium
+- name: Jo's adult son Ben shares the home with both joint tenants
   period: 2026
-  absolute_error_margin: 0.01
   input:
     people:
-      claimant:
-        age: 28
-        is_household_head: true
-        is_claimant_or_partner: true
-        pip_dl: 5_000
-      other:
+      jo: {age: 34, is_household_head: true}
+      ben: {age: 18, household_benefits_individual_non_dep_deduction: 1040}
+      ruth: {age: 30}
+    benunits:
+      jo_family: {members: [jo, ben], claims_universal_credit: true}
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true, claims_universal_credit: true}
+    households:
+      home: {members: [jo, ben, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(1), (2)(a), (4) and 13D(12). Each tenant counts Ben,
+    # 1 + 1 = 2. Reg 74(5) splits £20 a week equally, £10 x 52 each.
+    housing_benefit_has_non_dependant: [true, true]
+    housing_benefit_LHA_allowed_bedrooms: [2, 2]
+    housing_benefit_LHA_category: [C, C]
+    housing_benefit_non_dep_deductions: [520, 520]
+    # UC Sch 4 para 9(2)(f). Only Jo's claim counts Ben.
+    lha_renter_has_non_dependant: [true, false]
+    LHA_allowed_bedrooms: [2, 1]
+    LHA_category: [C, A]
+
+- name: Ben normally resides with Jo alone and Ruth receives PIP
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true}
+      ben:
+        age: 18
+        household_benefits_individual_non_dep_deduction: 1040
+        council_tax_reduction_individual_non_dep_deduction: 300
+      ruth: {age: 30, pip_dl: 3000}
+    benunits:
+      jo_family:
+        members: [jo, ben]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [jo, ben, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(4), 13D(12), 74(5). Jo alone counts Ben and bears £20 x 52.
+    # Ruth keeps the premium (Sch 3 para 14(2)(a)) and one room at B.
+    housing_benefit_has_non_dependant: [true, false]
+    housing_benefit_severe_disability_premium_applies: [false, true]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_LHA_category: [C, B]
+    housing_benefit_non_dep_deductions: [1040, 0]
+    # CTR retains £300 / 2 for Jo. Ruth is exempt under SI 2012/2885
+    # Sch 1 para 8(5)-(6) because she receives PIP daily living.
+    council_tax_reduction_non_dep_deductions: [150, 0]
+
+- name: Ben normally resides with both tenants and Ruth receives PIP
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true}
+      ben: {age: 18}
+      ruth: {age: 30, pip_dl: 3000}
+    benunits:
+      jo_family: {members: [jo, ben]}
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [jo, ben, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB Sch 3 para 14(2)(a)(ii). Ben is 18, so Ruth loses the premium.
+    # He adds one room to each tenant's allowance under reg 13D(3)(b).
+    housing_benefit_has_non_dependant: [true, true]
+    housing_benefit_severe_disability_premium_applies: [false, false]
+    housing_benefit_LHA_allowed_bedrooms: [2, 2]
+    housing_benefit_LHA_category: [C, C]
+
+- name: Ben lives only with Ruth and needs overnight care
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true}
+      ben:
+        age: 18
+        has_non_resident_overnight_carer: true
+        pip_dl: 3000
+        household_benefits_individual_non_dep_deduction: 1040
+      ruth: {age: 30}
+    benunits:
+      jo_family:
+        members: [jo, ben]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [jo, ben, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(4), 13D(3A)(a)(iii), (12) and 74(5). Ruth alone counts
+    # 1 + Ben + carer = 3 and bears £20 x 52. Jo is under 35 and gets A.
+    housing_benefit_has_non_dependant: [false, true]
+    housing_benefit_LHA_additional_bedrooms: [0, 1]
+    housing_benefit_LHA_allowed_bedrooms: [1, 3]
+    housing_benefit_LHA_category: [A, D]
+    housing_benefit_non_dep_deductions: [0, 1040]
+
+- name: Jo's child, student and foster child stay out of Ruth's claim
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true}
+      kit: {age: 14}
+      sam: {age: 17, current_education: UPPER_SECONDARY}
+      mia: {age: 10, is_looked_after_by_local_authority: true}
+      ruth: {age: 30}
+    benunits:
+      jo_family: {members: [jo, kit, sam, mia]}
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [jo, kit, sam, mia, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(2)(a),(c),(d), 19, 21(3) and 13D(3),(3A),(12).
+    # Jo + Kit + Sam + a foster room = 4. Ruth has one room and no
+    # non-dependant. The joint tenants never count each other.
+    housing_benefit_has_non_dependant: [false, false]
+    housing_benefit_LHA_allowed_bedrooms: [4, 1]
+    housing_benefit_LHA_category: [E, A]
+
+- name: Alex pays Jo commercially but shares living space with Ruth
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      ruth: {age: 30, is_claimant_or_partner: true}
+      alex:
+        age: 22
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 5200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 1040
+    benunits:
+      jo_family: {members: [jo]}
+      ruth_family: {members: [ruth, alex], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [jo, ruth, alex], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(2)(e)(i), (4), 13D(12) and 74(5). Both count Alex's room,
+    # but only Ruth counts a non-dependant and bears £20 x 52. UC Sch 4
+    # para 9(2)(d) excludes the commercial payer from both claims.
+    housing_benefit_has_non_dependant: [false, true]
+    housing_benefit_LHA_allowed_bedrooms: [2, 2]
+    housing_benefit_LHA_category: [A, C]
+    housing_benefit_non_dep_deductions: [0, 1040]
+    lha_renter_has_non_dependant: [false, false]
+
+- name: Alex heads the household but only Ruth owes rent
+  period: 2026
+  input:
+    people:
+      alex: {age: 22, is_household_head: true, is_liable_for_household_rent: false}
+      ruth: {age: 30, is_liable_for_household_rent: true}
+    benunits:
+      alex_family: {members: [alex]}
+      ruth_family: {members: [ruth], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [alex, ruth], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(2)(d) and 13D(12). Alex owes nothing and adds one room
+    # to Ruth's claim. Ruth is a tenant and adds none to Alex's.
+    housing_benefit_has_non_dependant: [false, true]
+    housing_benefit_LHA_allowed_bedrooms: [1, 2]
+    housing_benefit_LHA_category: [A, C]
+
+- name: Ruth's 17-year-old student pays Jo but remains in Ruth's family
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      ruth: {age: 34, is_claimant_or_partner: true}
+      sam:
         age: 17
         is_claimant_or_partner: false
-        current_education: NOT_IN_EDUCATION
+        current_education: UPPER_SECONDARY
+        rent_paid_as_lodger: 5200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
     benunits:
-      family:
-        members: [claimant, other]
+      jo_family: {members: [jo]}
+      ruth_family: {members: [ruth, sam], liable_for_share_of_household_rent: true}
     households:
-      home:
-        members: [claimant, other]
-        rent: 9_000
-        tenure_type: RENT_PRIVATELY
-        brma: MAIDSTONE
+      home: {members: [jo, ruth, sam], rent: 15600, tenure_type: RENT_PRIVATELY}
   output:
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
-    housing_benefit_has_non_dependant: true
-    housing_benefit_severe_disability_premium_applies: true
-    housing_benefit_severe_disability_premium: 4_474.60
-    housing_benefit_LHA_category: C
+    # HB regs 3(2)(a),(e), 19 and 13D(3),(12). Sam remains Ruth's young
+    # person. Ruth gets 1 + 1 = 2. Jo counts no member of Ruth's family.
+    housing_benefit_has_non_dependant: [false, false]
+    housing_benefit_LHA_allowed_bedrooms: [1, 2]
+    housing_benefit_LHA_category: [A, C]
+
+- name: Pat rents separately from Jo and lives with Pat's adult son Dev
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      pat: {age: 33, is_claimant_or_partner: true}
+      dev: {age: 25, is_claimant_or_partner: false}
+    benunits:
+      jo_family: {members: [jo], benunit_rent: 4800}
+      pat_family: {members: [pat, dev], benunit_rent: 6000}
+    households:
+      home: {members: [jo, pat, dev], rent: 4800, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB reg 3(1), (2)(a) and (4). Dev normally resides with Pat, who has
+    # another tenancy, so Jo bears no deduction under reg 74 for Dev.
+    benunits:
+      jo_family:
+        housing_benefit_has_non_dependant: false
+        housing_benefit_non_dep_deductions: 0
+      pat_family:
+        housing_benefit_has_non_dependant: true
+
+- name: Jo's claim counts Ruth's adult son Dev and his baby Kit
+  period: 2026
+  input:
+    people:
+      jo: {age: 34, is_household_head: true, is_claimant_or_partner: true}
+      ruth: {age: 34, is_claimant_or_partner: true, is_parent: false}
+      dev: {age: 22, is_claimant_or_partner: false, is_parent: true}
+      kit: {age: 0, is_claimant_or_partner: false}
+    benunits:
+      jo_family: {members: [jo], claims_universal_credit: true}
+      ruth_family: {members: [ruth, dev, kit], liable_for_share_of_household_rent: true, claims_universal_credit: true}
+    households:
+      home: {members: [jo, ruth, dev, kit], rent: 15600, tenure_type: RENT_PRIVATELY}
+  output:
+    # UC Sch 4 paras 9(1)(c), (2)(f)-(g), 10 and 28(3)-(4). Dev is
+    # responsible for Kit, so both count for Jo, 1 + 1 + 1 = 3. Ruth, at 34,
+    # is responsible for no one and has no non-dependant, so gets A.
+    uc_non_dependant_claim: [0, 0, 1, 1]
+    lha_renter_has_non_dependant: [true, false]
+    is_lha_shared_accommodation_rate_specified_renter: [false, true]
+    LHA_allowed_bedrooms: [3, 1]
+    LHA_category: [D, A]

@@ -653,12 +653,13 @@ The EFO refresh does not touch `finance_ni.domestic_rates`; OBR does not
 publish a Northern Ireland domestic rates bill series (see below).
 
 For `obr.council_tax`, take each country's growth in receipts from
-Expenditure Table 4.1, not its "council tax level" row: dataset projection
-divides the receipts growth by the growth in household weights itself
-(#2067). When a forecast year becomes an outturn, replace it with the growth
-in the published liability the comments in `yoy_growth.yaml` name, and add the
-figures to `PUBLISHED_OUTTURNS` in
-`policyengine_uk/tests/test_council_tax_uprating.py`.
+the OBR's expenditure tables. Dataset projection divides the receipts growth
+factor by the household weight growth factor (#2067). When a forecast year
+becomes an outturn, use growth in the published liability and test the source
+figures in `policyengine_uk/tests/test_council_tax_uprating.py`. Scotland's
+2025-26 and 2026-27 growth uses the average Band D charge times the Band D
+equivalent tax base after Council Tax Reduction. The source comments in
+`yoy_growth.yaml` identify the inputs.
 
 ## Northern Ireland domestic rates
 

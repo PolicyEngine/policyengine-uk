@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    uc_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_universal_credit(Variable):
@@ -6,6 +9,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Universal Credit"
     documentation = (
+        "A known noncommercial agreement does not exclude a payer. A commercial "
+        "close-relative payer remains excluded here, while their own housing support "
+        "is separately barred under Schedule 2 paragraph 5. "
         "A member of the benefit unit, aged 16 or over, who is neither the "
         "claimant or partner nor a qualifying young person. The benefit unit "
         "follows the survey's family, which can include an adult child or a "
@@ -21,14 +27,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). The model excludes the resolved household "
-        "head as a proxy for commercial liability when the arrangement is "
-        "unknown. The statutory exclusions depend on the actual liability "
-        "or letting arrangement (para 9(2)(d)-(e)). The input "
-        "household_head_non_dependant_exclusion records those facts. The "
-        "test also excludes a member who pays the head as a boarder or lodger "
-        "(pays_rent_to_householder), "
-        "who is liable for their own occupation. Where the renter claims as a "
+        "LHA_allowed_bedrooms). A person liable for the household rent or "
+        "for commercial payments to the householder is excluded under "
+        "para 9(2)(d), whoever heads the household. Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
     )
@@ -44,25 +45,16 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     def formula(person, period, parameters):
         # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
         not_a_child = ~person("is_child_for_universal_credit", period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )
-        exclusion = person("household_head_non_dependant_exclusion", period)
-        values = exclusion.possible_values
-        excluded_head = (
-            person("is_resolved_household_head", period)
-            & (exclusion != values.NEITHER_SCHEME)
-            & (exclusion != values.HOUSING_BENEFIT_ONLY)
-        )
-        pays_householder = person("pays_rent_to_householder", period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
         return (
             not_a_child
             & ~claimant_or_partner
             & ~qualifying_young_person
-            & ~excluded_head
-            & ~pays_householder
+            & ~uc_commercial_payer(person, period)
             & ~foster_child
         )

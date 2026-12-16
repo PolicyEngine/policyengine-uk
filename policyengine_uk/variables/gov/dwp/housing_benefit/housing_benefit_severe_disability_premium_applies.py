@@ -1,18 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
-    housing_benefit_has_resident_non_dependant,
+    has_resident_non_dependant,
 )
-
-
-def housing_benefit_has_premium_blocker(benunit, period, qualifying, age_cutoff):
-    """Check the residence condition in Sch 3 para 14(2) and (4)."""
-    person = benunit.members
-    eligible = (
-        (person("age", period) >= age_cutoff)
-        & ~qualifying
-        & ~person("is_blind", period)
-    )
-    return housing_benefit_has_resident_non_dependant(benunit, period, eligible)
 
 
 class housing_benefit_severe_disability_premium_applies(Variable):
@@ -24,12 +13,15 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "Benefit severe disability premium: the claimant (and any partner) "
         "receives a qualifying disability benefit, and no non-dependant aged "
         "18 or over normally resides with them, other than one who receives "
-        "a qualifying benefit or is blind. The shared-rate exemption and "
-        "cash premium use the same Housing Benefit residence test. A "
-        "partner who is blind and receives no qualifying benefit is "
-        "treated as not being the claimant's partner, so the claimant is "
-        "tested as a single person. The cash premium also applies the "
-        "carer-benefit conditions."
+        "a qualifying benefit or is blind. Where the rent is shared, another "
+        "tenant's non-dependant counts wherever they normally reside (see "
+        "housing_benefit_has_non_dependant). A partner who is blind and "
+        "receives no qualifying benefit is treated as not being the "
+        "claimant's partner, so the claimant is tested as a single person. "
+        "Not modelled: who receives Carer's Allowance, Carer Support Payment "
+        "or the UC carer element for caring for the claimant. The legacy "
+        "severe_disability_premium variable uses the tax credit definition of "
+        "severe disability, which is narrower."
     )
     definition_period = YEAR
     reference = (
@@ -53,10 +45,8 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         all_qualify = benunit.all(
             qualifying | blind | ~claimant_or_partner
         ) & benunit.any(claimant_or_partner & qualifying)
-        age_cutoff = parameters(
-            period
-        ).gov.dwp.disability_premia.severe_non_dependant_age
-        blocked = housing_benefit_has_premium_blocker(
-            benunit, period, qualifying, age_cutoff
-        )
-        return all_qualify & ~blocked
+        # Para 14(2)(a)(ii), (b)(iii) with (4): no non-dependant aged 18 or
+        # over lives with the claimant, disregarding one who receives a
+        # qualifying benefit or is blind.
+        counted = (person("age", period) >= 18) & ~qualifying & ~blind
+        return all_qualify & ~has_resident_non_dependant(benunit, period, counted)

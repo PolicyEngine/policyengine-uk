@@ -9,6 +9,7 @@ import shutil
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
+from fractions import Fraction
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -1047,13 +1048,19 @@ RECEIPTS_SERIES_SPECS = (
 def parameter_values(parameter: str) -> tuple[tuple[date, float], ...]:
     """A parameter's dated values, earliest first, from its file in the
     model's parameter tree. True and false read as 1 and 0."""
+    from policyengine_core.parameters import config
+
     path = get_repo_root() / "policyengine_uk/parameters" / Path(*parameter.split("."))
-    values = yaml.safe_load(path.with_suffix(".yaml").read_text())["values"]
+    # Core's loader keeps dates as text, including unquoted year-zero keys.
+    values = yaml.load(path.with_suffix(".yaml").read_text(), Loader=config.Loader)[
+        "values"
+    ]
     entries = []
     for instant, value in values.items():
         if isinstance(value, dict):
             value = value["value"]
-        entries.append((date.fromisoformat(str(instant)), float(value)))
+        day = date.min if instant.startswith("0000") else date.fromisoformat(instant)
+        entries.append((day, float(value)))
     if not entries:
         raise ValueError(f"{parameter} has no values")
     return tuple(sorted(entries))
@@ -2392,7 +2399,8 @@ def dated_values(name: str, values: dict) -> dict[date, float]:
 
     dated = {}
     for entry in Parameter(name, {"values": values}).values_list:
-        day = instant(entry.instant_str).date
+        point = instant(entry.instant_str)
+        day = date.min if point.year == 0 else point.date
         if day in dated:
             raise ValueError(f"{name} dates two values on {day}")
         dated[day] = entry.value
@@ -2445,14 +2453,10 @@ def compound_model_index(values: dict, last_year: int) -> dict[int, float]:
 
 
 def nearest_units(amount: float, rounding: float) -> float:
-    """Return ``amount`` as a whole number of ``rounding``, as
-    uprate_parameters (policyengine-core) rounds a projected rate to the
-    nearest interval: it divides by the interval first and rounds the
-    quotient with Python's round(), which takes a half to the even number.
-    £13.525 over £0.01 gives exactly 1,352.5 as a float, so £13.525 becomes
-    1,352 pennies. Infinity if the division overflows."""
-    units = amount / rounding
-    return round(units) if math.isfinite(units) else math.inf
+    """Round a published decimal level to whole intervals, ties to even."""
+    if not math.isfinite(amount / rounding):
+        return math.inf
+    return round(Fraction(str(amount)) / Fraction(str(rounding)))
 
 
 def level_text(level: float, rounding: float) -> str:
@@ -2471,8 +2475,13 @@ def projected_rate_units(
     """Return the rate uprate_parameters (policyengine-core) projects for
     ``year`` from ``rate``, in force in ``start``, as a whole number of
     ``rounding``: the rate times the index's growth since, rounded to the
-    nearest ``rounding`` (nearest_units). Infinity if that overflows."""
-    return nearest_units(rate * (index[year] / index[start]), rounding)
+    nearest ``rounding``. Infinity if that overflows."""
+    if not math.isfinite(rate * (index[year] / index[start]) / rounding):
+        return math.inf
+    # As in Core, keep the decimal inputs exact through the index ratio.
+    # Converting a float projection to a decimal can already lose a tie.
+    growth = Fraction(str(index[year])) / Fraction(str(index[start]))
+    return round(Fraction(str(rate)) * growth / Fraction(str(rounding)))
 
 
 def _level_growth_series(series: LevelGrowth, kept: dict) -> dict[str, float]:

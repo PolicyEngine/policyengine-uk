@@ -60,7 +60,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
 
     def formula(benunit, period, parameters):
         working = (benunit("disability_premium", period) > 0) | (
-            benunit("housing_benefit_severe_disability_premium", period) > 0
+            benunit("severe_disability_premium", period) > 0
         )
         person = benunit.members
         qualifying_receipt = (
@@ -74,6 +74,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                     "dla_m",
                     "pip_dl",
                     "pip_m",
+                    "child_disability_payment",
+                    "adult_disability_payment",
                     "armed_forces_independence_payment",
                 ],
             )

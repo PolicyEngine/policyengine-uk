@@ -3,11 +3,9 @@ Benefit and Council Tax Reduction (non_dependant_normally_resides_with).
 
 Invariants, for any generated population of households:
 
-1. Conservation (HB reg 74(5)): in every household, the families' Housing
-   Benefit non-dependant deductions sum to the household's deductions for
-   its non-dependants (one for each non-dependant couple, the higher of the
-   two members', reg 74(3)), whichever joint occupiers each one resides
-   with.
+1. Apportionment (HB reg 74(5)): each family bears its rounded share of
+   each deduction for a non-dependant who resides with it. A couple incurs
+   one deduction, the higher amount (reg 74(3)).
 2. Bounds (CTR Sch 1 para 8(5)): each family's Council Tax Reduction part is
    between zero and the household's deductions under the family's own
    scheme (the person-level deduction reports the household head's family's
@@ -22,8 +20,8 @@ Invariants, for any generated population of households:
    formula (differential): the household head's family, the only one that
    claims, has every other family's deductions, one for each couple.
 3. Differential: with every non-dependant shared (the default), the Housing
-   Benefit deductions equal the previous formula (each family's share of the
-   rent, computed or supplied, times the household's deductions) and the
+   Benefit deductions use each family's computed or supplied rent share,
+   rounded for each weekly deduction, and the
    Council Tax Reduction deductions equal the previous formula (the
    deductions outside the family times
    council_tax_reduction_joint_liability_share) in every household where the
@@ -56,6 +54,7 @@ from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import hb_share
 
 YEAR = 2026
 PROPERTY_SETTINGS = settings(
@@ -99,12 +98,13 @@ def households(draw):
         lodger=draw(st.booleans()),
         rent=draw(st.one_of(st.just(0.0), st.floats(2_000, 30_000, allow_nan=False))),
         # Supplied rent-share weights for the head and up to two sharers
-        # (normalised over the families liable for the rent), or None.
+        # (normalised over the families liable for the rent), or None. Whole
+        # numbers give exact shares, and so exact half pennies.
         share_weights=draw(
             st.one_of(
                 st.none(),
                 st.lists(
-                    st.one_of(st.just(0.0), st.floats(0.05, 1)),
+                    st.integers(0, 20),
                     min_size=3,
                     max_size=3,
                 ),
@@ -302,9 +302,34 @@ def has_sharer(sim, roles):
     )
 
 
+def apportioned_hb(sim, roles, population, deductions, shared=False):
+    """Each generated non-dependant family has one adult or couple and
+    at most one child under 16, so it incurs at most one deduction."""
+    homes = benunit_household(sim)
+    rent = calc(sim, "share_of_household_rent")
+    expected = np.zeros_like(rent)
+    for h, house in enumerate(population):
+        tenants = np.flatnonzero((homes == h) & np.isin(roles, ["head", "sharer"]))
+        sources = np.flatnonzero((homes == h) & (roles == "non_dependant"))
+        for source, (_, residence) in zip(sources, house["non_dependants"]):
+            if shared or residence == "EVERY_JOINT_OCCUPIER" or len(tenants) == 1:
+                expected[tenants] += hb_share(deductions[source], rent[tenants])
+            elif residence == "HOUSEHOLD_HEAD_FAMILY":
+                expected[tenants[0]] += deductions[source]
+            else:
+                sharers = tenants[1:]
+                weights = rent[sharers]
+                if not weights.sum():
+                    weights = np.array([len(f["ages"]) for f in house["sharers"]])
+                expected[sharers] += hb_share(
+                    deductions[source], weights / weights.sum()
+                )
+    return expected
+
+
 @PROPERTY_SETTINGS
 @given(population)
-def test_housing_benefit_deductions_are_conserved(population):
+def test_housing_benefit_deductions_are_apportioned(population):
     sim, roles = build(population)
     # A sharer with no rent is not rent-liable, but is still a joint
     # occupier and so no one's non-dependant (HB reg 3(2)(d)).
@@ -317,8 +342,8 @@ def test_housing_benefit_deductions_are_conserved(population):
     deductions = per_family_deduction(sim, individual)
     families = calc(sim, "housing_benefit_non_dep_deductions")
     np.testing.assert_allclose(
-        per_household(sim, families),
-        per_household(sim, deductions),
+        families,
+        apportioned_hb(sim, roles, population, deductions),
         atol=MONEY_TOLERANCE,
     )
     # A family that is not a joint occupier bears none.
@@ -390,11 +415,10 @@ def test_shared_default_matches_the_previous_formulas(population):
     hb_individual = calc(sim, "household_benefits_individual_non_dep_deduction") * calc(
         sim, "is_non_dependant_of_household_head"
     )
-    share = calc(sim, "share_of_household_rent")
     # One deduction for each non-dependant couple (HB reg 74(3); CTR Sch 1
     # para 8(3)).
-    previous_hb = (
-        share * per_household(sim, per_family_deduction(sim, hb_individual))[household]
+    expected_hb = apportioned_hb(
+        sim, roles, population, per_family_deduction(sim, hb_individual), shared=True
     )
     ctr_individual = calc(sim, "council_tax_reduction_individual_non_dep_deduction")
     own = per_family_deduction(sim, ctr_individual)
@@ -410,7 +434,7 @@ def test_shared_default_matches_the_previous_formulas(population):
     positive_rent = per_household(sim, rentless.astype(float))[household] == 0
     hb = calc(sim, "housing_benefit_non_dep_deductions")
     np.testing.assert_allclose(
-        hb[positive_rent], previous_hb[positive_rent], atol=MONEY_TOLERANCE
+        hb[positive_rent], expected_hb[positive_rent], atol=MONEY_TOLERANCE
     )
     # The person-level deductions are under the household head's family's
     # scheme, so compare the applicants under that scheme.
@@ -481,7 +505,7 @@ def test_residence_is_a_no_op_without_sharers_and_for_universal_credit(populatio
     for variable in [
         "LHA_allowed_bedrooms",
         "uc_non_dep_deductions",
-        "universal_credit_renter_has_non_dependant",
+        "lha_renter_has_non_dependant",
     ]:
         reference = calc(sims[0][0], variable)
         for sim, _ in sims[1:]:

@@ -15,9 +15,8 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "accommodation age threshold and not excepted by a disability benefit "
         "(para 29(5); armed forces independence payment counts as attendance "
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
-        "not responsible for a child or qualifying young person under UC "
-        "regs 4 and 5; and with no non-dependant (see "
-        "universal_credit_renter_has_non_dependant). The age and "
+        "not responsible for a child or qualifying young person; and with no "
+        "Universal Credit non-dependant. The age and "
         "the exceptions are the renter's own: the other member of a couple "
         "claiming as a single person is neither the renter nor a "
         "non-dependant (para 9(2)(b)). Other paragraph 29 exceptions are not "
@@ -32,8 +31,6 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
-        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
-        "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
     )
 
     def formula(benunit, period, parameters):
@@ -52,8 +49,8 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         renter_age = benunit.max(where(renter, person("age", period), -np.inf))
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence
-        # payment, reg 2), DLA care at the middle or highest rate, or the PIP
-        # daily living component is excepted. Other para 29 exceptions (care
+        # payment, reg 2), DLA or CDP care at the middle or highest rate, or
+        # PIP or ADP daily living is excepted. Other para 29 exceptions (care
         # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
         # are not observed.
         excepted_disabled_renter = benunit.any(
@@ -64,18 +61,21 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         excepted_foster_parent = benunit(
             "lha_renter_meets_foster_parent_condition", period
         )
+        # Para 28(3), UC reg 4. A child of a non-dependant in this benefit unit
+        # is that parent's responsibility and follows them to the claim that
+        # counts them (para 9(2)(g)).
+        child = person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        ) & ~person("is_uc_claimant", period)
+        with_non_dependant = (person("uc_non_dependant_claim", period) > 0) & (
+            benunit.project(benunit.any(person("is_liable_for_household_rent", period)))
+        )
+        responsible_for_child = benunit.any(child & ~with_non_dependant)
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Para 28(3)-(4): UC responsibility and non-dependant status are
-            # separate conditions. A Child Benefit young person outside UC
-            # reg 5 can be a UC non-dependant if para 9(2) does not exclude
-            # them, for example as a commercial payer.
-            & ~benunit(
-                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-                period,
-            )
-            & ~benunit("universal_credit_renter_has_non_dependant", period)
+            & ~responsible_for_child
+            & ~benunit("lha_renter_has_non_dependant", period)
             & ~excepted_disabled_renter
             & ~excepted_foster_parent
         )
