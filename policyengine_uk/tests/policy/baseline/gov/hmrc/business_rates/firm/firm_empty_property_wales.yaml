@@ -1,0 +1,67 @@
+# Welsh empty property exemption (WSI 2008/2499 reg 4): an unoccupied property
+# pays nothing for its first 3 months empty (reg 4(a)), 6 for a qualifying
+# industrial property (reg 4(b)), and nothing while empty below £2,600 of
+# rateable value from 2011-12 (reg 4(g); WSI 2011/197). 2026-27 standard
+# multiplier 0.502. Margin 0.01 for float32 storage.
+- name: Wales unoccupied property, first 3 months exempt, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20_000
+    firm_property_occupied: false
+  output:
+    # 20,000 x 0.502 = 10,040; 3/12 exempt = 2,510; bill 7,530.
+    firm_gross_business_rates: 10_040
+    firm_empty_property_rates_exemption: 2_510
+    firm_business_rates: 7_530
+
+- name: Wales unoccupied industrial property, first 6 months exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20_000
+    firm_property_occupied: false
+    firm_is_industrial_property: true
+  output:
+    # 10,040 x 6/12 = 5,020.
+    firm_empty_property_rates_exemption: 5_020
+    firm_business_rates: 5_020
+
+- name: Wales months already empty use up the exemption period.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [20_000, 20_000]
+    firm_property_occupied: [false, false]
+    firm_months_empty: [2, 3]
+  output:
+    # 1 month left (10,040 / 12 = 836.67), then none.
+    firm_empty_property_rates_exemption: [836.67, 0]
+    firm_business_rates: [9_203.33, 10_040]
+
+- name: Wales small property threshold is £2,600, below England's £2,900.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_rateable_value: [2_599, 2_600, 2_800]
+    firm_property_occupied: [false, false, false]
+    firm_months_empty: [12, 12, 12]
+  output:
+    # Below £2,600 exempt all year; at £2,600 or above, charged in full:
+    # 2,600 x 0.502 = 1,305.20; 2,800 x 0.502 = 1,405.60.
+    firm_empty_property_rates_exemption: [1_304.698, 0, 0]
+    firm_business_rates: [0, 1_305.2, 1_405.6]
+
+- name: Occupied Welsh property has no empty property exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20_000
+  output:
+    firm_empty_property_rates_exemption: 0
+    firm_business_rates: 10_040
