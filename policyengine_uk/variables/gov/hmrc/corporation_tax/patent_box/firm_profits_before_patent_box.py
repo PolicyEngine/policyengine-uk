@@ -11,13 +11,21 @@ class firm_profits_before_patent_box(Variable):
         "theatre, orchestra or museums additional deductions, plus the "
         "taxable R&D, Audio-Visual and Video Games expenditure credits and "
         "non-trading profits, before the Patent Box deduction. Negative when "
-        "the firm makes a loss in the year. Leaves out ring fence profits, "
+        "the firm makes a loss in the year. Loss attributable to the theatre, "
+        "orchestra or museums additional deduction "
+        "(firm_cultural_surrenderable_loss) is added back: it cannot be set "
+        "against other profits (CTA 2009 s.1217MB(3), s.1217SB(3), "
+        "s.1218ZDB(3)), and the model takes the year to be the completion "
+        "period, when the rest of the loss can be. Leaves out ring fence profits, "
         "and R&D relief that belongs to them (firm_rd_relief_in_ring_fence)."
     )
     definition_period = YEAR
     unit = GBP
     defined_for = "firm_liable_to_corporation_tax"
-    reference = "https://www.legislation.gov.uk/ukpga/2010/4/section/4"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2010/4/section/4",
+        "https://www.legislation.gov.uk/ukpga/2009/4/section/1217MB",
+    )
 
     def formula(firm, period, parameters):
         in_ring_fence = firm("firm_rd_relief_in_ring_fence", period)
@@ -30,6 +38,7 @@ class firm_profits_before_patent_box(Variable):
             + credit
             + firm("firm_creative_expenditure_credit", period)
             + firm("firm_non_trading_profits", period)
+            + firm("firm_cultural_surrenderable_loss", period)
         )
         return additions - (
             firm("firm_capital_allowances", period)

@@ -378,6 +378,20 @@ def wales_small_business_or_charitable_relief(
     return where(facts.charity, charitable, small_business)
 
 
+def scotland_mandatory_reliefs(firm, period, parameters) -> ArrayLike:
+    """Small Business Bonus Scheme or charitable relief of one property in each
+    group on Scottish rules (scotland_small_business_or_charitable_relief)."""
+    rates = parameters(period).gov.hmrc.business_rates
+    facts = characteristics(firm, period)
+    return scotland_small_business_or_charitable_relief(
+        rates,
+        facts,
+        property_values(firm, period, facts),
+        bills_before_other_reliefs(firm, period, parameters),
+        firm("firm_rateable_value", period),
+    )
+
+
 def scotland_base_year_multiplier(base_year, value: ArrayLike) -> ArrayLike:
     """Scottish poundage in 2022-23, the base year of the 2023 scheme."""
     return base_year.basic + select(
