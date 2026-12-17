@@ -240,8 +240,9 @@
     <<: *young_belfast_foster
     gov.dwp.LHA.qualifying_parent_or_carer.northern_ireland: false
   output:
-    # SR 2016/326 reg 3(2) started both rules. Without them the adult has one
-    # bedroom and is a young individual. Belfast A pays £42.15 × 52.
+    # SR 2016/326 reg 3(2)(d) and (3)(c) started both rules. Without them the
+    # adult has one bedroom and is a young individual. Belfast A pays
+    # £42.15 × 52.
     housing_benefit_LHA_allowed_bedrooms: 1
     is_housing_benefit_young_individual: true
     housing_benefit_LHA_category: A
