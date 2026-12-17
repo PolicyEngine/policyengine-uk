@@ -535,3 +535,103 @@ def test_firms_at_the_limited_cost_boundary_add_nothing_to_another_reform(reform
         "firm_flat_rate_limited_cost_trader", YEAR
     ).tolist() == [True, False, True]
     assert change_total(simulation) == pytest.approx([0, 0], abs=0.01)
+
+
+def with_capital_goods_sales() -> UKSingleYearDataset:
+    """Firms 1 and 3 sell a van, whose input VAT they claimed, for 6,000
+    excluding VAT: 20% x 6,000 = 1,200 more VAT each, outside the flat rate
+    (reg 55C(4)). Firm 2, off the scheme, has no such sale."""
+    data = dataset()
+    data.firm["firm_flat_rate_capital_goods_sales"] = [6_000.0, 0.0, 6_000.0]
+    return data
+
+
+def test_capital_goods_sales_default_to_zero():
+    from policyengine_uk import CountryTaxBenefitSystem
+
+    variable = CountryTaxBenefitSystem().variables["firm_flat_rate_capital_goods_sales"]
+    assert variable.default_value == 0
+    assert variable.hidden_input
+
+
+def test_the_mirror_matches_firm_vat_with_capital_goods_sales():
+    """14,400 + 1,200 = 15,600 and 11,400 + 1,200 = 12,600."""
+    simulation = Microsimulation(dataset=with_capital_goods_sales())
+    assert np.asarray(simulation.calculate("firm_vat", YEAR)) == pytest.approx(
+        [15_600, 300_000, 12_600], abs=0.01
+    )
+    firms = simulation.populations["firm"]
+    per_firm = _vat_under_reform_rules_at_baseline_rates(firms, firms, YEAR)
+    assert per_firm.tolist() == firms("firm_vat", YEAR).tolist()
+
+
+def test_a_standard_rate_reform_moves_the_sale_vat_but_not_the_total():
+    """At 25% firm 3's sale carries 1,500 of VAT, not 1,200: its VAT is 12%
+    x 125,000 - 3,000 + 1,500 = 13,500, against 12,600 at baseline. Firm 1
+    becomes a limited cost trader: 16.5% x 125,000 + 1,500 = 22,125. The
+    total holds VAT rates at baseline, as household vat carries rate
+    changes, so its VAT at baseline rates is the baseline's and the total
+    stays 0."""
+    simulation = Microsimulation(
+        dataset=with_capital_goods_sales(), reform=VAT_RATE_REFORM
+    )
+    assert np.asarray(simulation.calculate("firm_vat", YEAR)) == pytest.approx(
+        [22_125, 400_000, 13_500], abs=0.01
+    )
+    assert np.asarray(simulation.baseline.calculate("firm_vat", YEAR)) == (
+        pytest.approx([15_600, 300_000, 12_600], abs=0.01)
+    )
+    firms = simulation.populations["firm"]
+    baseline_firms = simulation.baseline.populations["firm"]
+    assert _vat_under_reform_rules_at_baseline_rates(
+        firms, baseline_firms, YEAR
+    ) == pytest.approx([15_600, 300_000, 12_600], abs=0.01)
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_rate_and_percentage_reform_counts_only_the_percentage():
+    """10% in place of 12%, with a 25% standard rate: the sale VAT is taken
+    at the baseline's 20% in both, so the total is -2,400 x (5 + 11) =
+    -38,400."""
+    simulation = Microsimulation(
+        dataset=with_capital_goods_sales(),
+        reform=(VAT_RATE_REFORM, percentage_reform),
+    )
+    assert change_total(simulation) == pytest.approx([-38_400, -38_400], abs=0.1)
+
+
+def test_a_percentage_reform_leaves_the_sale_vat_in_both_simulations():
+    """The 1,200 is in the reform and the baseline, so the change is still
+    -2,400 x (5 + 11) = -38,400."""
+    simulation = Microsimulation(
+        dataset=with_capital_goods_sales(), reform=percentage_reform
+    )
+    assert np.asarray(simulation.calculate("firm_vat", YEAR)) == pytest.approx(
+        [13_200, 300_000, 10_200], abs=0.01
+    )
+    assert weighted_vat_change(simulation) == pytest.approx(-38_400, abs=0.1)
+    assert change_total(simulation) == pytest.approx([-38_400, -38_400], abs=0.1)
+
+
+def test_a_neutralised_capital_goods_sale_reaches_the_total():
+    """Neutralised, the sales are 0: -1,200 x (5 + 11) = -19,200."""
+    simulation = Microsimulation(
+        dataset=with_capital_goods_sales(),
+        reform=neutralising("firm_flat_rate_capital_goods_sales"),
+    )
+    assert weighted_vat_change(simulation) == pytest.approx(-19_200, abs=0.1)
+    assert change_total(simulation) == pytest.approx([-19_200, -19_200], abs=0.1)
+
+
+def test_a_member_that_leaves_the_scheme_drops_the_sale_vat():
+    """With the leaving limit cut to 150,000, continuing member firm 3 at
+    156,000 leaves the scheme. On normal accounting it owes 26,000 - 3,000 =
+    23,000, against 12% x 156,000 - 3,000 + 1,200 = 16,920 on the scheme:
+    (23,000 - 16,920) x 11 = 66,880. The sale is used only on the scheme."""
+    reform = {"gov.hmrc.vat.flat_rate.leave_threshold": {ALWAYS: 150_000}}
+    data = with_capital_goods_sales()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 130_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [True, False, True]
+    simulation = Microsimulation(dataset=data, reform=reform)
+    assert weighted_vat_change(simulation) == pytest.approx(66_880, abs=0.1)
+    assert change_total(simulation) == pytest.approx([66_880, 66_880], abs=0.1)
