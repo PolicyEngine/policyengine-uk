@@ -1,7 +1,8 @@
 """Synthetic accounting and projection contracts for the WAS property components.
 
 WAS has seven gross terms, but second homes and buy-to-let are saved together
-by policyengine-uk-data. These tests exercise that six-input model contract;
+by policyengine-uk-data. A producer can also save the buy-to-let part alone,
+which no result reads. These tests exercise that six-input model contract;
 licensed-source reconciliation and release persistence belong to the data repo.
 The formula properties use fresh Core simulation holders with one shared
 model; uprating, datasets, monthly stocks, LVT and purchases exercise the UK
@@ -474,6 +475,45 @@ def test_second_homes_and_buy_to_let_use_one_explicit_domestic_purchase(
     assert _value(sim, "sdlt_on_transactions") == pytest.approx(
         stamp_duty.residential.purchase.additional.rate.calc(np.array([combined]))[0]
     )
+
+
+def test_no_result_reads_the_buy_to_let_part():
+    """Results read other residential property, never its let part.
+
+    other_residential_property_value already includes buy_to_let_property_value,
+    so a result that read both would count let property twice. A worker and a
+    pensioner, each with some property let, reach the working-age and
+    pension-age capital tests.
+    """
+    ages = {"worker": 40, "pensioner": 75}
+    situation = {
+        "people": {name: {"age": {BASE_YEAR: age}} for name, age in ages.items()},
+        "benunits": {f"{name}_unit": {"members": [name]} for name in ages},
+        "households": {
+            f"{name}_home": {
+                "members": [name],
+                "region": {BASE_YEAR: "LONDON"},
+                "other_residential_property_value": {BASE_YEAR: 9_000},
+                "buy_to_let_property_value": {BASE_YEAR: 6_000},
+            }
+            for name in ages
+        },
+    }
+    results = ("household_net_income", "total_wealth", "household_land_value")
+    sim = Simulation(situation=situation, trace=True)
+    for variable in results:
+        sim.calculate(variable, BASE_YEAR)
+    # The trace also records the build copying every given input into a
+    # dataset, so read only the trees under the results.
+    read = set()
+    nodes = [tree for tree in sim.tracer.trees if tree.name in results]
+    while nodes:
+        node = nodes.pop()
+        read.add(node.name)
+        nodes.extend(node.children)
+    # The results reach the total, so the trees cover what uses it.
+    assert "other_residential_property_value" in read
+    assert "buy_to_let_property_value" not in read
 
 
 @pytest.mark.parametrize(
