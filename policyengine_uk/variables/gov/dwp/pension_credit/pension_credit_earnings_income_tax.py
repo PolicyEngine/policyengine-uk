@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 DECISION = (
     "PolicyEngine does not model PAYE codes, so which part of a person's "
@@ -12,6 +13,25 @@ DECISION = (
 # test: the charge recovers a payment rather than taxing earnings, and it
 # depends on Pension Credit, so deducting it would make the model circular.
 PRE_CHARGE_TAX = "income_tax_before_winter_fuel_payment_charge"
+
+
+def tax_without_earnings(person, period, parameters, *, employment_only=False):
+    """Read the assessment for the means test, including any supplied tax."""
+    name = (
+        "pension_credit_income_tax_without_employment_income"
+        if employment_only
+        else "pension_credit_income_tax_without_earnings"
+    )
+    tax = person(name, period)
+    if not is_supplied_input(person, name, period, tax):
+        return tax
+
+    # Core supplies a whole array, with zero for omitted people. Where the
+    # family has no earnings to remove, its tax is known even if an entry
+    # is missing or the assessment conflicts with the actual liability.
+    sources = employed_earnings_sources(parameters, period) + ["self_employment_income"]
+    earners = np.logical_or.reduce([person(source, period) != 0 for source in sources])
+    return where(person.benunit.any(earners), tax, person(PRE_CHARGE_TAX, period))
 
 
 def income_tax_with_inputs_zeroed(simulation, period, variables):
@@ -91,32 +111,33 @@ class pension_credit_income_tax_without_earnings(Variable):
         "The person's income tax before the winter fuel payment charge if "
         "nobody in the simulation had employed "
         "earnings (employment income and statutory sick, maternity and "
-        "paternity pay) or self-employment income. Where neither partner "
-        "has a trade this is their tax without employed earnings, including "
-        "any supplied amount. " + DECISION
+        "paternity pay) or self-employment income. A household with wages "
+        "but no trade keeps supplied tax without wages. Means tests use "
+        "actual tax for a benefit unit with no earnings. For units with "
+        "earnings, supply an assessment for everyone or omit it for everyone. "
+        "Missing entries in a supplied array count as zero. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
 
     def formula(person, period, parameters):
-        without_employment = person(
-            "pension_credit_income_tax_without_employment_income", period
+        without_employment = tax_without_earnings(
+            person, period, parameters, employment_only=True
         )
         self_employed = person("self_employment_income", period) != 0
         if not self_employed.any():
             return without_employment
-        # A trade can affect the other partner through Marriage Allowance.
-        # Everyone else keeps their tax without wages, even when supplied.
-        members = person("is_claimant_or_partner", period)
-        affected = self_employed | (
-            members & person.benunit.any(members & self_employed)
-        )
+        # The Child Benefit charge can move between members. Even across
+        # benefit units, a shared Winter Fuel Payment can change a landlord's
+        # property allowance election. Keep the whole household together.
         without_earnings = income_tax_with_inputs_zeroed(
             person.simulation,
             period,
             employed_earnings_sources(parameters, period) + ["self_employment_income"],
         )
-        return where(affected, without_earnings, without_employment)
+        return where(
+            person.household.any(self_employed), without_earnings, without_employment
+        )
 
 
 class pension_credit_employment_income_tax(Variable):
@@ -146,8 +167,8 @@ class pension_credit_employment_income_tax(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        added = person(PRE_CHARGE_TAX, period) - person(
-            "pension_credit_income_tax_without_employment_income", period
+        added = person(PRE_CHARGE_TAX, period) - tax_without_earnings(
+            person, period, parameters, employment_only=True
         )
         claimant_or_partner = person("is_claimant_or_partner", period)
         return max_(0, benunit.sum(added * claimant_or_partner))
@@ -172,8 +193,8 @@ class pension_credit_self_employment_income_tax(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        added = person(
-            "pension_credit_income_tax_without_employment_income", period
-        ) - person("pension_credit_income_tax_without_earnings", period)
+        added = tax_without_earnings(
+            person, period, parameters, employment_only=True
+        ) - tax_without_earnings(person, period, parameters)
         claimant_or_partner = person("is_claimant_or_partner", period)
         return max_(0, benunit.sum(added * claimant_or_partner))

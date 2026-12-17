@@ -1,1 +1,1 @@
-Pension Credit and other legacy benefits now keep each household’s tax deductions independent of other households. Pensioner Council Tax Reduction keeps supplied tax when excluding savings interest and other disregarded income.
+Legacy means tests now use actual tax for claims without earnings and keep supplied tax without wages for households with wages but no trade. Pensioner Council Tax Reduction accounts for both partners’ tax changes when excluding income.

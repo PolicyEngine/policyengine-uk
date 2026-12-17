@@ -6,6 +6,7 @@ from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
+    tax_without_earnings,
 )
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
@@ -54,17 +55,14 @@ def pensioner_income_tax_inputs(person, period, parameters, counted):
         + STEP_7_CHARGES
     )
     inputs = dict.fromkeys(excluded, np.zeros(person.count))
+    inputs.update(retained_receipts(person, period, counted))
     if counted:
-        tagged = person("part_2_capital_income", period) > 0
-        for name, amount in retained_receipts(person, period, counted).items():
-            if name == "miscellaneous_income":
-                # Only the trust share can be excluded.
-                amount = amount + person("legacy_benefits_miscellaneous_income", period)
-            if name not in inputs:
-                # Keep raw miscellaneous income and gross rent where there
-                # is no trust receipt, even if a means-test subtotal is supplied.
-                amount = where(tagged, amount, person(name, period))
-            inputs[name] = amount
+        # Only the trust share can be excluded. Keep the rest in its
+        # original tax base, where the trading allowance can still apply.
+        inputs["miscellaneous_income"] = (
+            person("legacy_benefits_miscellaneous_income", period)
+            + counted["miscellaneous_income"]
+        )
     return inputs
 
 
@@ -103,8 +101,8 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "the uncounted income above it. The "
         "formula subtracts the calculated tax on excluded receipts and "
         "charges from tax without earnings for units with Part 2 income "
-        "or a supplied assessment without earnings. Where neither partner "
-        "has a trade, this includes supplied tax without employed earnings."
+        "or a supplied assessment. Each partner's share can be negative. "
+        "The deduction floors their sum at zero."
     )
     definition_period = YEAR
     unit = GBP
@@ -132,8 +130,28 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         benunit = person.simulation.populations["benunit"]
         members = person("is_council_tax_reduction_applicant_or_partner", period)
 
+        # Only the applicant's and partner's earnings enter this claim.
+        # Removing someone else's trade can move a Child Benefit charge
+        # onto the applicant. The scheme excludes that charge.
         tax_name = "pension_credit_income_tax_without_earnings"
-        actual = person(tax_name, period)
+        actual = tax_without_earnings(person, period, parameters)
+        supplied = supplied_tax_input(person, tax_name, period) is not None
+        if not supplied:
+            self_employed = person("self_employment_income", period) != 0
+            trade = benunit.project(benunit.any(members & self_employed))
+            if self_employed.any():
+                actual = where(
+                    trade,
+                    actual,
+                    tax_without_earnings(
+                        person, period, parameters, employment_only=True
+                    ),
+                )
+            wages_removed = "pension_credit_income_tax_without_employment_income"
+            if supplied_tax_input(person, wages_removed, period) is not None:
+                supplied = ~trade
+        if supplied_tax_input(person, PRE_CHARGE_TAX, period) is not None:
+            supplied = True
 
         sources = (
             PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES + ["part_2_capital_income"]
@@ -143,49 +161,51 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         )
         if not has_source.any():
             return actual
-
-        # Keep partners together for Marriage Allowance. Where the assessment
-        # was supplied, remove only the tax the excluded receipts add to it.
-        # Tax without wages is also tax without earnings for a claim with no trade.
-        exclude = benunit.any(has_source)
-        if supplied_tax_input(person, tax_name, period) is not None:
-            adjust = exclude
-        else:
-            adjust = benunit.any(
-                members & (person("part_2_capital_income", period) > 0)
-            )
-            if adjust.any():
-                adjust &= benunit("council_tax_reduction_pensioner", period)
-            wages_removed = "pension_credit_income_tax_without_employment_income"
-            if supplied_tax_input(person, wages_removed, period) is not None:
-                trade = benunit.any(
-                    members & (person("self_employment_income", period) != 0)
-                )
-                adjust |= exclude & ~trade
-
-        tax = actual
-        if adjust.any():
-            # Rebuild both bases so a supplied subtotal cannot fix the tax
-            # on excluded receipts. Keep any retained Part 2 income.
-            counted, _ = ctr_part_2_income(benunit, period)
+        # Keep the tax as it stands, supplied or calculated, for a unit with
+        # nothing to leave out. Partners stay together for Marriage Allowance.
+        recalculated = benunit.project(benunit.any(has_source))
+        counted, _ = ctr_part_2_income(benunit, period)
+        if counted or (recalculated & supplied).any():
             earnings = employed_earnings_sources(parameters, period) + [
                 "self_employment_income"
             ]
             full = calculated_tax(
                 person, period, dict.fromkeys(earnings, np.zeros(person.count))
             )
-            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
-            retained = calculated_tax(person, period, inputs)
-            adjusted = max_(0, actual - (full - retained))
-            tax = where(benunit.project(adjust), adjusted, actual)
 
-        recalculate = exclude & ~adjust
-        if recalculate.any():
-            ordinary = person_variable_with_inputs(
-                person.simulation,
-                period,
-                pensioner_income_tax_inputs(person, period, parameters, {}),
-                PRE_CHARGE_TAX,
-            )
-            tax = where(benunit.project(recalculate), ordinary, tax)
-        return tax
+            def excluded_tax(receipts):
+                inputs = pensioner_income_tax_inputs(
+                    person, period, parameters, receipts
+                )
+                return full - calculated_tax(person, period, inputs)
+
+            if counted:
+                # Keep the means-test subtotal and retained trust receipts
+                # together for both partners, only in the tagged claim.
+                tagged = benunit.project(
+                    benunit("council_tax_reduction_pensioner", period)
+                    & benunit.any(
+                        members & (person("part_2_capital_income", period) > 0)
+                    )
+                )
+                adjusted = actual - excluded_tax(counted)
+                # Calculated tax on retained receipts cannot fall below
+                # zero, even if a non-claimant's trade moved a charge.
+                # A supplied assessment needs both signed partner effects.
+                adjusted = where(supplied, adjusted, max_(0, adjusted))
+                actual = where(tagged, adjusted, actual)
+                recalculated &= ~tagged
+            adjust = recalculated & supplied
+            if adjust.any():
+                actual = where(adjust, actual - excluded_tax({}), actual)
+                recalculated &= ~adjust
+            if not recalculated.any():
+                return actual
+
+        ordinary = person_variable_with_inputs(
+            person.simulation,
+            period,
+            pensioner_income_tax_inputs(person, period, parameters, {}),
+            PRE_CHARGE_TAX,
+        )
+        return where(recalculated, ordinary, actual)

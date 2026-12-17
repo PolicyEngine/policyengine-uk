@@ -264,81 +264,67 @@ EARNINGS_DISREGARDS = {
 EARNINGS = ["employment_income", "self_employment_income"]
 
 
+TAX_RESULTS = [
+    "pension_credit_income_tax_without_earnings",
+    "pension_credit_self_employment_income_tax",
+    "pension_credit_employment_income_tax",
+    "pension_credit_self_employment_deductions",
+    "legacy_means_test_deducted_income_tax",
+    "national_insurance",
+    "housing_benefit_net_earnings",
+    "income_support_net_earnings",
+    "esa_exempt_work_earnings",
+    "council_tax_reduction_income_tax_on_other_counted_income",
+    "council_tax_reduction_tax_deduction",
+    "rent_a_room_income_tax_without_earnings",
+    "pension_credit",
+    "housing_benefit",
+    "council_tax_reduction",
+    "income_support",
+] + MEANS_TEST_INCOMES
+
+
 @st.composite
-def tax_unit(draw):
+def tax_unit(draw, supplied):
     age = PENSION_AGE if draw(st.booleans()) else WORKING_AGE
-    adult = st.fixed_dictionaries(
-        dict(
-            age=age,
-            employment_income=st.integers(0, 20_000),
-            self_employment_income=st.one_of(st.just(0), st.integers(1, 16_000)),
-            private_pension_income=st.integers(0, 20_000),
-            savings_interest_income=st.one_of(st.just(0), st.integers(1, 8_000)),
-            pension_credit_income_tax_without_employment_income=st.integers(0, 4_000),
-        )
+    fields = dict(
+        age=age,
+        employment_income=st.integers(0, 20_000),
+        self_employment_income=st.one_of(st.just(0), st.integers(1, 16_000)),
+        private_pension_income=st.integers(0, 20_000),
+        savings_interest_income=st.one_of(st.just(0), st.integers(1, 8_000)),
+        sublet_income=st.sampled_from([0, 3_751, 7_500, 8_000, 12_000]),
     )
-    return draw(st.lists(adult, min_size=1, max_size=2))
+    if supplied:
+        fields.update(
+            pension_credit_income_tax_without_employment_income=st.integers(0, 4_000),
+            rent_a_room_income_tax_after_reductions=st.integers(0, 1_000),
+        )
+    return draw(st.lists(st.fixed_dictionaries(fields), min_size=1, max_size=2))
+
+
+@st.composite
+def tax_households(draw):
+    # Core accepts one array per input. Both households supply the same
+    # assessments, or both leave the model to calculate them.
+    unit = tax_unit(draw(st.booleans()))
+    return draw(unit), draw(unit)
 
 
 @pytest.fixture(scope="module")
-def tax_system():
+def tax_results():
     # Share only the rules. Each comparison builds fresh populations and holders.
-    return CountryTaxBenefitSystem()
-
-
-@settings(max_examples=6, deadline=None, derandomize=True)
-@given(tax_unit(), tax_unit(), st.booleans())
-# The trader's profit must not change the employee's tax without wages.
-# Nor should a trust receipt in the second home make the first person's
-# means-test subtotal replace raw receipts in a tax calculation.
-@example(
-    [
-        dict(
-            age=72,
-            employment_income=500,
-            private_pension_income=14_070,
-            savings_interest_income=1,
-            legacy_benefits_miscellaneous_income=4_000,
-            pension_credit_income_tax_without_employment_income=350,
-        )
-    ],
-    [
-        dict(
-            age=72,
-            self_employment_income=1,
-            other_investment_income=1,
-            part_2_capital_income=1,
-            pension_credit_income_tax_without_employment_income=0,
-        )
-    ],
-    True,
-)
-def test_other_households_cannot_change_deductions_or_awards(
-    tax_system, first, second, supplied
-):
-    variables = [
-        "pension_credit_self_employment_income_tax",
-        "pension_credit_employment_income_tax",
-        "pension_credit_self_employment_deductions",
-        "legacy_means_test_deducted_income_tax",
-        "national_insurance",
-        "housing_benefit_net_earnings",
-        "income_support_net_earnings",
-        "esa_exempt_work_earnings",
-        "council_tax_reduction_income_tax_on_other_counted_income",
-        "council_tax_reduction_tax_deduction",
-        "pension_credit",
-        "housing_benefit",
-        "council_tax_reduction",
-        "income_support",
-    ] + MEANS_TEST_INCOMES
+    system = CountryTaxBenefitSystem()
+    year = 2026
 
     def results(*units):
-        year = 2026
         inputs = situation(
             [
                 dict(
-                    members=[("adult", person) for person in adults],
+                    members=[
+                        ("adult" if person["age"] >= 18 else "child", person)
+                        for person in people
+                    ],
                     region="SOUTH_EAST",
                     tenure="RENT_FROM_COUNCIL",
                     rent=7_000,
@@ -346,38 +332,197 @@ def test_other_households_cannot_change_deductions_or_awards(
                     reported=True,
                     universal_credit=0,
                 )
-                for adults in units
+                for people in units
             ],
             year,
         )
         for unit in inputs["benunits"].values():
             unit["claims_all_entitled_benefits"] = {year: True}
+        for home in inputs["households"].values():
+            home["council_tax"] = {year: 2_000}
+            home["local_authority"] = {year: "MAIDSTONE"}
         for person in inputs["people"].values():
-            del person["marriage_allowance"]  # Allow effects on a partner's tax.
-            if person["age"][year] < 65:
+            person.pop("marriage_allowance", None)
+            if 18 <= person["age"][year] < 65:
                 person["care_hours"] = {year: 35}
                 person["would_claim_carers_allowance"] = {year: False}
-            # Core accepts a whole input array for a variable and period.
-            if not supplied:
-                del person["pension_credit_income_tax_without_employment_income"]
         builder = SimulationBuilder()
         builder.set_default_period(year)
         try:
-            sim = builder.build_from_dict(tax_system, inputs)
-            return {name: sim.calculate(name, year).copy() for name in variables}
+            sim = builder.build_from_dict(system, inputs)
+            return {
+                name: np.array(sim.calculate(name, year), copy=True)
+                for name in TAX_RESULTS
+            }
         finally:
             # Core links the system back to its most recent simulation.
-            tax_system.simulation = None
+            system.simulation = None
 
-    a, b = results(first), results(second)
-    for joined, left, right in (
-        (results(first, second), a, b),
-        (results(second, first), b, a),
-    ):
-        for name in variables:
+    return results
+
+
+@settings(max_examples=6, deadline=None, derandomize=True)
+@given(tax_households(), st.none())
+@example(
+    (
+        [
+            dict(
+                age=72,
+                employment_income=500,
+                private_pension_income=14_070,
+                savings_interest_income=1,
+                legacy_benefits_miscellaneous_income=4_000,
+                pension_credit_income_tax_without_employment_income=350,
+                rent_a_room_income_tax_after_reductions=100,
+            )
+        ],
+        [
+            dict(
+                age=72,
+                self_employment_income=1,
+                other_investment_income=1,
+                part_2_capital_income=1,
+                sublet_income=9_000,
+                pension_credit_income_tax_without_employment_income=0,
+                rent_a_room_income_tax_after_reductions=300,
+            )
+        ],
+    ),
+    # No trade, no tax on the £1 interest. £350 on the pension and
+    # £50 on wages. The rent tax is supplied even without receipts.
+    dict(
+        pension_credit_self_employment_income_tax=0,
+        council_tax_reduction_income_tax_on_other_counted_income=350,
+        council_tax_reduction_tax_deduction=400,
+        rent_a_room_income_tax_without_earnings=100,
+    ),
+)
+@example(
+    (
+        [dict(age=72, private_pension_income=14_070, sublet_income=8_000)],
+        [dict(age=40, employment_income=20_000)],
+    ),
+    # The pension uses the allowance. Rent tax is 20% × (£8,000 - £7,500).
+    dict(rent_a_room_income_tax_without_earnings=100),
+)
+def test_other_households_cannot_change_deductions_or_awards(
+    tax_results, households, expected
+):
+    first, second = households
+    a, b = tax_results(first), tax_results(second)
+    for name, value in (expected or {}).items():
+        np.testing.assert_allclose(a[name], [value], atol=0.01, rtol=0, err_msg=name)
+    for left, right, units in ((a, b, (first, second)), (b, a, (second, first))):
+        joined = tax_results(*units)
+        for name in TAX_RESULTS:
             np.testing.assert_array_equal(
                 joined[name], np.concatenate([left[name], right[name]]), err_msg=name
             )
+
+
+def test_missing_assessment_for_an_earner_counts_as_zero(tax_results):
+    employee = [
+        dict(
+            age=72,
+            private_pension_income=14_070,
+            employment_income=500,
+            savings_interest_income=1,
+        )
+    ]
+    trader = [
+        dict(
+            age=72,
+            self_employment_income=1,
+            pension_credit_income_tax_without_employment_income=0,
+        )
+    ]
+    # Core fills the employee's missing entry with zero. With wages to
+    # remove, this is indistinguishable from supplying zero deliberately.
+    # £400 of tax on wages leaves just £100 of the £260 disregard usable.
+    alone = tax_results(employee)
+    together = tax_results(employee, trader)
+    for name, calculated, missing in (
+        ("pension_credit_income_tax_without_earnings", 300, 0),
+        ("pension_credit_employment_income_tax", 100, 400),
+        ("pension_credit_income", 13_910, 14_070),
+    ):
+        assert alone[name][0] == calculated
+        assert together[name][0] == missing
+
+
+def test_unsupplied_tax_and_awards_match_main(tax_results):
+    """Frozen 2026 results from origin/main (add7cf04c0), without tax inputs."""
+    pensioner = dict(age=72, private_pension_income=14_070)
+    results = tax_results(
+        [dict(pensioner, savings_interest_income=8_000)],
+        [
+            dict(age=70, private_pension_income=16_500, savings_interest_income=53_500),
+            dict(age=44, self_employment_income=80_000),
+            dict(age=3),
+        ],
+        [
+            dict(
+                pensioner,
+                miscellaneous_income=4_000,
+                legacy_benefits_miscellaneous_income=0,
+            ),
+            dict(pensioner, other_investment_income=1, part_2_capital_income=1),
+        ],
+        [
+            dict(
+                age=72,
+                private_pension_income=12_000,
+                savings_interest_income=6_000,
+                would_claim_marriage_allowance=True,
+            ),
+            dict(pensioner, would_claim_marriage_allowance=True),
+        ],
+        [
+            dict(pensioner, self_employment_income=1_100),
+            dict(pensioner, employment_income=1_000, dividend_income=5_500),
+        ],
+        [dict(pensioner, sublet_income=8_000)],
+    )
+    expected = {
+        "pension_credit_income_tax_without_earnings": [
+            1_000,
+            15_821,
+            0,
+            0,
+            1_100,
+            300,
+            0,
+            300,
+            300,
+            837.50,
+            400,
+        ],
+        "pension_credit_employment_income_tax": [0, 0, 0, 0, 200, 0],
+        "pension_credit_self_employment_income_tax": [0, 0, 0, 0, 220, 0],
+        "council_tax_reduction_income_tax_on_other_counted_income": [
+            300,
+            786,
+            0,
+            0,
+            300,
+            300,
+            138,
+            48,
+            300,
+            300,
+            400,
+        ],
+        "council_tax_reduction_tax_deduction": [300, 786, 600, 186, 800, 400],
+        "rent_a_room_income_tax_without_earnings": [0] * 10 + [100],
+        "pension_credit": [0] * 6,
+        "housing_benefit": [6_702.30, 3_312.55, 2_576.23, 3_206.73, 1_302.23, 2_243.30],
+        "council_tax_reduction": [1_908.40, 1_729.60, 478.84, 810.04, 202.84, 536.40],
+        "income_support": [0] * 6,
+    }
+    for name, values in expected.items():
+        np.testing.assert_allclose(
+            results[name], values, atol=0.01, rtol=0, err_msg=name
+        )
 
 
 def calculate_with_taxes(units, year, variables, **kwargs):

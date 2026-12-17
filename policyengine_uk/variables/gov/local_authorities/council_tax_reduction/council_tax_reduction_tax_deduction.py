@@ -9,6 +9,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     DECISION,
     PRE_CHARGE_TAX,
     person_variable_with_inputs_zeroed,
+    tax_without_earnings,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
@@ -232,20 +233,20 @@ class council_tax_reduction_tax_deduction(Variable):
         # Each branch of income tax is read only where a scheme uses it.
         if (without_universal_credit | pensioner_scheme).any():
             tax_without_employment = total(
-                person("pension_credit_income_tax_without_employment_income", period)
+                tax_without_earnings(person, period, parameters, employment_only=True)
             )
         else:
             tax_without_employment = tax
         tax_on_employed_earnings = max_(0, tax - tax_without_employment)
 
         if with_universal_credit.any():
-            tax_without_earnings = total(
-                person("pension_credit_income_tax_without_earnings", period)
+            tax_after_removing_earnings = total(
+                tax_without_earnings(person, period, parameters)
             )
         else:
-            tax_without_earnings = tax
+            tax_after_removing_earnings = tax
         uc_deduction = (
-            max_(0, tax - tax_without_earnings)
+            max_(0, tax - tax_after_removing_earnings)
             + class_1
             + total(add(person, period, ["ni_class_2", "ni_class_4"]))
         )
@@ -266,7 +267,9 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            tax_on_other_counted_income = total(deductible)
+            # Marriage Allowance can move tax between partners. Apply the
+            # floor to the joint deduction after combining both effects.
+            tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
             inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
             disregarded_pension_tax = tax_on_disregarded_income(
@@ -277,7 +280,7 @@ class council_tax_reduction_tax_deduction(Variable):
                 deductible,
             )
             tax_on_other_counted_income -= min_(
-                max_(0, tax_on_other_counted_income),
+                tax_on_other_counted_income,
                 max_(0, total(disregarded_pension_tax)),
             )
             # The formula prices the English and Welsh notional tax with

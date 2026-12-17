@@ -3,6 +3,7 @@ from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     person_variable_with_inputs_zeroed,
+    tax_without_earnings,
 )
 
 
@@ -43,7 +44,7 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
     )
 
     def formula(person, period, parameters):
-        income_tax = person("pension_credit_income_tax_without_earnings", period)
+        income_tax = tax_without_earnings(person, period, parameters)
         # Zero the same earnings as pension_credit_income_tax_without_earnings,
         # so both taxes describe the same world without earnings.
         sources = employed_earnings_sources(parameters, period) + [
