@@ -1,0 +1,16 @@
+description: Scotland sets this amount as the relevant rent from which a lease premium loses the nil rate band under the Land and Buildings Transaction Tax.
+values:
+  # Land and Buildings Transaction Tax starts on 1 April 2015. Before then the
+  # limit is infinite, so the rule never applies; the LBTT scales are empty
+  # then, and Stamp Duty Land Tax in Scotland is not modelled.
+  2003-07-10: .inf
+  2015-04-01: 1_000
+metadata:
+  unit: currency-GBP
+  economy: false
+  label: LBTT lease premium nil rate band rent limit
+  reference:
+  - title: Land and Buildings Transaction Tax (Scotland) Act 2013 schedule 19 paragraph 9(2)
+    href: https://www.legislation.gov.uk/asp/2013/11/schedule/19/paragraph/9
+  - title: Revenue Scotland LBTT60052 Tax chargeable on consideration other than rent
+    href: https://revenue.scot/taxes/land-buildings-transaction-tax/lbtt-legislation-guidance/lease-transactions-technical-guidance/lbtt6005-calculation-tax-chargeable-lease
