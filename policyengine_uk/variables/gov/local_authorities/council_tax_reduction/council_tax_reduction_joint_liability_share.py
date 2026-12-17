@@ -56,7 +56,7 @@ def _default_scheme_excludes_student(person, period):
 
 
 def is_student_excluded_from_council_tax_reduction(person, period):
-    """Whether the student's own scheme excludes them from a joint claim."""
+    """Use the scheme of the student's benefit unit to test their exclusion."""
     excluded = _default_scheme_excludes_student(person, period)
     if not excluded.any():
         return excluded
@@ -77,10 +77,11 @@ def oxford_working_age_scheme(benunit, period):
 
 
 def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False):
-    """Each family's part of an amount split equally between the people
-    jointly liable for the council tax: those people marked by
-    ``joint_occupier``, or everyone in the household. ``of_the_tax`` is for
-    the council tax, which Oxford splits differently from a deduction."""
+    """Use the scheme of the claim being assessed to decide which students
+    count when splitting the bill or a deduction. Split the amount among
+    those jointly liable in the household, limited to the people marked by
+    ``joint_occupier`` if supplied. Oxford splits the tax (``of_the_tax``)
+    differently from a deduction."""
     # SI 2012/2885 Sch 1 para 7(3)-(4) and para 8(5); the Welsh and
     # Scottish schemes have the same wording.
     person = benunit.members
@@ -151,7 +152,15 @@ class council_tax_reduction_joint_liability_share(Variable):
         "scheme counts students. Pensioner claims in Newham follow the "
         "national student exclusion. A student must meet the Pension Credit "
         "age test personally and satisfy the benefit conditions to count as "
-        "a pensioner. The student exclusion covers higher "
+        "a pensioner. For a full-time student of Pension Credit age who is "
+        "an independent tenant, the model checks only their own benefits "
+        "and misses any benefits paid to their partner. For an applicant "
+        "or partner who studies full time, council_tax_reduction_pensioner "
+        "can ignore a Universal Credit award when all claimants have reached "
+        "Pension Credit age, even outside the statutory exceptions. For an "
+        "independent tenant, the model does not disregard Universal Credit "
+        "awards under regulation 60A or during the relevant period "
+        "(Merton paragraph 3(3)). The student exclusion covers higher "
         "education (in_HE) and full-time study recorded through "
         "current_education or in_FE. Oxford's "
         "working-age scheme leaves the applicant's own partner out of the "
