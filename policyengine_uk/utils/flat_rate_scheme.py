@@ -118,7 +118,10 @@ def _exact_turnover(firm, period, parameters, flat_rate_turnover):
     ``scale``). It is exact where each supply is under £131,072, which
     single precision holds to the penny; above that, the stored supply may
     already have lost its pennies. A share or rate with a denominator above
-    MAX_DENOMINATOR is taken at the nearest fraction that has one."""
+    MAX_DENOMINATOR is taken at the nearest fraction that has one. The
+    products are double precision, so the test is exact for rates and shares
+    with small denominators, such as the statutory 2%, 20% and 5%; very large
+    denominators can take them past 2**53 and lose exactness."""
     vat = parameters.gov.hmrc.vat
     standard_rate = _fraction(vat.standard_rate)
     reduced_rate = _fraction(vat.reduced_rate)
