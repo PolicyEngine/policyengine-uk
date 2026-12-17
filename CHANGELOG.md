@@ -1,3 +1,10 @@
+## [3.8.1] - 2026-12-17
+
+### Fixed
+
+- Northern Ireland Housing Benefit now applies the extra bedroom rules for qualifying carers and children who cannot share because of disability from 20 February 2017. A supplied child qualification still counts in any year. Qualifying carers are exempt from the shared rate from that date. In Great Britain, the carer bedroom starts on 1 April 2013 and the exemption on 4 December 2013.
+
+
 ## [3.8.0] - 2026-12-17
 
 ### Added
