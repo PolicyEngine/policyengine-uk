@@ -10,7 +10,8 @@ class income_support_applicable_income(Variable):
     label = "Relevant income for Income Support means test"
     documentation = (
         "The claimant's and partner's income for Income Support, including "
-        "statutory sick, maternity and paternity pay, spousal maintenance and "
+        "statutory sick, maternity and paternity pay, spousal maintenance, "
+        "miscellaneous income outside Part 2 capital and "
         "tariff income from capital, less the income tax on that income, "
         "National Insurance, half of pension contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
@@ -62,6 +63,7 @@ class income_support_applicable_income(Variable):
             "employment_income",
             "self_employment_income",
             "private_pension_income",
+            "legacy_benefits_miscellaneous_income",
             "legacy_benefits_home_letting_income",
             # Employer statutory pay is other income (regs 35(2)(b), 40(1)).
             "statutory_sick_pay",

@@ -4,6 +4,7 @@ import re
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date, timedelta
+from decimal import Decimal
 from functools import lru_cache, partial
 from pathlib import Path
 from io import BytesIO
@@ -3215,6 +3216,11 @@ def wages_in_the_model(content):
     )
 
 
+def penny(level):
+    """Round the published decimal independently of the importer's fractions."""
+    return round(Decimal(str(level)) * 100) / 100
+
+
 def table_anchor(workbook):
     """The rate a parameter file would hold for a test table: the table's
     level in the year its note names, to the nearest penny, from April that
@@ -3222,7 +3228,7 @@ def table_anchor(workbook):
     line = compute_level_growth(workbook)[NLW_PATH].line
     return LevelAnchor(
         date(line.set_until, 4, 1),
-        round(line.levels[line.set_until] / 0.01) / 100,
+        penny(line.levels[line.set_until]),
         NLW_UPRATING,
     )
 
@@ -3606,15 +3612,14 @@ def test_a_comment_names_the_penny_the_model_projects():
         (13.525, 1352, "13.52"),
         (13.535, 1354, "13.54"),
         (2.675, 268, "2.68"),
+        (1.015, 102, "1.02"),
         (13.5250001, 1353, "13.53"),
         (1e-100, 0, "0.00"),
     ],
 )
 def test_level_text_writes_the_penny_check_s_penny(level, pennies, text):
-    """level_text and the penny check both use nearest_units. Dividing
-    £13.525, £13.535 and £2.675 by £0.01 gives half-penny floats, which
-    round() takes to the even penny. Formatting £13.525 and £2.675 to two
-    places gives £13.53 and £2.67."""
+    """The comment and penny check round decimal ties to the even penny,
+    including £1.015, where float division falls just below 101.5."""
     assert nearest_units(level, 0.01) == pennies
     assert level_text(level, 0.01) == text
 
@@ -3785,6 +3790,11 @@ def test_the_series_rounds_as_the_rates_it_projects():
     )
 
 
+def test_projected_rate_rounds_a_half_penny_after_indexing():
+    # £1.50 × 0.29 is exactly £0.435. Float multiplication loses the tie.
+    assert projected_rate_units({2025: 1.0, 2026: 0.29}, 2025, 1.5, 2026, 0.01) == 44
+
+
 @settings(max_examples=60, deadline=None, derandomize=True)
 @given(
     growth=st.dictionaries(
@@ -3796,6 +3806,7 @@ def test_the_series_rounds_as_the_rates_it_projects():
     offset=st.integers(0, 8),
     rate=st.floats(min_value=0.5, max_value=2000, allow_nan=False),
 )
+@example(growth={2010: 0.000095, 2028: 0.0}, offset=0, rate=3.0)
 def test_the_importer_projects_rates_as_the_model_does(growth, offset, rate):
     """Differential, on generated series (up to 12 years from 2010 to 2030,
     each growing -20% to +30% in millionths) and rates (50p to £2,000):
@@ -3814,7 +3825,9 @@ def test_the_importer_projects_rates_as_the_model_does(growth, offset, rate):
     assert set(wages) == set(range(set_until + 1, max(model) + 1))
     for year in wages:
         units = projected_rate_units(index, set_until, rate, year, 0.01)
-        assert units * 0.01 == wages[year], year
+        # Core 3.49.8 converts the exact penny amount to float. Earlier
+        # versions multiplied by a float penny, e.g. 3.0100000000000002.
+        assert wages[year] in (units / 100, units * 0.01), year
 
 
 def test_the_builder_decides_where_the_index_ends():
@@ -4317,9 +4330,6 @@ def test_the_model_projects_the_published_levels_to_the_penny(
     rate = table_anchor(workbook).rate
     wages = model_wages(values, set_until, rate)
 
-    def penny(level):
-        return round(level / 0.01) * 0.01
-
     for year in years:
         if year > set_until:
             assert wages[year] == pytest.approx(penny(published[year]), abs=1e-9)
@@ -4406,9 +4416,9 @@ def test_a_table_after_the_rate_set_keeps_every_penny(
     event("written")
     wages = uprated_wages(fixture_index(rendered, NLW_PATH), anchor)
     for offset, level in enumerate(levels):
-        assert wages[first_year + offset] == pytest.approx(
-            round(level / 0.01) * 0.01, abs=1e-9
-        ), first_year + offset
+        assert wages[first_year + offset] == pytest.approx(penny(level), abs=1e-9), (
+            first_year + offset
+        )
 
 
 def test_a_tail_that_rounds_the_level_index_to_zero_is_refused():

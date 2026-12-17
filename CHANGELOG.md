@@ -1,3 +1,79 @@
+## [3.6.11] - 2026-12-17
+
+### Fixed
+
+- The model now counts a carer whose net earnings are a penny a week over the Carer's Allowance earnings limit as over it in 2020-21 to 2024-25, and in the years projected from 2034-35. Rounding in single precision had counted them as within it.
+
+
+## [3.6.10] - 2026-12-16
+
+### Fixed
+
+- Households with miscellaneous income now have it counted alongside its tax for Income Support, Housing Benefit, Pension Credit and Council Tax Reduction. This stops extra income from increasing awards just because its tax was deducted.
+
+
+## [3.6.9] - 2026-12-16
+
+### Fixed
+
+- Correct Universal Credit housing cost contributions for 2015–16 to 2018–19, and prevent errors in Universal Credit and Housing Benefit bedroom calculations for years before the rules they read.
+
+
+## [3.6.8] - 2026-12-16
+
+### Fixed
+
+- Property wealth now includes directly owned UK land, overseas property and other real estate. The last two are new inputs, `overseas_property_value` and `other_property_value`, and every means test that counts household property reads them. Pension Credit now adds land and property, other than the main residence, to a financial-only capital report. Before, the report replaced them. Household land now applies each region's land share to residential, non-residential and other real estate rather than to `property_wealth`, and adds directly owned UK land at full value. This changes household land only for a dataset that stores its own `property_wealth`: on policyengine-uk-data 1.58.1 it rises from about £5,113bn to £5,521bn ([measurement](https://github.com/PolicyEngine/policyengine-uk/pull/2688#issuecomment-6449462413)). A household whose region is unknown now gets the average land share rather than none.
+
+
+## [3.6.7] - 2026-12-16
+
+### Fixed
+
+- Apply the June 2023 childcare limits for Scottish Council Tax Reduction applicants who receive Universal Credit. The model spreads charges uniformly from 1 April to 31 March, rounds the weekly charge to the nearest penny with halves up, and applies each limit for the days it covers. Negative charges give no childcare deduction. In a reform dictionary, a single date or month changes only that day or month for these limits, without an annual parameter warning. A bare year starts on 6 April. Use both dates to change a full Scottish year, for example 2025-04-01.2026-03-31.
+
+
+## [3.6.6] - 2026-12-16
+
+### Fixed
+
+- Use stored carbon intensities when sector aggregates are missing and calculate only the emissions each carbon charge needs. Use carried UK sector spending when any component is nonzero, preserving zero emissions and offsetting signed spending, and correct the food and non-alcoholic beverage label. Honour neutralised footprints and any footprints, shares or weights supplied during spending calculations. Reject negative or non-finite household weights when calculating weighted emissions, corporate wealth or UK totals for household extracts.
+
+
+## [3.6.5] - 2026-12-16
+
+### Changed
+
+- Require policyengine-core 3.49.12 or later and lock it; 3.49.12 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Preserve cached parameter values when probing reforms and round OBR wage projections to the nearest penny using exact decimal inputs.
+
+
+## [3.6.4] - 2026-12-15
+
+### Fixed
+
+- Apply the weekly Housing Benefit payment minimum before averaging within-year awards, testing it in exact pence, and round each joint tenant's weekly non-dependant deduction share to the nearest penny.
+
+
+## [3.6.3] - 2026-12-15
+
+### Fixed
+
+- Corrected the additional Class 1 National Insurance rate for ordinary employees, salary sacrifice, ESA exempt work earnings and Universal Credit’s optional employee deduction so that 3.25% applies only to paydays from 6 April to 5 November 2022.
+
+
+## [3.6.2] - 2026-12-15
+
+### Fixed
+
+- Value share-like capital by asset type in the six DWP capital assessments (Universal Credit, Pension Credit, Housing Benefit, Income Support, income-based JSA and income-related ESA). Directly held shares, and any `corporate_wealth` a dataset does not itemise, take the 10% sale-expense deduction. Unit trusts count at full value (ADM H1673-H1674), as does the survey's combined unit and investment trust bucket, an approximation for its investment trusts. Stocks and shares ISAs count at their full withdrawal value, a reading that rests on ADM H1656 saying nothing about costs of sale.
+- The six DWP assessments apply sale-expense deductions to their configured sources and use supplied secured debts for three property and land categories. Asset-specific debts within a category, share encumbrances and cross-collateralised charges are outside this representation. UC continues to omit standalone land from its configured sources. Adds a land secured-debt input. The five legacy assessments use it and the two existing property-debt inputs when they count those assets. Council Tax Reduction uses land debt on its household route. UC rounds half up to the nearest penny. HB permits this where appropriate, and the model applies it on its own assessment. Savings-credit-only HB uses Pension Credit’s capital assessment. The model rounds capital down for Income Support, income-based JSA and income-related ESA under baseline policy. Pension Credit compares both capital candidates under the active entitlement calculation and rounds up only when that increases the award. Missing capital stays missing without preventing the comparison for other units. The assessments deduct secured debt before rounding the net value, recover itemised holdings before valuing their share-like capital, and apply their penny rounding to Lifetime ISA surrender values, including supplied or reformed values. UC removes disregarded company holdings from the gross shares backing them before valuing the remainder. Reporting and non-reporting units share the same gross holding budget. A complete capital override deducts the change in assessed share value after removing a backed holding. UC also supports property-only sale-expense reforms.
+- Add up the capital that councils test against a limit in exact pennies: a couple's trust capital, the retained Equitable Life payments that Welsh councils count with it, and the savings and trust capital of a Scottish pensioner. A total of exactly £10,000 or £16,000 no longer counts as more than the limit.
+
+
 ## [3.6.1] - 2026-12-15
 
 ### Fixed
