@@ -29,6 +29,7 @@ from policyengine_core.variables import Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.entities import Firm
+from policyengine_uk.utils.flat_rate_scheme import flat_rate_liability
 from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
     _vat_under_reform_rules_at_baseline_rates,
 )
@@ -391,3 +392,146 @@ def test_a_neutralised_expected_income_takes_away_the_exception():
     ]
     assert weighted_vat_change(simulation) == pytest.approx(123_200, abs=0.1)
     assert change_total(simulation) == pytest.approx([123_200, 123_200], abs=0.1)
+
+
+class firm_vat_flat_rate_liability(Variable):
+    """The model's own liability, in a formula of another code object."""
+
+    entity = Firm
+    definition_period = ANNUAL
+    value_type = float
+
+    def formula(firm, period, parameters):
+        return flat_rate_liability(
+            firm,
+            period,
+            firm("firm_flat_rate_percentage", period),
+            firm("firm_flat_rate_turnover", period),
+        )
+
+
+class same_liability_reform(Reform):
+    def apply(self):
+        self.update_variable(firm_vat_flat_rate_liability)
+
+
+class firm_flat_rate_turnover(Variable):
+    """Turnover without zero-rated and exempt supplies."""
+
+    entity = Firm
+    definition_period = ANNUAL
+    value_type = float
+    adds = [
+        "firm_standard_rated_supplies",
+        "firm_reduced_rated_supplies",
+        "firm_output_vat",
+    ]
+
+
+class turnover_reform(Reform):
+    def apply(self):
+        self.update_variable(firm_flat_rate_turnover)
+
+
+class firm_vat_liability_if_registered(Variable):
+    entity = Firm
+    definition_period = ANNUAL
+    value_type = float
+
+    def formula(firm, period, parameters):
+        return np.zeros(firm.count)
+
+
+class no_liability_reform(Reform):
+    def apply(self):
+        self.update_variable(firm_vat_liability_if_registered)
+
+
+def test_a_redefinition_that_keeps_the_law_leaves_a_rate_reform_at_0():
+    """The liability given again in the same terms, with a 25% standard
+    rate, changes only the rate, which household vat carries."""
+    simulation = Microsimulation(
+        dataset=dataset(), reform=(VAT_RATE_REFORM, same_liability_reform)
+    )
+    assert weighted_vat_change(simulation) != pytest.approx(0, abs=1)
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_percentage_reform_with_a_rate_reform_counts_the_percentage_at_baseline_rates():
+    """10% in place of 12% on the baseline's 120,000: -2,400 x (5 + 11)."""
+    simulation = Microsimulation(
+        dataset=dataset(), reform=(VAT_RATE_REFORM, percentage_reform)
+    )
+    assert change_total(simulation) == pytest.approx([-38_400, -38_400], abs=0.1)
+
+
+def test_a_redefined_turnover_reaches_the_total():
+    """With 10,000 of zero-rated supplies, firms 1 and 3 have 130,000 of
+    turnover at baseline: firm 1's 2,450 of relevant goods is under 2,600,
+    so it pays 16.5% x 130,000 = 21,450, and firm 3 pays 12% x 130,000 -
+    3,000 = 12,600. Leaving the zero-rated supplies out gives 120,000: firm
+    1 is no longer a limited cost trader (2,450 is not under 2,400) and pays
+    14,400, and firm 3 pays 11,400. -7,050 x 5 - 1,200 x 11 = -48,450."""
+    data = dataset()
+    data.firm["firm_zero_rated_supplies"] = [10_000.0, 10_000.0, 10_000.0]
+    simulation = Microsimulation(dataset=data, reform=turnover_reform)
+    change = weighted_vat_change(simulation)
+    assert change == pytest.approx(-48_450, abs=0.1)
+    assert change_total(simulation) == pytest.approx([change, change], abs=0.1)
+
+
+def test_a_redefined_liability_if_registered_reaches_the_total():
+    """No liability for registered firms takes away all of their VAT."""
+    simulation = Microsimulation(dataset=dataset(), reform=no_liability_reform)
+    change = weighted_vat_change(simulation)
+    assert change == pytest.approx(-(5 * 14_400 + 7 * 300_000 + 11 * 11_400), abs=1)
+    assert change_total(simulation) == pytest.approx([change, change], abs=1)
+
+
+def test_a_rate_reform_keeps_a_partly_supplied_percentage_at_0():
+    """Firm 1 supplies 10%; firms 2 and 3 do not, so they keep the computed
+    12%. A rate reform alone leaves the total at 0."""
+    data = dataset()
+    data.firm["firm_flat_rate_percentage"] = [0.10, np.nan, np.nan]
+    simulation = Microsimulation(dataset=data, reform=VAT_RATE_REFORM)
+    assert np.asarray(
+        simulation.baseline.calculate("firm_flat_rate_percentage", YEAR)
+    ) == pytest.approx([0.10, 0.12, 0.12])
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def boundary_dataset() -> UKSingleYearDataset:
+    """Three firms on the scheme at the limited cost trader boundary: 2,400
+    of relevant goods on 120,000.10 of turnover (limited cost); 2,400.02 on
+    120,001.00, 2% exactly (not); and 3,000 on 150,000.01 (limited cost)."""
+    data = dataset()
+    data.firm["firm_standard_rated_supplies"] = [100_000.0, 100_000.45, 125_000.0]
+    data.firm["firm_zero_rated_supplies"] = [0.10, 0.46, 0.01]
+    data.firm["firm_input_vat"] = [0.0, 0.0, 0.0]
+    data.firm["firm_uses_flat_rate_scheme"] = [True, True, True]
+    data.firm["firm_flat_rate_relevant_goods_supplied"] = [True, True, True]
+    data.firm["firm_flat_rate_relevant_goods_expenditure"] = [
+        2_400.0,
+        2_400.02,
+        3_000.0,
+    ]
+    data.firm["firm_flat_rate_capital_goods_input_vat"] = [0.0, 0.0, 0.0]
+    return data
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [
+        VAT_RATE_REFORM,
+        {"gov.hmrc.vat.registration.threshold": {ALWAYS: 85_000}},
+    ],
+)
+def test_firms_at_the_limited_cost_boundary_add_nothing_to_another_reform(reform):
+    """At baseline rates the firms keep their limited cost trader status
+    under a reform of the VAT rate (worked out in a branch at baseline
+    rates) or of registration (which leaves them registered)."""
+    simulation = Microsimulation(dataset=boundary_dataset(), reform=reform)
+    assert simulation.baseline.calculate(
+        "firm_flat_rate_limited_cost_trader", YEAR
+    ).tolist() == [True, False, True]
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.01)

@@ -1,1 +1,1 @@
-The limited cost trader test compares relevant-goods spending, in whole pennies, with the unrounded 2% of turnover, so 2,400 is below 2% of 120,000.10.
+The limited cost trader test compares relevant-goods spending with the unrounded 2% of turnover, worked out exactly from supplies to the penny and output VAT at the VAT rates, so 2,400 is below 2% of 120,000.10 and 2,400.02 is not below 2% of 120,001.00; it is exact where each supply is under £131,072, which single precision holds to the penny.
