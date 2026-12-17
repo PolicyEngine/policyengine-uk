@@ -53,6 +53,16 @@ If either member qualifies only because a hospital stay suspended a disability
 benefit, the couple can get one severe disability rate under
 [Schedule 4 paragraphs 6(5) and 11(2)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4).
 
+For ESA, a commercial lodger paying the claimant or partner does not block
+the premium. The same applies to a resident landlord the couple pays and
+to members of either the lodger's or the landlord's household. Close
+relatives of the claimant or partner cannot use these exclusions
+([regulation 71(3)](https://www.legislation.gov.uk/uksi/2008/794/regulation/71)).
+The model uses the benefit unit for each such household. It assumes a
+commercial agreement between unrelated people when a lodging payment
+is recorded without more information. The relationship and agreement
+inputs can override those assumptions.
+
 `esa_income_mixed_age_limit` counts the couple's pensions, benefits, spousal
 maintenance, rent from letting part of their home, other income and ESA
 tariff income. It treats positive miscellaneous receipts as countable once,
