@@ -392,6 +392,23 @@ def scotland_mandatory_reliefs(firm, period, parameters) -> ArrayLike:
     )
 
 
+def scotland_hospitality_reliefs(firm, period, parameters) -> ArrayLike:
+    """Scottish retail, hospitality and leisure relief of one property in each
+    group (scotland_hospitality_relief), after the Bonus Scheme or charitable
+    relief."""
+    rates = parameters(period).gov.hmrc.business_rates
+    facts = characteristics(firm, period)
+    bills = bills_before_other_reliefs(firm, period, parameters)
+    earlier_reliefs = scotland_mandatory_reliefs(firm, period, parameters)
+    return scotland_hospitality_relief(
+        rates,
+        facts,
+        property_values(firm, period, facts),
+        bills,
+        max_(bills - earlier_reliefs, 0),
+    )
+
+
 def scotland_base_year_multiplier(base_year, value: ArrayLike) -> ArrayLike:
     """Scottish poundage in 2022-23, the base year of the 2023 scheme."""
     return base_year.basic + select(
