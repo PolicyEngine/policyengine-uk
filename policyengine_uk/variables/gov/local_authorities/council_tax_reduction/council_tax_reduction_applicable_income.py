@@ -99,7 +99,10 @@ class council_tax_reduction_applicable_income(Variable):
         "less the tax uncounted rent would bear without earnings "
         "(rent_a_room_income_tax_without_earnings). This covers all home "
         "letting on the Universal Credit route and disregarded payments from "
-        "non-dependants under the other working-age rules."
+        "non-dependants under the other working-age rules. Where the "
+        "London working-age disregard applies without Universal Credit, "
+        "paragraphs 61 and 62 replace the actual tax and contributions on "
+        "self-employed profit with notional amounts."
     )
     definition_period = YEAR
     unit = GBP
@@ -425,10 +428,8 @@ class council_tax_reduction_applicable_income(Variable):
         pension_contributions = add_for_members(
             benunit, period, ["pension_contributions"], members
         ) * benunit("council_tax_reduction_pension_contribution_deduction_rate", period)
-        # The income tax and National Insurance each scheme allows: on earnings
-        # only in Scotland's working-age scheme, on income taken into account
-        # in the pensioner schemes, and in the other schemes what the legacy
-        # means tests deduct (council_tax_reduction_tax_deduction).
+        # The tax deduction includes the scheme's allowance for tax and
+        # National Insurance on self-employed profit.
         tax = benunit("council_tax_reduction_tax_deduction", period)
         # SI 2012/2885 Sch 1 para 17(9) and Sch 4; WSI 2013/3029 Sch 1 para
         # 11(9) and Sch 3; SSI 2012/319 reg 31(8) and Sch 2 cover pensioners.

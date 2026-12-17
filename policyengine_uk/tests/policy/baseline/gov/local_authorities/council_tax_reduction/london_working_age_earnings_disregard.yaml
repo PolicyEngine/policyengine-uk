@@ -1,5 +1,95 @@
 # Each scheme applies Schedule 7 to net earnings (para 52(2)) and net
 # self-employed profits (para 61(2)). The examples use 52 weeks per year.
+- name: Merton disregards exempt trade profits alongside contributory ESA and a pension
+  # Para 62 and Sch 7 para 12. The trade bears no notional tax or NI.
+  # At 12 hours, 10,400 / 52 = 200 is below the exempt work limit of
+  # 203.50. That leaves 4,000 + 8,570 = 12,570, all within the allowance.
+  period: 2026
+  input:
+    age: 60
+    weekly_hours: 12
+    self_employment_income: 10_400
+    esa_contrib_reported: 4_000
+    esa_includes_support_component: true
+    private_pension_income: 8_570
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 12_570
+    council_tax_reduction_tax_deduction: 0
+    council_tax_reduction_working_age_earnings_disregard: 10_400
+
+- name: Merton taxes the pension separately from a trade above the trading allowance
+  # Paras 61 and 62 and Sch 7 para 11. The profit bears no notional tax
+  # or NI. Pension tax is 20% x (15,340 - 12,570) = 554.
+  # Assessed income is 1,300 - 52 x 5 + 15,340 - 554 = 15,826.
+  period: 2026
+  input:
+    age: 60
+    self_employment_income: 1_300
+    private_pension_income: 15_340
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 15_826
+    council_tax_reduction_tax_deduction: 554
+
+- name: Newham applies basic rate tax and caps Class 4 on a large profit
+  # Para 62. Tax is 20% x (60,270 - 12,570) = 9,540 and Class 4 is
+  # 6% x (50,270 - 12,570) = 2,262. Sch 7 para 11 leaves
+  # 60,270 - 11,802 - 52 x 5 = 48,208.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    weekly_hours: 12
+    self_employment_income: 60_270
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_applicable_income: 48_208
+    council_tax_reduction_tax_deduction: 11_802
+
+- name: Kingston deducts the tax added by wages when the worker also trades
+  # Para 52(3). Pay adds 3,486 - 486 = 3,000 tax and Class 1 of
+  # 8% x (15,000 - 52 x 241.73) = 194.40. The trade under para 62
+  # and the pension each fall below the allowance when assessed alone.
+  # Sch 7 para 11 leaves 30,000 - 3,194.40 - 52 x 5 = 26,545.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    weekly_hours: 12
+    employment_income: 15_000
+    self_employment_income: 5_000
+    private_pension_income: 10_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: KINGSTON_UPON_THAMES
+  output:
+    council_tax_reduction_applicable_income: 26_545.60
+    council_tax_reduction_tax_deduction: 3_194.40
+
+- name: Merton counts childcare when the partner receives incapacity benefit
+  # Para 58(10)(h)(i) includes higher-rate short-term incapacity benefit.
+  # Sch 7 paras 8 and 18. Pay of 10,000 falls short of 9,100 for care
+  # plus 52 x (10 + 17.10) = 10,509.20 in total. Only 52 x 10 applies.
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 10_000, weekly_hours: 30}
+      partner: {age: 42, incapacity_benefit_reported: 4_000}
+      child: {age: 5, childcare_expenses: 9_100}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 520
+
 - name: Merton counts a single worker's earnings after tax, NI and the weekly disregard
   # Tax = 20% x (21,000 - 12,570) = 1,686. NI = 8% x (16,000 - 12,570)
   # = 274.40. Sch 7 para 11 leaves 21,000 - 1,686 - 274.40 - 52 x 5.

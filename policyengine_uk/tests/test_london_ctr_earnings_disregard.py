@@ -41,6 +41,27 @@ def households():
     )
 
 
+def test_london_tax_deduction_with_and_without_a_trade(households):
+    claim = households.clone(clone_tax_benefit_system=False)
+    age = claim.calculate("age", YEAR)
+    claim.set_input("employment_income", YEAR, (age == 40) * 15_000)
+    # Only the Kingston employee has a partner, who trades.
+    claim.set_input("self_employment_income", YEAR, (age == 38) * 1_300)
+    pensions = claim.calculate("private_pension_income", YEAR)
+    claim.set_input("private_pension_income", YEAR, pensions + (age == 38) * 15_340)
+    legacy = claim.clone(clone_tax_benefit_system=False)
+    legacy.set_input("local_authority", YEAR, ["WESTMINSTER"] * len(COUNCILS))
+
+    deduction = "council_tax_reduction_tax_deduction"
+    actual = claim.calculate(deduction, YEAR)
+    legacy_deduction = legacy.calculate(deduction, YEAR)
+    # Para 52(3) preserves tax and Class 1 on pay in all three families.
+    # Para 62 replaces 20% x 1,300 = 260 tax on the partner's trade
+    # with nil. The pension alone uses the full personal allowance.
+    np.testing.assert_array_equal(actual[:2], legacy_deduction[:2])
+    assert actual[2] == pytest.approx(legacy_deduction[2] - 260, abs=0.01)
+
+
 @settings(
     max_examples=8,
     deadline=None,

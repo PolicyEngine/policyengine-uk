@@ -90,6 +90,7 @@ def _london_childcare_charges(
     # Attribute the incapacity to the partner who is not working.
     incapacity_benefits = [
         "attendance_allowance",
+        "incapacity_benefit",
         "sda",
         "dla",
         "pip",
@@ -134,6 +135,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "activity component or the support component also qualifies. The "
         "model uses a contributory ESA award with a limited capability "
         "decision or a support component to identify main-phase ESA. "
+        "When a partner's contributory ESA ends and only National Insurance "
+        "credits for limited capability for work remain, the model can give "
+        "the couple £10 a week instead of £20 under Schedule 3 paragraphs "
+        "18 and 21 and Schedule 7 paragraph 4(2). "
         "In Scotland the £20 also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
@@ -157,8 +162,12 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "the worker must meet the disability or ESA condition to qualify "
         "through that route. In Scotland from April 2022 only employed "
         "earnings count. The London schemes count eligible childcare when "
-        "a working parent's partner is incapacitated. The model assumes "
-        "qualifying care and uses annual ages for the September cut-offs. "
+        "a working parent's partner is incapacitated. Merton paragraph "
+        "58(10)(h), Newham 58B(11)(h) and Kingston 58(11)(h) include long-term "
+        "and higher-rate short-term incapacity benefit. The model records "
+        "one amount, so it also counts the excluded lower short-term rate. "
+        "The model assumes qualifying care and uses annual ages for the "
+        "September cut-offs. "
         "The London schemes extend the age limit for blindness or a listed "
         "disability benefit, including DLA care and PIP daily living. "
         "It does not track work before leave, custody or hospital stays "
