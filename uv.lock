@@ -2195,7 +2195,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.49.12"
+version = "3.49.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dpath" },
@@ -2216,9 +2216,9 @@ dependencies = [
     { name = "standard-imghdr" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/81/48274051dbc1ea342cf75ce2928aa2bcc1a621ef0d0f6a2bdbb2e15b1a77/policyengine_core-3.49.12.tar.gz", hash = "sha256:dc3c28c9fbda9e312167a35607231eabefb83e2cfd336718a841f91fa5570b6b", size = 1370278, upload-time = "2026-12-15T19:04:41.094Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c5/79/444e3a9f081564b074882de39cac44d9d53d18bba08d30ab2721ac3f8638/policyengine_core-3.49.19.tar.gz", hash = "sha256:76b6a11f50d6ff8046448e1bbfaf8e333d2908676cde8e0e9e27e0c08348a611", size = 1384072, upload-time = "2026-12-17T05:05:50.761Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/25/74/b87fc8cd8791149b2d52dd8c1a7e30b2b0b440c5850e010e9a0c37c4ab1c/policyengine_core-3.49.12-py3-none-any.whl", hash = "sha256:df6022479a9c8c9bafd3527bfbf534bca3dea4191a29ca086a584a1a2754d948", size = 452936, upload-time = "2026-12-15T19:04:39.547Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/09/ee4eb5f045f490a5a7b0f81e6941d12f9485cbb75a9a3f5b3497a8d48841/policyengine_core-3.49.19-py3-none-any.whl", hash = "sha256:9d054009fd1de41bd22c959bedb70465137d5431558eb359e1b5fc7177745108", size = 456231, upload-time = "2026-12-17T05:05:48.976Z" },
 ]
 
 [[package]]
@@ -2259,7 +2259,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", specifier = ">=3.49.12" },
+    { name = "policyengine-core", specifier = ">=3.49.19" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },
