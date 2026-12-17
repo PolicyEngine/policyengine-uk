@@ -337,3 +337,71 @@
     housing_benefit_LHA_allowed_bedrooms: 3
     housing_benefit_LHA_category: D
     housing_benefit_LHA_rate: 5298.80
+
+- name: A Belfast foster parent's Housing Benefit award covers one bedroom in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &belfast_award
+    people:
+      claimant:
+        age: 40
+        is_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home: &belfast_award_home
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_PRIVATELY
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    # The claimant already gets Housing Benefit. With no income or capital
+    # the award is the maximum rent (SR 2006/405 reg 14D), because the rent
+    # of £7,800 is above both rates. Belfast B pays £83.65 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit: 4349.80
+
+- name: A Belfast foster parent's Housing Benefit award covers two bedrooms in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *belfast_award
+  output:
+    # Reg 14D(3A)(b) adds a bedroom. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 4806.88
+
+- name: A Belfast foster parent aged 30 gets a Housing Benefit award at the shared rate in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &young_belfast_award
+    people:
+      claimant:
+        age: 30
+        is_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+        housing_benefit_shares_accommodation: false
+    households:
+      home: *belfast_award_home
+  output:
+    # Reg 14D(2)(a)(i). Belfast A pays £42.15 × 52.
+    housing_benefit_LHA_category: A
+    housing_benefit: 2191.80
+
+- name: A Belfast foster parent aged 30 gets a Housing Benefit award for two bedrooms in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *young_belfast_award
+  output:
+    # A qualifying carer isn't a young individual, so reg 14D(3) and
+    # (3A)(b) give two bedrooms. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_category: C
+    housing_benefit: 4806.88
