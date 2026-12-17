@@ -25,8 +25,8 @@ independently.
    eligible under the student rules. This includes a grandparent heading
    a family whose claimant and partner are 17-year-old parents. Everyone
    liable is 18 or over (LGFA 1992 s.6(5)) and in the head's family or a
-   sharer family. Here liability is joint when another rent-sharing family
-   has an adult, even if the student rules prevent them from claiming.
+   sharer family. Here the model treats liability as joint when another
+   rent-sharing family has an adult, students included.
    A family claims exactly when at least one liable member meets the
    student rules for that claim.
 3. Simulated reductions: no family outside the claimants gets one, and a
@@ -275,7 +275,8 @@ def test_claimant_invariants(population):
     has_adult = np.zeros(claimant.size, dtype=bool)
     np.logical_or.at(has_adult, facts["benunit"], facts["age"] >= 18)
     # No independent tenants are generated. A rent sharer under 18 cannot
-    # share council tax liability (LGFA 1992 s 6(5)). A liable student can.
+    # share council tax liability (LGFA 1992 s 6(5)). The model counts a
+    # liable student as sharing it.
     joint = per_household(sharer & has_adult, facts) > 0
     assert np.array_equal(joint, calc(sim, "council_tax_reduction_claims_are_joint"))
     assert not np.any(claimant & ~has_adult)
