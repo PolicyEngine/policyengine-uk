@@ -571,6 +571,19 @@ It draws `n` households with replacement, each with probability proportional to 
 
 The simulation's `baseline` and `dataset` are replaced with copies cut down to the same households; the objects they held before are left as they were. The `dataset` holds the rows of the dataset the simulation was built from, so it holds whole years only and does not include values set with `set_input` after the simulation was built. The same `seed` always draws the same households.
 
+### Recorded birthday months
+
+With the standard input carry-over settings, a population dataset's recorded
+`months_since_last_birthday` continues to apply beyond its projected years.
+Sampling households then preserves each retained person's recorded birthday
+position, including the value used to calculate their State Pension. A later
+input replaces the earlier observation; a future-only input does not apply
+backwards.
+
+The recorded value identifies the position within the year. `date_of_birth`
+also uses the person's modelled age for that year. Data without an applicable
+birthday observation retains the existing weighted birthday draw.
+
 ## Debugging simulations
 
 When simulations don't behave as expected:
