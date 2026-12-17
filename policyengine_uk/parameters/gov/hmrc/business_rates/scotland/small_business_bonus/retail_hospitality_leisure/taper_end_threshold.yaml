@@ -1,0 +1,14 @@
+description: Scotland limits Small Business Bonus Scheme relief for a retail, hospitality or leisure property to rateable values below this amount.
+# Announced in the Scottish Budget 2027-28 from 1 April 2027, not yet law.
+# The shape of the taper from the full relief threshold is an assumption
+# until the regulations are made: 25% falling evenly to nothing here, as in
+# the other bands.
+values:
+  2027-04-01: 21_000
+metadata:
+  label: Scotland SBBS retail, hospitality and leisure taper end threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Scottish Budget 2027-28, chapter 2, after Table 2.12 (announced, not yet law)
+      href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

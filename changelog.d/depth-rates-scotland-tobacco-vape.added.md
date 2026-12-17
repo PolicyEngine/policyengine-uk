@@ -1,0 +1,1 @@
+Scottish tobacco and vape shop exclusion for firms: new input firm_is_tobacco_or_vape_shop (default false) takes such a shop out of the Small Business Bonus Scheme and retail, hospitality and leisure relief from 2027-28, as announced in the Scottish Budget 2027-28 (not yet law). The Budget also removes Fresh Start relief from these shops; the model has no Fresh Start relief.

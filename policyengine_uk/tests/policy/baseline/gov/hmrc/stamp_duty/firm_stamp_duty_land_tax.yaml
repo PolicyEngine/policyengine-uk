@@ -128,3 +128,15 @@
     firm_property_transaction_tax: [39_500, 38_500, 37_750]
     firm_tax: [39_500, 38_500, 37_750]
     firm_only_tax: [39_500, 38_500, 37_750]
+
+- name: Case 12, lease rent does not remove the 0% band from a premium.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_non_residential_consideration: [100_000, 200_000]
+    firm_non_residential_lease_annual_rent: [25_000, 25_000]
+  output:
+    # Sch 5 para 9A was omitted from 17 March 2016 (Finance Act 2016
+    # s.127(11)-(12)): 0, and 2% x 50,000 = 1,000.
+    firm_stamp_duty_land_tax: [0, 1_000]

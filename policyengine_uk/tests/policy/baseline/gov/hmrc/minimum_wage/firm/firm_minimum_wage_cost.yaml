@@ -135,3 +135,118 @@
   output:
     # 12.71 x 1,000 = 12,710 - 0 = 12,710 (not 17,710).
     firm_minimum_wage_cost: [12_710]
+
+# Younger-worker and apprentice blocks (NMW Regulations 2015 regs. 4A and
+# 5), read at 30 April. 2026-27: 18 to 20 £10.85, under 18 £8.00,
+# apprentice £8.00 (and adult £12.71). 2016-17: under 18 £3.87, 18 to 20
+# £5.30, apprentice £3.30. 2023-24: 18 to 20 £7.49, adult £10.42.
+
+- name: Case 10, each block is topped up to its own rate and the shortfalls add.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000]
+    firm_low_paid_18_to_20_hours: [1_000]
+    firm_low_paid_18_to_20_paybill: [10_000]
+    firm_low_paid_apprentice_hours: [1_000]
+    firm_low_paid_apprentice_paybill: [7_500]
+    firm_low_paid_hours: [1_000]
+    firm_low_paid_paybill: [12_000]
+  output:
+    # 18 to 20: 10.85 x 1,000 = 10,850 - 10,000 = 850;
+    # apprentices: 8.00 x 1,000 = 8,000 - 7,500 = 500;
+    # adults: 12.71 x 1,000 = 12,710 - 12,000 = 710. 850 + 500 + 710.
+    firm_minimum_wage_cost: [2_060]
+    firm_paybill_after_minimum_wage: [102_060]
+
+- name: Case 11, each younger-worker or apprentice block on its own.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000, 100_000, 100_000]
+    firm_low_paid_under_18_hours: [1_000, 0, 0]
+    firm_low_paid_under_18_paybill: [7_000, 0, 0]
+    firm_low_paid_18_to_20_hours: [0, 1_000, 0]
+    firm_low_paid_18_to_20_paybill: [0, 10_000, 0]
+    firm_low_paid_apprentice_hours: [0, 0, 1_000]
+    firm_low_paid_apprentice_paybill: [0, 0, 7_500]
+  output:
+    # Under 18: 8.00 x 1,000 = 8,000 - 7,000 = 1,000;
+    # 18 to 20: 10,850 - 10,000 = 850; apprentices: 8,000 - 7,500 = 500.
+    firm_minimum_wage_cost: [1_000, 850, 500]
+    firm_paybill_after_minimum_wage: [101_000, 100_850, 100_500]
+
+- name: Case 12, the under-18 and apprentice blocks take their own rates where they differ.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_under_18_hours: [1_000]
+    firm_low_paid_under_18_paybill: [3_500]
+    firm_low_paid_18_to_20_hours: [1_000]
+    firm_low_paid_18_to_20_paybill: [5_000]
+    firm_low_paid_apprentice_hours: [1_000]
+    firm_low_paid_apprentice_paybill: [3_000]
+  output:
+    # Under 18: 3.87 x 1,000 = 3,870 - 3,500 = 370;
+    # 18 to 20: 5.30 x 1,000 = 5,300 - 5,000 = 300;
+    # apprentices: 3.30 x 1,000 = 3,300 - 3,000 = 300. 370 + 300 + 300.
+    firm_minimum_wage_cost: [970]
+
+- name: Case 13, a block paid above its rate costs nothing and offsets no other block.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_18_to_20_hours: [1_000, 1_000]
+    firm_low_paid_18_to_20_paybill: [11_000, 11_000]
+    firm_low_paid_apprentice_hours: [0, 1_000]
+    firm_low_paid_apprentice_paybill: [0, 7_500]
+  output:
+    # 18 to 20: 10,850 - 11,000 floored at 0; the 150 surplus does not
+    # reduce the apprentices' 8,000 - 7,500 = 500.
+    firm_minimum_wage_cost: [0, 500]
+
+- name: Case 14, the new blocks default to 0 and leave the adult-only cost unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000]
+    firm_low_paid_hours: [1_000]
+    firm_low_paid_paybill: [12_000]
+  output:
+    firm_low_paid_under_18_hours: [0]
+    firm_low_paid_18_to_20_hours: [0]
+    firm_low_paid_apprentice_hours: [0]
+    firm_low_paid_under_18_paybill: [0]
+    firm_low_paid_18_to_20_paybill: [0]
+    firm_low_paid_apprentice_paybill: [0]
+    # 12.71 x 1,000 = 12,710 - 12,000 = 710, as before the blocks existed.
+    firm_minimum_wage_cost: [710]
+    firm_paybill_after_minimum_wage: [100_710]
+
+- name: Case 15, the prior-year Employment Allowance estimate prices the blocks at last year's rates.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [1_600_000, 1_600_000]
+    firm_employees: [100, 100]
+    firm_low_paid_hours: [20_000, 20_000]
+    firm_low_paid_paybill: [200_000, 200_000]
+    firm_low_paid_18_to_20_hours: [0, 1_000]
+    firm_low_paid_18_to_20_paybill: [0, 7_000]
+  output:
+    # 2023-24 rules: adults 10.42 x 20,000 = 208,400 - 200,000 = 8,400;
+    # 13.8% x (1,608,400 - 100 x 9,100) = 96,379.20, as with no blocks.
+    # The second firm adds 7.49 x 1,000 = 7,490 - 7,000 = 490:
+    # 13.8% x (1,608,890 - 910,000) = 96,446.82.
+    firm_prior_year_secondary_class_1_liabilities: [96_379.2, 96_446.82]
+
+- name: Case 16, the blocks cost nothing before the October 2010 rates.
+  period: 2010
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_under_18_hours: [1_000]
+    firm_low_paid_18_to_20_hours: [1_000]
+    firm_low_paid_apprentice_hours: [1_000]
+  output:
+    # At 30 April 2010 neither the age bands nor the apprentice rate exist.
+    firm_minimum_wage_cost: [0]
