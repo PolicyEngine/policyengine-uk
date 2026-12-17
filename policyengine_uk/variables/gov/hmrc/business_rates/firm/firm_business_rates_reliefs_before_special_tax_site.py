@@ -42,7 +42,10 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "parking, sewage works, electronic communications apparatus, cash "
         "machines, beach huts, council, police or Crown property and that "
         "of not-for-profit bodies and clubs), which get relief here, the independent school exclusion from charitable "
-        "relief, discretionary top-ups and empty property relief. Retail, "
+        "relief, and discretionary top-ups. Empty property relief "
+        "(firm_empty_property_rates_exemption) follows WSI 2008/2499: 3 "
+        "months, 6 for qualifying industrial property, and the whole year "
+        "below £2,600. Retail, "
         "leisure and hospitality relief (2025-26 and 2026-27) is "
         "firm_wales_rhl_rates_relief, on the bill left after the other "
         "reliefs. "
@@ -133,8 +136,10 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         wales_sbrr = total_over_properties(
             facts, bills * wales_small_business_share(rates, facts, values)
         )
-        wales = where(facts.charity, charitable, wales_sbrr) + firm(
-            "firm_wales_rhl_rates_relief", period
+        wales = where(facts.charity, charitable, wales_sbrr) + add(
+            firm,
+            period,
+            ["firm_wales_rhl_rates_relief", "firm_empty_property_rates_exemption"],
         )
 
         scotland = add(
