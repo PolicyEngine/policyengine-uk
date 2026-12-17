@@ -1,3 +1,4 @@
+import re
 import warnings
 import pandas as pd
 import numpy as np
@@ -25,6 +26,7 @@ from policyengine_uk.data.savings_income_projection import (
     validate_savings_income_projection,
 )
 from policyengine_core.periods import period
+from policyengine_uk.utils.entity_ids import FIRM_ID_VARIABLE
 from policyengine_uk.utils.supplied_inputs import firm_input_mask
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
@@ -57,10 +59,62 @@ def _storable(firm: pd.DataFrame) -> pd.DataFrame:
     return firm.assign(**numbers) if numbers else firm
 
 
+# A firm table column named ``<firm variable>__<YYYY>`` gives the variable's
+# value from fiscal year YYYY onwards, under the variable's projection rule.
+# Firm inputs have no uprating, so today that rule carries it forward
+# unchanged.
+_YEAR_KEYED_COLUMN = re.compile(r"(.+)__(\d{4})")
+
+
+def year_keyed_column(column) -> tuple[str, int] | None:
+    """The variable name and first fiscal year of a firm table column named
+    ``<name>__<YYYY>``, or None for any other column."""
+    match = _YEAR_KEYED_COLUMN.fullmatch(str(column))
+    if match is None:
+        return None
+    return match.group(1), int(match.group(2))
+
+
+def firm_table_for_year(firm: pd.DataFrame | None, year: int) -> pd.DataFrame | None:
+    """``firm``, a firm table, as loaded for fiscal ``year``.
+
+    A keyed column ``<name>__<YYYY>`` gives the value from YYYY onwards, under
+    the variable's projection rule (today, carried forward unchanged: firm
+    inputs have no uprating). Each firm variable with year-keyed columns
+    takes the values of the one with the latest year at or before ``year``,
+    in place of its base column; with none, the base column stands. The
+    keyed columns are dropped. A table without keyed columns, or None, is
+    returned as it is. ``firm`` itself is not changed, so a saved dataset
+    keeps its keyed columns.
+    ``check_firm_table_columns`` checks the keyed columns."""
+    if firm is None:
+        return None
+    keyed = {
+        column: parsed
+        for column in firm.columns
+        if (parsed := year_keyed_column(column)) is not None
+    }
+    if not keyed:
+        return firm
+    latest = {}
+    for column, (name, from_year) in keyed.items():
+        if from_year <= year and (name not in latest or from_year > latest[name][1]):
+            latest[name] = (column, from_year)
+    resolved = firm.drop(columns=list(keyed))
+    for name, (column, _) in latest.items():
+        # The keyed column whole: a missing value runs the formula that year,
+        # as in a base column, rather than falling back to the base value.
+        resolved[name] = firm[column].to_numpy()
+    return resolved
+
+
 def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
     """Raise an error naming any column of a firm table that is another
     entity's variable: loading it would replace that entity's values. Columns
-    naming no variable are allowed, and loading skips them."""
+    naming no variable are allowed, and loading skips them.
+
+    A column named ``<name>__<YYYY>`` must key a firm variable other than
+    ``firm_id`` whose base column the table also gives."""
     variables = tax_benefit_system.variables
     misplaced = {
         col: variables[col].entity.key
@@ -74,6 +128,29 @@ def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
         raise ValueError(
             f"The firm table gives variables that are not firm variables: "
             f"{details}. Give them in their own entity's table."
+        )
+    problems = []
+    for column in firm.columns:
+        keyed = year_keyed_column(column)
+        if keyed is None:
+            continue
+        name = keyed[0]
+        if name == FIRM_ID_VARIABLE:
+            problems.append(f"'{column}' keys {FIRM_ID_VARIABLE}, which cannot change")
+        elif name not in variables:
+            problems.append(f"'{column}' keys '{name}', which is not a variable")
+        elif variables[name].entity.key != "firm":
+            problems.append(
+                f"'{column}' keys '{name}', a {variables[name].entity.key} variable"
+            )
+        elif name not in firm.columns:
+            problems.append(f"'{column}' has no base column '{name}'")
+    if problems:
+        raise ValueError(
+            "The firm table has year-keyed columns it cannot load: "
+            f"{'; '.join(problems)}. A column named <variable>__<YYYY> gives a "
+            "firm variable's value from fiscal year YYYY onwards, under the "
+            "variable's projection rule, beside the variable's own column."
         )
 
 
@@ -302,9 +379,10 @@ class UKSingleYearDataset:
     def validate(self, tax_benefit_system=None):
         """Check the tables hold no NaNs and the firm table, if any, gives
         only firm variables (or columns naming no variable, which loading
-        skips). A firm variable with a formula may hold NaNs: loading runs
-        the formula for those firms. ``tax_benefit_system`` defaults to the
-        baseline system."""
+        skips), and valid year-keyed columns (``check_firm_table_columns``).
+        A firm variable with a formula may hold NaNs, in its own column or a
+        year-keyed one: loading runs the formula for those firms.
+        ``tax_benefit_system`` defaults to the baseline system."""
         # Check for NaNs in the tables
         for df in self.tables:
             for col in df.columns:
@@ -319,8 +397,11 @@ class UKSingleYearDataset:
         check_firm_table_columns(self._firm, tax_benefit_system)
         variables = tax_benefit_system.variables
         for col in self._firm.columns:
+            # A year-keyed column follows its variable's rule.
+            keyed = year_keyed_column(col)
+            name = col if keyed is None else keyed[0]
             if self._firm[col].isna().any() and not (
-                col in variables and has_formula(variables[col])
+                name in variables and has_formula(variables[name])
             ):
                 raise ValueError(f"Column '{col}' contains NaN values.")
 

@@ -1,0 +1,1 @@
+Firm tables can give a firm variable's value from a later fiscal year in a year-keyed column, `<firm variable>__<YYYY>`, such as `firm_rateable_value__2026` for the 2026 rating list; loading resolves the column for each year and leaves tables without keyed columns unchanged.
