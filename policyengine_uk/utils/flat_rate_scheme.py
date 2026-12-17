@@ -1,12 +1,9 @@
 """The VAT flat rate scheme (VAT Regulations 1995 Part VIIA).
 
 Who may use it (regs 55L, 55M) and what a member owes (regs 55E, 55JB, 55K,
-55KA). Everything that depends on turnover takes ``flat_rate_turnover`` as an
-argument, because it moves with the VAT rates: firm_tax_change_total works
-out the reform's rules at the baseline's rates by passing the baseline's
-turnover. There, a variable the reform defines other than the baseline,
-including one it neutralises, is read from the reform as it stands, at the
-reform's rates, in place of the baseline's formula (``_reform_value_or``).
+55KA). firm_tax_change_total works out the reform's rules at the baseline's
+VAT rates in a branch of the reform with those rates, so these helpers read
+the rates from the parameters they are given.
 """
 
 from fractions import Fraction
@@ -76,20 +73,6 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     return within_limits & ~firm("firm_excluded_from_flat_rate_scheme", period)
 
 
-def flat_rate_scheme_eligible_at(firm, period, flat_rate_turnover):
-    """firm_flat_rate_scheme_eligible with another ``flat_rate_turnover``.
-    A supplied value stands, as does a reform's own (``_reform_value_or``)."""
-    period = period_(period)
-    return _reform_value_or(
-        firm,
-        "firm_flat_rate_scheme_eligible",
-        period,
-        meets_flat_rate_scheme_limits(
-            firm, period, _parameters_at(firm, period), flat_rate_turnover
-        ),
-    )
-
-
 def limited_cost_trader(firm, period, parameters, flat_rate_turnover):
     """Whether the firm is a limited cost trader (reg 55A(4)): from 1 April
     2017, and either computed from its spending on relevant goods, where
@@ -147,53 +130,6 @@ def flat_rate_liability(firm, period, percentage, flat_rate_turnover):
     capital goods over £2,000 (reg 55E). It can be negative, a repayment."""
     capital_goods = max_(firm("firm_flat_rate_capital_goods_input_vat", period), 0)
     return percentage * flat_rate_turnover - capital_goods
-
-
-def flat_rate_liability_at(firm, period, flat_rate_turnover):
-    """firm_vat_flat_rate_liability with another ``flat_rate_turnover``: the
-    limited cost trader test, the percentage and the liability all worked out
-    on it. A supplied value of firm_flat_rate_limited_cost_trader,
-    firm_flat_rate_percentage or firm_vat_flat_rate_liability stands, as does
-    the reform's own value of one it redefines or neutralises
-    (``_reform_value_or``)."""
-    period = period_(period)
-    parameters = _parameters_at(firm, period)
-    is_limited_cost_trader = _reform_value_or(
-        firm,
-        "firm_flat_rate_limited_cost_trader",
-        period,
-        limited_cost_trader(firm, period, parameters, flat_rate_turnover),
-    )
-    percentage = _reform_value_or(
-        firm,
-        "firm_flat_rate_percentage",
-        period,
-        flat_rate_percentage(firm, period, parameters, is_limited_cost_trader),
-    )
-    return _reform_value_or(
-        firm,
-        "firm_vat_flat_rate_liability",
-        period,
-        flat_rate_liability(firm, period, percentage, flat_rate_turnover),
-    )
-
-
-def _parameters_at(firm, period):
-    return firm.simulation.tax_benefit_system.get_parameters_at_instant(period.start)
-
-
-def _reform_value_or(firm, variable_name, period, computed):
-    """``computed``, which is what the baseline's formula for
-    ``variable_name`` gives, with the simulation's value of the variable
-    where that formula does not set it: for every firm if the simulation
-    defines the variable other than its baseline (``_redefined``), and
-    otherwise for the firms that supplied it."""
-    if _redefined(firm, variable_name, period):
-        return firm(variable_name, period)
-    supplied = supplied_for_firms(firm, variable_name, period)
-    if not supplied.any():
-        return computed
-    return where(supplied, firm(variable_name, period), computed)
 
 
 def _redefined(firm, variable_name, period):
