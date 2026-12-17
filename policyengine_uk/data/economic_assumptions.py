@@ -223,11 +223,18 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
-# its own wages, uses the estimate too (#2108).
+# its own wages, uses the estimate too (#2108). A UC migration assessment
+# belongs to the year its first assessment period starts (#1912).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "uc_migration_claim",
+        "uc_migration_first_assessment_start",
+        "uc_migration_income_deduction",
+        "uc_migration_indicative_amount",
+        "uc_migration_maximum_amount",
+        "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
     }
 )
