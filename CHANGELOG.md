@@ -1,3 +1,10 @@
+## [3.6.11] - 2026-12-17
+
+### Fixed
+
+- The model now counts a carer whose net earnings are a penny a week over the Carer's Allowance earnings limit as over it in 2020-21 to 2024-25, and in the years projected from 2034-35. Rounding in single precision had counted them as within it.
+
+
 ## [3.6.10] - 2026-12-16
 
 ### Fixed
