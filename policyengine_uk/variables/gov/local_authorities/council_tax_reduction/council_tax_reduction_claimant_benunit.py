@@ -22,14 +22,13 @@ class council_tax_reduction_claimant_benunit(Variable):
         "owned or rented) as that resident, and families liable for a share "
         "of the household's rent as jointly liable with the head's family. "
         "Each benefit unit can claim through a liable applicant or "
-        "partner aged 18 or over. An independent joint tenant can enter "
-        "the liability calculation through council_tax_reduction_liable_person. "
-        "The model applies the full-time student exclusion when families "
-        "share the rent or the council tax claims are joint. A rent sharer "
-        "can be too young to share council tax liability. "
-        "For joint owners in separate families, supply "
-        "council_tax_reduction_liable_person for each resident. The model "
-        "does not identify liability of non-resident owners."
+        "partner aged 18 or over. Explicit liability through "
+        "council_tax_reduction_liable_person identifies independent joint "
+        "tenants and joint owners in separate families. The scheme’s student "
+        "exclusion applies to the applicant and partner when families share "
+        "the rent or council tax liability. A rent sharer can be too young "
+        "to share council tax liability. The model does not identify "
+        "dwellings where a non-resident owner is liable."
     )
     definition_period = YEAR
     reference = (
@@ -53,7 +52,6 @@ class council_tax_reduction_claimant_benunit(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # Each family claims through a member liable for the council tax.
         liable = person("council_tax_reduction_liable_person", period)
         # Merton para 75(1) and Default Scheme para 75(1). A family can
         # share the rent even if none of its members is liable for council tax.

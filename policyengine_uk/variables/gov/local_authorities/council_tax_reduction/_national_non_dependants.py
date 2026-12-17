@@ -15,8 +15,10 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     disregarded_for_child_benefit,
-    is_full_time_student_non_dep,
     scottish_working_age_excludes_young_person,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_full_time_ctr_student,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
@@ -82,7 +84,7 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         is_scotland_scheme(country),
         is_wales_scheme(country),
     ]
-    full_time_student = is_full_time_student_non_dep(person, period)
+    full_time_student = is_full_time_ctr_student(person, period)
     # IS, income-based JSA, income-related ESA and SPC count for the person
     # they are payable to; Universal Credit for both joint claimants.
     on_pension_credit = person("is_on_pension_credit", period)

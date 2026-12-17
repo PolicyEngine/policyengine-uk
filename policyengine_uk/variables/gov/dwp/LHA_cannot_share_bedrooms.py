@@ -10,9 +10,10 @@ class LHA_cannot_share_bedrooms(Variable):
     label = "Universal Credit bedrooms for children and couples who cannot share"
     documentation = (
         "Additional bedrooms in the Universal Credit size criteria under the "
-        "disabled child and disabled person conditions. Disabled child "
-        "condition: each child in the renter's extended benefit unit who "
-        "cannot share a bedroom because of disability (see "
+        "disabled child and disabled person conditions. From 4 December 2013 "
+        "until 1 April 2017 only children could qualify for these rooms. "
+        "Disabled child condition: each child in the renter's extended "
+        "benefit unit who cannot share a bedroom because of disability (see "
         "is_child_who_cannot_share_bedroom) has a bedroom of their own and "
         "the other children share as usual; the additional bedrooms are as "
         "many as that takes beyond the rooms the children would otherwise "
@@ -76,6 +77,11 @@ class LHA_cannot_share_bedrooms(Variable):
         couple_member_cannot_share = benunit.any(
             person("is_member_of_couple_who_cannot_share_bedroom", period)
         )
+        # Read the claim tests only if someone qualifies: they need benefit
+        # rates the model doesn't have before 2015.
+        if not couple_member_cannot_share.any():
+            return disabled_child_rooms
+
         claims_as_single_person = benunit(
             "uc_member_of_couple_claims_as_single_person", period
         )

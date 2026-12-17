@@ -50,7 +50,7 @@ class non_dependant_normally_resides_with(Variable):
     )
 
 
-def _joint_occupier_families(benunit, period, ctr_sharers=None):
+def _joint_occupier_families(benunit, period, sharers=None):
     """Determine residence before checking who can bear the deduction.
 
     An excluded student who shares council tax liability is still a host
@@ -58,11 +58,10 @@ def _joint_occupier_families(benunit, period, ctr_sharers=None):
     to the head when the student is the only other occupier.
     """
     head_family = benunit("benunit_contains_household_head", period)
-    sharer = (
-        shares_rent_with_head(benunit, period) if ctr_sharers is None else ctr_sharers
-    )
-    has_sharers = benunit.any(benunit.members.household.any(benunit.project(sharer)))
-    return head_family, sharer, has_sharers
+    if sharers is None:
+        sharers = shares_rent_with_head(benunit, period)
+    has_sharers = benunit.any(benunit.members.household.any(benunit.project(sharers)))
+    return head_family, sharers, has_sharers
 
 
 def rent_shared_with_another_family(benunit, period):
@@ -73,12 +72,12 @@ def rent_shared_with_another_family(benunit, period):
     return has_sharers
 
 
-def _joint_occupiers_by_residence(benunit, period, ctr_sharers=None):
+def _joint_occupiers_by_residence(benunit, period, sharers=None):
     """Pairs of (residence value, whether each family is one of the joint
     occupiers a non-dependant with that value normally resides with)."""
     values = NonDependantResidence
     head_family, sharer, has_sharers = _joint_occupier_families(
-        benunit, period, ctr_sharers
+        benunit, period, sharers
     )
     return (
         (values.EVERY_JOINT_OCCUPIER, head_family | sharer),
@@ -126,7 +125,7 @@ def non_dependants_residing_with(benunit, period, non_dependant):
     return count
 
 
-def resides_with_every_joint_occupier(benunit, period, ctr_sharers=None):
+def resides_with_every_joint_occupier(benunit, period, sharers=None):
     """Whether the deduction is shared by all joint occupiers.
 
     For Council Tax Reduction each family's residence input also applies
@@ -136,17 +135,17 @@ def resides_with_every_joint_occupier(benunit, period, ctr_sharers=None):
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
     head_family, sharer, has_sharers = _joint_occupier_families(
-        benunit, period, ctr_sharers
+        benunit, period, sharers
     )
     every = (
         residence == NonDependantResidence.EVERY_JOINT_OCCUPIER
     ) | ~benunit.project(has_sharers)
-    if ctr_sharers is None:
+    if sharers is None:
         return every | benunit.project(head_family | sharer)
     return every
 
 
-def _deductions_by_residence(benunit, period, deductions, other_only, ctr_sharers=None):
+def _deductions_by_residence(benunit, period, deductions, other_only, sharers=None):
     """Pairs of (whether each family is one of the joint occupiers, one amount
     per person that those joint occupiers bear between them), for the
     non-dependants who normally reside with only some of the joint occupiers.
@@ -157,12 +156,10 @@ def _deductions_by_residence(benunit, period, deductions, other_only, ctr_sharer
     the other joint occupiers alone, even where the person also lives with the
     head."""
     residence = benunit.members.benunit("non_dependant_normally_resides_with", period)
-    source = deductions * ~resides_with_every_joint_occupier(
-        benunit, period, ctr_sharers
-    )
+    source = deductions * ~resides_with_every_joint_occupier(benunit, period, sharers)
     values = NonDependantResidence
     for value, joint_occupier in _joint_occupiers_by_residence(
-        benunit, period, ctr_sharers
+        benunit, period, sharers
     ):
         if value == values.EVERY_JOINT_OCCUPIER:
             continue

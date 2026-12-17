@@ -4,6 +4,8 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     has_earned_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_full_time_ctr_student,
+    is_full_time_student_non_dep as is_full_time_student_non_dep,
     joint_liability_part,
     shares_council_tax_with_head,
 )
@@ -13,9 +15,6 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     council_tax_reduction_deductions_by_residence,
     resides_with_every_joint_occupier,
-)
-from policyengine_uk.variables.household.demographic.highest_education import (
-    EducationType,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
@@ -81,13 +80,6 @@ def in_other_non_liable_family(person, period):
     )
 
 
-def is_full_time_student_non_dep(person, period):
-    # Enrolment is the model's proxy for full-time study.
-    return (person("current_education", period) != EducationType.NOT_IN_EDUCATION) | (
-        person("in_HE", period)
-    )
-
-
 def disregarded_for_child_benefit(person, period):
     # LGFA 1992 Sch 1 para 3 covers an adult "in respect of whom another
     # person is entitled to child benefit". Entitlement needs a claim
@@ -121,8 +113,9 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     person = benunit.members
     family_head = person("is_benunit_head", period)
     counted = family_head * benunit.project(family_amount)
-    # Keep every liable family for residence. joint_liability_part excludes
-    # students when dividing the deduction (Merton paras 29(5) and 30(5)).
+    # Merton paras 9(1), 29(5) and 30(5). A student can host a
+    # non-dependant even when the scheme excludes them from the split.
+    # Council tax liability includes independent tenants and joint owners.
     sharers = benunit.any(shares_council_tax_with_head(person, period))
     every = resides_with_every_joint_occupier(benunit, period, sharers)
     in_household = benunit.max(person.household.sum(counted * every))
@@ -136,7 +129,7 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
         period,
         counted,
         family_head * benunit.project(other_only),
-        sharers,
+        sharers=sharers,
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 
@@ -395,7 +388,7 @@ def normal_gross_income_non_dep_deduction(
         ctr.non_dep_deduction.amount.calc(max_(0, weekly_gross_income)),
         ctr.non_dep_deduction.amount.calc(0),
     )
-    full_time_student = is_full_time_student_non_dep(person, period)
+    full_time_student = is_full_time_ctr_student(person, period)
     # No deduction for a non-dependant "who is on" Income Support, State
     # Pension Credit, income-based JSA or income-related ESA (para 30(8)(a)).
     # A person is on income-based JSA or income-related ESA when it is payable

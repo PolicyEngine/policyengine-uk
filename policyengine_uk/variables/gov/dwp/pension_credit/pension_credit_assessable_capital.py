@@ -50,7 +50,10 @@ class pension_credit_assessable_capital(Variable):
         "own benunit and only for its claimant or partner (is_claimant_or_partner), "
         "and excludes dependants' capital. It subtracts the ISA balances from the "
         "household capital before allocating the remainder. A nonnegative "
-        "`pension_credit_reported_capital` replaces the unit's calculated capital. The "
+        "`pension_credit_reported_capital` replaces the whole assessment. Otherwise a "
+        "nonnegative `benunit_reported_capital` replaces the financial sources only, "
+        "and the formula adds the unit's share of the separately valued land and "
+        "property. The "
         "formula does not subtract another unit's capital report from the household "
         "remainder before allocating that remainder. The report and household sources "
         "measure different amounts. Under regulation 24A, the assessment rounds "
@@ -85,19 +88,31 @@ class pension_credit_assessable_capital(Variable):
         reported_capital = exact_amount(
             benunit("pension_credit_reported_capital", period)
         )
+        financial_report = exact_amount(benunit("benunit_reported_capital", period))
+        property_amounts = {
+            source: amount
+            for source, amount in amounts.items()
+            if source in p.property_sources
+        }
 
         def assess(round_up=False):
-            household_capital = household.transform_and_bubble_up(
-                valued_household_sources(group, period, p, amounts, round_up)
-            )
+            def unit_share(sources):
+                pool = household.transform_and_bubble_up(
+                    valued_household_sources(group, period, p, sources, round_up)
+                )
+                return pool * benunit_pension_age_adults / adult_divisor
+
             person_capital = valued_person_capital(
                 benunit, period, parameters, p, claimant_or_partner, round_up
             )
             assessed_capital = where(
                 reported_capital >= 0,
                 reported_capital,
-                household_capital * benunit_pension_age_adults / adult_divisor
-                + person_capital,
+                where(
+                    financial_report >= 0,
+                    financial_report + unit_share(property_amounts),
+                    unit_share(amounts) + person_capital,
+                ),
             )
             return round_to_penny(
                 where(any_pension_age, max_(0, assessed_capital), 0),
