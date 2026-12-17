@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -2195,8 +2195,8 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.43.0"
-source = { registry = "https://pypi.org/simple" }
+version = "3.49.19"
+source = { git = "https://github.com/PolicyEngine/policyengine-core?rev=root-populations#5e26f8ae2e61c99f85d4542fc2656c31ab3b976b" }
 dependencies = [
     { name = "dpath" },
     { name = "h5py" },
@@ -2215,10 +2215,6 @@ dependencies = [
     { name = "sortedcontainers" },
     { name = "standard-imghdr" },
     { name = "wheel" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/27/aa/4f936a22897728dcf97a9d1215d1170c0ecae5ab2d1ea43100e7616b9549/policyengine_core-3.43.0.tar.gz", hash = "sha256:b753d91ab22086640f960324980f68ec05bb77cdcf067c702444bbcc6ad262d7", size = 940398, upload-time = "2026-12-04T14:14:49.326Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/bb/196bcb3a3cb714aa05b35a36ba999cb29051fc98cba0e2edb52a36fd2e28/policyengine_core-3.43.0-py3-none-any.whl", hash = "sha256:e9f80ec8937fd8e35ff7426a5620910365266b40d3d48f4e7aaefedc41b2b128", size = 362113, upload-time = "2026-12-04T14:14:47.596Z" },
 ]
 
 [[package]]
@@ -2259,7 +2255,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", specifier = ">=3.43.0,<3.44" },
+    { name = "policyengine-core", git = "https://github.com/PolicyEngine/policyengine-core?rev=root-populations" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },

@@ -1,0 +1,1 @@
+Firms use policyengine-core's root entities: `Firm` is a core `RootEntity`, and the UK no longer replaces or overrides core methods to support it. A firm that should use a variable's formula while another firm supplies it now gives `None` (`null` in YAML); YAML tests can give a `firms:` block; and `subsample` keeps every firm instead of raising.

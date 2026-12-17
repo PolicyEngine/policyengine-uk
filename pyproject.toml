@@ -24,7 +24,7 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "policyengine-core>=3.43.0,<3.44",
+    "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@root-populations",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",

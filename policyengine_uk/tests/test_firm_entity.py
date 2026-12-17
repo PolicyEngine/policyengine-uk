@@ -172,7 +172,7 @@ def test_a_clone_has_its_own_firms():
 
 
 def test_firm_values_do_not_map_to_people(with_firms):
-    with pytest.raises(ValueError, match="firms have no members"):
+    with pytest.raises(ValueError, match="a firm has no members"):
         with_firms.calculate("firm_paybill", YEAR, map_to="person")
 
 
@@ -270,10 +270,14 @@ def test_a_dataset_keeps_three_household_tables():
     assert dataset.copy().firm.equals(dataset.firm)
 
 
-def test_a_simulation_with_firms_is_not_subsampled():
+def test_a_subsample_keeps_every_firm_whole():
+    """The sample draws households; firms are not members of households, so
+    every firm stays, with its inputs and weight."""
     simulation = Microsimulation(dataset=tables(FIRM_TABLE.copy()))
-    with pytest.raises(NotImplementedError, match="firms"):
-        simulation.subsample(n=1)
+    weights = simulation.calculate("firm_weight", YEAR).tolist()
+    simulation.subsample(n=1)
+    assert simulation.populations["firm"].ids.tolist() == [30, 10, 20]
+    assert simulation.calculate("firm_weight", YEAR).tolist() == weights
 
 
 def test_yaml_variable_inputs_give_one_firm_per_value():
@@ -287,9 +291,8 @@ def test_yaml_variable_inputs_give_one_firm_per_value():
     assert simulation.calculate("firm_paybill", YEAR).tolist() == [1, 2, 3]
 
 
-def test_yaml_firms_block_is_ignored():
-    """Core's builder ignores a ``firms:`` block (it knows only people and
-    their groups), so YAML firm tests must give firm variables directly."""
+def test_yaml_firms_block_gives_the_firms():
+    """Core's builder reads a ``firms:`` block: Firm is a root entity."""
     system = CountryTaxBenefitSystem()
     builder = SimulationBuilder()
     builder.set_default_period(YEAR)
@@ -300,7 +303,8 @@ def test_yaml_firms_block_is_ignored():
             "firms": {"acme": {"firm_paybill": 1.0}},
         },
     )
-    assert simulation.populations["firm"].count == 0
+    assert simulation.populations["firm"].count == 1
+    assert simulation.calculate("firm_paybill", YEAR).tolist() == [1.0]
 
 
 def test_a_firm_cannot_read_household_values_through_a_shortcut(with_firms):
@@ -336,9 +340,11 @@ def test_every_export_leaves_firms_out(with_firms):
     assert "age" in exported
 
 
-def test_a_variable_only_situation_cannot_give_firm_inputs():
-    with pytest.raises(ValueError, match="'firms' entry"):
-        Simulation(situation={"firm_paybill": [1.0, 2.0]})
+def test_a_variable_only_situation_gives_one_firm_per_value():
+    """As in core's builder, which the YAML runner uses."""
+    simulation = Simulation(situation={"firm_paybill": [1.0, 2.0]})
+    assert simulation.populations["firm"].count == 2
+    assert simulation.calculate("firm_paybill", YEAR).tolist() == [1.0, 2.0]
 
 
 def multi_year(first_firm, later_firm) -> UKMultiYearDataset:
@@ -416,18 +422,6 @@ def test_a_core_dataset_without_firm_ids_numbers_its_firms():
     assert _core_dataset_firm_ids({"person_id": data["person_id"]}, system) is None
     data["firm_id"] = {YEAR: np.array([7, 8, 9])}
     assert _core_dataset_firm_ids(data, system).tolist() == [7, 8, 9]
-
-
-def test_nested_exports_leave_the_simulation_as_found(with_firms):
-    assert "_get_exportable_input_periods" not in with_firms.__dict__
-    with with_firms._exporting_people_only():
-        inner = with_firms._get_exportable_input_periods
-        with with_firms._exporting_people_only():
-            pass
-        assert with_firms._get_exportable_input_periods is inner
-        assert "age" in with_firms.to_input_dict()
-    assert "_get_exportable_input_periods" not in with_firms.__dict__
-    assert "age" in with_firms.to_input_dict()
 
 
 def test_a_firm_table_cannot_give_other_entities_variables():
@@ -544,10 +538,12 @@ def firm_values(simulation, variable, period=YEAR):
 
 
 def partly_supplied(**second) -> Simulation:
+    """Two firms; the second supplies ``second``, which the first leaves to
+    the formula by giving ``null`` (None)."""
     return Simulation(
         situation={
             "firms": {
-                "first": dict(DIRECTOR_COMPANY),
+                "first": {**DIRECTOR_COMPANY, **dict.fromkeys(second)},
                 "second": {**DIRECTOR_COMPANY, **second},
             }
         }
@@ -573,10 +569,19 @@ def test_partly_supplied_variables_feed_each_other():
     simulation = Simulation(
         situation={
             "firms": {
-                "first": dict(DIRECTOR_COMPANY),
-                "second": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: 40_000},
+                "first": {
+                    **DIRECTOR_COMPANY,
+                    ABOVE_THRESHOLD: None,
+                    "firm_employer_ni_before_allowance": None,
+                },
+                "second": {
+                    **DIRECTOR_COMPANY,
+                    ABOVE_THRESHOLD: 40_000,
+                    "firm_employer_ni_before_allowance": None,
+                },
                 "third": {
                     **DIRECTOR_COMPANY,
+                    ABOVE_THRESHOLD: None,
                     "firm_employer_ni_before_allowance": 1_234,
                 },
             }
@@ -601,7 +606,7 @@ def test_partly_supplied_inputs_follow_reforms_clones_and_branches():
     simulation = Simulation(
         situation={
             "firms": {
-                "first": dict(DIRECTOR_COMPANY),
+                "first": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: None},
                 "second": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: 40_000},
             }
         },
@@ -682,9 +687,9 @@ def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
         household.validate()
 
 
-def test_a_plain_input_is_not_reset_for_a_firm_that_gave_it_earlier():
-    """firm_paybill has no formula, so a firm that leaves out 2026 would
-    silently fall from 60,000 to 0 because another firm gives 2026."""
+def test_a_firm_that_leaves_out_a_plain_input_takes_its_default():
+    """firm_paybill has no formula: as in any core situation, a firm that
+    leaves out a period another firm gives takes the default, 0."""
     firms = {
         "first": {**DIRECTOR_COMPANY, "firm_paybill": {YEAR: 60_000}},
         "second": {
@@ -692,9 +697,5 @@ def test_a_plain_input_is_not_reset_for_a_firm_that_gave_it_earlier():
             "firm_paybill": {YEAR: 60_000, YEAR + 1: 70_000},
         },
     }
-    with pytest.raises(ValueError, match="firm_paybill for 2026.*first"):
-        Simulation(situation={"firms": firms})
-    # A firm that never gave it keeps the default, 0.
-    del firms["first"]["firm_paybill"]
     simulation = Simulation(situation={"firms": firms})
     assert firm_values(simulation, "firm_paybill", YEAR + 1) == [0, 70_000]

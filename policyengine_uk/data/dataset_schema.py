@@ -25,7 +25,6 @@ from policyengine_uk.data.savings_income_projection import (
     validate_savings_income_projection,
 )
 from policyengine_core.periods import period
-from policyengine_uk.utils.supplied_inputs import firm_input_mask
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
@@ -348,34 +347,15 @@ class UKSingleYearDataset:
                 )
 
         # The firm table, only for a simulation with firms: one row per firm,
-        # in the population's order, with every firm input.
+        # in the population's order, with every firm input core recorded for
+        # the year. A value a firm's formula gives stays missing, so that
+        # loading the table runs the formula again.
         firm = None
         firm_population = getattr(simulation, "populations", {}).get("firm")
         if firm_population is not None and firm_population.count > 0:
-            firm_variables = [
-                variable
-                for variable in simulation.input_variables
-                if simulation.tax_benefit_system.variables[variable].entity.key
-                == "firm"
-            ]
-            partly_supplied = simulation._partial_formula_inputs()
-            columns = {}
-            for variable in firm_variables:
-                if variable not in partly_supplied:
-                    columns[variable] = np.asarray(
-                        simulation.calculate(variable, fiscal_year)
-                    )
-                    continue
-                # Leave a value that a firm's formula gives missing, so that
-                # loading the table runs the formula again.
-                supplied = firm_input_mask(
-                    simulation, variable, period(str(fiscal_year))
-                )
-                if supplied.any():
-                    values = np.asarray(simulation.calculate(variable, fiscal_year))
-                    columns[variable] = np.where(supplied, values.astype(float), np.nan)
-            firm = pd.DataFrame(columns)
-            if "firm_id" not in firm.columns:
+            firm = simulation.to_entity_dataframe("firm", fiscal_year)
+            if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
+                # A situation names its firms; a dataset numbers them.
                 firm["firm_id"] = np.arange(firm_population.count)
 
         return UKSingleYearDataset(
