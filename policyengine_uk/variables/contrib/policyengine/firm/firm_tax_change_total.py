@@ -72,7 +72,9 @@ def _vat_under_reform_rules_at_baseline_rates(
     firm_flat_rate_turnover takes them through it, so those two come from the
     baseline, matched by firm id, and everything else from the reform. The
     flat rate scheme's leaving limit, its limited cost trader test and its
-    liability are worked out on that turnover too. This repeats the two
+    liability are worked out on that turnover too, except that a variable
+    among them that the reform redefines or neutralises is read from the
+    reform (flat_rate_scheme._reform_value_or). This repeats the two
     top-level choices in firm_vat and firm_vat_liability_if_registered; keep
     them in step."""
     rows = _baseline_rows(firms, baseline_firms)

@@ -22,9 +22,13 @@ limited cost trader rate 16.5%. Weights 5 / 7 / 11:
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import YEAR as ANNUAL
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.entities import Firm
 from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
     _vat_under_reform_rules_at_baseline_rates,
 )
@@ -209,3 +213,181 @@ def test_the_default_sector_rate_equals_the_any_other_activity_rate():
     assert dates
     for date in sorted(dates):
         assert default(date) == any_other(date) == pytest.approx(0.12), date
+
+
+class firm_flat_rate_percentage(Variable):
+    entity = Firm
+    definition_period = ANNUAL
+    value_type = float
+
+    def formula(firm, period, parameters):
+        return np.full(firm.count, 0.10)
+
+
+class firm_flat_rate_expected_income_next_year(Variable):
+    entity = Firm
+    definition_period = ANNUAL
+    value_type = float
+
+    def formula(firm, period, parameters):
+        return np.full(firm.count, 150_000.0)
+
+
+class percentage_reform(Reform):
+    def apply(self):
+        self.update_variable(firm_flat_rate_percentage)
+
+
+class expected_income_reform(Reform):
+    def apply(self):
+        self.update_variable(firm_flat_rate_expected_income_next_year)
+
+
+def neutralising(variable):
+    class reform(Reform):
+        def apply(self):
+            self.neutralize_variable(variable)
+
+    return reform
+
+
+def weighted_vat_change(simulation) -> float:
+    reform = np.asarray(simulation.calculate("firm_vat", YEAR)).astype(float)
+    baseline = np.asarray(simulation.baseline.calculate("firm_vat", YEAR))
+    weights = np.asarray(simulation.calculate("firm_weight", YEAR)).astype(float)
+    return float(((reform - baseline) * weights).sum())
+
+
+def weighted_incidence(simulation) -> float:
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    weights = np.asarray(simulation.calculate("household_weight", YEAR))
+    return float((incidence.astype(float) * weights).sum())
+
+
+def single_firm_dataset() -> UKSingleYearDataset:
+    """One firm of weight 1 with 100,000 of standard-rated supplies on the
+    scheme, owned by one household of weight 1."""
+    return UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [40],
+                "employment_income": [30_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": "LONDON",
+                "rent": 0.0,
+                "tenure_type": "OWNED_OUTRIGHT",
+                "council_tax": 0.0,
+                "corporate_sector_wealth": [100_000.0],
+            }
+        ),
+        firm=pd.DataFrame(
+            {
+                "firm_id": [1],
+                "firm_weight": [1.0],
+                "firm_standard_rated_supplies": [100_000.0],
+                "firm_uses_flat_rate_scheme": [True],
+            }
+        ),
+        fiscal_year=YEAR,
+    )
+
+
+def test_a_structural_percentage_reform_reaches_the_total_and_incidence():
+    """A reform that gives firm_flat_rate_percentage a formula of 10% cuts
+    the firm's VAT from 12% x 120,000 = 14,400 to 12,000. The total and its
+    capital incidence carry the -2,400, not 0."""
+    simulation = Microsimulation(
+        dataset=single_firm_dataset(), reform=percentage_reform
+    )
+    assert np.asarray(simulation.calculate("firm_vat", YEAR)) == pytest.approx(
+        [12_000], abs=0.01
+    )
+    assert weighted_vat_change(simulation) == pytest.approx(-2_400, abs=0.01)
+    assert change_total(simulation) == pytest.approx([-2_400], abs=0.01)
+    assert weighted_incidence(simulation) == pytest.approx(-2_400, abs=0.01)
+
+
+def test_a_structural_percentage_reform_matches_firm_vat_in_a_population():
+    """Firms 1 and 3 drop from 12% to 10% of 120,000: -2,400 each, so -2,400
+    x (5 + 11) = -38,400."""
+    simulation = Microsimulation(dataset=dataset(), reform=percentage_reform)
+    assert weighted_vat_change(simulation) == pytest.approx(-38_400, abs=0.1)
+    assert change_total(simulation) == pytest.approx([-38_400, -38_400], abs=0.1)
+    assert weighted_incidence(simulation) == pytest.approx(-38_400, abs=0.1)
+
+
+def test_a_neutralised_limited_cost_trader_flag_reaches_the_total():
+    """With 2,000 of relevant goods, under 2% of 120,000, firm 1 is a
+    limited cost trader at 16.5%. Neutralised, the flag is false and firm 1
+    pays 12%: -4.5% x 120,000 x 5 = -27,000."""
+    data = dataset()
+    data.firm["firm_flat_rate_relevant_goods_expenditure"] = [2_000.0, 0.0, 0.0]
+    simulation = Microsimulation(
+        dataset=data, reform=neutralising("firm_flat_rate_limited_cost_trader")
+    )
+    assert simulation.baseline.calculate(
+        "firm_flat_rate_limited_cost_trader", YEAR
+    ).tolist() == [True, False, False]
+    assert weighted_vat_change(simulation) == pytest.approx(-27_000, abs=0.1)
+    assert change_total(simulation) == pytest.approx([-27_000, -27_000], abs=0.1)
+
+
+def continuing_member_over_the_leaving_limit() -> UKSingleYearDataset:
+    """Firm 3, a continuing member, at 200,000 x 1.2 = 240,000 is over the
+    230,000 leaving limit: on normal accounting it owes 40,000 - 3,000 =
+    37,000, and on the scheme 12% x 240,000 - 3,000 = 25,800."""
+    data = dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 200_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [False, False, True]
+    return data
+
+
+def test_a_reformed_expected_income_formula_keeps_a_member_in():
+    """The reform expects 150,000 next year, at most 191,500 (reg 55M(2)),
+    so firm 3 stays on the scheme: (25,800 - 37,000) x 11 = -123,200."""
+    simulation = Microsimulation(
+        dataset=continuing_member_over_the_leaving_limit(),
+        reform=expected_income_reform,
+    )
+    assert simulation.calculate("firm_flat_rate_scheme_eligible", YEAR).tolist() == [
+        True,
+        False,
+        True,
+    ]
+    assert weighted_vat_change(simulation) == pytest.approx(-123_200, abs=0.1)
+    assert change_total(simulation) == pytest.approx([-123_200, -123_200], abs=0.1)
+
+
+def test_a_neutralised_expected_income_takes_away_the_exception():
+    """Supplied as 150,000, firm 3's expected income keeps it in at
+    baseline. Neutralised, it is not known, so firm 3 leaves:
+    (37,000 - 25,800) x 11 = 123,200."""
+    data = continuing_member_over_the_leaving_limit()
+    data.firm["firm_flat_rate_expected_income_next_year"] = [
+        np.inf,
+        np.inf,
+        150_000.0,
+    ]
+    simulation = Microsimulation(
+        dataset=data,
+        reform=neutralising("firm_flat_rate_expected_income_next_year"),
+    )
+    assert simulation.baseline.calculate(
+        "firm_flat_rate_scheme_eligible", YEAR
+    ).tolist() == [True, False, True]
+    assert simulation.calculate("firm_flat_rate_scheme_eligible", YEAR).tolist() == [
+        True,
+        False,
+        False,
+    ]
+    assert weighted_vat_change(simulation) == pytest.approx(123_200, abs=0.1)
+    assert change_total(simulation) == pytest.approx([123_200, 123_200], abs=0.1)

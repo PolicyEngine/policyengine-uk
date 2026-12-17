@@ -1,0 +1,1 @@
+firm_tax_change_total takes a flat rate scheme variable that a structural reform redefines or neutralises from the reform, instead of recomputing the baseline formula; a reformed expected-income formula now counts for the leaving exception and a neutralised one never does.

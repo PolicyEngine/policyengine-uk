@@ -4,7 +4,9 @@ Who may use it (regs 55L, 55M) and what a member owes (regs 55E, 55JB, 55K,
 55KA). Everything that depends on turnover takes ``flat_rate_turnover`` as an
 argument, because it moves with the VAT rates: firm_tax_change_total works
 out the reform's rules at the baseline's rates by passing the baseline's
-turnover.
+turnover. There, a variable the reform defines other than the baseline,
+including one it neutralises, is read from the reform as it stands, at the
+reform's rates, in place of the baseline's formula (``_reform_value_or``).
 """
 
 from fractions import Fraction
@@ -13,7 +15,10 @@ import numpy as np
 from policyengine_core.model_api import clip, max_, where
 from policyengine_core.periods import period as period_
 
-from policyengine_uk.utils.supplied_inputs import supplied_for_firms
+from policyengine_uk.utils.supplied_inputs import (
+    calculation_definition,
+    supplied_for_firms,
+)
 
 # PolicyEngine's default category for each SIC 2007 section, used where the
 # firm's category (firm_flat_rate_category) is not supplied. HMRC publishes
@@ -52,13 +57,16 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     and the leaving limit on VAT-inclusive turnover for a continuing member,
     who stays in above it if next year's income is expected to be at most the
     reg 55M(2) amount. The exception applies only where the expected income
-    is supplied. A firm excluded from the scheme never meets them.
+    is supplied or a reform gives it another formula, and never where a
+    reform neutralises it. A firm excluded from the scheme never meets them.
     """
     p = parameters.gov.hmrc.vat.flat_rate
     name = "firm_flat_rate_expected_income_next_year"
-    supplied = supplied_for_firms(firm, name, period)
+    known = supplied_for_firms(firm, name, period) | _redefined(firm, name, period)
+    if firm.simulation.tax_benefit_system.get_variable(name).is_neutralized:
+        known = np.zeros(firm.count, dtype=bool)
     stays = (flat_rate_turnover <= p.leave_threshold) | (
-        supplied & (firm(name, period) <= p.leave_exception_threshold)
+        known & (firm(name, period) <= p.leave_exception_threshold)
     )
     within_limits = where(
         firm("firm_flat_rate_scheme_continuing_member", period),
@@ -70,9 +78,9 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
 
 def flat_rate_scheme_eligible_at(firm, period, flat_rate_turnover):
     """firm_flat_rate_scheme_eligible with another ``flat_rate_turnover``.
-    A supplied value stands."""
+    A supplied value stands, as does a reform's own (``_reform_value_or``)."""
     period = period_(period)
-    return _supplied_or(
+    return _reform_value_or(
         firm,
         "firm_flat_rate_scheme_eligible",
         period,
@@ -143,22 +151,24 @@ def flat_rate_liability_at(firm, period, flat_rate_turnover):
     """firm_vat_flat_rate_liability with another ``flat_rate_turnover``: the
     limited cost trader test, the percentage and the liability all worked out
     on it. A supplied value of firm_flat_rate_limited_cost_trader,
-    firm_flat_rate_percentage or firm_vat_flat_rate_liability stands."""
+    firm_flat_rate_percentage or firm_vat_flat_rate_liability stands, as does
+    the reform's own value of one it redefines or neutralises
+    (``_reform_value_or``)."""
     period = period_(period)
     parameters = _parameters_at(firm, period)
-    is_limited_cost_trader = _supplied_or(
+    is_limited_cost_trader = _reform_value_or(
         firm,
         "firm_flat_rate_limited_cost_trader",
         period,
         limited_cost_trader(firm, period, parameters, flat_rate_turnover),
     )
-    percentage = _supplied_or(
+    percentage = _reform_value_or(
         firm,
         "firm_flat_rate_percentage",
         period,
         flat_rate_percentage(firm, period, parameters, is_limited_cost_trader),
     )
-    return _supplied_or(
+    return _reform_value_or(
         firm,
         "firm_vat_flat_rate_liability",
         period,
@@ -170,10 +180,32 @@ def _parameters_at(firm, period):
     return firm.simulation.tax_benefit_system.get_parameters_at_instant(period.start)
 
 
-def _supplied_or(firm, variable_name, period, computed):
-    """``computed``, with the value of ``variable_name`` for the firms that
-    supplied it."""
+def _reform_value_or(firm, variable_name, period, computed):
+    """``computed``, which is what the baseline's formula for
+    ``variable_name`` gives, with the simulation's value of the variable
+    where that formula does not set it: for every firm if the simulation
+    defines the variable other than its baseline (``_redefined``), and
+    otherwise for the firms that supplied it."""
+    if _redefined(firm, variable_name, period):
+        return firm(variable_name, period)
     supplied = supplied_for_firms(firm, variable_name, period)
     if not supplied.any():
         return computed
     return where(supplied, firm(variable_name, period), computed)
+
+
+def _redefined(firm, variable_name, period):
+    """Whether the simulation defines ``variable_name`` for ``period``
+    other than its baseline does: a reform gives it another formula, or none,
+    or neutralises it (``calculation_definition``). False without a
+    baseline."""
+    simulation = firm.simulation
+    baseline = getattr(simulation, "baseline", None)
+    if baseline is None or baseline is simulation:
+        return False
+    period = period_(period)
+    return calculation_definition(
+        simulation.tax_benefit_system.get_variable(variable_name), period
+    ) != calculation_definition(
+        baseline.tax_benefit_system.get_variable(variable_name), period
+    )
