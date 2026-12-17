@@ -347,8 +347,9 @@
     households:
       home: {members: [h, s], tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
   output:
-    # HB reg 12, UC Sch 4 para 2. H owes the council £12,000. Her son's
-    # board is her income, not part of her rent.
+    # HB regs 8(1)(a) and 12(1)(a), UC reg 25(2)(a) and (3). H is liable
+    # for £12,000 of rent to the council. Her son's board is her income,
+    # not a payment she is liable to make.
     housing_benefit_eligible_rent: 12_000
     uc_eligible_rent: 12_000
 
