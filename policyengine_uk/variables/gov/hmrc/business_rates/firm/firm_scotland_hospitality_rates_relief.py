@@ -38,9 +38,10 @@ class firm_scotland_hospitality_rates_relief(Variable):
         "property's relief is cut in the same proportion. Not modelled: the "
         "reference amount for altered property (reg 4(5)), the licence "
         "condition for short-term lets, the 1,500-capacity limit for music "
-        "venues in 2025-26, subsidy control, the need to apply, and the "
-        "exclusion of tobacco and vape shops from 2027-28 (announced), "
-        "which have no input of their own."
+        "venues in 2025-26, subsidy control and the need to apply. From "
+        "2027-28 (Scottish Budget 2027-28, announced, not yet law) a tobacco "
+        "or vape shop (firm_is_tobacco_or_vape_shop) gets none, including "
+        "the islands relief."
     )
     definition_period = YEAR
     unit = GBP

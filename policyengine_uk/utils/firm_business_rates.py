@@ -31,10 +31,12 @@ class Characteristics:
     charity: ArrayLike
     rhl: ArrayLike
     industrial: ArrayLike
+    ni_industrial_derating: ArrayLike
     wales_retail: ArrayLike
     wales_higher_excluded: ArrayLike
     relief_class: ArrayLike
     scottish_island: ArrayLike
+    tobacco_or_vape: ArrayLike
     n_properties: ArrayLike
     n_authorities: ArrayLike
     by_property: ArrayLike
@@ -74,10 +76,14 @@ def characteristics(firm, period) -> Characteristics:
         charity=firm("firm_is_charity", period),
         rhl=firm("firm_is_rhl_property", period),
         industrial=firm("firm_is_industrial_property", period),
+        ni_industrial_derating=firm(
+            "firm_northern_ireland_industrial_derating", period
+        ),
         wales_retail=firm("firm_is_wales_retail_property", period),
         wales_higher_excluded=firm("firm_is_wales_higher_multiplier_excluded", period),
         relief_class=firm("firm_rates_relief_property_class", period),
         scottish_island=firm("firm_rates_on_scottish_island", period),
+        tobacco_or_vape=firm("firm_is_tobacco_or_vape_shop", period),
         n_properties=n_properties,
         n_authorities=firm("firm_n_local_authorities", period),
         by_property=(n_properties > 1)
@@ -284,6 +290,13 @@ def wales_small_business_share(
     return share * (relieved / max_(property_counts(facts), 1))
 
 
+def _scottish_excluded_shop(rates, facts: Characteristics) -> ArrayLike:
+    """Tobacco or vape shop excluded from the Small Business Bonus Scheme and
+    retail, hospitality and leisure relief (Scottish Budget 2027-28, announced,
+    not yet law)."""
+    return rates.scotland.tobacco_and_vape_shops_excluded & facts.tobacco_or_vape
+
+
 def scotland_small_business_share(
     rates, facts: Characteristics, values: ArrayLike, total: ArrayLike
 ) -> ArrayLike:
@@ -339,7 +352,8 @@ def scotland_small_business_share(
     share = where(
         facts.by_property, several, where(facts.n_properties == 1, one_property, 0)
     )
-    return where(facts.scotland & facts.occupied, share, 0)
+    eligible = facts.scotland & facts.occupied & ~_scottish_excluded_shop(rates, facts)
+    return where(eligible, share, 0)
 
 
 def scotland_small_business_or_charitable_relief(
@@ -381,7 +395,8 @@ def scotland_hospitality_relief(
     island_rate = p.island_rate[property_class]
     on_island = facts.scottish_island & (island_rate > 0)
     relief = where(on_island, island_rate * net, min_(mainland_rate * bills, net))
-    relief = where(facts.scotland & facts.occupied, max_(relief, 0), 0)
+    eligible = facts.scotland & facts.occupied & ~_scottish_excluded_shop(rates, facts)
+    relief = where(eligible, max_(relief, 0), 0)
     total = total_over_properties(facts, relief)
     return relief * where(total > p.cap, p.cap / max_(total, 1), 1)
 
