@@ -1,3 +1,10 @@
+## [3.8.0] - 2026-12-17
+
+### Added
+
+- Added a separate calculation of the first Universal Credit transitional element for qualifying Great Britain claims with supplied migration assessments. Set `uc_migration_claim` to `QUALIFYING` for a qualifying claim in the year the first assessment period starts. It defaults to `NOT_QUALIFYING`.
+
+
 ## [3.7.1] - 2026-12-17
 
 ### Fixed
