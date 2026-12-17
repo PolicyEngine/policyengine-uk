@@ -329,11 +329,46 @@ def test_a_malformed_declaration_is_refused(declaration, message):
         )
 
 
-def test_a_data_year_outside_the_dataset_is_refused():
+@pytest.mark.parametrize("data_year", [2019, 2026])
+def test_a_data_year_other_than_the_first_is_refused(data_year):
+    # Before the data year a table that loads once would give defaults.
     table = dataset()
-    table.firm_projection = {"data_year": 2019, "map_version": 1}
-    with pytest.raises(ValueError, match="not one of its years"):
+    table.firm_projection = {"data_year": data_year, "map_version": 1}
+    with pytest.raises(ValueError, match="first year is 2024"):
         Microsimulation(dataset=table)
+
+
+def test_a_reform_to_average_earnings_reaches_firm_pay(declared):
+    reform = {
+        "gov.economic_assumptions.yoy_growth.obr.average_earnings": {
+            "2026-01-01.2026-12-31": 0.5
+        }
+    }
+    reformed = Microsimulation(dataset=dataset(), reform=reform)
+    parameters = reformed.tax_benefit_system.parameters
+    expected = np.asarray(PAYBILL) * ratio(
+        "uk_totals.average_earnings", YEAR, 2026, parameters
+    )
+    assert np.allclose(values(reformed, "firm_paybill", 2026), expected, rtol=1e-6)
+    assert (
+        values(reformed, "firm_paybill", 2026)[0]
+        > 1.4 * values(declared, "firm_paybill", 2025)[0]
+    )
+    assert values(reformed, "firm_turnover", 2026).tolist() == pytest.approx(
+        values(declared, "firm_turnover", 2026).tolist()
+    )
+
+
+def test_a_subsample_keeps_the_declaration_and_the_grown_values():
+    simulation = Microsimulation(
+        dataset=dataset(firm_table(firm_turnover__2026=TURNOVER_2026))
+    )
+    before = [values(simulation, "firm_turnover", year) for year in (2025, 2027)]
+    simulation.subsample(n=1, seed=0)
+    after = [values(simulation, "firm_turnover", year) for year in (2025, 2027)]
+    assert all(np.array_equal(a, b) for a, b in zip(before, after))
+    exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2025)
+    assert exported.firm_projection == {"data_year": 2025, "map_version": 1}
 
 
 def test_a_projected_export_reloads_to_the_same_values(declared):

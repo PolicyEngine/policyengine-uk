@@ -309,7 +309,8 @@ def firm_table_data_year(dataset) -> int | None:
     """The year a dataset's firm table loads for, if it declares that the
     table loads once (``firm_projection``), or None to load every year's.
 
-    Every year must give the same declaration, for a year of the dataset."""
+    Every year must give the same declaration, for the dataset's first
+    year."""
     declarations = {
         year: dataset[year].firm_projection
         for year in dataset.years
@@ -328,11 +329,13 @@ def firm_table_data_year(dataset) -> int | None:
     if declaration is None:
         return None
     data_year = declaration["data_year"]
-    if data_year not in dataset.years:
+    if data_year != dataset.years[0]:
+        # Core grows inputs forward only, so the years before the data year
+        # would hold defaults.
         raise ValueError(
             f"The dataset declares that its firm table is for {data_year}, "
-            f"which is not one of its years ({dataset.years[0]} to "
-            f"{dataset.years[-1]})."
+            f"but its first year is {dataset.years[0]}. A firm table that "
+            "loads once must be for the dataset's first year."
         )
     return data_year
 
