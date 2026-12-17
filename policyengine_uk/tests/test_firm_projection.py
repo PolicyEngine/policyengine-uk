@@ -31,8 +31,11 @@ from policyengine_uk.system import system
 
 YEAR = 2024
 DECLARATION = {"data_year": YEAR, "map_version": 1}
+PROJECTED_2027 = {"data_year": 2027, "map_version": 1, "source_data_year": YEAR}
 PAY_SERIES = "gov.economic_assumptions.yoy_growth.uk_totals.average_earnings"
 PAY_INDEX = "gov.economic_assumptions.indices.uk_totals.average_earnings"
+NLW_INDEX = "gov.economic_assumptions.indices.obr.national_living_wage"
+ROAD_FUEL_INDEX = "gov.economic_assumptions.indices.obr.road_fuel_volume"
 GDP_INDEX = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
 # float32, as a dataset stores money amounts, so the test checks the
 # projection keeps the stored precision.
@@ -399,10 +402,7 @@ def test_the_declaration_survives_save_load_and_copy(tmp_path):
 def test_a_projected_year_file_matches_a_direct_run(declared, tmp_path):
     # Each year records the year its values are at, so a saved year file is
     # not grown a second time.
-    assert declared.dataset[2027].firm_projection == {
-        "data_year": 2027,
-        "map_version": 1,
-    }
+    assert declared.dataset[2027].firm_projection == PROJECTED_2027
     path = tmp_path / "year.h5"
     declared.dataset[2027].save(str(path))
     year_file = Microsimulation(dataset=UKSingleYearDataset(str(path)))
@@ -418,6 +418,7 @@ def test_a_projected_year_file_matches_a_direct_run(declared, tmp_path):
     assert reloaded.copy()[2026].firm_projection == {
         "data_year": 2026,
         "map_version": 1,
+        "source_data_year": YEAR,
     }
     supplied = Microsimulation(dataset=reloaded)
     assert np.array_equal(
@@ -437,9 +438,14 @@ def test_reset_uprating_keeps_keys_and_the_declaration(keyed):
 @pytest.mark.parametrize(
     "declaration, message",
     [
-        ({"data_year": 2024}, "only data_year and map_version"),
+        ({"data_year": 2024}, "must contain data_year and map_version"),
+        ({"data_year": 2024, "map_version": 1, "year": 1}, "must contain"),
         ({"data_year": "2024", "map_version": 1}, "integer year"),
         ({"data_year": 2024, "map_version": 0}, "positive integer"),
+        (
+            {"data_year": 2024, "map_version": 1, "source_data_year": 2025},
+            "at or before data_year",
+        ),
     ],
 )
 def test_a_malformed_declaration_is_refused(declaration, message):
@@ -453,3 +459,134 @@ def test_another_map_version_is_refused():
     data.firm_projection = other
     with pytest.raises(ValueError, match="map version"):
         Microsimulation(dataset=data)
+
+
+# A data year before the dataset's own year is refused (C1).
+
+
+def test_a_data_year_before_the_dataset_year_is_refused():
+    data = dataset(year=2025)
+    with pytest.raises(ValueError, match="declares firm data year 2024, before"):
+        Microsimulation(dataset=data)
+
+
+def test_a_data_year_after_the_dataset_year_grows_from_the_data_year():
+    simulation = Microsimulation(dataset=dataset(year=2023))
+    for year in (2023, 2024):
+        assert values(simulation, "firm_paybill", year).tolist() == PAYBILL.tolist()
+    expected = PAYBILL * ratio(system.parameters, PAY_INDEX, YEAR, 2026)
+    assert np.array_equal(values(simulation, "firm_paybill", 2026), expected)
+    assert simulation.dataset[2024].firm_projection == DECLARATION
+
+
+def test_a_year_file_saved_without_economic_assumptions_is_refused(tmp_path):
+    simulation = Microsimulation(dataset=dataset(), scenario=no_economic_assumptions)
+    path = tmp_path / "flat.h5"
+    simulation.dataset[2026].save(str(path))
+    message = (
+        "The dataset declares firm data year 2024, before its own year 2026: "
+        "its firm table would hold 2024 values in 2026."
+    )
+    with pytest.raises(ValueError, match=message):
+        Microsimulation(dataset=UKSingleYearDataset(str(path)))
+
+
+# The original data year is kept (C2).
+
+
+def test_the_source_data_year_survives_save_load_and_reprojection(declared, tmp_path):
+    path = tmp_path / "year.h5"
+    declared.dataset[2027].save(str(path))
+    year_file = UKSingleYearDataset(str(path))
+    assert year_file.firm_projection == PROJECTED_2027
+    multi_path = tmp_path / "multi.h5"
+    declared.dataset.save(str(multi_path))
+    assert UKMultiYearDataset(str(multi_path))[2027].firm_projection == (PROJECTED_2027)
+    reprojected = Microsimulation(dataset=year_file)
+    assert reprojected.dataset[2028].firm_projection == {
+        "data_year": 2028,
+        "map_version": 1,
+        "source_data_year": YEAR,
+    }
+    # Grown once more from 2027, not again from 2024: within one float32 unit
+    # in the last place of the direct run.
+    for year in (2028, 2030):
+        np.testing.assert_allclose(
+            values(reprojected, "firm_paybill", year),
+            values(declared, "firm_paybill", year),
+            rtol=2.4e-7,
+        )
+        np.testing.assert_allclose(
+            values(reprojected, "firm_turnover", year),
+            values(declared, "firm_turnover", year),
+            rtol=2.4e-7,
+        )
+
+
+def test_filter_dataset_keeps_the_declaration():
+    from policyengine_uk.data import filter_dataset
+
+    simulation = Microsimulation(dataset=dataset())
+    filtered = filter_dataset(simulation, 1, year=2026)
+    assert filtered.firm_projection == simulation.dataset[2026].firm_projection
+    assert filtered.firm_projection["source_data_year"] == YEAR
+
+
+# Each class grows by its own index.
+
+
+def test_low_paid_pay_and_road_fuel_grow_by_their_own_index():
+    low_paid = [20_000.0, 0.0, 50_000.0]
+    litres = [10_000.0, 200_000.0, 0.0]
+    table = firm_table(
+        firm_low_paid_paybill=low_paid,
+        firm_low_paid_hours=[2_000.0, 0.0, 4_000.0],
+        firm_petrol_diesel_litres=litres,
+    )
+    simulation = Microsimulation(dataset=dataset(table))
+    stored = simulation.dataset[2026].firm
+    nlw = ratio(system.parameters, NLW_INDEX, YEAR, 2026)
+    road_fuel = ratio(system.parameters, ROAD_FUEL_INDEX, YEAR, 2026)
+    assert nlw != road_fuel
+    assert np.array_equal(
+        stored["firm_low_paid_paybill"].to_numpy(), np.asarray(low_paid) * nlw
+    )
+    assert np.array_equal(
+        stored["firm_petrol_diesel_litres"].to_numpy(), np.asarray(litres) * road_fuel
+    )
+    # Hours stay flat.
+    assert stored["firm_low_paid_hours"].tolist() == [2_000, 0, 4_000]
+
+
+def test_an_adult_block_at_the_national_living_wage_stays_compliant():
+    hours = np.array([2_000.0, 1_500.0, 3_000.0])
+    adult_rate = system.parameters(f"{YEAR}-04-30").gov.hmrc.minimum_wage
+    adult_rate = adult_rate.non_apprentice.amounts[-1]
+    assert adult_rate == 11.44
+    paybill = hours * adult_rate
+    table = firm_table(firm_low_paid_hours=hours, firm_low_paid_paybill=paybill)
+    simulation = Microsimulation(dataset=dataset(table))
+    for year in (2025, 2026, 2027):
+        cost = values(simulation, "firm_minimum_wage_cost", year)
+        low_paid = values(simulation, "firm_low_paid_paybill", year)
+        assert (cost <= 1e-6 * low_paid).all(), (year, cost)
+        assert cost.tolist() == [0, 0, 0], (year, cost)
+
+
+# A reform to a growth series the pay series is built from.
+
+
+def test_a_reform_to_average_earnings_regenerates_the_pay_index(declared):
+    reform = {
+        "gov.economic_assumptions.yoy_growth.obr.average_earnings": {
+            "2026-01-01.2026-12-31": 0.2
+        }
+    }
+    reformed = Microsimulation(dataset=dataset(), reform=reform)
+    parameters = reformed.tax_benefit_system.parameters
+    assert ratio(parameters, PAY_INDEX, YEAR, 2026) != ratio(
+        system.parameters, PAY_INDEX, YEAR, 2026
+    )
+    expected = PAYBILL * ratio(parameters, PAY_INDEX, YEAR, 2026)
+    assert np.array_equal(values(reformed, "firm_paybill", 2026), expected)
+    assert not np.array_equal(expected, values(declared, "firm_paybill", 2026))

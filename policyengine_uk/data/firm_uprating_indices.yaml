@@ -43,7 +43,12 @@ classes:
       - firm_termination_awards
       - firm_zero_rated_class_1_earnings
   # Pay of low-paid workers, with the National Living Wage; their hours stay
-  # flat.
+  # flat, so a block paid at its minimum stays at it where the rate follows
+  # the index (the adult rate in every year, every rate from 2027). Not capped
+  # at firm_paybill: a cap would create a minimum wage cost. The 18 to 20,
+  # under-18 and apprentice rates rose faster than the index in 2025 and 2026,
+  # so a 2024-25 table with those blocks needs __2025 and __2026 keys for them,
+  # or firm_minimum_wage_cost includes the catch-up in later years.
   low_paid_pay:
     index: gov.economic_assumptions.yoy_growth.obr.national_living_wage
     variables:

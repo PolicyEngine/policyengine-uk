@@ -290,12 +290,19 @@ DataFrame inputs carry no declaration, so their firm tables stay flat.
 
 `apply_uprating` grows each firm input by its class index in
 `data/firm_uprating_indices.yaml`, in one multiplication from its anchor (the
-data year, or a year-keyed column's year), before the loader resolves keyed
-columns. A declaration for another map version is refused. Each projected
-year's declaration records the year its values are at, so a saved year file
-is not grown twice. Supplied multi-year datasets and situations are never
+data year, or a year-keyed column's year if later), before the loader
+resolves keyed columns. A declaration for another map version is refused, and
+so is a data year before the dataset's own year. Each projected year's
+declaration records the year its values are at as `data_year`, so a saved
+year file is not grown twice, and the original data year as the optional
+`source_data_year`. Re-projecting from a saved year file can differ from a
+direct run by one float32 unit in the last place; a year file is exact at its
+own year. Supplied multi-year datasets and situations are never
 projected, and resetting economic assumptions returns declared firm columns
-to their anchors. The classes, proxies and their costs are documented in
+to their anchors. The firm growth series are uprating inputs for every dataset, so a reform to
+one (National Living Wage growth, road fuel volumes) skips the URL dataset
+cache even for household-only data. The classes, proxies and their costs are
+documented in
 [Firms](../../book/usage/firms.md#projecting-a-firm-table).
 
 ## Bereavement-benefit split

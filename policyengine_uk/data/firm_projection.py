@@ -3,7 +3,9 @@
 A firm table is projected only when its dataset declares it may be: the
 ``firm_projection`` declaration names the year the firm table's values are
 at (``data_year``) and the version of the class map
-(``firm_uprating_indices.yaml``) the dataset was built for. Without one, every
+(``firm_uprating_indices.yaml``) the dataset was built for; a projected year
+also records the original data year (``source_data_year``). The data year
+must not be before the dataset's own year. Without a declaration, every
 later year uses the data-year table unchanged.
 
 In a projected year each firm input in a class of the map is its anchor value
@@ -39,32 +41,62 @@ _GROWTH_SERIES = "gov.economic_assumptions.yoy_growth."
 _INDEX_LEVELS = "gov.economic_assumptions.indices."
 
 
+_REQUIRED_FIELDS = {"data_year", "map_version"}
+_OPTIONAL_FIELDS = {"source_data_year"}
+
+
+def _check_year(name: str, value: object) -> None:
+    if type(value) is not int or not 1 <= value <= 9999:
+        raise ValueError(
+            f"firm_projection {name} must be an integer year from 1 to 9999"
+        )
+
+
 @dataclass(frozen=True)
 class FirmProjection:
-    """A dataset's declaration that its firm table may be projected."""
+    """A dataset's declaration that its firm table may be projected.
+
+    ``data_year`` is the year the firm table's values are at. A projected
+    year records its own year there, and the data year it was projected from
+    in ``source_data_year``, which is None in a table as built.
+    """
 
     data_year: int
     map_version: int
+    source_data_year: int | None = None
 
     def __post_init__(self) -> None:
-        if type(self.data_year) is not int or not 1 <= self.data_year <= 9999:
-            raise ValueError(
-                "firm_projection data_year must be an integer year from 1 to 9999"
-            )
+        _check_year("data_year", self.data_year)
         if type(self.map_version) is not int or self.map_version < 1:
             raise ValueError("firm_projection map_version must be a positive integer")
+        if self.source_data_year is not None:
+            _check_year("source_data_year", self.source_data_year)
+            if self.source_data_year > self.data_year:
+                raise ValueError(
+                    "firm_projection source_data_year must be at or before data_year"
+                )
 
     def as_dict(self) -> dict[str, int]:
-        return {"data_year": self.data_year, "map_version": self.map_version}
+        declaration = {"data_year": self.data_year, "map_version": self.map_version}
+        if self.source_data_year is not None:
+            declaration["source_data_year"] = self.source_data_year
+        return declaration
 
 
 def parse_firm_projection(value: object) -> FirmProjection | None:
     """Validate an explicit declaration; None declares nothing."""
     if value is None or isinstance(value, FirmProjection):
         return value
-    if not isinstance(value, Mapping) or set(value) != {"data_year", "map_version"}:
-        raise ValueError("firm_projection must contain only data_year and map_version")
-    return FirmProjection(value["data_year"], value["map_version"])
+    if not isinstance(value, Mapping) or not (
+        _REQUIRED_FIELDS <= set(value) <= _REQUIRED_FIELDS | _OPTIONAL_FIELDS
+    ):
+        raise ValueError(
+            "firm_projection must contain data_year and map_version, and "
+            "optionally source_data_year"
+        )
+    return FirmProjection(
+        value["data_year"], value["map_version"], value.get("source_data_year")
+    )
 
 
 def merge_firm_projection(declared: object, stored: object) -> FirmProjection | None:
@@ -239,7 +271,9 @@ def uprate_firm_table(current, base, parameters, tax_benefit_system=None):
     left missing so that the formula runs until a key applies. Flat and
     never inputs keep ``current``'s values. ``current``'s declaration then
     records the year its values are at, so a saved year file is not grown
-    twice when it is projected again.
+    twice when it is projected again, and the original data year as
+    ``source_data_year``. A declared data year before ``base``'s own year is
+    refused: the table would hold that year's values in ``base``'s year.
     """
     declaration = parse_firm_projection(getattr(base, "_firm_projection", None))
     if declaration is None or base._firm is None or current._firm is None:
@@ -250,6 +284,15 @@ def uprate_firm_table(current, base, parameters, tax_benefit_system=None):
             f"The dataset declares firm uprating map version "
             f"{declaration.map_version}, but this policyengine-uk projects firm "
             f"tables with version {version}. Rebuild the dataset for this map."
+        )
+    base_year = int(base.time_period)
+    if declaration.data_year < base_year:
+        raise ValueError(
+            f"The dataset declares firm data year {declaration.data_year}, "
+            f"before its own year {base.time_period}: its firm table would hold "
+            f"{declaration.data_year} values in {base.time_period}. Give the firm "
+            "table at the dataset's year, or remove the declaration to carry it "
+            "unchanged."
         )
     if tax_benefit_system is None:
         from policyengine_uk.system import system as tax_benefit_system
@@ -283,9 +326,14 @@ def uprate_firm_table(current, base, parameters, tax_benefit_system=None):
             values = values * ratios[key]
         table[column] = values
     current.firm = table.drop(columns=drop)
-    current.firm_projection = FirmProjection(
-        max(year, declaration.data_year), declaration.map_version
-    )
+    if year > declaration.data_year:
+        current.firm_projection = FirmProjection(
+            year,
+            declaration.map_version,
+            declaration.source_data_year or declaration.data_year,
+        )
+    else:
+        current.firm_projection = declaration
     return current
 
 
