@@ -75,6 +75,11 @@ jobs:
           policyengine_uk/tests/test_fiscal_year_parameters.py
           policyengine_uk/tests/test_dated_reform_routes.py
           policyengine_uk/tests/test_excise_schedules.py
+          policyengine_uk/tests/test_firm_projection.py
+          policyengine_uk/tests/test_firm_flat_rate_scheme.py
+          policyengine_uk/tests/test_firm_statutory_payments.py
+          policyengine_uk/tests/test_projection_horizon.py
+          policyengine_uk/tests/code_health/test_uprating_declarations.py
       - name: Firm YAML tests
         run: >-
           policyengine-core test -c policyengine_uk
