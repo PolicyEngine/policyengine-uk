@@ -2,7 +2,7 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
-from policyengine_core.periods import period as period_
+from policyengine_core.periods import key_period_size, period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
@@ -127,29 +127,35 @@ def record_split_omissions(person, situation, builder):
                 values = {builder.default_period: values}
             for when, value in values.items():
                 if value is not None:
-                    supplied.setdefault(period_(when), set()).add(row)
+                    # Core's add_variable_value reads the original key and
+                    # writes the normalised key. A spelling such as
+                    # month:2024-01:12 can replace the whole array for 2024.
+                    rows = supplied.get(str(when), set())
+                    rows.add(row)
+                    supplied[str(period_(when))] = rows
         for group in builder.axes:
             for axis in group:
                 if axis["name"] == name:
                     when = axis.get("period") or builder.default_period
-                    supplied.setdefault(period_(when), set()).add(axis.get("index", 0))
+                    supplied.setdefault(str(when), set()).add(axis.get("index", 0))
 
-        # Core writes a YEAR period as given, replacing any earlier array.
-        # For other units it walks the period a year at a time, filling only
-        # empty stores. Keep complete arrays in this pass too: an explicit
-        # zero for every row replaces any previous omissions.
+        # Core's finalize_variables_init sorts the buffered periods by size.
+        # A year replaces its own array, including any explicit zeros.
         holder = person.get_holder(name)
         stores = {}
-        for source in builder.input_buffer[name]:
-            when = period_(source)
-            rows = supplied.get(when, set())
+        periods = map(period_, builder.input_buffer[name])
+        for when in sorted(periods, key=key_period_size):
+            rows = supplied[str(when)]
             if when.unit == "year":
                 stores[holder._storage_period(when)] = rows
                 continue
+            # set_input_dispatch_by_period fills only empty years and
+            # carries an existing year's array forward into later gaps.
             start = when.start
-            while start <= when.stop:
+            end = start.offset(when.size, when.unit)
+            while start < end:
                 annual = holder._storage_period(start.period("year"))
-                stores.setdefault(annual, rows)
+                rows = stores.setdefault(annual, rows)
                 start = start.offset(1, "year")
 
         # Each axis cell repeats the prototype in row order. Core's expanded

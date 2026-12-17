@@ -25,9 +25,11 @@ Four variables under `gov/dwp/`:
     accrual that exceeds the new flat rate, folded into NSP under
     current law but tracked separately in PolicyEngine so the reform
     surface stays clean.
-  - Both are the reported weekly amount above the type's full rate in the
-    data year, `max(reported - flat_max_for_type, 0)`, uprated by September
-    CPI as described below and multiplied by `WEEKS_IN_YEAR`.
+  - By default, both are the reported weekly amount above the type's full
+    rate in the data year, `max(reported - flat_max_for_type, 0)`, uprated by
+    September CPI as described below and multiplied by `WEEKS_IN_YEAR`. A
+    supplied split of the person's own type can put part of the report below
+    that rate on the add-on.
 - **`state_pension_age_addition`** — the age addition: 25p a week
   (`gov.dwp.state_pension.age_addition.amount`) for a person over the age of
   80 (`age_addition.age`) who is entitled to a retirement pension under the
