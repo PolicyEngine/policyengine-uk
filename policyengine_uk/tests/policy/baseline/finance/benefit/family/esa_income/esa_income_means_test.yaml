@@ -797,7 +797,7 @@
     # covers other work too, so keep £5,000 less £0 tariff.
     esa_income: 5_000
 
-- name: ESA deducts tax on the contributory award however it is entered
+- name: ESA deducts tax on directly entered contributory ESA and JSA
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -814,25 +814,15 @@
         age: 60
         esa_income_reported: 1_109.20
         private_pension_income: 7_000
-        esa_contrib_reported: 6_000
-      partner2: *pensioner
-      claimant3:
-        age: 60
-        esa_income_reported: 1_109.20
-        private_pension_income: 7_000
         jsa_contrib: 6_000
-      partner3: *pensioner
+      partner2: *pensioner
     benunits:
-      entered:
+      esa:
         members: [claimant1, partner1]
         is_married: false
         would_claim_uc: false
-      reported:
-        members: [claimant2, partner2]
-        is_married: false
-        would_claim_uc: false
       jsa:
-        members: [claimant3, partner3]
+        members: [claimant2, partner2]
         is_married: false
         would_claim_uc: false
     households:
@@ -842,13 +832,38 @@
       home2:
         members: [claimant2, partner2]
         region: LONDON
-      home3:
-        members: [claimant3, partner3]
-        region: LONDON
   output:
     # ITEPA 2003 s 660 and ESA Regs Sch 8 para 1. Tax on the award
     # is (£13,000 - £12,570) × 20% = £86. £18,023.20 - £17,000 + £86.
-    esa_income: [1_109.20, 1_109.20, 1_109.20]
+    esa_income: [1_109.20, 1_109.20]
+
+- name: ESA deducts tax on contributory ESA calculated from the report
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        esa_contrib_reported: 6_000
+      partner:
+        age: 68
+        state_pension: 4_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # ITEPA 2003 s 660 and ESA Regs Sch 8 para 1. The £6,000 award
+    # brings taxable income to £13,000, giving the same £86 deduction.
+    esa_contrib: [6_000, 0]
+    esa_income: 1_109.20
 
 - name: Tax caused by a company car cannot increase ESA
   period: 2025

@@ -212,10 +212,14 @@ def test_esa_tax_respects_the_nearest_pension_override():
     # Tax on the pension is (£17,000 - £12,570) × 20% = £886.
     # £18,023.20 - £17,000 + £886 = £1,909.20.
     assert child.calculate("esa_income", 2025)[0] == pytest.approx(1_909.20, abs=0.01)
+    assert child.calculate("pension_credit_income_tax_without_earnings", 2025)[
+        0
+    ] == pytest.approx(886, abs=0.01)
 
 
 def test_partner_earnings_disregard_from_esa_commencement():
-    # ESA Regs 2008 reg 1(1)(a) and Sch 7 paras 6 and 7 as made.
+    # ESA Regs 2008 reg 1(a) and Sch 7 paras 6 and 7 as made.
     sim = families(2025, [([{"age": 60}, {"age": 68}], 0)])
     esa = sim.tax_benefit_system.parameters.gov.dwp.ESA.income
+    assert esa.income_disregard_couple("2008-10-26") is None
     assert esa.income_disregard_couple("2008-10-27") == 20
