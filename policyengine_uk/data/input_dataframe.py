@@ -45,12 +45,14 @@ from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
     contracts_for_years,
+    normalized_dataset,
 )
 
 if TYPE_CHECKING:
     from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 COLUMN_SEPARATOR = "__"
+DATA_YEAR_KEY = "policyengine_uk.data_year"
 GROUP_ENTITIES = ("benunit", "household")
 # The identifier columns of the dataset tables. The tables take them from the
 # people, benefit units and households the frame describes, not from each
@@ -101,6 +103,18 @@ def _is_integer(value) -> bool:
     return isinstance(value, (int, np.integer)) and not isinstance(
         value, (bool, np.bool_)
     )
+
+
+def _declared_data_year(df: pd.DataFrame) -> Optional[int]:
+    """The explicitly declared origin, distinct from years of supplied inputs."""
+    if DATA_YEAR_KEY not in df.attrs:
+        return None
+    year = df.attrs[DATA_YEAR_KEY]
+    if not _is_integer(year) or not 1 <= year <= 9999:
+        raise ValueError(
+            f"Data year metadata {DATA_YEAR_KEY!r} must be an integer from 1 to 9999."
+        )
+    return int(year)
 
 
 def _is_float(value) -> bool:
@@ -309,10 +323,13 @@ def dataset_from_input_dataframe(
 ) -> Tuple[UKMultiYearDataset, List[Input], List[Input]]:
     """The dataset that an input DataFrame describes.
 
-    The dataset holds a year for each whole-year period the frame gives
-    values for, besides identifiers (or, if there is none, each whole year its
-    identifier columns name, or else ``default_year``), each with the same
-    people, benefit units and households, identified by 64-bit integers.
+    Unless ``frame.attrs["policyengine_uk.data_year"]`` declares an origin,
+    the dataset holds a year for each whole-year period the frame gives values
+    for, besides identifiers (or, if there is none, each whole year its
+    identifier columns name, or else ``default_year``). A declared origin
+    anchors the dataset and leaves earlier values as replayed inputs. All
+    tables hold the same people, benefit units and households, identified by
+    64-bit integers.
     Benefit units and households are in order of their identifiers, which is
     the order ``Simulation.build_from_ids`` gives them. Columns that do not
     name a variable of ``tax_benefit_system`` are left out.
@@ -328,9 +345,9 @@ def dataset_from_input_dataframe(
         The dataset, and two lists of inputs to set after loading it.
 
         The first is every column of each variable the frame also gives for a
-        period that is not one whole year (such as a month), which a dataset
-        cannot hold, in the frame's column order. Clear those variables, then
-        set these. A year's value spreads over the months that are not
+        period that is not one whole year (such as a month), or starts before
+        the declared origin, in the frame's column order. Clear those
+        variables, then set these. A year's value spreads over the months that are not
         already set, so the order decides the months' values, as it did when
         each column was set in turn.
 
@@ -346,6 +363,7 @@ def dataset_from_input_dataframe(
             or the members of a benefit unit or household give different
             values for one of its variables.
     """
+    data_year = _declared_data_year(df)
     if not df.columns.is_unique:
         duplicated = df.columns[df.columns.duplicated()][0]
         raise ValueError(f"Column {duplicated!r} appears more than once.")
@@ -414,14 +432,22 @@ def dataset_from_input_dataframe(
         inputs.append(((variable, period_text, values), whole_year))
 
     in_other_periods = {
-        variable for (variable, _, _), whole_year in inputs if not whole_year
+        variable
+        for (variable, time_period, _), whole_year in inputs
+        if not whole_year
+        or (data_year is not None and period_(time_period).start.year < data_year)
     }
     replayed = [each for each, _ in inputs if each[0] in in_other_periods]
 
-    if not years:
+    if data_year is not None:
+        years.setdefault(data_year, no_tables())
+    elif not years:
         # A frame of identifiers alone (and perhaps values for months).
         for year in sorted(identifier_years) or [int(default_year)]:
             years[year] = no_tables()
+    materialized_years = {
+        year for year in years if data_year is None or year >= data_year
+    }
     person_identifiers = {
         "person_id": person_ids,
         "person_benunit_id": person_groups["benunit"],
@@ -433,7 +459,7 @@ def dataset_from_input_dataframe(
     # before the data, or between its years, needs them set as well.
     identifier_inputs = [
         (variable, str(year), values)
-        for year in sorted(identifier_years - set(years))
+        for year in sorted((identifier_years | set(years)) - materialized_years)
         for variable, values in {**person_identifiers, **group_identifiers}.items()
     ]
     contracts = contracts_for_years(
@@ -454,7 +480,17 @@ def dataset_from_input_dataframe(
         )
         for fiscal_year, tables in sorted(years.items())
     ]
-    return UKMultiYearDataset(datasets=datasets), replayed, identifier_inputs
+    dataset = UKMultiYearDataset(datasets=datasets)
+    if data_year is not None:
+        # Earlier ISA observations can supply a later legacy year's exemption.
+        # Normalize before excluding those years from the dataset's origin.
+        dataset = normalized_dataset(dataset)
+        dataset = UKMultiYearDataset(
+            datasets=[
+                dataset[year] for year in dataset.years if year in materialized_years
+            ]
+        )
+    return dataset, replayed, identifier_inputs
 
 
 def _ignored(variable, period) -> bool:

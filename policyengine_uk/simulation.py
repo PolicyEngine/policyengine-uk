@@ -72,6 +72,7 @@ from policyengine_uk.data.savings_income_projection import (
     resolve_savings_income_projection,
 )
 from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -1834,6 +1835,19 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
+        if DATA_YEAR_KEY in df.attrs:
+            replay_years = {
+                period_(time_period).start.year for _, time_period, _ in replayed
+            }
+            replay_contracts = contracts_for_years(
+                df.attrs.get(ISA_INCOME_CONTRACT_KEY, MISSING_CONTRACT), replay_years
+            )
+            self._isa_income_contracts.update(
+                {
+                    year: {**contract, "representation": "additive"}
+                    for year, contract in replay_contracts.items()
+                }
+            )
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -1918,6 +1932,8 @@ class Simulation(CoreSimulation):
         frame.attrs[SAVINGS_INCOME_PROJECTION_KEY] = resolve_savings_income_projection(
             getattr(self, "_savings_income_projection", None), None
         )
+        if built_from_data(self):
+            frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:
