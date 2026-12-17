@@ -580,7 +580,7 @@ programs:
     variable: firm_statutory_payments_net_cost
     parameter_prefix: gov.hmrc.statutory_payments
     verified_start_year: 2020
-    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and cannot be recovered. The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and has not been recoverable since 6 April 2014 (apart from the coronavirus rebate of 2020 to 2022, not modelled). The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: firm_protective_award
     name: Protective award (firms)

@@ -26,8 +26,10 @@ class firm_ssp_paid(Variable):
         "linking of spells, the daily rate and rounding up to a penny are in "
         "the inputs, not the formula. The transitional rules of SI 2026/373 "
         "regs 3 to 6 are not modelled. Negative inputs count as 0. "
-        "Statutory sick pay cannot be recovered from HMRC. The rules are "
-        "Great Britain's."
+        "No statutory sick pay has been recoverable from HMRC since 6 April "
+        "2014 "
+        "(SI 2014/897), apart from the coronavirus rebate of 2020 to 2022, "
+        "which is not modelled. The rules are Great Britain's."
     )
     definition_period = YEAR
     unit = GBP

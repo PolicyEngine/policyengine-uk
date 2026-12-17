@@ -1,4 +1,4 @@
-description: Share of statutory family payments an employer that does not qualify for small employers' relief recovers from HMRC. Statutory sick pay cannot be recovered.
+description: Share of statutory family payments an employer that does not qualify for small employers' relief recovers from HMRC. No statutory sick pay has been recoverable since 6 April 2014 (SI 2014/897), apart from the coronavirus rebate of 2020 to 2022, which is not modelled.
 values:
   2020-04-06:
     value: 0.92

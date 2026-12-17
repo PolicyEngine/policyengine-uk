@@ -8,8 +8,9 @@ class firm_statutory_payments_net_cost(Variable):
     documentation = (
         "Statutory sick pay and statutory family pay the firm pays, less the "
         "family pay it recovers from HMRC. A cost to the firm, not a tax. "
-        "Statutory sick pay cannot be recovered (SI 2014/897 ended the "
-        "percentage threshold scheme). The cost is negative for a small "
+        "No statutory sick pay has been recoverable since 6 April 2014 (SI "
+        "2014/897 ended the percentage threshold scheme), apart from the "
+        "coronavirus rebate of 2020 to 2022, which is not modelled. The cost is negative for a small "
         "employer, by the compensation rate times its family pay: the "
         "compensation is for the employer's National Insurance on the pay. "
         "The pay is part of firm_paybill, so employer National Insurance on "

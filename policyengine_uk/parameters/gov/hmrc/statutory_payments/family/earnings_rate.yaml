@@ -4,7 +4,7 @@ values:
     value: 0.9
     metadata:
       reference:
-        - title: Social Security Contributions and Benefits Act 1992 s.166(1)
+        - title: Social Security Contributions and Benefits Act 1992 s.166(1)-(2)
           href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
         - title: Social Security Contributions and Benefits Act 1992 s.171ZN(2E)-(2F)
           href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZN
@@ -15,7 +15,7 @@ metadata:
   period: year
   label: Statutory family payments earnings-related rate
   reference:
-    - title: Social Security Contributions and Benefits Act 1992 s.166(1)
+    - title: Social Security Contributions and Benefits Act 1992 s.166(1)-(2)
       href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
     - title: Social Security Contributions and Benefits Act 1992 s.171ZN(2E)-(2F)
       href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZN

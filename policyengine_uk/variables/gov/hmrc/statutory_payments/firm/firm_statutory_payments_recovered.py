@@ -11,7 +11,9 @@ class firm_statutory_payments_recovered(Variable):
         "firm_statutory_family_pay, or for a small employer "
         "(firm_is_small_employer_for_statutory_pay) the full amount plus the "
         "compensation rate for the employer's National Insurance on the pay. "
-        "Statutory sick pay is not recovered. 0 for every firm when no firm "
+        "Statutory sick pay is not recovered: none can be since 6 April "
+        "2014 (SI 2014/897), apart from the coronavirus rebate of 2020 to "
+        "2022, which is not modelled. 0 for every firm when no firm "
         "has family pay, without reading the small employer test, which "
         "needs the previous year's parameters."
     )
