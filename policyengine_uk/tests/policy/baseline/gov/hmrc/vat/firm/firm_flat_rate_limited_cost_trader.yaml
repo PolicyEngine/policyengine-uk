@@ -121,6 +121,18 @@
     firm_flat_rate_relevant_goods_expenditure: [1_000.04, 1_000.04, 1_000.04]
   output:
     # 2% of 50,002 is 1,000.04 exactly; of 50,002.01 it is 1,000.0402, and
-    # of 50,001.99 it is 1,000.0398. Neither 1,000.04 nor 50,002 is held
-    # exactly in single precision.
+    # of 50,001.99 it is 1,000.0398. Single precision holds 50,002 exactly
+    # but not 1,000.04, 50,002.01 or 50,001.99.
     firm_flat_rate_limited_cost_trader: [false, true, false]
+
+- name: Case 11, turnover is not rounded to the penny.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_zero_rated_supplies: 60_000.504
+    firm_flat_rate_relevant_goods_supplied: true
+    firm_flat_rate_relevant_goods_expenditure: 1_200.01
+  output:
+    # 2% of 60,000.504 is 1,200.01008, so 1,200.01 is less than it. Rounded
+    # to 60,000.50, the turnover would put the spending at 2% exactly.
+    firm_flat_rate_limited_cost_trader: true

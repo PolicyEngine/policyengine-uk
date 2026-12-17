@@ -97,12 +97,14 @@ def limited_cost_trader(firm, period, parameters, flat_rate_turnover):
     p = parameters.gov.hmrc.vat.flat_rate.limited_cost_trader
     if not p.in_effect:
         return np.zeros(firm.count, dtype=bool)
-    # NOTE: the spending and the turnover are taken to the nearest penny,
-    # which undoes single-precision storage (exact below £131,072), and the
-    # 2% share as an exact fraction. So the strict test is exact: £2,400 is
-    # not less than 2% of £120,000, but is less than 2% of £120,000.10.
+    # NOTE: spending, an amount of money, is taken to the nearest penny,
+    # which undoes single-precision storage below £131,072. Turnover, which
+    # can hold part of a penny of VAT, is not rounded, and the 2% share is an
+    # exact fraction. So the strict test is exact on the stored turnover:
+    # £2,400 is not less than 2% of £120,000 but is less than 2% of
+    # £120,000.10.
     spending = _pennies(firm("firm_flat_rate_relevant_goods_expenditure", period))
-    turnover = _pennies(flat_rate_turnover)
+    turnover = np.asarray(flat_rate_turnover, dtype=float) * 100
     share = Fraction(str(float(p.turnover_share)))
     below_share = spending * share.denominator < turnover * share.numerator
     below_minimum = spending < _pennies(p.minimum_expenditure)
