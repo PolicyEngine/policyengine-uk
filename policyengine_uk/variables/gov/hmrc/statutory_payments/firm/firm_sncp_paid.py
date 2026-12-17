@@ -9,7 +9,7 @@ class firm_sncp_paid(Variable):
     documentation = (
         "Statutory neonatal care pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is firm_sncp_weeks times the lower "
-        "of the prescribed rate and 90% of firm_sncp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2025. "
+        "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_sncp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2025. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "

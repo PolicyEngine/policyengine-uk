@@ -33,3 +33,44 @@
     firm_smp_normal_weekly_earnings: [600, -600]
   output:
     firm_smp_paid: [0, 0]
+
+- name: Case 4, 2020 one week at the prescribed rate.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+  output:
+    # Day-weighted prescribed rate for 2020-21: 151.204219 (min with
+    # 0.9 x 1,000 = 900).
+    firm_smp_paid: [151.204219]
+
+- name: Case 5, 2021 one week at the prescribed rate.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+  output:
+    # Day-weighted prescribed rate for 2021-22: 152.008548.
+    firm_smp_paid: [152.008548]
+
+- name: Case 6, 2022 one week at the prescribed rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+  output:
+    # Day-weighted prescribed rate for 2022-23: 156.833370.
+    firm_smp_paid: [156.833370]
+
+- name: Case 7, 2023 one week at the prescribed rate.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+  output:
+    # Day-weighted prescribed rate for 2023-24: 172.48.
+    firm_smp_paid: [172.48]

@@ -9,7 +9,7 @@ class firm_spbp_paid(Variable):
     documentation = (
         "Statutory parental bereavement pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is firm_spbp_weeks times the lower "
-        "of the prescribed rate and 90% of firm_spbp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2020. "
+        "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_spbp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2020. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "

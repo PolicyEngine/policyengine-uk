@@ -111,3 +111,14 @@
   output:
     # 1 x 7 / 7 x 2,000 = 2,000; the 751 limit on a week's pay does not apply.
     firm_protective_award_cost: [2_000]
+
+- name: Case 11, 2015 caps a 120-day period at 90 days.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [120]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 90 / 7 x 700 = 90,000.
+    firm_protective_award_cost: [90_000]

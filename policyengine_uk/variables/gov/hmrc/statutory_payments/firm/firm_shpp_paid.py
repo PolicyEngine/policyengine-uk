@@ -9,7 +9,7 @@ class firm_shpp_paid(Variable):
     documentation = (
         "Statutory shared parental pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is firm_shpp_weeks times the lower "
-        "of the prescribed rate and 90% of firm_shpp_normal_weekly_earnings. "
+        "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_shpp_normal_weekly_earnings. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "

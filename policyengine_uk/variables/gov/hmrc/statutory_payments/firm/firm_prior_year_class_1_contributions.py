@@ -15,7 +15,7 @@ class firm_prior_year_class_1_contributions(Variable):
         "Primary and secondary Class 1 National Insurance contributions the "
         "firm had to pay for the previous tax year, before the Employment "
         "Allowance and any other deduction: the figure the small employers' "
-        "relief test for statutory family pay compares with £45,000. Supply "
+        "relief test for statutory family pay compares with the small employer contributions threshold. Supply "
         "it as an input where known. Otherwise the secondary part is that "
         "year's supplied contributions or payroll where given, else this "
         "year's payroll at the previous year's rules, as in "

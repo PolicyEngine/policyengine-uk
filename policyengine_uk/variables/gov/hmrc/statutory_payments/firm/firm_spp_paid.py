@@ -9,7 +9,7 @@ class firm_spp_paid(Variable):
     documentation = (
         "Statutory paternity pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is firm_spp_weeks times the lower "
-        "of the prescribed rate and 90% of firm_spp_normal_weekly_earnings. "
+        "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_spp_normal_weekly_earnings. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "

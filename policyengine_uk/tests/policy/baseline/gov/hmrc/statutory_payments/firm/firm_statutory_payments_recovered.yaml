@@ -92,3 +92,25 @@
     firm_is_small_employer_for_statutory_pay: [true]
   output:
     firm_statutory_payments_recovered: [0]
+
+- name: Case 8, 2020 a firm set as not small recovers 92%.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [false]
+  output:
+    # 0.92 x 151.204219 = 139.11.
+    firm_statutory_payments_recovered: [139.11]
+
+- name: Case 9, 2020 a firm set as small recovers 103%.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    # 1.03 x 151.204219 = 155.74.
+    firm_statutory_payments_recovered: [155.74]

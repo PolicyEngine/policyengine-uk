@@ -7,7 +7,7 @@ class firm_statutory_payments_recovered(Variable):
     label = "Firm statutory payments recovered from HMRC"
     documentation = (
         "Statutory family pay the firm recovers from HMRC, by deduction from "
-        "its payments of contributions and tax: the standard share (92%) of "
+        "its payments of contributions and tax: the standard share (recovery.standard_rate) of "
         "firm_statutory_family_pay, or for a small employer "
         "(firm_is_small_employer_for_statutory_pay) the full amount plus the "
         "compensation rate for the employer's National Insurance on the pay. "

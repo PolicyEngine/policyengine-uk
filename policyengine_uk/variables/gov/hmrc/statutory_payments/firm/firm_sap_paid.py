@@ -9,10 +9,10 @@ class firm_sap_paid(Variable):
     documentation = (
         "Statutory adoption pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is "
-        "firm_sap_weeks_at_earnings_related_rate at 90% of "
+        "firm_sap_weeks_at_earnings_related_rate at the earnings-related rate (family.earnings_rate) of "
         "firm_sap_normal_weekly_earnings, with no cap, plus "
         "firm_sap_weeks_at_prescribed_rate at the lower of the prescribed "
-        "rate and 90% of those earnings. The weeks count only weeks for "
+        "rate and the earnings-related rate of those earnings. The weeks count only weeks for "
         "which the payment was due: the continuous employment and lower "
         "earnings limit tests are the user's, not the model's. The lower-of "
         "test is applied to the group's average earnings: it is exact when "

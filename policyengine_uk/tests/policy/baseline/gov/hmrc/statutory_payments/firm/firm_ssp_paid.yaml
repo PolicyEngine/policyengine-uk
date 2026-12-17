@@ -77,3 +77,43 @@
   output:
     # Waiting min(5, 2) = 2, so (2 - 2) x 118.75 = 0; weeks max(-3, 0) = 0.
     firm_ssp_paid: [0, 0]
+
+- name: Case 8, 2020 pays the 2020-21 weekly rate.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 95.85 = 95.85.
+    firm_ssp_paid: [95.85]
+
+- name: Case 9, 2021 pays the 2021-22 weekly rate.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 96.35 = 96.35.
+    firm_ssp_paid: [96.35]
+
+- name: Case 10, 2022 pays the 2022-23 weekly rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 99.35 = 99.35.
+    firm_ssp_paid: [99.35]
+
+- name: Case 11, 2023 pays the 2023-24 weekly rate.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 109.40 = 109.40.
+    firm_ssp_paid: [109.40]
