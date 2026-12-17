@@ -1,1 +1,0 @@
-Added `buy_to_let_property_value`, the buy-to-let part of `other_residential_property_value`, as a household input that no formula reads. Projected years move it by the same OBR house-price ratio as its total, so it keeps its share of the total and stays within it.
