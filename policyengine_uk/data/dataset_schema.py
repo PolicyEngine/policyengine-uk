@@ -60,6 +60,10 @@ def _storable(firm: pd.DataFrame) -> pd.DataFrame:
     return firm.assign(**numbers) if numbers else firm
 
 
+def _calculable(variable) -> bool:
+    return bool(variable.formulas or variable.adds or variable.subtracts)
+
+
 def _names_period(text: str) -> bool:
     try:
         return period(text) is not None
@@ -84,7 +88,10 @@ def check_firm_table_columns(
     A column ``<variable>__<period>`` must name a firm variable and a period,
     and needs a table that loads once (``declared``: a ``firm_projection``
     declaration). A table loaded for every year would give each year its own
-    column's value, so the keyed value would hold for its own year only."""
+    column's value, so the keyed value would hold for its own year only. A
+    keyed column of a variable with no formula must give every firm a value:
+    a firm left missing would take the default from that year on, in place
+    of its earlier value."""
     variables = tax_benefit_system.variables
     misplaced = {
         col: variables[col].entity.key
@@ -107,6 +114,11 @@ def check_firm_table_columns(
             problems.append(f"'{column}' names no firm variable '{name}'")
         elif not _names_period(suffix):
             problems.append(f"'{column}' names no period after '__'")
+        elif not _calculable(variables[name]) and firm[column].isna().any():
+            problems.append(
+                f"'{column}' leaves firms missing, and '{name}' has no formula: "
+                "give those firms their value (unchanged, if it is)"
+            )
     if problems:
         raise ValueError(
             "The firm table has columns it cannot load: "
@@ -434,9 +446,13 @@ class UKSingleYearDataset:
                 "firm", fiscal_year, projected=loaded_once
             )
             if loaded_once:
+                source = simulation._firm_projection
                 firm_projection = {
                     "data_year": int(fiscal_year),
                     "map_version": FIRM_UPRATING_VERSION,
+                    "source_data_year": source.get(
+                        "source_data_year", source["data_year"]
+                    ),
                 }
             if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
                 # A situation names its firms; a dataset numbers them.

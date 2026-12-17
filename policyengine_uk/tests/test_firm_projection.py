@@ -15,7 +15,11 @@ from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import uprating_input_paths
 from policyengine_uk.data.filter_dataset import filter_dataset
-from policyengine_uk.data.firm_projection import FIRM_UPRATING_VERSION
+from policyengine_uk.data.firm_projection import (
+    FIRM_INPUTS_HELD_FLAT,
+    FIRM_INPUTS_NEVER_UPRATED,
+    FIRM_UPRATING_VERSION,
+)
 from policyengine_uk.system import system
 from policyengine_uk.utils.supplied_inputs import firm_input_mask
 
@@ -27,6 +31,7 @@ TURNOVER = [5_000_000.0, 9_000_000.0, 1_000_000.0]
 TURNOVER_2026 = [6_000_000.0, 10_000_000.0, 1_200_000.0]
 LIST_2023 = [100_000.0, 100_000.0, 150_000.0]
 LIST_2026 = [130_000.0, 90_000.0, 300_000.0]
+SUPPLIES = [500_000.0, 700_000.0, 900_000.0]
 FIRM_TAXES = ["firm_employer_ni", "corporation_tax", "firm_business_rates"]
 
 # The index each firm input grows by, for FIRM_UPRATING_VERSION. Changing an
@@ -61,6 +66,21 @@ UPRATING = {
         "obr.national_living_wage",
     ),
     "firm_petrol_diesel_litres": "obr.road_fuel_volume",
+    # Per-employee weekly pay, with average earnings per head.
+    **dict.fromkeys(
+        (
+            "firm_protective_award_weekly_pay",
+            "firm_sap_normal_weekly_earnings",
+            "firm_shpp_normal_weekly_earnings",
+            "firm_smp_normal_weekly_earnings",
+            "firm_sncp_normal_weekly_earnings",
+            "firm_spbp_normal_weekly_earnings",
+            "firm_spp_normal_weekly_earnings",
+            "firm_ssp_normal_weekly_earnings",
+            "firm_ssp_normal_weekly_earnings_below_lower_earnings_limit",
+        ),
+        "obr.average_earnings",
+    ),
 }
 
 
@@ -152,6 +172,27 @@ def test_the_firm_inputs_uprating_is_the_pinned_version():
     assert set(declared) == set(UPRATING) | gdp
     assert len(gdp) == 45
     assert FIRM_UPRATING_VERSION == 1
+
+
+def firm_inputs() -> set:
+    return {
+        name
+        for name, variable in system.variables.items()
+        if variable.entity.key == "firm"
+        and not (variable.formulas or variable.adds or variable.subtracts)
+    }
+
+
+def test_every_firm_input_grows_or_is_listed_flat_or_never():
+    # A new firm input must take an index or a list, so none is left flat by
+    # accident.
+    uprated = {name for name in firm_inputs() if system.variables[name].uprating}
+    listed = [*FIRM_INPUTS_HELD_FLAT, *FIRM_INPUTS_NEVER_UPRATED]
+    assert len(listed) == len(set(listed))
+    assert not uprated & set(listed)
+    assert uprated | set(listed) == firm_inputs()
+    assert {"firm_weight", "firm_employees"} <= FIRM_INPUTS_NEVER_UPRATED
+    assert "firm_rateable_value" in FIRM_INPUTS_NEVER_UPRATED
 
 
 def test_only_firm_inputs_declare_uprating():
@@ -368,12 +409,20 @@ def test_a_subsample_keeps_the_declaration_and_the_grown_values():
     after = [values(simulation, "firm_turnover", year) for year in (2025, 2027)]
     assert all(np.array_equal(a, b) for a, b in zip(before, after))
     exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2025)
-    assert exported.firm_projection == {"data_year": 2025, "map_version": 1}
+    assert exported.firm_projection == {
+        "data_year": 2025,
+        "map_version": 1,
+        "source_data_year": YEAR,
+    }
 
 
 def test_a_projected_export_reloads_to_the_same_values(declared):
     exported = UKSingleYearDataset.from_simulation(declared, fiscal_year=2027)
-    assert exported.firm_projection == {"data_year": 2027, "map_version": 1}
+    assert exported.firm_projection == {
+        "data_year": 2027,
+        "map_version": 1,
+        "source_data_year": YEAR,
+    }
     reloaded = Microsimulation(dataset=exported)
     for year in (2027, 2029):
         for variable in FIRM_TAXES + ["firm_paybill", "firm_turnover"]:
@@ -397,3 +446,164 @@ def test_no_economic_assumptions_keeps_firm_inputs_flat():
     simulation = Microsimulation(dataset=dataset(), scenario=no_economic_assumptions)
     assert values(simulation, "firm_paybill", 2027).tolist() == PAYBILL
     assert values(simulation, "firm_turnover", 2027).tolist() == TURNOVER
+
+
+# Ported from #3143 and #3146, under load-once.
+
+
+def test_the_latest_key_at_or_before_the_year_applies(keyed):
+    table = firm_table(
+        firm_rateable_value__2025=[110_000.0, 110_000.0, 160_000.0],
+        firm_rateable_value__2026=LIST_2026,
+    )
+    simulation = Microsimulation(dataset=dataset(table))
+    expected = {
+        2024: LIST_2023,
+        2025: [110_000, 110_000, 160_000],
+        2026: LIST_2026,
+        2028: LIST_2026,
+    }
+    for year, rateable_values in expected.items():
+        assert values(simulation, "firm_rateable_value", year).tolist() == (
+            rateable_values
+        )
+
+
+def test_a_keyed_input_must_give_every_firm_a_value():
+    # A firm left missing would take 0 from 2026 on, not its 2024 list value.
+    table = firm_table(firm_rateable_value__2026=[130_000.0, np.nan, 300_000.0])
+    with pytest.raises(ValueError, match="leaves firms missing"):
+        Microsimulation(dataset=dataset(table))
+
+
+def test_other_columns_naming_no_variable_are_skipped():
+    simulation = Microsimulation(dataset=dataset(firm_table(firm_notes=["a"] * 3)))
+    assert values(simulation, "firm_paybill", YEAR).tolist() == PAYBILL
+
+
+def test_a_stored_formula_output_holds_for_its_year_only():
+    # firm_vat_taxable_turnover adds the firm's taxable supplies. A stored
+    # value, or a keyed one, is that year's; other years run the formula, and
+    # a missing keyed value runs it for that firm.
+    table = firm_table(
+        firm_standard_rated_supplies=SUPPLIES,
+        firm_vat_taxable_turnover=[1_000_000.0, 2_000_000.0, 3_000_000.0],
+        firm_vat_taxable_turnover__2026=[1_100_000.0, np.nan, 3_300_000.0],
+    )
+    simulation = Microsimulation(dataset=dataset(table))
+    assert values(simulation, "firm_vat_taxable_turnover", YEAR).tolist() == [
+        1_000_000,
+        2_000_000,
+        3_000_000,
+    ]
+    for year in (2025, 2027):
+        assert np.allclose(
+            values(simulation, "firm_vat_taxable_turnover", year),
+            values(simulation, "firm_standard_rated_supplies", year),
+        ), year
+    supplies = values(simulation, "firm_standard_rated_supplies", 2026)
+    assert np.allclose(
+        values(simulation, "firm_vat_taxable_turnover", 2026),
+        [1_100_000, supplies[1], 3_300_000],
+    )
+
+
+def test_low_paid_pay_road_fuel_and_weekly_pay_grow_by_their_own_index():
+    low_paid = [20_000.0, 0.0, 50_000.0]
+    litres = [10_000.0, 200_000.0, 0.0]
+    weekly = [500.0, 600.0, 700.0]
+    table = firm_table(
+        firm_low_paid_paybill=low_paid,
+        firm_low_paid_hours=[2_000.0, 0.0, 4_000.0],
+        firm_petrol_diesel_litres=litres,
+        firm_ssp_normal_weekly_earnings=weekly,
+        firm_ssp_weeks=[10.0, 20.0, 0.0],
+    )
+    simulation = Microsimulation(dataset=dataset(table))
+    for variable, base, path in (
+        ("firm_low_paid_paybill", low_paid, "obr.national_living_wage"),
+        ("firm_petrol_diesel_litres", litres, "obr.road_fuel_volume"),
+        ("firm_ssp_normal_weekly_earnings", weekly, "obr.average_earnings"),
+    ):
+        expected = np.asarray(base) * ratio(path, YEAR, 2026)
+        assert np.allclose(values(simulation, variable, 2026), expected), variable
+    assert ratio("obr.national_living_wage", YEAR, 2026) != ratio(
+        "obr.road_fuel_volume", YEAR, 2026
+    )
+    # Per head grows less than the total paybill, by population.
+    assert ratio("obr.average_earnings", YEAR, 2026) < ratio(
+        "uk_totals.average_earnings", YEAR, 2026
+    )
+    # Hours and employee-weeks stay flat.
+    assert values(simulation, "firm_low_paid_hours", 2026).tolist() == [2_000, 0, 4_000]
+    assert values(simulation, "firm_ssp_weeks", 2026).tolist() == [10, 20, 0]
+
+
+def test_an_adult_block_at_the_national_living_wage_stays_compliant():
+    hours = np.array([2_000.0, 1_500.0, 3_000.0])
+    adult_rate = system.parameters(f"{YEAR}-04-30").gov.hmrc.minimum_wage
+    adult_rate = adult_rate.non_apprentice.amounts[-1]
+    assert adult_rate == 11.44
+    table = firm_table(
+        firm_low_paid_hours=hours, firm_low_paid_paybill=hours * adult_rate
+    )
+    simulation = Microsimulation(dataset=dataset(table))
+    for year in (2025, 2026, 2027):
+        cost = values(simulation, "firm_minimum_wage_cost", year)
+        assert cost.tolist() == [0, 0, 0], (year, cost)
+
+
+def test_the_source_data_year_survives_export_save_and_reprojection(declared, tmp_path):
+    exported = UKSingleYearDataset.from_simulation(declared, fiscal_year=2027)
+    declaration = {"data_year": 2027, "map_version": 1, "source_data_year": YEAR}
+    assert exported.firm_projection == declaration
+    path = tmp_path / "year.h5"
+    exported.save(str(path))
+    year_file = UKSingleYearDataset(str(path))
+    assert year_file.firm_projection == declaration
+    reprojected = Microsimulation(dataset=year_file)
+    again = UKSingleYearDataset.from_simulation(reprojected, fiscal_year=2028)
+    assert again.firm_projection["source_data_year"] == YEAR
+    # Grown from 2027 once, not again from 2024.
+    for year in (2028, 2030):
+        for variable in ("firm_paybill", "firm_turnover"):
+            np.testing.assert_allclose(
+                values(reprojected, variable, year),
+                values(declared, variable, year),
+                rtol=2.4e-7,
+            )
+
+
+def test_a_source_data_year_after_the_data_year_is_refused():
+    with pytest.raises(ValueError, match="no later than data_year"):
+        UKSingleYearDataset(
+            **households(),
+            firm=firm_table(),
+            fiscal_year=YEAR,
+            firm_projection={**DECLARATION, "source_data_year": YEAR + 1},
+        )
+
+
+def test_expected_income_next_year_applies_to_its_own_year_only():
+    # A continuing member over the 230,000 leaving limit stays in on expected
+    # income of at most 191,500, for the year it is given, not later years.
+    flat_rate = dict(
+        firm_flat_rate_scheme_continuing_member=[True] * 3,
+        firm_standard_rated_supplies=[200_000.0] * 3,
+    )
+    expected = [150_000.0] * 3
+    base = firm_table(**flat_rate, firm_flat_rate_expected_income_next_year=expected)
+    simulation = Microsimulation(dataset=dataset(base))
+    keyed = Microsimulation(
+        dataset=dataset(
+            firm_table(
+                **flat_rate,
+                firm_flat_rate_expected_income_next_year=expected,
+                firm_flat_rate_expected_income_next_year__2025=expected,
+            )
+        )
+    )
+    variable = "firm_flat_rate_scheme_eligible"
+    assert values(simulation, variable, YEAR).tolist() == [True] * 3
+    assert values(simulation, variable, 2025).tolist() == [False] * 3
+    assert values(keyed, variable, 2025).tolist() == [True] * 3

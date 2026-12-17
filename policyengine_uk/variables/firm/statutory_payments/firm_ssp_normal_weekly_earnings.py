@@ -13,6 +13,7 @@ class firm_ssp_normal_weekly_earnings(Variable):
         "values count as 0. Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.obr.average_earnings"
     hidden_input = True
     unit = GBP
     reference = [

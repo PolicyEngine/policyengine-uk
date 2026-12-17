@@ -14,7 +14,8 @@ class firm_flat_rate_expected_income_next_year(Variable):
         "satisfied. Used only where supplied, or where a reform gives it "
         "another formula; otherwise it reports this year's flat rate "
         "turnover (firm_flat_rate_turnover) and no firm stays in this way. "
-        "Neutralised, it is never used."
+        "Neutralised, it is never used. A value applies to its own year "
+        "only; it is not carried to later years."
     )
     entity = Firm
     definition_period = YEAR
