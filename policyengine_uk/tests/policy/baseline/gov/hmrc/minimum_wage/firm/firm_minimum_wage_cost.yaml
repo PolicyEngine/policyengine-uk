@@ -209,19 +209,19 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
-    firm_paybill: [100_000, 100_000]
-    firm_low_paid_hours: [1_000, 1_000]
-    firm_low_paid_paybill: [12_000, 12_000]
-    firm_low_paid_under_18_hours: [0, 0]
-    firm_low_paid_18_to_20_hours: [0, 0]
-    firm_low_paid_apprentice_hours: [0, 0]
+    firm_paybill: [100_000]
+    firm_low_paid_hours: [1_000]
+    firm_low_paid_paybill: [12_000]
   output:
-    firm_low_paid_under_18_paybill: [0, 0]
-    firm_low_paid_18_to_20_paybill: [0, 0]
-    firm_low_paid_apprentice_paybill: [0, 0]
+    firm_low_paid_under_18_hours: [0]
+    firm_low_paid_18_to_20_hours: [0]
+    firm_low_paid_apprentice_hours: [0]
+    firm_low_paid_under_18_paybill: [0]
+    firm_low_paid_18_to_20_paybill: [0]
+    firm_low_paid_apprentice_paybill: [0]
     # 12.71 x 1,000 = 12,710 - 12,000 = 710, as before the blocks existed.
-    firm_minimum_wage_cost: [710, 710]
-    firm_paybill_after_minimum_wage: [100_710, 100_710]
+    firm_minimum_wage_cost: [710]
+    firm_paybill_after_minimum_wage: [100_710]
 
 - name: Case 15, the prior-year Employment Allowance estimate prices the blocks at last year's rates.
   period: 2024
