@@ -55,3 +55,19 @@
   output:
     # Welsh SBRR 100% at £6,000 or less.
     firm_business_rates: [0]
+
+- name: Small Business Transitional Relief still applies to a tobacco or vape shop (model assumption).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [10_000, 10_000, 10_000]
+    firm_rateable_value_march_2026: [10_000, 10_000, 30_000]
+    firm_is_tobacco_or_vape_shop: [true, false, true]
+  output:
+    # The exclusion is read as covering SBBS and RHL relief only. A shop
+    # with 100% SBBS in 2025-26 (deemed amount 0) stays in Small Business
+    # Transitional Relief: 0 + 50% x (4,810 - 0) = 2,405. Without the flag
+    # SBBS still gives 100%. A shop that had no SBBS in 2025-26 pays 4,810.
+    firm_supporting_small_business_relief: [2_405, 0, 0]
+    firm_business_rates: [2_405, 0, 4_810]
