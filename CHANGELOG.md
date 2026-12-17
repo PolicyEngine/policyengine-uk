@@ -1,3 +1,10 @@
+## [3.7.1] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a family or household given without members, so a family entered as not claiming Universal Credit was awarded it.
+
+
 ## [3.7.0] - 2026-12-17
 
 ### Added
