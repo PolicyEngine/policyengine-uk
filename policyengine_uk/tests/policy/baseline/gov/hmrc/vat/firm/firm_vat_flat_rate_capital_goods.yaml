@@ -72,12 +72,16 @@
     # 12% x 228,000 = 27,360, plus 20% x 10,000 = 2,000.
     firm_vat: 29_360
 
-- name: Case 6, the sale adds nothing for a firm off the scheme.
+- name: Case 6, a firm on normal accounting pays standard-rate VAT on the sale outside output VAT.
   period: 2025
   absolute_error_margin: 0.01
   input:
     firm_standard_rated_supplies: 100_000
     firm_flat_rate_capital_goods_sales: 6_000
   output:
-    # Normal accounting: 20% x 100,000.
-    firm_vat: 20_000
+    # Normal accounting: 20% x 100,000 = 20,000, plus 20% x 6,000 = 1,200.
+    # The sale stays out of output VAT and taxable turnover.
+    firm_output_vat: 20_000
+    firm_vat_taxable_turnover: 100_000
+    firm_vat_on_capital_goods_sales: 1_200
+    firm_vat: 21_200

@@ -9,12 +9,12 @@ class firm_flat_rate_capital_goods_sales(Variable):
         "goods on whose purchase it claimed input VAT outside the flat rate "
         "(reg 55E, firm_flat_rate_capital_goods_input_vat). Such a sale is "
         "not a relevant supply (reg 55C(4)): a member of the flat rate scheme "
-        "pays VAT on it at the standard rate, not the flat rate (VAT Notice "
-        "733 paragraph 15.9). It is not part of flat rate turnover, so it is "
-        "also left out of the leaving test (reg 55M(3)). Supply it apart from "
-        "firm_standard_rated_supplies, not as part of them. It is used only "
-        "for a firm on the scheme. Defaults to 0; negative values are read "
-        "as 0."
+        "pays VAT on it outside the flat rate, and it is not part of flat rate "
+        "turnover, so it is also left out of the leaving test (reg 55M(3)). "
+        "VAT on it is taken at the standard rate here, under the flat rate "
+        "scheme or normal accounting (firm_vat_on_capital_goods_sales). "
+        "Always supply it apart from firm_standard_rated_supplies, not as "
+        "part of them. Defaults to 0; negative values are read as 0."
     )
     entity = Firm
     definition_period = YEAR

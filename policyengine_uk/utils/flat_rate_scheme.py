@@ -4,7 +4,7 @@ Who may use it (regs 55L, 55M) and what a member owes (regs 55C(4), 55E,
 55JB, 55K, 55KA). firm_tax_change_total works out the reform's rules at the
 baseline's VAT rates in a branch of the reform with those rates, so these
 helpers read the rates from the parameters they are given, or, in
-flat_rate_liability, from the firm's own simulation.
+flat_rate_liability, through firm_vat_on_capital_goods_sales.
 """
 
 from fractions import Fraction
@@ -173,19 +173,14 @@ def flat_rate_percentage(firm, period, parameters, is_limited_cost_trader):
 
 
 def flat_rate_liability(firm, period, percentage, flat_rate_turnover):
-    """The percentage of VAT-inclusive turnover, plus VAT at the standard
-    rate on sales of capital goods whose input VAT was claimed, which are
-    not relevant supplies (reg 55C(4); VAT Notice 733 paragraph 15.9), less
-    input VAT claimed on capital goods over £2,000 (reg 55E). It can be
-    negative, a repayment. The standard rate is the one in force in
-    ``firm``'s simulation, so a branch at other VAT rates uses its own."""
-    period = period_(period)
-    standard_rate = firm.simulation.tax_benefit_system.get_parameters_at_instant(
-        period.start
-    ).gov.hmrc.vat.standard_rate
-    sales = max_(firm("firm_flat_rate_capital_goods_sales", period), 0)
+    """The percentage of VAT-inclusive turnover, plus VAT on sales of
+    capital goods whose input VAT was claimed, which are not relevant
+    supplies (reg 55C(4), firm_vat_on_capital_goods_sales), less input VAT
+    claimed on capital goods over £2,000 (reg 55E). It can be negative, a
+    repayment."""
+    sales_vat = firm("firm_vat_on_capital_goods_sales", period)
     capital_goods = max_(firm("firm_flat_rate_capital_goods_input_vat", period), 0)
-    return percentage * flat_rate_turnover + sales * standard_rate - capital_goods
+    return percentage * flat_rate_turnover + sales_vat - capital_goods
 
 
 def _redefined(firm, variable_name, period):
