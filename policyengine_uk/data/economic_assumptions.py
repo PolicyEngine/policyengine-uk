@@ -281,6 +281,9 @@ ENERGY_PRICE_SERIES = {
 RESIDENTIAL_PROPERTY_INPUTS = (
     "main_residence_value",
     "other_residential_property_value",
+    # The let part of other_residential_property_value. One ratio for the
+    # part and its total keeps the part within the total in every year.
+    "buy_to_let_property_value",
 )
 
 
