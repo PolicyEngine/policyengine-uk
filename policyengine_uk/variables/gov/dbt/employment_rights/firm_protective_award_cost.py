@@ -1,0 +1,56 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.employment_rights import DAYS_IN_WEEK
+
+
+class firm_protective_award_cost(Variable):
+    value_type = float
+    entity = Firm
+    label = "Firm protective award cost"
+    documentation = (
+        "Protective awards the firm pays for failing to consult on "
+        "collective redundancies: a week's pay for each week of the "
+        "protected period, pro rata for part weeks (TULRCA 1992 s.190(2)), "
+        "for each covered employee. The protected period is "
+        "firm_protective_award_days capped at "
+        "gov.dbt.employment_rights.collective_redundancy."
+        "protective_award_maximum_days: 90 days, or 180 days for dismissals "
+        "taking effect from 6 April 2026 (Employment Rights Act 2025 s.30, "
+        "SI 2026/323 regs 3 and 5). It is a breach award, not a cost of "
+        "complying, and not a tax. It is 0 unless all three inputs "
+        "(employees, days and weekly pay) are supplied. The model takes one "
+        "protected period and one average week's pay for the whole firm. The "
+        "tribunal sets the period; the model only applies the maximum. The "
+        "uplift of up to 25% for failing to follow a Code of Practice "
+        "(TULRCA s.207A) is not modelled. Negative inputs count as 0. The "
+        "rules are Great Britain's; the model does not gate by region."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = [
+        dict(
+            title="Trade Union and Labour Relations (Consolidation) Act 1992 s.189",
+            href="https://www.legislation.gov.uk/ukpga/1992/52/section/189",
+        ),
+        dict(
+            title="Trade Union and Labour Relations (Consolidation) Act 1992 s.190",
+            href="https://www.legislation.gov.uk/ukpga/1992/52/section/190",
+        ),
+        dict(
+            title="Employment Rights Act 2025 s.30",
+            href="https://www.legislation.gov.uk/ukpga/2025/36/section/30",
+        ),
+        dict(
+            title="SI 2026/323 regs 3 and 5",
+            href="https://www.legislation.gov.uk/uksi/2026/323/made",
+        ),
+    ]
+
+    def formula(firm, period, parameters):
+        p = parameters(period).gov.dbt.employment_rights.collective_redundancy
+        employees = max_(firm("firm_protective_award_employees", period), 0)
+        weekly_pay = max_(firm("firm_protective_award_weekly_pay", period), 0)
+        days = min_(
+            max_(firm("firm_protective_award_days", period), 0),
+            p.protective_award_maximum_days,
+        )
+        return employees * days / DAYS_IN_WEEK * weekly_pay

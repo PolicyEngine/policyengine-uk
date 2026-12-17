@@ -1,0 +1,32 @@
+# Large producer: turnover over 2,000,000 and tonnes over 50
+# (SI 2024/1332 reg 24(1)). Both tests are "more than".
+
+- name: Case 1, both tests at, just over and under their thresholds.
+  period: 2026
+  input:
+    firm_packaging_threshold_turnover: [2_000_000, 2_000_001, 2_000_001, 2_000_001, 10_000_000]
+    firm_packaging_threshold_tonnes: [100, 50, 50.5, 51, 10]
+  output:
+    firm_is_large_packaging_producer: [false, false, true, true, false]
+
+- name: Case 2, the defaults read the model year's turnover and household tonnes.
+  period: 2026
+  input:
+    firm_turnover: [3_000_000, 3_000_000, 1_000_000]
+    firm_packaging_household_tonnes_glass: [30, 30, 100]
+    firm_packaging_household_tonnes_steel: [30, 0, 0]
+  output:
+    # 30 + 30 = 60 tonnes: large; 30 tonnes: not large; turnover too low.
+    firm_is_large_packaging_producer: [true, false, false]
+
+- name: Case 3, supplied threshold amounts override the defaults.
+  period: 2026
+  input:
+    firm_turnover: [0, 3_000_000]
+    firm_packaging_threshold_turnover: [3_000_000, 1_000_000]
+    firm_packaging_household_tonnes_plastic: [10, 100]
+    firm_packaging_threshold_tonnes: [60, 100]
+  output:
+    # Large on the supplied amounts despite 0 turnover and 10 household
+    # tonnes; not large on supplied turnover of 1,000,000.
+    firm_is_large_packaging_producer: [true, false]

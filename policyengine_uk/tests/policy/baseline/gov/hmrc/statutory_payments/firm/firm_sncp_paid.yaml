@@ -1,0 +1,18 @@
+- name: Case 1, 2024 is before neonatal care pay started on 6 April 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_sncp_weeks: [2]
+    firm_sncp_normal_weekly_earnings: [1_000]
+  output:
+    firm_sncp_paid: [0]
+
+- name: Case 2, 2025 pays neonatal care pay at the day-weighted rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sncp_weeks: [2]
+    firm_sncp_normal_weekly_earnings: [1_000]
+  output:
+    # 2 x min(187.199562, 900) = 374.40.
+    firm_sncp_paid: [374.40]

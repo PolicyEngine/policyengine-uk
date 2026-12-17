@@ -1,0 +1,23 @@
+description: Share of normal weekly earnings that sets the earnings-related rate of the statutory family payments. Maternity and adoption pay pay it alone for the first six weeks; every family payment pays the lower of it and the prescribed rate otherwise.
+values:
+  2020-04-05:
+    value: 0.9
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.166(1)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
+        - title: Social Security Contributions and Benefits Act 1992 s.171ZN(2E)-(2F)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZN
+        - title: The Statutory Paternity Pay and Statutory Adoption Pay (Weekly Rates) Regulations 2002 (SI 2002/2818) reg 2
+          href: https://www.legislation.gov.uk/uksi/2002/2818/regulation/2
+metadata:
+  unit: /1
+  period: year
+  label: Statutory family payments earnings-related rate
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s.166(1)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
+    - title: Social Security Contributions and Benefits Act 1992 s.171ZN(2E)-(2F)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZN
+    - title: The Statutory Paternity Pay and Statutory Adoption Pay (Weekly Rates) Regulations 2002 (SI 2002/2818) reg 2
+      href: https://www.legislation.gov.uk/uksi/2002/2818/regulation/2

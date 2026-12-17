@@ -1,0 +1,17 @@
+description: Most an employer's primary and secondary Class 1 contributions for the qualifying tax year can be for it to qualify for small employers' relief on statutory family payments. The test is "do not exceed", taken before the Employment Allowance and any other deduction.
+values:
+  2004-04-06:
+    value: 45_000
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 2(1)
+          href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/2
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Small employers' relief contributions threshold
+  reference:
+    - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 2
+      href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/2
+    - title: Social Security Contributions and Benefits Act 1992 s.167(8)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/167/2025-04-06

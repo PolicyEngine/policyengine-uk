@@ -1,0 +1,35 @@
+# Family payments prescribed rate, day-weighted over the fiscal year:
+# 2026-27 £194.32 (no change in the year). Earnings-related rate 90%.
+
+- name: Case 1, 2026 earnings above the break pay the prescribed rate after six weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [600]
+  output:
+    # 6 x 0.9 x 600 = 3,240, plus 33 x min(194.32, 540) = 6,412.56;
+    # total 9,652.56.
+    firm_smp_paid: [9_652.56]
+
+- name: Case 2, 2026 earnings below the break pay 90% throughout.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [200]
+  output:
+    # 0.9 x 200 = 180 < 194.32, so 39 x 180 = 7,020.
+    firm_smp_paid: [7_020]
+
+- name: Case 3, negative inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [-6, 6]
+    firm_smp_weeks_at_prescribed_rate: [-33, 33]
+    firm_smp_normal_weekly_earnings: [600, -600]
+  output:
+    firm_smp_paid: [0, 0]

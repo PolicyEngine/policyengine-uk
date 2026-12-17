@@ -556,7 +556,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid block up to the adult rate, at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax. Younger-worker and apprentice rates not modelled.
+    notes: Extra pay needed to bring a firm's low-paid block up to the adult rate, at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax. Younger-worker and apprentice rates not modelled.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution
@@ -568,7 +568,43 @@ programs:
     variable: firm_auto_enrolment_employer_contribution
     parameter_prefix: gov.dwp.auto_enrolment
     verified_start_year: 2025
-    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees.
+    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees. A term of firm_statutory_cost.
+
+  - id: firm_statutory_payments
+    name: Statutory payments (firms)
+    full_name: Employer net cost of statutory sick, maternity, adoption, paternity, shared parental, parental bereavement and neonatal care pay
+    category: Other
+    agency: HMRC
+    status: partial
+    coverage: Great Britain
+    variable: firm_statutory_payments_net_cost
+    parameter_prefix: gov.hmrc.statutory_payments
+    verified_start_year: 2020
+    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and cannot be recovered. The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_protective_award
+    name: Protective award (firms)
+    full_name: Protective award for failure to consult on collective redundancies
+    category: Other
+    agency: DBT
+    status: partial
+    coverage: Great Britain
+    variable: firm_protective_award_cost
+    parameter_prefix: gov.dbt.employment_rights
+    verified_start_year: 2020
+    notes: Supplied employees, protected days and week's pay, with the protected period capped at 90 days, or 180 days for dismissals from 6 April 2026 (Employment Rights Act 2025 s.30). The tribunal sets the period; the model only applies the maximum. A breach award, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: packaging_epr
+    name: Packaging EPR fees
+    full_name: Extended producer responsibility for packaging disposal fees
+    category: Other
+    agency: Defra
+    status: partial
+    coverage: UK
+    variable: firm_packaging_epr_fee
+    parameter_prefix: gov.defra.packaging_epr
+    verified_start_year: 2025
+    notes: Firm-level disposal fee on supplied household packaging tonnes by material for large producers (turnover over £2 million and over 50 tonnes), at the 2025 base fees and the 2026 red, amber and green fees. Years after 2026 carry the 2026 fees forward. Registration charges and PRN costs are not modelled. A fee in law that the ONS classes as a tax; kept out of firm_tax. A term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: minimum_wage
     name: National Minimum Wage

@@ -1,0 +1,16 @@
+description: Tonnes of packaging a producer must exceed supplying in a calendar year, with the turnover threshold, to be a large producer liable for packaging extended producer responsibility disposal fees.
+# Reg 24(1)(b): more than 50 tonnes of packaging supplied as a producer in
+# the calendar year two years before the relevant year, household or not,
+# less exempt packaging. The engine extends this value backwards, but the
+# fees are zero before the 2025 assessment year.
+values:
+  2025-01-01: 50
+metadata:
+  unit: tonne
+  period: year
+  label: Packaging EPR large producer tonnage threshold
+  reference:
+    - title: Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 reg. 24(1)
+      href: https://www.legislation.gov.uk/uksi/2024/1332/regulation/24
+    - title: Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 reg. 60(1)
+      href: https://www.legislation.gov.uk/uksi/2024/1332/regulation/60

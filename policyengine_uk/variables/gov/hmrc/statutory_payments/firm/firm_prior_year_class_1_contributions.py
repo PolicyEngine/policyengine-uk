@@ -1,0 +1,66 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_employer_ni import (
+    minimum_wage_cost,
+    primary_main_rate,
+    primary_threshold,
+    prior_year_secondary_class_1,
+)
+
+
+class firm_prior_year_class_1_contributions(Variable):
+    value_type = float
+    entity = Firm
+    label = "Firm primary and secondary Class 1 contributions in the previous tax year"
+    documentation = (
+        "Primary and secondary Class 1 National Insurance contributions the "
+        "firm had to pay for the previous tax year, before the Employment "
+        "Allowance and any other deduction: the figure the small employers' "
+        "relief test for statutory family pay compares with £45,000. Supply "
+        "it as an input where known. Otherwise the secondary part is that "
+        "year's supplied contributions or payroll where given, else this "
+        "year's payroll at the previous year's rules, as in "
+        "firm_prior_year_secondary_class_1_liabilities but in every year. "
+        "The primary part is the main primary rate of the previous year on "
+        "this year's paybill (plus any pay needed to meet that year's "
+        "minimum wage) above firm_employees times that year's annual primary "
+        "threshold. The estimate takes this year's payroll at last year's "
+        "rules, so pay growth is ignored. The primary estimate treats every "
+        "employee as paid the average, ignores the upper earnings limit "
+        "(which overstates it) and ignores staff paid below the primary "
+        "threshold (which understates it). Connected employers are not "
+        "counted. The law tests the tax year before the one holding each "
+        "payment's qualifying week, which for a long maternity pay period "
+        "can be two years back; the model uses the previous tax year for "
+        "every payment. Supply the contributions, or "
+        "firm_is_small_employer_for_statutory_pay, where they are known. "
+        "The previous year's parameters must exist: 2016 is the first year "
+        "this can be calculated."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = [
+        dict(
+            title="Social Security Contributions and Benefits Act 1992 s.167(8)",
+            href="https://www.legislation.gov.uk/ukpga/1992/4/section/167/2025-04-06",
+        ),
+        dict(
+            title="The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 1(4)",
+            href="https://www.legislation.gov.uk/uksi/1994/1882/regulation/1",
+        ),
+        dict(
+            title="The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 2",
+            href="https://www.legislation.gov.uk/uksi/1994/1882/regulation/2",
+        ),
+    ]
+
+    def formula(firm, period, parameters):
+        rules = parameters(period.last_year)
+        secondary = prior_year_secondary_class_1(firm, period, parameters)
+        paybill = firm("firm_paybill", period) + minimum_wage_cost(firm, period, rules)
+        # Headcounts are int32; cast before multiplying by the threshold so
+        # large employers do not overflow.
+        employees = firm("firm_employees", period).astype(float)
+        primary = primary_main_rate(rules) * max_(
+            paybill - employees * primary_threshold(rules), 0
+        )
+        return secondary + primary

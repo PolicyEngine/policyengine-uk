@@ -1,0 +1,35 @@
+# The prescribed rate is day-weighted over 6 April to 5 April:
+# 2025-26: 364 days at 187.18 and 1 day (5 April 2026) at 194.32,
+#   (364 x 187.18 + 194.32) / 365 = 187.199562.
+# 2024-25: 1 day (6 April 2024) at 172.48 and 364 days at 184.03,
+#   (172.48 + 364 x 184.03) / 365 = 183.998356.
+
+- name: Case 1, 2025 uses the day-weighted rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_spp_weeks: [2]
+    firm_spp_normal_weekly_earnings: [1_000]
+  output:
+    # 2 x min(187.199562, 900) = 374.40.
+    firm_spp_paid: [374.40]
+
+- name: Case 2, 2024 uses the day-weighted rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_spp_weeks: [1]
+    firm_spp_normal_weekly_earnings: [1_000]
+  output:
+    # min(183.998356, 900) = 184.00.
+    firm_spp_paid: [184.00]
+
+- name: Case 3, 2026 earnings below the break pay 90%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_spp_weeks: [2]
+    firm_spp_normal_weekly_earnings: [200]
+  output:
+    # 2 x min(194.32, 180) = 360.
+    firm_spp_paid: [360]

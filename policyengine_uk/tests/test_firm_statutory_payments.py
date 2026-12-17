@@ -1,0 +1,216 @@
+"""Statutory payments as a cost to firms, net of recovery.
+
+``firm_statutory_payments_net_cost`` is statutory sick pay plus the six family
+payments, less the family pay recovered from HMRC. Recovery depends on the
+small employer test, which reads the previous year's Class 1 contributions
+and so the previous year's parameters. Those are backdated to 2015 only, so
+``firm_statutory_payments_recovered`` must not read the test when no firm has
+family pay. The YAML tests under
+``tests/policy/baseline/gov/hmrc/statutory_payments/firm`` cover the
+formulas; these cover the guards, the estimate's years and the switches.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+YEAR = 2026
+ALWAYS = "2020-01-01.2035-12-31"
+WAITING_DAYS = "gov.hmrc.statutory_payments.ssp.waiting_days_apply"
+SMALL = "firm_is_small_employer_for_statutory_pay"
+CONTRIBUTIONS = "firm_prior_year_class_1_contributions"
+SECONDARY = "firm_prior_year_secondary_class_1_liabilities"
+
+# Every new input, at its default.
+STATUTORY_PAY_INPUTS = (
+    "firm_ssp_weeks",
+    "firm_ssp_waiting_weeks",
+    "firm_ssp_normal_weekly_earnings",
+    "firm_ssp_weeks_below_lower_earnings_limit",
+    "firm_ssp_normal_weekly_earnings_below_lower_earnings_limit",
+    "firm_smp_weeks_at_earnings_related_rate",
+    "firm_smp_weeks_at_prescribed_rate",
+    "firm_smp_normal_weekly_earnings",
+    "firm_sap_weeks_at_earnings_related_rate",
+    "firm_sap_weeks_at_prescribed_rate",
+    "firm_sap_normal_weekly_earnings",
+    "firm_spp_weeks",
+    "firm_spp_normal_weekly_earnings",
+    "firm_shpp_weeks",
+    "firm_shpp_normal_weekly_earnings",
+    "firm_spbp_weeks",
+    "firm_spbp_normal_weekly_earnings",
+    "firm_sncp_weeks",
+    "firm_sncp_normal_weekly_earnings",
+)
+
+
+def firm_simulation(firms, year=YEAR, reform=None):
+    """A simulation of ``firms``, each a dict of inputs for ``year``."""
+    situation = {
+        "firms": {
+            name: {variable: {year: value} for variable, value in inputs.items()}
+            for name, inputs in firms.items()
+        }
+    }
+    return Simulation(situation=situation, reform=reform)
+
+
+def values(simulation, variable, year=YEAR):
+    return np.asarray(simulation.calculate(variable, year), dtype=float)
+
+
+def computed(simulation, variable, year):
+    """Whether the engine has a value of ``variable`` for ``year``."""
+    return simulation.get_holder(variable).get_array(year) is not None
+
+
+# The early-year guard
+
+
+@pytest.mark.parametrize("variable", STATUTORY_PAY_INPUTS)
+def test_every_input_defaults_to_zero(variable):
+    simulation = firm_simulation({"firm": {"firm_paybill": 100_000}})
+    assert values(simulation, variable).tolist() == [0]
+
+
+def test_2015_with_no_inputs_never_reads_the_previous_year():
+    """2014's parameters do not exist. With every new input at its default,
+    the net cost and the aggregate are 0 in 2015 and the small employer test
+    is never calculated."""
+    simulation = firm_simulation(
+        {"firm": {"firm_paybill": 100_000, "firm_employees": 5}}, year=2015
+    )
+    assert values(simulation, "firm_statutory_payments_net_cost", 2015).tolist() == [0]
+    assert values(simulation, "firm_statutory_payments_recovered", 2015).tolist() == [0]
+    values(simulation, "firm_statutory_cost", 2015)
+    assert not computed(simulation, SMALL, 2015)
+    assert not computed(simulation, CONTRIBUTIONS, 2015)
+
+
+def test_2015_sick_pay_alone_never_reads_the_previous_year():
+    """Sick pay is not recovered, so it does not trigger the small employer
+    test: 10 weeks less 2 waiting weeks at the first rate, 95.85, extended
+    back from 2020."""
+    simulation = firm_simulation(
+        {"firm": {"firm_ssp_weeks": 10, "firm_ssp_waiting_weeks": 2}}, year=2015
+    )
+    assert values(
+        simulation, "firm_statutory_payments_net_cost", 2015
+    ) == pytest.approx([8 * 95.85], abs=0.01)
+    assert not computed(simulation, SMALL, 2015)
+
+
+def test_family_pay_in_one_firm_reads_the_test_for_all():
+    """Once any firm has family pay, every firm takes the test; a firm with
+    no pay recovers nothing whatever its size."""
+    simulation = firm_simulation(
+        {
+            "mother": {
+                "firm_spp_weeks": 2,
+                "firm_spp_normal_weekly_earnings": 1_000,
+                "firm_paybill": 100_000,
+                "firm_employees": 5,
+            },
+            "other": {"firm_paybill": 100_000, "firm_employees": 5},
+        }
+    )
+    # 1.09 x 2 x 194.32 = 423.62 for the small firm with pay.
+    assert values(simulation, "firm_statutory_payments_recovered") == pytest.approx(
+        [423.62, 0], abs=0.01
+    )
+    assert values(simulation, SMALL).tolist() == [1, 1]
+
+
+# The previous year's contributions
+
+
+def test_payroll_alone_gives_contributions_after_2024_25():
+    """The Employment Allowance limit ended after 2024-25, so the secondary
+    liabilities variable is 0 in 2026. The contributions estimate is not:
+    2025-26 rules on 1,000,000 of pay for 20 employees give secondary 15% x
+    (1,000,000 - 20 x 5,000) = 135,000 and primary 8% x (1,000,000 - 20 x
+    12,569.96) = 59,888.06."""
+    simulation = firm_simulation(
+        {
+            "large": {"firm_paybill": 1_000_000, "firm_employees": 20},
+            "small": {"firm_paybill": 100_000, "firm_employees": 5},
+        }
+    )
+    assert values(simulation, SECONDARY).tolist() == [0, 0]
+    contributions = values(simulation, CONTRIBUTIONS)
+    assert contributions == pytest.approx([194_888.06, 14_222.02], abs=0.05)
+    assert values(simulation, SMALL).tolist() == [0, 1]
+
+
+def test_the_secondary_part_matches_the_liabilities_in_a_limit_year():
+    """In 2024 the limit applies, so the liabilities variable runs the same
+    helper as the secondary part of the contributions: the difference is
+    the primary estimate alone, the main primary rate of 2023-24 on the
+    paybill above 5 annual primary thresholds of that year."""
+    simulation = firm_simulation(
+        {"firm": {"firm_paybill": 100_000, "firm_employees": 5}}, year=2024
+    )
+    secondary = values(simulation, SECONDARY, 2024)
+    contributions = values(simulation, CONTRIBUTIONS, 2024)
+    assert secondary[0] > 0
+    rules = simulation.tax_benefit_system.get_parameters_at_instant("2023")
+    scale = rules.gov.hmrc.national_insurance.class_1.employee_scale
+    threshold = scale.components[1].threshold * 52
+    expected_primary = scale.components[1].rate * (100_000 - 5 * threshold)
+    assert contributions - secondary == pytest.approx([expected_primary], abs=0.05)
+
+
+def test_supplied_contributions_override_the_estimate():
+    simulation = firm_simulation(
+        {
+            "firm": {
+                "firm_paybill": 1_000_000,
+                "firm_employees": 20,
+                CONTRIBUTIONS: 30_000,
+            }
+        }
+    )
+    assert values(simulation, CONTRIBUTIONS).tolist() == [30_000]
+    assert values(simulation, SMALL).tolist() == [1]
+
+
+# The switches are live
+
+
+def test_restoring_waiting_days_lowers_sick_pay():
+    """10 weeks of which 2 were waiting weeks, at 500 a week: 10 x 123.25 =
+    1,232.50 under 2026 law; with waiting days restored, 8 x 123.25 =
+    986."""
+    firms = {
+        "firm": {
+            "firm_ssp_weeks": 10,
+            "firm_ssp_waiting_weeks": 2,
+            "firm_ssp_normal_weekly_earnings": 500,
+        }
+    }
+    baseline = firm_simulation(firms)
+    reformed = firm_simulation(firms, reform={WAITING_DAYS: {ALWAYS: True}})
+    assert values(baseline, "firm_ssp_paid") == pytest.approx([1_232.5], abs=0.01)
+    assert values(reformed, "firm_ssp_paid") == pytest.approx([986], abs=0.01)
+    assert values(reformed, "firm_statutory_payments_net_cost") == pytest.approx(
+        [986], abs=0.01
+    )
+
+
+def test_sick_pay_is_not_recovered():
+    simulation = firm_simulation(
+        {
+            "firm": {
+                "firm_ssp_weeks": 10,
+                "firm_ssp_normal_weekly_earnings": 500,
+                SMALL: True,
+            }
+        }
+    )
+    paid = values(simulation, "firm_ssp_paid")
+    assert paid == pytest.approx([1_232.5], abs=0.01)
+    assert values(simulation, "firm_statutory_payments_net_cost").tolist() == (
+        paid.tolist()
+    )
