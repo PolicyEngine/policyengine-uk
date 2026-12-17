@@ -7,7 +7,7 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation, parameters
-from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
     apply_uprating,
     extend_single_year_dataset,
@@ -15,9 +15,10 @@ from policyengine_uk.data.economic_assumptions import (
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 ELEMENT = "uc_initial_transitional_element"
+FLAG = "uc_qualifying_migration_claim"
 
 
-def _assessments(*rows):
+def _situation(*rows):
     """Build independent one-adult benefit units in a single calculation."""
     people, families, homes = {}, {}, {}
     for i, (
@@ -48,9 +49,11 @@ def _assessments(*rows):
                 if value is not None
             },
         }
-    return Simulation(
-        situation={"people": people, "benunits": families, "households": homes}
-    )
+    return {"people": people, "benunits": families, "households": homes}
+
+
+def _assessments(*rows):
+    return Simulation(situation=_situation(*rows))
 
 
 def test_mixed_assessments_stay_with_their_claim_and_month():
@@ -167,6 +170,153 @@ def test_dataframe_flag_decides_each_claim():
     np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
 
 
+@pytest.mark.parametrize(
+    "period, flags, rows",
+    [
+        ("2025", [True, np.nan], "1"),
+        ("2025", [True, "false"], "1"),
+        ("2026", [True, pd.NA], "1"),
+        ("2025", [pd.NaT, pd.NaT], "0, 1"),
+        ("2025-07", pd.Categorical([pd.NaT, pd.NaT]), "0, 1"),
+    ],
+)
+def test_dataframe_rejects_invalid_migration_flag(period, flags, rows):
+    frame = _migration_frame()
+    frame[f"{FLAG}__{period}"] = flags
+    with pytest.raises(ValueError, match=rf"{FLAG}.*{period}.*rows \[{rows}\]"):
+        Simulation(dataset=frame)
+
+
+def test_dataframe_checks_each_member_before_grouping_flags():
+    frame = _migration_frame()
+    frame["person_benunit_id__2025"] = 1
+    frame["person_household_id__2025"] = 1
+    frame[f"{FLAG}__2025"] = [True, None]
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
+        Simulation(dataset=frame)
+
+
+def test_dataframe_rejects_empty_migration_flag_column():
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*no rows"):
+        Simulation(dataset=_migration_frame().iloc[:0])
+
+
+@pytest.mark.parametrize("multi_year", [False, True], ids=["single", "multi"])
+@pytest.mark.parametrize("flag", [np.nan, "false"])
+def test_entity_dataset_rejects_invalid_migration_flag(multi_year, flag):
+    dataset = _london_dataset(year=2025, count=2)
+    dataset.benunit[FLAG] = [True, flag]
+    if multi_year:
+        dataset = UKMultiYearDataset(datasets=[_london_dataset(count=2), dataset])
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
+        Simulation(dataset=dataset)
+
+
+def test_migration_flag_error_uses_the_supplied_years_rows():
+    first = _london_dataset(count=2)
+    second = _london_dataset(year=2025, count=2)
+    second.benunit["benunit_id"] = [2, 1]
+    second.benunit[FLAG] = [True, np.nan]
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
+        Simulation(dataset=UKMultiYearDataset(datasets=[first, second]))
+
+
+def _two_claims():
+    claim = ("ENGLAND", True, "2025-07-21", 600, 400, None, None)
+    return _situation(claim, claim)
+
+
+@pytest.mark.parametrize("flag", [np.nan, None, "false", "true", 2])
+def test_situation_rejects_invalid_migration_flag(flag):
+    situation = _two_claims()
+    situation["benunits"]["family1"][FLAG] = {"2025": flag}
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
+        Simulation(situation=situation)
+
+
+def test_situation_omitted_migration_flag_defaults_to_false():
+    situation = _two_claims()
+    del situation["benunits"]["family1"][FLAG]
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate(FLAG, 2025), [True, False])
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
+
+
+@pytest.fixture(scope="module")
+def unqualified_claims():
+    return Simulation(dataset=_migration_frame().drop(columns=f"{FLAG}__2025"))
+
+
+@pytest.mark.parametrize(
+    "flag", [np.nan, None, pd.NA, pd.NaT, "false", "true", "0", "", -1, 2, 0.5]
+)
+def test_set_input_rejects_invalid_migration_flag(unqualified_claims, flag):
+    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
+        unqualified_claims.set_input(FLAG, 2025, [True, flag])
+
+
+def test_numeric_migration_flags_decide_each_claim():
+    frame = _migration_frame()
+    frame[f"{FLAG}__2025"] = [1.0, 0.0]
+    sim = Simulation(dataset=frame)
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
+    sim.set_input(FLAG, 2025, [0, 1])
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [0, 200])
+
+
+def test_missing_take_up_flags_keep_uc_and_housing_benefit():
+    frame = _migration_frame().assign(
+        would_claim_uc__2025=[False, np.nan],
+        claims_uc_at_legacy_closure__2025=False,
+        universal_credit_pre_benefit_cap__2025=1_200,
+        uc_benefit_cap_reduction_after_floor__2025=0,
+        uc_deductions__2025=0,
+        would_claim_housing_benefit__2025=[False, np.nan],
+        housing_benefit_reported__2025=500,
+        housing_benefit_pre_benefit_cap__2025=500,
+        housing_benefit_benefit_cap_reduction__2025=0,
+    )
+    sim = Simulation(dataset=frame)
+    np.testing.assert_array_equal(sim.calculate("universal_credit", 2025), [0, 1_200])
+    np.testing.assert_array_equal(sim.calculate("housing_benefit", 2025), [0, 500])
+
+
+def test_omitted_true_defaults_stay_true():
+    sim = Simulation(dataset=_migration_frame())
+    for name in (
+        "cares_for_severely_disabled_person",
+        "ebr_energy_bills_credit_eligible",
+        "household_owns_tv",
+        "tax_free_childcare_meets_uk_connection",
+        "tax_free_childcare_uses_qualifying_provider",
+        "would_claim_adult_dependants_grant",
+        "would_claim_bursary_fund_16_to_19",
+        "would_claim_care_to_learn",
+        "would_claim_carers_allowance",
+        "would_claim_child_benefit",
+        "would_claim_childcare_grant",
+        "would_claim_disabled_students_allowance",
+        "would_claim_extended_childcare",
+        "would_claim_marriage_allowance",
+        "would_claim_parents_learning_allowance",
+        "would_claim_pc",
+        "would_claim_scp",
+        "would_claim_targeted_childcare",
+        "would_claim_tfc",
+        "would_claim_travel_grant",
+        "would_claim_uc",
+        "would_claim_uc_at_legacy_closure",
+        "would_claim_uc_childcare",
+        "would_claim_uc_housing_costs_element",
+        "would_claim_universal_childcare",
+        "would_claim_wales_childcare_offer",
+    ):
+        period = "2025-07" if name == "ebr_energy_bills_credit_eligible" else "2025"
+        np.testing.assert_array_equal(
+            sim.calculate(name, period), [True, True], err_msg=name
+        )
+
+
 def test_dataframe_rejects_nan_migration_amount():
     frame = _migration_frame()
     frame["uc_migration_indicative_amount__2025"] = [400, np.nan]
@@ -194,26 +344,27 @@ def test_indicative_amount_documentation_excludes_temporary_uplift():
     )
 
 
-def _london_dataset():
+def _london_dataset(year=2024, count=1):
+    ids = np.arange(1, count + 1)
     return UKSingleYearDataset(
-        fiscal_year=2024,
+        fiscal_year=year,
         person=pd.DataFrame(
             {
-                "person_id": [1],
-                "person_benunit_id": [1],
-                "person_household_id": [1],
-                "age": [40],
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": 40,
             }
         ),
-        benunit=pd.DataFrame({"benunit_id": [1]}),
+        benunit=pd.DataFrame({"benunit_id": ids}),
         household=pd.DataFrame(
             {
-                "household_id": [1],
-                "household_weight": [1.0],
-                "region": ["LONDON"],
-                "tenure_type": ["OWNED_OUTRIGHT"],
-                "rent": [0.0],
-                "council_tax": [0.0],
+                "household_id": ids,
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
             }
         ),
     )

@@ -7,6 +7,10 @@ class uc_qualifying_migration_claim(Variable):
     definition_period = YEAR
     label = "Qualifying Universal Credit migration claim for a transitional element"
     documentation = (
+        "Supply a boolean or the number 0 or 1. Omit the flag for a "
+        "benefit unit or omit the whole column to use false. A supplied "
+        "column needs a valid value in every row. Missing values, text "
+        "and other numbers raise an error. "
         "Set true only for the calendar year the first assessment starts, "
         "after checking that the sole claimant or both joint claimants had "
         "valid migration notices and claimed by the final deadline, "
@@ -15,7 +19,10 @@ class uc_qualifying_migration_claim(Variable):
         "Exclude cases where protection has ceased or the claim continues "
         "an earlier award. A legacy benefit closing, a voluntary claim or "
         "a capital disregard alone cannot establish this fact. A claim for "
-        "another year cannot qualify this assessment."
+        "another year cannot qualify this assessment. Leave the amounts "
+        "out of this flag: the model checks separately that the total "
+        "legacy amount exceeds indicative Universal Credit, as regulation "
+        "52(1) of SI 2014/1230 requires."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/44",
@@ -23,6 +30,7 @@ class uc_qualifying_migration_claim(Variable):
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/46",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/48",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/50",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/52",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/56",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/57",
     )

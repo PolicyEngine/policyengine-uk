@@ -29,6 +29,7 @@ from policyengine_core.tools.hugging_face import (
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
+from policyengine_uk.utils.uc_migration import MIGRATION_FLAG, check_migration_flags
 from policyengine_uk.utils.uc_reclaim import (
     RECLAIM_VARIABLES,
     check_reclaim_input,
@@ -843,6 +844,8 @@ class Simulation(CoreSimulation):
         # preprocess_situation.
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_input(period)
+        elif variable_name == MIGRATION_FLAG:
+            check_migration_flags(period, value)
         if variable_name in REGISTERED_DRAW_NAMES:
             # Before core stores anything: never during a calculation, and
             # never over a value calculated from an earlier state.
@@ -2042,6 +2045,14 @@ class Simulation(CoreSimulation):
         # record's own values. The caller's tables are not reordered.
         source = dataset
         dataset = align_years(dataset)
+        if dataset is not source:
+            # Alignment gives later years the first year's row labels. Report
+            # invalid flags against the rows the caller supplied.
+            for year in source.years:
+                if source[year] is not dataset[year]:
+                    flags = source[year].benunit.get(MIGRATION_FLAG)
+                    if flags is not None:
+                        check_migration_flags(year, flags)
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
             reset_growthfactor_uprating(dataset)

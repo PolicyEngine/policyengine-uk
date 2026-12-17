@@ -13,8 +13,9 @@ class uc_initial_transitional_element(Variable):
         "The initial element in pounds for the month the first assessment "
         "period starts. Enter the claim, start date and migration "
         "assessments under that calendar year. Check the inputs before "
-        "interpreting zero. Missing facts, facts for another year and a "
-        "legacy amount equal to indicative UC all give zero. This separate "
+        "interpreting zero. Omitted facts, facts for another year and a "
+        "legacy amount equal to indicative UC all give zero. An invalid "
+        "qualifying claim flag raises an error. This separate "
         "amount leaves ordinary Universal Credit unchanged and excludes "
         "later periods."
     )
