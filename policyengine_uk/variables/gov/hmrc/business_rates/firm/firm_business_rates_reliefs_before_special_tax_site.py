@@ -42,7 +42,10 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "parking, sewage works, electronic communications apparatus, cash "
         "machines, beach huts, council, police or Crown property and that "
         "of not-for-profit bodies and clubs), which get relief here, the independent school exclusion from charitable "
-        "relief, discretionary top-ups and empty property relief. Retail, "
+        "relief, and discretionary top-ups. Empty property relief "
+        "(firm_empty_property_rates_exemption) follows WSI 2008/2499: 3 "
+        "months, 6 for qualifying industrial property, and the whole year "
+        "below £2,600. Retail, "
         "leisure and hospitality relief (2025-26 and 2026-27) is "
         "firm_wales_rhl_rates_relief, on the bill left after the other "
         "reliefs. "
@@ -54,7 +57,17 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "0% at £20,000; this needs firm_largest_property_rateable_value, and "
         "without it there is none. In 2022-23 there was no taper: 100% up "
         "to a cumulative £15,000, and 25% on each property up to £18,000 up "
-        "to a cumulative £35,000 (SSI 2022/48 reg 3). SBBS is reduced by any charitable relief, "
+        "to a cumulative £35,000 (SSI 2022/48 reg 3). From 2027-28 "
+        "(Scottish Budget 2027-28, announced, not yet law), property in a "
+        "retail, hospitality or leisure class (firm_rates_relief_property_class) "
+        "gets 100% at or below £18,000, or a cumulative £18,000, then 25% "
+        "tapering to 0% at £21,000. The taper shape and the several-property "
+        "rule (25% on each property of £18,000 or less up to a total of "
+        "£35,000) are model assumptions; the Budget text gives 25% only for "
+        "a cumulative £18,000 to £21,000. From 2027-28 (announced, not yet "
+        "law) a tobacco or vape shop (firm_is_tobacco_or_vape_shop) gets no "
+        "SBBS or retail, hospitality and leisure relief. SBBS is reduced by "
+        "any charitable relief, "
         "but not below nil (levying regulations, regulation 3(4)), so a "
         "charity gets the larger of the two. Not modelled in Scotland: the "
         "excluded uses of SBBS (advertising, betting, parking, payday lending "
@@ -72,11 +85,16 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "of a firm with at most three properties, to 31 March 2027 (SR "
         "2010/4 reg 3; SR 2026/45); and unoccupied property is charged half "
         "the bill after its first three months empty, and nothing below "
-        "£2,000 or for industrial property (Sch 8A; SR 2011/36). The bands "
+        "£2,000 or for industrial property (Sch 8A; SR 2011/36). An "
+        "occupied property derated as industrial "
+        "(firm_northern_ireland_industrial_derating) is rated on 30% of its "
+        "net annual value from 2011-12 (Sch 7 para 4(2); SR 2011/73), so 70% "
+        "of the bill is relieved, and gets no small business rate relief "
+        "(SR 2010/4 Sch para 9). The bands "
         "are applied to each property where "
         "firm_largest_property_rateable_value is given, and to the firm's "
         "total otherwise. Not modelled in "
-        "Northern Ireland: industrial and freight derating, sport and "
+        "Northern Ireland: freight derating, sport and "
         "recreation relief, the post office bands and other exclusions "
         "from small business relief, hardship relief, Back in Business, "
         "part-exempt apportionment, the contiguous-hereditaments rule, the "
@@ -97,6 +115,9 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "https://www.legislation.gov.uk/nisr/2010/4",
         "https://www.legislation.gov.uk/nisi/1977/2157/schedule/8A",
         "https://www.legislation.gov.uk/nisr/2011/36",
+        "https://www.legislation.gov.uk/nisi/1977/2157/schedule/7/part/4",
+        "https://www.legislation.gov.uk/nisr/2011/73/made",
+        "https://www.legislation.gov.uk/nisr/2010/4/schedule",
     ]
 
     def formula(firm, period, parameters):
@@ -125,8 +146,10 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         wales_sbrr = total_over_properties(
             facts, bills * wales_small_business_share(rates, facts, values)
         )
-        wales = where(facts.charity, charitable, wales_sbrr) + firm(
-            "firm_wales_rhl_rates_relief", period
+        wales = where(facts.charity, charitable, wales_sbrr) + add(
+            firm,
+            period,
+            ["firm_wales_rhl_rates_relief", "firm_empty_property_rates_exemption"],
         )
 
         scotland = add(
@@ -145,14 +168,19 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
             sbrr_rate = sb.relief_rate.calc(values.flatten(), right=True).reshape(
                 values.shape
             )
+            derated = facts.ni_industrial_derating
             sbrr_eligible = (
                 sb.in_effect
                 & facts.occupied
                 & ~facts.industrial
+                & ~derated
                 & (facts.n_properties <= sb.max_properties)
             )
             sbrr = where(sbrr_eligible, bills * sbrr_rate, 0)
-            occupied_relief = where(facts.charity, bills, sbrr)
+            derating = where(
+                derated, bills * (1 - ni.industrial_derating.rateable_share), 0
+            )
+            occupied_relief = where(facts.charity, bills, sbrr + derating)
             u = ni.unoccupied
             free_months_this_year = clip(
                 u.free_months - firm("firm_months_empty", period), 0, MONTHS_IN_YEAR
