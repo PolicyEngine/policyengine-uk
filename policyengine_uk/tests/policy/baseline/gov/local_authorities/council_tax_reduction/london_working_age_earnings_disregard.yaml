@@ -248,9 +248,9 @@
     council_tax_reduction_applicable_income: 5_740
     council_tax_reduction_working_age_earnings_disregard: 260
 
-- name: Merton caps the disregard at wages after payroll tax
-  # Para 52(3). Net pay is 260 - 52 = 208. Total tax is
-  # (15,600 - 12,570) x 20% = 606. This leaves 15,600 - 606 - 208.
+- name: Merton caps the disregard at net wages when the pension uses the personal allowance
+  # Para 52(3). The pension alone incurs 554 tax. Wages raise that to
+  # (15,600 - 12,570) x 20% = 606. Net pay is 260 - 52 = 208.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -520,3 +520,148 @@
     local_authority: [KINGSTON_UPON_THAMES, NEWHAM]
   output:
     council_tax_reduction_working_age_earned_income: [14_854.20, 14_368.20]
+
+- name: Merton disregards all wages when the pension and wages are below the personal allowance
+  # Para 52(3) and Sch 7 para 11. The income assessment deducts no tax
+  # or NI on 6,000 + 260, despite 52 withheld. All 52 x 5 of pay is
+  # disregarded, leaving 6,000.
+  period: 2026
+  input:
+    age: 60
+    employment_income: 260
+    employment_income_tax_paid: 52
+    private_pension_income: 6_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 6_000
+    council_tax_reduction_working_age_earnings_disregard: 260
+    council_tax_reduction_working_age_earned_income: 260
+
+- name: Merton tests exempt work on the same net pay it disregards
+  # Para 52(3), Sch 7 para 12 and ESA reg 45(4). The pension and ESA
+  # use 8,570 + 4,000 = 12,570 of personal allowance. Wages add
+  # 20% x 11,440 = 2,288 tax and no NI. At 12 hours, 9,152 / 52 = 176
+  # is below 203.50. Disregarding 9,152 leaves 12,570.
+  period: 2026
+  input:
+    age: 60
+    employment_income: 11_440
+    employment_income_tax_paid: 2_288
+    weekly_hours: 12
+    private_pension_income: 8_570
+    esa_contrib_reported: 4_000
+    esa_includes_support_component: true
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 12_570
+    council_tax_reduction_working_age_earnings_disregard: 9_152
+    council_tax_reduction_working_age_earned_income: 9_152
+
+- name: Merton counts childcare for a 16-year-old receiving DLA care
+  # Paras 57(3), 58(6) and (13) and Sch 7 paras 5 and 18. Before the
+  # September cut-off the charges count. 11,000 is below the threshold
+  # of 52 x (25 + 175 + 17.10) = 11,289.20, so only 52 x 25 is exempt.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      child:
+        age: 16
+        is_before_first_september_following_16th_birthday: true
+        dla_sc_category: MIDDLE
+        childcare_expenses: 9_100
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+
+- name: Merton gives the extra disregard to the partner working 16 hours on Adult Disability Payment
+  # Sch 3 para 10 and Sch 7 paras 4 and 18(2)(b)(iv). The worker
+  # qualifies for the premium. 11,000 - 52 x (20 + 17.10) = 9,070.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 40, employment_income: 11_000, weekly_hours: 16, adult_disability_payment: 3_000}
+      partner: {age: 42}
+    benunits:
+      family: {members: [worker, partner], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_applicable_income: 9_070.80
+    council_tax_reduction_working_age_earnings_disregard: 1_929.20
+
+- name: Merton caps the disregard at pay after the extra tax caused by wages
+  # Para 52(3) and Sch 7 para 11. Wages raise tax from 554 to 606,
+  # even with only 13 withheld. No NI is due. The cap is 260 - 52 = 208,
+  # leaving 15,600 - 606 - 208 = 14,786.
+  period: 2026
+  input:
+    age: 60
+    employment_income: 260
+    employment_income_tax_paid: 13
+    private_pension_income: 15_340
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_applicable_income: 14_786
+    council_tax_reduction_working_age_earnings_disregard: 208
+    council_tax_reduction_working_age_earned_income: 208
+
+- name: London childcare age limits depend on the benefit paid for the child
+  # Merton para 58(6), (13), Newham para 58B(6), (14) and Kingston
+  # para 58(6), (14). DLA care counts in each scheme. Mobility alone
+  # does not. Only Newham lists Armed Forces Independence Payment.
+  # Sch 7 para 18. With care, 11,000 < 52 x (25 + 175 + 17.10).
+  # Otherwise the parent keeps 52 x (25 + 17.10) = 2,189.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      ac: {age: 16, dla_sc_category: MIDDLE, childcare_expenses: 9_100}
+      b: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      bc: {age: 16, dla_sc_category: MIDDLE, childcare_expenses: 9_100}
+      c: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      cc: {age: 16, dla_m_category: HIGHER, is_disabled_for_benefits: true, childcare_expenses: 9_100}
+      d: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      dc: {age: 16, armed_forces_independence_payment: 3_000, childcare_expenses: 9_100}
+      e: {age: 40, employment_income: 11_000, weekly_hours: 16}
+      ec: {age: 16, armed_forces_independence_payment: 3_000, childcare_expenses: 9_100}
+    benunits:
+      a: {members: [a, ac], would_claim_uc: false}
+      b: {members: [b, bc], would_claim_uc: false}
+      c: {members: [c, cc], would_claim_uc: false}
+      d: {members: [d, dc], would_claim_uc: false}
+      e: {members: [e, ec], would_claim_uc: false}
+    households:
+      a: {members: [a, ac], region: LONDON, local_authority: NEWHAM}
+      b: {members: [b, bc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      c: {members: [c, cc], region: LONDON, local_authority: MERTON}
+      d: {members: [d, dc], region: LONDON, local_authority: NEWHAM}
+      e: {members: [e, ec], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_300, 1_300, 2_189.20, 1_300, 2_189.20]
+
+- name: The working-age disregard is zero in Oxford and for pensioners
+  # The pensioner disregard applies separately under SI 2012/2885
+  # Sch 4 para 8(a). Merton Sch 7 applies only at working age.
+  period: 2026
+  input:
+    age: [40, 70]
+    employment_income: [8_000, 8_000]
+    weekly_hours: [12, 12]
+    would_claim_uc: [false, false]
+    would_claim_pc: [false, false]
+    region: [SOUTH_EAST, LONDON]
+    local_authority: [OXFORD, MERTON]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [0, 0]

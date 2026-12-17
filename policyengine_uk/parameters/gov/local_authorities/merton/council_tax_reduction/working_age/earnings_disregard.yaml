@@ -132,6 +132,32 @@ remunerative_work_hours:
         href: *scheme_2025
       - title: Merton Council Tax Support Scheme 2026, Sch. 7 para. 18(2)(b)(ii) to (iv)
         href: *scheme_2026
+childcare_last_age:
+  description: Merton counts a child's childcare charges until the first Monday in September after the child turns this age, unless the child qualifies for the later cut-off.
+  values:
+    2025-04-01: 15
+  metadata:
+    label: Merton working-age CTR childcare age limit
+    unit: year
+    period: year
+    reference:
+      - title: Merton Council Tax Reduction Scheme 2025, para. 58(6) and (13)
+        href: *scheme_2025
+      - title: Merton Council Tax Reduction Scheme 2026, para. 58(6) and (13)
+        href: *scheme_2026
+disabled_childcare_last_age:
+  description: Merton counts a disabled child's childcare charges until the first Monday in September after the child turns this age.
+  values:
+    2025-04-01: 16
+  metadata:
+    label: Merton working-age CTR childcare age limit for a disabled child
+    unit: year
+    period: year
+    reference:
+      - title: Merton Council Tax Reduction Scheme 2025, para. 58(6) and (13)
+        href: *scheme_2025
+      - title: Merton Council Tax Reduction Scheme 2026, para. 58(6) and (13)
+        href: *scheme_2026
 childcare_one_child:
   description: Merton limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
   values:

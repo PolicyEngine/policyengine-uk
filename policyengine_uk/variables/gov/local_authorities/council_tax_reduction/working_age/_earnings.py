@@ -4,6 +4,9 @@ from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
 )
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    PRE_CHARGE_TAX,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_kingston_upon_thames_working_age,
     is_merton_working_age,
@@ -157,11 +160,11 @@ def working_age_earnings(person, period, parameters):
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
       the employment (SSI 2021/249 reg 50(3)(a); WSI 2013/3029 Sch 6 para
-      15(3)(a)). The tax is the model's Universal Credit split of the person's
-      income tax (earnings taken as the lowest slice of non-savings income),
-      less the part on any trade, shared pro rata with miscellaneous income
-      (_pay_and_miscellaneous_tax). Merton, Newham and Kingston use
-      reported payroll tax when available. Class 1 comes off in full;
+      15(3)(a)). Scotland and Wales use the Universal Credit tax on earnings
+      less the tax on any trade, shared pro rata with miscellaneous income
+      (_pay_and_miscellaneous_tax). For paragraph 52(3) in Merton, Newham
+      and Kingston the model uses the extra tax the pay adds to the
+      person's income tax, as in the income assessment.
     - self-employed earnings are the net profit with the prescribed notional
       tax and contributions (_self_employed_net_profit);
     - one half of pension contributions comes off
@@ -178,7 +181,7 @@ def working_age_earnings(person, period, parameters):
     miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
-    reported, use_report = uc_payroll_report(person, period, parameters)
+    _, use_report = uc_payroll_report(person, period, parameters)
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
@@ -189,10 +192,14 @@ def working_age_earnings(person, period, parameters):
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
     masks, _ = london_disregard_schemes(person.benunit, period, parameters)
     london = np.logical_or.reduce(masks)
-    # Paragraph 52(3) deducts tax withheld from this employment. The report
-    # covers pay alone even when UC also treats miscellaneous income as pay.
-    payroll = london & np.isfinite(reported) & (reported >= 0)
-    pay_tax = where(payroll, reported, pay_tax)
+    # Paragraph 52(3). The legacy means test attributes to pay the tax
+    # that would fall away without it. Leave tax on other income in place.
+    if london.any():
+        extra_tax = person(PRE_CHARGE_TAX, period) - person(
+            "pension_credit_income_tax_without_employment_income", period
+        )
+        pay_tax = where(london, max_(0, extra_tax), pay_tax)
+        class_1 = where(london, person("ni_class_1_employee", period), class_1)
     employed = max_(0, pay - pay_tax - class_1)
     self_employed = _self_employed_net_profit(person, period, parameters, london)
     pension_rate = person.benunit(
