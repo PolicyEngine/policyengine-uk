@@ -1,4 +1,4 @@
-description: Relevant rent (the specified amount) at or above which the zero rate band does not apply to a non-residential lease premium, which is then charged from the next band under Land Transaction Tax.
+description: Wales sets this amount as the relevant rent from which a non-residential lease premium loses the zero rate band under the Land Transaction Tax.
 values:
   # Land Transaction Tax starts on 1 April 2018. Before then the limit is
   # infinite, so the rule never applies; a Welsh firm pays Stamp Duty Land

@@ -1,4 +1,4 @@
-description: Relevant rent at or above which the nil rate band does not apply to a lease premium, which is then charged from the next band under Land and Buildings Transaction Tax.
+description: Scotland sets this amount as the relevant rent from which a lease premium loses the nil rate band under the Land and Buildings Transaction Tax.
 values:
   # Land and Buildings Transaction Tax starts on 1 April 2015. Before then the
   # limit is infinite, so the rule never applies; the LBTT scales are empty

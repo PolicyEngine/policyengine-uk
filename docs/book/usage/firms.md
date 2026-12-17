@@ -153,7 +153,7 @@ The block is treated as paid its average hourly wage, so the cost is understated
 
 ### Land transaction taxes
 
-The purchaser is liable (Finance Act 2003 s.85), so a firm pays the land transaction tax of its nation on the non-residential land it buys or leases. Three inputs describe the year's transactions, and all leave the tax at 0 by default:
+The purchaser is liable (Finance Act 2003 s.85), so a firm pays the land transaction tax of its nation on the non-residential land it buys or leases. Four inputs describe the year's transactions, and their defaults leave the tax at 0:
 
 - `firm_non_residential_consideration`: the chargeable consideration other than rent, that is the price of freeholds and the premiums for new leases;
 - `firm_non_residential_lease_npv`: the net present value of the rent over the term of new leases, as worked out for the return (Sch 5 para 3);
