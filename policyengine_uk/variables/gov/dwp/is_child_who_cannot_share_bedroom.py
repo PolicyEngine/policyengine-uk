@@ -1,4 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def children_qualifying_for_own_bedroom(person, period, rule_applies):
+    """The start date governs only qualifications calculated for this year."""
+    name = "is_child_who_cannot_share_bedroom"
+    qualifies = person(name, period)
+    supplied = is_supplied_input(person, name, period, qualifies)
+    return qualifies & (rule_applies | supplied)
 
 
 class is_child_who_cannot_share_bedroom(Variable):
@@ -9,8 +18,11 @@ class is_child_who_cannot_share_bedroom(Variable):
         "The child is under 16 and receives the middle or highest care "
         "component of Disability Living Allowance or Child Disability "
         "Payment. Their disability makes it unreasonable to expect them "
-        "to share a bedroom with another child. Housing Benefit and "
-        "Universal Credit each apply their own start date and check "
+        "to share a bedroom with another child. A supplied true or false "
+        "decides whether the child qualifies for that year, even before "
+        "the rule starts. Universal Credit and Housing Benefit each apply "
+        "their own start date to a calculated result, including one from "
+        "a reform that replaces this formula. Both benefits still check "
         "whether the child would otherwise share."
     )
     definition_period = YEAR

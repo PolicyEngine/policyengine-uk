@@ -1,7 +1,8 @@
 # SR 2016/432 reg 7 moved the start of SR 2016/326 regs 3 and 4 to
 # 20 February 2017. Both bedrooms first count at the 30 April 2017 sample.
-# Weekly rates come from the Belfast and Maidstone rows for each year in
-# gov/dwp/LHA/lha_published_rates.csv.gz. Housing Benefit uses 52 weeks.
+# Rates come from the Belfast and Maidstone rows for each year in
+# gov/dwp/LHA/lha_published_rates.csv.gz. Housing Benefit uses 52 weeks
+# and Universal Credit uses 12 months.
 
 - name: Northern Ireland foster parent between placements in 2015-16
   period: 2015
@@ -190,3 +191,108 @@
   output:
     housing_benefit_LHA_allowed_bedrooms: 2
     LHA_allowed_bedrooms: 2
+
+- name: A Maidstone foster parent keeps the extra bedroom without the shared rate exemption
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *maidstone_foster
+    age: 30
+    housing_benefit_shares_accommodation: false
+    gov.dwp.LHA.qualifying_parent_or_carer.great_britain_young_individual_exemption: false
+  output:
+    # Reg 13D(3A)(b) gives 1 + 1 bedrooms. Reg 13D(2)(a)(i) still
+    # limits a young individual to Maidstone A at £68.28 × 52 = £3,550.56.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 3550.56
+
+- name: A Maidstone foster parent keeps the shared rate exemption without the extra bedroom
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *maidstone_foster
+    age: 30
+    housing_benefit_shares_accommodation: false
+    gov.dwp.LHA.qualifying_parent_or_carer.great_britain: false
+  output:
+    # Reg 2 still exempts the carer. One self-contained bedroom gives
+    # Maidstone B at £123.58 × 52 = £6,426.16 under reg 13D(2)(b).
+    housing_benefit_LHA_allowed_bedrooms: 1
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: B
+    housing_benefit_LHA_rate: 6426.16
+
+- name: A supplied child qualification counts for Universal Credit in 2013
+  period: 2013
+  input: &supplied_family
+    # Supply the UC claim and the other qualifications to isolate the
+    # bedroom rules from benefit rates missing in 2013. Nobody is 16 to 19.
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        is_uc_single_or_joint_claimant: true
+        is_qualifying_young_person_for_universal_credit: false
+        meets_lha_overnight_care_condition: false
+        is_member_of_couple_who_cannot_share_bedroom: false
+      partner:
+        age: 39
+        is_uc_single_or_joint_claimant: true
+        is_qualifying_young_person_for_universal_credit: false
+      older:
+        age: 9
+        is_male: true
+        is_qualifying_young_person_for_universal_credit: false
+        is_child_who_cannot_share_bedroom: true
+      younger:
+        age: 7
+        is_male: true
+        is_qualifying_young_person_for_universal_credit: false
+    benunits:
+      family:
+        members: [claimant, partner, older, younger]
+        is_uc_eligible: true
+        claims_universal_credit: true
+        uc_member_of_couple_claims_as_single_person: false
+    households:
+      home:
+        <<: *belfast_home
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        rent: 15_600
+  output:
+    # One room for the couple and one for each boy give 1 + 2 = 3.
+    LHA_allowed_bedrooms: 3
+
+- name: Turning off the GB and UC child rule preserves a supplied qualification in Maidstone
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *supplied_family
+    gov.dwp.LHA.cannot_share_bedroom.child.in_effect: false
+  output:
+    # The couple and the two boys need 1 + 2 = 3 rooms. Both category D
+    # rates are below rent. UC pays £781.93 × 12 = £9,383.16 and the
+    # Housing Benefit rate is £180.45 × 52 = £9,383.40.
+    LHA_allowed_bedrooms: 3
+    LHA_category: D
+    uc_housing_costs_element: 9383.16
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_category: D
+    housing_benefit_LHA_rate: 9383.40
+
+- name: A supplied child qualification counts for Belfast Housing Benefit in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *supplied_family
+    households:
+      home: *belfast_home
+  output:
+    # The couple and the two boys need 1 + 2 = 3 rooms.
+    # Belfast D pays £101.90 × 52 = £5,298.80.
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_category: D
+    housing_benefit_LHA_rate: 5298.80

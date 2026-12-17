@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     universal_credit_child_bedrooms,
 )
+from policyengine_uk.variables.gov.dwp.is_child_who_cannot_share_bedroom import (
+    children_qualifying_for_own_bedroom,
+)
 
 
 class LHA_cannot_share_bedrooms(Variable):
@@ -11,7 +14,9 @@ class LHA_cannot_share_bedrooms(Variable):
     documentation = (
         "From 4 December 2013, Universal Credit allows a separate bedroom "
         "for each child in the renter's extended benefit unit who cannot "
-        "share because of disability. The other children share as usual. "
+        "share because of disability. This date applies only when the "
+        "model calculates the child's qualification. The other children "
+        "share as usual. "
         "There is no increase if the child would already qualify for a "
         "separate room. If several children qualify, the model gives them "
         "all their own rooms at the same time under paragraph 12(8). "
@@ -51,8 +56,8 @@ class LHA_cannot_share_bedrooms(Variable):
         # to, to have their own bedroom. The children are those the size
         # criteria count (universal_credit_child_bedrooms).
         child = parameters(period).gov.dwp.LHA.cannot_share_bedroom.child
-        cannot_share = child.in_effect & person(
-            "is_child_who_cannot_share_bedroom", period
+        cannot_share = children_qualifying_for_own_bedroom(
+            person, period, child.in_effect
         )
         disabled_child_rooms = universal_credit_child_bedrooms(
             benunit, period, cannot_share

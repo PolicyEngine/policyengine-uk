@@ -28,6 +28,47 @@ def test_great_britain_carer_exemption_started_after_the_bedroom():
     assert carer.great_britain_young_individual_exemption("2013-12-04") is True
 
 
+def test_supplied_child_qualification_applies_only_in_its_year_and_branch():
+    qualification = "is_child_who_cannot_share_bedroom"
+    members = ["parent", "older", "younger"]
+    sim = Simulation(
+        tax_benefit_system=system,
+        situation={
+            "people": {
+                "parent": {"age": {2015: 40}, "is_household_head": {2015: True}},
+                "older": {
+                    "age": {2015: 9},
+                    qualification: {2015: True},
+                    "dla_sc_middle_plus": {2016: True},
+                    "cannot_reasonably_share_bedroom_due_to_disability": {2016: True},
+                },
+                "younger": {"age": {2015: 7}},
+            },
+            "benunits": {"family": {"members": members}},
+            "households": {
+                "home": {
+                    "members": members,
+                    "region": {2015: "NORTHERN_IRELAND"},
+                    "num_bedrooms": {2015: 3},
+                }
+            },
+        },
+    )
+    hb = "housing_benefit_LHA_allowed_bedrooms"
+    uc = "LHA_allowed_bedrooms"
+    branch = sim.get_branch("family")
+    # The branch inherits the 2015 answer. In 2016 the model calculates
+    # the qualification again, before the NI Housing Benefit rule starts.
+    assert branch.calculate(hb, 2015).tolist() == [3]
+    assert branch.calculate(hb, 2016).tolist() == [2]
+    assert branch.calculate(uc, 2016).tolist() == [3]
+    branch.set_input(qualification, 2016, [False, True, False])
+    assert branch.calculate(hb, 2016).tolist() == [3]
+    assert sim.calculate(hb, 2016).tolist() == [2]
+    branch.set_input(qualification, 2016, [False, False, False])
+    assert branch.calculate(uc, 2016).tolist() == [2]
+
+
 @settings(max_examples=20, derandomize=True, deadline=None)
 @example(2016, "placed", True, True)
 @example(2017, "approved", True, False)

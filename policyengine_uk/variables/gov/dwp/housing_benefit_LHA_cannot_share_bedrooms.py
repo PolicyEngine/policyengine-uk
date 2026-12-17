@@ -5,6 +5,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms impo
     housing_benefit_couple_weights,
     housing_benefit_occupiers_total,
 )
+from policyengine_uk.variables.gov.dwp.is_child_who_cannot_share_bedroom import (
+    children_qualifying_for_own_bedroom,
+)
 
 
 class housing_benefit_LHA_cannot_share_bedrooms(Variable):
@@ -14,8 +17,9 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
     documentation = (
         "Housing Benefit allows a separate bedroom for a child who cannot "
         "share because of disability. This rule started on 4 December 2013 "
-        "in Great Britain and 20 February 2017 in Northern Ireland. Other "
-        "children share as usual. There is no increase if the child would "
+        "in Great Britain and 20 February 2017 in Northern Ireland. These "
+        "dates apply only when the model calculates the child's qualification. "
+        "Other children share as usual. There is no increase if the child would "
         "already qualify for a separate room. A couple gets two bedrooms "
         "if either partner cannot share because of disability. This applies "
         "to every couple counted in the claim. The model counts only rooms "
@@ -47,8 +51,8 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
             child.housing_benefit_northern_ireland,
             child.in_effect,
         )
-        cannot_share = child_rule_applies & person(
-            "is_child_who_cannot_share_bedroom", period
+        cannot_share = children_qualifying_for_own_bedroom(
+            person, period, child_rule_applies
         )
         child_rooms = housing_benefit_child_bedrooms(
             benunit, period, cannot_share
