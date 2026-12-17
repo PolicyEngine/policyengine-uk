@@ -1,11 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.entities import Firm
 from policyengine_uk.utils.firm_business_rates import (
-    bills_before_other_reliefs,
     characteristics,
-    property_values,
-    scotland_hospitality_relief,
-    scotland_small_business_or_charitable_relief,
+    scotland_hospitality_reliefs,
     total_over_properties,
 )
 
@@ -41,9 +38,10 @@ class firm_scotland_hospitality_rates_relief(Variable):
         "property's relief is cut in the same proportion. Not modelled: the "
         "reference amount for altered property (reg 4(5)), the licence "
         "condition for short-term lets, the 1,500-capacity limit for music "
-        "venues in 2025-26, subsidy control, the need to apply, and the "
-        "2027-28 Bonus Scheme thresholds for RHL property and the exclusion "
-        "of tobacco and vape shops."
+        "venues in 2025-26, subsidy control and the need to apply. From "
+        "2027-28 (Scottish Budget 2027-28, announced, not yet law) a tobacco "
+        "or vape shop (firm_is_tobacco_or_vape_shop) gets none, including "
+        "the islands relief."
     )
     definition_period = YEAR
     unit = GBP
@@ -57,14 +55,7 @@ class firm_scotland_hospitality_rates_relief(Variable):
     defined_for = "firm_property_occupied"
 
     def formula(firm, period, parameters):
-        rates = parameters(period).gov.hmrc.business_rates
-        facts = characteristics(firm, period)
-        values = property_values(firm, period, facts)
-        bills = bills_before_other_reliefs(firm, period, parameters)
-        earlier_reliefs = scotland_small_business_or_charitable_relief(
-            rates, facts, values, bills, firm("firm_rateable_value", period)
+        return total_over_properties(
+            characteristics(firm, period),
+            scotland_hospitality_reliefs(firm, period, parameters),
         )
-        relief = scotland_hospitality_relief(
-            rates, facts, values, bills, max_(bills - earlier_reliefs, 0)
-        )
-        return total_over_properties(facts, relief)
