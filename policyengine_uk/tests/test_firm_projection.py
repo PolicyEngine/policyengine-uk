@@ -379,6 +379,12 @@ def test_a_data_year_other_than_the_first_is_refused(data_year):
         Microsimulation(dataset=table)
 
 
+def test_a_multi_year_dataset_starting_after_the_data_year_is_refused():
+    years = [dataset(year=year) for year in (YEAR + 1, YEAR + 2)]
+    with pytest.raises(ValueError, match="for 2024, but its first year is 2025"):
+        Microsimulation(dataset=UKMultiYearDataset(datasets=years))
+
+
 def test_a_reform_to_average_earnings_reaches_firm_pay(declared):
     reform = {
         "gov.economic_assumptions.yoy_growth.obr.average_earnings": {

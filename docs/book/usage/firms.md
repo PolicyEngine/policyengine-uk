@@ -20,7 +20,7 @@ Since per-employee pay is not linked to firms yet, employee data is held at firm
 
 ### Firms in a situation
 
-A situation takes an optional `firms` entry that maps each firm's name to its inputs. Firms have no `members` list.
+A situation takes an optional `firms` entry that maps each firm's name to its inputs. Firms have no `members` list. A firm input given for one year and calculated in a later one grows by its index, as a household input does (see "Firm inputs over time" below), so give inputs for the year you calculate if you need them exact.
 
 ```python
 from policyengine_uk import Simulation
