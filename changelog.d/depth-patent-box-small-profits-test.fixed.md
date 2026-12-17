@@ -1,1 +1,1 @@
-Test the firm Patent Box small profits rate on profits after group relief and carried-forward losses but before the Patent Box deduction (HMRC CIRD201020).
+Test the firm Patent Box small profits rate on taxable total profits, after group relief and carried-forward losses (CTA 2010 s.357A(3), s.4(2), s.18A and s.18L), taken before the Patent Box deduction (HMRC CIRD201020).

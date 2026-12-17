@@ -108,5 +108,5 @@
     # lower limit, so AR is 19%: 100,000 x 9/19 = 47,368.42. Losses then
     # cover the 152,631.58 left.
     firm_patent_box_applicable_rate: [0.19]
-    firm_patent_box_deduction: [47_368.42]
+    firm_patent_box_deduction: [47_368.4211]
     firm_taxable_profit: [0]
