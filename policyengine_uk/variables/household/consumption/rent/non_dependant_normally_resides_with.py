@@ -301,9 +301,11 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         other = hb_tenant_other_than_householder(person, period, claimants_only=False)
         claimant = person("is_claimant_or_partner", period)
         bill = benunit.household("rent", period)
-        # Recover the rent in pence before dividing the bill among tenants.
-        # Dividing the stored shares directly can lose an exact half penny.
-        rent = where(bill > 0, exact_pence(share * bill), share)
+        # Multiply in 64 bits and recover each rent to the nearest penny.
+        # A 32-bit product can move a half penny below the rounding threshold.
+        rent = where(
+            bill > 0, np.rint(share.astype(np.float64) * exact_pence(bill)), share
+        )
 
         def payment(tenants):
             weight = benunit.sum(weights * tenants)

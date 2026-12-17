@@ -273,20 +273,15 @@ def _lodging_rent(benunit, period, gross, uc_listed):
         return 0, 0
     landlord_rent, personal = householder_rent_pence(benunit, period)
     total = benunit.sum(personal * payer)
-    # HB regs 8 and 12B(4), UC reg 25. The outstanding balance of a
-    # lodging agreement belongs to that agreement before direct rent is
-    # apportioned. A separate family bill can sit beside another adult's
-    # lodging payment.
+    # HB regs 8 and 12B(4), UC reg 25. A payment identifies the payer
+    # even when the agreement type is unknown. Reserve the tenant family's
+    # landlord rent and treat the whole balance as lodging, including arrears.
+    # A family outside the tenancy can owe its own bill alongside another
+    # adult's lodging payment.
     tenant = benunit.any(person("is_liable_for_household_rent", period)) | (
         benunit("share_of_household_rent", period) > 0
     )
-    agreement = person("householder_rent_agreement_type", period)
-    known = agreement != agreement.possible_values.UNKNOWN
-    balance_due = where(
-        tenant,
-        benunit.any(payer & known),
-        benunit.any(payer & person("is_claimant_or_partner", period)),
-    )
+    balance_due = tenant | benunit.any(payer & person("is_claimant_or_partner", period))
     excess = max_(0, exact_pence(gross) - landlord_rent) * benunit.any(payer)
     lodging = where(balance_due | (total == 0), max_(total, excess), total)
     lodging = min_(gross, lodging / 100)
