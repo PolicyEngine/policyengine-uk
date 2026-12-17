@@ -63,7 +63,7 @@ def _storable(firm: pd.DataFrame) -> pd.DataFrame:
 # value from fiscal year YYYY onwards, under the variable's projection rule.
 # Firm inputs have no uprating, so today that rule carries it forward
 # unchanged.
-_YEAR_KEYED_COLUMN = re.compile(r"(.+)__(\d{4})")
+_YEAR_KEYED_COLUMN = re.compile(r"(.+)__([0-9]{4})")
 
 
 def year_keyed_column(column) -> tuple[str, int] | None:

@@ -359,9 +359,10 @@ def _supplied_firm_masks(firms: dict, default_period) -> dict:
 def _check_firm_tables(dataset, system) -> None:
     """Raise an error unless every year of ``dataset`` gives a valid firm
     table, or none does: only firm variables (or columns naming no variable)
-    and valid year-keyed columns, each firm once by a whole-number id that stays distinct when stored, and
-    the first year's firms in every year. Checked before any population or input is set, so a
-    rejected dataset changes nothing."""
+    and valid year-keyed columns, each firm once by a whole-number id that
+    stays distinct when stored, and the first year's firms in every year.
+    Checked before any population or input is set, so a rejected dataset
+    changes nothing."""
     with_firms = [year for year in dataset.years if dataset[year].firm is not None]
     if not with_firms:
         return
