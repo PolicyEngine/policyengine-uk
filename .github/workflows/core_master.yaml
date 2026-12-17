@@ -39,7 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    timeout-minutes: 45
+    # The firm test set grew with the stack: its Python tests took 44 of 45
+    # minutes on the first full run against core #786.
+    timeout-minutes: 60
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
