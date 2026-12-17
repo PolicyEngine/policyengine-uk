@@ -1,10 +1,13 @@
 """Housing Benefit size criteria in GB reg 13D and Northern Ireland reg 14D."""
 
 from hypothesis import example, given, settings
+import pytest
 from hypothesis import strategies as st
 from policyengine_core.parameters import ParameterNode
+from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation
 
+from policyengine_uk.model_api import YEAR, Person, Variable
 from policyengine_uk.system import COUNTRY_DIR, system
 
 
@@ -17,6 +20,14 @@ def test_northern_ireland_bedroom_commencement():
             raw.qualifying_parent_or_carer.northern_ireland,
             raw.cannot_share_bedroom.child.housing_benefit_northern_ireland,
         ) == (expected, expected)
+
+
+def test_great_britain_and_universal_credit_child_bedroom_commencement():
+    # SI 2013/2828 reg 1.
+    lha = ParameterNode(directory_path=str(COUNTRY_DIR / "parameters/gov/dwp/LHA"))
+    child = lha.cannot_share_bedroom.child
+    assert child.in_effect("2013-12-03") is False
+    assert child.in_effect("2013-12-04") is True
 
 
 def test_great_britain_carer_exemption_started_after_the_bedroom():
@@ -67,6 +78,79 @@ def test_supplied_child_qualification_applies_only_in_its_year_and_branch():
     assert sim.calculate(hb, 2016).tolist() == [2]
     branch.set_input(qualification, 2016, [False, False, False])
     assert branch.calculate(uc, 2016).tolist() == [2]
+
+
+def cannot_share_at_nine(child_rule_in_effect):
+    """Replace the formula, so that every nine-year-old qualifies."""
+
+    class is_child_who_cannot_share_bedroom(Variable):
+        value_type = bool
+        entity = Person
+        label = "Child aged nine"
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            return person("age", period) == 9
+
+    def switch(parameters):
+        in_effect = parameters.gov.dwp.LHA.cannot_share_bedroom.child.in_effect
+        in_effect.update(period="year:2017:1", value=child_rule_in_effect)
+        return parameters
+
+    class reform(Reform):
+        def apply(self):
+            self.update_variable(is_child_who_cannot_share_bedroom)
+            self.modify_parameters(switch)
+
+    return reform
+
+
+@pytest.mark.parametrize(
+    "year, child_rule_in_effect, rooms",
+    # The start date, or the switch, also governs a qualification that a
+    # reform's formula works out: 2 rooms without the rule and 3 with it.
+    [(2013, True, 2), (2017, False, 2), (2017, True, 3)],
+)
+def test_the_child_rule_governs_a_replaced_formula(year, child_rule_in_effect, rooms):
+    members = ["claimant", "partner", "older", "younger"]
+    ages = dict(zip(members, [40, 39, 9, 7]))
+    # Supply the UC claim, whose own rates and dates are missing in 2013.
+    claim = {
+        "is_uc_eligible": {year: True},
+        "claims_universal_credit": {year: True},
+        "uc_member_of_couple_claims_as_single_person": {year: False},
+    }
+    sim = Simulation(
+        tax_benefit_system=cannot_share_at_nine(child_rule_in_effect)(system),
+        situation={
+            "people": {
+                name: {
+                    "age": {year: age},
+                    "is_uc_single_or_joint_claimant": {year: age > 16},
+                    "is_qualifying_young_person_for_universal_credit": {year: False},
+                }
+                for name, age in ages.items()
+            },
+            "benunits": {"family": {"members": members, **claim}},
+            "households": {
+                "home": {
+                    "members": members,
+                    "region": {year: "SOUTH_EAST"},
+                    "num_bedrooms": {year: 3},
+                }
+            },
+        },
+    )
+    assert sim.calculate("is_child_who_cannot_share_bedroom", year).tolist() == [
+        False,
+        False,
+        True,
+        False,
+    ]
+    assert sim.calculate("LHA_allowed_bedrooms", year).tolist() == [rooms]
+    assert sim.calculate("housing_benefit_LHA_allowed_bedrooms", year).tolist() == [
+        rooms
+    ]
 
 
 @settings(max_examples=20, derandomize=True, deadline=None)

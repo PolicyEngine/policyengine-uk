@@ -72,6 +72,15 @@
   # Reg 13D(3A)(b) still gives one plus one. Maidstone C pays £157.56 × 52.
   output: *maidstone_foster_rooms
 
+- name: A Maidstone foster parent between placements has one bedroom in 2013
+  period: 2013
+  input: *maidstone_foster
+  output:
+    # The model reads 2013 at 1 January, before SI 2013/665 reg 2(4)(c) gave
+    # the second room on 1 April.
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+
 - name: A Maidstone foster parent between placements gets a second bedroom in 2014
   period: 2014
   input:
@@ -223,6 +232,37 @@
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_category: B
     housing_benefit_LHA_rate: 6426.16
+
+- name: Turning off the Northern Ireland carer rule restores one bedroom and the shared rate in Belfast
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_belfast_foster
+    gov.dwp.LHA.qualifying_parent_or_carer.northern_ireland: false
+  output:
+    # SR 2016/326 reg 3(2) started both rules. Without them the adult has one
+    # bedroom and is a young individual. Belfast A pays £42.15 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 1
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 2191.80
+
+- name: The Northern Ireland carer rule also governs a supplied qualifying carer
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    num_bedrooms: 2
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    gov.dwp.LHA.qualifying_parent_or_carer.northern_ireland: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 2191.80
 
 - name: A supplied child qualification counts for Universal Credit in 2013
   period: 2013

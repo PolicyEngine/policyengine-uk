@@ -1,6 +1,8 @@
-description: Disability benefits a child must receive to be a child who cannot share a bedroom in the LHA size criteria.
+description: Disability benefits a child must receive to be a child who cannot share a bedroom in the LHA size criteria. The switches beside this list say when each benefit's rule starts.
 values:
-  2013-12-04:
+  # The rule starts on 4 December 2013. The earlier date lets the model work
+  # out 2013, which it reads at 1 January.
+  2011-04-01:
     - dla_sc_middle_plus
   2021-07-26:
     - dla_sc_middle_plus
