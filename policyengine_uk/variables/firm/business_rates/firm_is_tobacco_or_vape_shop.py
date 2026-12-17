@@ -7,7 +7,8 @@ class firm_is_tobacco_or_vape_shop(Variable):
     entity = Firm
     label = "Firm's property is a tobacco or vape shop"
     documentation = (
-        "Whether the firm's property is a tobacco or vape shop. In Scotland "
+        "Whether the firm's property is used wholly or mainly for selling "
+        "tobacco, herbal smoking, vaping or nicotine products. In Scotland "
         "from 2027-28 such a shop gets no Small Business Bonus Scheme relief "
         "and no retail, hospitality and leisure relief (Scottish Budget "
         "2027-28, announced, not yet law). It applies to all the firm's "
