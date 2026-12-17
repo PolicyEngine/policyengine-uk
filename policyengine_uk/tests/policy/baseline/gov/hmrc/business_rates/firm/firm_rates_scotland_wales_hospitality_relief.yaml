@@ -439,6 +439,8 @@
     firm_business_rates: [0, 8_585.85, 10_221.25]
 
 - name: Case 33, Scotland 2027-28 retail bands for several properties.
+  # The several-property rule is a model assumption (see firms.md): the
+  # Budget text gives 25% only for a cumulative £18,000 to £21,000.
   period: 2027
   absolute_error_margin: 0.01
   input:
