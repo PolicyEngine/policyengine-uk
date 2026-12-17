@@ -498,3 +498,40 @@ def test_a_rate_reform_keeps_a_partly_supplied_percentage_at_0():
         simulation.baseline.calculate("firm_flat_rate_percentage", YEAR)
     ) == pytest.approx([0.10, 0.12, 0.12])
     assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def boundary_dataset() -> UKSingleYearDataset:
+    """Three firms on the scheme at the limited cost trader boundary: 2,400
+    of relevant goods on 120,000.10 of turnover (limited cost); 2,400.02 on
+    120,001.00, 2% exactly (not); and 3,000 on 150,000.01 (limited cost)."""
+    data = dataset()
+    data.firm["firm_standard_rated_supplies"] = [100_000.0, 100_000.45, 125_000.0]
+    data.firm["firm_zero_rated_supplies"] = [0.10, 0.46, 0.01]
+    data.firm["firm_input_vat"] = [0.0, 0.0, 0.0]
+    data.firm["firm_uses_flat_rate_scheme"] = [True, True, True]
+    data.firm["firm_flat_rate_relevant_goods_supplied"] = [True, True, True]
+    data.firm["firm_flat_rate_relevant_goods_expenditure"] = [
+        2_400.0,
+        2_400.02,
+        3_000.0,
+    ]
+    data.firm["firm_flat_rate_capital_goods_input_vat"] = [0.0, 0.0, 0.0]
+    return data
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [
+        VAT_RATE_REFORM,
+        {"gov.hmrc.vat.registration.threshold": {ALWAYS: 85_000}},
+    ],
+)
+def test_firms_at_the_limited_cost_boundary_add_nothing_to_another_reform(reform):
+    """At baseline rates the firms keep their limited cost trader status
+    under a reform of the VAT rate (worked out in a branch at baseline
+    rates) or of registration (which leaves them registered)."""
+    simulation = Microsimulation(dataset=boundary_dataset(), reform=reform)
+    assert simulation.baseline.calculate(
+        "firm_flat_rate_limited_cost_trader", YEAR
+    ).tolist() == [True, False, True]
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.01)
