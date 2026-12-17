@@ -39,8 +39,8 @@ class firm_scotland_hospitality_rates_relief(Variable):
         "reference amount for altered property (reg 4(5)), the licence "
         "condition for short-term lets, the 1,500-capacity limit for music "
         "venues in 2025-26, subsidy control, the need to apply, and the "
-        "2027-28 Bonus Scheme thresholds for RHL property and the exclusion "
-        "of tobacco and vape shops."
+        "exclusion of tobacco and vape shops from 2027-28 (announced), "
+        "which have no input of their own."
     )
     definition_period = YEAR
     unit = GBP

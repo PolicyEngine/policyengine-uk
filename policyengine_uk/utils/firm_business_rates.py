@@ -316,6 +316,26 @@ def scotland_small_business_share(
         1,
         where(total <= s.cumulative_threshold, lower_share, 0),
     )
+    # Retail, hospitality and leisure property from 2027-28 (announced): 100%
+    # up to one threshold, then the middle rate tapering to nothing. Its full
+    # and middle thresholds are the same, so it has no upper taper.
+    r = s.retail_hospitality_leisure
+    rhl_lower_share = s.middle_relief_rate * np.clip(
+        (r.taper_end_threshold - values)
+        / (r.taper_end_threshold - r.full_relief_threshold),
+        0,
+        1,
+    )
+    rhl_one_property = where(values <= r.full_relief_threshold, 1, rhl_lower_share)
+    rhl_several = where(
+        total <= r.cumulative_full_relief_threshold,
+        1,
+        where(total <= s.cumulative_threshold, rhl_lower_share, 0),
+    )
+    property_class = facts.relief_class
+    is_rhl = r.in_effect & (property_class != property_class.possible_values.NONE)
+    one_property = where(is_rhl, rhl_one_property, one_property)
+    several = where(is_rhl, rhl_several, several)
     share = where(
         facts.by_property, several, where(facts.n_properties == 1, one_property, 0)
     )
