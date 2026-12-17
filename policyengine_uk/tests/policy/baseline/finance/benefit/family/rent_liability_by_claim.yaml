@@ -235,10 +235,12 @@
   output:
     # UC Sch 4 para 35(4). £15,000 ÷ 2 = £7,500. Oxford CTR 2026/27 Appendix 3
     # counts (£15,839.60 net earnings + £3,887.02 UC) ÷ 52 = £379.36 a week,
-    # below £480, so 100% of £1,800.
+    # below £480. Oxford para 41 counts Lee as an independent joint tenant,
+    # so Jo gets 100% of her half of the £1,800 bill.
     uc_housing_costs_element: 7_500
     oxford_council_tax_reduction_universal_credit_income: 19_726.62
-    council_tax_reduction: 1_800
+    council_tax_reduction_joint_liability_share: 0.5
+    council_tax_reduction: 900
 
 - name: A joint tenant's exact half penny rounds up on the weekly HB deduction
   period: 2026

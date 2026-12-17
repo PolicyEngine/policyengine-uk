@@ -255,7 +255,7 @@
     housing_benefit_eligible_rent: 0
     housing_benefit_entitlement: 0
 
-- name: Alex bears a Cardiff deduction for Bea's noncommercial debt as well as half of Cam's
+- name: Alex bears a Cardiff deduction only for Bea's noncommercial debt
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -270,14 +270,15 @@
       home: &cardiff {<<: *council, members: [alex, bea, cam], region: WALES, local_authority: CARDIFF, council_tax: 1_800}
   output: &noncommercial_debt
     # UC reg 25 and HB reg 9 exclude the £2,000 Bea owes Alex. WSI 2013/3029
-    # reg 9(3) makes Bea a non-dependant of Alex, at 52 × £6.70. Alex and Bea
-    # split the same amount for Cam (Sch 6 paras 4-5).
+    # reg 9(2)(d) excludes Cam as an independent joint tenant. Under reg 9(3),
+    # Bea's noncommercial agreement costs Alex alone 52 × £6.70 (Sch 6 para 5).
     pays_rent_to_householder: [false, true, false]
     uc_eligible_rent: [3_000, 0]
     housing_benefit_eligible_rent: [3_000, 0]
-    council_tax_reduction_non_dep_deductions: [522.60, 174.20]
+    council_tax_reduction_liable_person: [true, true, true]
+    council_tax_reduction_non_dep_deductions: [348.40, 0]
 
-- name: Alex bears the same Cardiff deductions with Cam listed before Bea
+- name: Alex bears the same Cardiff deduction with Cam listed before Bea
   period: 2026
   absolute_error_margin: 0.01
   input:

@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     householder_rent_pence,
     household_total_over_families,
@@ -134,9 +137,7 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
         claimant = person("is_claimant_or_partner", period)
         liable = liable | (claimant & person.benunit.any(claimant & liable))
     else:
-        sharer = person.benunit(
-            "liable_for_share_of_household_rent", period
-        ) & ~person.benunit("benunit_contains_household_head", period)
+        sharer = shares_rent_with_head(person.benunit, period)
     return (
         commercial(person, period)
         & known
