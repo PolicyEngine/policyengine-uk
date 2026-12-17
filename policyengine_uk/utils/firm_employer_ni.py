@@ -5,6 +5,7 @@ The current year's variables and the previous-year estimate in
 estimate applies the same approximation at the previous year's parameters.
 """
 
+import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_
 
 from policyengine_uk.utils.supplied_inputs import supplied_for_firms
@@ -17,17 +18,32 @@ def secondary_threshold(parameters) -> float:
 
 
 def minimum_wage_cost(firm, period, parameters):
-    """Extra pay for the firm's low-paid block in ``period`` to reach the
-    adult minimum wage in ``parameters``."""
-    # The compiled scale orders brackets by age, so its last amount is the
-    # adult rate, as in esa_exempt_work_higher_earnings_limit. The rates start
-    # in October 2010, so at 30 April of 2010 and earlier the scale is empty
-    # and the floor does not apply.
-    amounts = parameters.gov.hmrc.minimum_wage.non_apprentice.amounts
-    adult_rate = amounts[-1] if len(amounts) else 0
-    hours = max_(firm("firm_low_paid_hours", period), 0)
-    paybill = max_(firm("firm_low_paid_paybill", period), 0)
-    return max_(adult_rate * hours - paybill, 0)
+    """Extra pay for the firm's low-paid blocks in ``period`` to reach their
+    minimum wage rates in ``parameters``: each block's shortfall, floored at
+    zero, summed over the adult, 18 to 20, under-18 and apprentice blocks."""
+    minimum_wage = parameters.gov.hmrc.minimum_wage
+    amounts = minimum_wage.non_apprentice.amounts
+    if not len(amounts):
+        # The age rates and the apprenticeship rate both start in October
+        # 2010, so at 30 April of 2010 and earlier the scale is empty, the
+        # apprentice parameter does not exist and the floor does not apply.
+        return np.zeros(firm.count)
+    # The compiled scale orders brackets by age from fixed thresholds (0, 18,
+    # 21, 23, 25), so its first amount is the under-18 rate, its second the
+    # 18 to 20 rate and its last the adult rate, as in
+    # esa_exempt_work_higher_earnings_limit.
+    blocks = (
+        ("firm_low_paid", amounts[-1]),
+        ("firm_low_paid_18_to_20", amounts[1]),
+        ("firm_low_paid_under_18", amounts[0]),
+        ("firm_low_paid_apprentice", minimum_wage.apprentice),
+    )
+    cost = np.zeros(firm.count)
+    for prefix, rate in blocks:
+        hours = max_(firm(f"{prefix}_hours", period), 0)
+        paybill = max_(firm(f"{prefix}_paybill", period), 0)
+        cost = cost + max_(rate * hours - paybill, 0)
+    return cost
 
 
 def earnings_above_secondary_threshold(firm, period, paybill, threshold):

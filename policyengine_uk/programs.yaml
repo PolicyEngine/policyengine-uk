@@ -424,7 +424,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid block up to the adult rate, at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax. Younger-worker and apprentice rates not modelled.
+    notes: Extra pay needed to bring a firm's low-paid adult, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax. The 21 to 24 and 21 and 22 rates (April 2016 to March 2024) have no block.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution
