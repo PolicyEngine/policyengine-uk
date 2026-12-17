@@ -24,7 +24,9 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "policyengine-core>=3.49.12",
+    # 3.49.19 and 3.49.20 drop true-or-false inputs on a family or household
+    # given without members (PolicyEngine/policyengine-core#816).
+    "policyengine-core>=3.49.12,<3.49.19",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",
