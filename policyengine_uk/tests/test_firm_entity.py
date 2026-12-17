@@ -681,9 +681,25 @@ def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
     years.save(path)
     simulation = Microsimulation(dataset=UKMultiYearDataset(file_path=path))
     assert simulation.calculate(eligible, YEAR).tolist()[1]
-    # A plain input has no formula to fall back on.
+    # A plain input marks a firm that does not supply it: that firm takes the
+    # default and is recorded as not supplying it, through a save and load.
     household.firm = table.assign(firm_paybill=[np.nan, 60_000.0])
-    with pytest.raises(ValueError, match="'firm_paybill' contains NaN"):
+    household.validate()
+    household.save(path)
+    for source in (household, UKSingleYearDataset(file_path=path)):
+        simulation = Microsimulation(dataset=source)
+        assert firm_values(simulation, "firm_paybill") == [0, 60_000]
+        supplied = simulation.populations["firm"].supplied("firm_paybill", YEAR)
+        assert supplied.tolist() == [False, True]
+    # Its export writes NaN for that firm again, and validates: the export
+    # of a firm that leaves out a plain input such as firm_weight used to be
+    # refused.
+    exported = UKSingleYearDataset.from_simulation(simulation, YEAR)
+    assert exported.firm["firm_paybill"].isna().tolist() == [True, False]
+    exported.validate()
+    # firm_id has no default: every firm must give it.
+    household.firm = table.assign(firm_id=[np.nan, 1.0])
+    with pytest.raises(ValueError, match="'firm_id' contains NaN"):
         household.validate()
 
 

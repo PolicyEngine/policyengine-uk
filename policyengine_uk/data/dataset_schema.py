@@ -25,6 +25,7 @@ from policyengine_uk.data.savings_income_projection import (
     validate_savings_income_projection,
 )
 from policyengine_core.periods import period
+from policyengine_uk.utils.entity_ids import FIRM_ID_VARIABLE
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
@@ -35,11 +36,6 @@ from policyengine_uk.data.isa_income import (
     simulation_contract,
     validate_contract,
 )
-
-
-def has_formula(variable) -> bool:
-    """Whether ``variable`` is calculated where no value is supplied."""
-    return bool(variable.formulas or variable.adds or variable.subtracts)
 
 
 def _storable(firm: pd.DataFrame) -> pd.DataFrame:
@@ -301,8 +297,11 @@ class UKSingleYearDataset:
     def validate(self, tax_benefit_system=None):
         """Check the tables hold no NaNs and the firm table, if any, gives
         only firm variables (or columns naming no variable, which loading
-        skips). A firm variable with a formula may hold NaNs: loading runs
-        the formula for those firms. ``tax_benefit_system`` defaults to the
+        skips). A firm variable's column may hold NaNs, which mark the firms
+        that do not supply it: loading runs the formula for those firms, or
+        without one gives them the default and records them as not supplied
+        (core's ``set_inputs_from_table``), as ``from_simulation`` writes
+        them. ``firm_id`` may not. ``tax_benefit_system`` defaults to the
         baseline system."""
         # Check for NaNs in the tables
         for df in self.tables:
@@ -319,7 +318,7 @@ class UKSingleYearDataset:
         variables = tax_benefit_system.variables
         for col in self._firm.columns:
             if self._firm[col].isna().any() and not (
-                col in variables and has_formula(variables[col])
+                col in variables and col != FIRM_ID_VARIABLE
             ):
                 raise ValueError(f"Column '{col}' contains NaN values.")
 

@@ -36,7 +36,6 @@ from policyengine_uk.utils.parameters import (
 # PolicyEngine UK imports
 from policyengine_uk.data.dataset_schema import (
     check_firm_table_columns,
-    has_formula,
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
