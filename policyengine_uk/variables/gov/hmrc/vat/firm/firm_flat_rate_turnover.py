@@ -7,7 +7,9 @@ class firm_flat_rate_turnover(Variable):
     documentation = (
         "All of the firm's supplies including VAT: standard- and "
         "reduced-rated supplies grossed up by their rates, plus zero-rated "
-        "and exempt supplies."
+        "and exempt supplies. Sales of capital goods whose input VAT was "
+        "claimed (firm_flat_rate_capital_goods_sales) are not relevant "
+        "supplies and are left out (reg 55C(4))."
     )
     entity = Firm
     definition_period = YEAR

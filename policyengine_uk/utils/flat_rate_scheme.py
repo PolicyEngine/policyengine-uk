@@ -1,17 +1,23 @@
 """The VAT flat rate scheme (VAT Regulations 1995 Part VIIA).
 
-Who may use it (regs 55L, 55M) and what a member owes (regs 55E, 55JB, 55K,
-55KA). Everything that depends on turnover takes ``flat_rate_turnover`` as an
-argument, because it moves with the VAT rates: firm_tax_change_total works
-out the reform's rules at the baseline's rates by passing the baseline's
-turnover.
+Who may use it (regs 55L, 55M) and what a member owes (regs 55C(4), 55E,
+55JB, 55K, 55KA). firm_tax_change_total works out the reform's rules at the
+baseline's VAT rates in a branch of the reform with those rates, so these
+helpers read the rates from the parameters they are given, or, in
+flat_rate_liability, through firm_vat_on_capital_goods_sales.
 """
+
+from fractions import Fraction
+from math import lcm
 
 import numpy as np
 from policyengine_core.model_api import clip, max_, where
 from policyengine_core.periods import period as period_
 
-from policyengine_uk.utils.supplied_inputs import supplied_for_firms
+from policyengine_uk.utils.supplied_inputs import (
+    calculation_definition,
+    supplied_for_firms,
+)
 
 # PolicyEngine's default category for each SIC 2007 section, used where the
 # firm's category (firm_flat_rate_category) is not supplied. HMRC publishes
@@ -50,13 +56,16 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     and the leaving limit on VAT-inclusive turnover for a continuing member,
     who stays in above it if next year's income is expected to be at most the
     reg 55M(2) amount. The exception applies only where the expected income
-    is supplied. A firm excluded from the scheme never meets them.
+    is supplied or a reform gives it another formula, and never where a
+    reform neutralises it. A firm excluded from the scheme never meets them.
     """
     p = parameters.gov.hmrc.vat.flat_rate
     name = "firm_flat_rate_expected_income_next_year"
-    supplied = supplied_for_firms(firm, name, period)
+    known = supplied_for_firms(firm, name, period) | _redefined(firm, name, period)
+    if firm.simulation.tax_benefit_system.get_variable(name).is_neutralized:
+        known = np.zeros(firm.count, dtype=bool)
     stays = (flat_rate_turnover <= p.leave_threshold) | (
-        supplied & (firm(name, period) <= p.leave_exception_threshold)
+        known & (firm(name, period) <= p.leave_exception_threshold)
     )
     within_limits = where(
         firm("firm_flat_rate_scheme_continuing_member", period),
@@ -66,44 +75,82 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     return within_limits & ~firm("firm_excluded_from_flat_rate_scheme", period)
 
 
-def flat_rate_scheme_eligible_at(firm, period, flat_rate_turnover):
-    """firm_flat_rate_scheme_eligible with another ``flat_rate_turnover``.
-    A supplied value stands."""
-    period = period_(period)
-    return _supplied_or(
-        firm,
-        "firm_flat_rate_scheme_eligible",
-        period,
-        meets_flat_rate_scheme_limits(
-            firm, period, _parameters_at(firm, period), flat_rate_turnover
-        ),
-    )
-
-
 def limited_cost_trader(firm, period, parameters, flat_rate_turnover):
     """Whether the firm is a limited cost trader (reg 55A(4)): from 1 April
     2017, and either computed from its spending on relevant goods, where
-    that is supplied, or taken from firm_is_limited_cost_trader."""
+    that is supplied, or taken from firm_is_limited_cost_trader. The
+    spending must be less than the share of turnover, exactly: see
+    ``_exact_turnover``."""
     p = parameters.gov.hmrc.vat.flat_rate.limited_cost_trader
     if not p.in_effect:
         return np.zeros(firm.count, dtype=bool)
-    # Compare to the penny in double precision, so that spending exactly at
-    # the limit is not put below it by single-precision error.
-    spending = np.round(
-        firm("firm_flat_rate_relevant_goods_expenditure", period).astype(float), 2
-    )
-    limit = np.round(
-        np.maximum(
-            p.turnover_share * np.asarray(flat_rate_turnover).astype(float),
-            p.minimum_expenditure,
-        ),
-        2,
-    )
+    spending = _pennies(firm("firm_flat_rate_relevant_goods_expenditure", period))
+    turnover, scale = _exact_turnover(firm, period, parameters, flat_rate_turnover)
+    share = _fraction(p.turnover_share)
+    below_share = spending * share.denominator * scale < turnover * share.numerator
+    below_minimum = spending < _pennies(p.minimum_expenditure)
     return where(
         firm("firm_flat_rate_relevant_goods_supplied", period),
-        spending < limit,
+        below_share | below_minimum,
         firm("firm_is_limited_cost_trader", period),
     )
+
+
+# How far, in single-precision spacings, firm_flat_rate_turnover may lie
+# from the turnover worked out again from its parts and still be taken as
+# that turnover: the error of storing each part and adding them.
+TURNOVER_SPACINGS = 8
+# The largest denominator of a share or VAT rate taken as an exact fraction.
+MAX_DENOMINATOR = 1_000_000
+
+
+def _exact_turnover(firm, period, parameters, flat_rate_turnover):
+    """The flat rate turnover in pennies times ``scale``, a whole number, and
+    ``scale``. Model values are single precision, which holds turnover only
+    to 1.5625p above £131,072 and makes the sum of its parts miss a whole
+    number of pennies, so a share of it can fall either side of spending
+    equal to it. So the turnover is worked out again in double precision
+    from its parts, as firm_flat_rate_turnover and firm_output_vat define
+    it: each supply to the penny, plus output VAT at the rates in
+    ``parameters`` as exact fractions. That is whole in pennies times the
+    rates' common denominator. A firm whose ``flat_rate_turnover`` is not
+    that sum, within TURNOVER_SPACINGS, as where it is supplied or a reform
+    defines it otherwise, keeps ``flat_rate_turnover`` (in pennies times
+    ``scale``). It is exact where each supply is under £131,072, which
+    single precision holds to the penny; above that, the stored supply may
+    already have lost its pennies. A share or rate with a denominator above
+    MAX_DENOMINATOR is taken at the nearest fraction that has one. The
+    products are double precision, so the test is exact for rates and shares
+    with small denominators, such as the statutory 2%, 20% and 5%; very large
+    denominators can take them past 2**53 and lose exactness."""
+    vat = parameters.gov.hmrc.vat
+    standard_rate = _fraction(vat.standard_rate)
+    reduced_rate = _fraction(vat.reduced_rate)
+    scale = lcm(standard_rate.denominator, reduced_rate.denominator)
+    standard = _pennies(firm("firm_standard_rated_supplies", period))
+    reduced = _pennies(firm("firm_reduced_rated_supplies", period))
+    untaxed = _pennies(firm("firm_zero_rated_supplies", period)) + _pennies(
+        firm("firm_exempt_supplies", period)
+    )
+    rebuilt = (
+        (standard + reduced + untaxed) * scale
+        + standard * standard_rate.numerator * (scale // standard_rate.denominator)
+        + reduced * reduced_rate.numerator * (scale // reduced_rate.denominator)
+    )
+    stored = np.asarray(flat_rate_turnover, dtype=np.float32)
+    tolerance = TURNOVER_SPACINGS * np.spacing(np.abs(stored)).astype(float)
+    agrees = np.abs(rebuilt / (100 * scale) - stored) <= tolerance
+    return where(agrees, rebuilt, stored.astype(float) * 100 * scale), scale
+
+
+def _pennies(amount):
+    """A sum of money in whole pennies, in double precision."""
+    return np.round(np.asarray(amount, dtype=float) * 100)
+
+
+def _fraction(value):
+    """``value``, a share or rate, as an exact fraction of whole numbers."""
+    return Fraction(str(float(value))).limit_denominator(MAX_DENOMINATOR)
 
 
 def flat_rate_percentage(firm, period, parameters, is_limited_cost_trader):
@@ -129,47 +176,28 @@ def flat_rate_percentage(firm, period, parameters, is_limited_cost_trader):
 
 
 def flat_rate_liability(firm, period, percentage, flat_rate_turnover):
-    """The percentage of VAT-inclusive turnover, less input VAT claimed on
-    capital goods over £2,000 (reg 55E). It can be negative, a repayment."""
+    """The percentage of VAT-inclusive turnover, plus VAT on sales of
+    capital goods whose input VAT was claimed, which are not relevant
+    supplies (reg 55C(4), firm_vat_on_capital_goods_sales), less input VAT
+    claimed on capital goods over £2,000 (reg 55E). It can be negative, a
+    repayment."""
+    sales_vat = firm("firm_vat_on_capital_goods_sales", period)
     capital_goods = max_(firm("firm_flat_rate_capital_goods_input_vat", period), 0)
-    return percentage * flat_rate_turnover - capital_goods
+    return percentage * flat_rate_turnover + sales_vat - capital_goods
 
 
-def flat_rate_liability_at(firm, period, flat_rate_turnover):
-    """firm_vat_flat_rate_liability with another ``flat_rate_turnover``: the
-    limited cost trader test, the percentage and the liability all worked out
-    on it. A supplied value of firm_flat_rate_limited_cost_trader,
-    firm_flat_rate_percentage or firm_vat_flat_rate_liability stands."""
+def _redefined(firm, variable_name, period):
+    """Whether the simulation defines ``variable_name`` for ``period``
+    other than its baseline does: a reform gives it another formula, or none,
+    or neutralises it (``calculation_definition``). False without a
+    baseline."""
+    simulation = firm.simulation
+    baseline = getattr(simulation, "baseline", None)
+    if baseline is None or baseline is simulation:
+        return False
     period = period_(period)
-    parameters = _parameters_at(firm, period)
-    is_limited_cost_trader = _supplied_or(
-        firm,
-        "firm_flat_rate_limited_cost_trader",
-        period,
-        limited_cost_trader(firm, period, parameters, flat_rate_turnover),
+    return calculation_definition(
+        simulation.tax_benefit_system.get_variable(variable_name), period
+    ) != calculation_definition(
+        baseline.tax_benefit_system.get_variable(variable_name), period
     )
-    percentage = _supplied_or(
-        firm,
-        "firm_flat_rate_percentage",
-        period,
-        flat_rate_percentage(firm, period, parameters, is_limited_cost_trader),
-    )
-    return _supplied_or(
-        firm,
-        "firm_vat_flat_rate_liability",
-        period,
-        flat_rate_liability(firm, period, percentage, flat_rate_turnover),
-    )
-
-
-def _parameters_at(firm, period):
-    return firm.simulation.tax_benefit_system.get_parameters_at_instant(period.start)
-
-
-def _supplied_or(firm, variable_name, period, computed):
-    """``computed``, with the value of ``variable_name`` for the firms that
-    supplied it."""
-    supplied = supplied_for_firms(firm, variable_name, period)
-    if not supplied.any():
-        return computed
-    return where(supplied, firm(variable_name, period), computed)
