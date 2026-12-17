@@ -9,6 +9,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
+    working_age_counted_tax_credits,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     householder_rent_facts_known,
@@ -69,11 +70,11 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "and relevant Universal Credit payments, never below nil (SSI "
         "2021/249 reg 57(4)). Wales deducts the charges from earnings after "
         "the disregards, never below zero (WSI 2013/3029 Sch 6 para "
-        "20(1)(c)). Where those earnings are below the capped charges and the "
-        "applicant or partner receives working tax credit or child tax "
-        "credit, para 20 also deducts the rest from that credit; the model "
-        "does not, so in Wales the charges never reduce other income "
-        "(#2936). From April 2022 Scotland deducts them from the "
+        "20(1)(c)). Where those earnings are below the capped charges, Wales "
+        "deducts the balance from the applicant family's counted Working Tax "
+        "Credit and Child Tax Credit, up to their combined amount. Charges "
+        "never reduce other income. The separate Welsh Working Tax Credit "
+        "disregard remains unmodelled (#2932). From April 2022 Scotland deducts them from the "
         "total of earned and unearned income, with or without Universal "
         "Credit (SSI 2021/249 regs 38(2) and 42(2)). The model applies that "
         "rule to earlier Scottish claims too, although SSI 2012/303 reg "
@@ -89,6 +90,8 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/42",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
+        "https://www.legislation.gov.uk/wsi/2012/3144/schedule/6/paragraph/20/made",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4",
     )
@@ -115,11 +118,10 @@ class council_tax_reduction_working_age_applicable_income(Variable):
             "council_tax_reduction_working_age_childcare_deduction", period
         )
         # Wales deducts childcare charges "from any earnings" after the
-        # disregards (WSI 2013/3029 Sch 6 para 20(1)(c)). Where those earnings
-        # are below the capped charges and the applicant or partner receives
-        # working tax credit or child tax credit, para 20(1)(c) and (2) also
-        # deduct the rest from that credit; the model does not
-        # (#2936). From April 2022 Scotland estimates earned
+        # disregards (WSI 2013/3029 Sch 6 para 20(1)(c)). Paragraph 20(2)
+        # lets the remaining charges reduce the tax credits counted for the
+        # applicant's family, never maintenance or other income. From April
+        # 2022 Scotland estimates earned
         # income, adds unearned income and then deducts the charges (SSI
         # 2021/249 reg 38(2) without Universal Credit, reg 42(2) with it), so
         # they can reduce unearned income too. Before then SSI 2012/303 reg
@@ -130,6 +132,18 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         wales_without_uc = wales & ~has_universal_credit
         earnings_after_deductions = max_(
             0, earnings - disregard - where(wales_without_uc, childcare, 0)
+        )
+        # Use the same credit amount as unearned income, including both
+        # received credits. #2932 will supply the separate WTC disregard in
+        # that shared calculation, rather than deducting disregarded credit
+        # again here.
+        childcare_from_tax_credits = where(
+            wales_without_uc,
+            min_(
+                max_(0, childcare - max_(0, earnings - disregard)),
+                max_(0, working_age_counted_tax_credits(benunit, period)),
+            ),
+            0,
         )
         unearned = benunit("council_tax_reduction_working_age_unearned_income", period)
         # Wales disregards tax on unearned income (Sch 9 para 4); Scotland
@@ -205,6 +219,7 @@ class council_tax_reduction_working_age_applicable_income(Variable):
             - min_(max_(0, home_letting), rent_tax)
             + other_unearned
             - widowed_parents_allowance_disregard
+            - childcare_from_tax_credits
             - where(wales_without_uc, 0, childcare)
         )
         income = where(
