@@ -152,7 +152,7 @@
     # parts in single precision lands above each.
     firm_flat_rate_limited_cost_trader: [false, false, false, false, false, false, false, false]
 
-- name: Case 13, the test is exact for turnover over £131,072.
+- name: Case 13, the test is exact for turnover over £131,072 made of supplies under it.
   period: 2026
   absolute_error_margin: 0.0001
   input:
@@ -164,7 +164,8 @@
     firm_flat_rate_relevant_goods_expenditure: [3_000, 2_621.46]
   output:
     # Turnover of 150,000.01 and 131,073.01, which single precision holds
-    # only to 1.5625p; 2% is 3,000.0002 and 2,621.4602.
+    # only to 1.5625p; 2% is 3,000.0002 and 2,621.4602. Each supply is under
+    # £131,072, so single precision holds it to the penny.
     firm_flat_rate_limited_cost_trader: [true, true]
     firm_flat_rate_percentage: [0.165, 0.165]
 

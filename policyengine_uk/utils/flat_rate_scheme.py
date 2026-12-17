@@ -115,7 +115,10 @@ def _exact_turnover(firm, period, parameters, flat_rate_turnover):
     rates' common denominator. A firm whose ``flat_rate_turnover`` is not
     that sum, within TURNOVER_SPACINGS, as where it is supplied or a reform
     defines it otherwise, keeps ``flat_rate_turnover`` (in pennies times
-    ``scale``)."""
+    ``scale``). It is exact where each supply is under £131,072, which
+    single precision holds to the penny; above that, the stored supply may
+    already have lost its pennies. A share or rate with a denominator above
+    MAX_DENOMINATOR is taken at the nearest fraction that has one."""
     vat = parameters.gov.hmrc.vat
     standard_rate = _fraction(vat.standard_rate)
     reduced_rate = _fraction(vat.reduced_rate)
