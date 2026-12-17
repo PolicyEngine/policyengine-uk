@@ -335,3 +335,31 @@
     # under the lodging agreement, so the private rent cap does not apply.
     pays_rent_to_householder: [false, false]
     uc_housing_costs_element: [12_000.04, 12_000.04]
+
+- name: A household head's son in her own benefit unit pays her board without a recorded agreement type
+  period: 2026
+  input: &boarding_son
+    people:
+      h: {age: 45, is_household_head: true, is_liable_for_household_rent: true}
+      s: &son {age: 25, is_claimant_or_partner: false, pays_rent_to_householder: true, rent_paid_as_boarder: 2_600, householder_relationship: PARENT}
+    benunits:
+      family: {members: [h, s]}
+    households:
+      home: {members: [h, s], tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
+  output:
+    # HB reg 12, UC Sch 4 para 2. H owes the council £12,000. Her son's
+    # board is her income, not part of her rent.
+    housing_benefit_eligible_rent: 12_000
+    uc_eligible_rent: 12_000
+
+- name: The same son pays his mother board under a commercial agreement
+  period: 2026
+  input:
+    <<: *boarding_son
+    people:
+      h: {age: 45, is_household_head: true, is_liable_for_household_rent: true}
+      s: {<<: *son, householder_rent_agreement_type: COMMERCIAL}
+  output:
+    # The agreement type doesn't change who owes the council.
+    housing_benefit_eligible_rent: 12_000
+    uc_eligible_rent: 12_000

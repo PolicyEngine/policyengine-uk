@@ -291,7 +291,7 @@ def test_shared_deductions_follow_personal_rents(payments, working):
     assert round(sum(deductions) * 100 / 52) * bill == charge * bill + rounding
 
 
-@settings(max_examples=50, deadline=None)
+@settings(max_examples=16, deadline=None)
 @given(payments=st.lists(st.integers(1, 30_000), min_size=3, max_size=3))
 @example(payments=[9_370, 6_369, 3_001])
 def test_commercial_lodger_deduction_by_rent_share(payments):

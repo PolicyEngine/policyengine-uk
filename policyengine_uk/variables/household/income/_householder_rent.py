@@ -285,6 +285,10 @@ def _lodging_rent(benunit, period, gross, uc_listed):
     excess = max_(0, exact_pence(gross) - landlord_rent) * benunit.any(payer)
     lodging = where(balance_due | (total == 0), max_(total, excess), total)
     lodging = min_(gross, lodging / 100)
+    # The household head's own family owes no lodging. A member's payment
+    # to the head is the head's income, and the caller takes it off the
+    # family's rent as `internal`.
+    lodging = where(benunit("benunit_contains_household_head", period), 0, lodging)
     if uc_listed is not None:
         allowed = uc_listed & ~uc_disallowed_householder_rent(person, period)
     else:
