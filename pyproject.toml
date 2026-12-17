@@ -40,6 +40,10 @@ Changelog = "https://github.com/PolicyEngine/policyengine-uk/blob/master/CHANGEL
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# The proof pins policyengine-core to a git branch (core #786).
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build]
 include = [
     "policyengine_uk/**/*",
