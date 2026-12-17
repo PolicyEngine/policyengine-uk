@@ -6,9 +6,12 @@ class has_non_dependant_for_severe_disability_premium(Variable):
     entity = BenUnit
     label = "Has a non-dependant who blocks the severe disability premium"
     documentation = (
-        "A non-dependant aged 18 or over normally resides with the claimant, "
-        "which bars the working-age and pension-age Housing Benefit severe "
-        "disability premiums. Non-dependants who "
+        "Shared baseline test for a non-dependant aged 18 or over normally "
+        "residing with the claimant, which bars the working-age and pension-age "
+        "Housing Benefit severe disability premiums. Great Britain pension-age "
+        "Housing Benefit applies its couple-specific hospital-deemed resident "
+        "exception downstream in housing_benefit_severe_disability_premium; "
+        "that exception does not change this shared baseline. Non-dependants who "
         "receive a severe disability premium qualifying benefit, or who are "
         "blind, are ignored. Every household member aged 18 or over is "
         "treated as a non-dependant unless they are in the claimant's family: "
