@@ -10,6 +10,7 @@
   input: &belfast_foster
     age: 40
     is_approved_foster_parent_without_placement: true
+    is_housing_benefit_approved_foster_parent_without_placement: true
     tenure_type: RENT_PRIVATELY
     num_bedrooms: 2
     region: NORTHERN_IRELAND
@@ -346,6 +347,7 @@
       claimant:
         age: 40
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
         housing_benefit_reported: 1
     benunits:
       family:
@@ -383,6 +385,7 @@
       claimant:
         age: 30
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
         housing_benefit_reported: 1
     benunits:
       family:
