@@ -31,6 +31,7 @@ class Characteristics:
     charity: ArrayLike
     rhl: ArrayLike
     industrial: ArrayLike
+    ni_industrial_derating: ArrayLike
     wales_retail: ArrayLike
     wales_higher_excluded: ArrayLike
     relief_class: ArrayLike
@@ -74,6 +75,9 @@ def characteristics(firm, period) -> Characteristics:
         charity=firm("firm_is_charity", period),
         rhl=firm("firm_is_rhl_property", period),
         industrial=firm("firm_is_industrial_property", period),
+        ni_industrial_derating=firm(
+            "firm_northern_ireland_industrial_derating", period
+        ),
         wales_retail=firm("firm_is_wales_retail_property", period),
         wales_higher_excluded=firm("firm_is_wales_higher_multiplier_excluded", period),
         relief_class=firm("firm_rates_relief_property_class", period),

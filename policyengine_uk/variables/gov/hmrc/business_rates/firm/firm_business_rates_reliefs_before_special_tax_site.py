@@ -83,11 +83,16 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "of a firm with at most three properties, to 31 March 2027 (SR "
         "2010/4 reg 3; SR 2026/45); and unoccupied property is charged half "
         "the bill after its first three months empty, and nothing below "
-        "£2,000 or for industrial property (Sch 8A; SR 2011/36). The bands "
+        "£2,000 or for industrial property (Sch 8A; SR 2011/36). An "
+        "occupied property derated as industrial "
+        "(firm_northern_ireland_industrial_derating) is rated on 30% of its "
+        "net annual value from 2011-12 (Sch 7 para 4(2); SR 2011/73), so 70% "
+        "of the bill is relieved, and gets no small business rate relief "
+        "(SR 2010/4 Sch para 9). The bands "
         "are applied to each property where "
         "firm_largest_property_rateable_value is given, and to the firm's "
         "total otherwise. Not modelled in "
-        "Northern Ireland: industrial and freight derating, sport and "
+        "Northern Ireland: freight derating, sport and "
         "recreation relief, the post office bands and other exclusions "
         "from small business relief, hardship relief, Back in Business, "
         "part-exempt apportionment, the contiguous-hereditaments rule, the "
@@ -108,6 +113,9 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "https://www.legislation.gov.uk/nisr/2010/4",
         "https://www.legislation.gov.uk/nisi/1977/2157/schedule/8A",
         "https://www.legislation.gov.uk/nisr/2011/36",
+        "https://www.legislation.gov.uk/nisi/1977/2157/schedule/7/part/4",
+        "https://www.legislation.gov.uk/nisr/2011/73/made",
+        "https://www.legislation.gov.uk/nisr/2010/4/schedule",
     ]
 
     def formula(firm, period, parameters):
@@ -158,14 +166,19 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
             sbrr_rate = sb.relief_rate.calc(values.flatten(), right=True).reshape(
                 values.shape
             )
+            derated = facts.ni_industrial_derating
             sbrr_eligible = (
                 sb.in_effect
                 & facts.occupied
                 & ~facts.industrial
+                & ~derated
                 & (facts.n_properties <= sb.max_properties)
             )
             sbrr = where(sbrr_eligible, bills * sbrr_rate, 0)
-            occupied_relief = where(facts.charity, bills, sbrr)
+            derating = where(
+                derated, bills * (1 - ni.industrial_derating.rateable_share), 0
+            )
+            occupied_relief = where(facts.charity, bills, sbrr + derating)
             u = ni.unoccupied
             free_months_this_year = clip(
                 u.free_months - firm("firm_months_empty", period), 0, MONTHS_IN_YEAR
