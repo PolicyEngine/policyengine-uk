@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_business_rates import (
+    bills_after_small_business_reliefs,
+    characteristics,
+    total_over_properties,
+    transitional_bills,
+)
 
 
 class firm_film_studio_rates_relief(Variable):
@@ -11,8 +17,13 @@ class firm_film_studio_rates_relief(Variable):
         "after all other reliefs, freeport and investment zone relief "
         "included, at 60% of the gross bill (with the Transitional Relief "
         "Supplement in 2026-27, guidance paragraph 12(b)). A studio whose bill is already under "
-        "that gets nothing. Applies where firm_is_film_studio is true, for all "
-        "the firm's properties. The clawback where a studio stops being used "
+        "that gets nothing. The ceiling applies to each studio (paragraphs 12 "
+        "and 14): for a firm rated property by property, reliefs that are "
+        "worked out for the whole firm (charitable, retail, hospitality and "
+        "leisure, pubs, empty property and freeport or investment zone "
+        "relief) are spread over its properties in proportion to each one's "
+        "bill after the small business reliefs. Applies where "
+        "firm_is_film_studio is true, for all the firm's properties. The clawback where a studio stops being used "
         "for production is not modelled. The supplement the model carries "
         "into 2027-28 and 2028-29 (not yet law) stays in the bill but not "
         "in the ceiling, so in those years the relief takes it all; a "
@@ -36,7 +47,29 @@ class firm_film_studio_rates_relief(Variable):
         ceiling_base = gross + where(
             p.includes_transitional_relief_supplement, supplement, 0
         )
-        relief = max_(bill - p.maximum_share_of_gross * ceiling_base, 0)
+        firm_relief = max_(bill - p.maximum_share_of_gross * ceiling_base, 0)
+
+        # Each studio has its own ceiling (guidance paragraphs 12 and 14).
+        # Reliefs given to the whole firm are spread over its properties in
+        # proportion to each one's bill after the small business reliefs.
+        facts = characteristics(firm, period)
+        schemes = transitional_bills(firm, period, parameters)
+        ceiling_bases = schemes.gross + where(
+            p.includes_transitional_relief_supplement, schemes.supplement, 0
+        )
+        weights = bills_after_small_business_reliefs(firm, period, parameters)
+        total_weight = total_over_properties(facts, weights)
+        scale = np.divide(
+            bill,
+            total_weight,
+            out=np.zeros_like(total_weight, dtype=np.float64),
+            where=total_weight > 0,
+        )
+        property_relief = total_over_properties(
+            facts,
+            max_(weights * scale - p.maximum_share_of_gross * ceiling_bases, 0),
+        )
+        relief = where(facts.by_property, property_relief, firm_relief)
         eligible = (
             firm("firm_is_film_studio", period)
             & firm("firm_rates_in_england", period)
