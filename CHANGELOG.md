@@ -1,3 +1,31 @@
+## [3.6.11] - 2026-12-17
+
+### Fixed
+
+- The model now counts a carer whose net earnings are a penny a week over the Carer's Allowance earnings limit as over it in 2020-21 to 2024-25, and in the years projected from 2034-35. Rounding in single precision had counted them as within it.
+
+
+## [3.6.10] - 2026-12-16
+
+### Fixed
+
+- Households with miscellaneous income now have it counted alongside its tax for Income Support, Housing Benefit, Pension Credit and Council Tax Reduction. This stops extra income from increasing awards just because its tax was deducted.
+
+
+## [3.6.9] - 2026-12-16
+
+### Fixed
+
+- Correct Universal Credit housing cost contributions for 2015–16 to 2018–19, and prevent errors in Universal Credit and Housing Benefit bedroom calculations for years before the rules they read.
+
+
+## [3.6.8] - 2026-12-16
+
+### Fixed
+
+- Property wealth now includes directly owned UK land, overseas property and other real estate. The last two are new inputs, `overseas_property_value` and `other_property_value`, and every means test that counts household property reads them. Pension Credit now adds land and property, other than the main residence, to a financial-only capital report. Before, the report replaced them. Household land now applies each region's land share to residential, non-residential and other real estate rather than to `property_wealth`, and adds directly owned UK land at full value. This changes household land only for a dataset that stores its own `property_wealth`: on policyengine-uk-data 1.58.1 it rises from about £5,113bn to £5,521bn ([measurement](https://github.com/PolicyEngine/policyengine-uk/pull/2688#issuecomment-6449462413)). A household whose region is unknown now gets the average land share rather than none.
+
+
 ## [3.6.7] - 2026-12-16
 
 ### Fixed

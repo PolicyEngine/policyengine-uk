@@ -181,9 +181,9 @@
       family: {members: [head, tenant, adult]}
     households:
       home: {<<: *council, members: [head, tenant, adult]}
-  output: &couple_rent
-    # UC Sch 4 para 2 and HB reg 8 cover the couple. With no partner flags
-    # the model infers the joint tenant is the partner, giving £6,000 × 2/2.
+  output:
+    # is_claimant_or_partner selects the first adult of the same age.
+    # UC Sch 4 para 2 and HB reg 8 cover both tenants, giving £6,000 × 2/2.
     uc_eligible_rent: 6_000
     housing_benefit_eligible_rent: 6_000
 
@@ -198,8 +198,11 @@
       family: {members: [head, adult, tenant]}
     households:
       home: {<<: *council, members: [head, adult, tenant]}
-  # UC Sch 4 para 2 and HB reg 8. The same couple owes £6,000 × 2/2.
-  output: *couple_rent
+  output:
+    # is_claimant_or_partner selects the adult who owes no rent.
+    # UC Sch 4 para 2 and HB reg 8 cover only the head’s £6,000 ÷ 2.
+    uc_eligible_rent: 3_000
+    housing_benefit_eligible_rent: 3_000
 
 - name: The boarder's own charge includes breakfast for his non-paying adult son
   period: 2026
