@@ -5,6 +5,7 @@ import warnings
 from calendar import isleap, leapdays
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
+from itertools import groupby
 from typing import Dict, Iterable, NamedTuple, Optional, Union, Type, List
 
 # Third-party imports
@@ -2345,13 +2346,19 @@ class Simulation(CoreSimulation):
         return origins
 
     def move_values(self, variable_donor: str, variable_target: str) -> None:
-        """Move values between variables in each branch and this simulation.
+        """Move default-slot amounts into another variable.
 
-        Behavioural-response models use this method to keep the original amounts.
-        Capital gains moves read the donor's physical default slots. Other
-        moves read each known donor period through the default branch. After
-        each recipient call returns, delete the donor's default slots for
-        that period and periods it contains. Leave named donor slots in place.
+        Ordinary moves snapshot this simulation and its immediate registered
+        branches before writing, preserving named donor overrides. Recipients
+        receive values on each simulation's active branch. Shorter finite
+        periods move first, followed by eternal values. Equal calendar spans
+        are deleted together only after each request retains a replayable
+        recipient input.
+
+        Accepted partial recipient writes and completed groups remain after
+        an error; supplied donors in the unfinished group remain. Arbitrary
+        custom-handler side effects and invalidated calculated caches are
+        not rolled back. Capital gains pairs keep their separate origin path.
 
         Args:
             variable_donor: Variable to move values from.
@@ -2361,16 +2368,119 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
-            for simulation in list(self.branches.values()) + [self]:
-                holder = simulation.get_holder(variable_donor)
-                for known_period in holder.get_known_periods():
-                    array = holder.get_array(known_period)
-                    simulation.set_input(variable_target, known_period, array)
-                    holder.delete_arrays(known_period)
+            self._move_default_values(variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:
             simulation._move_cgt_values(variable_donor, variable_target)
+
+    def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
+        """Move ordinary default slots using snapshots and actual input stores."""
+        simulations = {
+            id(simulation): simulation
+            for simulation in list(self.branches.values())
+            if simulation is not self
+        }
+        simulations[id(self)] = self
+        metadata = []
+        for simulation in simulations.values():
+            system = simulation.tax_benefit_system
+            donor = system.get_variable(variable_donor, check_existence=True)
+            target = system.get_variable(variable_target, check_existence=True)
+            if donor.entity.key != target.entity.key:
+                raise ValueError("Moved variables must belong to the same entity.")
+            metadata.append((simulation, target, simulation.branch_name))
+        if variable_donor == variable_target:
+            return
+
+        prepared = []
+        for simulation, target, branch in metadata:
+            holder = simulation.get_holder(variable_donor)
+            recipient = simulation.get_holder(variable_target)
+            if holder.population.count != recipient.population.count:
+                raise ValueError("Moved variables must have matching population sizes.")
+            periods = set(holder.get_known_periods("default"))
+            if periods and target.is_neutralized:
+                raise ValueError(
+                    f"Cannot move values to neutralized {variable_target!r}."
+                )
+            if target.end is not None and any(
+                requested.start > (target.end.year, target.end.month, target.end.day)
+                for requested in periods
+            ):
+                raise ValueError(f"Cannot move values after {variable_target!r} ends.")
+            prepared.append((simulation, holder, recipient, branch, periods))
+
+        transfers = []
+        for simulation, holder, recipient, branch, periods in prepared:
+            memory = holder._memory_storage
+            disk = None
+            requests = []
+            for requested in periods:
+                amount = memory._arrays.get(f"default:{requested}")
+                if amount is not None:
+                    amount = amount.copy()
+                else:
+                    if holder._disk_storage is None:
+                        raise ValueError(
+                            f"No default donor value remains for {requested}."
+                        )
+                    if disk is None:
+                        disk = holder._disk_storage.clone()
+                requests.append((requested, amount))
+            requests.sort(
+                key=lambda request: (
+                    request[0].unit == "eternity",
+                    _period_length(request[0]),
+                    request[0].start,
+                    request[0].stop,
+                    request[0].unit,
+                    request[0].size,
+                )
+            )
+            transfers.append((simulation, holder, recipient, branch, disk, requests))
+
+        for simulation, holder, recipient, branch, disk, requests in transfers:
+
+            def surviving_inputs(recorded):
+                registered = getattr(simulation, "_user_input_keys", ()) or ()
+                return {
+                    key
+                    for key in recorded
+                    if key[0] == variable_target
+                    and key[1] == branch
+                    and key in registered
+                    and recipient._stores_user_input(key[2], branch)
+                }
+
+            groups = groupby(
+                requests, key=lambda request: (request[0].start, request[0].stop)
+            )
+            for _, group in groups:
+                pending = list(group)
+                witnesses = []
+                for requested, amount in pending:
+                    if amount is None:
+                        amount = disk.get(requested, "default")
+                    with simulation._record_stored_inputs(variable_target) as stored:
+                        simulation.set_input(variable_target, requested, amount)
+                    accepted = surviving_inputs(stored)
+                    if not accepted:
+                        raise ValueError(
+                            f"{variable_target!r} did not retain an input for {requested}."
+                        )
+                    witnesses.append(accepted)
+                if any(not surviving_inputs(witness) for witness in witnesses):
+                    raise ValueError(
+                        f"{variable_target!r} no longer retains every moved input."
+                    )
+                # Equal calendar spans can have distinct stored period keys.
+                try:
+                    for requested, _ in pending:
+                        holder.delete_arrays(requested, "default")
+                finally:
+                    drop_missing_supplied_inputs(simulation, variable_donor)
+                    drop_missing_model_values(simulation, variable_donor)
 
     def _move_cgt_values(self, variable_donor: str, variable_target: str) -> None:
         holder = self.get_holder(variable_donor)
