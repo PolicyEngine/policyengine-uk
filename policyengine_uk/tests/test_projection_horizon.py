@@ -62,6 +62,8 @@ FALLBACK_INDEX_OF = {
     for name, variable in system.variables.items()
     if variable.uprating is not None
     and variable.value_type in (int, float)
+    # Firm inputs are not in the household tables; core grows them.
+    and not variable.entity.is_root
     and name not in INDEX_OF
     and name not in DATASET_UPRATING_EXCLUSIONS
     and name not in COUNTRY_UPRATED_INPUTS

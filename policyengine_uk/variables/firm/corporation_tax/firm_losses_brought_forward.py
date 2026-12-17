@@ -12,5 +12,6 @@ class firm_losses_brought_forward(Variable):
         "restriction."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP

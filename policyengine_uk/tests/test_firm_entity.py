@@ -559,8 +559,13 @@ def test_one_firms_input_leaves_the_others_their_formula():
     simulation = partly_supplied(**{ABOVE_THRESHOLD: 40_000})
     assert firm_values(simulation, "firm_employer_ni") == [8_250, 6_000]
     # Another year runs the formula for every firm, as it does for a
-    # variable supplied by them all.
-    assert firm_values(simulation, ABOVE_THRESHOLD, YEAR + 1) == [55_000, 55_000]
+    # variable supplied by them all: the paybill grown to that year by its
+    # index, less the £5,000 secondary threshold.
+    paybill = firm_values(simulation, "firm_paybill", YEAR + 1)
+    assert paybill[0] > 60_000
+    assert firm_values(simulation, ABOVE_THRESHOLD, YEAR + 1) == pytest.approx(
+        [paybill[0] - 5_000] * 2
+    )
 
 
 def test_partly_supplied_variables_feed_each_other():

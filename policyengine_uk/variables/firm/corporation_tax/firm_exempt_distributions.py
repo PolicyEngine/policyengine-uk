@@ -12,6 +12,7 @@ class firm_exempt_distributions(Variable):
         "small profits rate and marginal relief."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/2010/4/section/18L"

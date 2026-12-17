@@ -12,6 +12,7 @@ class firm_petrol_diesel_litres(Variable):
     )
     entity = Firm
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.obr.road_fuel_volume"
     hidden_input = True
     value_type = float
     unit = "litre"

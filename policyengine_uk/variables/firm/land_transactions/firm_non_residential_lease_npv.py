@@ -13,6 +13,7 @@ class firm_non_residential_lease_npv(Variable):
         "para 3 and its Scottish and Welsh equivalents). Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/2003/14/schedule/5"

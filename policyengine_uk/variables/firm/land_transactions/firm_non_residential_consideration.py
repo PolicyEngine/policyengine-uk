@@ -14,6 +14,7 @@ class firm_non_residential_consideration(Variable):
         "firm_non_residential_lease_npv. Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/2003/14/section/55"

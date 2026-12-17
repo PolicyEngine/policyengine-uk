@@ -305,6 +305,38 @@ def _with_firm_ids(table):
     return table.assign(**{FIRM_ID_VARIABLE: np.arange(len(table))})
 
 
+def firm_table_data_year(dataset) -> int | None:
+    """The year a dataset's firm table loads for, if it declares that the
+    table loads once (``firm_projection``), or None to load every year's.
+
+    Every year must give the same declaration, for a year of the dataset."""
+    declarations = {
+        year: dataset[year].firm_projection
+        for year in dataset.years
+        if dataset[year].firm is not None
+    }
+    found = {
+        None if value is None else tuple(sorted(value.items()))
+        for value in declarations.values()
+    }
+    if len(found) > 1:
+        raise ValueError(
+            "Every year of the dataset must give the same firm_projection "
+            "declaration, or none."
+        )
+    declaration = next(iter(declarations.values()), None)
+    if declaration is None:
+        return None
+    data_year = declaration["data_year"]
+    if data_year not in dataset.years:
+        raise ValueError(
+            f"The dataset declares that its firm table is for {data_year}, "
+            f"which is not one of its years ({dataset.years[0]} to "
+            f"{dataset.years[-1]})."
+        )
+    return data_year
+
+
 def _check_firm_tables(dataset, system) -> None:
     """Raise an error unless every year of ``dataset`` gives a valid firm
     table, or none does: only firm variables (or columns naming no variable),
@@ -314,6 +346,7 @@ def _check_firm_tables(dataset, system) -> None:
     with_firms = [year for year in dataset.years if dataset[year].firm is not None]
     if not with_firms:
         return
+    declared = firm_table_data_year(dataset)
     without = [year for year in dataset.years if year not in with_firms]
     if without:
         raise ValueError(
@@ -324,7 +357,7 @@ def _check_firm_tables(dataset, system) -> None:
         )
     for year in with_firms:
         table = dataset[year].firm
-        check_firm_table_columns(table, system)
+        check_firm_table_columns(table, system, declared=declared is not None)
         ids = pd.Index(
             whole_identifiers(
                 FIRM_ID_VARIABLE, _with_firm_ids(table)[FIRM_ID_VARIABLE], year
@@ -2137,6 +2170,10 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = dataset.savings_income_projection
 
         # Load variable values for all years
+        firm_data_year = firm_table_data_year(dataset)
+        self._firm_projection = (
+            None if firm_data_year is None else dataset[firm_data_year].firm_projection
+        )
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
@@ -2154,10 +2191,13 @@ class Simulation(CoreSimulation):
                         # does, the one the collision check checked.
                         values = whole_identifiers(variable, values, year)
                     self.set_input(variable, year, values)
-            if dataset[year].firm is not None:
+            if dataset[year].firm is not None and firm_data_year in (None, year):
                 # Core matches the rows to the firms by firm_id, and leaves a
                 # variable's missing values to its formula. Store the whole
                 # numbers the contract checked, as for the household side.
+                # A table declared to load once loads for its data year only:
+                # core grows its inputs to later years by their uprating
+                # (policyengine_uk.data.firm_projection).
                 table = _with_firm_ids(dataset[year].firm)
                 table = table.assign(
                     **{

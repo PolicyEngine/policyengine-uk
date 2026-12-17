@@ -17,6 +17,7 @@ class firm_capex_main_pool_new_for_leasing(Variable):
         "in firm_capex_main_pool_new. Excludes cars."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     default_value = 0
     unit = GBP
