@@ -471,3 +471,24 @@
   output:
     # 2026-27 bands: 25% at £15,000, 15,000 x 0.481 x 25% = 1,803.75.
     firm_scotland_small_business_and_charitable_relief: 1_803.75
+
+- name: Case 35, Scottish site relief is at most what other reliefs leave on the properties without the Bonus Scheme.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 25_000
+    firm_rates_relief_property_class: HOTEL_OR_HOSTEL
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    # Two hotels: 25,000 x 0.481 = 12,025 and 5,000 x 0.481 = 2,405. The
+    # 5,000 one has the 25% Bonus Scheme, 601.25. Hospitality relief is 40%
+    # of the gross: 4,810 and 962. The site relief can take only the 25,000
+    # property's remaining 7,215, leaving 2,405 - 601.25 - 962 = 841.75.
+    firm_scotland_small_business_and_charitable_relief: 601.25
+    firm_scotland_hospitality_rates_relief: 5_772
+    firm_special_tax_site_rates_relief: 7_215
+    firm_business_rates: 841.75
