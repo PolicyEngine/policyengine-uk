@@ -46,7 +46,6 @@ from policyengine_uk.data.isa_income import (
     MISSING_CONTRACT,
     contracts_for_years,
 )
-from policyengine_uk.utils.uc_migration import MIGRATION_FLAG, check_migration_flags
 
 if TYPE_CHECKING:
     from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -398,9 +397,6 @@ def dataset_from_input_dataframe(
                 identifier_years.add(start.year)
             continue
         entity = tax_benefit_system.variables[variable].entity.key
-        if variable == MIGRATION_FLAG:
-            # Check every member before comparing rows and keeping one per unit.
-            check_migration_flags(period_text, df[column])
         values = df[column].to_numpy()
         if entity in GROUP_ENTITIES:
             group_values = values[first_members[entity]]

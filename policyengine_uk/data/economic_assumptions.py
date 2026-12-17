@@ -229,12 +229,12 @@ YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
-        "uc_qualifying_migration_claim",
         "unused_pension_annual_allowance",
     }
 )

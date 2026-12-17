@@ -4,7 +4,7 @@
   absolute_error_margin: 0.01
   input:
     region: WALES
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-04-17'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
@@ -20,7 +20,7 @@
   absolute_error_margin: 0.01
   input:
     region: SCOTLAND
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-12-31'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 0
@@ -37,7 +37,7 @@
   period: 2024
   input:
     region: LONDON
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2024-11-01'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 0
@@ -61,7 +61,7 @@
 - name: Case 5, an absent indicative assessment differs from an explicit zero.
   period: 2025
   input:
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-05-06'
     uc_migration_total_legacy_amount: 600
     uc_migration_maximum_amount: 400
@@ -73,7 +73,7 @@
 - name: Case 6, nil indicative UC needs the uncapped deduction and maximum.
   period: 2025
   input:
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-05-06'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 0
@@ -86,7 +86,7 @@
   period: 2025
   input:
     region: NORTHERN_IRELAND
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-05-06'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
@@ -97,7 +97,7 @@
 - name: Case 8, the claimant must supply the first assessment date.
   period: 2025
   input:
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
   output:
@@ -106,7 +106,7 @@
 - name: Case 9, an assessment before Part 4 commenced earns no element.
   period: 2019
   input:
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2019-07-23'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
@@ -117,7 +117,7 @@
 - name: Case 10, Part 4 applies from 24 July 2019 given a qualifying assessment.
   period: 2019
   input:
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2019-07-24'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
@@ -143,7 +143,7 @@
     forgoes_universal_credit_for_tax_free_childcare: false
     uc_benefit_cap_reduction_after_floor: 100
     uc_deductions: 0
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-10-15'
     uc_migration_total_legacy_amount: 600
     uc_migration_indicative_amount: 400
@@ -172,19 +172,19 @@
       benunit1:
         members: [person1]
         # Even with the same start date as unit 2, these earlier facts cannot carry.
-        uc_qualifying_migration_claim: {2025: true}
+        uc_migration_claim: {2025: QUALIFYING}
         uc_migration_first_assessment_start: {2025: '2026-01-01'}
         uc_migration_total_legacy_amount: {2025: 510}
         uc_migration_indicative_amount: {2025: 385}
       benunit2:
         members: [person2]
-        uc_qualifying_migration_claim: true
+        uc_migration_claim: QUALIFYING
         uc_migration_first_assessment_start: '2026-01-01'
         uc_migration_total_legacy_amount: 510
         uc_migration_indicative_amount: 385
       benunit3:
         members: [person3]
-        uc_qualifying_migration_claim: true
+        uc_migration_claim: QUALIFYING
         uc_migration_first_assessment_start: '2026-02-01'
         uc_migration_total_legacy_amount: 510
         uc_migration_indicative_amount: 435
@@ -204,7 +204,7 @@
   absolute_error_margin: 0.01
   input:
     country: ENGLAND
-    uc_qualifying_migration_claim: true
+    uc_migration_claim: QUALIFYING
     uc_migration_first_assessment_start: '2025-09-18'
     uc_migration_total_legacy_amount: 215
     # Supply the nil result. This calculation does not determine the cap.
@@ -234,7 +234,7 @@
     benunits:
       unit1: &qualifying_claim
         members: [adult1]
-        uc_qualifying_migration_claim: true
+        uc_migration_claim: QUALIFYING
         uc_migration_first_assessment_start: '2025-07-21'
         uc_migration_total_legacy_amount: 600
         uc_migration_indicative_amount: 400

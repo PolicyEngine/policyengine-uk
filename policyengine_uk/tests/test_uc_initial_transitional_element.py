@@ -6,6 +6,9 @@ import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
+from policyengine_core.data import Dataset
+from policyengine_core.errors import SituationParsingError
+from policyengine_core.simulations import SimulationBuilder
 from policyengine_uk import CountryTaxBenefitSystem, Simulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
@@ -15,7 +18,8 @@ from policyengine_uk.data.economic_assumptions import (
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 ELEMENT = "uc_initial_transitional_element"
-FLAG = "uc_qualifying_migration_claim"
+CLAIM = "uc_migration_claim"
+CLAIM_ROUTES = ["frame", "single", "multi", "core", "set_input", "situation", "builder"]
 
 
 def _situation(*rows):
@@ -23,7 +27,7 @@ def _situation(*rows):
     people, families, homes = {}, {}, {}
     for i, (
         country,
-        qualified,
+        claim,
         start,
         legacy,
         indicative,
@@ -34,7 +38,7 @@ def _situation(*rows):
         people[member] = {"age": {"2025": 40}}
         homes[f"home{i}"] = {"members": [member], "country": {"2025": country}}
         facts = {
-            "uc_qualifying_migration_claim": qualified,
+            CLAIM: claim,
             "uc_migration_first_assessment_start": start,
             "uc_migration_total_legacy_amount": legacy,
             "uc_migration_indicative_amount": indicative,
@@ -60,19 +64,19 @@ def test_mixed_assessments_stay_with_their_claim_and_month():
     """Check strict comparison, geographical scope, opt-in and missing facts."""
     july = "2025-07-21"
     sim = _assessments(
-        ("ENGLAND", True, july, 600, 400, None, None),
-        ("SCOTLAND", True, july, 600, 0, 400, 475),
-        ("WALES", True, july, 0, 0, 400, 475),
-        ("ENGLAND", True, july, 600, 600, None, None),
-        ("ENGLAND", True, july, 600, 601, None, None),
-        ("ENGLAND", False, july, 600, 400, None, None),
-        ("UNKNOWN", True, july, 600, 400, None, None),
-        ("NORTHERN_IRELAND", True, july, 600, 400, None, None),
-        ("WALES", True, "2025-08-20", 600, 0, 400, 325),
-        ("WALES", True, july, 600, 0, 400, None),
-        ("WALES", True, july, None, 0, 400, 475),
-        ("WALES", True, july, 600, None, 400, 475),
-        ("WALES", True, july, 600.01, 600, None, None),
+        ("ENGLAND", "QUALIFYING", july, 600, 400, None, None),
+        ("SCOTLAND", "QUALIFYING", july, 600, 0, 400, 475),
+        ("WALES", "QUALIFYING", july, 0, 0, 400, 475),
+        ("ENGLAND", "QUALIFYING", july, 600, 600, None, None),
+        ("ENGLAND", "QUALIFYING", july, 600, 601, None, None),
+        ("ENGLAND", "NOT_QUALIFYING", july, 600, 400, None, None),
+        ("UNKNOWN", "QUALIFYING", july, 600, 400, None, None),
+        ("NORTHERN_IRELAND", "QUALIFYING", july, 600, 400, None, None),
+        ("WALES", "QUALIFYING", "2025-08-20", 600, 0, 400, 325),
+        ("WALES", "QUALIFYING", july, 600, 0, 400, None),
+        ("WALES", "QUALIFYING", july, None, 0, 400, 475),
+        ("WALES", "QUALIFYING", july, 600, None, 400, 475),
+        ("WALES", "QUALIFYING", july, 600.01, 600, None, None),
     )
     amounts = sim.calculate(ELEMENT, "2025-07")
     np.testing.assert_allclose(amounts, [200, 675, *([0] * 10), 0.01], atol=0.0001)
@@ -98,7 +102,7 @@ def test_uncapped_assessment_preserves_higher_entitlement(legacy, maximum, deduc
     sim = _assessments(
         (
             "ENGLAND",
-            True,
+            "QUALIFYING",
             "2025-04-17",
             legacy / 100,
             indicative / 100,
@@ -115,7 +119,7 @@ def test_uncapped_assessment_preserves_higher_entitlement(legacy, maximum, deduc
 @pytest.mark.parametrize(
     "missing",
     [
-        "uc_qualifying_migration_claim",
+        CLAIM,
         "uc_migration_first_assessment_start",
         "uc_migration_total_legacy_amount",
         "uc_migration_indicative_amount",
@@ -126,7 +130,7 @@ def test_uncapped_assessment_preserves_higher_entitlement(legacy, maximum, deduc
 def test_prior_year_fact_cannot_complete_an_assessment(missing):
     """Even a matching fact belongs to the year for which the caller supplied it."""
     assessment = {
-        "uc_qualifying_migration_claim": True,
+        CLAIM: "QUALIFYING",
         "uc_migration_first_assessment_start": "2025-07-21",
         "uc_migration_total_legacy_amount": 600,
         "uc_migration_indicative_amount": 0,
@@ -154,7 +158,7 @@ def _migration_frame():
             "person_household_id__2025": [1, 2],
             "age__2025": 40,
             "region__2025": "LONDON",
-            "uc_qualifying_migration_claim__2025": True,
+            f"{CLAIM}__2025": "QUALIFYING",
             "uc_migration_first_assessment_start__2025": "2025-07-21",
             "uc_migration_total_legacy_amount__2025": 600,
             "uc_migration_indicative_amount__2025": 400,
@@ -162,106 +166,122 @@ def _migration_frame():
     )
 
 
-def test_dataframe_flag_decides_each_claim():
-    frame = _migration_frame()
-    frame["uc_qualifying_migration_claim__2025"] = [True, False]
+class _CoreClaims(Dataset):
+    def __init__(self, dataset):
+        self.arrays = {
+            name: {dataset.time_period: column.to_numpy()}
+            for table in dataset.tables
+            for name, column in table.items()
+        }
 
-    sim = Simulation(dataset=frame)
-    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
-
-
-@pytest.mark.parametrize(
-    "period, flags, rows",
-    [
-        ("2025", [True, np.nan], "1"),
-        ("2025", [True, "false"], "1"),
-        ("2026", [True, pd.NA], "1"),
-        ("2025", [pd.NaT, pd.NaT], "0, 1"),
-        ("2025-07", pd.Categorical([pd.NaT, pd.NaT]), "0, 1"),
-    ],
-)
-def test_dataframe_rejects_invalid_migration_flag(period, flags, rows):
-    frame = _migration_frame()
-    frame[f"{FLAG}__{period}"] = flags
-    with pytest.raises(ValueError, match=rf"{FLAG}.*{period}.*rows \[{rows}\]"):
-        Simulation(dataset=frame)
-
-
-def test_dataframe_checks_each_member_before_grouping_flags():
-    frame = _migration_frame()
-    frame["person_benunit_id__2025"] = 1
-    frame["person_household_id__2025"] = 1
-    frame[f"{FLAG}__2025"] = [True, None]
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
-        Simulation(dataset=frame)
-
-
-def test_dataframe_rejects_empty_migration_flag_column():
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*no rows"):
-        Simulation(dataset=_migration_frame().iloc[:0])
-
-
-@pytest.mark.parametrize("multi_year", [False, True], ids=["single", "multi"])
-@pytest.mark.parametrize("flag", [np.nan, "false"])
-def test_entity_dataset_rejects_invalid_migration_flag(multi_year, flag):
-    dataset = _london_dataset(year=2025, count=2)
-    dataset.benunit[FLAG] = [True, flag]
-    if multi_year:
-        dataset = UKMultiYearDataset(datasets=[_london_dataset(count=2), dataset])
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
-        Simulation(dataset=dataset)
-
-
-def test_migration_flag_error_uses_the_supplied_years_rows():
-    first = _london_dataset(count=2)
-    second = _london_dataset(year=2025, count=2)
-    second.benunit["benunit_id"] = [2, 1]
-    second.benunit[FLAG] = [True, np.nan]
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
-        Simulation(dataset=UKMultiYearDataset(datasets=[first, second]))
+    def load_dataset(self):
+        return self.arrays
 
 
 def _two_claims():
-    claim = ("ENGLAND", True, "2025-07-21", 600, 400, None, None)
+    claim = ("ENGLAND", "QUALIFYING", "2025-07-21", 600, 400, None, None)
     return _situation(claim, claim)
 
 
-@pytest.mark.parametrize("flag", [np.nan, None, "false", "true", 2])
-def test_situation_rejects_invalid_migration_flag(flag):
-    situation = _two_claims()
-    situation["benunits"]["family1"][FLAG] = {"2025": flag}
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
-        Simulation(situation=situation)
+def _claim_simulation(route, second):
+    claims = ["QUALIFYING", second]
+    if route == "situation":
+        situation = _two_claims()
+        situation["benunits"]["family1"][CLAIM] = {"2025": second}
+        return Simulation(situation=situation)
+
+    frame = _migration_frame()
+    frame[f"{CLAIM}__2025"] = claims
+    if route == "frame":
+        return Simulation(dataset=frame)
+    if route == "set_input":
+        sim = Simulation(dataset=frame.drop(columns=f"{CLAIM}__2025"))
+        sim.set_input(CLAIM, 2025, claims)
+        return sim
+    if route == "builder":
+        builder = SimulationBuilder()
+        builder.set_default_period("2025")
+        inputs = {
+            name.removesuffix("__2025"): column.tolist()
+            for name, column in frame.items()
+            if "_id__" not in name
+        }
+        return builder.build_from_dict(CountryTaxBenefitSystem(), inputs)
+
+    dataset = _london_dataset(year=2025, count=2)
+    for name, column in frame.items():
+        if name.startswith("uc_migration_"):
+            dataset.benunit[name.removesuffix("__2025")] = column
+    if route == "multi":
+        dataset = UKMultiYearDataset(datasets=[_london_dataset(count=2), dataset])
+    elif route == "core":
+        dataset = _CoreClaims(dataset)
+    return Simulation(dataset=dataset)
 
 
-def test_situation_omitted_migration_flag_defaults_to_false():
-    situation = _two_claims()
-    del situation["benunits"]["family1"][FLAG]
-    sim = Simulation(situation=situation)
-    np.testing.assert_array_equal(sim.calculate(FLAG, 2025), [True, False])
+@pytest.mark.parametrize("route", CLAIM_ROUTES)
+@pytest.mark.parametrize("second", [np.nan, "false"])
+def test_invalid_migration_claim_cannot_pay(route, second):
+    try:
+        sim = _claim_simulation(route, second)
+    except (ValueError, SituationParsingError) as error:
+        assert CLAIM in str(error) or "UCMigrationClaim" in str(error)
+    else:
+        np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
+
+
+@pytest.mark.parametrize("route", CLAIM_ROUTES)
+def test_migration_claim_decides_each_award(route):
+    sim = _claim_simulation(route, "NOT_QUALIFYING")
     np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
 
 
-@pytest.fixture(scope="module")
-def unqualified_claims():
-    return Simulation(dataset=_migration_frame().drop(columns=f"{FLAG}__2025"))
-
-
+@pytest.mark.parametrize("supplied", [True, False])
 @pytest.mark.parametrize(
-    "flag", [np.nan, None, pd.NA, pd.NaT, "false", "true", "0", "", -1, 2, 0.5]
+    "endpoint, expected",
+    [(np.nan, [0, 0]), ("false", [0, 0]), (1, [0, 0, 200])],
 )
-def test_set_input_rejects_invalid_migration_flag(unqualified_claims, flag):
-    with pytest.raises(ValueError, match=rf"{FLAG}.*2025.*rows \[1\]"):
-        unqualified_claims.set_input(FLAG, 2025, [True, flag])
+def test_only_qualifying_axis_points_can_pay(supplied, endpoint, expected):
+    situation = _two_claims()
+    if not supplied:
+        for family in situation["benunits"].values():
+            del family[CLAIM]
+    axis = dict(
+        name=CLAIM, period="2025", index=1, min=0, max=endpoint, count=len(expected)
+    )
+    situation["axes"] = [[axis]]
+    try:
+        sim = Simulation(situation=situation)
+    except (TypeError, ValueError, SituationParsingError):
+        if endpoint == 1:
+            raise
+    else:
+        np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07")[1::2], expected)
 
 
-def test_numeric_migration_flags_decide_each_claim():
+def test_situation_omitted_migration_claim_defaults_to_not_qualifying():
+    situation = _two_claims()
+    del situation["benunits"]["family1"][CLAIM]
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(
+        sim.calculate(CLAIM, 2025), ["QUALIFYING", "NOT_QUALIFYING"]
+    )
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
+
+
+def test_migration_claim_indices_decide_each_award():
     frame = _migration_frame()
-    frame[f"{FLAG}__2025"] = [1.0, 0.0]
+    frame[f"{CLAIM}__2025"] = [1, 0]
     sim = Simulation(dataset=frame)
     np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [200, 0])
-    sim.set_input(FLAG, 2025, [0, 1])
+    sim.set_input(CLAIM, 2025, [0, 1])
     np.testing.assert_array_equal(sim.calculate(ELEMENT, "2025-07"), [0, 200])
+
+
+def test_empty_migration_frame_loads():
+    sim = Simulation(dataset=_migration_frame().iloc[:0])
+    assert sim.calculate(CLAIM, 2025).size == 0
+    assert sim.calculate(ELEMENT, "2025-07").size == 0
 
 
 def test_missing_take_up_flags_keep_uc_and_housing_benefit():
@@ -370,17 +390,20 @@ def _london_dataset(year=2024, count=1):
     )
 
 
-def test_projection_does_not_supply_a_missing_legacy_assessment():
+@pytest.mark.parametrize("missing", [CLAIM, "uc_migration_total_legacy_amount"])
+def test_projection_does_not_supply_a_missing_assessment(missing):
+    facts = {CLAIM: "QUALIFYING", "uc_migration_total_legacy_amount": 600}
     base = _london_dataset()
-    base.benunit["uc_migration_total_legacy_amount"] = 600
+    base.benunit[missing] = facts.pop(missing)
     extended = extend_single_year_dataset(base, parameters, end_year=2025)
     claim = extended[2025].benunit
-    claim["uc_qualifying_migration_claim"] = True
+    for name, value in facts.items():
+        claim[name] = value
     claim["uc_migration_first_assessment_start"] = "2025-07-21"
     claim["uc_migration_indicative_amount"] = 400
 
     assert Simulation(dataset=extended).calculate(ELEMENT, "2025-07")[0] == 0
-    assert "uc_migration_total_legacy_amount" not in claim
+    assert missing not in claim
 
 
 @pytest.mark.parametrize(
@@ -399,7 +422,7 @@ def test_reset_and_uprating_keep_the_claim_year_assessment(
 ):
     extended = extend_single_year_dataset(_london_dataset(), parameters, end_year=2025)
     claim = extended[2025].benunit
-    claim["uc_qualifying_migration_claim"] = True
+    claim[CLAIM] = "QUALIFYING"
     claim["uc_migration_first_assessment_start"] = "2025-07-21"
     claim["uc_migration_total_legacy_amount"] = 600
     claim["uc_migration_indicative_amount"] = indicative
@@ -427,7 +450,7 @@ def test_zero_element_does_not_identify_an_incomplete_assessment():
     )
     sim = _assessments(
         *(
-            ("SCOTLAND", True, "2025-03-31", 320, award, 500, deduction)
+            ("SCOTLAND", "QUALIFYING", "2025-03-31", 320, award, 500, deduction)
             for award, deduction, _ in cases
         )
     )

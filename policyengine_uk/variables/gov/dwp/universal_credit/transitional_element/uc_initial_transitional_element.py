@@ -14,8 +14,8 @@ class uc_initial_transitional_element(Variable):
         "period starts. Enter the claim, start date and migration "
         "assessments under that calendar year. Check the inputs before "
         "interpreting zero. Omitted facts, facts for another year and a "
-        "legacy amount equal to indicative UC all give zero. An invalid "
-        "qualifying claim flag raises an error. This separate "
+        "legacy amount equal to indicative UC all give zero. Only a "
+        "QUALIFYING migration claim can receive the element. This separate "
         "amount leaves ordinary Universal Credit unchanged and excludes "
         "later periods."
     )
@@ -57,10 +57,11 @@ class uc_initial_transitional_element(Variable):
         deduction = assessment("uc_migration_income_deduction")
 
         # Reg 52 requires a strict excess even when indicative UC is nil.
+        claim = benunit("uc_migration_claim", year)
         qualifies = (
             gb
             & first_period
-            & benunit("uc_qualifying_migration_claim", year)
+            & (claim == claim.possible_values.QUALIFYING)
             & np.isfinite(legacy)
             & (legacy > indicative)
             & (indicative >= 0)
