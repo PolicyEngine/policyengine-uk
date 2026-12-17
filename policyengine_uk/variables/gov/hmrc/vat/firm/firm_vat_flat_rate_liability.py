@@ -9,11 +9,12 @@ class firm_vat_flat_rate_liability(Variable):
         "Flat rate percentage times VAT-inclusive flat rate turnover, less "
         "input VAT on capital goods over £2,000 claimed outside the flat "
         "rate (firm_flat_rate_capital_goods_input_vat, reg 55E). Other input "
-        "VAT is not recovered. It can be negative, a repayment. Not "
-        "modelled: output VAT at the normal rate on a later sale of those "
-        "goods (reg 55C(4)), the deemed supply on leaving the scheme (reg "
-        "55R) and the capital asset sales left out of the leaving test (reg "
-        "55M(3))."
+        "VAT is not recovered. A sale of those goods is not a relevant "
+        "supply (reg 55C(4)): VAT at the standard rate on it "
+        "(firm_flat_rate_capital_goods_sales) is added, outside the flat "
+        "rate. It can be negative, a repayment. Not modelled: a sale of "
+        "those goods at a rate other than the standard rate, and the deemed "
+        "supply on leaving the scheme (reg 55R)."
     )
     entity = Firm
     definition_period = YEAR
@@ -22,6 +23,7 @@ class firm_vat_flat_rate_liability(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/1995/2518/regulation/55K",
         "https://www.legislation.gov.uk/uksi/1995/2518/regulation/55E",
+        "https://www.legislation.gov.uk/uksi/1995/2518/regulation/55C",
     )
 
     def formula(firm, period, parameters):

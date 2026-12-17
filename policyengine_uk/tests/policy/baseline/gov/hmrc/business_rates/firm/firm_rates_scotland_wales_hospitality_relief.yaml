@@ -402,3 +402,95 @@
     # A shop had no 2025-26 relief: 40,000 x 0.481 x 0.85 = 16,354. A pub
     # above £51,000 in 2025-26 neither: 60,000 x 0.535 x 0.6 = 19,260.
     firm_business_rates: [13_019.70, 13_052.50, 16_354, 19_260]
+
+- name: Case 31, Scotland 2027-28 retail shop gets 100% Bonus Scheme relief up to £18,000.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [15_000, 15_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, NONE]
+  output:
+    # Scottish Budget 2027-28 (announced, not yet law): 100% at £18,000 or
+    # less for a qualifying retail, hospitality or leisure property.
+    # 1: gross 15,000 x 0.481 = 7,215, all relieved; no RHL relief is left
+    #    to give.
+    # 2: not in a qualifying class: the ordinary bands give 25% at
+    #    £15,000, 1,803.75; bill 5,411.25.
+    firm_scotland_small_business_and_charitable_relief: [7_215, 1_803.75]
+    firm_scotland_hospitality_rates_relief: [0, 0]
+    firm_business_rates: [0, 5_411.25]
+
+- name: Case 32, Scotland 2027-28 retail bands at £18,000 and from £21,000.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [18_000, 21_000, 25_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER]
+  output:
+    # Scottish Budget 2027-28 (announced, not yet law). Between £18,000 and
+    # £21,000 the taper is an assumption, so only its ends are tested.
+    # 1: 18,000 x 0.481 = 8,658, all relieved.
+    # 2: 21,000 x 0.481 = 10,101; no Bonus Scheme; RHL 15%, 1,515.15.
+    # 3: 25,000 x 0.481 = 12,025; RHL 15%, 1,803.75.
+    firm_scotland_small_business_and_charitable_relief: [8_658, 0, 0]
+    firm_scotland_hospitality_rates_relief: [0, 1_515.15, 1_803.75]
+    firm_business_rates: [0, 8_585.85, 10_221.25]
+
+- name: Case 33, Scotland 2027-28 retail bands for several properties.
+  # The several-property rule is a model assumption (see firms.md): the
+  # Budget text gives 25% only for a cumulative £18,000 to £21,000.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [16_000, 25_000, 30_000]
+    firm_n_properties: [2, 2, 2]
+    firm_largest_property_rateable_value: [10_000, 15_000, 22_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER]
+  output:
+    # 1: 10,000 and 6,000 add up to £18,000 or less: 100%, 16,000 x 0.481
+    #    = 7,696.
+    # 2: 15,000 and 10,000 add up to more than £18,000 but at most £35,000:
+    #    25% on each, as each is £18,000 or less: 25,000 x 0.481 x 25% =
+    #    3,006.25. RHL 15% of each gross, 1,082.25 + 721.50 = 1,803.75.
+    #    Bill 12,025 - 3,006.25 - 1,803.75 = 7,215.
+    # 3: 22,000 is at or above £21,000, so none; 8,000 x 0.481 x 25% = 962.
+    #    RHL 15% x 14,430 = 2,164.50. Bill 14,430 - 962 - 2,164.50 =
+    #    11,303.50.
+    firm_scotland_small_business_and_charitable_relief: [7_696, 3_006.25, 962]
+    firm_scotland_hospitality_rates_relief: [0, 1_803.75, 2_164.5]
+    firm_business_rates: [0, 7_215, 11_303.5]
+
+- name: Case 34, the retail bands start in 2027-28.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 15_000
+    firm_rates_relief_property_class: RETAIL_LEISURE_OTHER
+  output:
+    # 2026-27 bands: 25% at £15,000, 15,000 x 0.481 x 25% = 1,803.75.
+    firm_scotland_small_business_and_charitable_relief: 1_803.75
+
+- name: Case 35, Scottish site relief is at most what other reliefs leave on the properties without the Bonus Scheme.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 25_000
+    firm_rates_relief_property_class: HOTEL_OR_HOSTEL
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    # Two hotels: 25,000 x 0.481 = 12,025 and 5,000 x 0.481 = 2,405. The
+    # 5,000 one has the 25% Bonus Scheme, 601.25. Hospitality relief is 40%
+    # of the gross: 4,810 and 962. The site relief can take only the 25,000
+    # property's remaining 7,215, leaving 2,405 - 601.25 - 962 = 841.75.
+    firm_scotland_small_business_and_charitable_relief: 601.25
+    firm_scotland_hospitality_rates_relief: 5_772
+    firm_special_tax_site_rates_relief: 7_215
+    firm_business_rates: 841.75

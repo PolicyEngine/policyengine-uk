@@ -14,9 +14,13 @@ class firm_flat_rate_scheme_eligible(Variable):
         "that if its income in the next year is expected to be at most "
         "£191,500 (reg 55M(2), firm_flat_rate_expected_income_next_year). "
         "A firm excluded from the scheme (firm_excluded_from_flat_rate_scheme) "
-        "is not eligible. Both tests use the year's turnover. Not modelled: "
-        "the test on income expected in the next 30 days (reg 55M(1)(b)) and "
-        "leaving part-way through the year."
+        "is not eligible. Both tests use the year's turnover. The leaving "
+        "test leaves out sales of capital goods whose input VAT was claimed "
+        "(firm_flat_rate_capital_goods_sales), which are not in flat rate "
+        "turnover (reg 55M(3)). Not modelled: the test on income expected in "
+        "the next 30 days (reg 55M(1)(b)), leaving part-way through the "
+        "year, and leaving out of the leaving test other sales of capital "
+        "assets, which stay in flat rate turnover."
     )
     entity = Firm
     definition_period = YEAR
