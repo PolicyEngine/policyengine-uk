@@ -388,7 +388,7 @@
         age: 60
         esa_income_reported: 3_000
         private_pension_income: 7_000
-        self_employment_income: -1_000
+        trading_loss: 1_000
       partner:
         age: 68
         state_pension: 10_000
@@ -456,6 +456,54 @@
     # £18,023.20 - (£18,040 - £1,040).
     esa_income: 1_023.20
 
+- name: Each qualifying war or widowhood payment has its own disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1: &widow
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 6_480
+      partner1:
+        age: 68
+        state_pension: 10_000
+        afcs: 1_040
+      claimant2: *widow
+      partner2:
+        age: 68
+        state_pension: 10_000
+        war_widows_pension: 1_040
+      claimant3:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 6_480
+        widowed_parents_allowance: 1_040
+      partner3:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      disablement:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+      war_widow:
+        members: [claimant2, partner2]
+        would_claim_uc: false
+      widowed_parent:
+        members: [claimant3, partner3]
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+      home2:
+        members: [claimant2, partner2]
+      home3:
+        members: [claimant3, partner3]
+  output:
+    # Sch 8 para 17. Each family has just one £10 weekly disregard.
+    # £18,023.20 - £16,480 - (£1,040 - £520) = £1,023.20.
+    esa_income: [1_023.20, 1_023.20, 1_023.20]
+
 - name: A lodger couple shares one ESA rent disregard
   period: 2025
   absolute_error_margin: 0.01
@@ -489,7 +537,7 @@
     # Sch 8 para 20. £18,023.20 - £16,000 - (£2,080 - £1,040).
     esa_income: [983.20, 0]
 
-- name: ESA counts Working Tax Credit once and disregards Child Tax Credit
+- name: ESA passports tax credits and counts only Working Tax Credit
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -497,23 +545,33 @@
       claimant:
         age: 60
         esa_income_reported: 3_000
-        private_pension_income: 2_000
       partner:
         age: 66
-        state_pension: 9_000
+        state_pension: 1_892.88
+        employment_income: 7_280
+        hours_worked: 832
+        working_tax_credit_reported: 1
+        child_tax_credit_reported: 1
+      child:
+        age: 10
     benunits:
       couple:
-        members: [claimant, partner]
+        members: [claimant, partner, child]
         would_claim_uc: false
         would_claim_pc: false
-        working_tax_credit: 1_095
-        child_tax_credit: 500
     households:
       home:
-        members: [claimant, partner]
+        members: [claimant, partner, child]
   output:
-    # Reg 94(1)(b)(iii) and Sch 8 para 7. £1,095 × 7 ÷ 365 = £21 a week.
-    esa_income: 845.60  # £12,937.60 - £11,000 - £21 × 52.
+    # TCA 2002 s 7(2) and SI 2002/2008 reg 4(1)(e). ESA lifts the
+    # income test even though £8,872.88 exceeds the £6,420 threshold.
+    tax_credits_current_year_income: 8_872.88
+    tax_credits_applicable_income: 0
+    working_tax_credit: 3_970
+    child_tax_credit: 3_325
+    # ESA reg 94(1)(b)(iii), Sch 7 para 7 and Sch 8 para 7.
+    # £12,937.60 - £1,892.88 - (£7,280 - £1,040) - £3,970 × 364 / 365.
+    esa_income: 845.60
 
 - name: The Scottish Carer Supplement stays out of ESA income
   period: 2026
@@ -578,8 +636,8 @@
         esa_income_reported: 3_000
       partner:
         age: 68
-        state_pension: 10_000
-        employment_income: 8_000
+        state_pension: 4_600
+        employment_income: 13_400
         hours_worked: 520
     benunits:
       couple:
@@ -591,7 +649,10 @@
         members: [claimant, partner]
         region: LONDON
   output:
-    # Reg 96 and Sch 8 para 1. £18,023.20 - (£18,000 - £1,086 - £1,040).
+    # Reg 96 deducts (£13,400 - £12,570) × 20% = £166 from wages.
+    # Sch 8 para 1 leaves £1,086 - £166 = £920 to deduct from the pension.
+    # £18,023.20 - (£18,000 - £1,086 - £1,040).
+    esa_exempt_work_earnings: [0, 254.50]
     income_tax: [0, 1_086]
     esa_income: 2_149.20
 
@@ -633,13 +694,11 @@
         age: 60
         esa_income_reported: 8_000
         employment_income: 9_518.08
-        esa_exempt_work_earnings: 183.04
         hours_worked: 780
       partner:
         age: 68
         state_pension: 10_000
         employment_income: 1_560
-        esa_exempt_work_earnings: 30
         hours_worked: 104
     benunits:
       couple:
@@ -651,4 +710,243 @@
   output:
     # Sch 7 paras 6(b) and 7(4). £183.04 is exactly 16 × £11.44.
     # (£142.25 + £190.70) × 52 - £10,000 - (£30 - £20) × 52.
+    esa_exempt_work_earnings: [183.04, 30]
     esa_income: 6_793.40
+
+- name: Half the pension contribution brings earnings exactly to the higher limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 8_000
+        employment_income: 8_723.52
+        employee_pension_contributions: 108.16
+        hours_worked: 780
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA Regs Sch 7 paras 6(b) and 7(4). (£8,723.52 - £54.08) / 52
+    # = £166.72 = 16 × £10.42. £15,956.20 - £10,000 - (£30 - £20) × 52.
+    esa_income: 5_436.20
+
+- name: A student maintenance grant leaves the reported award subject to the usual screens
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        esa_income_reported: 3_000
+        private_pension_income: 6_000
+        education_grants: 1_733
+        student_loans: 0
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA Regs 131–137. A 52-week maintenance grant with no loan available
+    # would count as £1,733 - £303 - £390 = £1,040, leaving £983.20.
+    # The inputs do not identify the grant terms. Keep £3,000 less £0 tariff.
+    esa_income: 3_000
+
+- name: A paid councillor with a supplied work exemption keeps the screened award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 5_000
+        private_pension_income: 5_000
+        employment_income: 3_120
+        hours_worked: 936
+        esa_income_claimant_remunerative_work: false
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA reg 40(2)(a) and Sch 7 para 7 would give a councillor
+    # £18,023.20 - £15,000 - (£3,120 - £1,040) = £943.20. The override
+    # covers other work too, so keep £5,000 less £0 tariff.
+    esa_income: 5_000
+
+- name: ESA deducts tax on the contributory award however it is entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        esa_contrib: 6_000
+      partner1: &pensioner
+        age: 68
+        state_pension: 4_000
+      claimant2:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        esa_contrib_reported: 6_000
+      partner2: *pensioner
+      claimant3:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        jsa_contrib: 6_000
+      partner3: *pensioner
+    benunits:
+      entered:
+        members: [claimant1, partner1]
+        is_married: false
+        would_claim_uc: false
+      reported:
+        members: [claimant2, partner2]
+        is_married: false
+        would_claim_uc: false
+      jsa:
+        members: [claimant3, partner3]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+        region: LONDON
+      home2:
+        members: [claimant2, partner2]
+        region: LONDON
+      home3:
+        members: [claimant3, partner3]
+        region: LONDON
+  output:
+    # ITEPA 2003 s 660 and ESA Regs Sch 8 para 1. Tax on the award
+    # is (£13,000 - £12,570) × 20% = £86. £18,023.20 - £17,000 + £86.
+    esa_income: [1_109.20, 1_109.20, 1_109.20]
+
+- name: Tax caused by a company car cannot increase ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_040
+        hours_worked: 52
+        company_car_benefit: 3_960
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # ESA Regs Sch 8 paras 1 and 22 exclude the car and the £486 tax it
+    # causes. Sch 7 para 7 covers all £1,040 of wages. £18,023.20 - £17,000.
+    esa_income: 1_023.20
+    income_tax: [0, 486]
+
+- name: Student loan income exempts only the couple receiving it from the cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1: &claiming
+        age: 60
+        is_claimant_or_partner: true
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+      partner1:
+        age: 68
+        is_claimant_or_partner: true
+        state_pension: 10_000
+        student_loans: 1_000
+      claimant2: *claiming
+      partner2:
+        age: 68
+        is_claimant_or_partner: true
+        state_pension: 10_000
+      child:
+        age: 16
+        is_claimant_or_partner: false
+        education_grants: 1_000
+    benunits:
+      student:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+      parent:
+        members: [claimant2, partner2, child]
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+        savings: 7_000
+      home2:
+        members: [claimant2, partner2, child]
+        savings: 7_000
+  output:
+    # Reg 137 needs loan terms. Both awards still lose £208 tariff income.
+    # £3,000 - £208 and £18,023.20 - £17,000 - £208 respectively.
+    is_couple: [true, true]
+    esa_income: [2_792, 815.20]
+
+- name: A partner entitled to a carer benefit attracts one carer premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        private_pension_income: 8_500
+        esa_income_reported: 3_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        is_entitled_to_carer_benefit: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 4 paras 8 and 11(3). Entitlement alone gives £46.40 a week.
+    # £18,023.20 + £2,412.80 - £19,500 = £936.
+    carers_allowance: [0, 0]
+    carer_premium: 2_412.80
+    esa_income: 936

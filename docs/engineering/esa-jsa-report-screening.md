@@ -14,7 +14,7 @@ screen passes. The couple's part stays £2,792. A working outside reporter canno
 raise the total; failure of the couple's own screen cannot erase another eligible
 person's separate award. These examples presume separate preassessed claims.
 
-When the claimant or partner has reached State Pension age, the model also
+When the claimant or partner has reached State Pension age, the model normally
 limits the couple's income-related ESA to the gap between their applicable
 amount and their income, with a floor of zero. Pension Credit still bars
 payment. The limit applies to the couple's award after the tariff deduction
@@ -22,6 +22,15 @@ and before the adjustment for part of a year. It leaves separate claims and
 the reports of working-age families unchanged
 ([Welfare Reform Act 2007 section 4](https://www.legislation.gov.uk/ukpga/2007/5/section/4)
 and [Schedule 1 paragraph 6](https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6)).
+
+Two cases keep the screened report less tariff income, without the shortfall
+limit. If either member has a positive education grant or student loan, the
+annual inputs do not show which amounts count or the weeks they cover
+([ESA Regulations 2008, regulations 131 to 137](https://www.legislation.gov.uk/uksi/2008/794/regulation/131)).
+If a paid claimant has a directly entered work exemption, the model cannot
+distinguish councillor earnings from other exempt work. Councillor earnings
+share a £20 weekly disregard under [Schedule 7 paragraph 7](https://www.legislation.gov.uk/uksi/2008/794/schedule/7)
+because councillor duties fall under [regulation 40(2)(a)](https://www.legislation.gov.uk/uksi/2008/794/regulation/40).
 
 The applicable amount includes the couple allowance, pensioner premium and
 any severe disability and carer premiums. The pensioner premium falls by
@@ -40,12 +49,17 @@ Only the younger member can claim ESA. A blind partner without a qualifying
 benefit can be treated as absent for the severe disability premium under
 [Schedule 4 paragraph 6(3)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/6).
 The same exception cannot make the blind claimant absent.
+If either member qualifies only because a hospital stay suspended a disability
+benefit, the couple can get one severe disability rate under
+[Schedule 4 paragraphs 6(5) and 11(2)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4).
 
 `esa_income_mixed_age_limit` counts the couple's pensions, benefits, spousal
 maintenance, rent from letting part of their home, other income and ESA
 tariff income. It treats positive miscellaneous receipts as countable once,
 including annuities, because the inputs do not identify all exempt receipts.
-It deducts tax on counted income before applying the zero floor
+It calculates tax using the contributory ESA and JSA awards it counts and
+excludes tax caused by benefits in kind. It deducts tax on counted income
+before applying the zero floor
 ([regulations 104 and 105](https://www.legislation.gov.uk/uksi/2008/794/regulation/104)
 and [Schedule 8](https://www.legislation.gov.uk/uksi/2008/794/schedule/8)).
 

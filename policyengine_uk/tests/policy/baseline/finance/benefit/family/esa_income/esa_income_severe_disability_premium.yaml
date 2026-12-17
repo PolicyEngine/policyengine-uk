@@ -77,3 +77,84 @@
         members: [claimant, partner]
   output:
     esa_income: 0
+
+- name: Hospital suspension of Attendance Allowance leaves one ESA premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        private_pension_income: 8_500
+        esa_income_reported: 2_834
+      partner:
+        age: 68
+        state_pension: 11_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA Regs Sch 4 paras 6(5)(a) and 11(2)(b)(i). The partner counts
+    # through the hospital rule alone. £18,023.20 + £4,310.80 - £19,500.
+    esa_income: 2_834
+
+- name: An adult non-dependant prevents both severe disability rates
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      adult:
+        age: 30
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, adult]
+  output:
+    # Sch 4 para 6(2)(b)(iii). Without the premium £22,000 exceeds £18,023.20.
+    has_non_dependant_for_severe_disability_premium: [true, false]
+    esa_income: [0, 0]
+
+- name: A claimant receiving PIP only through the hospital rule qualifies at the single rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        private_pension_income: 8_500
+        esa_income_reported: 5_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 4 paras 6(5)(c) and 11(2)(b)(i). £18,023.20 + £4,310.80 - £19,500.
+    esa_income: 2_834

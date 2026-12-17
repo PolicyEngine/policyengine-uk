@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class esa_exempt_work_earnings(Variable):
@@ -127,10 +128,11 @@ class esa_exempt_work_earnings(Variable):
         # s.11(4)(a)), which SI 2022/1329 wrote into reg 99(3)(a) with effect
         # from 6 April 2022 (reg 1).
         class_2_rule = p.gov.dwp.ESA.income.self_employment_class_2
+        profit_pence = whole_pence(profit)
         class_2_due = where(
             class_2_rule.above_lower_profits_threshold,
-            profit > nics.class_2.lower_profits_threshold,
-            profit >= nics.class_2.small_profits_threshold,
+            profit_pence > whole_pence(nics.class_2.lower_profits_threshold),
+            profit_pence >= whole_pence(nics.class_2.small_profits_threshold),
         )
         notional_class_2 = (
             class_2_rule.deducted

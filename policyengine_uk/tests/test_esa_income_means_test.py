@@ -193,3 +193,29 @@ def test_working_age_awards_keep_the_report_less_tariff(age, income, report, cap
     expected = max(0, report - tariff) if capital <= 16_000 else 0
     assert not sim.calculate("is_SP_age", 2025).any()
     assert sim.calculate("esa_income", 2025).tolist() == [expected, expected]
+
+
+def test_esa_tax_respects_the_nearest_pension_override():
+    claimant = {
+        "age": 60,
+        "esa_income_reported": 1_909.20,
+        "self_employment_income": 520,
+    }
+    partner = {"age": 68, "state_pension": 0}
+    sim = families(2025, [([claimant, partner], 0)])
+    sim.set_input("is_married", 2025, [False])
+    parent = sim.get_branch("means_test_adjusted_inputs")
+    parent.set_input("private_pension_income", 2025, [0, 0])
+    child = parent.get_branch("low")
+    child.set_input("private_pension_income", 2025, [17_000, 0])
+    # ESA Regs Sch 7 para 5 and Sch 8 para 1. Disregard the £520 profit.
+    # Tax on the pension is (£17,000 - £12,570) × 20% = £886.
+    # £18,023.20 - £17,000 + £886 = £1,909.20.
+    assert child.calculate("esa_income", 2025)[0] == pytest.approx(1_909.20, abs=0.01)
+
+
+def test_partner_earnings_disregard_from_esa_commencement():
+    # ESA Regs 2008 reg 1(1)(a) and Sch 7 paras 6 and 7 as made.
+    sim = families(2025, [([{"age": 60}, {"age": 68}], 0)])
+    esa = sim.tax_benefit_system.parameters.gov.dwp.ESA.income
+    assert esa.income_disregard_couple("2008-10-27") == 20

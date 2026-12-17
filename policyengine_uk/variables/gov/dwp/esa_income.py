@@ -1,20 +1,37 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def income_related_esa_award(benunit, period, reported_award):
-    """Screen the couple's report and limit it to the income shortfall where
-    a claimant or partner has reached State Pension age."""
+    """Apply the mixed-age limit where the couple's income can be assessed."""
     tariff_income = benunit("esa_income_tariff_income", period)
     eligible = benunit("esa_income_eligible", period)
     award = where(eligible, max_(0, reported_award - tariff_income), 0)
     person = benunit.members
-    pensioner = benunit.any(
-        person("is_claimant_or_partner", period) & person("is_SP_age", period)
+    couple = person("is_claimant_or_partner", period)
+    pensioner = person("is_SP_age", period)
+    apply_limit = benunit.any(couple & pensioner) & (award > 0)
+    if not apply_limit.any():
+        return award
+    # Regulations 131 to 137 need the purpose and period of student support
+    # and the loans available, which annual totals cannot establish.
+    student_income = (person("education_grants", period) > 0) | (
+        person("student_loans", period) > 0
     )
-    if not (pensioner & (award > 0)).any():
+    apply_limit &= ~benunit.any(couple & student_income)
+    # A supplied exemption can cover councillor duties under reg 40(2)(a).
+    # The input does not separate those earnings (Sch 7 para 7) from
+    # permitted work (para 5).
+    work = "esa_income_claimant_remunerative_work"
+    works = person(work, period)
+    if is_supplied_input(person, work, period, works):
+        paid = person("esa_exempt_work_earnings", period) > 0
+        apply_limit &= ~benunit.any(couple & ~pensioner & ~works & paid)
+    if not apply_limit.any():
         return award
     limit = benunit("esa_income_mixed_age_limit", period)
-    return where(pensioner, min_(award, limit), award)
+    return where(apply_limit, min_(award, limit), award)
 
 
 def income_related_esa_award_on_reports(benunit, period, reported, members=None):
@@ -40,7 +57,8 @@ def income_related_esa_award_on_reports(benunit, period, reported, members=None)
     pensionable_age = person("is_SP_age", period)
     capital = benunit("esa_income_assessable_capital", period)
     limit = rules.income.capital.limit
-    own_claim = ~couple & ~works & ~pensionable_age & benunit.project(capital <= limit)
+    within_capital = whole_pence(capital) <= whole_pence(limit)
+    own_claim = ~couple & ~works & ~pensionable_age & benunit.project(within_capital)
     tariff = benunit.project(benunit("esa_income_tariff_income", period))
     own_awards = where(own_claim, max_(0, reported - tariff), 0)
     # The model pays each claim for the share of the year before its
@@ -60,7 +78,9 @@ class esa_income(Variable):
         "age, Pension Credit, capital and remunerative work tests "
         "(esa_income_eligible). Where the claimant or partner has reached "
         "State Pension age, the couple's payment is also limited to their "
-        "income shortfall (esa_income_mixed_age_limit). Reports whose award "
+        "income shortfall (esa_income_mixed_age_limit) unless either member "
+        "has a positive education grant or student loan or the paid claimant "
+        "has a directly entered work exemption. Reports whose award "
         "has ended are left out (esa_income_report_closed): the owner's "
         "legacy benefits have closed, the owner is the claimant or "
         "partner of a family that claims Universal Credit, or the abolition "

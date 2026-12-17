@@ -1,7 +1,7 @@
 from calendar import isleap
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.dwp.esa_exempt_work_earnings import (
     esa_pay_deductions,
 )
@@ -12,7 +12,7 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
     home_letting_income,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
-    person_variable_with_inputs_zeroed,
+    person_variable_with_inputs,
 )
 
 
@@ -22,18 +22,27 @@ def mixed_age_severe_disability_premium(family, period, parameters, claimant, pa
     person = family.members
     qualifies = person("receives_severe_disability_premium_qualifying_benefit", period)
     cared_for = person("is_cared_for_by_carer_benefit_recipient", period)
-    claimant_qualifies = family.any(claimant & qualifies)
-    partner_qualifies = family.any(partner & qualifies)
-    # Only the younger member can claim ESA. Paragraph 6(3) treats a blind
-    # partner without a qualifying benefit as absent for the single rate.
-    blind_partner = family.any(partner & ~qualifies & person("is_blind", period))
-    eligible = (
-        claimant_qualifies
-        & (partner_qualifies | blind_partner)
-        & ~family("has_non_dependant_for_severe_disability_premium", period)
+    # Paragraph 6(5) treats benefits suspended in hospital as paid for
+    # the couple test in 6(2)(b) only. If either member needs that rule,
+    # paragraph 11(2)(b)(i) limits the couple to one rate.
+    hospital = person(
+        "would_receive_aa_or_dla_care_but_for_hospital_stay", period
+    ) | person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        period,
     )
-    # Each qualifying member without a paid carer contributes one rate.
-    rates = family.sum((claimant | partner) & qualifies & ~cared_for)
+    receipt = qualifies | hospital
+    both = family.any(claimant & receipt) & family.any(partner & receipt)
+    couple = claimant | partner
+    rates = family.sum(couple & ~cared_for)
+    relies_on_hospital = family.any(couple & hospital & ~qualifies)
+    couple_rates = min_(rates, where(relies_on_hospital, 1, 2))
+    # Paragraph 6(3) treats only a blind partner as absent. The younger
+    # claimant must actually receive a qualifying benefit under 6(2)(a).
+    blind_partner = family.any(partner & ~receipt & person("is_blind", period))
+    single = blind_partner & family.any(claimant & qualifies & ~cared_for)
+    eligible = ~family("has_non_dependant_for_severe_disability_premium", period)
+    rates = where(both, couple_rates, single)
     weekly = select(
         [rates == 2, rates == 1], [p.severe_couple, p.severe_single], default=0
     )
@@ -49,34 +58,50 @@ def partner_earnings(family, period, parameters, claimant, partner):
     # Paragraph 5 disregards those earnings. Paragraph 6 uses the unused
     # part of the relevant limit, up to £20, for the partner. Its 16 × NMW
     # is not rounded up to 50p as the work test is under reg 45(9A).
-    # Restore exact pennies before the strict comparison in paragraph 6.
+    # Compare whole pennies after the division into weeks. The stored
+    # result of that division can be just below an exact limit.
     net = exact_amount(family.members("esa_exempt_work_earnings", period))
-    permitted = family.sum(net * claimant)
-    lower = work.lower_earnings_limit
-    upper = (
+    permitted = whole_pence(family.sum(net * claimant))
+    lower = whole_pence(work.lower_earnings_limit)
+    upper = whole_pence(
         work.higher_earnings_limit_minimum_wage_hours
         * p.gov.hmrc.minimum_wage.non_apprentice.amounts[-1]
     )
     limit = where(permitted <= lower, lower, upper)
-    maximum = esa.income.income_disregard_couple
+    maximum = whole_pence(esa.income.income_disregard_couple)
     # Paragraph 7(4) supplies the full disregard where para 6 does not apply.
     disregard = where(
         (permitted > 0) & (permitted < limit),
         min_(maximum, limit - permitted),
         maximum,
     )
-    return max_(0, family.sum(net * partner) - disregard) * WEEKS_IN_YEAR
+    return max_(0, family.sum(net * partner) - disregard / 100) * WEEKS_IN_YEAR
 
 
 def other_income_deductions(person, period, parameters):
     """Schedule 8 paragraphs 1, 4 and 5, without repeating earnings deductions."""
-    # Reg 99 already gives net profit a notional tax deduction. Leave that
-    # source and the disregarded Scottish supplement out of the tax base.
-    # The legacy split excludes tax on ordinary rent, interest and dividends.
-    excluded = ["self_employment_income", "scottish_carer_supplement"]
-    if any((person(source, period) != 0).any() for source in excluded):
-        tax = person_variable_with_inputs_zeroed(
-            person.simulation, period, excluded, "legacy_means_test_income_tax"
+    # Reg 99 already deducts notional tax from profit. Schedule 8 paras
+    # 1, 22 and 76 exclude tax on income in kind and the Scottish supplement.
+    excluded = (
+        "self_employment_income",
+        "scottish_carer_supplement",
+        "benefits_in_kind",
+    )
+    inputs = {
+        source: person.empty_array()
+        for source in excluded
+        if (person(source, period) != 0).any()
+    }
+    # Social security income for tax reads reports. Use the awards counted
+    # under reg 104 on this branch only (ITEPA 2003 s 660).
+    for source in ("esa_contrib", "jsa_contrib"):
+        award = person(source, period)
+        reported = f"{source}_reported"
+        if (award != person(reported, period)).any():
+            inputs[reported] = award
+    if inputs:
+        tax = person_variable_with_inputs(
+            person.simulation, period, inputs, "legacy_means_test_income_tax"
         )
     else:
         tax = person("legacy_means_test_income_tax", period)
@@ -161,6 +186,11 @@ class esa_income_mixed_age_limit(Variable):
         "ESA disregards the younger claimant's permitted earnings and up to "
         "£20 a week of the partner's net earnings. Positive miscellaneous "
         "receipts are assumed countable, including annuities. "
+        "The model leaves the cap off if either member has a positive "
+        "education grant or student loan (regulations 131 to 137), or if "
+        "the paid claimant has a directly entered work exemption. The work "
+        "input cannot distinguish councillor earnings under regulation "
+        "40(2)(a) from other exempt work. "
         "The cap starts when either member reaches their own State Pension "
         "age (so a man who reached Pension Credit age earlier is outside it "
         "until then), excludes housing costs and special cases, and has no "
@@ -172,6 +202,7 @@ class esa_income_mixed_age_limit(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2007/5/section/4",
         "https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/40",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/67",
         "https://www.legislation.gov.uk/uksi/2008/794/schedule/4",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/83",
@@ -181,6 +212,8 @@ class esa_income_mixed_age_limit(Variable):
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/104",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/105",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/118",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/132",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/137",
         "https://www.legislation.gov.uk/uksi/2008/794/schedule/7",
         "https://www.legislation.gov.uk/uksi/2008/794/schedule/8",
         "https://www.legislation.gov.uk/uksi/2010/1907/schedule/2/paragraph/4A",

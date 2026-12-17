@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.guarantee_credit import (
     guarantee_credit,
@@ -95,8 +96,8 @@ def pension_credit_without_income_related_esa(benunit, period):
     the claim (would_claim_pc) and an entered award. Where the branch's
     Pension Credit exceeds nil, the screen refuses the couple's award, and
     the simulation's own Pension Credit then equals the branch's. Where it
-    comes to nil, the couple's award is still subject to the income limit
-    where a partner has reached State Pension age. Pension Credit pays nothing
+    comes to nil, the couple's award may still be subject to the mixed-age
+    income limit. Pension Credit pays nothing
     while the couple has it, even where the family would get Pension Credit
     with the award through the higher earnings disregard. With Pension
     Credit in payment the award would stop, and with it the disregard of SPC
@@ -251,7 +252,7 @@ class esa_income_eligible(Variable):
             (benunit.project(benunit.sum(works_as_partner)) - works_as_partner) > 0
         )
         passes = candidate & ~pensionable_age & ~claimant_works & ~other_member_works
-        within_capital = capital <= ESA.capital.limit
+        within_capital = whole_pence(capital) <= whole_pence(ESA.capital.limit)
         couple_passes = benunit.any(passes & claimant_or_partner) & within_capital
         if not couple_passes.any():
             return benunit.any(passes) & within_capital
