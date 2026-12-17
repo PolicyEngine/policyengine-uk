@@ -1,0 +1,31 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+
+
+class firm_apd_passengers_domestic_higher(Variable):
+    value_type = float
+    entity = Firm
+    label = "Air passenger duty chargeable passengers, domestic, higher rate"
+    documentation = (
+        "Chargeable passengers the firm carried as aircraft operator in the "
+        "year on a journey ending in the United Kingdom (s.30(1B); before 1 "
+        "April 2023 such a journey paid the band A rate), on an aircraft "
+        "with an authorised take-off weight of 20 tonnes or more that is "
+        "authorised to seat no more than 18 passengers (s.30(4E)-(4H)), "
+        "whatever the class. The extension of the higher rate to business "
+        "jets of 5.7 tonnes or more from 1 April 2027, proposed in Finance "
+        "Bill 2026-27, is not yet law: such passengers stay in the reduced "
+        "and standard rate inputs. Chargeable passengers only (Finance Act "
+        "1994 ss.28, 31): leave out exempt passengers (children under 2 "
+        "without a seat (s.31(4)); children under 16 whose ticketed "
+        "agreement provides for standard class travel, the only or lowest "
+        "class, on every flight (s.31(4ZA)); transit, connected flights, "
+        "pleasure flights of 60 minutes or less (s.31(4A)), Highlands and "
+        "Islands departures (s.31(4B))). Defaults to 0."
+    )
+    definition_period = YEAR
+    hidden_input = True
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1994/9/section/30",
+        "https://www.legislation.gov.uk/ukpga/1994/9/section/31",
+    )

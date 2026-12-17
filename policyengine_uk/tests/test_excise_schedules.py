@@ -162,6 +162,8 @@ SEGMENTED_VARIABLES = {
     "spirits_duty": ("transactions", 2025),
     "other_fermented_duty": ("transactions", 2025),
     "tobacco_duty": ("transactions", 2026),
+    "firm_alcohol_duty": ("firm", 2025),
+    "firm_tobacco_duty": ("firm", 2026),
     "machine_games_duty": ("transactions", 2026),
     "bingo_duty": ("bingo", 2025),
     "general_betting_duty": ("transactions", 2026),
@@ -246,6 +248,16 @@ def traced_and_untraced(request):
             {"pension_credit": {2020: 0}},
             {},
         ),
+        # A firm releasing spirits and cigarettes at the excise duty point.
+        "firm": (
+            {
+                "firm_alcohol_lpa_above_22": {2025: 100},
+                "firm_cigarette_sticks": {2026: 1_000},
+                "firm_cigarette_retail_value": {2026: 740},
+            },
+            None,
+            None,
+        ),
     }
     case = request.param
     positive_first_segment = case.endswith("_positive_first_segment")
@@ -255,11 +267,14 @@ def traced_and_untraced(request):
         # With an early accommodation disregard, £3,500 qualifies for WTC
         # disregard in both segments but needs more than half the later rate.
         person = {**person, "employment_income": {2026: 3_500}}
-    situation = {
-        "people": {"person": person},
-        "benunits": {"benunit": {"members": ["person"], **benunit}},
-        "households": {"household": {"members": ["person"], **household}},
-    }
+    if case == "firm":
+        situation = {"firms": {"firm": person}}
+    else:
+        situation = {
+            "people": {"person": person},
+            "benunits": {"benunit": {"members": ["person"], **benunit}},
+            "households": {"household": {"members": ["person"], **household}},
+        }
     scenarios = [None]
     if case == "tv_licence":
         # The claimant on Pension Credit also exercises the later discount.
