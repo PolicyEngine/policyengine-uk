@@ -121,7 +121,7 @@ def record_split_omissions(person, situation, builder):
         if name not in builder.input_buffer:
             continue
         supplied = {}
-        for row, inputs in enumerate(people.values()):
+        for row, (person_id, inputs) in enumerate(people.items()):
             values = inputs.get(name, {})
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
@@ -129,17 +129,28 @@ def record_split_omissions(person, situation, builder):
                 if value is not None:
                     # Core's add_variable_value reads the original key and
                     # writes the normalised key. A spelling such as
-                    # month:2024-01:12 can replace the whole array for 2024.
+                    # month:2024-01:12 replaces the whole array for 2024,
+                    # so earlier people's amounts for that year are lost.
+                    key = str(period_(when))
+                    if str(when) != key and supplied.get(key, set()) - {row}:
+                        raise ValueError(
+                            f"{name} for {person_id} is given for {when}, "
+                            f"which is stored as {key}. Core then discards "
+                            f"the amounts earlier people gave for {key}. "
+                            f"Give every person's {name} for {key} in the "
+                            "same form."
+                        )
                     rows = supplied.get(str(when), set())
                     rows.add(row)
-                    supplied[str(period_(when))] = rows
+                    supplied[key] = rows
         for group in builder.axes:
             for axis in group:
                 if axis["name"] == name:
                     when = axis.get("period") or builder.default_period
                     supplied.setdefault(str(when), set()).add(axis.get("index", 0))
 
-        # Core's finalize_variables_init sorts the buffered periods by size.
+        # Core's finalize_variables_init sorts the buffered periods with
+        # key_period_size: by unit, then by the size as text.
         # A year replaces its own array, including any explicit zeros.
         holder = person.get_holder(name)
         stores = {}

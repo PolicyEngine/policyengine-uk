@@ -5,6 +5,7 @@ from itertools import product
 import numpy as np
 import pytest
 from policyengine_core.holders.helpers import get_stored_input
+from policyengine_core.periods import period as period_
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 from policyengine_uk import Simulation
@@ -59,9 +60,39 @@ def test_january_split_takes_precedence_over_twenty_four_months():
     )
 
 
+def core_discards_an_earlier_amount(order):
+    # Core's add_variable_value reads a spelling such as month:2024-01:12
+    # as given and stores it as 2024, replacing earlier people's 2024 array.
+    keys = [str(period_(when)) for when in order]
+    return any(when != keys[i] and keys[i] in keys[:i] for i, when in enumerate(order))
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [("2024", "month:2024-01:12"), ("month:2024-01:12", "month:2024-01:12")],
+)
+def test_a_later_spelling_that_discards_a_split_raises(first, second):
+    # Core stores the second person's month:2024-01:12 amounts as 2024 and
+    # discards the first person's, so their split would be ignored.
+    data = household(pensioner(first, 160), pensioner(second, 160))
+    with pytest.raises(ValueError, match="stored as 2024"):
+        Simulation(situation=data)
+
+
+def test_a_later_year_keeps_an_earlier_twelve_month_split():
+    # Core adds the second person's 2024 amounts to the stored 2024 array.
+    # Each pays £160 × 52 = £8,320 of additional pension.
+    data = household(pensioner("month:2024-01:12", 160), pensioner("2024", 160))
+    sim = Simulation(situation=data)
+    np.testing.assert_array_equal(
+        sim.calculate("additional_state_pension", 2024), [8320, 8320]
+    )
+
+
 def test_supplied_rows_match_core_for_every_period_order():
     # All 5² + 5³ orders, including repeated spellings. A distinct nonzero
-    # amount identifies each person's row even if Core replaces an array.
+    # amount identifies each person's row. Where Core would discard an
+    # earlier person's amount, the model raises instead.
     periods = (
         "2024",
         "2024-01",
@@ -79,6 +110,10 @@ def test_supplied_rows_match_core_for_every_period_order():
             }
             builder = SimulationBuilder()
             sim = builder.build_from_entities(system, data)
+            if core_discards_an_earlier_amount(order):
+                with pytest.raises(ValueError, match="stored as"):
+                    state_pension.record_split_omissions(sim.persons, data, builder)
+                continue
             state_pension.record_split_omissions(sim.persons, data, builder)
             holder = sim.get_holder(ADDON)
             years = holder.get_known_periods()
