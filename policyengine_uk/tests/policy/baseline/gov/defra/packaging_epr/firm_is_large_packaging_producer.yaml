@@ -1,5 +1,6 @@
 # Large producer: turnover over 2,000,000 and tonnes over 50
 # (SI 2024/1332 reg 24(1)). Both tests are "more than".
+# Tonnes are rounded to the nearest tonne first (reg 24(6)).
 
 - name: Case 1, both tests at, just over and under their thresholds.
   period: 2026
@@ -7,7 +8,17 @@
     firm_packaging_threshold_turnover: [2_000_000, 2_000_001, 2_000_001, 2_000_001, 10_000_000]
     firm_packaging_threshold_tonnes: [100, 50, 50.5, 51, 10]
   output:
+    # 50.5 tonnes rounds to 51, so it is large.
     firm_is_large_packaging_producer: [false, false, true, true, false]
+
+- name: Case 1b, tonnes are rounded to the nearest tonne before the test.
+  period: 2026
+  input:
+    firm_packaging_threshold_turnover: [3_000_000, 3_000_000, 3_000_000]
+    firm_packaging_threshold_tonnes: [50.4, 50.5, 50.49]
+  output:
+    # 50.4 and 50.49 round to 50, not more than 50; 50.5 rounds to 51.
+    firm_is_large_packaging_producer: [false, true, false]
 
 - name: Case 2, the defaults read the model year's turnover and household tonnes.
   period: 2026

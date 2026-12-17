@@ -12,22 +12,13 @@ import numpy as np
 import pytest
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk.utils.packaging_epr import MATERIALS
 
 YEAR = 2026
 ALWAYS = "2020-01-01.2035-12-31"
 FEE = "firm_packaging_epr_fee"
 FEES = "gov.defra.packaging_epr.disposal_fee"
 RATINGS = ("green", "amber", "red")
-MATERIALS = (
-    "aluminium",
-    "fibre_based_composite",
-    "glass",
-    "paper_and_card",
-    "plastic",
-    "steel",
-    "wood",
-    "other",
-)
 TAX_TOTALS = ("firm_tax", "firm_only_tax", "firm_borne_tax")
 
 # A large producer: turnover over 2,000,000 and 100 tonnes of plastic.

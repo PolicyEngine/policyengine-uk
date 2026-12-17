@@ -11,7 +11,8 @@ class firm_packaging_threshold_turnover(Variable):
         "packaging extended producer responsibility. In law (SI 2024/1332 "
         "reg 24(1)(a) with reg 60(1)(b)) it is the Companies Act 2006 s.539 "
         "turnover for the last financial year that ended before 7 April two "
-        "years before the model year; GOV.UK guidance describes the test one "
+        "years before the model year in respect of which audited accounts "
+        "are available; GOV.UK guidance describes the test one "
         "year later. The model reads no earlier year: the default is "
         "firm_turnover of the model year, a stand-in. Supply this where the "
         "turnover of the year the law tests is known."
@@ -21,6 +22,7 @@ class firm_packaging_threshold_turnover(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2024/1332/regulation/24",
         "https://www.legislation.gov.uk/uksi/2024/1332/regulation/60",
+        "https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-who-is-affected-and-what-to-do",
     )
 
     def formula(firm, period, parameters):

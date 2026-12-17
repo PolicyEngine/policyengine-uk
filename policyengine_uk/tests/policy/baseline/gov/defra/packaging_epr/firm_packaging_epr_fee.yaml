@@ -102,8 +102,10 @@
     firm_packaging_household_tonnes_plastic: [100, 100]
     firm_is_charity: [true, false]
   output:
-    # The charity is still a large producer but pays 0 (reg 12); the twin
-    # pays 100 x 505 = 50,500.
+    # The flag ignores reg 12, so the charity shows as large. From 1 January
+    # 2026 a charity can be a large producer but pays no fee (reg 12(1));
+    # in 2025 reg 12 disapplied the Regulations from charities entirely. The
+    # twin pays 100 x 505 = 50,500.
     firm_is_large_packaging_producer: [true, true]
     firm_packaging_epr_fee: [0, 50_500]
 

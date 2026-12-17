@@ -1,16 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.entities import Firm
-
-MATERIALS = (
-    "aluminium",
-    "fibre_based_composite",
-    "glass",
-    "paper_and_card",
-    "plastic",
-    "steel",
-    "wood",
-    "other",
-)
+from policyengine_uk.utils.packaging_epr import MATERIALS
 
 
 class firm_packaging_threshold_tonnes(Variable):
@@ -26,15 +16,19 @@ class firm_packaging_threshold_tonnes(Variable):
         "model year; GOV.UK guidance describes the test one year later. The "
         "model reads no earlier year: the default is the sum of the eight "
         "firm_packaging_household_tonnes inputs of the model year, negative "
-        "values counting as 0. Household packaging is part of all "
-        "packaging, so the default is a floor. Supply this where the tonnes "
-        "of the year the law tests are known."
+        "values counting as 0. Those inputs hold household tonnes supplied "
+        "in the year before the model year, a floor for that year's total "
+        "packaging, used as a stand-in for the year the law tests. "
+        "firm_is_large_packaging_producer rounds the amount to the nearest "
+        "tonne (reg 24(6)). Supply this where the tonnes of the year the law "
+        "tests are known."
     )
     definition_period = YEAR
     unit = "tonne"
     reference = (
         "https://www.legislation.gov.uk/uksi/2024/1332/regulation/24",
         "https://www.legislation.gov.uk/uksi/2024/1332/regulation/60",
+        "https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-who-is-affected-and-what-to-do",
     )
 
     def formula(firm, period, parameters):

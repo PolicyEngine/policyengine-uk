@@ -11,18 +11,21 @@ class firm_protective_award_cost(Variable):
         "collective redundancies: a week's pay for each week of the "
         "protected period, pro rata for part weeks (TULRCA 1992 s.190(2)), "
         "for each covered employee. The protected period is "
-        "firm_protective_award_days capped at "
-        "gov.dbt.employment_rights.collective_redundancy."
+        "firm_protective_award_days, the period the tribunal specifies, "
+        "capped at gov.dbt.employment_rights.collective_redundancy."
         "protective_award_maximum_days: 90 days, or 180 days for dismissals "
         "taking effect from 6 April 2026 (Employment Rights Act 2025 s.30, "
-        "SI 2026/323 regs 3 and 5). It is a breach award, not a cost of "
-        "complying, and not a tax. It is 0 unless all three inputs "
+        "SI 2026/323 reg 3(1) and (6), reg 5). It is a breach award, not a "
+        "cost of complying, and not a tax. It is 0 unless all three inputs "
         "(employees, days and weekly pay) are supplied. The model takes one "
         "protected period and one average week's pay for the whole firm. The "
-        "tribunal sets the period; the model only applies the maximum. The "
+        "tribunal sets the period; the model only applies the maximum. Not "
+        "modelled: days within the period for which an employee was still "
+        "employed and not entitled to be paid (s.190(4)), the end of the "
+        "period on death (s.190(6)), loss of entitlement (s.191), and the "
         "uplift of up to 25% for failing to follow a Code of Practice "
-        "(TULRCA s.207A) is not modelled. Negative inputs count as 0. The "
-        "rules are Great Britain's; the model does not gate by region."
+        "(TULRCA s.207A). Negative inputs count as 0. The rules are Great "
+        "Britain's; the model does not gate by region."
     )
     definition_period = YEAR
     unit = GBP
@@ -40,7 +43,15 @@ class firm_protective_award_cost(Variable):
             href="https://www.legislation.gov.uk/ukpga/2025/36/section/30",
         ),
         dict(
-            title="SI 2026/323 regs 3 and 5",
+            title="Trade Union and Labour Relations (Consolidation) Act 1992 s.191",
+            href="https://www.legislation.gov.uk/ukpga/1992/52/section/191",
+        ),
+        dict(
+            title=(
+                "The Employment Rights Act 2025 (Commencement No. 2 and "
+                "Transitional and Saving Provisions) (Amendment) Regulations "
+                "2026 (SI 2026/323), reg 3(1) and (6), reg 5"
+            ),
             href="https://www.legislation.gov.uk/uksi/2026/323/made",
         ),
     ]

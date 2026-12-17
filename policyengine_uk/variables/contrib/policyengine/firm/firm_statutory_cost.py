@@ -9,7 +9,7 @@ class firm_statutory_cost(Variable):
         "minimum contribution, statutory sick and family pay less what the "
         "firm recovers, protective awards for failing to consult on "
         "collective redundancies, and packaging extended producer "
-        "responsibility disposal fees. It is kept out of firm_tax, "
+        "responsibility disposal and administration fees. It is kept out of firm_tax, "
         "firm_only_tax, firm_borne_tax, firm_tax_change_total and "
         "firm_tax_incidence, and is not a term of gov_tax. The terms are not "
         "on the same footing with the paybill: firm_minimum_wage_cost is "

@@ -88,6 +88,7 @@
     firm_protective_award_days: [120, -120, 120]
     firm_protective_award_weekly_pay: [700, 700, -700]
   output:
+    # Each row has one negative input, clamped to 0, so the product is 0.
     firm_protective_award_cost: [0, 0, 0]
 
 - name: Case 9, the cost is 0 unless all three inputs are supplied.

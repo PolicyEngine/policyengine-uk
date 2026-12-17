@@ -1,28 +1,31 @@
 description: Maximum length in days of the protected period of a protective award for failure to consult on collective redundancies under the Trade Union and Labour Relations (Consolidation) Act 1992.
 # TULRCA 1992 s.189(4): the protected period is the period the tribunal finds
-# just and equitable, and "shall not exceed" 90 days. The Employment Rights Act
-# 2025 s.30(2) substitutes 180 days from 6 April 2026 (SI 2026/323 reg 3), and
-# SI 2026/323 reg 5 keeps 90 days for dismissals taking effect before that
-# date. Model year 2026 (6 April 2026 to 5 April 2027) holds only dismissals
-# from 6 April 2026, so no part-year split is needed. Values before 2020-21 are
-# not verified: the 90 days is extended backwards.
+# just and equitable, and "shall not exceed" 90 days. S.I. 1999/1925 omitted
+# words in s.189(4) from 28 July 1999, leaving a flat 90 days, and s.189(4)
+# was not changed again until 6 April 2026. The Employment Rights Act 2025
+# s.30(2) substitutes 180 days from 6 April 2026 (SI 2026/323 reg 3(1) and
+# (6)), and SI 2026/323 reg 5 keeps 90 days for dismissals taking effect
+# before that date. Model year 2026 (6 April 2026 to 5 April 2027) holds only
+# dismissals from 6 April 2026, so no part-year split is needed.
 values:
-  2020-04-06:
+  1999-07-28:
     value: 90
     metadata:
       reference:
-        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.189(4), as at 6 April 2020
-          href: https://www.legislation.gov.uk/ukpga/1992/52/section/189/2020-04-06
+        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.189(4), as at 28 July 1999
+          href: https://www.legislation.gov.uk/ukpga/1992/52/section/189/1999-07-28
+        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.189(4), as at 5 April 2026
+          href: https://www.legislation.gov.uk/ukpga/1992/52/section/189/2026-04-05
   2026-04-06:
     value: 180
     metadata:
       reference:
         - title: Employment Rights Act 2025 s.30
           href: https://www.legislation.gov.uk/ukpga/2025/36/section/30
-        - title: SI 2026/323, Employment Rights Act 2025 commencement regulations, regs 3 and 5
+        - title: The Employment Rights Act 2025 (Commencement No. 2 and Transitional and Saving Provisions) (Amendment) Regulations 2026 (SI 2026/323), reg 3(1) and (6), reg 5
           href: https://www.legislation.gov.uk/uksi/2026/323/made
-        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.189(4)
-          href: https://www.legislation.gov.uk/ukpga/1992/52/section/189
+        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.189(4), as at 6 April 2026
+          href: https://www.legislation.gov.uk/ukpga/1992/52/section/189/2026-04-06
 metadata:
   unit: day
   period: year
@@ -32,5 +35,5 @@ metadata:
       href: https://www.legislation.gov.uk/ukpga/1992/52/section/189
     - title: Employment Rights Act 2025 s.30
       href: https://www.legislation.gov.uk/ukpga/2025/36/section/30
-    - title: SI 2026/323, Employment Rights Act 2025 commencement regulations
+    - title: The Employment Rights Act 2025 (Commencement No. 2 and Transitional and Saving Provisions) (Amendment) Regulations 2026 (SI 2026/323), reg 3(1) and (6), reg 5
       href: https://www.legislation.gov.uk/uksi/2026/323/made
