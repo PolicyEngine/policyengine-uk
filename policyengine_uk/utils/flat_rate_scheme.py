@@ -7,6 +7,8 @@ out the reform's rules at the baseline's rates by passing the baseline's
 turnover.
 """
 
+from fractions import Fraction
+
 import numpy as np
 from policyengine_core.model_api import clip, max_, where
 from policyengine_core.periods import period as period_
@@ -87,23 +89,25 @@ def limited_cost_trader(firm, period, parameters, flat_rate_turnover):
     p = parameters.gov.hmrc.vat.flat_rate.limited_cost_trader
     if not p.in_effect:
         return np.zeros(firm.count, dtype=bool)
-    # Compare to the penny in double precision, so that spending exactly at
-    # the limit is not put below it by single-precision error.
-    spending = np.round(
-        firm("firm_flat_rate_relevant_goods_expenditure", period).astype(float), 2
-    )
-    limit = np.round(
-        np.maximum(
-            p.turnover_share * np.asarray(flat_rate_turnover).astype(float),
-            p.minimum_expenditure,
-        ),
-        2,
-    )
+    # NOTE: the spending and the turnover are taken to the nearest penny,
+    # which undoes single-precision storage (exact below £131,072), and the
+    # 2% share as an exact fraction. So the strict test is exact: £2,400 is
+    # not less than 2% of £120,000, but is less than 2% of £120,000.10.
+    spending = _pennies(firm("firm_flat_rate_relevant_goods_expenditure", period))
+    turnover = _pennies(flat_rate_turnover)
+    share = Fraction(str(float(p.turnover_share)))
+    below_share = spending * share.denominator < turnover * share.numerator
+    below_minimum = spending < _pennies(p.minimum_expenditure)
     return where(
         firm("firm_flat_rate_relevant_goods_supplied", period),
-        spending < limit,
+        below_share | below_minimum,
         firm("firm_is_limited_cost_trader", period),
     )
+
+
+def _pennies(amount):
+    """A sum of money in whole pennies, in double precision."""
+    return np.round(np.asarray(amount, dtype=float) * 100)
 
 
 def flat_rate_percentage(firm, period, parameters, is_limited_cost_trader):
