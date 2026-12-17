@@ -52,6 +52,8 @@ class council_tax_reduction_applicable_income(Variable):
         "Forces Compensation Scheme payments in full: Scottish councils count "
         "none of them, and English and Welsh councils may relieve them beyond "
         "the prescribed £10 a week. "
+        "The English and pensioner general rules count miscellaneous "
+        "income outside Part 2 capital as other income. "
         "On the national pensioner general routes, the formula disregards "
         "ordinary investment income. It counts reported Part 2 capital income "
         "once when the applicant's and partner's Part 2 capital totals more "
@@ -312,6 +314,12 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
         income = add_for_members(benunit, period, income_components, members)
+        # Scotland and Wales assess working-age income separately.
+        income += ~benunit(
+            "council_tax_reduction_devolved_working_age", period
+        ) * benunit.sum(
+            person("legacy_benefits_miscellaneous_income", period) * members
+        )
         counted, pension_disregard = ctr_part_2_income(benunit, period)
         part_2_income_adjustment = benunit.sum(
             sum(counted.values()) - pension_disregard

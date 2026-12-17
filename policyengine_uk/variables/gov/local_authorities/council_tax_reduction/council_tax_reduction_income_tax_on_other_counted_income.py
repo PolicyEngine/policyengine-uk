@@ -2,14 +2,18 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
-from policyengine_uk.utils.supplied_inputs import reads_nonderived_value, redefines
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    reads_nonderived_value,
+    redefines,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
 )
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
 # pensioner schemes' general route: the Scottish Carer Supplement (SSI
-# 2012/319 reg 27(1)(j)(xxib)), miscellaneous income, benefits in kind (no
+# 2012/319 reg 27(1)(j)(xxib)), benefits in kind (no
 # scheme counts a payment in kind as earnings), and income from capital:
 # savings interest, other investment income, dividends and the profits of a
 # property business (property_income), such as rent from a property the
@@ -30,7 +34,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
     "benefits_in_kind",
-    *PART_2_OTHER_SOURCES,
+    *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
 
 # The Step 7 charges of ITA 2007 s. 23 that income_tax_charges holds,
@@ -75,10 +79,8 @@ def _release_owned_tax_branch(simulation, name, branch):
             del simulation.branches[name]
 
 
-def income_tax_on_other_counted_income(
-    simulation, period, earnings, uncounted, *, no_earnings_tax=None
-):
-    """Price the residual income using immutable no-earnings relief facts."""
+def no_earnings_tax_facts(simulation, period, earnings, *, no_earnings_tax=None):
+    """Capture immutable no-earnings facts for ordinary and tagged income."""
     facts_name = "council_tax_reduction_other_counted_income_facts"
     while facts_name in simulation.branches or facts_name == simulation.branch_name:
         facts_name += "_"
@@ -102,6 +104,16 @@ def income_tax_on_other_counted_income(
         }
     finally:
         _release_owned_tax_branch(simulation, facts_name, facts)
+    return available_tax, reliefs
+
+
+def income_tax_on_other_counted_income(
+    simulation, period, earnings, uncounted, *, no_earnings_tax=None
+):
+    """Price the residual income using immutable no-earnings relief facts."""
+    available_tax, reliefs = no_earnings_tax_facts(
+        simulation, period, earnings, no_earnings_tax=no_earnings_tax
+    )
 
     name = "council_tax_reduction_other_counted_income"
     while name in simulation.branches or name == simulation.branch_name:
@@ -137,6 +149,13 @@ def pensioner_income_tax_inputs(person, period, parameters, counted):
     )
     inputs = dict.fromkeys(excluded, np.zeros(person.count))
     inputs.update(retained_receipts(person, period, counted))
+    if counted:
+        # Only the trust share can be excluded. Keep the rest in its
+        # original tax base, where the trading allowance can still apply.
+        inputs["miscellaneous_income"] = (
+            person("legacy_benefits_miscellaneous_income", period)
+            + counted["miscellaneous_income"]
+        )
     return inputs
 
 
@@ -148,12 +167,13 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "The person's income tax before the winter fuel payment charge if nobody in "
         "the simulation had employed earnings (employment income and statutory sick, "
         "maternity and paternity pay), self-employment income, or the income sources "
-        "this tax calculation excludes: the Scottish Carer Supplement, miscellaneous "
-        "income, benefits in kind, savings interest, other investment income, "
+        "this tax calculation excludes: the Scottish Carer Supplement, benefits in "
+        "kind, savings interest, other investment income, "
         "dividends and the profits of a property business (property_income), with "
         "the finance-cost reduction that goes with them. On the pensioner general "
         "route, the formula retains the counted share of each Part 2 receipt in its "
-        "original source above £10,000 of combined Part 2 capital. It excludes any "
+        "original source above £10,000 of combined Part 2 capital. It keeps "
+        "miscellaneous income outside Part 2 at any capital value. It excludes any "
         "separate disregard from those shares in matching order, then from the "
         "tagged pension. England Sch 1 para 17(13), Wales Sch 1 para 11(13) and "
         "Scotland reg 31(12) require tax on income taken into account to be "
@@ -170,9 +190,10 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "pensioner schemes count, with the uncounted income above it. The formula "
         "subtracts the calculated tax on excluded receipts and charges from tax "
         "without earnings for units with Part 2 income. This keeps supplied tax in "
-        "the actual assessment. For other units, the formula first removes earnings "
-        "using Pension Credit's existing top-slice convention. Before it then "
-        "removes uncounted income and charges, it retains the Personal Allowance, "
+        "the actual assessment. The formula first removes earnings using Pension "
+        "Credit's existing top-slice convention. Before excluding receipts in "
+        "either comparison or uncounted income and charges for other units, it "
+        "retains the Personal Allowance, "
         "the total-income test for Pension Tax Allowance, and the Marriage Allowance "
         "entitlement of that no-earnings baseline. Removing disregarded income "
         "cannot create an extra income-tested relief. Tax bases, the allocation of "
@@ -180,11 +201,11 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "property-profit-linked relief disappears with that profit. The result "
         "cannot exceed the tax payable on the no-earnings baseline after excluding "
         "the Step 7 charges. This also prevents removal of a property credit from "
-        "increasing the deduction beyond the tax actually payable. The branch "
-        "preserves explicit stored inputs and is dropped afterwards. It is built "
-        "only when someone has uncounted income or a charge; otherwise the formula "
-        "reuses Pension Credit's tax without earnings. This does not change Pension "
-        "Credit's earnings attribution."
+        "increasing the deduction beyond the tax actually payable. The private "
+        "branches preserve explicit stored inputs and release their stored arrays "
+        "afterwards. Each claim with nothing to exclude retains its supplied or "
+        "calculated no-earnings assessment. This does not change Pension Credit's "
+        "earnings attribution."
     )
     definition_period = YEAR
     unit = GBP
@@ -213,10 +234,34 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
-        if not any((person(variable, period) != 0).any() for variable in zeroed):
-            return person("pension_credit_income_tax_without_earnings", period)
         benunit = person.simulation.populations["benunit"]
+        members = person("is_council_tax_reduction_applicant_or_partner", period)
+
+        # With no self-employment in the claim, removing wages already removes
+        # all earnings. Keep that tax even if another unit has self-employment.
+        # A supplied assessment without any earnings takes precedence.
+        tax_name = "pension_credit_income_tax_without_earnings"
+        actual = person(tax_name, period)
+        self_employed = person("self_employment_income", period) != 0
+        if self_employed.any() and not is_supplied_input(
+            person, tax_name, period, actual
+        ):
+            actual = where(
+                benunit.project(benunit.any(members & self_employed)),
+                actual,
+                person("pension_credit_income_tax_without_employment_income", period),
+            )
+
+        zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
+        sources = zeroed + ["part_2_capital_income"]
+        has_source = members & np.logical_or.reduce(
+            [person(variable, period) != 0 for variable in sources]
+        )
+        if not has_source.any():
+            return actual
+        # Keep the tax as it stands, supplied or calculated, for a unit with
+        # nothing to leave out. Partners stay together for Marriage Allowance.
+        recalculated = benunit.project(benunit.any(has_source))
         counted, _ = ctr_part_2_income(benunit, period)
         if counted:
             # Include both partners for Marriage Allowance and fully excluded
@@ -224,20 +269,26 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             # branches, then apply just the difference to the original tax.
             tagged = benunit.project(
                 benunit("council_tax_reduction_pensioner", period)
-                & benunit.any(
-                    person("is_council_tax_reduction_applicant_or_partner", period)
-                    & (person("part_2_capital_income", period) > 0)
-                )
+                & benunit.any(members & (person("part_2_capital_income", period) > 0))
             )
             earnings = employed_earnings_sources(parameters, period) + [
                 "self_employment_income"
             ]
-            full = calculated_tax(
-                person, period, dict.fromkeys(earnings, np.zeros(person.count))
+            _, reliefs = no_earnings_tax_facts(
+                person.simulation,
+                period,
+                earnings,
+                no_earnings_tax=pc_no_earnings_tax_to_reuse(person, period),
             )
+            # Both comparisons use the same no-earnings entitlement facts.
+            # Excluding a receipt must not revive an income-tested relief.
+            reliefs["marriage_allowance_reduction_at_stake"] = np.zeros(person.count)
+            full_inputs = dict.fromkeys(earnings, np.zeros(person.count))
+            full_inputs.update(reliefs)
+            full = calculated_tax(person, period, full_inputs)
             inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
+            inputs.update(reliefs)
             retained = calculated_tax(person, period, inputs)
-            actual = person("pension_credit_income_tax_without_earnings", period)
             adjusted = max_(0, actual - (full - retained))
             if tagged.all():
                 return adjusted
@@ -250,4 +301,5 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             zeroed,
             no_earnings_tax=pc_no_earnings_tax_to_reuse(person, period),
         )
-        return where(tagged, adjusted, ordinary) if counted else ordinary
+        tax = where(tagged, adjusted, ordinary) if counted else ordinary
+        return where(recalculated, tax, actual)
