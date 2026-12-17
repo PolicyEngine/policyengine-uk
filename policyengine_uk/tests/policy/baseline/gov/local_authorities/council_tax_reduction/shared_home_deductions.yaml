@@ -65,6 +65,34 @@
     council_tax_reduction: 1_108.40
     merton_council_tax_reduction_non_dep_deductions: [0, 691.60, 0]
 
+- name: A lodger pays one of two Merton owners who can both claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *owners_people
+      student:
+        age: 35
+        is_household_head: true
+        council_tax_reduction_liable_person: true
+      lodger: *lodger
+    benunits:
+      <<: *owner_units
+      lodger:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        <<: *merton
+        members: [student, owner, lodger]
+  output:
+    # Para 9(2)(e) excludes the lodger only for the head, whom they pay.
+    # Each owner claims £1,800 / 2. The other owner bears the whole para
+    # 30(2)(c) deduction: £900 - 52 × £13.30 = £208.40.
+    simulated_council_tax_reduction_benunit: [900, 208.40, 0]
+    merton_council_tax_reduction_non_dep_deductions: [0, 691.60, 0]
+    council_tax_reduction: 1_108.40
+
 - name: A spouse liable only by marriage shares the Merton bill but not the deduction
   period: 2026
   absolute_error_margin: 0.01
