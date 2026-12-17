@@ -78,3 +78,23 @@
     # ceiling 60% x 525,000 = 315,000 (paragraph 12(a)).
     firm_film_studio_rates_relief: 220_000
     firm_business_rates: 315_000
+
+- name: The ceiling applies to each studio
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 130_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 110_000
+    firm_rateable_value_march_2026: 65_000
+    firm_is_film_studio: true
+  output:
+    # Guidance paragraphs 8, 12 and 14: a ceiling for each hereditament.
+    # Studios of 110,000 and 20,000, earlier values 55,000 and 10,000.
+    # Gross 52,800 and 8,640, supplement 1,100 and 200; transitional relief
+    # leaves 39,682.50 and 5,239.50. Ceilings 60% x 53,900 = 32,340 and
+    # 60% x 8,840 = 5,304. Relief 7,342.50 on the first; the second is
+    # already under its ceiling. One ceiling on the total would give 7,278.
+    firm_film_studio_rates_relief: 7_342.5
+    firm_business_rates: 37_579.5

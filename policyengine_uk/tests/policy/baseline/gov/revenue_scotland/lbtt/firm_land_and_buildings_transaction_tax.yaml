@@ -59,3 +59,70 @@
     # The LBTT scales start on 1 April 2015, and Stamp Duty Land Tax in
     # Scotland before then is not modelled.
     firm_property_transaction_tax: [0]
+
+# A lease premium loses the nil rate band where the relevant rent is at least
+# gov.revenue_scotland.lbtt.lease_premium_nil_band_rent_limit (£1,000; 2013
+# Act Sch 19 para 9(2)), and is charged from the next band.
+- name: Case 6, a lease premium with £25,000 relevant rent loses the nil rate band.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_non_residential_consideration: [100_000]
+    # £25,000 a year for five years, discounted at 3.5%: 112,876.31.
+    firm_non_residential_lease_npv: [112_876.31]
+    firm_non_residential_lease_annual_rent: [25_000]
+    firm_n_non_residential_purchases: [1]
+  output:
+    # Premium: 1% x 100,000 = 1,000 with no nil rate band.
+    # Rent: 112,876.31 is below the £150,000 nil rate band, so 0.
+    firm_land_and_buildings_transaction_tax: [1_000]
+    firm_property_transaction_tax: [1_000]
+
+- name: Case 7, relevant rent at the £1,000 limit, just below it, and no rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [100_000, 100_000, 100_000]
+    firm_non_residential_lease_annual_rent: [1_000, 999, 0]
+  output:
+    # At the limit: 1% x 100,000. Below it and with no rent the premium is
+    # within the nil rate band.
+    firm_land_and_buildings_transaction_tax: [1_000, 0, 0]
+
+- name: Case 8, consideration above the nil rate band, with and without rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [1_000_000, 1_000_000]
+    firm_non_residential_lease_annual_rent: [25_000, 0]
+  output:
+    # With rent: 1% x 250,000 + 5% x 750,000 = 40,000.
+    # Without rent (a purchase): 1% x 100,000 + 5% x 750,000 = 38,500.
+    firm_land_and_buildings_transaction_tax: [40_000, 38_500]
+
+- name: Case 9, the rent limit applies to the average rent per transaction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [200_000, 200_000]
+    firm_non_residential_lease_annual_rent: [1_998, 2_000]
+    firm_n_non_residential_purchases: [2, 2]
+  output:
+    # Two premiums of 100,000: rent of 999 each keeps the nil rate band;
+    # rent of 1,000 each removes it, 2 x 1% x 100,000 = 2,000.
+    firm_land_and_buildings_transaction_tax: [0, 2_000]
+
+- name: Case 10, before 2019 the premium is charged at the 3% next band.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_non_residential_consideration: [100_000]
+    firm_non_residential_lease_annual_rent: [25_000]
+  output:
+    # 3% x 100,000 = 3,000.
+    firm_land_and_buildings_transaction_tax: [3_000]

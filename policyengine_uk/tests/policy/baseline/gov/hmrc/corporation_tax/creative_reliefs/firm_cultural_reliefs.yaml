@@ -22,7 +22,7 @@
     firm_cultural_surrenderable_loss: [800_000, 800_000, 800_000, 800_000, 800_000, 0]
     firm_cultural_payable_credit: [320_000, 360_000, 360_000, 100_000, 80_000, 0]
 
-- name: The loss after the deduction, less other profits of the year
+- name: The loss after the deduction, kept from other profits of the year
   period: 2027
   absolute_error_margin: 1
   input:
@@ -32,14 +32,18 @@
     firm_taxable_trading_profit: [500_000, 500_000, 1_000_000]
     firm_non_trading_profits: [0, 100_000, 0]
   output:
-    # 1: 500,000 - 800,000: a loss of 300,000; 40% = 120,000.
-    # 2: 100,000 of it is set against other profits (a model assumption):
-    #    200,000 surrendered, 80,000.
+    # 1: 500,000 - 800,000: a loss of 300,000, all from the deduction;
+    #    40% = 120,000. It is not a loss for the rest of the tax.
+    # 2: the same loss cannot be set against the 100,000 of other profits
+    #    (s.1217MB(3)): 300,000 surrendered, 120,000. Tax on 100,000:
+    #    25,000 - 3/200 x 150,000 = 22,750; net 22,750 - 120,000 = -97,250.
     # 3: profit 200,000 after the deduction: no loss, no credit; the
     #    deduction cuts the profit.
-    firm_cultural_surrenderable_loss: [300_000, 200_000, 0]
-    firm_cultural_payable_credit: [120_000, 80_000, 0]
-    firm_profits_before_patent_box: [-300_000, -200_000, 200_000]
+    firm_cultural_surrenderable_loss: [300_000, 300_000, 0]
+    firm_cultural_payable_credit: [120_000, 120_000, 0]
+    firm_profits_before_patent_box: [0, 100_000, 200_000]
+    corporation_tax: [0, 22_750, 49_250]
+    firm_only_tax: [-120_000, -97_250, 49_250]
 
 - name: From 2025-26 in the model
   period: 2025
@@ -76,7 +80,7 @@
     firm_cultural_additional_deduction: 0
     firm_cultural_payable_credit: 0
 
-- name: Less loss surrendered as group relief; and the credit comes off the tax totals
+- name: Group relief does not reduce the loss; and the credit comes off the tax totals
   period: 2027
   absolute_error_margin: 1
   input:
@@ -86,13 +90,15 @@
     firm_taxable_trading_profit: [500_000, -200_000]
     firm_trading_loss_surrendered: [100_000, 0]
   output:
-    # 1: loss 300,000, less 100,000 surrendered to the group: 200,000; 40%.
+    # 1: loss 300,000, all from the deduction, so none of it can be
+    #    surrendered as group relief (s.1217MB(3)), and the 100,000 group
+    #    surrender input does not reduce it: 300,000; 40% = 120,000.
     # Both make a loss after the deduction, so no corporation tax: each
     # total is minus the credit paid.
-    firm_cultural_surrenderable_loss: [200_000, 800_000]
-    firm_cultural_payable_credit: [80_000, 320_000]
-    firm_only_tax: [-80_000, -320_000]
-    firm_tax: [-80_000, -320_000]
+    firm_cultural_surrenderable_loss: [300_000, 800_000]
+    firm_cultural_payable_credit: [120_000, 320_000]
+    firm_only_tax: [-120_000, -320_000]
+    firm_tax: [-120_000, -320_000]
 
 - name: The deduction comes off trading profit for Patent Box
   period: 2027
@@ -126,3 +132,29 @@
     firm_rd_payable_credit: 0
     firm_cultural_surrenderable_loss: 300_000
     firm_cultural_payable_credit: 120_000
+
+- name: Loss from the deduction cannot shelter other profits
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING, THEATRE_TOURING]
+    firm_creative_core_expenditure: [500_000, 500_000]
+    firm_creative_uk_core_expenditure: [500_000, 500_000]
+    firm_taxable_trading_profit: [0, -50_000]
+    firm_non_trading_profits: [100_000, 100_000]
+  output:
+    # CTA 2009 s.1217MB(3): loss attributable to the additional deduction
+    # cannot be set against other profits. Deduction min(500,000, 80% x
+    # 500,000) = 400,000.
+    # 1: the whole 400,000 loss comes from the deduction, so the 100,000
+    #    other profits are taxed: 25% x 100,000 less marginal relief
+    #    3/200 x (250,000 - 100,000) = 22,750. Credit 45% x 400,000 =
+    #    180,000; net 22,750 - 180,000 = -157,250.
+    # 2: loss 450,000, of which 400,000 from the deduction. The other
+    #    50,000 shelters other profits, leaving 50,000 at 19%: 9,500.
+    #    Credit 180,000; net -170,500.
+    firm_cultural_surrenderable_loss: [400_000, 400_000]
+    firm_cultural_payable_credit: [180_000, 180_000]
+    firm_profits_before_patent_box: [100_000, 50_000]
+    corporation_tax: [22_750, 9_500]
+    firm_only_tax: [-157_250, -170_500]
