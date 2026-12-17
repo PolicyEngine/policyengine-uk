@@ -801,3 +801,111 @@
     LHA_allowed_bedrooms: [2]
     lha_renter_has_non_dependant: [false]
     is_lha_shared_accommodation_rate_specified_renter: [false]
+
+- name: Jo stays with Ava while Kim goes with Noor to Ben's claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: {<<: *ava, age: 34}
+      ben: *ben
+      noor: {<<: *ben_first, age: 23, is_parent: true}
+      jo: {<<: *kim, age: 15, is_male: true, householder_relationship: PARENT}
+      kim: {<<: *kim, age: 5, is_male: false}
+    benunits:
+      a: {<<: *a, members: [ava, noor, jo, kim]}
+      b: *solo
+    households:
+      home: {<<: *large, members: [ava, ben, noor, jo, kim]}
+  output:
+    # Reg 4 and Sch 4 paras 9(1)(b), 9(2)(g), 10, 14, 22 and 28.
+    # Ava and Jo get two rooms at £905 × 12 = £10,860. Ben, Noor and
+    # Kim get three at £1,200 × 12 − £96.55 × 12 = £13,241.40.
+    uc_housing_costs_element: [10_860, 13_241.40]
+    LHA_allowed_bedrooms: [2, 3]
+    uc_non_dependant_claim: [0, 0, 2, 0, 2]
+
+- name: Pat is a qualifying young person and follows Noor with her baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *ava45
+      noor: {<<: *parent, age: 40, dla_sc_category: MIDDLE}
+      pat: {<<: *kim, age: 17, current_education: UPPER_SECONDARY, is_parent: true}
+      baby: {<<: *kim, age: 0}
+    benunits:
+      a: *a
+      n: {<<: *n, members: [noor, pat, baby]}
+    households:
+      home: {<<: *home, members: [ava, noor, pat, baby], rent: 20_000}
+  output:
+    # Regs 4–5 and Sch 4 paras 9(2)(g), 10, 16(2)(a),(c) and 22.
+    # Ava, Noor, Pat and the baby get four rooms at £1,550 × 12 = £18,600.
+    # Noor receives middle-rate DLA care and both children are under 21.
+    uc_housing_costs_element: [18_600, 0]
+    LHA_allowed_bedrooms: [4, 3]
+    uc_non_dependant_claim: [0, 1, 1, 1]
+
+- name: Ben pays Ava and cannot count her close relative Kim with Noor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *older
+      ben: *paying
+      noor: {<<: *ben_first, age: 28, is_parent: true, householder_relationship: NOT_CLOSE_RELATIVE}
+      kim: {<<: *kim, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      a: {<<: *a, members: [ava, noor, kim]}
+      b: *solo
+    households:
+      home: *large
+  output:
+    # Sch 4 paras 9(2)(e),(g), 10, 14 and 22. Kim belongs to the payee's
+    # household. Ben and Noor get £905 × 12 − £96.55 × 12 = £9,701.40.
+    benunits:
+      b: {uc_housing_costs_element: 9_701.40, LHA_allowed_bedrooms: 2, uc_non_dep_deductions: 1_158.60}
+    uc_non_dependant_claim: [0, 0, 2, 0]
+
+- name: Ben owes no contribution when Ava is listed before her absent child
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &joint_tenants
+    people:
+      ava: *ava45
+      kim: *kim
+      ben: &ben40 {<<: *ben, age: 40}
+      noor: *parent
+      gran: *gran
+    benunits: &joint_units
+      a: {<<: *a, members: [ava, kim]}
+      b: *solo
+      n: *n
+      g: *g
+    households:
+      home: *home
+      away: {<<: *home, members: [gran, kim], tenure_type: OWNED_OUTRIGHT, rent: 0}
+  output: &ben_share
+    # Reg 4(7) and Sch 4 paras 9–11, 13–14 and 24. Ava counts Noor
+    # while Kim stays with Gran. Ben gets £12,000 / 2 − £0 = £6,000.
+    benunits:
+      b: {uc_housing_costs_element: 6_000}
+    uc_non_dep_deductions: [1_158.60, 0, 0, 0]
+
+- name: Ben owes no contribution when Ava's absent child is listed first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *joint_tenants
+    people:
+      kim: *kim
+      ava: *ava45
+      ben: *ben40
+      noor: *parent
+      gran: *gran
+    benunits:
+      <<: *joint_units
+      a: {<<: *a, members: [kim, ava]}
+  # Sch 4 paras 9–11, 13–14 and 24. Ben still gets £12,000 / 2 = £6,000.
+  output: *ben_share

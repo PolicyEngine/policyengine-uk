@@ -31,15 +31,24 @@ def claim_target(benunit, period):
 def child_responsibility(person, period):
     """Pair each group of children with the adults responsible for them."""
     claimant = person("is_uc_assessed_claimant", period)
-    parent = person("is_parent", period)
-    # Reg 4. Use the claimant and partner unless only other adults are
-    # marked as parents. A placement for adoption identifies the adopter
-    # as the claimant or partner even in that case (reg 4A(1)(c)).
+    # Regs 4–5. A dependent young parent follows the adult responsible
+    # for them. A young claimant or a parent heading their own unit can
+    # still be responsible for a child.
+    young = person("is_child_or_qualifying_young_person_for_universal_credit", period)
+    parent = person("is_parent", period) & (
+        ~young | claimant | ~person.benunit.any(claimant)
+    )
     other_parent = person.benunit.any(parent) & ~person.benunit.any(parent & claimant)
-    placed = person("is_placed_for_adoption", period)
-    yield ~placed, where(other_parent, parent, claimant)
-    if placed.any():
-        yield placed, claimant
+    # Regs 4 and 4A(1)(c). A child's own relationship to the claimant
+    # takes precedence over another adult's parent flag.
+    relationship = person("householder_relationship", period)
+    own = person("is_placed_for_adoption", period) | (
+        (relationship == relationship.possible_values.PARENT)
+        & person.benunit.any(claimant & person("is_resolved_household_head", period))
+    )
+    yield ~own, where(other_parent, parent, claimant)
+    if own.any():
+        yield own, claimant
 
 
 def sum_by_claim(benunit, period, values, local=None):
@@ -80,13 +89,20 @@ class uc_non_dependant_claim(Variable):
         "One-based position of the benefit unit in this household. Zero or "
         "a position beyond the last unit means no non-dependant claim. "
         "Each person follows their first eligible treatment. Children "
-        "and qualifying young people follow the responsible adult. If two "
-        "parents go to different claims the model assumes the earlier unit."
+        "and qualifying young people follow the responsible adult where "
+        "the claim can count them. A child whose householder_relationship "
+        "is PARENT stays with the householder if the householder is a "
+        "claimant in that unit. A child placed for adoption stays with "
+        "the adopter. Otherwise the model assumes the claimant and partner "
+        "are responsible unless only other adults are marked as parents. "
+        "If parents go to different claims, the model uses the earliest "
+        "of those claims that can count the child."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4A",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
     )
@@ -140,9 +156,20 @@ class uc_non_dependant_claim(Variable):
             claim[choose] = slot + 1
             best[choose] = priority[choose]
 
-        # Para 9(2)(g). The earlier unit breaks a split-parent tie.
+        # Para 9(2)(e),(g). A child in the payee's household can follow
+        # only a responsible adult whose claim does not pay the householder.
+        assigned = claim > 0
+        lodger = np.zeros_like(assigned)
+        lodger[assigned] = lodging[order[start[assigned] + claim[assigned] - 1]]
         for children, responsible in child_responsibility(person, period):
-            first = person.benunit.min(where(responsible & (claim > 0), claim, np.inf))
+            candidates = where(responsible & assigned, claim, np.inf)
+            first = person.benunit.min(candidates)
+            if lodger.any():
+                first = where(
+                    payee_household,
+                    person.benunit.min(where(lodger, np.inf, candidates)),
+                    first,
+                )
             claim = where(
                 child & ~claimant & children & np.isfinite(first), first, claim
             )

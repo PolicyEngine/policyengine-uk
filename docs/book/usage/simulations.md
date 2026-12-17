@@ -732,11 +732,15 @@ If a child is temporarily away, the model uses the claimant's home to locate
 the family's claim.
 
 Give explicit claimant roles and mark the non-dependant `is_parent` when
-recorded with their children in a renter's unit. Otherwise, or if the claimant
-or partner is marked too, the child stays with the unit's claimant and partner.
-When parents count in different claims, the model assumes the child follows
-the earlier unit. A child marked `is_placed_for_adoption` stays with the
-adopter. The same rules identify who qualifies for the
+recorded with their children in a renter's unit. If the householder is a
+claimant in that unit, set `householder_relationship: PARENT` on their own
+child to keep the child with them. A child marked `is_placed_for_adoption`
+stays with the adopter. Otherwise the model assumes the claimant and partner
+are responsible unless only other adults are marked as parents. A qualifying
+young person who is a dependant follows the responsible adult along with
+their own child. When parents count in different claims, the child follows
+the earliest of those claims that can count them. The same rules identify
+who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
 
 When a renter owes rent to someone in the home,

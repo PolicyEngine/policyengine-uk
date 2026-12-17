@@ -31,10 +31,18 @@ def housing_claims(benunit, period):
         & benunit("would_claim_uc_housing_costs_element", period)
         & ~benunit("in_specified_or_temporary_accommodation", period)
     )
-    renting = benunit("benunit_is_renting", period)
+    # Para 11. When a family spans two homes, use the same home for
+    # tenure as for the claim. Otherwise keep the family's own tenure.
+    home = claim_home(benunit, period)
+    household = benunit.simulation.populations["household"]
+    split = benunit.any(household.members_entity_id != benunit.project(home))
+    renting = where(
+        split,
+        household("is_renting", period)[home],
+        benunit("benunit_is_renting", period),
+    )
     # Keep indicative size and deduction calculations in owner-occupied
     # homes, but an owner cannot take a tenant's non-dependants.
-    home = claim_home(benunit, period)
     has_tenant = np.bincount(home, weights=liable & renting) > 0
     direct = liable & claims & (renting | ~has_tenant[home])
     # Sch 2 para 5. A barred payment creates no lodging liability under
