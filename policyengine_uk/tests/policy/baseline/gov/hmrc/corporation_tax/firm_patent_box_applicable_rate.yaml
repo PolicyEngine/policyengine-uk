@@ -18,3 +18,75 @@
     firm_patent_box_deduction: [18_000]
     firm_taxable_profit: [37_000]
     corporation_tax: [7_030]
+
+# The small profits test reads taxable total profits (s.357A(3)(a); s.18A;
+# s.18L), which are after group relief and losses brought forward (s.4(2)),
+# taken before the Patent Box deduction (CIRD201020).
+- name: Group relief brings profits under the lower limit, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: [100_000]
+    firm_relevant_ip_profits: [30_000]
+    firm_group_relief_claimed: [60_000]
+  output:
+    # Before the deduction, 100,000 - 60,000 = 40,000 is under the 50,000
+    # lower limit, so AR is 19%: 30,000 x 9/19 = 14,210.53. Taxable profits
+    # are 100,000 - 14,210.53 - 60,000 = 25,789.47, and 19% of that = 4,900.
+    firm_patent_box_applicable_rate: [0.19]
+    firm_patent_box_deduction: [14_210.53]
+    firm_group_relief: [60_000]
+    firm_taxable_profit: [25_789.47]
+    corporation_tax: [4_900]
+
+- name: Losses brought forward bring profits under the lower limit, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: [100_000]
+    firm_relevant_ip_profits: [30_000]
+    firm_losses_brought_forward: [60_000]
+  output:
+    # Before the deduction, losses of 60,000 are all used (under the £5m
+    # deductions allowance), leaving 40,000, so AR is 19%. After the
+    # deduction of 14,210.53, losses still use 60,000: taxable profits
+    # 25,789.47, and 19% of that = 4,900.
+    firm_patent_box_applicable_rate: [0.19]
+    firm_patent_box_deduction: [14_210.53]
+    firm_losses_used: [60_000]
+    firm_taxable_profit: [25_789.47]
+    corporation_tax: [4_900]
+
+- name: Group relief for carried-forward losses brings profits under the lower limit, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: [100_000]
+    firm_relevant_ip_profits: [30_000]
+    firm_group_relief_for_carried_forward_losses_claimed: [60_000]
+  output:
+    # Part 5A relief of 60,000 is within the relevant maximum, so profits
+    # before the deduction are 40,000 and AR is 19%, as above.
+    firm_patent_box_applicable_rate: [0.19]
+    firm_patent_box_deduction: [14_210.53]
+    firm_group_relief_for_carried_forward_losses: [60_000]
+    firm_taxable_profit: [25_789.47]
+    corporation_tax: [4_900]
+
+- name: Group relief that leaves profits above the lower limit changes nothing, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: [200_000]
+    firm_relevant_ip_profits: [30_000]
+    firm_group_relief_claimed: [60_000]
+  output:
+    # 200,000 - 60,000 = 140,000 is above the lower limit, so AR is 25%:
+    # 30,000 x 15/25 = 18,000. Taxable profits 200,000 - 18,000 - 60,000 =
+    # 122,000; marginal relief 3/200 x (250,000 - 122,000) = 1,920; tax
+    # 25% x 122,000 - 1,920 = 28,580.
+    firm_patent_box_applicable_rate: [0.25]
+    firm_patent_box_deduction: [18_000]
+    firm_taxable_profit: [122_000]
+    firm_marginal_relief: [1_920]
+    corporation_tax: [28_580]
