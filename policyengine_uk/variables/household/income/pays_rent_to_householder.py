@@ -33,8 +33,8 @@ def personal_rent_amounts(person, period):
     return net, paid, accounted_for
 
 
-def householder_rent_amounts(benunit, period):
-    """Separate each family's external rent from members' lodging liabilities."""
+def householder_rent_pence(benunit, period):
+    """Separate the family's external rent from personal lodging bills in pence."""
     person = benunit.members
     share = benunit("share_of_household_rent", period)
     landlord_rent = where(
@@ -73,7 +73,7 @@ def householder_rent_amounts(benunit, period):
         personal = personal + amounts * benunit.project(1 - fraction)
         balance = max_(0, balance - total)
     personal = where(benunit.project(family_split), max_(0, paid), personal)
-    return landlord_pence / 100, personal / 100
+    return landlord_pence, personal
 
 
 class pays_rent_to_householder(Variable):
@@ -122,11 +122,16 @@ class pays_rent_to_householder(Variable):
             # rent appears in personal_rent or, without an allocation to
             # people, in the family total above its external rent.
             benunit = person.simulation.populations["benunit"]
-            external, personal = householder_rent_amounts(benunit, period)
-            unallocated = (benunit.sum(personal) == 0) & (
-                benunit("benunit_rent", period) > external
+            external, personal = householder_rent_pence(benunit, period)
+            # Compare whole pence so storing a share in single precision
+            # cannot create an unpaid lodging bill.
+            gross = exact_pence(benunit("benunit_rent", period))
+            unallocated = (np.rint(benunit.sum(personal)) == 0) & (
+                np.rint(gross) > np.rint(external)
             )
-            liable = liable | (known & ((personal > 0) | benunit.project(unallocated)))
+            liable = liable | (
+                known & ((np.rint(personal) > 0) | benunit.project(unallocated))
+            )
         claimant_or_partner = person("is_claimant_or_partner", period)
         # HB Regs 2006 reg 8(1)(b): the partner of a liable person is liable.
         partner_liable = person.benunit.any(liable & claimant_or_partner)

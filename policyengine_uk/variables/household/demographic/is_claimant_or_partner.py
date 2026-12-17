@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
 class is_claimant_or_partner(Variable):
@@ -58,9 +57,6 @@ class is_claimant_or_partner(Variable):
       adult is, that adult is the partner whatever the age gap (for example an
       unflagged grandparent head with a flagged daughter is read as a couple).
       Supply this variable for such households.
-    - On an age tie the model prefers a named tenant, then the highest
-      person ID. A supplied family head still takes precedence. Supply
-      the couple directly if the co-tenant is unrelated.
     - Any further adults are neither claimant nor partner.
     """
 
@@ -80,24 +76,14 @@ class is_claimant_or_partner(Variable):
         age = person("age", period)
         adult = person("is_hbai_adult", period)
         is_head = person("is_benunit_head", period)
-        # Default liability depends on this couple. Rank only by supplied
-        # tenancy information and use the same tie-break in every family.
-        tenant = supplied_input(person, "is_liable_for_household_rent", period)
-        keys = (person.ids, age) if tenant is None else (person.ids, tenant, age)
-        priority = np.lexsort(keys)[::-1].argsort()
-        # The default head is the eldest by input order on an age tie.
-        # Only an explicit head takes priority over the stable ranking.
-        is_head = is_head & is_supplied_input(
-            person, "is_benunit_head", period, is_head
-        )
         head_is_adult = person.benunit.any(is_head & adult)
         eldest_adult = adult & (
-            person.get_rank(person.benunit, priority, condition=adult) == 0
+            person.get_rank(person.benunit, -age, condition=adult) == 0
         )
         # With more than one head (malformed input), the eldest adult head.
         adult_head = is_head & adult
         eldest_adult_head = adult_head & (
-            person.get_rank(person.benunit, priority, condition=adult_head) == 0
+            person.get_rank(person.benunit, -age, condition=adult_head) == 0
         )
         claimant = where(head_is_adult, eldest_adult_head, eldest_adult)
         claimant_age = person.benunit.max(where(claimant, age, -np.inf))
@@ -109,7 +95,7 @@ class is_claimant_or_partner(Variable):
             claimant_is_parent
         )
         parent_couple = other_parent & (
-            person.get_rank(person.benunit, priority, condition=other_parent) < 2
+            person.get_rank(person.benunit, -age, condition=other_parent) < 2
         )
         gap = claimant_age - age
         large_gap = gap >= p.minimum_age_gap
@@ -123,7 +109,5 @@ class is_claimant_or_partner(Variable):
         )
         other_adult = adult & ~claimant & ~presumed_child
         pool = where(person.benunit.any(other_parent), other_parent, other_adult)
-        partner = pool & (
-            person.get_rank(person.benunit, priority, condition=pool) == 0
-        )
+        partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
         return where(parents_are_couple, parent_couple, claimant | partner)

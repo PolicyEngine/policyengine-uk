@@ -148,19 +148,20 @@
       lodgers: {members: [pat, lee, kim]}
     households:
       home: {<<: *council, members: [alex, pat, lee, kim]}
-  output: &couple
+  output:
+    # is_claimant_or_partner selects Lee as Pat’s partner by input order.
     # HB reg 8 and UC reg 25. The couple owe £3,000 + £2,000.
     benunits:
       lodgers:
         uc_eligible_rent: 5_000
         housing_benefit_eligible_rent: 5_000
 
-- name: Pat and Lee claim lodging with Kim listed before Lee
+- name: Pat heads the family and Kim is the first of two adults aged 40
   period: 2026
   input:
     people:
       alex: *alex
-      pat: *pat
+      pat: {<<: *pat, is_benunit_head: true}
       kim: *kim
       lee: *partner
     benunits:
@@ -168,5 +169,128 @@
       lodgers: {members: [pat, kim, lee]}
     households:
       home: {<<: *council, members: [alex, pat, kim, lee]}
-  # HB reg 8 and UC reg 25. The same couple owe £3,000 + £2,000.
-  output: *couple
+  output:
+    # HB reg 8 and UC reg 25 cover Pat and Kim's £3,000 + £1,000.
+    is_claimant_or_partner: [true, true, true, false]
+    uc_eligible_rent: [12_000, 4_000]
+    housing_benefit_eligible_rent: [12_000, 4_000]
+
+- name: Pat heads the Cardiff family and Lee alone receives a pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &cardiff
+    people:
+      pat: {age: 45, is_household_head: true, is_benunit_head: true}
+      kim: &cardiff_kim {age: 40}
+      lee: &cardiff_lee {age: 40, private_pension_income: 30_000}
+    benunits:
+      family: {members: [pat, kim, lee], would_claim_uc: false}
+    households:
+      home: {members: [pat, kim, lee], region: WALES, local_authority: CARDIFF, council_tax: 1_800}
+  output: &cardiff_award
+    # WSI 2013/3029 Sch 6 paras 5 and 7. Lee is outside the couple.
+    # The reduction is £1,800 − 52 × £6.70.
+    is_claimant_or_partner: [true, true, false]
+    council_tax_reduction: 1_451.60
+
+- name: The same Cardiff family leaves the benefit unit head unspecified
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *cardiff
+    people:
+      pat: {age: 45, is_household_head: true}
+      kim: *cardiff_kim
+      lee: *cardiff_lee
+  # WSI 2013/3029 Sch 6 paras 5 and 7. Lee’s deduction is £6.70 × 52.
+  output: *cardiff_award
+
+- name: A joint tenant owes her resident sister a part-paid lodging bill
+  period: 2026
+  input: &part_paid
+    people:
+      a: &first_tenant {age: 45, is_household_head: true, is_liable_for_household_rent: true}
+      b: &second_tenant {age: 40, is_liable_for_household_rent: true, rent_paid_as_lodger: 2_600, householder_rent_agreement_type: COMMERCIAL, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      first: {members: [a], share_of_household_rent: 0.5, benunit_rent: 5_200}
+      second: {members: [b], share_of_household_rent: 0.5, benunit_rent: 10_400}
+    households:
+      home: &two_tenants {<<: *council, members: [a, b], rent: 10_400}
+  output:
+    # HB regs 9(1)(b) and 12B(4), UC Sch 2 para 5. Each owes £10,400 ÷ 2
+    # to the council. The sister's £2,600 paid and £2,600 unpaid are excluded.
+    housing_benefit_eligible_rent: [5_200, 5_200]
+    uc_eligible_rent: [5_200, 5_200]
+
+- name: A joint tenant owes an unrelated tenant a part-paid lodging bill
+  period: 2026
+  input:
+    <<: *part_paid
+    people:
+      a: *first_tenant
+      b: {<<: *second_tenant, householder_relationship: NOT_CLOSE_RELATIVE}
+  output:
+    # HB regs 8 and 12B(4), UC reg 25. B owes £5,200 direct and
+    # £2,600 paid + £2,600 unpaid under the commercial agreement.
+    housing_benefit_eligible_rent: [5_200, 10_400]
+    uc_eligible_rent: [5_200, 10_400]
+
+- name: A commercial lodger lives with a joint tenant outside both claims
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *first_tenant, is_claimant_or_partner: true, personal_rent: 3_000}
+      b: {age: 35, is_claimant_or_partner: false, is_liable_for_household_rent: true, personal_rent: 1_000}
+      c: {age: 40, is_claimant_or_partner: true, is_liable_for_household_rent: true, personal_rent: 8_000}
+      sam: {age: 30, is_claimant_or_partner: true, is_liable_for_household_rent: false, personal_rent: 2_000, rent_paid_as_lodger: 2_000, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      first: {members: [a, b]}
+      second: {members: [c]}
+      friend: {members: [sam]}
+    households:
+      home: &four_people {<<: *council, members: [a, b, c, sam]}
+  output:
+    # HB regs 3(2)(e)(i) and 74(5). Sam pays A. B is outside both claims.
+    # C bears 2,040p × 8/9 rounded to 1,813p a week, then multiplied by 52.
+    housing_benefit_non_dep_deductions: [0, 942.76, 0]
+
+- name: A commercial lodger's weekly deduction ends in half a penny for both other tenants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *first_tenant
+      b: &tenant {age: 40, is_liable_for_household_rent: true}
+      c: *tenant
+      sam: {age: 30, is_liable_for_household_rent: false, rent_paid_as_lodger: 2_000, householder_rent_agreement_type: COMMERCIAL, employment_income: 12_480, weekly_hours: 20}
+    benunits:
+      first: {members: [a], share_of_household_rent: 0.5}
+      second: {members: [b], liable_for_share_of_household_rent: true, share_of_household_rent: 0.12652081109925292}
+      third: {members: [c], liable_for_share_of_household_rent: true, share_of_household_rent: 0.37347918890074705}
+      friend: {members: [sam]}
+    households:
+      home: {<<: *four_people, rent: 18_740}
+  output:
+    # HB regs 3(2)(e)(i) and 74(2)(b), (5). Sam pays A and earns £240 a week.
+    # 4,685p × (2,371 or 6,999) ÷ 9,370 gives 1,185.5p or 3,499.5p.
+    # Round each up before multiplying by 52.
+    housing_benefit_non_dep_deductions: [0, 616.72, 1_820, 0]
+
+- name: A commercial classification alone does not cap a Maidstone council tenancy
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *first_tenant
+      b: {<<: *tenant, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      home: {<<: *two_tenants, brma: MAIDSTONE, rent: 24_000.08}
+  output:
+    # UC Sch 4 paras 20 and 35(4). £24,000.08 ÷ 2 leaves nothing due
+    # under the lodging agreement, so the private rent cap does not apply.
+    pays_rent_to_householder: [false, false]
+    uc_housing_costs_element: [12_000.04, 12_000.04]

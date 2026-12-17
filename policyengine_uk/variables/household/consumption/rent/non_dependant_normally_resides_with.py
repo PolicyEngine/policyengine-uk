@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import lower_bound, upper_bound
+from policyengine_uk.utils.single_precision import exact_pence, lower_bound, upper_bound
 from policyengine_uk.variables.household.income._householder_rent import (
     direct_rent_weights,
     hb_tenant_other_than_householder,
@@ -272,7 +272,7 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # HB reg 74(5). A tenant outside the claim still contributes to
     # the denominator. Keep the rents in pence until the weekly charge
     # has been multiplied by the claimant's payment.
-    claim, family, complete = direct_rent_weights(benunit, period)
+    claim, family, complete, weights = direct_rent_weights(benunit, period)
 
     def payment_share(amounts, fraction, occupiers):
         total = household_total_over_families(benunit, family, occupiers)
@@ -285,12 +285,22 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
 
     parts = [payment_share(*part) for part in parts]
     if other_only.any():
-        # Reg 3(2)(e). Only the tenants the lodger does not pay share
-        # this deduction, even if one lives in the head's survey family.
-        other = benunit.any(hb_tenant_other_than_householder(person, period))
-        weight = where(complete, claim, share * claim / max_(family, 1))
-        total = household_total_over_families(benunit, weight, other)
-        parts.append((other_only, other * weight, where(total > 0, total, 1)))
+        # HB regs 3(2)(e)(i) and 74(5). Exclude the host and their partner,
+        # but keep the rent of every other tenant, even outside a claim.
+        other = hb_tenant_other_than_householder(person, period, claimants_only=False)
+        claimant = person("is_claimant_or_partner", period)
+        bill = benunit.household("rent", period)
+        # Recover the rent in pence before dividing the bill among tenants.
+        # Dividing the stored shares directly can lose an exact half penny.
+        rent = where(bill > 0, exact_pence(share * bill), share)
+
+        def payment(tenants):
+            weight = benunit.sum(weights * tenants)
+            return where(complete, weight, rent * weight / max_(family, 1))
+
+        total = household_total_over_families(benunit, payment(other), tenant_family)
+        part = payment(other & claimant)
+        parts.append((other_only, part, where(total > 0, total, 1)))
     return _sum_of_rounded_shares(benunit, parts)
 
 

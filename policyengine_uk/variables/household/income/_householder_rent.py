@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
-    householder_rent_amounts,
+    householder_rent_pence,
     household_total_over_families,
     personal_rent_amounts,
 )
@@ -107,15 +108,13 @@ def joint_tenant_outside_hb_family(person, period):
     )
 
 
-def hb_tenant_other_than_householder(person, period):
-    """The tenant on an HB claim that does not include the person paid."""
+def hb_tenant_other_than_householder(person, period, *, claimants_only=True):
+    """HB reg 3(2)(e)(i) excludes the person paid and their partner."""
     claimant = person("is_claimant_or_partner", period)
     head = person("is_resolved_household_head", period)
-    return (
-        claimant
-        & person("is_liable_for_household_rent", period)
-        & ~person.benunit.any(head & claimant)
-    )
+    host = head | (claimant & person.benunit.any(head & claimant))
+    other = person("is_liable_for_household_rent", period) & ~host
+    return other & claimant if claimants_only else other
 
 
 def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
@@ -213,7 +212,7 @@ def only_landlord_rent_remains(benunit, period, barred):
 
 
 def direct_rent_weights(benunit, period, *, uc_listed=None):
-    """Return the claim's and family's weights and whether they are rent in pence.
+    """Return claim and family weights, completeness and each tenant's weight.
 
     UC Sch 4 paras 24 and 35 count tenants. HB regs 12B(4) and 74(5)
     follow payments across families when they account for the bill.
@@ -255,12 +254,13 @@ def direct_rent_weights(benunit, period, *, uc_listed=None):
         benunit.sum(weights * listed) + own_bill,
         benunit.sum(weights) + own_bill,
         complete,
+        weights,
     )
 
 
 def claim_share_of_direct_rent(benunit, period, *, uc_listed=None):
     """Fraction of the family's direct rent owed by the claim."""
-    claim, family, _ = direct_rent_weights(benunit, period, uc_listed=uc_listed)
+    claim, family, _, _ = direct_rent_weights(benunit, period, uc_listed=uc_listed)
     return claim / where(family > 0, family, 1)
 
 
@@ -270,18 +270,25 @@ def _lodging_rent(benunit, period, gross, uc_listed):
     payer = person("pays_rent_to_householder", period)
     if not payer.any():
         return 0, 0
-    landlord_rent, personal = householder_rent_amounts(benunit, period)
+    landlord_rent, personal = householder_rent_pence(benunit, period)
     total = benunit.sum(personal * payer)
-    # A claimant who owes only lodging owes the unpaid balance too
-    # (HB reg 9 and UC Sch 2 para 5). Another adult's payment can
-    # instead sit alongside the claimant's separate bill.
-    unallocated = max_(0, gross - landlord_rent) * benunit.any(payer)
-    lodging_only = (
-        benunit.any(payer & person("is_claimant_or_partner", period))
-        & (benunit("share_of_household_rent", period) == 0)
-        & ~benunit.any(person("is_liable_for_household_rent", period))
+    # HB regs 8 and 12B(4), UC reg 25. The outstanding balance of a
+    # lodging agreement belongs to that agreement before direct rent is
+    # apportioned. A separate family bill can sit beside another adult's
+    # lodging payment.
+    tenant = benunit.any(person("is_liable_for_household_rent", period)) | (
+        benunit("share_of_household_rent", period) > 0
     )
-    lodging = where((total > 0) & ~lodging_only, min_(gross, total), unallocated)
+    agreement = person("householder_rent_agreement_type", period)
+    known = agreement != agreement.possible_values.UNKNOWN
+    balance_due = where(
+        tenant,
+        benunit.any(payer & known),
+        benunit.any(payer & person("is_claimant_or_partner", period)),
+    )
+    excess = max_(0, exact_pence(gross) - landlord_rent) * benunit.any(payer)
+    lodging = where(balance_due | (total == 0), max_(total, excess), total)
+    lodging = min_(gross, lodging / 100)
     if uc_listed is not None:
         allowed = uc_listed & ~uc_disallowed_householder_rent(person, period)
     else:

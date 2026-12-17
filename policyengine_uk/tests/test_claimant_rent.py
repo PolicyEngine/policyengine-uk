@@ -222,18 +222,17 @@ def test_excluded_lodging_includes_arrears(paid, relative, personal):
     order=st.permutations(("pat", "lee", "kim")),
     named=st.booleans(),
     claimants=st.booleans(),
-    tied=st.booleans(),
 )
-@example(order=["pat", "kim", "lee"], named=True, claimants=False, tied=False)
-def test_rents_are_independent_of_member_and_family_order(
-    order, named, claimants, tied
-):
+@example(order=["pat", "kim", "lee"], named=True, claimants=True)
+def test_rents_are_independent_of_member_and_family_order(order, named, claimants):
     def results(members, reverse):
         people = {"alex": dict(age=50, is_household_head=True)}
         payments = {"pat": 3000, "lee": 2000, "kim": 1000}
+        # Supply the couple when all three adults are the same age.
+        ages = {"pat": 45, "lee": 40, "kim": 25}
         for name in members:
             people[name] = dict(
-                age=45 if name == "pat" and not tied else 40,
+                age=40 if claimants else ages[name],
                 rent_paid_as_lodger=payments[name],
                 householder_rent_agreement_type="COMMERCIAL",
             )
@@ -280,8 +279,8 @@ def test_shared_deductions_follow_personal_rents(payments, working):
     deductions = sim.calculate("housing_benefit_non_dep_deductions", YEAR)
     charge = 4685 if working else 2040
     parts = [charge * rent for rent in payments]
-    # The exact shares exhaust the bill. Independent half-up rounding can
-    # add a penny when two occupiers' shares both end in half a penny.
+    # The exact shares exhaust the bill. Each half penny rounds up
+    # independently, so four claims can add two pence a week.
     rounded = [(2 * part + bill) // (2 * bill) for part in parts]
     np.testing.assert_allclose(
         deductions, np.array([*rounded, 0]) * 52 / 100, atol=0.005
