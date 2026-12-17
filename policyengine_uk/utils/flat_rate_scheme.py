@@ -1,9 +1,10 @@
 """The VAT flat rate scheme (VAT Regulations 1995 Part VIIA).
 
 Who may use it (regs 55L, 55M) and what a member owes (regs 55C(4), 55E,
-55JB, 55K, 55KA). firm_tax_change_total works out the reform's rules at the baseline's
-VAT rates in a branch of the reform with those rates, so these helpers read
-the rates from the parameters they are given.
+55JB, 55K, 55KA). firm_tax_change_total works out the reform's rules at the
+baseline's VAT rates in a branch of the reform with those rates, so these
+helpers read the rates from the parameters they are given, or, in
+flat_rate_liability, from the firm's own simulation.
 """
 
 from fractions import Fraction
