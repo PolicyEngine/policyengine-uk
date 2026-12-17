@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class firm_low_paid_paybill(Variable):
     value_type = float
     entity = Firm
-    label = "Firm paybill of low-paid workers"
+    label = "Firm paybill of low-paid adult workers"
     documentation = (
         "Pay for the hours in firm_low_paid_hours, included in firm_paybill. "
         "Defaults to 0."

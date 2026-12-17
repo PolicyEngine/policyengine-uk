@@ -1,5 +1,6 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_reliefs import reliefs_against_total_profits
 
 
 class firm_group_relief_for_carried_forward_losses(Variable):
@@ -26,22 +27,5 @@ class firm_group_relief_for_carried_forward_losses(Variable):
     )
 
     def formula(firm, period, parameters):
-        p = parameters(period).gov.hmrc.corporation_tax.losses
-        if not p.group_relief_for_carried_forward_losses_applies:
-            return np.zeros(firm.count)
-        profits = max_(
-            firm("firm_profits_before_losses", period)
-            - firm("firm_group_relief", period),
-            0,
-        )
-        allowance = p.deductions_allowance * firm(
-            "firm_deductions_allowance_share", period
-        )
-        relevant_maximum = allowance + p.restriction_rate * max_(profits - allowance, 0)
-        losses_used = firm("firm_losses_used", period)
-        own_fully_used = firm("firm_losses_brought_forward", period) <= losses_used
-        room = max_(min_(relevant_maximum, profits) - losses_used, 0)
-        claimed = max_(
-            firm("firm_group_relief_for_carried_forward_losses_claimed", period), 0
-        )
-        return where(own_fully_used, min_(claimed, room), 0)
+        profits = firm("firm_profits_before_losses", period)
+        return reliefs_against_total_profits(firm, period, parameters, profits)[2]

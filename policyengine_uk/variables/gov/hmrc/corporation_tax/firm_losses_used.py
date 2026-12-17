@@ -1,5 +1,6 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_reliefs import reliefs_against_total_profits
 
 
 class firm_losses_used(Variable):
@@ -23,16 +24,5 @@ class firm_losses_used(Variable):
     )
 
     def formula(firm, period, parameters):
-        p = parameters(period).gov.hmrc.corporation_tax.losses
-        # Part 5 group relief is deducted first (CTA 2010 s.137(4)-(5)).
-        profits = max_(
-            firm("firm_profits_before_losses", period)
-            - firm("firm_group_relief", period),
-            0,
-        )
-        allowance = p.deductions_allowance * firm(
-            "firm_deductions_allowance_share", period
-        )
-        relevant_maximum = allowance + p.restriction_rate * max_(profits - allowance, 0)
-        losses = firm("firm_losses_brought_forward", period)
-        return min_(losses, min_(relevant_maximum, profits))
+        profits = firm("firm_profits_before_losses", period)
+        return reliefs_against_total_profits(firm, period, parameters, profits)[1]

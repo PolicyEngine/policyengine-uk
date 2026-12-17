@@ -1,5 +1,6 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_reliefs import reliefs_against_total_profits
 
 
 class firm_group_relief(Variable):
@@ -27,6 +28,5 @@ class firm_group_relief(Variable):
     )
 
     def formula(firm, period, parameters):
-        claimed = max_(firm("firm_group_relief_claimed", period), 0)
-        profits = max_(firm("firm_profits_before_losses", period), 0)
-        return min_(claimed, profits)
+        profits = firm("firm_profits_before_losses", period)
+        return reliefs_against_total_profits(firm, period, parameters, profits)[0]
