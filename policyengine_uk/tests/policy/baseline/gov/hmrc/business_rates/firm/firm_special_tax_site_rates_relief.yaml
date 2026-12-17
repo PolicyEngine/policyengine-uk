@@ -7,7 +7,7 @@
 # Wales investment zones, Scotland green freeports). Scottish investment
 # zones: applications by a date in 2036, so to 2041-42 (assumed). Northern
 # Ireland has no sites. In Scotland, charitable relief or the Small Business
-# Bonus Scheme is given instead of site relief.
+# Bonus Scheme is given instead of site relief on the property that has it.
 - name: England freeport, 2025-26
   period: 2025
   absolute_error_margin: 0.01
@@ -226,3 +226,44 @@
     firm_special_tax_site_rates_relief_share: 1
   output:
     firm_business_rates: 0
+
+- name: In Scotland, the Bonus Scheme on one property leaves the site relief on another
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 25_000
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    # The council relieves the larger property's whole bill, 12,025, which
+    # is 20/23 of the firm's bill after the Bonus Scheme, 13,828.75.
+    firm_special_tax_site_rates_relief_share: 0.869565217391304
+  output:
+    # Circular 4/2024 para 20 and circular 9/2026: the mandatory relief has
+    # priority on the property that has it, not on the firm's other
+    # properties. 25,000 x 0.481 = 12,025 and 5,000 x 0.481 = 2,405. The
+    # firm total of 30,000 is under 35,000, so only the 5,000 property gets
+    # the 25% Bonus Scheme rate (SSI 2026/68 reg 4(3)): 601.25.
+    firm_scotland_small_business_and_charitable_relief: 601.25
+    firm_special_tax_site_rates_relief: 12_025
+    firm_business_rates: 1_803.75
+
+- name: In Scotland, the site relief cannot reach the property with the Bonus Scheme
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [30_000, 20_000]
+    firm_n_properties: [2, 2]
+    firm_largest_property_rateable_value: [25_000, 15_000]
+    firm_special_tax_site: [SCOTLAND_GREEN_FREEPORT, SCOTLAND_GREEN_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    # 1: as above, with the whole bill given as relieved. Only the 25,000
+    #    property's 12,025 can be, as the 5,000 one has the Bonus Scheme.
+    # 2: 15,000 x 0.481 = 7,215 and 5,000 x 0.481 = 2,405; both get 25%,
+    #    2,405, so neither can get site relief.
+    firm_scotland_small_business_and_charitable_relief: [601.25, 2_405]
+    firm_special_tax_site_rates_relief: [12_025, 0]
+    firm_business_rates: [1_803.75, 7_215]
