@@ -1,0 +1,256 @@
+# How the firm projection (data/firm_projection.py) grows each firm input from
+# the firm data year, for a dataset that declares its firm table may be
+# projected (its firm_projection declaration). An undeclared firm table is not
+# uprated: every later year uses data-year values.
+#
+# Each class grows by one growth series under gov.economic_assumptions
+# .yoy_growth. The projection reads the series' cumulative index (the same
+# path under gov.economic_assumptions.indices) and multiplies the anchor value
+# once by index(year) / index(anchor year). Firm weights and headcounts stay
+# flat, so money amounts grow by total series, not per-head ones. A keyed
+# column <variable>__<YYYY> re-anchors its variable at YYYY and grows by the
+# variable's class from there, never before.
+#
+# Every firm input (a firm variable with no formula) is in exactly one class,
+# or in flat or never. Both lists stay at their data-year values; flat inputs
+# could take an index or keyed forecast later, never inputs are not uprated.
+# A stored column of a firm variable with a formula is dropped from projected
+# years, so the formula runs there. tests/test_firm_projection.py checks the
+# map. Changing which class an input is in, or a class's index, changes how
+# declared data are projected: raise the version, so a dataset declared
+# against another map is refused rather than projected differently.
+version: 1
+classes:
+  # Pay, at the earnings growth of a total paybill. The threshold splits are
+  # measured at the data year's thresholds: a keyed column is needed for any
+  # year a threshold changes (the secondary threshold fell from £9,100 to
+  # £5,000 in 2025-26). The PAYE, National Insurance and PSA tax amounts are
+  # at data-year rates, so growing them with pay is approximate.
+  pay:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.average_earnings
+    variables:
+      - firm_class_1a_benefits
+      - firm_off_payroll_deemed_payments
+      - firm_paybill
+      - firm_paybill_above_auto_enrolment_upper_limit
+      - firm_paybill_below_auto_enrolment_earnings_trigger
+      - firm_paybill_below_secondary_threshold
+      - firm_psa_chargeable_earnings
+      - firm_psa_income_tax
+      - firm_rd_staff_paye_nic
+      - firm_relevant_paye_nic_liabilities
+      - firm_special_tax_site_paybill
+      - firm_termination_awards
+      - firm_zero_rated_class_1_earnings
+  # Pay of low-paid workers, with the National Living Wage; their hours stay
+  # flat.
+  low_paid_pay:
+    index: gov.economic_assumptions.yoy_growth.obr.national_living_wage
+    variables:
+      - firm_low_paid_18_to_20_paybill
+      - firm_low_paid_apprentice_paybill
+      - firm_low_paid_paybill
+      - firm_low_paid_under_18_paybill
+  # Sales and costs, with nominal GDP.
+  sales_and_costs:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp
+    variables:
+      - firm_exempt_supplies
+      - firm_flat_rate_capital_goods_input_vat
+      - firm_flat_rate_capital_goods_sales
+      - firm_flat_rate_relevant_goods_expenditure
+      - firm_input_costs
+      - firm_input_vat
+      - firm_input_vat_attributable_to_exempt_supplies
+      - firm_input_vat_attributable_to_taxable_supplies
+      - firm_reduced_rated_supplies
+      - firm_standard_rated_supplies
+      - firm_turnover
+      - firm_zero_rated_supplies
+  # Profits, with nominal GDP, a proxy: no profits series is held.
+  profits:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp
+    variables:
+      - firm_exempt_distributions
+      - firm_group_relief_claimed
+      - firm_group_relief_for_carried_forward_losses_claimed
+      - firm_non_banking_group_relief_claimed
+      - firm_non_trading_profits
+      - firm_relevant_ip_profits
+      - firm_taxable_trading_profit
+      - firm_trading_loss_surrendered
+  # Capital and R&D spending, with nominal GDP, a proxy: no investment series
+  # in current prices is held.
+  capital_and_rd_spending:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp
+    variables:
+      - firm_capex_main_pool_new
+      - firm_capex_main_pool_new_for_leasing
+      - firm_capex_main_pool_used
+      - firm_capex_special_rate_new
+      - firm_capex_special_rate_used
+      - firm_capex_structures
+      - firm_connected_companies_rd_expenditure
+      - firm_connected_companies_total_relevant_expenditure
+      - firm_creative_core_expenditure
+      - firm_creative_uk_core_expenditure
+      - firm_creative_uk_vfx_expenditure
+      - firm_disposal_proceeds_full_expensing
+      - firm_disposal_proceeds_main_pool
+      - firm_qualifying_rd_expenditure
+      - firm_total_relevant_expenditure
+  # Stocks brought forward, with the flows that build them (nominal GDP). They
+  # are not rolled forward from the year before.
+  brought_forward_stocks:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp
+    variables:
+      - firm_losses_brought_forward
+      - firm_main_pool_brought_forward
+      - firm_sba_qualifying_cost_brought_forward
+      - firm_sba_special_tax_site_cost_brought_forward
+      - firm_special_rate_pool_brought_forward
+  # Land prices, rents and insurance premiums, with nominal GDP.
+  land_and_premiums:
+    index: gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp
+    variables:
+      - firm_ipt_higher_rate_premiums
+      - firm_ipt_standard_rate_premiums
+      - firm_non_residential_consideration
+      - firm_non_residential_lease_annual_rent
+      - firm_non_residential_lease_npv
+  # Road petrol and diesel, with the OBR's road fuel volumes.
+  road_fuel:
+    index: gov.economic_assumptions.yoy_growth.obr.road_fuel_volume
+    variables:
+      - firm_petrol_diesel_litres
+# Inputs held at their data-year values. Volumes other than road petrol and
+# diesel, and inputs of the few firms that pay a tax, which a dataset can key
+# where it has a forecast.
+flat:
+  # Volumes.
+  - firm_aggregates_levy_tonnes
+  - firm_ccl_electricity_kwh
+  - firm_ccl_gas_kwh
+  - firm_ccl_lpg_kg
+  - firm_ccl_other_kg
+  - firm_cps_coal_gj
+  - firm_cps_gas_kwh
+  - firm_cps_lpg_kg
+  - firm_landfill_tonnes_lower_rate
+  - firm_landfill_tonnes_standard_rate
+  - firm_lpg_kg
+  - firm_natural_gas_kg
+  - firm_plastic_packaging_tonnes_chargeable
+  - firm_rebated_gas_oil_litres
+  - firm_sdil_litres_higher_rate
+  - firm_sdil_litres_lower_rate
+  - firm_uk_ets_emissions
+  - firm_uk_ets_free_allocation
+  # Few-payer inputs: bank levy, electricity generator levy, energy profits
+  # levy, digital services tax, Pillar Two, ring fence and residential property
+  # developer tax.
+  - firm_bank_levy_long_term_liabilities
+  - firm_bank_levy_short_term_liabilities
+  - firm_egl_receipts_before_allowance
+  - firm_epl_profits
+  - firm_group_digital_services_revenues
+  - firm_group_uk_digital_services_revenues
+  - firm_pillar_two_excess_profit
+  - firm_ring_fence_activated_allowance_brought_forward
+  - firm_ring_fence_financing_costs
+  - firm_ring_fence_investment_expenditure
+  - firm_ring_fence_profits
+  - firm_ring_fence_relevant_income
+  - firm_ring_fence_unactivated_allowance_brought_forward
+  - firm_rpd_profits
+  - firm_uk_digital_services_revenues
+# Inputs never uprated: rateable values (statutory list values, keyed at a
+# revaluation), identifiers, weights, counts, hours, months, true-or-false
+# inputs, shares and categories.
+never:
+  # Rateable values.
+  - firm_largest_property_rateable_value
+  - firm_rateable_value
+  - firm_rateable_value_march_2023
+  - firm_rateable_value_march_2026
+  - firm_second_largest_property_rateable_value
+  # Identifier and weight.
+  - firm_id
+  - firm_weight
+  # Counts.
+  - firm_employees
+  - firm_employees_above_auto_enrolment_upper_limit
+  - firm_employees_below_auto_enrolment_earnings_trigger
+  - firm_employees_below_secondary_threshold
+  - firm_months_empty
+  - firm_n_associated_companies
+  - firm_n_local_authorities
+  - firm_n_non_residential_purchases
+  - firm_n_properties
+  - firm_off_payroll_deemed_workers
+  - firm_partners
+  - firm_special_tax_site_employees
+  - firm_termination_award_recipients
+  # Hours.
+  - firm_low_paid_18_to_20_hours
+  - firm_low_paid_apprentice_hours
+  - firm_low_paid_hours
+  - firm_low_paid_under_18_hours
+  # Shares.
+  - firm_aia_share
+  - firm_aia_transition_restricted_share
+  - firm_apprenticeship_levy_allowance_share
+  - firm_bank_levy_allowance_share
+  - firm_bank_surcharge_allowance_share
+  - firm_deductions_allowance_share
+  - firm_egl_allowance_share
+  - firm_flat_rate_first_year_share
+  - firm_main_rate_first_year_allowance_share_from_1_january
+  - firm_retail_hospitality_leisure_cap_share
+  - firm_rpdt_allowance_share
+  - firm_sba_first_year_use_share
+  - firm_sba_special_tax_site_share
+  - firm_special_tax_site_rates_relief_share
+  - firm_special_tax_site_special_rate_share
+  # True-or-false inputs.
+  - firm_applies_partial_exemption_de_minimis
+  - firm_claims_employment_allowance
+  - firm_excluded_from_flat_rate_scheme
+  - firm_flat_rate_relevant_goods_supplied
+  - firm_flat_rate_scheme_continuing_member
+  - firm_has_climate_change_agreement
+  - firm_in_england
+  - firm_in_freeport
+  - firm_is_bank
+  - firm_is_charity
+  - firm_is_film_studio
+  - firm_is_industrial_property
+  - firm_is_limited_cost_trader
+  - firm_is_live_music_venue
+  - firm_is_pub_or_live_music_venue
+  - firm_is_public_body
+  - firm_is_rhl_property
+  - firm_is_single_director_company
+  - firm_is_sme
+  - firm_is_tobacco_or_vape_shop
+  - firm_is_wales_higher_multiplier_excluded
+  - firm_is_wales_retail_property
+  - firm_northern_ireland_industrial_derating
+  - firm_pillar_two_in_scope
+  - firm_property_occupied
+  - firm_rates_on_scottish_island
+  - firm_rd_in_ring_fence_trade
+  - firm_rdec_paye_nic_cap_supplied
+  - firm_ring_fence_profits_supplied
+  - firm_small_profits_rate_excluded
+  - firm_uses_flat_rate_scheme
+  - firm_vat_voluntarily_registered
+  # Categories.
+  - firm_creative_relief_type
+  - firm_flat_rate_category
+  - firm_legal_form
+  - firm_northern_ireland_district
+  - firm_rates_relief_property_class
+  - firm_region
+  - firm_sic_section
+  - firm_special_tax_site

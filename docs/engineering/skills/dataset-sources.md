@@ -277,6 +277,27 @@ matching that receipt. The producer must carry both period kind and year into
 the H5 artifact; this consumer change does not retrofit that metadata or verify
 the released private file.
 
+## Firm projection declarations
+
+Undeclared firm tables are not uprated: a later year uses data-year values.
+A dataset opts in with `firm_projection={"data_year": ..., "map_version": ...}`
+on `UKSingleYearDataset` (`data/firm_projection.py`). The declaration is
+stored as JSON in the H5 root attribute `policyengine_uk.firm_projection`, or
+on each `/time_period/<year>` group of a multi-year file; copy, save/load,
+`filter_dataset` and multi-year files keep it, and a conflicting caller and
+file declaration raises an error. `from_simulation`, Core `Dataset` and
+DataFrame inputs carry no declaration, so their firm tables stay flat.
+
+`apply_uprating` grows each firm input by its class index in
+`data/firm_uprating_indices.yaml`, in one multiplication from its anchor (the
+data year, or a year-keyed column's year), before the loader resolves keyed
+columns. A declaration for another map version is refused. Each projected
+year's declaration records the year its values are at, so a saved year file
+is not grown twice. Supplied multi-year datasets and situations are never
+projected, and resetting economic assumptions returns declared firm columns
+to their anchors. The classes, proxies and their costs are documented in
+[Firms](../../book/usage/firms.md#projecting-a-firm-table).
+
 ## Bereavement-benefit split
 
 Bereavement Support Payment rates remain unchanged under the

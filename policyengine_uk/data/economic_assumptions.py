@@ -19,6 +19,11 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.firm_projection import (
+    firm_uprating_input_paths,
+    reset_firm_projection,
+    uprate_firm_table,
+)
 
 import copy
 import hashlib
@@ -284,9 +289,11 @@ def uprating_input_paths() -> list:
     council tax and rent series, the Scottish council tax growth limit, the
     cumulative residential property index,
     the annual energy price indices, the indices of the input variables that
-    file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
-    gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
-    (the regional private rent series), which covers its parameters.
+    file leaves out (after ``LEGACY_PROJECTION_END_YEAR``), the capital
+    gains projection's metadata (``CGT_INDEX_PATH``) and the firm projection's
+    growth series and their cumulative indices (``firm_uprating_indices.yaml``).
+    A path may name a node (the regional private rent series), which covers
+    its parameters.
     """
     uprating = _uprating_index_map()
     series = {value for value in _COUNCIL_TAX_GROWTH_SERIES.values() if value}
@@ -305,6 +312,7 @@ def uprating_input_paths() -> list:
             f"{ENERGY_PRICES}.fiscal_year",
         }
         | set(_unmapped_uprating_indices(uprating).values())
+        | firm_uprating_input_paths()
     )
 
 
@@ -562,6 +570,11 @@ def apply_uprating(
             current_year, dataset.datasets[first_year], tax_benefit_system_parameters
         )
         uprate_energy(
+            current_year, dataset.datasets[first_year], tax_benefit_system_parameters
+        )
+        # A declared firm table grows from the first year in one
+        # multiplication too; an undeclared one is left as it is.
+        uprate_firm_table(
             current_year, dataset.datasets[first_year], tax_benefit_system_parameters
         )
 
@@ -1342,5 +1355,8 @@ def reset_growthfactor_uprating(
             current_year_dataset.energy_price_basis = (
                 base_year_dataset.energy_price_basis
             )
+        # A declared firm table returns to its anchors; an undeclared one,
+        # never projected, keeps each year's own table.
+        reset_firm_projection(current_year_dataset, base_year_dataset)
 
     return dataset

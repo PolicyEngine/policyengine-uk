@@ -18,6 +18,13 @@ from policyengine_uk.data.energy_price_basis import (
     read_energy_price_basis,
     write_energy_price_basis,
 )
+from policyengine_uk.data.firm_projection import (
+    FirmProjection,
+    merge_firm_projection,
+    parse_firm_projection,
+    read_firm_projection,
+    write_firm_projection,
+)
 from policyengine_uk.data.savings_income_projection import (
     SAVINGS_INCOME_PROJECTION_KEY,
     read_savings_income_projection,
@@ -60,9 +67,10 @@ def _storable(firm: pd.DataFrame) -> pd.DataFrame:
 
 
 # A firm table column named ``<firm variable>__<YYYY>`` gives the variable's
-# value from fiscal year YYYY onwards, under the variable's projection rule.
-# Firm inputs have no uprating, so today that rule carries it forward
-# unchanged.
+# value from fiscal year YYYY onwards, under the variable's projection rule:
+# for a dataset that declares its firm table may be projected
+# (firm_projection.py), grown by the variable's class index from YYYY;
+# otherwise carried forward unchanged.
 _YEAR_KEYED_COLUMN = re.compile(r"(.+)__([0-9]{4})")
 
 
@@ -79,11 +87,12 @@ def firm_table_for_year(firm: pd.DataFrame | None, year: int) -> pd.DataFrame | 
     """``firm``, a firm table, as loaded for fiscal ``year``.
 
     A keyed column ``<name>__<YYYY>`` gives the value from YYYY onwards, under
-    the variable's projection rule (today, carried forward unchanged: firm
-    inputs have no uprating). Each firm variable with year-keyed columns
-    takes the values of the one with the latest year at or before ``year``,
-    in place of its base column; with none, the base column stands. The
-    keyed columns are dropped. A table without keyed columns, or None, is
+    the variable's projection rule (``uprate_firm_table`` grows the stored
+    keyed columns of a declared dataset before this resolves them; an
+    undeclared one carries them forward unchanged). Each firm variable with
+    year-keyed columns takes the values of the one with the latest year at or
+    before ``year``, in place of its base column; with none, the base column
+    stands. The keyed columns are dropped. A table without keyed columns, or None, is
     returned as it is. ``firm`` itself is not changed, so a saved dataset
     keeps its keyed columns.
     ``check_firm_table_columns`` checks the keyed columns."""
@@ -205,8 +214,10 @@ class UKSingleYearDataset:
         isa_income_contract: dict | None = None,
         savings_income_projection: str | None = None,
         firm: pd.DataFrame | None = None,
+        firm_projection: dict[str, int] | FirmProjection | None = None,
     ):
         basis = parse_energy_price_basis(energy_price_basis)
+        firm_declaration = parse_firm_projection(firm_projection)
         file_path = str(file_path) if file_path else None
         if file_path is not None:
             if fiscal_year is not None:
@@ -228,6 +239,9 @@ class UKSingleYearDataset:
                 self._firm = f["firm"] if "/firm" in f.keys() else None
                 self.time_period = str(f["time_period"].iloc[0])
             basis = merge_energy_price_basis(basis, read_energy_price_basis(file_path))
+            firm_declaration = merge_firm_projection(
+                firm_declaration, read_firm_projection(file_path)
+            )
         else:
             if person is None or benunit is None or household is None:
                 raise ValueError(
@@ -251,6 +265,7 @@ class UKSingleYearDataset:
             self.time_period = str(fiscal_year)
 
         self._energy_price_basis = basis
+        self._firm_projection = firm_declaration
         self.isa_income_contract = resolve_contracts(
             MISSING_CONTRACT if isa_income_contract is None else isa_income_contract,
             read_h5_contract(file_path),
@@ -277,6 +292,17 @@ class UKSingleYearDataset:
     @energy_price_basis.setter
     def energy_price_basis(self, value: object) -> None:
         self._energy_price_basis = parse_energy_price_basis(value)
+
+    @property
+    def firm_projection(self) -> dict[str, int] | None:
+        """A copy of the declaration that the firm table may be projected:
+        the year its values are at and the class map version, or None to
+        carry it unchanged (``policyengine_uk.data.firm_projection``)."""
+        return self._firm_projection.as_dict() if self._firm_projection else None
+
+    @firm_projection.setter
+    def firm_projection(self, value: object) -> None:
+        self._firm_projection = parse_firm_projection(value)
 
     def _decode_enum_df(self, df: pd.DataFrame) -> pd.DataFrame:
         """Return a copy of *df* with int16 enum columns decoded to strings."""
@@ -348,6 +374,7 @@ class UKSingleYearDataset:
                 f.remove("firm")
             f.put("time_period", pd.Series([self.time_period]), format="table")
         write_energy_price_basis(file_path, self._energy_price_basis)
+        write_firm_projection(file_path, self._firm_projection)
         with h5py.File(file_path, "a") as f:
             f.attrs[ISA_INCOME_CONTRACT_KEY] = json.dumps(contract)
             f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = validate_savings_income_projection(
@@ -372,6 +399,7 @@ class UKSingleYearDataset:
             firm=None if self._firm is None else self.firm.copy(),
             fiscal_year=self.time_period,
             energy_price_basis=self._energy_price_basis,
+            firm_projection=self._firm_projection,
             isa_income_contract=validate_contract(self.isa_income_contract),
             savings_income_projection=self.savings_income_projection,
         )
@@ -529,6 +557,9 @@ class UKMultiYearDataset:
                 dataset.energy_price_basis = read_energy_price_basis(
                     file_path, f"/time_period/{year}"
                 )
+                dataset.firm_projection = read_firm_projection(
+                    file_path, f"/time_period/{year}"
+                )
 
         self.data_format = "time_period_arrays"
         self.time_period = list(sorted(self.datasets.keys()))[0]
@@ -602,6 +633,9 @@ class UKMultiYearDataset:
         for year, dataset in self.datasets.items():
             write_energy_price_basis(
                 file_path, dataset.energy_price_basis, f"/time_period/{year}"
+            )
+            write_firm_projection(
+                file_path, dataset.firm_projection, f"/time_period/{year}"
             )
 
         with h5py.File(file_path, "a") as f:

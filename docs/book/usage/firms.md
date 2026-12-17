@@ -102,7 +102,7 @@ sim = Microsimulation(dataset=dataset)
 sim.calculate("firm_employer_ni", 2025).sum()  # £51.45 million: 100 × £514,500
 ```
 
-A firm table belongs to its dataset's year, and a single-year dataset carries it unchanged to every later year. To give a later year's value, add a year-keyed column named `<firm variable>__<YYYY>`: it gives that variable's value from fiscal year YYYY onwards, under the variable's projection rule. Firm inputs have no uprating, so today that rule carries the value forward unchanged. For each year it loads, the simulation takes the keyed column with the latest year at or before that year, and the variable's own column for earlier years. The stored table keeps its keyed columns, so saving, copying and reloading a dataset give the same results, and `UKSingleYearDataset.from_simulation` exports the value in force in its year without keyed columns. A table must give the variable's own column beside each keyed column. Loading and `validate` raise an error if it does not, if `firm_id` is keyed, or if a column named `<name>__<YYYY>` keys anything other than a firm variable. Other columns naming no variable are still skipped. A missing value (NaN) in a keyed column is allowed only for a variable with a formula, and that firm uses the formula in those years. In a firm table the suffix means "from YYYY onwards"; it is not the `<variable>__<period>` naming of `build_from_dataframe`, where a column gives the value in that period only.
+A firm table belongs to its dataset's year. A single-year dataset carries it unchanged to every later year, unless the dataset declares that its firm table may be projected (see [Projecting a firm table](#projecting-a-firm-table) below). To give a later year's value, add a year-keyed column named `<firm variable>__<YYYY>`: it gives that variable's value from fiscal year YYYY onwards, under the variable's projection rule. In an undeclared table that rule carries the value forward unchanged; in a declared one the value grows by its variable's class index from YYYY. For each year it loads, the simulation takes the keyed column with the latest year at or before that year, and the variable's own column for earlier years. The stored table keeps its keyed columns, so saving, copying and reloading a dataset give the same results, and `UKSingleYearDataset.from_simulation` exports the value in force in its year without keyed columns. A table must give the variable's own column beside each keyed column. Loading and `validate` raise an error if it does not, if `firm_id` is keyed, or if a column named `<name>__<YYYY>` keys anything other than a firm variable. Other columns naming no variable are still skipped. A missing value (NaN) in a keyed column is allowed only for a variable with a formula, and that firm uses the formula in those years. In a firm table the suffix means "from YYYY onwards"; it is not the `<variable>__<period>` naming of `build_from_dataframe`, where a column gives the value in that period only.
 
 For example, a 2024-25 firm table can carry both business rates revaluations:
 
@@ -110,7 +110,48 @@ For example, a 2024-25 firm table can carry both business rates revaluations:
 - `firm_rateable_value_march_2026` also holds the 2023-list value, the value on 31 March 2026 that transitional relief starts from;
 - `firm_rateable_value__2026` holds the value on the 2026 list, which `firm_rateable_value` takes from 2026-27.
 
-The firm table is kept out of the dataset's `tables`, so uprating and household subsetting work as before. `subsample` raises `NotImplementedError` when a dataset has firms. The dataset loaders also read an optional firm table from an H5 file. `Simulation.compare` with no variable list compares household-side variables only; compare firm variables with `calculate`.
+The firm table is kept out of the dataset's `tables`, so household uprating and subsetting work as before. `subsample` raises `NotImplementedError` when a dataset has firms. The dataset loaders also read an optional firm table from an H5 file. `Simulation.compare` with no variable list compares household-side variables only; compare firm variables with `calculate`.
+
+### Projecting a firm table
+
+Undeclared firm tables are not uprated: a later year uses data-year values. A dataset opts in by declaring `firm_projection`, the year its firm table's values are at and the version of the firm class map, `policyengine_uk/data/firm_uprating_indices.yaml`:
+
+```python
+dataset = UKSingleYearDataset(
+    file_path="firms-2024.h5",
+    firm_projection={"data_year": 2024, "map_version": 1},
+)
+```
+
+The declaration can also be set on an existing dataset (`dataset.firm_projection = {...}`). It is stored as JSON in the H5 root attribute `policyengine_uk.firm_projection`, or on each `/time_period/<year>` group of a multi-year file, and `save`, loading, `copy` and `filter_dataset` keep it. A caller's declaration that contradicts the file's raises an error. A dataset declared for another map version is refused when it is projected, rather than projected with a different map.
+
+A single-year dataset is projected to later years as before; a supplied `UKMultiYearDataset` is never projected. The data year itself never changes. In a later year, each firm input is its anchor value times index(year) / index(anchor year), in one multiplication, keeping the stored precision (float32 stays float32). The index is the cumulative level, under `gov.economic_assumptions.indices`, of its class's growth series:
+
+| Class | Growth series (`gov.economic_assumptions.yoy_growth.`) | Examples |
+|---|---|---|
+| Pay | `uk_totals.average_earnings`: `obr.average_earnings` combined with `ons.population` | `firm_paybill`, `firm_class_1a_benefits`, `firm_off_payroll_deemed_payments`, `firm_termination_awards`, `firm_psa_chargeable_earnings`, `firm_zero_rated_class_1_earnings`, `firm_special_tax_site_paybill`; the threshold splits `firm_paybill_below_secondary_threshold` and the auto-enrolment paybills; and, labelled approximate, the tax amounts at data-year rates `firm_relevant_paye_nic_liabilities`, `firm_rd_staff_paye_nic` and `firm_psa_income_tax` |
+| Low-paid pay | `obr.national_living_wage`, with hours flat | `firm_low_paid_paybill` and its age and apprentice variants |
+| Sales and costs | `uk_totals.per_capita_gdp` (nominal GDP) | `firm_turnover`, the supplies columns, `firm_input_costs`, `firm_input_vat`, flat rate scheme goods |
+| Profits | nominal GDP, a proxy | `firm_taxable_trading_profit`, `firm_non_trading_profits`, `firm_relevant_ip_profits`, group relief and surrendered losses, `firm_exempt_distributions` |
+| Capital and R&D spending | nominal GDP, a proxy | capital expenditure, disposal proceeds, `firm_qualifying_rd_expenditure`, relevant expenditure, creative expenditure |
+| Brought-forward stocks | nominal GDP, the index of their flows | `firm_losses_brought_forward`, `firm_main_pool_brought_forward`, `firm_special_rate_pool_brought_forward`, structures cost brought forward |
+| Land prices and premiums | nominal GDP | `firm_non_residential_consideration`, lease rent and net present value, insurance premiums |
+| Road fuel | `obr.road_fuel_volume` | `firm_petrol_diesel_litres` |
+| Flat | none | other volumes (soft drinks, landfill, aggregates, plastic packaging, climate change levy and carbon price support, UK ETS, red diesel, road LPG and natural gas) and few-payer inputs (ring fence, energy profits levy, electricity generator levy, bank levy, digital services tax, residential property developer tax, Pillar Two) |
+| Never | none | every rateable value, `firm_id`, `firm_weight`, `firm_employees` and other counts, hours, months, true-or-false inputs, shares and categories |
+
+Every firm input is in exactly one row; a test checks this, so a new firm input must join a class or a list. Firm variables have no class-level `uprating`, so firms in a situation, YAML tests and their law checks are never projected. A stored column of a firm variable with a formula is dropped from projected years, so that the formula runs; where the variable has year-keyed columns, its own column is left missing instead, so the formula runs until a key applies. The projection reads the growth series and their indices as dataset uprating inputs, so a reform to one projects the data again, and `no_economic_assumptions` returns every projected firm column, and any dropped formula output, to its data-year value.
+
+A keyed column re-anchors its variable. For year y the variable takes its latest key at or before y, else the data year, and grows from that year by its class index; it is never grown before its key year, and a key in a flat or never class stays as given. The projection grows the stored base column and each keyed column from its own anchor before the loader resolves the keys, so the value loaded in year y is the keyed value times index(y) / index(key year). A key in every year is a full override. Each projected year's declaration records the year its values are at, so a year file saved from a projected simulation is not grown again when it is loaded as a single-year dataset; year files made before this projection existed must be regenerated to carry a declaration.
+
+**Threshold splits.** `firm_paybill_below_secondary_threshold` and `firm_employees_below_secondary_threshold` are measured at the data year's secondary threshold, and growing the paybill with pay does not move the split to a new threshold. A keyed value is needed in any year the threshold changes: the secondary threshold fell from £9,100 to £5,000 in 2025-26, so a 2024-25 table needs `__2025` keys for both before its 2025-26 employer National Insurance is quoted. The same holds for the auto-enrolment splits.
+
+**Costs and proxies.**
+
+- Firm weights and headcounts stay flat, and money amounts grow by total series. Pay per head therefore rises faster than `obr.average_earnings` by population growth: about 0.33%, 0.53% and 0.66% above it, cumulatively, by 2025, 2026 and 2027. The OBR's employees forecast ([Economic and fiscal outlook, October 2026](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/)) rises about 1.8% by 2027-28 against a flat headcount; if that matters, the fix is a keyed `firm_employees__YYYY`.
+- Profits grow with nominal GDP, a proxy. Against the OBR's non-oil private non-financial corporation profits in the same outlook (economy table 1.3, calendar years), nominal GDP is about 0.5% over in 2025-26, level in 2026-27 and about 1.2% under by 2027-28.
+- Capital spending grows with nominal GDP, a proxy: no business investment series in current prices is held.
+- Capital pools. `firm_main_pool_brought_forward` and `firm_special_rate_pool_brought_forward` are inputs. In a projected year they are the data-year pools grown with nominal GDP, unless the dataset gives a keyed value. They are not rolled forward from the previous year's carried-forward pool, so they don't reflect the rates, spending or first-year allowances of the years between, and the level may be too high or too low. A baseline and a reform start each year from the same pool. A change to a writing-down rate is therefore the rate change times that year's pool. In the change's first year that is its full effect on allowances for the pool given. In later years it leaves out the larger pool a lower rate leaves behind, so it overstates the yield of a rate cut and the cost of a rate rise, by about the new rate times the earlier years' change in allowances. Figures are liabilities for the model year, not cash receipts.
 
 ## Programmes
 
