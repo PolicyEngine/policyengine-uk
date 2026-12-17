@@ -28,14 +28,15 @@ def minimum_wage_cost(firm, period, parameters):
         # 2010, so at 30 April of 2010 and earlier the scale is empty, the
         # apprentice parameter does not exist and the floor does not apply.
         return np.zeros(firm.count)
-    # The compiled scale orders brackets by age from fixed thresholds (0, 18,
-    # 21, 23, 25), so its first amount is the under-18 rate, its second the
-    # 18 to 20 rate and its last the adult rate, as in
-    # esa_exempt_work_higher_earnings_limit.
+    # The adult block takes the top rate, as in
+    # esa_exempt_work_higher_earnings_limit. The younger blocks read the scale
+    # at the youngest age each block covers (0 and 18, the ages their input
+    # names state), so a change to the age brackets cannot shift them.
+    under_18_rate, rate_18_to_20 = minimum_wage.non_apprentice.calc(np.array([0, 18]))
     blocks = (
         ("firm_low_paid", amounts[-1]),
-        ("firm_low_paid_18_to_20", amounts[1]),
-        ("firm_low_paid_under_18", amounts[0]),
+        ("firm_low_paid_18_to_20", rate_18_to_20),
+        ("firm_low_paid_under_18", under_18_rate),
         ("firm_low_paid_apprentice", minimum_wage.apprentice),
     )
     cost = np.zeros(firm.count)
