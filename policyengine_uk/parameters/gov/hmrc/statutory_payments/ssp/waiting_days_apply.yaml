@@ -1,3 +1,6 @@
+# Not held here: SI 2020/374 disapplied s.155(1) for coronavirus-related
+# periods of incapacity beginning on or before 24 March 2022 (SI 2022/381
+# reg 2). The waiting weeks input carries it.
 description: Whether statutory sick pay has waiting days. When true, no statutory sick pay is payable for the first three qualifying days of a period of entitlement, and none for a spell of incapacity shorter than four days. The Employment Rights Act 2025 removed both rules from 6 April 2026.
 values:
   0000-01-01:

@@ -6,15 +6,18 @@ class firm_protective_award_days(Variable):
     entity = Firm
     label = "Protected period days in protective awards against the firm"
     documentation = (
-        "Length in days of the protected period the employment tribunal "
-        "specifies in the protective award: the period it finds just and "
-        "equitable (TULRCA 1992 s.189(3) and (4)). firm_protective_award_cost "
-        "caps it at the statutory maximum. One period for all of the firm's "
-        "covered employees. Not modelled: the days within the period for "
-        "which an employee was still employed and not entitled to be paid "
-        "under the contract or the notice rules (s.190(4)); the end of the "
-        "period on an employee's death (s.190(6)); and loss of entitlement "
-        "(s.191). Defaults to 0."
+        "The protected period the tribunal finds just and equitable, in "
+        "days, before the statutory maximum (TULRCA 1992 s.189(3) and (4)). "
+        "firm_protective_award_cost caps it at the maximum. One period for "
+        "all of the firm's covered employees. Not modelled: days in the "
+        "protected period on which an employee was still employed by the "
+        "firm and would not have been due pay under their contract or "
+        "statutory notice (s.190(4)); an employee's death in the period "
+        "(s.190(6)); and loss of the award after a fair dismissal for "
+        "another reason, an unreasonable resignation or an unreasonable "
+        "refusal of a suitable offer (s.191). The cost is therefore a "
+        "maximum for the period found. Supply firm_protective_award_cost "
+        "where the amount paid is known. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

@@ -15,7 +15,9 @@ class firm_is_small_employer_for_statutory_pay(Variable):
         "firm_prior_year_class_1_contributions. It is False where neither "
         "those contributions nor both firm_paybill and firm_employees for "
         "the year were supplied, since the estimate is then 0 and would "
-        "pass the test on no evidence. Set it directly where known."
+        "pass the test on no evidence. In 2023 and 2024 the estimate is too "
+        "high (see firm_prior_year_class_1_contributions). Set it directly "
+        "where known."
     )
     definition_period = YEAR
     default_value = False

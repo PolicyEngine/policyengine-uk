@@ -194,3 +194,15 @@
     # Red 1.5 is 1 and green is cut to 0: 100 x 606 = 60,600.
     # Plain amber: 50,500.
     firm_packaging_epr_fee: [50_500, 60_600, 50_500]
+
+- name: Case 14, packaging the firm has not assessed is counted in the red share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_plastic: [100]
+    firm_packaging_red_share: [1]
+  output:
+    # Unassessed packaging is treated as the least sustainable in its
+    # category (reg 64(8)), so it is red: 100 x 606 = 60,600.
+    firm_packaging_epr_fee: [60_600]
