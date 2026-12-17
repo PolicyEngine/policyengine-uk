@@ -128,6 +128,7 @@ from policyengine_uk.utils.state_pension import (
     FLAT_SHARE,
     SPLIT_CACHE_INPUTS,
     SPLIT_INPUTS,
+    has_reformed_pension_type,
     record_split_omissions,
 )
 from policyengine_uk.utils.stored_draws import (
@@ -592,6 +593,7 @@ class Simulation(CoreSimulation):
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
+        self._update_split_exports()
         self._cgt_warning_enabled = True
         from policyengine_uk.scenarios.uc_reform import warn_shadowed_lcwra_reform
 
@@ -670,9 +672,41 @@ class Simulation(CoreSimulation):
         finally:
             if linked is not None:
                 system.simulation = linked
+        self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
         if getattr(self, "baseline", None) is not None:
             self.changed_from_baseline = True
+
+    def _update_split_exports(self):
+        """Keep a reform's export exclusions local to this simulation."""
+        dataset = getattr(self, "dataset", None)
+        if isinstance(dataset, UKSingleYearDataset):
+            years = {int(dataset.time_period): dataset}
+        elif isinstance(dataset, UKMultiYearDataset):
+            years = dataset.datasets
+        else:
+            return
+        for year, single in years.items():
+            if not all(name in single._person for name in SPLIT_INPUTS):
+                continue
+            excluded = any(
+                self.tax_benefit_system.variables[name].is_neutralized
+                or self._abolished(name, period_(year))
+                for name in SPLIT_INPUTS
+            )
+            if single._split_excluded == excluded:
+                continue
+            # Year objects and tables can be shared with the baseline,
+            # other branches and the dataset cache. Keep the raw tables.
+            single = copy.copy(single)
+            single._split_excluded = excluded
+            if isinstance(dataset, UKSingleYearDataset):
+                self.dataset = single
+            else:
+                if self.dataset is dataset:
+                    self.dataset = copy.copy(dataset)
+                    self.dataset.datasets = years.copy()
+                self.dataset.datasets[year] = single
 
     def drop_computed_arrays(self) -> int:
         """Drop every calculated value, as core does, and mark a built
@@ -693,8 +727,8 @@ class Simulation(CoreSimulation):
             self._forget_cgt_default_records()
 
     def _refresh_calculated_values(self) -> None:
-        self.__dict__.pop("_state_pension_split_decisions", None)
         drop_calculated_values(self)
+        self.__dict__.pop("_state_pension_split_decisions", None)
         self._external_input_change_pending = False
 
     @property
@@ -856,8 +890,8 @@ class Simulation(CoreSimulation):
         records = model_value_input_records(self, variable_name)
         # This depth covers every calculate call, including nongains
         # variables. A formula can write to a new branch whose own depth is
-        # zero while an ancestor is calculating. Core already invalidates
-        # that branch's affected dependencies; keep its unrelated caches.
+        # zero while an ancestor is calculating. Core tracks formula reads,
+        # but the pension split also depends on which inputs are stored.
         # Direct edits with every ancestor idle must refresh dependent values
         # before the next outermost calculation.
         calculation = self
@@ -868,38 +902,34 @@ class Simulation(CoreSimulation):
         external = (
             getattr(self, "input_variables", None) is not None and calculation is None
         )
-        refresh_branch_split = (
-            calculation is not None
-            and (calculation is not self or variable_name in PENSION_COMPONENTS)
-            and variable_name in SPLIT_CACHE_INPUTS
-            and (variable_name in SPLIT_INPUTS or self._has_split_input_to_refresh())
+        branch_input = calculation is not self and variable_name in SPLIT_CACHE_INPUTS
+        refresh_split = calculation is not None and (
+            variable_name in SPLIT_INPUTS
+            or (
+                (
+                    branch_input
+                    or variable_name in PENSION_COMPONENTS
+                    or has_reformed_pension_type(self)
+                )
+                and self._has_split_input_to_refresh()
+            )
         )
         stored = set()
         try:
             recording = (
                 self._record_stored_inputs()
-                if external or refresh_branch_split
+                if external or refresh_split
                 else nullcontext(stored)
             )
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
             forget_replaced_model_values(self, variable_name, records)
-            if stored and refresh_branch_split and variable_name in PENSION_COMPONENTS:
-                # Components inspect their siblings' stores without reading
-                # their values. Core cannot infer those dependencies. Clear
-                # them even if the branch itself is already calculating.
-                drop_calculated_years(
-                    self,
-                    (
-                        *PENSION_COMPONENTS,
-                        "state_pension_age_addition",
-                        "state_pension",
-                        "overlapping_state_pension",
-                        "carer_support_payment_overlapping_state_pension",
-                    ),
-                )
-                self.__dict__.pop("_state_pension_split_decisions", None)
+            if stored and refresh_split:
+                # The split inspects stores without calling their formulas.
+                # Core cannot see those dependencies. Clear calculated
+                # consumers too, before another read or clone in this formula.
+                self._refresh_calculated_values()
             elif stored:
                 self._external_input_change_pending = True
         # Inputs do not carry back, so give the simulation its identifiers
@@ -1580,22 +1610,13 @@ class Simulation(CoreSimulation):
             if decisions or self._has_split_input_to_refresh()
             else set()
         )
-        for name in split_names:
-            holder = self.get_holder(name)
-            for storage in (holder._memory_storage, holder._disk_storage):
-                if storage is not None:
-                    storage.drop_computed()
-        if split_names and getattr(self, "_fast_cache", None):
-            self._fast_cache = {
-                key: value
-                for key, value in self._fast_cache.items()
-                if key[0] not in split_names
-            }
         for variable in self.tax_benefit_system.variables:
             if variable not in retained and variable not in split_names:
                 self.delete_arrays(variable)
         drop_calculated_years(
-            self, retained.intersection(self.tax_benefit_system.variables) - split_names
+            self,
+            retained.intersection(self.tax_benefit_system.variables) | split_names,
+            keep_overrides=split_names,
         )
         self._external_input_change_pending = False
 
@@ -1655,6 +1676,7 @@ class Simulation(CoreSimulation):
             # Building from a situation or dataset can calculate values;
             # recompute them under the rebuilt parameters.
             self._invalidate_all_caches()
+            self._update_split_exports()
 
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.

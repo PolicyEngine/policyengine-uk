@@ -46,7 +46,47 @@ from policyengine_uk.data.isa_income import (
 )
 
 
+def _split_for_export(simulation, year, *, for_rebuild=False):
+    """Read the year's actual inputs and safely calculate other export columns."""
+    period = period_(year)
+    person = simulation.populations["person"]
+    read = supplied_input if for_rebuild else supplied_split_input
+    split = {name: read(person, name, period) for name in SPLIT_INPUTS}
+    share = split_amount_rows(person, FLAT_SHARE, period, split[FLAT_SHARE])
+    addon = split_amount_rows(
+        person, ADDON_WEEKLY_BASE, period, split[ADDON_WEEKLY_BASE]
+    )
+    if split[SPLIT_TYPE] is not None:
+        split[SPLIT_TYPE] = split[SPLIT_TYPE].decode_to_str()
+    # Other columns, including school attendance, can read pensions. Drop
+    # incomplete pairs on a copy so those calculations can use the default.
+    if np.any(share != addon):
+        from policyengine_uk.utils.subsample import _copy_sharing_arrays
+
+        simulation = _copy_sharing_arrays(simulation)
+        for name in SPLIT_INPUTS:
+            simulation.delete_arrays(name, period)
+    paired = share & addon
+    columns = split if for_rebuild else _export_split(split, paired)
+    return simulation, columns, paired
+
+
+def _export_split(split, paired):
+    """Export all three columns together, clearing Core's zero-filled rows."""
+    if any(split.get(name) is None for name in SPLIT_INPUTS):
+        return {}
+    if paired is None or paired.all():
+        return split
+    return {
+        name: np.where(paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0)
+        for name, value in split.items()
+    }
+
+
 class UKSingleYearDataset:
+    _split_excluded = False
+    _split_paired_rows = None
+
     @staticmethod
     def validate_file_path(file_path: str, raise_exception: bool = True):
         if not file_path.endswith(".h5"):
@@ -209,10 +249,28 @@ class UKSingleYearDataset:
         self._household = df
         self.tables = (self._person, self._benunit, self._household)
 
+    def _person_for_export(self, columns=None):
+        """Keep raw rebuild inputs in memory, but only save complete splits."""
+        person = self.person
+        if columns is None:
+            split = {name: person.get(name) for name in SPLIT_INPUTS}
+            columns = (
+                {}
+                if self._split_excluded
+                else _export_split(split, self._split_paired_rows)
+            )
+        if not columns and not any(name in person for name in SPLIT_INPUTS):
+            return person
+        return person.drop(columns=list(SPLIT_INPUTS), errors="ignore").assign(
+            **columns
+        )
+
     def save(self, file_path: str):
         contract = validate_contract(self.isa_income_contract)
         with pd.HDFStore(file_path) as f:
-            f.put("person", self.person, format="table", data_columns=True)
+            f.put(
+                "person", self._person_for_export(), format="table", data_columns=True
+            )
             f.put("benunit", self.benunit, format="table", data_columns=True)
             f.put("household", self.household, format="table", data_columns=True)
             f.put("time_period", pd.Series([self.time_period]), format="table")
@@ -232,7 +290,7 @@ class UKSingleYearDataset:
         return data
 
     def copy(self):
-        return UKSingleYearDataset(
+        dataset = UKSingleYearDataset(
             person=self.person.copy(),
             benunit=self.benunit.copy(),
             household=self.household.copy(),
@@ -241,6 +299,9 @@ class UKSingleYearDataset:
             isa_income_contract=validate_contract(self.isa_income_contract),
             savings_income_projection=self.savings_income_projection,
         )
+        dataset._split_excluded = self._split_excluded
+        dataset._split_paired_rows = self._split_paired_rows
+        return dataset
 
     def validate(self):
         # Check for NaNs in the tables
@@ -260,22 +321,9 @@ class UKSingleYearDataset:
     ):
         # The input list dates from construction. Read the actual stores,
         # excluding deleted, calculated and carried-forward values.
-        period = period_(fiscal_year)
-        person = simulation.populations["person"]
-        read = supplied_input if _for_rebuild else supplied_split_input
-        split = {name: read(person, name, period) for name in SPLIT_INPUTS}
-        has_share = split_amount_rows(person, FLAT_SHARE, period, split[FLAT_SHARE])
-        has_addon = split_amount_rows(
-            person, ADDON_WEEKLY_BASE, period, split[ADDON_WEEKLY_BASE]
+        simulation, columns, paired = _split_for_export(
+            simulation, fiscal_year, for_rebuild=_for_rebuild
         )
-        # Other exported columns can calculate pension components. A deleted
-        # half must not make those calculations read an incomplete pair.
-        if np.any(has_share != has_addon):
-            from policyengine_uk.utils.subsample import _copy_sharing_arrays
-
-            simulation = _copy_sharing_arrays(simulation)
-            for name in SPLIT_INPUTS:
-                simulation.delete_arrays(name, period)
 
         entity_dfs = {}
 
@@ -296,21 +344,11 @@ class UKSingleYearDataset:
 
         # The constructors rebuild the input stores from this snapshot.
         # Only a single-year export may discard a partial split.
-        if _for_rebuild or all(value is not None for value in split.values()):
-            paired = has_share & has_addon
-            for name, value in split.items():
-                if value is None:
-                    continue
-                if name == SPLIT_TYPE:
-                    value = value.decode_to_str()
-                if not _for_rebuild and not paired.all():
-                    # Don't let a zero filled by Core complete a pair on reload.
-                    value = np.where(
-                        paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0
-                    )
+        for name, value in columns.items():
+            if value is not None:
                 entity_dfs["person"][name] = value
 
-        return UKSingleYearDataset(
+        dataset = UKSingleYearDataset(
             person=entity_dfs["person"],
             benunit=entity_dfs["benunit"],
             household=entity_dfs["household"],
@@ -323,6 +361,13 @@ class UKSingleYearDataset:
                 else savings_income_projection
             ),
         )
+        if (
+            _for_rebuild
+            and all(v is not None for v in columns.values())
+            and not paired.all()
+        ):
+            dataset._split_paired_rows = paired
+        return dataset
 
 
 class UKMultiYearDataset:
@@ -416,7 +461,7 @@ class UKMultiYearDataset:
             for year, dataset in self.datasets.items():
                 f.put(
                     f"person/{year}",
-                    dataset.person,
+                    dataset._person_for_export(),
                     format="table",
                     data_columns=True,
                 )

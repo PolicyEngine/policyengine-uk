@@ -134,20 +134,32 @@ def record_split_omissions(person, situation, builder):
                     when = axis.get("period") or builder.default_period
                     supplied.setdefault(period_(when), set()).add(axis.get("index", 0))
 
-        # Axes repeat the prototype household. Use the resulting IDs so that
-        # a subset of households still checks the right people.
+        # Core writes a YEAR period as given, replacing any earlier array.
+        # For other units it walks the period a year at a time, filling only
+        # empty stores. Keep complete arrays in this pass too: an explicit
+        # zero for every row replaces any previous omissions.
         holder = person.get_holder(name)
+        stores = {}
+        for source in builder.input_buffer[name]:
+            when = period_(source)
+            rows = supplied.get(when, set())
+            if when.unit == "year":
+                stores[holder._storage_period(when)] = rows
+                continue
+            start = when.start
+            while start <= when.stop:
+                annual = holder._storage_period(start.period("year"))
+                stores.setdefault(annual, rows)
+                start = start.offset(1, "year")
+
+        # Each axis cell repeats the prototype in row order. Core's expanded
+        # IDs can collide, for example p in cell 10 and p1 in cell 0.
         omitted = {}
-        for when, rows in supplied.items():
-            if len(rows) != len(people):
-                # Core dispatches subannual inputs to annual stores.
-                if when.unit != "year":
-                    when = when.start.period("year")
-                omitted["default", holder._storage_period(when)] = frozenset(
-                    key
-                    for i, key in enumerate(person.ids)
-                    if i % len(people) not in rows
-                )
+        for when, rows in stores.items():
+            if len(rows) < len(people):
+                missing = np.ones(len(people), dtype=bool)
+                missing[list(rows)] = False
+                omitted["default", when] = np.tile(missing, person.count // len(people))
         if omitted:
             holder._split_omissions = omitted
 
@@ -171,10 +183,8 @@ def split_amount_rows(person, name, period, value):
                 period, branch
             ):
                 missing = omitted.get((branch, period))
-                if missing:
-                    return np.array(
-                        [key not in missing for key in person.ids], dtype=bool
-                    )
+                if missing is not None:
+                    return ~missing
                 break
     return np.ones(person.count, dtype=bool)
 
@@ -185,6 +195,18 @@ def supplied_split_input(person, name, period):
     if value is not None and _abolished(person.simulation, name, period):
         return None
     return value
+
+
+def has_reformed_pension_type(simulation):
+    """A cached split can depend on arbitrary inputs under a type reform."""
+    if not getattr(simulation, "_state_pension_split_decisions", None):
+        return False
+    from policyengine_uk.variables.gov.dwp.state_pension_type import state_pension_type
+
+    return any(
+        redefines(simulation.persons, state_pension_type, period)
+        for period in simulation.get_holder("state_pension_type").get_known_periods()
+    )
 
 
 def components_follow_formulas(person, period) -> bool:
@@ -634,14 +656,25 @@ def _split_in_use(person, period):
         return None, None
 
     simulation = person.simulation
+    stored = supplied_split_input(person, SPLIT_TYPE, data_period)
+    fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
     if not components_follow_formulas(person, period):
         _record_split_decision(simulation, period, "component")
-        _warn_split_ignored(
-            person,
-            data_year,
-            "component",
-            f"a component is stored for {period}, redefined or abolished",
-        )
+        # An empty NOT_SUPPLIED pair has no split to ignore. Incomplete
+        # inputs still warn here, without validating an overridden split.
+        if (
+            share is None
+            or addon is None
+            or np.any(fitted != "NOT_SUPPLIED")
+            or np.any(share)
+            or np.any(addon)
+        ):
+            _warn_split_ignored(
+                person,
+                data_year,
+                "component",
+                f"a component is stored for {period}, redefined or abolished",
+            )
         return None, None
     has_share = split_amount_rows(person, FLAT_SHARE, data_period, share)
     has_addon = split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon)
@@ -662,8 +695,6 @@ def _split_in_use(person, period):
     report = _report(person, period)
     raw = person("state_pension_reported", data_year)
     share, addon = np.asarray(share, dtype=float), np.asarray(addon, dtype=float)
-    stored = supplied_split_input(person, SPLIT_TYPE, data_period)
-    fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
     weekly, tolerance = _check_split_inputs(
         data_year, report.reported, fitted == "NONE", share, addon, raw
     )
