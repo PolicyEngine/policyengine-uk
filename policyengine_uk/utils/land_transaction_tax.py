@@ -36,7 +36,29 @@ def purchase_tax(scale, price: ArrayLike, charged_on_whole_price) -> np.ndarray:
     )
 
 
-def firm_transaction_tax(firm, period, purchase, rent_scale) -> np.ndarray:
+def slice_tax_without_nil_band(scale, price: ArrayLike) -> np.ndarray:
+    """Tax on ``price`` by slice under ``scale`` with its first (nil) band
+    treated as part of the next band: the slice of the price in the first
+    band is charged at the second band's rate. A scale with fewer than two
+    bands, such as one before its first stated date, has no next band and
+    is charged as it stands."""
+    thresholds = np.array(scale.thresholds, dtype=float)
+    rates = np.array(scale.rates, dtype=float)
+    price = np.asarray(price, dtype=float)
+    if len(thresholds) < 2:
+        return scale.calc(price)
+    first_band_slice = np.clip(price - thresholds[0], 0, thresholds[1] - thresholds[0])
+    return scale.calc(price) + (rates[1] - rates[0]) * first_band_slice
+
+
+def firm_transaction_tax(
+    firm,
+    period,
+    purchase,
+    rent_scale,
+    premium_scale=None,
+    premium_nil_band_rent_limit=None,
+) -> np.ndarray:
     """A firm's tax on its non-residential land transactions in the year.
 
     The bands apply to each transaction, and a firm record holds only the
@@ -45,8 +67,27 @@ def firm_transaction_tax(firm, period, purchase, rent_scale) -> np.ndarray:
     consideration other than rent (prices and lease premiums) to tax, and
     ``rent_scale`` is the scale on the net present value of lease rent. The
     two are charged separately and added. Negative inputs count as 0.
+
+    Where a nation takes the nil band away from a lease premium once the
+    relevant rent reaches a limit, ``premium_nil_band_rent_limit`` is that
+    limit and ``premium_scale`` the scale ``purchase`` charges by slice. When
+    the relevant rent per transaction (``firm_non_residential_lease_annual_rent``
+    over n) is at least the limit, the consideration per transaction is
+    charged on ``premium_scale`` with its nil band treated as part of the next
+    band. Left as None, as for Stamp Duty Land Tax, the rent does not affect
+    the tax on the consideration.
     """
     n = max_(firm("firm_n_non_residential_purchases", period), 1)
     consideration = max_(firm("firm_non_residential_consideration", period), 0)
     lease_npv = max_(firm("firm_non_residential_lease_npv", period), 0)
-    return n * (purchase(consideration / n) + rent_scale.calc(lease_npv / n))
+    consideration_per_transaction = consideration / n
+    consideration_tax = purchase(consideration_per_transaction)
+    if premium_nil_band_rent_limit is not None:
+        relevant_rent = max_(firm("firm_non_residential_lease_annual_rent", period), 0)
+        nil_band_removed = relevant_rent / n >= premium_nil_band_rent_limit
+        consideration_tax = where(
+            nil_band_removed,
+            slice_tax_without_nil_band(premium_scale, consideration_per_transaction),
+            consideration_tax,
+        )
+    return n * (consideration_tax + rent_scale.calc(lease_npv / n))

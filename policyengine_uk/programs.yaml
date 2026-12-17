@@ -400,7 +400,7 @@ programs:
     variable: firm_property_transaction_tax
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
 
   - id: insurance_premium_tax
     name: Insurance premium tax

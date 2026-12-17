@@ -157,7 +157,8 @@ The purchaser is liable (Finance Act 2003 s.85), so a firm pays the land transac
 
 - `firm_non_residential_consideration`: the chargeable consideration other than rent, that is the price of freeholds and the premiums for new leases;
 - `firm_non_residential_lease_npv`: the net present value of the rent over the term of new leases, as worked out for the return (Sch 5 para 3);
-- `firm_n_non_residential_purchases`: the number of transactions, default 1. The bands apply to each transaction, so both totals are split equally between them: tax = n × tax(total / n). A count below 1 counts as 1, and the count is a whole number: a fractional input is truncated, so 2.7 is treated as 2.
+- `firm_non_residential_lease_annual_rent`: the relevant rent on new leases, summed over the year's leases. Each lease's relevant rent is its average annual rent over the term or, where different rents are payable for different parts of the term and are known at the effective date, the average annual rent over the part with the highest rent. It decides whether a lease premium keeps the nil rate band (below). Default 0, which leaves the tax on the consideration unchanged;
+- `firm_n_non_residential_purchases`: the number of transactions, default 1. The bands apply to each transaction, so all three totals are split equally between them: tax = n × tax(total / n). A count below 1 counts as 1, and the count is a whole number: a fractional input is truncated, so 2.7 is treated as 2.
 
 Negative amounts count as 0.
 
@@ -168,6 +169,16 @@ The consideration and the rent are charged on separate scales and added. Each na
 | England and Northern Ireland: `firm_stamp_duty_land_tax` | `gov.hmrc.stamp_duty.non_residential.purchase` (s.55 Table B): 0% to £150,000, 2% to £250,000, 5% above, by slice from 17 March 2016 and on the whole price before, as `purchase_charged_on_whole_price` sets | `gov.hmrc.stamp_duty.non_residential.rent` (Sch 5 para 2(3) Table B): 0% to £150,000, 1% to £5 million, 2% above |
 | Scotland: `firm_land_and_buildings_transaction_tax` | `gov.revenue_scotland.lbtt.non_residential` (SSI 2015/126 Table B): 0% to £150,000, 1% to £250,000, 5% above | `gov.revenue_scotland.lbtt.rent` (Table C): 0% to £150,000, 1% to £2 million, 2% above |
 | Wales: `firm_land_transaction_tax` | `gov.wra.land_transaction_tax.non_residential` (SI 2018/128 Table 3): 0% to £225,000, 1% to £250,000, 5% to £1 million, 6% above | `gov.wra.land_transaction_tax.rent` (Table 4): 0% to £225,000, 1% to £2 million, 2% above |
+
+In Scotland and Wales a lease premium loses the nil rate band when the relevant rent per transaction is at least a limit. The premium is then charged from the next band: the slice that would have fallen in the nil rate band is charged at that band's rate.
+
+| Nation | Rule | Limit |
+|---|---|---|
+| Scotland | Land and Buildings Transaction Tax (Scotland) Act 2013 Sch 19 para 9(2) | `gov.revenue_scotland.lbtt.lease_premium_nil_band_rent_limit`: £1,000 from 1 April 2015 |
+| Wales | Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 6 para 34 | `gov.wra.land_transaction_tax.lease_premium_nil_band_rent_limit`: the specified amount, £9,000 from 1 April 2018 (WSI 2018/133) and £13,500 from 4 February 2021 (WSI 2021/119) |
+| England and Northern Ireland | none: Finance Act 2003 Sch 5 para 9A was omitted for effective dates from 17 March 2016 (Finance Act 2016 s.127(11)-(12)) | the rent does not change the tax on a premium |
+
+For example, a Scottish lease in 2025 with a £100,000 premium and rent of £25,000 a year for five years (net present value £112,876.31) pays 1% × £100,000 = £1,000 on the premium and nothing on the rent. With relevant rent below £1,000, or a purchase with no rent, the premium is within the nil rate band. The firm's consideration is not split between transactions with rent and those without: a firm that buys freeholds and takes leases in the same year has the rent limit applied to its average transaction. Stamp Duty Land Tax charged the 0% band on a premium differently before 17 March 2016 (Sch 5 para 9A from 12 March 2008, and para 9(2) before); that rule is not modelled. Mixed leases and linked transactions are not modelled either.
 
 A Welsh firm pays Stamp Duty Land Tax while `gov.hmrc.stamp_duty.applies_in_wales` holds (to 31 March 2018) and Land Transaction Tax after. `gov.hmrc.stamp_duty.abolish` takes away the firm Stamp Duty Land Tax as it does the household one. A firm whose region is `UNKNOWN` pays none of the three. `firm_property_transaction_tax`, their sum, is a term of `firm_tax` and `firm_only_tax`. The whole-price and slice arithmetic is shared with household `sdlt_on_non_residential_property_transactions` through `policyengine_uk.utils.land_transaction_tax`.
 

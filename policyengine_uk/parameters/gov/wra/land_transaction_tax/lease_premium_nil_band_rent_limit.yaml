@@ -1,0 +1,29 @@
+description: Relevant rent (the specified amount) at or above which the zero rate band does not apply to a non-residential lease premium, which is then charged from the next band under Land Transaction Tax.
+values:
+  # Land Transaction Tax starts on 1 April 2018. Before then the limit is
+  # infinite, so the rule never applies; a Welsh firm pays Stamp Duty Land
+  # Tax while gov.hmrc.stamp_duty.applies_in_wales holds.
+  2003-07-10: .inf
+  2018-04-01:
+    value: 9_000
+    metadata:
+      reference:
+      - title: The Land Transaction Tax (Specified Amount of Relevant Rent) (Wales) Regulations 2018 regulation 2, as made
+        href: https://www.legislation.gov.uk/wsi/2018/133/regulation/2/made
+  2021-02-04:
+    value: 13_500
+    metadata:
+      reference:
+      - title: The Land Transaction Tax (Specified Amount of Relevant Rent) (Wales) (Amendment) Regulations 2021 regulation 4(2)
+        href: https://www.legislation.gov.uk/wsi/2021/119/regulation/4/made
+metadata:
+  unit: currency-GBP
+  economy: false
+  label: LTT lease premium zero rate band rent limit
+  reference:
+  - title: Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 schedule 6 paragraph 34(2)
+    href: https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/34
+  - title: Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 schedule 6 paragraph 36
+    href: https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/36
+  - title: The Land Transaction Tax (Specified Amount of Relevant Rent) (Wales) Regulations 2018 regulation 2
+    href: https://www.legislation.gov.uk/wsi/2018/133/regulation/2
