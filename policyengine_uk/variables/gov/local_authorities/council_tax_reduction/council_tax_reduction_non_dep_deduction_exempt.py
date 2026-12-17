@@ -23,7 +23,11 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
         "exempts every income-related ESA recipient. Not modelled: other "
         "persons disregarded for council tax discounts (LGFA 1992 Sch 1), "
         "youth training allowances, a normal home elsewhere, and "
-        "absence in hospital or on armed forces operations."
+        "absence in hospital or on armed forces operations. "
+        "The model has no course end date, so it misses the English Class C "
+        "disregard through 31 October for people under 20 who finish a "
+        "qualifying or full-time course between 1 May and 31 October "
+        "(SI 1992/552 regulation 3)."
     )
     definition_period = YEAR
     reference = (
@@ -34,6 +38,7 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/90",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/4",
         "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/3",
+        "https://www.legislation.gov.uk/uksi/1992/552/regulation/3",
     )
 
     def formula(person, period, parameters):

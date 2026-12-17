@@ -129,10 +129,14 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
         own_partner = max_(own_counted - 1, 0)
         excluded = oxford * own_partner
     else:
-        # Oxford para 45 counts each applicant couple once in every claim.
-        # Mark one person per couple when both partners would count.
+        # Oxford para 45 counts a couple once only if they apply.
+        applying_couple = (
+            (own_counted == 2)
+            & benunit("council_tax_reduction_claimant_benunit", period)
+            & benunit("would_claim_council_tax_reduction", period)
+        )
         couple_head = person("is_benunit_head", period) & benunit.project(
-            own_counted == 2
+            applying_couple
         )
         # The other schemes exclude liability solely under LGFA
         # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
@@ -172,8 +176,9 @@ class council_tax_reduction_joint_liability_share(Variable):
         "Oxford’s working-age scheme leaves out only the applicant’s own "
         "partner for the bill. The model reads ‘spouse or civil partner’ in "
         "Oxford paragraph 45 to include couples living together as if married "
-        "or civil partners. For deductions, every claim counts each applicant "
-        "couple once if both partners would otherwise count. "
+        "or civil partners. When both partners would count towards a deduction, "
+        "Oxford counts them once in every claim if they apply for Council Tax "
+        "Reduction and separately if they do not. "
         "Other schemes count a person liable solely through marriage or civil "
         "partnership for the bill and leave them out of the deduction divisor "
         "when council_tax_liable_only_as_spouse is true."

@@ -183,9 +183,10 @@
         <<: *merton
         members: [head, student, leaver]
   output:
-    # Paras 9(2)(a) and 29(5). The leaver belongs to the excluded
-    # student's family. With no Child Benefit claim, para 30(8)(b)
-    # gives no disregard (LGFA 1992 Sch 1 para 3, SSAA 1992 s 1).
+    # The leaver finished school in March 2026, outside Class C of
+    # SI 1992/552 reg 3. Paras 9(2)(a) and 29(5) leave the head liable.
+    # With no Child Benefit claim, para 30(8)(b) gives no disregard
+    # under LGFA 1992 Sch 1 para 3 and SSAA 1992 s 13(1).
     # Para 30(1)(b) leaves the head £1,800 - 52 × £5.20 = £1,529.60.
     council_tax_reduction: 1_529.60
     merton_council_tax_reduction_non_dep_deductions: [270.40, 0]
@@ -227,6 +228,52 @@
     # both count three owners. £1,800 / 3 - (52 × £5.20) / 3 = £509.87.
     council_tax_reduction: 509.87
     oxford_council_tax_reduction_non_dep_deductions: 90.13
+
+- name: Oxford counts both spouses when only the grandmother applies from a separate unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_units
+    <<: *grandmother
+    people:
+      <<: *oxford_people
+      grandmother:
+        <<: *grandmother_owner
+        is_claimant_or_partner: true
+      adult:
+        age: 25
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+    benunits: &separate_families
+      grandmother:
+        <<: *claim
+        members: [grandmother]
+      couple: &daughter_family
+        <<: *oxford_family
+        members: [daughter, son_in_law]
+        would_claim_council_tax_reduction: false
+      adult:
+        members: [adult]
+        would_claim_uc: false
+  output:
+    # The couple can claim but neither applies. Oxford paras 41, 43 and 45
+    # give the grandmother £1,800 / 3 - (52 × £5.20) / 3 = £509.87.
+    council_tax_reduction_claimant_benunit: [true, true, false]
+    oxford_council_tax_reduction: [509.87, 0, 0]
+
+- name: Oxford counts the spouses once for deductions when both units apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_units
+    benunits:
+      <<: *separate_families
+      couple:
+        <<: *daughter_family
+        would_claim_council_tax_reduction: true
+  output:
+    # Oxford para 41 gives the grandmother £1,800 / 3 and the couple
+    # £1,800 / 2. Paras 43 and 45 take (52 × £5.20) / 2 from each.
+    oxford_council_tax_reduction: [464.80, 764.80, 0]
 
 - name: Merton counts both independently liable co-owners for the grandmother's deduction
   period: 2026
@@ -540,8 +587,10 @@
         <<: *edinburgh
         members: [head, student, leaver, pensioner]
   output:
-    # SSI 2012/319 regs 3 and 48 allow a deduction from the pensioner.
-    # The two non-student tenants share liability. £5.55 × 52 / 2 = £144.30.
+    # The trainee has no individual training plan (SSI 2003/176 art 8)
+    # and receives no training allowance. Neither exemption in SSI 2012/319
+    # reg 48(7)(b) or (8)(b) applies. Under regs 3 and 48(1)(b), (5),
+    # the pensioner's share is £5.55 × 52 / 2 = £144.30.
     council_tax_reduction_pensioner: [false, false, true]
     council_tax_reduction_non_dep_deductions: [0, 0, 144.30]
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true, false]

@@ -25,8 +25,10 @@ independently.
    eligible under the student rules. This includes a grandparent heading
    a family whose claimant and partner are 17-year-old parents. Everyone
    liable is 18 or over (LGFA 1992 s.6(5)) and in the head's family or a
-   sharer family. A family claims exactly when at least one liable member
-   meets the student rules for that claim.
+   sharer family. Here liability is joint when another rent-sharing family
+   has an adult, even if the student rules prevent them from claiming.
+   A family claims exactly when at least one liable member meets the
+   student rules for that claim.
 3. Simulated reductions: no family outside the claimants gets one, and a
    household's total never exceeds its council tax. (Reported reductions,
    used where a scheme is not modelled, are outside this test.)
@@ -248,7 +250,6 @@ def test_claimant_invariants(population):
     claimant = calc(sim, "council_tax_reduction_claimant_benunit")
     sharer = facts["sharer"] & ~head
     shared = per_household(sharer, facts) > 0
-    assert np.array_equal(shared, calc(sim, "council_tax_reduction_claims_are_joint"))
     n_households = shared.size
     person_household = facts["household"]
     unit_household = household_of_benunit(facts)
@@ -272,7 +273,11 @@ def test_claimant_invariants(population):
     assert np.all(claimants[~shared] == 1)  # every head here is 18 or over
     age = calc(sim, "age")
     has_adult = np.zeros(claimant.size, dtype=bool)
-    np.logical_or.at(has_adult, facts["benunit"], age >= 18)
+    np.logical_or.at(has_adult, facts["benunit"], facts["age"] >= 18)
+    # No independent tenants are generated. A rent sharer under 18 cannot
+    # share council tax liability (LGFA 1992 s 6(5)). A liable student can.
+    joint = per_household(sharer & has_adult, facts) > 0
+    assert np.array_equal(joint, calc(sim, "council_tax_reduction_claims_are_joint"))
     assert not np.any(claimant & ~has_adult)
     liable = calc(sim, "council_tax_reduction_liable_person")
     head_person = calc(sim, "is_resolved_household_head")
