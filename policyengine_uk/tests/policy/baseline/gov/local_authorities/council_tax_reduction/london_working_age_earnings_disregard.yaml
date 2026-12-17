@@ -665,3 +665,121 @@
     local_authority: [OXFORD, MERTON]
   output:
     council_tax_reduction_working_age_earnings_disregard: [0, 0]
+
+- name: Kingston exempts pay when the worker receives incapacity benefit but not when only the non-worker does
+  # Schedule 7 paras 8 and 12 and SI 1995/311 reg 17(4) and (10).
+  # At 12 hours a week, net pay is below the weekly limit of £203.50.
+  # Without IB the couple counts 8,000 + 5,000 + 2 x 3,648.84 - 52 x 10.
+  # With IB for the worker, the full 8,000 - 291.39 tax = 7,708.61 is
+  # exempt. Income is 5,000 + 2 x 3,648.84 + 2,286.96 = 14,584.64.
+  # IB for the non-worker leaves the £520 disregard and adds £2,286.96.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 8_000, weekly_hours: 12, employment_income_tax_paid: 0, private_pension_income: 5_000, iidb_reported: 3_648.84}
+      ap: {age: 40, iidb_reported: 3_648.84}
+      b: {age: 40, employment_income: 8_000, weekly_hours: 12, employment_income_tax_paid: 291.39, private_pension_income: 5_000, iidb_reported: 3_648.84, incapacity_benefit_reported: 2_286.96}
+      bp: {age: 40, iidb_reported: 3_648.84}
+      c: {age: 40, employment_income: 8_000, weekly_hours: 12, employment_income_tax_paid: 0, private_pension_income: 5_000, iidb_reported: 3_648.84}
+      cp: {age: 40, iidb_reported: 3_648.84, incapacity_benefit_reported: 2_286.96}
+    benunits:
+      a: {members: [a, ap], would_claim_uc: false}
+      b: {members: [b, bp], would_claim_uc: false}
+      c: {members: [c, cp], would_claim_uc: false}
+    households:
+      a: {members: [a, ap], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      b: {members: [b, bp], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      c: {members: [c, cp], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_working_age_earned_income: [8_000, 7_708.61, 8_000]
+    council_tax_reduction_working_age_earnings_disregard: [520, 7_708.61, 520]
+    council_tax_reduction_applicable_income: [19_777.68, 14_584.64, 22_064.64]
+
+- name: Merton disregards a lone parent's earnings with 14,000 savings in 2026
+  # Schedule 7 paras 5 and 18. At 12 hours only the lone parent
+  # disregard applies, 25 x 52 = 1,300. No tax or NI reduces the pay.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_pc: false}
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+    council_tax_reduction_working_age_earned_income: 12_000
+
+- name: Kingston upon Thames disregards a lone parent's earnings with 14,000 savings in 2026
+  # Schedule 7 paras 5 and 18. At 12 hours only the lone parent
+  # disregard applies, 25 x 52 = 1,300. No tax or NI reduces the pay.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_pc: false}
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+    council_tax_reduction_working_age_earned_income: 12_000
+
+- name: Newham disregards a lone parent's earnings with 14,000 savings in 2026
+  # Schedule 7 paras 5 and 18. At 12 hours only the lone parent
+  # disregard applies, 25 x 52 = 1,300. No tax or NI reduces the pay.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_pc: false}
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+    council_tax_reduction_working_age_earned_income: 12_000
+
+- name: Newham disregards a lone parent's earnings with 14,000 savings in 2024
+  # Schedule 7 paras 5 and 18. At 12 hours only the lone parent
+  # disregard applies, 25 x 52 = 1,300. No tax or NI reduces the pay.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_pc: false}
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+    council_tax_reduction_working_age_earned_income: 12_000
