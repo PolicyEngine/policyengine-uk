@@ -1,3 +1,10 @@
+## [3.8.6] - 2026-12-18
+
+### Fixed
+
+- Legacy means tests now use actual tax for households without earnings and either supplied assessment for households with wages but no trade. Housing Benefit and pensioner Council Tax Reduction calculate the tax on excluded income using the same earnings assumptions throughout each comparison.
+
+
 ## [3.8.5] - 2026-12-18
 
 ### Changed
