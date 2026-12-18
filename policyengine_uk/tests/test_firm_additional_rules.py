@@ -251,8 +251,24 @@ def test_patent_box_special_rate_reform_reaches_firm_incidence():
             0.40,
             220_000,
         ),
+        # Firm 3: 1m of ring fence profits. 20% instead of 10%: 100,000; x 11.
+        (
+            "firm_ring_fence_profits",
+            [0.0, 0.0, 1_000_000.0],
+            "gov.hmrc.corporation_tax.ring_fence.supplementary_charge.rate",
+            0.20,
+            1_100_000,
+        ),
+        # The same firm: 35% instead of 30%: 50,000; x 11.
+        (
+            "firm_ring_fence_profits",
+            [0.0, 0.0, 1_000_000.0],
+            "gov.hmrc.corporation_tax.ring_fence.main_rate",
+            0.35,
+            550_000,
+        ),
     ],
-    ids=["rpdt", "dst", "epl"],
+    ids=["rpdt", "dst", "epl", "supplementary_charge", "ring_fence"],
 )
 def test_profit_tax_rate_reforms_reach_firm_incidence(
     column, values, parameter, value, expected
@@ -310,6 +326,13 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_group_digital_services_revenues": 0,
         "firm_epl_profits": 0,
         "firm_rd_in_ring_fence_trade": False,
+        "firm_ring_fence_profits": 0,
+        "firm_ring_fence_profits_supplied": False,
+        "firm_ring_fence_financing_costs": 0,
+        "firm_ring_fence_investment_expenditure": 0,
+        "firm_ring_fence_relevant_income": 0,
+        "firm_ring_fence_unactivated_allowance_brought_forward": 0,
+        "firm_ring_fence_activated_allowance_brought_forward": 0,
         "firm_main_rate_first_year_allowance_share_from_1_january": 0,
         "firm_aia_transition_restricted_share": 0,
         "firm_sba_first_year_use_share": 1,

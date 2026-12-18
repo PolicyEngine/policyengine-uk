@@ -1,4 +1,4 @@
-description: Main ring fence profits rate of corporation tax, used only for the notional tax on a ring fence trade's R&D expenditure credit. The model does not charge ring fence corporation tax on profits.
+description: Main ring fence profits rate of corporation tax, charged on the profits of oil and gas extraction in the UK and on the UK continental shelf. It is also the rate of the notional tax on a ring fence trade's R&D expenditure credit.
 values:
   2015-04-01:
     value: 0.3

@@ -11,7 +11,8 @@ class firm_meets_rd_sme_relief_other_conditions(Variable):
         "and, from April 2024, makes a trading loss before the additional "
         "deduction: the conditions for relief under Chapter 2 of Part 13 of "
         "the Corporation Tax Act 2009 apart from R&D intensity. The trading "
-        "loss is trading profit less capital allowances."
+        "loss is trading profit less capital allowances, or supplied ring "
+        "fence profits (firm_rd_trade_profit)."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/ukpga/2009/4/section/1044"
@@ -26,7 +27,4 @@ class firm_meets_rd_sme_relief_other_conditions(Variable):
         )
         if not p.merged_scheme_in_effect:
             return sme_with_rd
-        profit_before_deduction = firm("firm_taxable_trading_profit", period) - firm(
-            "firm_capital_allowances", period
-        )
-        return sme_with_rd & (profit_before_deduction < 0)
+        return sme_with_rd & (firm("firm_rd_trade_profit", period) < 0)

@@ -1,0 +1,328 @@
+- name: Ring fence profits only, both sides of each limit from April 2023.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [50_000, 50_001, 150_000, 250_000, 250_001]
+  output:
+    # 19% x 50,000; 30% x 50,001 - 11/400 x 199,999; 45,000 - 2,750;
+    # 30% above.
+    firm_ring_fence_corporation_tax: [9_500, 9_500.33, 42_250, 75_000, 75_000.3]
+    corporation_tax: [9_500, 9_500.33, 42_250, 75_000, 75_000.3]
+    supplementary_charge: [5_000, 5_000.1, 15_000, 25_000, 25_000.1]
+
+- name: Ring fence profits only, both sides of each limit before April 2023.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [300_000, 300_001, 1_500_000, 1_500_001]
+  output:
+    # 19% x 300,000; 30% x 300,001 - 11/400 x 1,199,999; 30% above.
+    corporation_tax: [57_000, 57_000.33, 450_000, 450_000.3]
+
+- name: Associated companies divide the ring fence limits, and an excluded company pays 30%.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [30_000, 40_000]
+    firm_n_associated_companies: [1, 0]
+    firm_small_profits_rate_excluded: [false, true]
+  output:
+    # Limits 25,000 and 125,000: 9,000 - 11/400 x 95,000 = 6,387.50.
+    corporation_tax: [6_387.5, 12_000]
+
+- name: A company with ring fence and other profits shares the relief between them (ss. 279C, 279D, 18C).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: 60_000
+    firm_taxable_trading_profit: 90_000
+    firm_exempt_distributions: 30_000
+  output:
+    # Augmented profits 180,000. Ring fence: 18,000 - 11/400 x 70,000 x
+    # 60/180 = 17,358.33. Other: 22,500 - 3/200 x 70,000 x 90/180 = 21,975.
+    firm_taxable_profit: 150_000
+    firm_augmented_profits: 180_000
+    firm_ring_fence_corporation_tax: 17_358.33
+    firm_marginal_relief: 525
+    corporation_tax: 39_333.33
+    supplementary_charge: 6_000
+
+- name: The same company before April 2023, when only ring fence profits had a small rate.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [60_000, 60_000]
+    firm_taxable_trading_profit: [90_000, 1_440_001]
+    firm_exempt_distributions: [30_000, 0]
+  output:
+    # First: 19% x 60,000 + 19% x 90,000. Second: other profits take the
+    # company over 1,500,000, so 30% x 60,000 + 19% x 1,440,001.
+    firm_ring_fence_corporation_tax: [11_400, 18_000]
+    corporation_tax: [28_500, 291_600.19]
+
+- name: A loss outside the ring fence does not reduce ring fence profits, nor the reverse (s. 304).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [100_000, -500_000]
+    firm_taxable_trading_profit: [-500_000, 100_000]
+    firm_losses_brought_forward: [1_000_000, 0]
+  output:
+    # First: 30,000 - 11/400 x 150,000 = 25,875. Second: ordinary tax
+    # 25,000 - 3/200 x 150,000 = 22,750; ring fence losses are not used.
+    corporation_tax: [25_875, 22_750]
+    supplementary_charge: [10_000, 0]
+
+- name: Supplementary charge leaves out financing costs and takes off activated allowance.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [1_000_000, 1_000_000, 1_000_000, 1_000_000, -100_000]
+    firm_ring_fence_financing_costs: [200_000, 0, 0, 0, 300_000]
+    firm_ring_fence_activated_allowance_brought_forward: [0, 300_000, 0, 2_000_000, 0]
+    firm_ring_fence_unactivated_allowance_brought_forward: [0, 0, 300_000, 0, 0]
+    firm_ring_fence_relevant_income: [0, 0, 200_000, 0, 0]
+  output:
+    # 10% of 1,200,000; of 1,000,000 - 300,000; of 1,000,000 - 200,000, the
+    # income limit; of nil, as the allowance cannot make a loss; of
+    # -100,000 + 300,000, with no corporation tax on the loss.
+    firm_adjusted_ring_fence_profits: [1_200_000, 1_000_000, 1_000_000, 1_000_000, 200_000]
+    firm_ring_fence_activated_allowance: [0, 300_000, 200_000, 2_000_000, 0]
+    supplementary_charge: [120_000, 70_000, 80_000, 0, 20_000]
+    corporation_tax: [300_000, 300_000, 300_000, 300_000, 0]
+
+- name: Supplementary charge of 20% to 31 December 2015 and 10% after, by days.
+  period: 2015
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_000_000
+  output:
+    # (275 x 20% + 91 x 10%) / 366 = 17.5137%. Corporation tax 300,000 -
+    # 11/400 x 500,000.
+    supplementary_charge: 175_137
+    corporation_tax: 286_250
+
+- name: Ring fence R&D credit with supplied profits, financing costs and investment allowance.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: [true, true, true]
+    firm_qualifying_rd_expenditure: [1_000_000, 1_000_000, 1_000_000]
+    firm_ring_fence_profits: [60_000, 60_000, 60_000]
+    firm_ring_fence_financing_costs: [40_000, 40_000, 40_000]
+    firm_ring_fence_investment_expenditure: [1_000_000, 1_000_000, 1_000_000]
+    firm_ring_fence_relevant_income: [2_000_000, 500_000, 0]
+  output:
+    # Credit 490,000, so ring fence profits 550,000 and tax 165,000. Step 1
+    # leaves 325,000. Profits of 60,000 ignoring the credit are over 50,000,
+    # so 490,000 x (1 - 30% - 10%) = 294,000. The charge is 10% of 590,000
+    # less the smaller of 62.5% x 1,000,000 and the income.
+    firm_ring_fence_chargeable_profits: [550_000, 550_000, 550_000]
+    corporation_tax_before_credits: [165_000, 165_000, 165_000]
+    corporation_tax: [0, 0, 0]
+    firm_rdec_excess_payable: [294_000, 294_000, 294_000]
+    supplementary_charge: [0, 9_000, 59_000]
+
+- name: Ring fence R&D credit in a loss year, with financing costs.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: true
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_ring_fence_profits: -1_000_000
+    firm_ring_fence_financing_costs: 700_000
+  output:
+    # The loss is 510,000 after the credit. The charge is on -1,000,000 +
+    # 490,000 + 700,000 = 190,000. Payable 490,000 x 71%.
+    corporation_tax: 0
+    supplementary_charge: 19_000
+    firm_rdec_excess_payable: 347_900
+
+- name: Ring fence notional rate, both sides of the lower limit, and always the main rate before April 2024.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: [true, true, true]
+    firm_qualifying_rd_expenditure: [1_000_000, 1_000_000, 1_000_000]
+    firm_ring_fence_profits: [50_000, 50_001, 30_000]
+    firm_small_profits_rate_excluded: [false, false, true]
+  output:
+    # Tax 162,000, 162,000.30 and 156,000 leaves 328,000, 327,999.70 and
+    # 334,000. Limits: 490,000 x 71% = 347,900, then 490,000 x 60%.
+    firm_rdec_excess_payable: [328_000, 294_000, 294_000]
+
+- name: The supplied flag alone puts the credit in a ring fence with no profits.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: [true, true]
+    firm_ring_fence_profits_supplied: [true, false]
+    firm_qualifying_rd_expenditure: [1_000_000, 1_000_000]
+    firm_taxable_trading_profit: [60_000, 60_000]
+  output:
+    # First: ring fence 490,000 x 30% + 60,000 x 25% = 162,000; step 1
+    # leaves 328,000, under 490,000 x 71%. Charge 49,000.
+    # Second, nothing supplied: as before this tax was modelled, 550,000 x
+    # 25%, with the trading profit standing in for ring fence profits.
+    firm_ring_fence_chargeable_profits: [490_000, 0]
+    corporation_tax_before_credits: [162_000, 137_500]
+    firm_rdec_excess_payable: [328_000, 294_000]
+    supplementary_charge: [49_000, 0]
+
+- name: R&D outside the ring fence of a company with ring fence profits.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_taxable_trading_profit: -1_000_000
+    firm_ring_fence_profits: 100_000
+  output:
+    # Credit 200,000. Ring fence tax 25,875 leaves 174,125. No ordinary
+    # profits, so notional tax at 19% (s. 1042K(5)(b)): 162,000.
+    corporation_tax: 0
+    firm_rdec_excess_payable: 162_000
+    supplementary_charge: 10_000
+
+- name: SME R&D relief follows the ring fence trade's own profit or loss.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_is_sme: [true, true]
+    firm_rd_in_ring_fence_trade: [true, true]
+    firm_qualifying_rd_expenditure: [1_000_000, 1_000_000]
+    firm_total_relevant_expenditure: [2_000_000, 2_000_000]
+    firm_ring_fence_profits: [-500_000, 50_000]
+    firm_taxable_trading_profit: [100_000, -100_000]
+  output:
+    # First: a ring fence loss, so enhanced support. 500,000 + 86% x
+    # 1,000,000 = 1,360,000, less the 100,000 that same-period relief could
+    # use (s. 1056(2)(a)) = 1,260,000; x 14.5% = 182,700. Ordinary tax
+    # 25,000 - 3/200 x 150,000.
+    # Second: no loss in the trade, so the 49% credit. Tax 30% x 540,000 =
+    # 162,000 leaves 328,000.
+    firm_rd_surrenderable_loss: [1_260_000, 0]
+    firm_rd_payable_credit: [182_700, 0]
+    firm_rd_expenditure_credit: [0, 490_000]
+    corporation_tax_before_credits: [22_750, 162_000]
+    firm_rdec_excess_payable: [0, 328_000]
+
+- name: The SME additional deduction comes off ring fence profits once.
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_is_sme: true
+    firm_rd_in_ring_fence_trade: true
+    firm_qualifying_rd_expenditure: 100_000
+    firm_total_relevant_expenditure: 1_000_000
+    firm_ring_fence_profits: 1_000_000
+    firm_taxable_trading_profit: 300_000
+    firm_relevant_ip_profits: 300_000
+  output:
+    # Deduction 86% x 100,000. Ring fence 914,000 x 30%. Ordinary: IP
+    # deduction 300,000 x 15/25 = 180,000, so 120,000 x 25%.
+    firm_ring_fence_chargeable_profits: 914_000
+    firm_patent_box_deduction: 180_000
+    corporation_tax: 304_200
+    supplementary_charge: 91_400
+
+- name: Ring fence profits count in the Patent Box rate.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_taxable_trading_profit: [40_000, 40_000]
+    firm_relevant_ip_profits: [40_000, 40_000]
+    firm_ring_fence_profits: [100_000, 0]
+  output:
+    # 40,000 x 15/25 at the main rate, 40,000 x 9/19 at the small one.
+    firm_patent_box_deduction: [24_000, 18_947.37]
+
+- name: Only companies pay, and the charge counts once in each firm tax total.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [SOLE_TRADER, COMPANY]
+    firm_ring_fence_profits: [1_000_000, 1_000_000]
+  output:
+    corporation_tax: [0, 300_000]
+    supplementary_charge: [0, 100_000]
+    firm_only_tax: [0, 400_000]
+    firm_tax: [0, 400_000]
+
+- name: Profits of exactly the lower limit ignoring a credit that is not in whole pounds.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: [true, true]
+    firm_qualifying_rd_expenditure: [493_396, 493_396]
+    firm_ring_fence_profits: [20_000, 20_000]
+    firm_exempt_distributions: [30_000, 0]
+    firm_taxable_trading_profit: [0, 30_000]
+  output:
+    # Credit 241,764.04, ring fence tax 30% x 261,764.04 = 78,529.21. Step 1
+    # leaves 163,234.83, and 155,734.83 after 7,500 of other tax. At 50,000
+    # the notional rate is 29%, so neither is cut to 60% x 241,764.04 =
+    # 145,058.42.
+    firm_rdec_excess_payable: [163_234.83, 155_734.83]
+
+- name: A small other profit keeps its value beside very large ring fence profits.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: 3_000_000_000
+    firm_taxable_trading_profit: 100_000
+  output:
+    firm_taxable_profit_outside_ring_fence: 100_000
+
+- name: A company with both kinds of profit inside the limits before April 2023.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: 400_000
+    firm_taxable_trading_profit: 500_000
+  output:
+    # Ring fence 120,000 - 11/400 x 600,000 x 400/900 = 112,666.67. Other
+    # profits 19% x 500,000, with no relief.
+    firm_ring_fence_corporation_tax: 112_666.67
+    firm_marginal_relief: 0
+    corporation_tax: 207_666.67
+
+- name: Ring fence R&D credit with supplied profits before April 2024.
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: [true, true]
+    firm_qualifying_rd_expenditure: [1_000_000, 1_000_000]
+    firm_ring_fence_profits: [-1_000_000, 40_000]
+  output:
+    # Always 30% + 10% (s. 104N(3)): 294,000. The second pays 30% x 530,000,
+    # which leaves 331,000 after step 1.
+    corporation_tax_before_credits: [0, 159_000]
+    firm_rdec_excess_payable: [294_000, 294_000]
+
+- name: PAYE and NIC cap on a ring fence credit with supplied profits.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: true
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_ring_fence_profits: -1_000_000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 50_000
+  output:
+    # 347,900 before the cap of 20,000 + 3 x 50,000.
+    firm_rdec_excess_payable: 170_000
+
+- name: A ring fence loss surrendered as group relief cannot also earn the SME payable credit.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_is_sme: true
+    firm_rd_in_ring_fence_trade: true
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_total_relevant_expenditure: 2_000_000
+    firm_ring_fence_profits: -500_000
+    firm_trading_loss_surrendered: 160_000
+  output:
+    # (1,360,000 - 160,000) x 14.5%.
+    firm_rd_surrenderable_loss: 1_200_000
+    firm_rd_payable_credit: 174_000

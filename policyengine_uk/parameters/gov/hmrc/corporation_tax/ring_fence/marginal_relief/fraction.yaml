@@ -1,0 +1,10 @@
+description: Ring fence marginal relief fraction for corporation tax, which scales the relief on oil and gas extraction profits of companies with augmented profits between the lower and upper limits.
+values:
+  2015-04-01: 0.0275
+metadata:
+  unit: /1
+  period: year
+  label: Ring fence marginal relief fraction
+  reference:
+    - title: Corporation Tax Act 2010 s 279B (11/400ths)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/279B

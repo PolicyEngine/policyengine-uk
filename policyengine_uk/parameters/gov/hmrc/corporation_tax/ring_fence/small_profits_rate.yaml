@@ -1,4 +1,4 @@
-description: Small ring fence profits rate of corporation tax, used only for the notional tax on a ring fence trade's R&D expenditure credit. The model does not charge ring fence corporation tax on profits.
+description: Small ring fence profits rate of corporation tax, charged on a UK-resident company's oil and gas extraction profits where its augmented profits do not exceed the lower limit. It is also a rate of the notional tax on a ring fence trade's R&D expenditure credit.
 values:
   2015-04-01:
     value: 0.19

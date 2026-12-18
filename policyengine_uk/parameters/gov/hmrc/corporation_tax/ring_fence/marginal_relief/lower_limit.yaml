@@ -1,0 +1,23 @@
+description: Lower limit of augmented profits for corporation tax on ring fence profits, at or below which the small ring fence profits rate applies. It is divided by one plus the number of associated companies (related 51% group companies before April 2023).
+values:
+  2015-04-01:
+    value: 300_000
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 279E(2)(a), as at 1 April 2020
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/279E/2020-04-01
+  2023-04-01:
+    value: 50_000
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 279E
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/279E
+        - title: Finance Act 2021 Sch 1 paras 9 and 34 (from the financial year 2023)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/1
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Ring fence lower limit
+  reference:
+    - title: Corporation Tax Act 2010 s 279E
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/279E
