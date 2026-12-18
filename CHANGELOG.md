@@ -1,3 +1,10 @@
+## [3.8.3] - 2026-12-18
+
+### Fixed
+
+- Limit a mixed-age couple's reported income-related ESA to their income shortfall unless either member has a student loan or education grant or the paid claimant has a directly entered work exemption. The cap starts when either member reaches their own State Pension age (so a man who reached Pension Credit age earlier is outside it until then), excludes housing costs and special cases, and has no input for transitional additions preserved by SI 2010/1907 Schedule 2 paragraph 4A.
+
+
 ## [3.8.2] - 2026-12-18
 
 ### Changed
