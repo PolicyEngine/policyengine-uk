@@ -13,7 +13,8 @@ class firm_tax(Variable):
         "drinks industry levy, the plastic packaging tax, the residential "
         "property developer tax, the digital services tax, the energy "
         "profits levy, the bank levy, the electricity generator levy, landfill "
-        "tax, the aggregates levy and the land transaction taxes on "
+        "tax, the aggregates levy, carbon price support and the land "
+        "transaction taxes on "
         "non-residential land (Stamp Duty Land Tax, Land and Buildings "
         "Transaction Tax and Land Transaction Tax), less R&D tax credits "
         "paid out to the firm "
@@ -59,6 +60,7 @@ class firm_tax(Variable):
         "electricity_generator_levy",
         "landfill_tax",
         "aggregates_levy",
+        "carbon_price_support",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

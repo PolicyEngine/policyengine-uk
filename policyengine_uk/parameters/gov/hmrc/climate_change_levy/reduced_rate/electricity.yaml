@@ -1,0 +1,50 @@
+description: The UK sets this share of the main rate on electricity for climate change agreement holders under the Climate Change Levy program.
+# Payable on a reduced-rate supply: one to a facility covered by a climate
+# change agreement. The 1 April 2028 TIIN keeps the same percentages.
+# Before paragraph (ba) (electricity, 1 April 2013) and (bb) (LPG, 1 April
+# 2020), the commodity took the para. 42(1)(c) percentage.
+values:
+  0000-01-01: 0
+  2001-04-01:
+    value: 0.2
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(c), as in force on 1 April 2005
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2005-04-01
+  2011-04-01:
+    value: 0.35
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(c), as in force on 1 April 2011
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2011-04-01
+  2013-04-01:
+    value: 0.1
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(ba), as in force on 1 April 2013
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2013-04-01
+  2019-04-01:
+    value: 0.07
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(ba), as in force on 1 April 2019
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2019-04-01
+  2020-04-01:
+    value: 0.08
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(ba), as in force on 1 April 2020
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2020-04-01
+metadata:
+  unit: /1
+  period: year
+  label: Climate change levy reduced rate share for electricity
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 42(1)(ba)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 2 Reduced Climate Change Levy rates
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-2-reduced-climate-change-levy-rates
+    - title: HMRC, Climate Change Levy rates, Percentage discount for holders of a climate change agreement
+      href: https://www.gov.uk/guidance/climate-change-levy-rates#percentage-discount-for-holders-of-a-climate-change-agreement
+    - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Reduced rates
+      href: https://www.gov.uk/government/publications/climate-change-levy-rates-from-1-april-2028/climate-change-levy-changes-to-rates-from-1-april-2028#reduced-rates

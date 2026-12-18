@@ -1,0 +1,57 @@
+# Carbon price support on fuel arriving at a generating station: 1,000,000 kWh
+# of gas, 1,000 kg of LPG and 1,000 GJ of coal.
+- name: Case 1, 2026-27 rates in Great Britain and none in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES, NORTHERN_IRELAND]
+    firm_cps_gas_kwh: [1_000_000, 1_000_000, 1_000_000]
+    firm_cps_lpg_kg: [1_000, 1_000, 1_000]
+    firm_cps_coal_gj: [1_000, 1_000, 1_000]
+  output:
+    # 1,000,000 x 0.00331 + 1,000 x 0.05280 + 1,000 x 1.54790
+    # = 3,310 + 52.80 + 1,547.90 = 4,910.70.
+    carbon_price_support: [4_910.7, 4_910.7, 0]
+    firm_tax: [4_910.7, 4_910.7, 0]
+    firm_only_tax: [4_910.7, 4_910.7, 0]
+    firm_borne_tax: [0, 0, 0]
+
+- name: Case 2, 2027-28 is the last year of the rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_cps_gas_kwh: [1_000_000]
+    firm_cps_coal_gj: [1_000]
+  output:
+    # 3,310 + 1,547.90 = 4,857.90.
+    carbon_price_support: [4_857.9]
+
+- name: Case 3, the rates are removed from 1 April 2028, not yet law.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_cps_gas_kwh: [1_000_000]
+    firm_cps_lpg_kg: [1_000]
+    firm_cps_coal_gj: [1_000]
+  output:
+    carbon_price_support: [0]
+
+- name: Case 4, 2015-16 rates.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_cps_gas_kwh: [1_000_000]
+    firm_cps_lpg_kg: [1_000]
+    firm_cps_coal_gj: [1_000]
+  output:
+    # 1,000,000 x 0.00334 + 1,000 x 0.05307 + 1,000 x 1.56860
+    # = 3,340 + 53.07 + 1,568.60 = 4,961.67.
+    carbon_price_support: [4_961.67]
+
+- name: Case 5, no fuel and negative inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cps_gas_kwh: [0, -1_000_000]
+  output:
+    carbon_price_support: [0, 0]
