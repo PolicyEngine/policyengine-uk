@@ -1,0 +1,18 @@
+description: Whether the domestic top-up tax is charged under the Pillar Two global minimum tax rules.
+# The tax has effect for accounting periods commencing on or after 31
+# December 2023. The model gives every firm an April to March accounting
+# period and reads yearly parameters at 30 April, so model year 2023 (2023-24,
+# read at 30 April 2023) is false and 2024 (2024-25) is the first year in
+# force, as for a period beginning 1 April 2024. No fiscal_year_blend: the
+# rule tests when a period begins, not a rate that changes part-way through
+# one.
+values:
+  0000-01-01: false
+  2023-12-31: true
+metadata:
+  unit: bool
+  period: year
+  label: Domestic top-up tax in effect
+  reference:
+    - title: Finance (No. 2) Act 2023 s.278
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/278

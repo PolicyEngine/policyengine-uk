@@ -1,0 +1,1 @@
+Added the domestic top-up tax (Pillar Two) as a firm liability in `firm_tax` and `firm_only_tax`: the 15% minimum rate less a supplied UK effective tax rate, times supplied excess profit, for supplied in-scope firms from 2024-25; every input defaults to no top-up.

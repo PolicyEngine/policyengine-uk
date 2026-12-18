@@ -1,0 +1,29 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+
+
+class firm_pillar_two_effective_tax_rate(Variable):
+    value_type = float
+    entity = Firm
+    label = "Firm Pillar Two UK effective tax rate"
+    documentation = (
+        "The effective tax rate of the group's standard members in the UK "
+        "for the domestic top-up tax: their covered taxes divided by their "
+        "net adjusted profits (Finance (No. 2) Act 2023 s.132, applied by "
+        "s.272(1)). Used only where supplied; otherwise it reports the "
+        "Pillar Two minimum rate, so that no top-up arises, under the "
+        "baseline or a reform to that rate. Leave the rate missing (NaN) "
+        "for a firm whose rate is unknown: that firm takes the minimum rate, "
+        "under the baseline or a reform. Never fill with 0, nor with 0.15, "
+        "which gives a top-up under a reform that raises the minimum rate. "
+        "Where net profits are nil or less, s.132 Step 3 treats the rate as "
+        "15%; the model does not apply that, as the rate is supplied."
+    )
+    definition_period = YEAR
+    hidden_input = True
+    unit = "/1"
+    reference = "https://www.legislation.gov.uk/ukpga/2023/30/section/132"
+
+    def formula(firm, period, parameters):
+        minimum_rate = parameters(period).gov.hmrc.pillar_two.minimum_rate
+        return np.full(firm.count, minimum_rate)

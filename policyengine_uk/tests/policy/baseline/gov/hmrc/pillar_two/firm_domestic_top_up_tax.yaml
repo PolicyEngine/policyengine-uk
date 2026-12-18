@@ -1,0 +1,116 @@
+# Domestic top-up tax (Finance (No. 2) Act 2023 Part 4): for a qualifying
+# entity, max(15% - effective tax rate, 0) x excess profit (s.194(1) Steps 1
+# to 6, applied by s.272(1)), for accounting periods beginning on or after 31
+# December 2023, so from model year 2024 (2024-25). Values are float32, so
+# allow a few pounds of rounding on amounts in the hundreds of millions.
+- name: Case 1, in scope with a 10% effective tax rate.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.1]
+  output:
+    # (15% - 10%) x 200m = 10m.
+    firm_domestic_top_up_tax: [10_000_000]
+
+- name: Case 2, out of scope, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [false]
+    firm_pillar_two_excess_profit: [200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.1]
+  output:
+    # Below the 750 million euro revenue test: no top-up, whatever the rate.
+    firm_domestic_top_up_tax: [0]
+
+- name: Case 3, effective tax rate at or above 15%, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_excess_profit: [200_000_000, 200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.15, 0.25]
+  output:
+    # 15% - 15% = 0 and 15% - 25% < 0: s.194(1) Step 2 gives nil.
+    firm_domestic_top_up_tax: [0, 0]
+
+- name: Case 4, before the tax commences, nil.
+  period: 2023
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.1]
+  output:
+    # 2023-24 is read at 30 April 2023, before 31 December 2023: nil.
+    firm_domestic_top_up_tax: [0]
+
+- name: Case 5, first year in force.
+  period: 2024
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.1]
+  output:
+    # 2024-25: (15% - 10%) x 200m = 10m.
+    firm_domestic_top_up_tax: [10_000_000]
+
+- name: Case 6, effective tax rate of 0.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [40_000_000]
+    firm_pillar_two_effective_tax_rate: [0]
+  output:
+    # The full 15% x 40m = 6m.
+    firm_domestic_top_up_tax: [6_000_000]
+
+- name: Case 7, effective tax rate unset, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [200_000_000]
+  output:
+    # The rate defaults to the 15% minimum, so 15% - 15% = 0.
+    firm_pillar_two_effective_tax_rate: [0.15]
+    firm_domestic_top_up_tax: [0]
+
+- name: Case 8, no excess profit after the substance based income exclusion, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_excess_profit: [0, -50_000_000]
+    firm_pillar_two_effective_tax_rate: [0.05, 0.05]
+  output:
+    # s.194(1) Step 5: an excess profit of nil or less gives nil.
+    firm_domestic_top_up_tax: [0, 0]
+
+- name: Case 9, in firm_tax and firm_only_tax.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [100_000_000]
+    firm_pillar_two_effective_tax_rate: [0.12]
+  output:
+    # (15% - 12%) x 100m = 3m, the firm's only tax.
+    firm_domestic_top_up_tax: [3_000_000]
+    firm_tax: [3_000_000]
+    firm_only_tax: [3_000_000]
+
+- name: Case 10, negative effective tax rate.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [100_000_000]
+    firm_pillar_two_effective_tax_rate: [-0.05]
+  output:
+    # The supplied rate is used as given: (15% - (-5%)) x 100m = 20m.
+    firm_domestic_top_up_tax: [20_000_000]
