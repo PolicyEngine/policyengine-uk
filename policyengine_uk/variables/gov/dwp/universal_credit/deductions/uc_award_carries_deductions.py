@@ -27,7 +27,8 @@ class uc_award_carries_deductions(Variable):
         "simulation every award carries deductions. Where a finished "
         "current-law run has supplied its awards "
         "(supply_current_law_values), they are used, and the baseline "
-        "works out none."
+        "works out none, except on a branch holding only some of the "
+        "households (household_subset), whose baseline works them out."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/380/schedule/6"

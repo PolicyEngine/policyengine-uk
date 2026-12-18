@@ -100,7 +100,7 @@ def calculate_relative_income_change(
     simulation and the reform scenario to measure the income effect of the policy.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable to measure changes in
         year: Year for calculation
 
@@ -150,7 +150,7 @@ def calculate_derivative_change(
     in labour supply responses.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable to measure marginal rates for
         input_variable: Variable to change for derivative calculation
         year: Year for calculation

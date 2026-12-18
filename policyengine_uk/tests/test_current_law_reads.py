@@ -20,7 +20,9 @@ from policyengine_core.simulations.current_law_values import (
     export_current_law_values,
 )
 
-from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
+from policyengine_uk.dynamics.progression import calculate_relative_income_change
+from policyengine_uk.model_api import Scenario
 from policyengine_uk.tests.test_behavioral_responses import (
     BASIC_RATE_RISE,
     LABOUR_SUPPLY_CASES,
@@ -73,12 +75,13 @@ def from_2026(**changes):
 
 # Each reform switches on at least one formula that reads current law.
 PENSION_CREDIT_FREEZE = "pension_credit_freeze"
+EMPLOYER_NI_RATE_RISE = "employer_ni_main_rate_plus_1pp"
 REFORMS = {
     "uc_taper_50": from_2026(
         **{"gov.dwp.universal_credit.means_test.reduction_rate": 0.5}
     ),
     PENSION_CREDIT_FREEZE: from_2026(**{"gov.contrib.freeze_pension_credit": True}),
-    "employer_ni_main_rate_plus_1pp": from_2026(
+    EMPLOYER_NI_RATE_RISE: from_2026(
         **{"gov.hmrc.national_insurance.class_1.employer_scale[1].rate": 0.16}
     ),
     "cgt_higher_rate_plus_4pp": from_2026(**{"gov.hmrc.cgt.higher_rate": 0.28}),
@@ -203,15 +206,26 @@ def test_each_moved_reader_reports_declared_calls(reform):
 
     reads_the_alias = set()
     reports_a_declared_call = set()
+    employer_ni_comparisons_reading_pay = 0
     for node in trace_nodes(simulation):
         calls = current_law_calls(node)
         if "baseline" in calls:
             reads_the_alias.add(node.name)
         if node.formula_ran and calls & DECLARED_CALLS:
             reports_a_declared_call.add(node.name)
+        if node.name == "employer_ni_fixed_employer_cost_change":
+            employer_ni_comparisons_reading_pay += "employment_income_before_lsr" in {
+                child.name for child in node.children
+            }
 
     assert reads_the_alias & set(readers) == set()
     assert set(readers) - reports_a_declared_call == set()
+    # The formula compares the two employer NI schedules first, so it reads
+    # pay, and current law's salary sacrifice terms, only where a reform
+    # changes the charge.
+    assert (employer_ni_comparisons_reading_pay > 0) == (
+        reform == EMPLOYER_NI_RATE_RISE
+    )
     # A subset of the households (utils.household_subset) still reads the
     # current-law simulation it restricts through the alias. The property
     # allowance choice is the only formula here that makes one of the reform
@@ -258,7 +272,8 @@ def test_a_supplied_current_law_award_is_used_without_calculating_it():
 
 # What apply_dynamics returned for each case with the OBR assumptions on and the
 # basic rate at 30%, and employment income after it, when the dynamics still
-# read the deprecated alias.
+# read the deprecated alias. A later correction to a 2025 rule changes them too:
+# then check that nothing else did, and record what simulate_dynamics returns.
 RECORDED_DYNAMICS = {
     "parent with two children": {
         "employment_income": [19748.1171875, 0.0, 0.0],
@@ -432,4 +447,29 @@ def test_apply_dynamics_is_unchanged(case):
         recorded["employment_income"],
         rtol=1e-9,
         atol=1e-9,
+    )
+
+
+def test_relative_income_change_is_measured_against_current_law():
+    # apply_dynamics hands its progression step an income change it has already
+    # worked out, so test_apply_dynamics_is_unchanged never runs this one.
+    situation = next(
+        case["situation"]
+        for case in LABOUR_SUPPLY_CASES
+        if case["name"] == "high earner"
+    )
+    reform = Microsimulation(
+        situation=situation, scenario=Scenario(parameter_changes=BASIC_RATE_RISE)
+    )
+    change = calculate_relative_income_change(
+        reform, "household_net_income", DYNAMICS_YEAR
+    )
+
+    current_law = Microsimulation(situation=situation).calculate(
+        "household_net_income", DYNAMICS_YEAR, map_to="person"
+    )
+    np.testing.assert_array_equal(change.baseline, np.asarray(current_law))
+    assert (change.scenario < change.baseline).all()
+    np.testing.assert_allclose(
+        change.rel_change, change.scenario / change.baseline - 1, rtol=1e-4
     )
