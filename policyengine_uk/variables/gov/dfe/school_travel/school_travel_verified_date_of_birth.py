@@ -1,0 +1,19 @@
+from datetime import date
+import numpy as np
+from policyengine_uk.model_api import *
+
+
+class school_travel_verified_date_of_birth(Variable):
+    value_type = date
+    entity = Person
+    label = "School travel verified date of birth"
+    definition_period = YEAR
+    quantity_type = STOCK
+    default_value = date(1, 1, 1)
+    reference = "https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B"
+    documentation = "Independently verified exact DOB; never inferred model date_of_birth. Future DOB invalid."
+
+    def formula(person, period, parameters):
+        return np.full(
+            person.count, np.datetime64("0001-01-01", "D"), dtype="datetime64[D]"
+        )

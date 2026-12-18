@@ -490,6 +490,19 @@ programs:
     verified_start_year: 2022
 
   # --- DfE programs ---
+  - id: school_travel_eligibility
+    name: School-travel statutory eligibility
+    full_name: England registered-pupil statutory school-travel eligibility
+    category: Other
+    agency: DfE
+    status: partial
+    coverage: England
+    variable: school_travel_eligibility_status
+    parameter_prefix: gov.dfe.school_travel
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: Nonmonetary Schedule 35B eligibility categories at an explicit 2026 assessment date for supported registered-pupil contexts. Requires certified constituent facts; status distinguishes missing, invalid and unsupported assessments. Does not determine final provision or a cash value, or cover post-16, alternative, dual, protected or discretionary arrangements.
+
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
     full_name: Universal Free Childcare Entitlement (3- and 4-year-olds, England)
