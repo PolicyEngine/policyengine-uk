@@ -22,7 +22,12 @@ class firm_tax(Variable):
         "incidence: summed "
         "over firms with firm_weight it is a receipts measure that must not "
         "be added to gov_tax, whose household terms already include employer "
-        "National Insurance, VAT and business rates as incidence."
+        "National Insurance, VAT and business rates as incidence. It holds "
+        "no tax on the profits of sole traders and partnerships: their owners "
+        "pay income tax and Class 2 and 4 National Insurance on them as "
+        "self_employment_income on the household side, and "
+        "firm_owner_personal_tax gives an illustrative figure outside every "
+        "firm total."
     )
     entity = Firm
     definition_period = YEAR
