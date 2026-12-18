@@ -1,3 +1,10 @@
+## [3.8.2] - 2026-12-18
+
+### Changed
+
+- Require policyengine-core 3.49.22 or later and lock it; 3.49.22 is the one core version the stored-draw tests qualify. A missing value in a true-or-false input now raises an error where policyengine-core 3.49.12 read it as true (PolicyEngine/policyengine-core#801).
+
+
 ## [3.8.1] - 2026-12-17
 
 ### Fixed
