@@ -1000,3 +1000,6 @@
 "policyengine_uk/tests/test_uc_standard_allowance_uplift.py::test_amounts_after_a_bounded_reform_follow_the_uplift_in_force" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_no_deduction_comes_out_of_an_award_only_the_reform_creates" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_taper_cut_leaves_tax_free_childcare_families_no_worse_off[none-60000.0]" = 20
+# Local estimates until the next CI measurement.
+"policyengine_uk/tests/test_esa_income_means_test.py::test_an_extra_pound_cannot_raise_combined_awards" = 14
+"policyengine_uk/tests/test_esa_income_means_test.py::test_working_age_awards_keep_the_report_less_tariff" = 12
