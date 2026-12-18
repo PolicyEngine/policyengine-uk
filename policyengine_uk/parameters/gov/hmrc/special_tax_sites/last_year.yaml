@@ -1,0 +1,82 @@
+description: "Last model year in which the special tax site first-year allowance and the structures and buildings allowance can apply to new spend, and in which an employment can start for the employer National Insurance relief: the year holding the site's applicable sunset date. Before 21 May 2024 every site's sunset date was 30 September 2026 (first-year allowance and structures and buildings allowance) or 5 April 2026 (National Insurance)."
+# A site is connected to a freeport in England if it lies within one or the
+# Treasury considered it freeport-related when designating it (SI 2024/574
+# reg 2(2)). That includes some investment zone sites.
+NONE:
+  description: No special tax site.
+  values:
+    0000-01-01: 0
+  metadata:
+    label: Special tax site sunset year, no special tax site
+    unit: year
+    period: year
+ENGLAND_FREEPORT:
+  description: A site connected to a freeport in England.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2031
+  metadata:
+    label: Special tax site sunset year, a site connected to a freeport in England
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE_IN_FREEPORT:
+  description: An investment zone site in England connected to a freeport.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2031
+  metadata:
+    label: Special tax site sunset year, an investment zone site in England connected to a freeport
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE:
+  description: An investment zone site in England not connected to a freeport.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2034
+  metadata:
+    label: Special tax site sunset year, an investment zone site in England not connected to a freeport
+    unit: year
+    period: year
+SCOTLAND_GREEN_FREEPORT:
+  description: A Scottish green freeport site.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2034
+  metadata:
+    label: Special tax site sunset year, a Scottish green freeport site
+    unit: year
+    period: year
+SCOTLAND_INVESTMENT_ZONE:
+  description: A Scottish investment zone site.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2034
+  metadata:
+    label: Special tax site sunset year, a Scottish investment zone site
+    unit: year
+    period: year
+WALES_FREEPORT:
+  description: A Welsh freeport site.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2034
+  metadata:
+    label: Special tax site sunset year, a Welsh freeport site
+    unit: year
+    period: year
+WALES_INVESTMENT_ZONE:
+  description: A Welsh investment zone site.
+  values:
+    0000-01-01: 2026
+    2024-05-21: 2034
+  metadata:
+    label: Special tax site sunset year, a Welsh investment zone site
+    unit: year
+    period: year
+metadata:
+  label: Special tax site sunset year
+  reference:
+    - title: "Finance (No. 2) Act 2023 s.332 (the applicable sunset date: 30 September 2026 or a later date set by regulations)"
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/332
+    - title: The Special Tax Sites (Applicable Sunset Date) Regulations 2024 (SI 2024/574), reg 2 (30 September 2031 for a site connected to a freeport in England; 30 September 2034 for all others), in force 21 May 2024
+      href: https://www.legislation.gov.uk/uksi/2024/574/made

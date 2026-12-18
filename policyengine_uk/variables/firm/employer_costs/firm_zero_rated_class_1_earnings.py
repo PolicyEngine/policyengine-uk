@@ -10,13 +10,15 @@ class firm_zero_rated_class_1_earnings(Variable):
         "the upper threshold of a 0% secondary band: the upper secondary "
         "threshold for an earner under 21 (SSCBA 1992 s.9A), the apprentice "
         "upper secondary threshold for a relevant apprentice under 25 (s.9B), "
-        "the freeport or investment zone upper secondary threshold for an "
-        "eligible employee (National Insurance Contributions Act 2022 s.1), "
         "or the veterans upper secondary threshold for a veteran in the first "
         "year of civilian employment (s.6, available in tax years 2022-23 to "
         "2027-28 under s.6(4); £50,270 in 2026-27). "
         "The caller applies the relevant threshold to each employee; the "
-        "firm-level model has no per-employee pay."
+        "firm-level model has no per-employee pay. Leave out freeport and "
+        "investment zone employees (National Insurance Contributions Act 2022 "
+        "s.1): the model works out their zero-rated earnings from "
+        "firm_special_tax_site_employees and firm_special_tax_site_paybill, "
+        "and including them here as well would count the relief twice."
     )
     definition_period = YEAR
     hidden_input = True

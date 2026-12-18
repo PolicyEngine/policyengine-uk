@@ -1,0 +1,1 @@
+firm_zero_rated_class_1_earnings no longer covers freeport and investment zone employees: give firm_special_tax_site_employees and firm_special_tax_site_paybill instead, since including them in both would count the relief twice. firm_in_freeport is deprecated in favour of firm_special_tax_site.

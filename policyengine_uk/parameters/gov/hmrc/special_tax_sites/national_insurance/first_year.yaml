@@ -1,0 +1,10 @@
+description: First model year of the employer National Insurance relief for special tax site employees; employments must begin on or after 6 April 2022.
+values:
+  0000-01-01: 2022
+metadata:
+  label: Special tax site employer National Insurance relief first year
+  unit: year
+  period: year
+  reference:
+    - title: National Insurance Contributions Act 2022 s.2(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2022/9/section/2
