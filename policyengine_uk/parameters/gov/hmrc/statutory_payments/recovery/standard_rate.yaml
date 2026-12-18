@@ -1,0 +1,29 @@
+description: Share of statutory family payments an employer that does not qualify for small employers' relief recovers from HMRC. No statutory sick pay has been recoverable since 6 April 2014 (SI 2014/897), apart from the coronavirus rebate of 2020 to 2022, which is not modelled.
+values:
+  2020-04-06:
+    value: 0.92
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.167(2)(a)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/167/2025-04-06
+        - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 4
+          href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/4
+metadata:
+  unit: /1
+  period: year
+  label: Statutory payments standard recovery rate
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s.167(2)(a)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/167/2025-04-06
+    - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 4
+      href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/4
+    - title: Employment Act 2002 s.7
+      href: https://www.legislation.gov.uk/ukpga/2002/22/section/7
+    - title: The Statutory Paternity Pay and Statutory Adoption Pay (Administration) Regulations 2002 (SI 2002/2820) reg 3
+      href: https://www.legislation.gov.uk/uksi/2002/2820/regulation/3
+    - title: The Statutory Shared Parental Pay (Administration) Regulations 2014 (SI 2014/2929) reg 3
+      href: https://www.legislation.gov.uk/uksi/2014/2929/regulation/3
+    - title: The Statutory Parental Bereavement Pay (Administration) Regulations 2020 (SI 2020/246) reg 3
+      href: https://www.legislation.gov.uk/uksi/2020/246/regulation/3
+    - title: The Statutory Neonatal Care Pay (Administration) Regulations 2025 (SI 2025/206) reg 3
+      href: https://www.legislation.gov.uk/uksi/2025/206/made

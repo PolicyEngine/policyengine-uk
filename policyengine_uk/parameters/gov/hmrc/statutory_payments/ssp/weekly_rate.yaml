@@ -1,0 +1,64 @@
+description: Weekly rate of statutory sick pay. From 6 April 2026 an employee gets the lower of this rate and the share of normal weekly earnings in earnings_cap.rate.
+# The 2027-04-06 value is announced, not law: DWP's proposed benefit and
+# pension rates for 2027-28, published 11 November 2026. No up-rating order
+# had been made by 17 December 2026, and the page gives no start date.
+values:
+  2020-04-06:
+    value: 95.85
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 7 April 2020 (SI 2020/234 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2020-04-07
+  2021-04-06:
+    value: 96.35
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2021 (SI 2021/162 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2021-04-06
+  2022-04-06:
+    value: 99.35
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2022 (SI 2022/292 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2022-04-06
+  2023-04-06:
+    value: 109.40
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2023 (SI 2023/316 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2023-04-06
+  2024-04-06:
+    value: 116.75
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2024 (SI 2024/242 art 8)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2024-04-06
+  2025-04-06:
+    value: 118.75
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2025 (SI 2025/295 art 8)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2025-04-06
+  2026-04-06:
+    value: 123.25
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as substituted by the Employment Rights Act 2025 s.11(2)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157
+        - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148) art 8
+          href: https://www.legislation.gov.uk/uksi/2026/148/made
+  2027-04-06:
+    value: 127.55
+    metadata:
+      reference:
+        - title: DWP, Proposed benefit and pension rates 2027 to 2028 (announced, not law)
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Statutory sick pay weekly rate
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s.157
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/157
+    - title: GOV.UK, Statutory Sick Pay (SSP) employer guide
+      href: https://www.gov.uk/employers-sick-pay

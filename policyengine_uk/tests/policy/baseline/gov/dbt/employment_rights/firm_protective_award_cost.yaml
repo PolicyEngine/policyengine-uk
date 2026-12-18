@@ -1,0 +1,124 @@
+# Protective award maximum (TULRCA 1992 s.189(4)): 90 days, and 180 days for
+# dismissals taking effect from 6 April 2026 (Employment Rights Act 2025 s.30,
+# SI 2026/323 regs 3 and 5). The award is a week's pay for each week of the
+# protected period, pro rata (s.190(2)): employees x days / 7 x weekly pay.
+
+- name: Case 1, 2025 caps a 120-day period at 90 days.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [120]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 90 / 7 x 700 = 90,000.
+    firm_protective_award_cost: [90_000]
+
+- name: Case 2, 2026 allows 120 days and caps 200 days at 180 days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10, 10]
+    firm_protective_award_days: [120, 200]
+    firm_protective_award_weekly_pay: [700, 700]
+  output:
+    # 10 x 120 / 7 x 700 = 120,000; 10 x 180 / 7 x 700 = 180,000.
+    firm_protective_award_cost: [120_000, 180_000]
+
+- name: Case 3, a period exactly at the maximum is paid in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [90]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 90 / 7 x 700 = 90,000.
+    firm_protective_award_cost: [90_000]
+
+- name: Case 4, 180 days exactly in 2026 is paid in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [180]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 180 / 7 x 700 = 180,000.
+    firm_protective_award_cost: [180_000]
+
+- name: Case 5, a period below 90 days is the same in 2025 and 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [60]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 60 / 7 x 700 = 60,000, below both maxima.
+    firm_protective_award_cost: [60_000]
+
+- name: Case 6, a period below 90 days in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [60]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 60 / 7 x 700 = 60,000.
+    firm_protective_award_cost: [60_000]
+
+- name: Case 7, a part week is paid pro rata.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [3]
+    firm_protective_award_days: [10]
+    firm_protective_award_weekly_pay: [1_000]
+  output:
+    # 3 x 10 / 7 x 1,000 = 4,285.714...
+    firm_protective_award_cost: [4_285.71]
+
+- name: Case 8, a negative input counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [-10, 10, 10]
+    firm_protective_award_days: [120, -120, 120]
+    firm_protective_award_weekly_pay: [700, 700, -700]
+  output:
+    # Each row has one negative input, clamped to 0, so the product is 0.
+    firm_protective_award_cost: [0, 0, 0]
+
+- name: Case 9, the cost is 0 unless all three inputs are supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10, 10, 0]
+    firm_protective_award_days: [120, 0, 120]
+  output:
+    # Weekly pay left at its default of 0; then days of 0; then no employees.
+    firm_protective_award_cost: [0, 0, 0]
+
+- name: Case 10, a week's pay above the ERA 1996 s.227 limit is not capped.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [1]
+    firm_protective_award_days: [7]
+    firm_protective_award_weekly_pay: [2_000]
+  output:
+    # 1 x 7 / 7 x 2,000 = 2,000; the 751 limit on a week's pay does not apply.
+    firm_protective_award_cost: [2_000]
+
+- name: Case 11, 2015 caps a 120-day period at 90 days.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_protective_award_employees: [10]
+    firm_protective_award_days: [120]
+    firm_protective_award_weekly_pay: [700]
+  output:
+    # 10 x 90 / 7 x 700 = 90,000.
+    firm_protective_award_cost: [90_000]

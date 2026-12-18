@@ -117,6 +117,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "firm_flat_rate_percentage",
         "firm_flat_rate_scheme_eligible",
         "firm_paybill",
+        "firm_prior_year_class_1_contributions",
         "firm_prior_year_secondary_class_1_liabilities",
         "firm_vat_flat_rate_liability",
         "gas_consumption_kwh",
