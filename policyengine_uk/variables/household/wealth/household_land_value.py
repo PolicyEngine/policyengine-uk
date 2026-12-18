@@ -6,8 +6,9 @@ class household_land_value(Variable):
     entity = Household
     label = "Land value"
     documentation = (
-        "Estimated UK land value: a supplied nonnegative main_residence_land_value "
-        "replaces the regional estimate for the main home. The regional intensity "
+        "Estimated UK land value: main_residence_land_value replaces the "
+        "regional estimate for the main home only when "
+        "main_residence_land_value_supplied is true. The regional intensity "
         "still applies to other residential, non-residential and unclassified "
         "other property. Without a supplied main-home value, the regional "
         "estimate applies to all those property components. Direct UK land "
@@ -69,6 +70,9 @@ class household_land_value(Variable):
         )
 
         main_home_land = household("main_residence_land_value", period)
+        main_home_land_supplied = household(
+            "main_residence_land_value_supplied", period
+        )
         other_property = add(
             household,
             period,
@@ -83,7 +87,7 @@ class household_land_value(Variable):
         # the home from an aggregate and its possible precision loss.
         return (
             where(
-                main_home_land >= 0,
+                main_home_land_supplied,
                 main_home_land + other_property * property_wealth_intensity,
                 domestic_property * property_wealth_intensity,
             )

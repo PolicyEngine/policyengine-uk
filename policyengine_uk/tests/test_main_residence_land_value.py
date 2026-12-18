@@ -19,6 +19,7 @@ from policyengine_uk.data.economic_assumptions import (
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 BASE_YEAR = 2024
 LAND = "main_residence_land_value"
+SUPPLIED = "main_residence_land_value_supplied"
 HOME = "main_residence_value"
 # Existing PR 2688 rates, independently pinned for compatibility, not estimates
 # regenerated from the stock table (that is a separate issue 3099 work item).
@@ -82,6 +83,13 @@ def _dataset(homes, *, year=BASE_YEAR):
         }
         for i, home in zip(ids, homes)
     ]
+    # A missing cell in an otherwise present numeric/Boolean column is not
+    # a valid public dataset. Keep entirely absent columns absent, while
+    # expressing their input defaults explicitly for mixed coverage rows.
+    for name, default in ((LAND, 0), (SUPPLIED, False)):
+        if any(name in home for home in homes):
+            for record in records:
+                record.setdefault(name, default)
     return UKSingleYearDataset(
         person=pd.DataFrame(
             {
@@ -113,7 +121,10 @@ def test_absent_column_preserves_every_region_and_unknown_fallback(source):
     np.testing.assert_allclose(
         sim.calculate("household_land_value", BASE_YEAR), expected
     )
-    np.testing.assert_array_equal(sim.calculate(LAND, BASE_YEAR), -np.ones(13))
+    np.testing.assert_array_equal(sim.calculate(LAND, BASE_YEAR), np.zeros(13))
+    np.testing.assert_array_equal(
+        sim.calculate(SUPPLIED, BASE_YEAR), np.zeros(13, dtype=bool)
+    )
     # No authority was supplied; the engine's Maidstone default must not
     # select the intensity, even for UNKNOWN or a non-English region.
     assert np.all(sim.calculate("local_authority", BASE_YEAR) == "MAIDSTONE")
@@ -121,7 +132,10 @@ def test_absent_column_preserves_every_region_and_unknown_fallback(source):
 
 @pytest.mark.parametrize("source", ["situation", "dataset"])
 def test_zero_missing_and_supplied_land_coexist_without_double_counting(source):
-    homes = [{**ASSETS, LAND: value} for value in (0, -1, 25_000)]
+    homes = [
+        {**ASSETS, LAND: value, SUPPLIED: supplied}
+        for value, supplied in ((0, True), (0, False), (25_000, True))
+    ]
     sim = _simulation(homes, source)
     np.testing.assert_allclose(
         sim.calculate("household_land_value", BASE_YEAR), [86_500, 171_500, 111_500]
@@ -134,10 +148,15 @@ def test_zero_missing_and_supplied_land_coexist_without_double_counting(source):
     )
 
 
-@pytest.mark.parametrize("land", [-1, 0, 25_000])
+@pytest.mark.parametrize(
+    "land,supplied,expected",
+    [(0, False, 171_500), (0, True, 86_500), (25_000, True, 111_500)],
+)
 @pytest.mark.parametrize("source", ["situation", "dataset"])
-def test_local_authority_never_changes_supplied_land_or_regional_fallback(land, source):
-    common = {**ASSETS, LAND: land}
+def test_local_authority_never_changes_supplied_land_or_regional_fallback(
+    land, supplied, expected, source
+):
+    common = {**ASSETS, LAND: land, SUPPLIED: supplied}
     homes = [
         {**common, "local_authority": "MAIDSTONE"},
         {**common, "local_authority": "WESTMINSTER"},
@@ -146,7 +165,6 @@ def test_local_authority_never_changes_supplied_land_or_regional_fallback(land, 
     # path with two explicitly supplied authorities at the same region.
     absent = _simulation([common], source)
     explicit = _simulation(homes, source)
-    expected = {-1: 171_500, 0: 86_500, 25_000: 111_500}[land]
     np.testing.assert_array_equal(
         absent.calculate("household_land_value", BASE_YEAR), [expected]
     )
@@ -156,8 +174,11 @@ def test_local_authority_never_changes_supplied_land_or_regional_fallback(land, 
 
 
 @pytest.mark.parametrize("source", ["situation", "dataset"])
-def test_projection_keeps_home_land_share_and_missing_state(source):
-    homes = [{HOME: 400_000, LAND: land} for land in (0, -1, 100_000)]
+def test_projection_keeps_home_land_share_and_coverage_state(source):
+    homes = [
+        {HOME: 400_000, LAND: land, SUPPLIED: supplied}
+        for land, supplied in ((0, True), (0, False), (100_000, True))
+    ]
     sim = _simulation(homes, source)
     hpi = sim.tax_benefit_system.parameters.get_child(
         "gov.economic_assumptions.indices.obr.house_prices"
@@ -169,7 +190,10 @@ def test_projection_keeps_home_land_share_and_missing_state(source):
         land = np.asarray(sim.calculate(LAND, year))
         np.testing.assert_allclose(main, 400_000 * factor, rtol=2e-7)
         np.testing.assert_allclose(land[[0, 2]], [0, 100_000 * factor], rtol=2e-7)
-        assert land[1] < 0  # Uprating never turns the missing marker into a value.
+        assert land[1] == 0
+        coverage = np.asarray(sim.calculate(SUPPLIED, year))
+        assert coverage.dtype == np.dtype(bool)
+        np.testing.assert_array_equal(coverage, [True, False, True])
         assert land[2] / main[2] == pytest.approx(0.25, rel=2e-7)
         np.testing.assert_allclose(
             sim.calculate("household_land_value", year),
@@ -186,15 +210,21 @@ def test_projection_keeps_home_land_share_and_missing_state(source):
             # Stored arrays take precedence over variable-level uprating:
             # exercise the actual dataset projector, not just its metadata.
             np.testing.assert_allclose(sim.dataset[year].household[LAND], land)
+            stored_coverage = sim.dataset[year].household[SUPPLIED]
+            assert stored_coverage.dtype == np.dtype(bool)
+            np.testing.assert_array_equal(stored_coverage, coverage)
 
 
-@pytest.mark.parametrize("later_land", [0, 75_000, -1])
-def test_later_explicit_input_replaces_the_projected_observation(later_land):
-    situation = _situation([{HOME: 400_000, LAND: 100_000}])
+@pytest.mark.parametrize("later_land,supplied", [(0, True), (75_000, True), (0, False)])
+def test_later_explicit_input_replaces_the_projected_observation(later_land, supplied):
+    situation = _situation([{HOME: 400_000, LAND: 100_000, SUPPLIED: True}])
     situation["households"]["h0"][LAND][2028] = later_land
+    situation["households"]["h0"][SUPPLIED][2028] = supplied
     sim = Simulation(situation=situation)
     assert sim.calculate(LAND, 2028)[0] == later_land
-    expected = 0.85 * sim.calculate(HOME, 2028)[0] if later_land < 0 else later_land
+    assert sim.calculate(SUPPLIED, 2027)[0]
+    assert bool(sim.calculate(SUPPLIED, 2028)[0]) is supplied
+    expected = 0.85 * sim.calculate(HOME, 2028)[0] if not supplied else later_land
     assert sim.calculate("household_land_value", 2028)[0] == pytest.approx(expected)
 
 
@@ -202,7 +232,10 @@ def test_later_explicit_input_replaces_the_projected_observation(later_land):
 def test_supplied_land_leaves_native_wealth_and_means_test_capital_unchanged(age):
     homes = [
         {**ASSETS, "savings": 12_000},
-        *[{**ASSETS, "savings": 12_000, LAND: value} for value in (0, -1, 25_000)],
+        *[
+            {**ASSETS, "savings": 12_000, LAND: value, SUPPLIED: supplied}
+            for value, supplied in ((0, True), (0, False), (25_000, True))
+        ],
     ]
     sim = Simulation(situation=_situation(homes, year=2026, age=age))
     np.testing.assert_array_equal(sim.calculate("property_wealth", 2026), [250_000] * 4)
@@ -228,7 +261,14 @@ def test_supplied_land_leaves_native_wealth_and_means_test_capital_unchanged(age
 def test_supplied_home_land_uses_other_components_with_a_saved_residential_total():
     sim = Simulation(
         situation=_situation(
-            [{**ASSETS, LAND: 25_000, "residential_property_value": 999_999}]
+            [
+                {
+                    **ASSETS,
+                    LAND: 25_000,
+                    SUPPLIED: True,
+                    "residential_property_value": 999_999,
+                }
+            ]
         )
     )
     # A legacy aggregate must neither add the main home again nor replace
@@ -237,21 +277,24 @@ def test_supplied_home_land_uses_other_components_with_a_saved_residential_total
 
 
 @pytest.mark.parametrize("source", ["situation", "dataset"])
-@pytest.mark.parametrize("land", [None, -1], ids=["absent", "sentinel"])
+@pytest.mark.parametrize("land", [None, 0], ids=["absent", "uncovered-zero"])
 def test_missing_home_land_preserves_an_explicit_residential_total(source, land):
     home = {**ASSETS, "residential_property_value": 900_000}
     if land is not None:
         home[LAND] = land
+        home[SUPPLIED] = False
     sim = _simulation([home], source)
     # PR 2688 honors the saved 900,000 total over its 120,000 component sum:
     # 85% of (900,000 + 30,000 + 40,000) + 10,000 direct land.
     assert sim.calculate("household_land_value", BASE_YEAR)[0] == 834_500
 
 
-@pytest.mark.parametrize("later_land", [0, 75_000, -1])
-def test_a_later_dataset_observation_starts_its_own_land_projection(later_land):
-    early = _dataset([{HOME: 400_000, LAND: 100_000}])
-    later = _dataset([{HOME: 800_000, LAND: later_land}], year=2028)
+@pytest.mark.parametrize("later_land,supplied", [(0, True), (75_000, True), (0, False)])
+def test_a_later_dataset_observation_starts_its_own_land_projection(
+    later_land, supplied
+):
+    early = _dataset([{HOME: 400_000, LAND: 100_000, SUPPLIED: True}])
+    later = _dataset([{HOME: 800_000, LAND: later_land, SUPPLIED: supplied}], year=2028)
     projected = extend_single_year_dataset(later, parameters, end_year=2030)
     sim = Simulation(
         dataset=UKMultiYearDataset(datasets=[early, *projected.datasets.values()])
@@ -266,5 +309,90 @@ def test_a_later_dataset_observation_starts_its_own_land_projection(later_land):
         factor = hpi(str(year)) / hpi("2028")
         assert sim.calculate(HOME, year)[0] == pytest.approx(800_000 * factor)
         assert sim.calculate(LAND, year)[0] == pytest.approx(later_land * factor)
-        expected = (680_000 if later_land < 0 else later_land) * factor
+        assert bool(sim.calculate(SUPPLIED, year)[0]) is supplied
+        expected = (680_000 if not supplied else later_land) * factor
         assert sim.calculate("household_land_value", year)[0] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("source", ["situation", "dataset"])
+@pytest.mark.parametrize("region", ["SCOTLAND", "NORTHERN_IRELAND"])
+def test_producer_coverage_flag_selects_each_household_independently(source, region):
+    common = {**ASSETS, "region": region}
+    homes = [
+        common,
+        {**common, LAND: 0, SUPPLIED: False},
+        {**common, LAND: 0, SUPPLIED: True},
+        {**common, LAND: 25_000, SUPPLIED: True},
+        {**common, LAND: 25_000, SUPPLIED: False},
+        {**common, LAND: 25_000},
+        {**common, SUPPLIED: True},
+    ]
+    sim = _simulation(homes, source)
+    # Both regions retain the independently pinned 44% fallback: 190,000
+    # of buildings and other property, plus 10,000 direct land. A covered
+    # home uses only 44% of the 90,000 non-home components, plus direct land.
+    np.testing.assert_allclose(
+        sim.calculate("household_land_value", BASE_YEAR),
+        [93_600, 93_600, 49_600, 74_600, 93_600, 93_600, 49_600],
+    )
+    np.testing.assert_array_equal(
+        sim.calculate(SUPPLIED, BASE_YEAR),
+        [False, False, True, True, False, False, True],
+    )
+    np.testing.assert_array_equal(
+        sim.calculate(LAND, BASE_YEAR), [0, 0, 0, 25_000, 25_000, 25_000, 0]
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("property_wealth", BASE_YEAR), [250_000] * len(homes)
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("total_wealth", BASE_YEAR), [250_000] * len(homes)
+    )
+
+
+@pytest.mark.parametrize("source", ["situation", "dataset"])
+@pytest.mark.parametrize("initially_supplied", [False, True])
+def test_future_coverage_change_does_not_change_earlier_source(
+    source, initially_supplied
+):
+    home = {HOME: 400_000, LAND: 100_000, SUPPLIED: initially_supplied}
+    if source == "dataset":
+        early = _dataset([home])
+        later = _dataset([{SUPPLIED: not initially_supplied}], year=2028)
+        projected = extend_single_year_dataset(later, parameters, end_year=2030)
+        sim = Simulation(
+            dataset=UKMultiYearDataset(datasets=[early, *projected.datasets.values()])
+        )
+    else:
+        sim = _simulation([home], source)
+        sim.set_input(SUPPLIED, 2028, [not initially_supplied])
+    # Change only coverage. Later dataset observations replace their projected
+    # flags; a single set_input does not overwrite other materialized years.
+    # Money keeps its earlier HPI history, and future flags never select an
+    # earlier source.
+    hpi = sim.tax_benefit_system.parameters.get_child(
+        "gov.economic_assumptions.indices.obr.house_prices"
+    )
+    for year in (BASE_YEAR, 2027, 2028, 2029):
+        supplied = initially_supplied if year < 2028 else not initially_supplied
+        factor = hpi(str(year)) / hpi(str(BASE_YEAR))
+        assert bool(sim.calculate(SUPPLIED, year)[0]) is supplied
+        assert sim.calculate(LAND, year)[0] == pytest.approx(100_000 * factor)
+        expected = (100_000 if supplied else 340_000) * factor
+        assert sim.calculate("household_land_value", year)[0] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("source", ["situation", "dataset"])
+def test_default_main_home_land_raw_totals_stay_zero_after_projection(source):
+    homes = [
+        {HOME: 400_000, "region": region}
+        for region in ("LONDON", "SCOTLAND", "NORTHERN_IRELAND")
+    ]
+    sim = _simulation(homes, source)
+    for year in (BASE_YEAR, PROJECTION_END_YEAR, PROJECTION_END_YEAR + 1):
+        values = np.asarray(sim.calculate(LAND, year))
+        np.testing.assert_array_equal(values, np.zeros(len(homes)))
+        assert values.sum() == 0
+        np.testing.assert_array_equal(
+            sim.calculate(SUPPLIED, year), np.zeros(len(homes), dtype=bool)
+        )
