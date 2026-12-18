@@ -11,13 +11,13 @@
 # Continuing HB claimants report an existing award and choose not to claim UC.
 # Cash-award HB cases have no income, non-dependants or capital, with rent
 # above the LHA rate.
-# BASELINE-READABLE RED: only variables already registered on main.
-# The UC fact alone does not confirm the shorter HB condition.
+# Explicit HB False preserves the independently assessed negative controls.
+# The compatibility default is an assumption, not proof of the HB condition.
 # UC size/housing-element controls are calculated independently; actual UC
 # claims are in foster_gap_uc_claims.yaml. Cash outputs come first for RED.
 
 
-- name: "Case 1, the UC twelve-month fact alone does not establish the HB extra bedroom."
+- name: "Case 1, an explicit negative HB assessment keeps one bedroom beside the UC fact."
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -26,6 +26,7 @@
         age: 40
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
         housing_benefit_reported: 1
     benunits:
       benunit1:
@@ -50,7 +51,7 @@
     LHA_category: C
     uc_housing_costs_element: 9_779.88
 
-- name: "Case 2, the UC twelve-month fact alone does not exempt an under-35 HB claimant from SAR."
+- name: "Case 2, an explicit negative HB assessment keeps SAR beside the UC fact."
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -59,6 +60,7 @@
         age: 30
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
         housing_benefit_reported: 1
     benunits:
       benunit1:
@@ -83,7 +85,7 @@
     LHA_category: C
     uc_housing_costs_element: 9_779.88
 
-- name: "Case 3, the unconfirmed HB condition is false while the assessed UC condition remains true."
+- name: "Case 3, the explicit HB condition is false while the assessed UC condition remains true."
   period: 2020
   input:
     people:
@@ -91,6 +93,7 @@
         age: 30
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
         housing_benefit_reported: 1
     benunits:
       benunit1:
@@ -109,3 +112,104 @@
     is_housing_benefit_young_individual: true
     lha_renter_meets_foster_parent_condition: true
     is_lha_shared_accommodation_rate_specified_renter: false
+
+# Legacy-only defaults preserve previous native awards by compatibility assumption.
+- name: Case 4, an older GB legacy-only caller retains the foster room.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        claims_universal_credit: false
+    households:
+      household1:
+        members:
+        - person1
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    housing_benefit: 9753.12
+    LHA_cap: 9753.12
+    housing_benefit_LHA_rate: 9753.12
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_category: C
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    lha_renter_meets_foster_parent_condition: true
+- name: Case 5, an under-35 GB legacy-only caller retains the SAR exception.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        claims_universal_credit: false
+    households:
+      household1:
+        members:
+        - person1
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    housing_benefit: 9753.12
+    LHA_cap: 9753.12
+    housing_benefit_LHA_rate: 9753.12
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_category: C
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    lha_renter_meets_foster_parent_condition: true
+- name: Case 6, an NI pension-age legacy-only caller retains two-bedroom Housing Benefit.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        claims_universal_credit: false
+    households:
+      household1:
+        members:
+        - person1
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+        brma: BELFAST
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit: 5536.96
+    LHA_cap: 5536.96
+    housing_benefit_LHA_rate: 5536.96
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_category: C
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    lha_renter_meets_foster_parent_condition: true

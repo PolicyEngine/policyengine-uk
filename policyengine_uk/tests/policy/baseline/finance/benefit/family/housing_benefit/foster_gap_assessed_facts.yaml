@@ -275,7 +275,7 @@
     lha_renter_meets_foster_parent_condition: true
     LHA_additional_bedrooms: 1
 
-- name: "Case 9, the HB-specific fact defaults to false instead of inheriting the UC fact."
+- name: "Case 9, an explicit HB negative remains authoritative beside a true UC fact."
   period: 2020
   input:
     people:
@@ -283,6 +283,7 @@
         age: 30
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
         housing_benefit_reported: 1
     benunits:
       benunit1:
@@ -329,3 +330,43 @@
     housing_benefit_LHA_additional_bedrooms: 1
     lha_renter_meets_foster_parent_condition: false
     LHA_additional_bedrooms: 0
+
+# No HB input array is supplied here; the claimant/partner fact is compatible.
+- name: Case 11, a legacy-only partner retains the compatible Housing Benefit foster
+    condition.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+      person2:
+        age: 39
+        is_approved_foster_parent_without_placement: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        claims_universal_credit: false
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
