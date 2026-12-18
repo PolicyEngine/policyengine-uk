@@ -15,8 +15,9 @@ class firm_transitional_relief_supplement(Variable):
         "1p per £1 of rateable value in England in 2026-27 (SI 2026/81 reg "
         "16), extended to 2027-28 and 2028-29 (announced, BRIL 8/2026). It is "
         "charged on property that had a rateable value on 31 March 2026, so "
-        "it is worked out only where firm_rateable_value_march_2026 is given, "
-        "and is 0 otherwise. Capped property does not pay it: "
+        "it is charged only where firm_rateable_value_march_2026 is above 0; "
+        "at 0 the property is taken to be new since then. Capped property "
+        "does not pay it: "
         "firm_transitional_relief and firm_supporting_small_business_relief "
         "take it off again."
     )

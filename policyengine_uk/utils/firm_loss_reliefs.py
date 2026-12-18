@@ -1,0 +1,34 @@
+"""Group relief and carried-forward losses set against a firm's total profits."""
+
+import numpy as np
+from policyengine_core.model_api import max_, min_, where
+
+
+def reliefs_against_total_profits(firm, period, parameters, profits):
+    """Part 5 group relief, carried-forward losses and Part 5A group relief.
+
+    They are set against ``profits`` in that order (CTA 2010 s.137(4)-(5)).
+    The function reads only inputs and parameters, so ``profits`` can be
+    taken before the Patent Box deduction without a cycle. Returns the three
+    amounts.
+    """
+    p = parameters(period).gov.hmrc.corporation_tax.losses
+    claimed = max_(firm("firm_group_relief_claimed", period), 0)
+    group_relief = min_(claimed, max_(profits, 0))
+    after_group_relief = max_(profits - group_relief, 0)
+    allowance = p.deductions_allowance * firm("firm_deductions_allowance_share", period)
+    relevant_maximum = allowance + p.restriction_rate * max_(
+        after_group_relief - allowance, 0
+    )
+    cap = min_(relevant_maximum, after_group_relief)
+    losses = firm("firm_losses_brought_forward", period)
+    losses_used = min_(losses, cap)
+    if not p.group_relief_for_carried_forward_losses_applies:
+        return group_relief, losses_used, np.zeros(firm.count)
+    own_fully_used = losses <= losses_used
+    room = max_(cap - losses_used, 0)
+    claimed_5a = max_(
+        firm("firm_group_relief_for_carried_forward_losses_claimed", period), 0
+    )
+    part_5a = where(own_fully_used, min_(claimed_5a, room), 0)
+    return group_relief, losses_used, part_5a

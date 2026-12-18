@@ -61,36 +61,41 @@ class has_non_dependant_for_severe_disability_premium(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.disability_premia
-        person = benunit.members
-        counted = (
-            (person("age", period) >= p.severe_non_dependant_age)
-            & ~person("receives_severe_disability_premium_qualifying_benefit", period)
-            & ~person("is_blind", period)
-        )
-        # The claimant's family is never a non-dependant (HB Regs reg 3(2)(a);
-        # "young person" is a Child Benefit qualifying young person, reg 19).
-        family = person("is_claimant_or_partner", period) | person(
-            "is_child_or_qualifying_young_person_for_child_benefit", period
-        )
-        # Counted residents of the household, less the claimant's family.
-        in_household = benunit.max(person.household.sum(counted))
-        ordinary_blocker = in_household > benunit.sum(counted & family)
+        return severe_disability_non_dependant(benunit, period, parameters)
 
-        liable = person("is_liable_for_household_rent", period)
-        apply_occupier_exclusion = benunit(
-            "severe_disability_premium_joint_occupier_exclusion_applies", period
-        ) & benunit.any(liable)
-        # The assertion is relative to this family and year. It is never
-        # inferred from rent liability or another family's assertion.
-        # Own liable claimants and partners are already family: removing
-        # them from both counts cancels exactly, leaving only other liable
-        # claimants and partners excluded. Non-family adults remain counted.
-        counted_after_exclusion = counted & ~liable
-        filtered_in_household = benunit.max(
-            person.household.sum(counted_after_exclusion)
-        )
-        filtered_blocker = filtered_in_household > benunit.sum(
-            counted_after_exclusion & family
-        )
-        return where(apply_occupier_exclusion, filtered_blocker, ordinary_blocker)
+
+def severe_disability_non_dependant(benunit, period, parameters, *, excluded=None):
+    """Count other residents after any programme-specific exclusions."""
+    p = parameters(period).gov.dwp.disability_premia
+    person = benunit.members
+    counted = (
+        (person("age", period) >= p.severe_non_dependant_age)
+        & ~person("receives_severe_disability_premium_qualifying_benefit", period)
+        & ~person("is_blind", period)
+    )
+    if excluded is not None:
+        counted &= ~excluded
+    # The claimant's family is never a non-dependant (HB Regs reg 3(2)(a);
+    # "young person" is a Child Benefit qualifying young person, reg 19).
+    family = person("is_claimant_or_partner", period) | person(
+        "is_child_or_qualifying_young_person_for_child_benefit", period
+    )
+    # Counted residents of the household, less the claimant's family.
+    in_household = benunit.max(person.household.sum(counted))
+    ordinary_blocker = in_household > benunit.sum(counted & family)
+
+    liable = person("is_liable_for_household_rent", period)
+    apply_occupier_exclusion = benunit(
+        "severe_disability_premium_joint_occupier_exclusion_applies", period
+    ) & benunit.any(liable)
+    # The assertion is relative to this family and year. It is never
+    # inferred from rent liability or another family's assertion.
+    # Own liable claimants and partners are already family: removing
+    # them from both counts cancels exactly, leaving only other liable
+    # claimants and partners excluded. Non-family adults remain counted.
+    counted_after_exclusion = counted & ~liable
+    filtered_in_household = benunit.max(person.household.sum(counted_after_exclusion))
+    filtered_blocker = filtered_in_household > benunit.sum(
+        counted_after_exclusion & family
+    )
+    return where(apply_occupier_exclusion, filtered_blocker, ordinary_blocker)

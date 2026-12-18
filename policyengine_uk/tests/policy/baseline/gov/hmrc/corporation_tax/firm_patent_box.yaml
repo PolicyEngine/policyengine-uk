@@ -96,16 +96,17 @@
   output:
     firm_patent_box_deduction: [0, 0]
 
-- name: The applicable rate ignores carried-forward losses, a documented simplification.
+- name: The applicable rate counts carried-forward losses, 2025-26.
   period: 2025
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: [200_000]
     firm_relevant_ip_profits: [100_000]
     firm_losses_brought_forward: [180_000]
   output:
-    # Pre-deduction profit 200,000 is above the 50,000 lower limit, so AR is
-    # 25%: 100,000 x 15/25 = 60,000. Losses then cover the 140,000 left.
-    firm_patent_box_applicable_rate: [0.25]
-    firm_patent_box_deduction: [60_000]
+    # Before the deduction, losses of 180,000 leave 20,000, under the 50,000
+    # lower limit, so AR is 19%: 100,000 x 9/19 = 47,368.42. Losses then
+    # cover the 152,631.58 left.
+    firm_patent_box_applicable_rate: [0.19]
+    firm_patent_box_deduction: [47_368.4211]
     firm_taxable_profit: [0]
