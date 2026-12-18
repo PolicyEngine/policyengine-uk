@@ -1,0 +1,1 @@
+Preserve an exported input frame's source year when reloading earlier annual inputs, keeping its supplied values and State Pension assessment. Warn when an unmarked frame has recognized annual inputs from multiple years while retaining the existing earliest-year inference.
