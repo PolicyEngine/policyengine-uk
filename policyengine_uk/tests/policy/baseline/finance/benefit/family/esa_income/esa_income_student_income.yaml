@@ -1,0 +1,100 @@
+# Welfare Reform Act 2007 s.4(1)(b) and Sch 1 para 6(2) limit ESA to the
+# shortfall after both partners' income. Under the ESA Regulations 2008,
+# reg 18 lifts the education condition for a PIP claimant and Sch 8 para 11
+# disregards PIP daily living. Neither ESA component is payable here.
+# Reg 67 and Sch 4 paras 1, 5 and 11 give the couple an allowance and
+# pensioner premium totalling (£144.65 + £201.95) × 52 = £18,023.20 a year.
+# Reg 132(4) spreads a maintenance grant over the period it is payable for.
+# Reg 137(3)(e) applies to a continuing year of a September course. Assume
+# 43 complete benefit weeks from 1 September to the last week ending by 30 June.
+# There is no assessed contribution, covenant income or postgraduate loan.
+# Neither pension was used to assess student support (reg 141).
+
+- name: A maintenance grant reduces mixed-age ESA when no loan is available
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        esa_income_reported: 3_000
+        esa_includes_support_component: false
+        private_pension_income: 6_000
+        education_grants: 1_733
+        student_loans: 0
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # No loan is received or available under reg 137(4). Reg 132(3) leaves
+    # £1,733 - £303 travel - £390 books and equipment = £1,040 for the year.
+    # The £10 weekly disregard in reg 137(3) applies only to loans.
+    # £18,023.20 - £6,000 - £10,000 - £1,040 = £983.20.
+    esa_income: 983.20
+
+- name: A maintenance loan gets the deductions once and the grant counts in full
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        esa_income_reported: 3_000
+        esa_includes_support_component: false
+        private_pension_income: 6_000
+        education_grants: 520
+        student_loans: 2_253
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # The student draws the maximum ordinary loan. Reg 137(4)(a), (5) and
+    # (6) leave £2,253 - £303 - £390 = £1,560. Under reg 137(3)(e) the
+    # loan counts as £1,560 - 43 × £10 = £1,130. Reg 132(3) leaves the
+    # grant intact, so student income is £1,130 + £520 = £1,650.
+    # £18,023.20 - £16,000 - £1,650 = £373.20.
+    esa_income: 373.20
+
+- name: A student couple keeps a reported ESA award below the income shortfall
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        esa_income_reported: 300
+        esa_includes_support_component: false
+        private_pension_income: 6_000
+        education_grants: 520
+        student_loans: 2_253
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Regs 132 and 137 give the same £1,130 loan income and £520 grant.
+    # £18,023.20 - £16,000 - £1,650 = £373.20, above the £300 report.
+    esa_income: 300
