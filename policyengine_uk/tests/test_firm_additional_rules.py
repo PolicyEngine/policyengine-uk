@@ -298,6 +298,34 @@ def test_transitional_cap_reform_reaches_firm_incidence():
     np.testing.assert_allclose(incidence, expected, rtol=1e-4)
 
 
+@pytest.mark.parametrize(
+    "march_2026, supplement, rates",
+    [([100_000.0, 0.0, 0.0], 5_000, 245_000), (None, 0, 240_000)],
+)
+def test_the_march_2026_column_switches_the_supplement_on(
+    march_2026, supplement, rates
+):
+    # Firm 1 (weight 5) has 100,000 now. With its unchanged value on 31 March
+    # 2026 it pays 100,000 x 0.48 + 1,000 supplement = 49,000; without the
+    # column it is read as new (SI 2026/81 reg 5(2)): 48,000, no supplement.
+    columns = {
+        "firm_rateable_value": [100_000.0, 0.0, 0.0],
+        "firm_region": ["WEST_MIDLANDS"] * 3,
+    }
+    if march_2026 is not None:
+        columns["firm_rateable_value_march_2026"] = march_2026
+    simulation = Microsimulation(dataset=dataset(**columns))
+
+    def weighted(variable):
+        values = np.asarray(simulation.calculate(variable, YEAR))
+        return (values * FIRM_WEIGHTS).sum()
+
+    assert weighted("firm_transitional_relief_supplement") == pytest.approx(
+        supplement, abs=1
+    )
+    assert weighted("firm_business_rates") == pytest.approx(rates, abs=1)
+
+
 def business_rates(year, reform, **firm):
     simulation = Simulation(
         situation={

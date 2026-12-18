@@ -437,3 +437,22 @@
     firm_transitional_relief: [453.71, 1_591.21]
     firm_supporting_small_business_relief: [6_584.29, 5_864.29]
     firm_business_rates: [1_880, 2_600]
+
+# SI 2026/81 regs 5(2) and 16: a new property against one whose value did not
+# change. A value of 0 on 31 March 2026 is read as a property first listed
+# later, which pays no supplement.
+- name: 2026-27, a new property and one with an unchanged value
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000]
+    firm_rateable_value_march_2026: [0, 100_000]
+  output:
+    # 1: new: 100,000 x 0.48 = 48,000, no supplement.
+    # 2: unchanged value: the base 100,000 x 0.555 = 55,500 is above
+    #   100,000 x 0.49 = 49,000, so no cap binds; supplement 1,000; bill
+    #   49,000.
+    firm_transitional_relief_supplement: [0, 1_000]
+    firm_transitional_relief: [0, 0]
+    firm_business_rates: [48_000, 49_000]

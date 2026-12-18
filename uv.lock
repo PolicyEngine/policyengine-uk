@@ -2196,7 +2196,7 @@ wheels = [
 [[package]]
 name = "policyengine-core"
 version = "3.49.22"
-source = { git = "https://github.com/PolicyEngine/policyengine-core?rev=root-populations#59f4c64ade571cfc11fdfb0e3c4cc1e2d513a3e7" }
+source = { git = "https://github.com/PolicyEngine/policyengine-core?branch=root-populations#59f4c64ade571cfc11fdfb0e3c4cc1e2d513a3e7" }
 dependencies = [
     { name = "dpath" },
     { name = "h5py" },
@@ -2219,7 +2219,7 @@ dependencies = [
 
 [[package]]
 name = "policyengine-uk"
-version = "3.5.2"
+version = "3.8.3"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },
@@ -2255,7 +2255,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", git = "https://github.com/PolicyEngine/policyengine-core?rev=root-populations" },
+    { name = "policyengine-core", git = "https://github.com/PolicyEngine/policyengine-core?branch=root-populations" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },

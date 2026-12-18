@@ -1,6 +1,6 @@
 [project] 
 name = "policyengine-uk"
-version = "3.5.2"
+version = "3.8.3"
 description = "PolicyEngine tax and benefit system for the UK."
 readme = "README.md"
 authors = [
@@ -24,7 +24,9 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@root-populations",
+    # 3.49.19 to 3.49.21 drop true-or-false inputs on a family or household
+    # given without members; 3.49.22 keeps them (PolicyEngine/policyengine-core#829).
+    "policyengine-core>=3.49.22",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",
@@ -39,10 +41,6 @@ Changelog = "https://github.com/PolicyEngine/policyengine-uk/blob/master/CHANGEL
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-# The proof pins policyengine-core to a git branch (core #786).
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build]
 include = [
@@ -132,3 +130,8 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["E", "F"]
 ignore = ["E402", "E501", "E712", "E713", "E721", "E722", "E741", "F401", "F402", "F403", "F405", "F541", "F811", "F821", "F841"]
+
+# The firm proof needs the root populations of policyengine-core#786, which no
+# release has. Drop this source, and raise the floor above, once one does.
+[tool.uv.sources]
+policyengine-core = { git = "https://github.com/PolicyEngine/policyengine-core", branch = "root-populations" }

@@ -6,15 +6,11 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
     entity = BenUnit
     label = "Housing Benefit claimant or partner is a qualifying parent or carer"
     documentation = (
-        "Whether the claimant or partner has a child or young person placed "
-        "with them as a foster child or for adoption (see "
-        "is_child_or_young_person_placed_with_family), or is an approved "
-        "foster parent who has had no child placed with them for at most 52 "
-        "weeks (is_approved_foster_parent_without_placement). The claimant "
-        "gets one additional bedroom, and is not a young individual for the "
-        "shared accommodation rate. The definition also requires a bedroom "
-        "in the dwelling additional to those the occupiers use; the model "
-        "does not observe the dwelling's bedrooms and assumes there is one."
+        "The claimant or partner has a child or young person placed with "
+        "them for fostering or adoption, or is an approved foster parent "
+        "without a placement for at most 52 weeks. The model assumes "
+        "there is a spare bedroom. Housing Benefit applies the dates "
+        "for the extra bedroom and the young individual exemption separately."
     )
     definition_period = YEAR
     reference = (
@@ -22,6 +18,7 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
     )
 
     def formula(benunit, period, parameters):
