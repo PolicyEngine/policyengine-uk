@@ -583,7 +583,7 @@ def apply_participation_responses(
     non-workers based on their calculated participation elasticities.
 
     Args:
-        sim: PolicyEngine simulation object (must have baseline)
+        sim: PolicyEngine simulation built with a reform
         year: Year for calculation
         hours_for_new_entrants: Weekly hours for new labour market entrants
         count_adults: Number of adults to calculate responses for
