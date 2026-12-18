@@ -490,6 +490,18 @@ programs:
     verified_start_year: 2022
 
   # --- DfE programs ---
+  - id: free_school_meals_infant_route
+    name: Infant free school lunches
+    full_name: England statutory infant-year-group free-school-lunch route
+    category: Education
+    agency: DfE
+    status: partial
+    coverage: England
+    variable: free_school_meals_infant_route_eligible
+    parameter_prefix: gov.dfe.school_meals.infant_route
+    verified_start_year: 2014
+    notes: Monthly eligibility from 1 September 2014 using observed registration, provider, school location, school year group and free-lunch request facts. Covers the enumerated infant-year-group route only; CTC and technology-of-arts college agreements enter on 29 June 2026. Excludes meal receipt and valuation, means-tested and other routes. The existing annual reported free_school_meals amount remains separate.
+
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
     full_name: Universal Free Childcare Entitlement (3- and 4-year-olds, England)
