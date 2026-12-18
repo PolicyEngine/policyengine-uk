@@ -1,3 +1,10 @@
+## [3.8.4] - 2026-12-18
+
+### Fixed
+
+- Universal Credit and Housing Benefit now cover the rent owed by people on the claim and exclude joint tenants from non-dependant deductions. Universal Credit divides a shared bill equally among tenants. When individual tenants report payments that cover the bill, Housing Benefit uses those amounts to split rent and shared non-dependant deductions, including the shares of tenants who do not claim. Families keep their rent and lodging bills separate, including unpaid lodging. Universal Credit also recognises a non-dependant's own reported Pension Credit. Council Tax Reduction can change when a Universal Credit award changes, when the model identifies who owes rent to the householder or when a scheme disregards a resident relative's payment.
+
+
 ## [3.8.3] - 2026-12-18
 
 ### Fixed
