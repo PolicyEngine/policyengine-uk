@@ -902,6 +902,25 @@ programs:
     verified_start_year: 2022
     notes: Uses annual benefit and household circumstances as a proxy for the November qualifying week.
 
+  # --- MOD components ---
+  - id: war_disablement_pension_basic_rates
+    name: War Disablement Pension basic rates
+    full_name: War Pension Scheme Article 6 scheduled basic rate component
+    category: Other
+    agency: MOD
+    status: partial
+    coverage: UK
+    variable: war_disablement_pension_basic_weekly_rate
+    parameter_prefix: gov.mod.war_pension_scheme.basic
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: >-
+      Optional scheduled basic rates from certified Article 6 facts for model
+      year 2026. The native weekly output covers statutory rank groups 10–15;
+      a separate native yearly output covers groups 1–9. Excludes supplements,
+      abatements and final payments. Reported receipts remain unchanged, and
+      this component is not included in budget totals.
+
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,
 # some a programme the list doesn't carry yet, some no programme. `kind`
