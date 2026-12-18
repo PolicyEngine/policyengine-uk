@@ -54,19 +54,20 @@ represent when pay was received.
 
 ## Why this differs from the ordinary route
 
-The ordinary employee route reads weekly thresholds and converts them to
-monthly equivalents. Existing fiscal parameter processing samples 30 April:
-model year `2022` therefore uses the ordinary employee rate and threshold
-in force on 30 April 2022. That convention does not reproduce the distinct
-annual director schedule above. Annual salary inputs alone do not make the
-two routes equivalent for 2022–23.
+For ordinary employees, the model takes the main rate and weekly thresholds
+in force on 30 April and converts the thresholds to monthly amounts. For pay
+above the upper earnings limit, it uses the additional rate in force on
+each month-end payday. Model year `2022` covers April 2022 to March 2023.
+The additional rate is 3.25% for the seven paydays from April to October
+and 2% for the five from November to March. Full-year Category A directors
+use the annual schedule above.
 
 The new director parameters store annual thresholds, with raw dates starting
 6 April 2022. A separate implementation-coverage parameter is true only for
 2022–23, mapping to model year `2022` under that same fiscal convention.
-Its false value from 6 April 2023 limits this implementation; it does not
-mean that director law ended then. No ordinary rate or threshold history is
-changed. Broader fiscal-year representation remains separate work under
+Its false value from 6 April 2023 limits this implementation. Director law
+continues after that date. Broader fiscal-year representation remains
+separate work under
 [#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807).
 
 ## Remaining limits

@@ -39,8 +39,12 @@ def fiscal_year_segments(
         schedule = []
         # Read through the view to record access to a traced leaf.
         for value in parameter.values_list:
-            time = value.metadata.get("effective_time", "00:00:00")
-            instant = datetime.fromisoformat(f"{value.instant_str}T{time}")
+            # Core uses year zero for an update with no start date.
+            if value.instant_str.startswith("0000"):
+                instant = datetime.min
+            else:
+                time = value.metadata.get("effective_time", "00:00:00")
+                instant = datetime.fromisoformat(f"{value.instant_str}T{time}")
             schedule.append((instant, value.value))
             if start < instant < end:
                 changes.add(instant)
