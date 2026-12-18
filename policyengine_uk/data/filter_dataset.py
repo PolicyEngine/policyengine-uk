@@ -10,7 +10,7 @@ from policyengine_uk.data.entity_contract import (
     value_kind,
     whole_identifiers,
 )
-from policyengine_uk.utils.uk_totals import add_uk_totals, uk_total_columns
+from policyengine_uk.utils.uk_totals import uk_total_columns, uk_totals
 
 if typing.TYPE_CHECKING:
     from policyengine_uk import Microsimulation
@@ -61,6 +61,9 @@ def filter_dataset(
         If the simulation's dataset breaks the identity contract
         (policyengine_uk.data.entity_contract), or household_id is not a
         whole number naming a household of the year.
+    ValueError
+        If the dataset needs UK totals calculated and a household weight
+        is negative or non-finite.
     """
     dataset: UKSingleYearDataset = align_years(sim.dataset)[year]
     # A caller may take household_id from licensed microdata, so neither
@@ -80,8 +83,12 @@ def filter_dataset(
             f"The household_id given to filter_dataset names no household in {year}."
         )
     new_dataset = dataset.copy()
-    if not set(uk_total_columns()) <= set(new_dataset.household.columns):
-        new_dataset = add_uk_totals(new_dataset)
+    missing = [name for name in uk_total_columns() if name not in new_dataset.household]
+    if missing:
+        totals = uk_totals(new_dataset.household)
+        new_dataset.household = new_dataset.household.assign(
+            **{name: totals[name] for name in missing}
+        )
     person = new_dataset.person
     # These are imputed across the whole population: birthdays are spread over
     # the year, and private school attendance follows each household's income

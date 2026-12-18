@@ -26,7 +26,12 @@ maximum_two_or_more_children:
       href: https://www.legislation.gov.uk/ssi/2021/249/regulation/38
 universal_credit_maximum_one_child:
   description: Weekly cap on relevant childcare charges for an applicant with Universal Credit whose family
-    has one child with charges.
+    has one child with charges. The annual model applies each weekly limit to uniform
+    charges for the days it covers from 1 April to 31 March. In a reform dictionary,
+    a single date changes just that day, even 1 January. A month changes only that
+    month. A bare year in a reform dictionary or parameter_changes runs from 6 April
+    to 5 April. In Reform.from_dict, a bare year starts a change on 1 January
+    that continues beyond that year. Use both dates for a full Scottish year.
   values:
     2022-04-01:
       value: 175.0
@@ -62,10 +67,21 @@ universal_credit_maximum_one_child:
       href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42
     - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 11(a)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 universal_credit_maximum_two_or_more_children:
   description: Weekly cap on relevant childcare charges for an applicant with Universal Credit whose family
-    has more than one child with charges.
+    has more than one child with charges. The annual model applies each weekly limit to uniform
+    charges for the days it covers from 1 April to 31 March. In a reform dictionary,
+    a single date changes just that day, even 1 January. A month changes only that
+    month. A bare year in a reform dictionary or parameter_changes runs from 6 April
+    to 5 April. In Reform.from_dict, a bare year starts a change on 1 January
+    that continues beyond that year. Use both dates for a full Scottish year.
   values:
     2022-04-01:
       value: 300.0
@@ -101,7 +117,13 @@ universal_credit_maximum_two_or_more_children:
       href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42
     - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 11(b)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 universal_credit_costs_covered:
   description: Share of childcare costs that the Universal Credit childcare costs element covers. Relevant
     childcare charges of an applicant with Universal Credit are the childcare costs element divided by

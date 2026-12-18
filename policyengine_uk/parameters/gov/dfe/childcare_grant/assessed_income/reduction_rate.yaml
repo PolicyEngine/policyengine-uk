@@ -1,0 +1,10 @@
+description: Childcare Grant balance reduction per pound of assessed dependants' income above the lower limit.
+values:
+  2025-01-01: 1
+metadata:
+  unit: /1
+  period: year
+  label: Childcare Grant assessed income reduction rate
+  reference:
+    - title: Education (Student Support) Regulations 2011, regulation 47(2A)–(2C)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47
