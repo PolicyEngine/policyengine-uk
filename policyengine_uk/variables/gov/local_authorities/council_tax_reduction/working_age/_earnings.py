@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.uc_income_tax import earnings_tax_reductions
+from policyengine_uk.utils.uc_income_tax import (
+    earnings_tax_reductions,
+    uc_payroll_report,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_wales_scheme,
 )
@@ -117,8 +120,8 @@ def working_age_earnings(person, period, parameters):
       tax and National Insurance paid in respect of them and relievable
       pension contributions, with no minimum income floor. Miscellaneous
       income, which the Universal Credit model counts as earnings, is
-      unearned income here (reg 57(1)(o)), so it comes out, net of its share
-      of the tax.
+      unearned income here (reg 57(1)(o)), so it comes out net of any tax
+      Universal Credit deducted on it.
     Without Universal Credit:
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
@@ -141,6 +144,10 @@ def working_age_earnings(person, period, parameters):
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    # A qualifying payroll report replaces the whole non-trade estimate.
+    # UC then deducted tax on pay alone, even if a reform excluded other income.
+    _, use_report = uc_payroll_report(person, period, parameters)
+    miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
         person("uc_individual_earned_income_before_mif", period)
