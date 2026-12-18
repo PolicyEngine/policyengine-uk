@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
     exact_amount,
@@ -20,14 +22,17 @@ def entitlement_at_capital(benunit, period, capital):
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        # Core rejects NaN inputs. A missing capital row has no upward
-        # candidate, so pad only the temporary inputs for those rows.
-        branch.set_input(
-            "pension_credit_assessable_capital",
-            period,
-            where(np.isnan(capital), 0, capital),
-        )
-        return branch.populations["benunit"]("pension_credit_entitlement", period)
+        reported_view = getattr(branch, "_disposable_reported_benefit_context", None)
+        context = reported_view(period) if reported_view is not None else nullcontext()
+        with context:
+            # Core rejects NaN inputs. A missing capital row has no upward
+            # candidate, so pad only the temporary inputs for those rows.
+            branch.set_input(
+                "pension_credit_assessable_capital",
+                period,
+                where(np.isnan(capital), 0, capital),
+            )
+            return branch.populations["benunit"]("pension_credit_entitlement", period)
     finally:
         simulation.branches.pop(name, None)
 

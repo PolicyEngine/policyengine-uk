@@ -123,9 +123,12 @@ class stocks_and_shares_isa_countable_capital(Variable):
         # of nil or more unchanged.
         stored = household(part, period)
         with np.errstate(invalid="ignore"):
+            # Nil and subnormal holdings have a valid subnormal float32 spacing.
+            with np.errstate(under="ignore"):
+                spacing = np.spacing(np.abs(share_like))
             short = where(
                 formula_split(household, period, parameters),
-                backing - stored > np.spacing(np.abs(share_like)),
+                backing - stored > spacing,
                 stored < backing,
             )
         backing = where(short, stored, backing)

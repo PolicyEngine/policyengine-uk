@@ -67,7 +67,15 @@ def create_expanded_ma_reform(
     max_child_age: Optional[int] = None,
     child_education_levels: Optional[List[str]] = None,
     remove_income_condition: bool = True,
+    _parameter_driven: bool = False,
 ) -> Reform:
+    def removes_income_condition(parameters, period):
+        if _parameter_driven:
+            return parameters(
+                period
+            ).gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition
+        return remove_income_condition
+
     class meets_expanded_ma_conditions(Variable):
         label = "Qualifies for an expanded Marriage Allowance"
         entity = Person
@@ -75,8 +83,24 @@ def create_expanded_ma_reform(
         value_type = bool
 
         def formula(person, period):
+            child_age_limit = max_child_age
+            if _parameter_driven:
+                root = person.simulation.tax_benefit_system.parameters
+                expanded_ma = root(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+                baseline = root.baseline(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+                if not (
+                    expanded_ma.remove_income_condition
+                    or expanded_ma.ma_rate != baseline.ma_rate
+                ):
+                    return False
+                cap = expanded_ma.max_child_age
+                child_age_limit = cap if cap > 0 else None
             return eligible_cps_spouses(
-                person, period, max_child_age, child_education_levels
+                person, period, child_age_limit, child_education_levels
             )
 
     class meets_marriage_allowance_income_conditions(Variable):
@@ -95,7 +119,7 @@ def create_expanded_ma_reform(
             conditions = liable_only_at_marriage_allowance_rates(
                 person, period, parameters
             )
-            if not remove_income_condition:
+            if not removes_income_condition(parameters, period):
                 return conditions
             return conditions | person("meets_expanded_ma_conditions", period)
 
@@ -110,7 +134,10 @@ def create_expanded_ma_reform(
             expanded_ma = parameters(
                 period
             ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
-            if not remove_income_condition or expanded_ma.ma_rate != 1:
+            if (
+                not removes_income_condition(parameters, period)
+                or expanded_ma.ma_rate != 1
+            ):
                 return False
             return person("meets_expanded_ma_conditions", period)
 
@@ -251,7 +278,7 @@ def create_expanded_ma_reform(
 
         def formula(person, period, parameters):
             return where(
-                remove_income_condition
+                removes_income_condition(parameters, period)
                 & person("meets_expanded_ma_conditions", period),
                 0,
                 reduction_at_stake(person, period, parameters),
@@ -302,6 +329,7 @@ def create_expanded_ma_reform(
 def create_marriage_neutral_income_tax_reform(
     max_child_age: Optional[int] = None,
     child_education_levels: Optional[List[str]] = None,
+    _parameter_driven: bool = False,
 ) -> Reform:
     class meets_ma_neutral_tax_conditions(Variable):
         label = "Qualifies to split income under the CPS proposal"
@@ -310,8 +338,17 @@ def create_marriage_neutral_income_tax_reform(
         value_type = bool
 
         def formula(person, period):
+            child_age_limit = max_child_age
+            if _parameter_driven:
+                neutral = person.simulation.tax_benefit_system.parameters(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it
+                if not neutral.neutralise_income_tax:
+                    return False
+                cap = neutral.max_child_age
+                child_age_limit = cap if cap > 0 else None
             return eligible_cps_spouses(
-                person, period, max_child_age, child_education_levels
+                person, period, child_age_limit, child_education_levels
             )
 
     class unadjusted_net_income(Variable):
@@ -548,3 +585,77 @@ def create_marriage_tax_reform(parameters, period):
 expanded_ma_reform = create_expanded_ma_reform()
 expanded_ma_reform_rate_only = create_expanded_ma_reform(remove_income_condition=False)
 marriage_neutral_it_reform = create_marriage_neutral_income_tax_reform()
+
+
+def create_period_aware_marriage_tax_reform(parameters, period):
+    """Install only families with a real activation in their finite history.
+
+    This constructor dispatch differs from the public period-only factory:
+    an available route still chooses its policy separately in each year.
+    """
+    from policyengine_uk.reforms.reforms import (
+        finite_parameter_activation,
+        apply_period_aware_reform,
+    )
+
+    prefix = "gov.contrib.cps.marriage_tax_reforms."
+    paths = (
+        "expanded_ma.remove_income_condition",
+        "expanded_ma.ma_rate",
+        "expanded_ma.max_child_age",
+        "marriage_neutral_it.neutralise_income_tax",
+        "marriage_neutral_it.max_child_age",
+    )
+    current = [parameters.get_child(prefix + path) for path in paths]
+    baseline = [parameters.baseline.get_child(prefix + path) for path in paths]
+    expanded = finite_parameter_activation(
+        current + baseline, lambda values: bool(values[0]) or values[1] != values[6]
+    )
+    neutral = finite_parameter_activation(
+        current + baseline, lambda values: bool(values[3])
+    )
+    if not expanded and not neutral:
+        return None
+
+    def expanded_active(root, year):
+        p = root(year).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+        return (
+            p.remove_income_condition
+            or p.ma_rate
+            != root.baseline(
+                year
+            ).gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate
+        )
+
+    def neutral_active(root, year):
+        return root(
+            year
+        ).gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax
+
+    class reform(Reform):
+        def apply(self):
+            if expanded:
+                apply_period_aware_reform(
+                    self,
+                    create_expanded_ma_reform(_parameter_driven=True),
+                    (
+                        "allowances",
+                        "marriage_allowance_tax_reduction",
+                        "meets_marriage_allowance_income_conditions",
+                        "marriage_allowance_transferable_amount",
+                        "marriage_allowance_reduction_at_stake",
+                        "income_tax_pre_charges",
+                        "income_tax_charges",
+                        "pension_contributions",
+                    ),
+                    expanded_active,
+                )
+            if neutral:
+                apply_period_aware_reform(
+                    self,
+                    create_marriage_neutral_income_tax_reform(_parameter_driven=True),
+                    ("net_income", "adjusted_net_income"),
+                    neutral_active,
+                )
+
+    return reform

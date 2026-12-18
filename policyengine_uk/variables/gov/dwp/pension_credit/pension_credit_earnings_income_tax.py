@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
@@ -39,7 +41,9 @@ def person_variable_with_inputs_zeroed(
     return person_variable_with_inputs(simulation, period, inputs, output)
 
 
-def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
+def person_variable_with_inputs(
+    simulation, period, inputs, output, *, recalculate=(), _disposable=False
+):
     """Evaluate a person variable or function on a branch with replaced inputs."""
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
@@ -49,17 +53,24 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        # Keep supplied inputs except the tax results the caller needs to
-        # recalculate at the branch's income inputs.
-        branch.drop_computed_arrays()
-        for variable in recalculate:
-            branch.delete_arrays(variable, period)
-        people = branch.populations["person"]
-        for variable, values in inputs.items():
-            branch.set_input(variable, period, values)
-        if callable(output):
-            return output(people, period)
-        return people(output, period)
+        reported_view = getattr(branch, "_disposable_reported_benefit_context", None)
+        context = (
+            reported_view(period)
+            if reported_view is not None and (not callable(output) or _disposable)
+            else nullcontext()
+        )
+        with context:
+            # Keep supplied inputs except the tax results the caller needs to
+            # recalculate at the branch's income inputs.
+            branch.drop_computed_arrays()
+            for variable in recalculate:
+                branch.delete_arrays(variable, period)
+            people = branch.populations["person"]
+            for variable, values in inputs.items():
+                branch.set_input(variable, period, values)
+            if callable(output):
+                return output(people, period)
+            return people(output, period)
     finally:
         del simulation.branches[name]
 

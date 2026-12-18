@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
@@ -74,23 +76,28 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        # A supplied tax is authoritative in the real simulation, but these
-        # private counterfactuals must compare formula tax at each allowance
-        # cut. Deletion only changes the branch's private storage.
-        branch.delete_arrays(COMPARED_TAX, period)
-        branch.set_input(
-            "makes_marriage_allowance_election",
-            period,
-            np.zeros(len(relinquished), dtype=bool),
-        )
-        branch.set_input("marriage_allowance_relinquished", period, relinquished)
-        if receivable is not None:
+        reported_view = getattr(branch, "_disposable_reported_benefit_context", None)
+        context = reported_view(period) if reported_view is not None else nullcontext()
+        with context:
+            # A supplied tax is authoritative in the real simulation, but these
+            # private counterfactuals must compare formula tax at each allowance
+            # cut. Deletion only changes the branch's private storage.
+            branch.delete_arrays(COMPARED_TAX, period)
             branch.set_input(
-                "marriage_allowance_if_income_conditions_met", period, receivable
+                "makes_marriage_allowance_election",
+                period,
+                np.zeros(len(relinquished), dtype=bool),
             )
-        hold(branch, period, held)
-        population = branch.populations["person"]
-        return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+            branch.set_input("marriage_allowance_relinquished", period, relinquished)
+            if receivable is not None:
+                branch.set_input(
+                    "marriage_allowance_if_income_conditions_met", period, receivable
+                )
+            hold(branch, period, held)
+            population = branch.populations["person"]
+            return {
+                variable: population(variable, period) for variable in BRANCH_OUTPUTS
+            }
     finally:
         del simulation.branches[name]
         release(branch)
@@ -139,6 +146,13 @@ def hold(branch, period, held):
     for variable, value in held.items():
         if variable in SETTLED_WITH_ELECTION:
             set_model_value(branch, variable, period, copy_of(value))
+    # Complete the initial input refresh before storing constants that the
+    # first output must retain. An in-progress calculation keeps its usual
+    # split-cache contract check instead of being refreshed here.
+    if getattr(branch, "_external_input_change_pending", False) and not getattr(
+        branch, "_cgt_calculation_depth", 0
+    ):
+        branch._refresh_calculated_values()
     for variable, value in held.items():
         if variable not in SETTLED_WITH_ELECTION:
             store_calculated(branch, variable, period, value)
