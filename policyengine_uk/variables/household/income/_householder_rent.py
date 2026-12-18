@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
-    shares_rent_with_head,
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_student_excluded_from_council_tax_reduction,
+    shares_council_tax_with_head,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     householder_rent_pence,
@@ -123,23 +124,28 @@ def hb_tenant_other_than_householder(person, period, *, claimants_only=True):
 def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
     """HB reg 3(2)(e)(i), SSI 2012/319 reg 3(2)(e) and SI 2012/2885
     reg 9(2)(e) exclude a commercial payer only for the person they pay.
-    A joint tenant personally liable for rent stays excluded under (d).
+    The joint liability exclusion in (d) concerns rent for HB and council
+    tax for CTR (also Merton para 9(2)(d)-(e)).
     """
     known = householder_rent_facts_known(person, period)
     if not known.any():
         return known
-    commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
-    residence = person.benunit("non_dependant_normally_resides_with", period)
-    liable = person("is_liable_for_household_rent", period)
     if housing_benefit:
+        commercial = hb_commercial_payer(person, period)
+        liable = person("is_liable_for_household_rent", period)
         sharer = hb_tenant_other_than_householder(person, period)
         # HB reg 3(2)(a). A tenant's own partner belongs to their claim.
         claimant = person("is_claimant_or_partner", period)
         liable = liable | (claimant & person.benunit.any(claimant & liable))
     else:
-        sharer = shares_rent_with_head(person.benunit, period)
+        commercial = ctr_commercial_payer(person, period)
+        liable = person("council_tax_reduction_liable_person", period)
+        sharer = shares_council_tax_with_head(
+            person, period
+        ) & ~is_student_excluded_from_council_tax_reduction(person, period)
+    residence = person.benunit("non_dependant_normally_resides_with", period)
     return (
-        commercial(person, period)
+        commercial
         & known
         & ~liable
         & person.household.any(sharer)
