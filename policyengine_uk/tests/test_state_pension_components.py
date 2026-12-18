@@ -267,6 +267,32 @@ def test_unchanged_type_splits_at_its_own_flat_rate(person, pension_type):
         assert calculate(sim, "state_pension_age_addition", year)[0] == addition
 
 
+@pytest.mark.parametrize(
+    "share, addon, expected",
+    [(0.8, 33.90, 2_676.11), (0.6, 67.80, 2_718.42)],
+)
+def test_projected_state_pension_split_changes_pension_credit(share, addon, expected):
+    # Both splits pay £169.50 a week in 2024. In 2025 the full basic rate
+    # rises to £176.45 and additional pension rises by 1.7% (SI 2025/295
+    # art 4(2)-(3)). Neither pension reaches the £198.27 Savings Credit
+    # threshold (State Pension Credit Act 2002 s 3, State Pension Credit
+    # Regulations 2002 reg 7). The guarantee pays the single rate less
+    # pension income (Act s 2(2)(b), reg 6(1)(b)).
+    # 52 × (£227.10 − 0.8 × £176.45 − £33.90 × 1.017) = £2,676.11
+    # 52 × (£227.10 − 0.6 × £176.45 − £67.80 × 1.017) = £2,718.42
+    sim = projected_simulation(
+        [{"age": 75, "male": True, "months": 3, "weekly": 169.50}],
+        person_inputs={
+            "state_pension_split_type": "BASIC",
+            "state_pension_flat_share": share,
+            "state_pension_addon_weekly_base": addon,
+        },
+    )
+    sim.set_input("would_claim_pc", 2025, [True])
+    award = calculate(sim, "pension_credit", 2025)[0]
+    assert award == pytest.approx(expected, abs=0.01)
+
+
 def test_nothing_is_paid_once_the_record_falls_below_state_pension_age():
     """Aged 66 in 2024-25 (born 6 July 1958) is over State Pension age on the new
     State Pension; aged 66 in 2027-28 (born 6 July 1961) attains it at 67."""
