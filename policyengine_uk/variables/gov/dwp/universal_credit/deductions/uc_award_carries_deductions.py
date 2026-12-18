@@ -23,8 +23,11 @@ class uc_award_carries_deductions(Variable):
         "with a reform, or changed after it was built by apply_reform or a "
         "step that ends with drop_computed_arrays, as policyengine.py's "
         "simulation modifiers do. Its baseline is then the current-law "
-        "simulation, or the copy made when it was built. In any other "
-        "simulation every award carries deductions."
+        "simulation, or the copy made when it was built. A branch sharing "
+        "its parent's tax-benefit system, such as one a formula makes to "
+        "calculate with other inputs, keeps its parent's answer when its "
+        "computed arrays are dropped. In any other simulation every award "
+        "carries deductions."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/380/schedule/6"

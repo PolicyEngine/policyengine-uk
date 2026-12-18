@@ -71,10 +71,15 @@ A simulation is compared with its baseline where it may differ from it
   `drop_computed_arrays`, as policyengine.py's simulation modifiers do. Its
   baseline is the copy made when it was built.
 
+A branch made inside a calculation with its parent's tax-benefit system, such as
+the one that works out income tax at a means test's adjusted inputs, is compared
+only where its parent is.
+
 In any other simulation every award carries deductions, so a plain current-law
-run does not work out Universal Credit twice. A `set_input` alone does not count
-as a change. The comparison works out the baseline award only for the households
-holding an award, in a branch holding only them.
+run does not work out Universal Credit twice, in those branches either. A
+`set_input` alone does not count as a change. The comparison works out the
+baseline award only for the households holding an award, in a branch holding
+only them.
 
 ## Validation against DWP deductions statistics
 
