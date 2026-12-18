@@ -46,6 +46,7 @@ SPLIT_CACHE_INPUTS = frozenset(
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         "state_pension_reported",
+        "state_pension_use_assessed_category_d",
         *STATE_PENSION_TYPE_INPUTS,
     )
 )
@@ -448,14 +449,15 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
 
 
 def _supplied_split(
-    person, report
+    person, report, *, applies=None
 ) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """The data-year split a dataset or user supplied, checked.
 
     Both inputs must be supplied for the data year itself; an input for any
     other year is not the data-year split, so it is ignored. None when
     neither was supplied for the data year, so the model's own defaults are
-    never checked or used in place of the cap split.
+    never checked or used in place of the cap split. ``applies`` excludes
+    rows from validation using local zero values; stored inputs stay intact.
     """
     data_year = report.data_year
     data_period = period_(data_year)
@@ -482,7 +484,13 @@ def _supplied_split(
     )
     data_type = person("state_pension_type", data_year)
     cap = rate_by_type(data_type, current_law_state_pension(), data_year)
-    _check_split_inputs(data_year, report.reported, cap, share, addon)
+    reported = report.reported
+    if applies is not None:
+        reported = np.where(applies, reported, 0)
+        cap = np.where(applies, cap, 0)
+        share = np.where(applies, share, 0)
+        addon = np.where(applies, addon, 0)
+    _check_split_inputs(data_year, reported, cap, share, addon)
     return share, addon, data_type
 
 
@@ -759,7 +767,7 @@ def _record_split_decision(simulation, period, decision) -> None:
         }
 
 
-def _split_in_use(person, period):
+def _split_in_use(person, period, *, applies=None):
     """The supplied split and where it gives the components for the period,
     or None where it gives none, with the report where the split read it.
 
@@ -777,10 +785,13 @@ def _split_in_use(person, period):
     pair, and a pair that fits can apply without a warning.
     The supplied split applies to a person over State Pension age in the
     data year whose type in the period is their BASIC or NEW data-year type.
+    ``applies`` also limits validation and use to the selected rows; None
+    retains the all-row reported route.
 
     The cache-reset contract covers the two split inputs, the report
     (``state_pension_reported``), the type and age inputs and the three
-    components. After calculating, call ``simulation.reset_calculations()``
+    components and the assessed source-selection flag. After calculating,
+    call ``simulation.reset_calculations()``
     after a holder's ``put_in_cache``, ``set_input`` or deletion of those values
     before calculating again. Public ``Simulation.delete_arrays`` schedules a
     refresh for the next outermost calculation and refuses another calculation
@@ -789,6 +800,8 @@ def _split_in_use(person, period):
     after all three components are cached can bypass it, as can a raw write
     that leaves the decision unchanged or removes the last supplied split input.
     """
+    if applies is not None and not np.any(applies):
+        return None, None
     data_year = state_pension_data_year(person, period)
     if not _split_supplied(person, data_year):
         return None, None
@@ -803,7 +816,7 @@ def _split_in_use(person, period):
         _warn_split_ignored(person, data_year, period, "reform", cause=cause)
         return None, None
     report = _report(person, period)
-    supplied = _supplied_split(person, report)
+    supplied = _supplied_split(person, report, applies=applies)
     if supplied is None:
         _record_split_decision(simulation, period, "inputs")
         return None, report
@@ -813,6 +826,8 @@ def _split_in_use(person, period):
         & (report.pension_type == data_type)
         & person("is_SP_age", report.data_year)
     )
+    if applies is not None:
+        uses = uses & applies
     if not uses.any():
         _record_split_decision(simulation, period, "no eligible rows")
         return None, report
@@ -820,16 +835,16 @@ def _split_in_use(person, period):
     return (share, addon, uses), report
 
 
-def state_pension_split_applies(person, period) -> np.ndarray:
+def state_pension_split_applies(person, period, *, applies=None) -> np.ndarray:
     """Where a supplied split gives basic, new and additional State Pension
     for the period (``_split_in_use``)."""
-    split, _ = _split_in_use(person, period)
+    split, _ = _split_in_use(person, period, applies=applies)
     if split is None:
         return np.zeros(person.count, dtype=bool)
     return split[2]
 
 
-def state_pension_component(person, period, parameters, component):
+def state_pension_component(person, period, parameters, component, *, applies=None):
     """basic (BASIC), new (NEW) or additional (ADDITIONAL) State Pension.
 
     The cap split gives it, except where a supplied split applies
@@ -837,7 +852,7 @@ def state_pension_component(person, period, parameters, component):
     on its own, reading only what it needs; for the data year itself all
     three are fitted together (``_data_year_components``).
     """
-    split, report = _split_in_use(person, period)
+    split, report = _split_in_use(person, period, applies=applies)
     if report is None:
         report = _report(person, period)
     if split is None:
