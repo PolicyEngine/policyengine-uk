@@ -16,7 +16,8 @@ class is_member_of_couple_who_cannot_share_bedroom(Variable):
         "of their disability (cannot_reasonably_share_bedroom_due_to_"
         "disability). This is the renter in the Universal Credit disabled "
         "person condition and the Housing Benefit 'member of a couple who "
-        "cannot share a bedroom', in force from 1 April 2017. Attendance "
+        "cannot share a bedroom'. Before 1 April 2017 no couple qualified "
+        "for separate bedrooms under this rule. Attendance "
         "allowance counted only at the higher rate until 27 January 2025. "
         "The model counts Scottish Adult Disability Living Allowance and "
         "Pension Age Disability Payment where the data record a DWP award."
@@ -32,6 +33,9 @@ class is_member_of_couple_who_cannot_share_bedroom(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.LHA.cannot_share_bedroom.couple_member
+        if not p.in_effect:
+            return person.filled_array(False)
+
         # UC Sch 4 para 12(6A): the renter and a joint renter; HB Regs 2006
         # reg 2(1): a member of a couple.
         couple_member = person("is_claimant_or_partner", period) & person.benunit(
@@ -44,4 +48,4 @@ class is_member_of_couple_who_cannot_share_bedroom(Variable):
         cannot_share = person(
             "cannot_reasonably_share_bedroom_due_to_disability", period
         )
-        return p.in_effect & couple_member & qualifying_benefit & cannot_share
+        return couple_member & qualifying_benefit & cannot_share
