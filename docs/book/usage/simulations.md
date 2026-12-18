@@ -143,6 +143,62 @@ the model uses the rate in force on 30 April for the whole labelled year.
 This change does not introduce a pay-reference-period calculation or alter
 the dated rate parameters.
 
+## Foster parents between placements
+
+Housing Benefit and Universal Credit use separate annual person inputs:
+
+| Input | Assessed period without a placement |
+| --- | --- |
+| `is_housing_benefit_approved_foster_parent_without_placement` | No more than 52 consecutive weeks since the last placement ended, or since first approval if there has never been a placement. |
+| `is_approved_foster_parent_without_placement` | No more than 12 calendar months on the same basis, for Universal Credit. |
+
+Set the relevant fact for an approved foster parent or carer with no current
+placement. For example, a placement ending on 1 May 2019 is 365 days in the
+past on 30 April 2020: supply `False` for the Housing Benefit input and
+`True` for the Universal Credit input. Exactly 52 weeks (364 days) still
+satisfies the Housing Benefit condition. These limits also apply to a newly
+approved carer awaiting their first placement.
+
+### Migration
+
+The Universal Credit input defaults to `False`. For compatibility with
+existing callers, the calculated Housing Benefit default uses that input
+when no Housing Benefit input array is stored for the annual period. A
+calculated default containing a `True` value emits a `UserWarning` asking
+the caller to provide the Housing Benefit assessment. An all-false legacy
+default emits no migration notice.
+
+This fallback preserves legacy behaviour but assumes the shorter Housing
+Benefit condition is met. The Universal Credit fact does not establish that
+52 weeks have not elapsed. Supply
+`is_housing_benefit_approved_foster_parent_without_placement` explicitly
+when the Housing Benefit assessment is known: `False` overrides a true
+Universal Credit fact, and `True` can establish the Housing Benefit
+condition without changing the Universal Credit fact. Explicit Housing
+Benefit inputs do not use the fallback or emit its migration notice.
+
+Core stores an input as a population array for a period. A stored Housing
+Benefit array takes precedence over the calculated default for that array;
+there is no separate per-person omission mask. Supply the Housing Benefit
+fact for every relevant person when providing such an array. Do not rely on
+partially specified person rows to inherit the Universal Credit fact
+individually.
+
+These inputs classify the annual scenario supplied by the caller. The model
+does not calculate the gap from placement or approval dates, change status
+within a year, or prorate an award at either limit. Supply assessed facts for
+each modelled year; this change adds no survey-data imputation.
+
+Housing Benefit's qualifying-parent definition also requires a spare bedroom.
+Its existing calculation assumes one is available because it does not observe
+that condition. The new input does not resolve that separate limitation or
+change the current-placement route.
+
+See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/regulation/2),
+[Northern Ireland equivalent](https://www.legislation.gov.uk/nisr/2006/405/regulation/2),
+[official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
+and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people over 25 from the current rate to £500 per month:
