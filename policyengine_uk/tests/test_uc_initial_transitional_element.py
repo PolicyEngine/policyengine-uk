@@ -284,21 +284,13 @@ def test_empty_migration_frame_loads():
     assert sim.calculate(ELEMENT, "2025-07").size == 0
 
 
-def test_missing_take_up_flags_keep_uc_and_housing_benefit():
-    frame = _migration_frame().assign(
-        would_claim_uc__2025=[False, np.nan],
-        claims_uc_at_legacy_closure__2025=False,
-        universal_credit_pre_benefit_cap__2025=1_200,
-        uc_benefit_cap_reduction_after_floor__2025=0,
-        uc_deductions__2025=0,
-        would_claim_housing_benefit__2025=[False, np.nan],
-        housing_benefit_reported__2025=500,
-        housing_benefit_pre_benefit_cap__2025=500,
-        housing_benefit_benefit_cap_reduction__2025=0,
-    )
-    sim = Simulation(dataset=frame)
-    np.testing.assert_array_equal(sim.calculate("universal_credit", 2025), [0, 1_200])
-    np.testing.assert_array_equal(sim.calculate("housing_benefit", 2025), [0, 500])
+@pytest.mark.parametrize("flag", ["would_claim_uc", "would_claim_housing_benefit"])
+def test_a_missing_take_up_flag_is_refused(flag):
+    # policyengine-core refuses a missing value in a true-or-false input
+    # instead of reading it as a claim (PolicyEngine/policyengine-core#801).
+    frame = _migration_frame().assign(**{f"{flag}__2025": [False, np.nan]})
+    with pytest.raises(ValueError, match=f'"{flag}".*NaN'):
+        Simulation(dataset=frame)
 
 
 def test_omitted_true_defaults_stay_true():

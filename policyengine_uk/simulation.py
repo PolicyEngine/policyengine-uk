@@ -848,7 +848,7 @@ class Simulation(CoreSimulation):
             # never over a value calculated from an earlier state.
             check_new_draw_input(self, variable_name)
         elif variable_name == STUDENT_LOAN_TAKE_UP:
-            # Before core casts the values: a missing value would load as True.
+            # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
