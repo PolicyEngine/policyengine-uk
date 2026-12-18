@@ -121,3 +121,62 @@
     household_benefits: 3_513.72
     # Before this fix 0.
     gov_spending: 3_513.72
+
+# The benefit uprating reform pays every benefit its rate covers that much
+# more, so household_benefits adds the rate times those benefits. Government
+# pays the extra, so gov_spending adds the same amount and gov_balance falls by
+# it.
+
+- name: The benefit uprating reform is government spending
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.benefit_uprating.all: 0.1
+    people:
+      jobseeker:
+        age: 40
+        jsa_contrib_reported: 4_000
+    benunits:
+      benunit:
+        members: [jobseeker]
+        would_claim_uc: false
+    households:
+      household:
+        members: [jobseeker]
+        # Entered directly, so that only the spending under test moves
+        # gov_balance.
+        gov_tax: 0
+  output:
+    # 4,000 plus the £100 Household Energy Payment, plus 10% of both, as in
+    # household_benefits.yaml.
+    household_benefits: 4_510
+    # Before this fix 4,100.
+    gov_spending: 4_510
+    gov_balance: -4_510
+
+- name: The non-State Pension uprating reform leaves the State Pension out of government spending too
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.benefit_uprating.non_sp: 0.1
+    people:
+      pensioner:
+        age: 70
+        # Entered directly, so that only the payments under test are computed.
+        state_pension: 10_000
+        attendance_allowance: 4_000
+    benunits:
+      benunit:
+        members: [pensioner]
+        pension_credit: 0
+        housing_benefit: 0
+    households:
+      household:
+        members: [pensioner]
+        winter_fuel_allowance: 0
+        household_energy_payment: 0
+  output:
+    # 10,000 + 4,000, plus 10% of Attendance Allowance only.
+    household_benefits: 14_400
+    # Before this fix 14,000.
+    gov_spending: 14_400
