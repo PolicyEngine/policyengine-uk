@@ -124,28 +124,16 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     )
     applicant_is_student = own_counted == 0
     oxford = oxford_working_age_scheme(benunit, period)
+    # Oxford paras 41 and 45 exclude only this applicant's own partner.
+    # Other liable couples count as two people even if they also apply.
+    own_partner = max_(own_counted - 1, 0)
     if of_the_tax:
-        # Oxford para 41 leaves out the applicant's own partner for the bill.
-        own_partner = max_(own_counted - 1, 0)
         excluded = oxford * own_partner
     else:
-        # Oxford para 45 counts a couple once only if they apply.
-        applying_couple = (
-            (own_counted == 2)
-            & benunit("council_tax_reduction_claimant_benunit", period)
-            & benunit("would_claim_council_tax_reduction", period)
-        )
-        couple_head = person("is_benunit_head", period) & benunit.project(
-            applying_couple
-        )
         # The other schemes exclude liability solely under LGFA
         # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
         spouse_only = liable & person("council_tax_liable_only_as_spouse", period)
-        excluded = where(
-            oxford,
-            benunit.max(person.household.sum(couple_head)),
-            household_count(spouse_only),
-        )
+        excluded = where(oxford, own_partner, household_count(spouse_only))
     divisor = counted_people - excluded + applicant_is_student
     return where(jointly_with_others, 1 / max_(divisor, 1), 1)
 
@@ -173,12 +161,12 @@ class council_tax_reduction_joint_liability_share(Variable):
         "relevant period (Merton paragraph 3(3)). "
         "Newham’s working-age scheme counts students. "
         "Pensioner claims in Newham follow the national student exclusion. "
-        "Oxford’s working-age scheme leaves out only the applicant’s own "
-        "partner for the bill. The model reads ‘spouse or civil partner’ in "
-        "Oxford paragraph 45 to include couples living together as if married "
-        "or civil partners. When both partners would count towards a deduction, "
-        "Oxford counts them once in every claim if they apply for Council Tax "
-        "Reduction and separately if they do not. "
+        "Oxford’s working-age scheme counts the applicant and their own "
+        "partner once when dividing the bill (paragraph 41) and a shared "
+        "non-dependant deduction (paragraph 45). Each claim counts other "
+        "jointly liable people separately, even if they apply as a couple. "
+        "The model reads ‘spouse or civil partner’ in paragraph 45 to include "
+        "couples living together as if married or civil partners. "
         "Other schemes count a person liable solely through marriage or civil "
         "partnership for the bill and leave them out of the deduction divisor "
         "when council_tax_liable_only_as_spouse is true."
@@ -202,7 +190,7 @@ class council_tax_reduction_joint_liability_share(Variable):
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.legislation.gov.uk/wsi/2013/3029",
         "https://www.legislation.gov.uk/ssi/2021/249",
-        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/1#section7",
     )
 
     def formula(benunit, period, parameters):

@@ -260,7 +260,7 @@
     council_tax_reduction_claimant_benunit: [true, true, false]
     oxford_council_tax_reduction: [509.87, 0, 0]
 
-- name: Oxford counts the spouses once for deductions when both units apply
+- name: Oxford counts the couple once only in its own claim when both units apply
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -271,9 +271,11 @@
         <<: *daughter_family
         would_claim_council_tax_reduction: true
   output:
-    # Oxford para 41 gives the grandmother £1,800 / 3 and the couple
-    # £1,800 / 2. Paras 43 and 45 take (52 × £5.20) / 2 from each.
-    oxford_council_tax_reduction: [464.80, 764.80, 0]
+    # Oxford paras 41 and 45 leave out only the applicant's own partner
+    # when dividing the bill and the weekly deduction under para 43.
+    # The grandmother gets £1,800 / 3 - (52 × £5.20) / 3 = £600 - £90.13 = £509.87.
+    # The couple gets £1,800 / 2 - (52 × £5.20) / 2 = £900 - £135.20 = £764.80.
+    oxford_council_tax_reduction: [509.87, 764.80, 0]
 
 - name: Merton counts both independently liable co-owners for the grandmother's deduction
   period: 2026
