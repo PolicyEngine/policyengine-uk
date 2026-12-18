@@ -128,11 +128,13 @@ def apply_labour_supply_responses(
             year
         )
     )
-    if (not follow_obr) or (sim.baseline is None):
+    if (not follow_obr) or (not sim.compares_with_current_law):
         return
 
     # Calculate income changes using household_net_income
-    baseline_income = sim.baseline.calculate(target_variable, year, map_to="person")
+    baseline_income = sim.current_law_simulation().calculate(
+        target_variable, year, map_to="person"
+    )
     reform_income = sim.calculate(target_variable, year, map_to="person")
 
     baseline_income = baseline_income

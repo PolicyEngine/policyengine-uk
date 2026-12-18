@@ -24,22 +24,30 @@ class uc_award_carries_deductions(Variable):
         "step that ends with drop_computed_arrays, as policyengine.py's "
         "simulation modifiers do. Its baseline is then the current-law "
         "simulation, or the copy made when it was built. In any other "
-        "simulation every award carries deductions."
+        "simulation every award carries deductions. Where a finished "
+        "current-law run has supplied its awards "
+        "(supply_current_law_values), they are used, and the baseline "
+        "works out none."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/380/schedule/6"
 
     def formula(benunit, period, parameters):
         simulation = benunit.simulation
-        baseline = getattr(simulation, "baseline", None)
         award = benunit("universal_credit_pre_benefit_cap", period) > 0
-        person = benunit.members
         if (
             not getattr(simulation, "changed_from_baseline", False)
-            or baseline is None
+            or not simulation.compares_with_current_law
             or not award.any()
-            or baseline.populations["person"].count != person.count
         ):
+            return np.ones(benunit.count, dtype=bool)
+        supplied_award = simulation.supplied_current_law_value(
+            "universal_credit_pre_benefit_cap", period
+        )
+        if supplied_award is not None:
+            return ~award | (supplied_award > 0)
+        baseline = simulation.current_law_simulation()
+        if baseline.populations["person"].count != benunit.members.count:
             return np.ones(benunit.count, dtype=bool)
         # Only an award here can lose its deductions, so the baseline award
         # is worked out for the households holding one, in a branch holding

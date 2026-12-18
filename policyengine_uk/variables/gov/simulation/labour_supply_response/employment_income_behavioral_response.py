@@ -16,7 +16,7 @@ class employment_income_behavioral_response(Variable):
     def formula(person, period, parameters):
         lsr = parameters(period).gov.simulation.labour_supply_responses
         simulation = person.simulation
-        if simulation.baseline is None:
+        if not simulation.compares_with_current_law:
             return 0  # No reform, no impact
         if lsr.income_elasticity == 0 and lsr.substitution_elasticity == 0:
             return 0
