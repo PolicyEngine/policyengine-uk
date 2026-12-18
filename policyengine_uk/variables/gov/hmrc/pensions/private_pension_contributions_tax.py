@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
+    effective_income_tax_allowances,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -79,7 +80,7 @@ class personal_pension_contributions_tax(Variable):
         gross_gift = person("gift_aid_grossed_up", period)
         allowances_at_step_3 = max_(
             0,
-            person("allowances", period) - relief_at_source,
+            effective_income_tax_allowances(person, period) - relief_at_source,
         )
         # Reduced net income is income after ITA 2007 s. 23 Step 3, not
         # adjusted net income after the s. 58 gross Gift Aid deduction.

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -41,6 +42,15 @@ class salary_sacrifice_pension_ni_employee(Variable):
             monthly_charge = scale.calc(earnings, factor=factor) - scale.calc(
                 earnings - excess, factor=factor
             )
+            # Only the additional rate follows the assumed month-end payday.
+            # Keep the main band and both thresholds on their original dates.
+            upper = scale.components[2]
+            rate_change = employee_additional_rate(parameters, month) - upper.rate
+            if rate_change:
+                limit = upper.threshold * factor
+                monthly_charge += rate_change * (
+                    max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
+                )
             directors = class_1.directors.full_year_category_a_2022_23
             if directors.in_effect:
                 annual_earnings = person("ni_class_1_income", period)

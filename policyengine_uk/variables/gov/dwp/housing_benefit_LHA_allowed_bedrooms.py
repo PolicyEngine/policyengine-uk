@@ -5,20 +5,24 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_commercial_payer,
+    householder_rent_facts_known,
+    separate_lodger_liability,
+)
 
 
 def housing_benefit_other_occupiers(benunit, period, other_occupier):
     """For each family, the sum of ``other_occupier`` (a count or weight for
-    each occupier outside every family liable for the household's rent, zero
-    for anyone else) over the people who occupy its dwelling (HB Regs 2006
+    each occupier shared between claims, zero for anyone else) over the people who occupy its dwelling (HB Regs 2006
     reg 13D(12)), before the caller limits it to claims by families liable
-    for the rent. A boarder or lodger who pays the householder occupies the
-    dwelling of every such claim. A non-dependant, and anyone else who pays
-    nothing, counts for each joint occupier they normally reside with (LHA
+    for the rent. A boarder or lodger excluded from non-dependants by the
+    commercial payment rule occupies the dwelling of every such claim.
+    Other occupiers count where they normally reside (LHA
     Guidance Manual paras 2.093 and 2.110; see
     non_dependant_normally_resides_with), by default every one."""
     person = benunit.members
-    boarder_or_lodger = person("pays_rent_to_householder", period)
+    boarder_or_lodger = hb_commercial_payer(person, period)
     of_every_claim = benunit.max(
         person.household.sum(other_occupier * boarder_or_lodger)
     )
@@ -40,9 +44,15 @@ def housing_benefit_occupiers_total(benunit, period):
     one (see housing_benefit_other_occupiers)."""
     person = benunit.members
     liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
-    # Members of families not liable for the household's rent:
-    # non-dependants and people paying the householder.
-    other = ~liable_family
+    # Reg 13D(12) excludes the other joint tenant, not an adult lodger
+    # recorded in that tenant's unit. Count the lodger among the shared
+    # occupiers instead of counting them a second time in their own unit.
+    lodger = (
+        liable_family
+        & separate_lodger_liability(person, period)
+        & hb_commercial_payer(person, period)
+    )
+    other = ~liable_family | lodger
     is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
     # HB Regs 2006 reg 21(3): a child or young person placed with the
     # claimant or partner as a foster child or for adoption does not occupy
@@ -58,11 +68,25 @@ def housing_benefit_occupiers_total(benunit, period):
     # tenant only counts for that tenant alone (para 2.093, example 2). See
     # housing_benefit_other_occupiers.
     def occupiers_total(values):
-        own = benunit.sum(values & ~placed)
-        others = housing_benefit_other_occupiers(benunit, period, values & other)
+        own = benunit.sum(values * ~placed * ~lodger)
+        others = housing_benefit_other_occupiers(benunit, period, values * other)
         return own + where(is_liable_claim, others, 0)
 
     return occupiers_total
+
+
+def housing_benefit_couple_weights(person, period):
+    """Count one couple only in claims that include both partners."""
+    partner = person("is_claimant_or_partner", period)
+    couple = (person.benunit.sum(partner) == 2) & person.benunit("is_couple", period)
+    # A commercial lodger counts in every joint tenant's claim. When the
+    # other partner counts only where they normally reside, that partner
+    # alone identifies the claims in which the pair can share a room.
+    commercial = hb_commercial_payer(person, period)
+    mixed = householder_rent_facts_known(person, period) & (
+        person.benunit.sum(partner & commercial) == 1
+    )
+    return (partner & couple) * where(mixed, ~commercial, 0.5)
 
 
 def housing_benefit_child_bedrooms(benunit, period, cannot_share=None):
@@ -100,16 +124,9 @@ def housing_benefit_bedrooms_if_able_to_share(benunit, period):
     age = person("age", period)
     claimant_or_partner = person("is_claimant_or_partner", period)
     occupiers_total = housing_benefit_occupiers_total(benunit, period)
-    # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
-    # family counts as a couple only where both members are present and it
-    # is a couple (is_couple), so the halves always pair.
-    couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
-        "is_couple", period
-    )
-    adult_units = (
-        occupiers_total(claimant_or_partner)
-        - occupiers_total(claimant_or_partner & couple) / 2
-    )
+    # 13D(3)(zb), (a): one bedroom for each couple or single claimant.
+    couples = occupiers_total(housing_benefit_couple_weights(person, period))
+    adult_units = occupiers_total(claimant_or_partner) - couples
     # 13D(3)(b): any other person who is not a child.
     other_adults = occupiers_total((age >= 16) & ~claimant_or_partner)
     # 13D(3)(c)-(e): the occupiers' children, the claimant's own and other
@@ -135,7 +152,8 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "outside the claimant's household. For the household head's family "
         "or a sharer's, that is its own family, the household's "
         "non-dependants and anyone paying the householder rent, with their "
-        "children (but not the other families liable for the rent). Where "
+        "children. A separate commercial lodger in a joint tenant's unit "
+        "counts for each tenant. Where "
         "the rent is shared, a non-dependant and their children count for "
         "each joint occupier they normally reside with, by default every one "
         "(see non_dependant_normally_resides_with). A "

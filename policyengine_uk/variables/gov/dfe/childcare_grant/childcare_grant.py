@@ -9,15 +9,25 @@ class childcare_grant(Variable):
         "Student Finance England Childcare Grant for full-time undergraduates "
         "with dependent children. The model aggregates nonnegative annual "
         "childcare_expenses on eligible children in the benefit unit, applies "
-        "the coverage rate and caps the family award at 52 weekly maxima. "
-        "The weekly cap and income limit count all age-eligible dependent "
-        "children, including those with no childcare expenses. SLC guidance "
-        "bases its maximum on children declared as requiring childcare; that "
-        "application-based count is not represented by this convention. "
-        "Expenses must exclude hours covered by free childcare entitlements. "
-        "The model allocates the family award to the eldest eligible student "
-        "parent; this is an allocation convention, as actual awards can be "
-        "split between eligible student partners."
+        "the coverage rate and caps payment at the annual award balance. "
+        "The balance uses 52 weekly maxima and accounts for any supplied "
+        "dependants' income assessment. Without weekly expense timing the "
+        "model applies the weekly maximum over the whole year. "
+        "The model counts every age-eligible dependent child, even one "
+        "with no charges. Counting a second child can raise both the maximum "
+        "and the income thresholds. Use the assessed result when this count "
+        "matches the number the student declares for all 52 weeks of care. "
+        "Exclude hours that free childcare entitlements cover. "
+        "For a single claimant, set would_claim_childcare_grant to false "
+        "for the other parent. It defaults to true for each person. If both "
+        "claim, the model pays the eldest eligible parent using that "
+        "parent's assessment. When their balance reaches zero, the other "
+        "parent can become the payee. For equally old eligible parents, "
+        "person order can change both the payee and the amount. "
+        "Use the assessed result only for a single claimant. "
+        "Student partners can agree on "
+        "one claimant. If they cannot agree, the Student Loans Company "
+        "splits the award, which the model does not simulate."
     )
     definition_period = YEAR
     unit = GBP
@@ -26,23 +36,18 @@ class childcare_grant(Variable):
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45",
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47",
         "https://www.practitioners.slc.co.uk/media/2156/sfe-grants-for-dependants-ay2627-v30.pdf#page=33",
+        "https://www.practitioners.slc.co.uk/media/2156/sfe-grants-for-dependants-ay2627-v30.pdf#page=45",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.childcare_grant
-        eligible_children = person.benunit("childcare_grant_eligible_children", period)
         eligible_child = person("childcare_grant_child_eligible", period)
         child_costs = max_(person("childcare_expenses", period), 0)
         childcare_expenses = person.benunit.sum(where(eligible_child, child_costs, 0))
 
-        weekly_cap = where(
-            eligible_children == 1,
-            p.weekly_maximum.one_child,
-            p.weekly_maximum.two_or_more_children,
-        )
-        annual_cap = weekly_cap * WEEKS_IN_YEAR
         covered_expenses = childcare_expenses * p.coverage_rate
-        family_award = min_(covered_expenses, annual_cap)
+        award_balance = person("childcare_grant_award_balance", period)
+        family_award = min_(covered_expenses, award_balance)
         eligible_parent = person("childcare_grant_eligible", period)
         receives_family_award = (
             person.get_rank(
