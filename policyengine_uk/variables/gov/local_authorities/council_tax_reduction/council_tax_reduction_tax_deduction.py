@@ -7,8 +7,11 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
+    NO_EARNINGS,
     PRE_CHARGE_TAX,
-    person_variable_with_inputs_zeroed,
+    assessed_tax,
+    calculated_income_tax,
+    employment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
@@ -17,6 +20,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    pensioner_assessments,
     pensioner_income_tax_inputs,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
@@ -78,7 +82,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "employed earnings: employment income and statutory sick, maternity "
         "and paternity pay. S is self-employment income. U is the taxed "
         "income the pensioner schemes do not count, such as interest, "
-        "dividends and rent from property. "
+        "dividends and rent from property. When using a supplied assessment "
+        "for someone without wages, cap their share of T less T(E) at the "
+        "calculated change in their tax caused by other people's wages. "
         "Scotland's working-age scheme (SSI 2021/249) deducts tax from "
         "earnings only. Where the applicant has no award of Universal Credit "
         "(council_tax_reduction_universal_credit_award, which includes an "
@@ -92,7 +98,8 @@ class council_tax_reduction_tax_deduction(Variable):
         "2012/2885), Wales (WSI 2013/3029) and Scotland (SSI 2012/319) "
         "disregard the tax deducted from earnings and the tax payable on "
         "income taken into account, so the formula deducts T less T(E), "
-        "never negative; T(E, S, U), the tax on the other counted income "
+        "never negative, plus T(E, U) when the claim includes wages "
+        "but no trade, or T(E, S, U) otherwise. This is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -206,19 +213,19 @@ class council_tax_reduction_tax_deduction(Variable):
                 if use_report.any():
                     # Keep an unreported spouse's earnings in the Marriage
                     # Allowance calculation. Payroll covers benefits in kind too.
-                    remaining_tax = person_variable_with_inputs_zeroed(
-                        person.simulation,
-                        period,
-                        [
-                            "employment_income",
-                            *STATUTORY_PAY,
-                            "employment_benefits",
-                            "benefits_in_kind",
-                        ],
-                        PRE_CHARGE_TAX,
-                        person_mask=use_report,
-                    )
-                    wage_tax = income_tax - remaining_tax
+                    pay = [
+                        "employment_income",
+                        *STATUTORY_PAY,
+                        "employment_benefits",
+                        "benefits_in_kind",
+                    ]
+                    without_pay = {
+                        name: where(use_report, 0, person(name, period)) for name in pay
+                    }
+
+                    wage_tax = calculated_income_tax(
+                        person, period, {}
+                    ) - calculated_income_tax(person, period, without_pay)
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             legacy_deduction = (
@@ -231,21 +238,20 @@ class council_tax_reduction_tax_deduction(Variable):
 
         # Each branch of income tax is read only where a scheme uses it.
         if (without_universal_credit | pensioner_scheme).any():
-            tax_without_employment = total(
-                person("pension_credit_income_tax_without_employment_income", period)
+            tax_on_employed_earnings = max_(
+                0, total(employment_tax_change(person, period, parameters))
             )
         else:
-            tax_without_employment = tax
-        tax_on_employed_earnings = max_(0, tax - tax_without_employment)
+            tax_on_employed_earnings = zeros
 
         if with_universal_credit.any():
-            tax_without_earnings = total(
-                person("pension_credit_income_tax_without_earnings", period)
+            tax_after_removing_earnings = total(
+                assessed_tax(person, period, parameters, NO_EARNINGS)
             )
         else:
-            tax_without_earnings = tax
+            tax_after_removing_earnings = tax
         uc_deduction = (
-            max_(0, tax - tax_without_earnings)
+            max_(0, tax - tax_after_removing_earnings)
             + class_1
             + total(add(person, period, ["ni_class_2", "ni_class_4"]))
         )
@@ -266,20 +272,31 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            tax_on_other_counted_income = total(deductible)
+            # Marriage Allowance can move tax between partners. Apply the
+            # floor to the joint deduction after combining both effects.
+            tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
-            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
-            disregarded_pension_tax = tax_on_disregarded_income(
-                person,
-                period,
-                inputs,
-                {"private_pension_income": pension_disregard},
-                deductible,
-            )
-            tax_on_other_counted_income -= min_(
-                max_(0, tax_on_other_counted_income),
-                max_(0, total(disregarded_pension_tax)),
-            )
+            if (pension_disregard > 0).any():
+                for assessment, claims in pensioner_assessments(
+                    benunit, period, parameters, members
+                ):
+                    inputs = pensioner_income_tax_inputs(
+                        person, period, parameters, counted, assessment
+                    )
+                    disregarded_pension_tax = tax_on_disregarded_income(
+                        person,
+                        period,
+                        inputs,
+                        {
+                            "private_pension_income": pension_disregard
+                            * benunit.project(claims)
+                        },
+                        deductible,
+                    )
+                    tax_on_other_counted_income -= min_(
+                        tax_on_other_counted_income,
+                        max_(0, total(disregarded_pension_tax)) * claims,
+                    )
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
             # the Welsh Ministers allow the same personal reliefs (SI
