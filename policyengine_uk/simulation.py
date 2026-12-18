@@ -726,9 +726,21 @@ class Simulation(CoreSimulation):
         if not self.read_only:
             self._forget_cgt_default_records()
 
+    def _refresh_store_history(self) -> None:
+        """Record retained stores after an idle calculated-value cleanup."""
+        if self._calculations_in_flight or calculation_in_flight():
+            return
+        self._get_store_history().prune()
+        # This records storage inputs, including retained raw split overrides,
+        # without promoting them into the UK's supplied-input registry.
+        for population in self.populations.values():
+            for holder in population._holders.values():
+                holder._record_inputs()
+
     def _refresh_calculated_values(self) -> None:
         drop_calculated_values(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     @property
@@ -1618,6 +1630,7 @@ class Simulation(CoreSimulation):
             retained.intersection(self.tax_benefit_system.variables) | split_names,
             keep_overrides=split_names,
         )
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     def get_known_variables(self):
