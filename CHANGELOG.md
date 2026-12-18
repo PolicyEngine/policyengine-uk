@@ -1,3 +1,10 @@
+## [3.8.5] - 2026-12-18
+
+### Changed
+
+- Supply `state_pension_split_type` with the State Pension share and weekly add-on for the dataset’s first year. The model now checks each person’s type and report separately, warns about mismatches on positive reports and keeps matching splits for everyone else.
+
+
 ## [3.8.4] - 2026-12-18
 
 ### Fixed
