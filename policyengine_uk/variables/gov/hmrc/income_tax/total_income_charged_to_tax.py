@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
 
 
 class total_income_charged_to_tax(Variable):
@@ -48,9 +49,13 @@ class total_income_charged_to_tax(Variable):
             for deduction in p.bases.taxable_self_employment_income_deductions
             if deduction != "loss_relief"
         ]
-        profits_before_carry_forward = max_(
-            0, profits - add(person, period, other_deductions)
+        deductions = add_with_statutory_marriage_allowance(
+            person,
+            period,
+            other_deductions,
+            "taxable_self_employment_income_deductions",
         )
+        profits_before_carry_forward = max_(0, profits - deductions)
         losses_brought_forward_deducted = profits_before_carry_forward - person(
             "taxable_self_employment_income", period
         )

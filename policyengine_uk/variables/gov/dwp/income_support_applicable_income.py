@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_applicable_income_tax,
+)
 
 
 class income_support_applicable_income(Variable):
@@ -7,7 +10,8 @@ class income_support_applicable_income(Variable):
     label = "Relevant income for Income Support means test"
     documentation = (
         "The claimant's and partner's income for Income Support, including "
-        "statutory sick, maternity and paternity pay, spousal maintenance and "
+        "statutory sick, maternity and paternity pay, spousal maintenance, "
+        "miscellaneous income outside Part 2 capital and "
         "tariff income from capital, less the income tax on that income, "
         "National Insurance, half of pension contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
@@ -21,7 +25,12 @@ class income_support_applicable_income(Variable):
         "account. Rent for letting part of the home stays income, less the "
         "paragraph 19 disregard. Rent from other premises whose value is "
         "disregarded (Schedule 10 paragraphs 2, 4 and 25 to 28) also stays "
-        "income, but the model cannot identify those premises."
+        "income, but the model cannot identify those premises. In Great "
+        "Britain, the model can use reported payroll tax where employment "
+        "is the sole taxable source and the person has no self-employment "
+        "income, charges included in the tax estimate or statutory sick or "
+        "parental pay. The deduction is limited to their earnings after "
+        "Class 1 National Insurance and the pension deduction."
     )
     definition_period = YEAR
     unit = GBP
@@ -54,6 +63,7 @@ class income_support_applicable_income(Variable):
             "employment_income",
             "self_employment_income",
             "private_pension_income",
+            "legacy_benefits_miscellaneous_income",
             "legacy_benefits_home_letting_income",
             # Employer statutory pay is other income (regs 35(2)(b), 40(1)).
             "statutory_sick_pay",
@@ -68,15 +78,16 @@ class income_support_applicable_income(Variable):
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-        # The deduction can be negative for one person, where another
-        # member's earnings move a Step 7 charge off them; the test deducts the
-        # counted members' sum, floored at nil, so it never adds tax to income.
-        tax = max_(
-            0,
-            add_for_members(
-                benunit, period, ["legacy_means_test_deducted_income_tax"], members
-            ),
-        ) + add_for_members(benunit, period, ["national_insurance"], members)
+        income_tax = legacy_applicable_income_tax(
+            benunit,
+            period,
+            parameters,
+            IS.means_test.pension_contribution_deduction_rate,
+            statutory_pay_is_earnings=False,
+        )
+        tax = income_tax + add_for_members(
+            benunit, period, ["national_insurance"], members
+        )
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
