@@ -1,0 +1,481 @@
+"""Computed exports keep State Pension's three components coherent.
+
+These are synthetic export/reload identities, not new policy rules. The 2024
+cash oracle uses the existing GBP 169.50 basic weekly rate and 52-week year.
+"""
+
+import copy
+
+import numpy as np
+import pandas as pd
+import pytest
+from policyengine_core.data_storage import OnDiskStorage
+from policyengine_core.periods import period
+from policyengine_core.reforms import Reform
+
+from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.model_api import MONTH, YEAR, Person, Variable
+from policyengine_uk.tests.test_state_pension_components import year_dataset
+from policyengine_uk.tests.test_state_pension_legal_split import pensioner
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+DATA_YEAR = 2024
+BASIC = "basic_state_pension"
+NEW = "new_state_pension"
+ADDON = "additional_state_pension"
+COMPONENTS = (BASIC, NEW, ADDON)
+FLAT_SHARE = "state_pension_flat_share"
+ADDON_BASE = "state_pension_addon_weekly_base"
+TOTAL = 8320.0
+PARTS = (4407.0, 0.0, 3913.0)
+
+
+def native_simulation(*, split=True, reform=None, mixed=False, weighted=True):
+    """Existing native dataset fixture, with no supplied pension components."""
+    people = [pensioner(75, 160)]
+    inputs = {}
+    if split:
+        inputs = {FLAT_SHARE: 0.5, ADDON_BASE: 75.25}
+    if mixed:
+        # 0.75 * 169.50 + 72.875 = GBP 200 a week for the second person.
+        people.append(pensioner(75, 200))
+        inputs = {FLAT_SHARE: [0.5, 0.75], ADDON_BASE: [75.25, 72.875]}
+    data = year_dataset(people, DATA_YEAR, person_inputs=inputs)
+    if mixed:
+        data = UKSingleYearDataset(
+            person=data.person,
+            benunit=data.benunit,
+            household=data.household,
+            fiscal_year=DATA_YEAR,
+            isa_income_contract={
+                "version": 1,
+                "representation": "additive",
+                "projection": "additive",
+            },
+            savings_income_projection="obr_savings_income_2022_2025",
+        )
+
+    simulation_class = Microsimulation if weighted else Simulation
+    simulation = simulation_class(
+        dataset=UKMultiYearDataset(datasets=[data]),
+        reform=reform,
+    )
+    # Construction can calculate benefits. The regression must start cold,
+    # just like the reporter's reproducer, while retaining actual inputs.
+    simulation.drop_computed_arrays()
+    return simulation
+
+
+def values(simulation, name, when=DATA_YEAR):
+    return np.asarray(simulation.calculate(name, when)).copy()
+
+
+def assert_same_pensions(original, reloaded, years=(DATA_YEAR,)):
+    """Called only AFTER export, so it cannot hide a partial-cache regression."""
+    for year in years:
+        for name in (*COMPONENTS, "state_pension"):
+            np.testing.assert_allclose(
+                values(reloaded, name, year),
+                values(original, name, year),
+                atol=0.01,
+                rtol=0,
+            )
+
+
+def computed_frame(simulation):
+    return simulation.to_input_dataframe(include_computed_variables=True)
+
+
+def test_additional_only_export_keeps_the_native_8320_pension():
+    original = native_simulation()
+    # Do not calculate basic/new/the aggregate before exporting: that would
+    # warm all three components and hide the bug.
+    np.testing.assert_allclose(values(original, ADDON), [3913], atol=0.01, rtol=0)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+
+    # On the broken route the reload pays 8320 basic + 3913 additional =
+    # 12233. The coherent native split is 4407 basic + 3913 additional.
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+    np.testing.assert_allclose(
+        values(original, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+    for name, amount in zip(COMPONENTS, PARTS):
+        np.testing.assert_allclose(values(reloaded, name), [amount], atol=0.01, rtol=0)
+        np.testing.assert_allclose(values(original, name), [amount], atol=0.01, rtol=0)
+
+
+@pytest.mark.parametrize("first", [BASIC, NEW])
+def test_other_partial_component_families_keep_their_original_parts(first):
+    original = native_simulation()
+    values(original, first)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(original, reloaded)
+    for name, amount in zip(COMPONENTS, PARTS):
+        np.testing.assert_allclose(values(reloaded, name), [amount], atol=0.01, rtol=0)
+
+
+def test_an_already_complete_family_keeps_all_exported_values():
+    original = native_simulation()
+    for name, amount in zip(COMPONENTS, PARTS):
+        np.testing.assert_allclose(values(original, name), [amount], atol=0.01, rtol=0)
+    exported = computed_frame(original)
+    for name, amount in zip(COMPONENTS, PARTS):
+        np.testing.assert_allclose(
+            exported[f"{name}__{DATA_YEAR}"], [amount], atol=0.01, rtol=0
+        )
+    assert_same_pensions(original, Microsimulation(dataset=exported))
+
+
+def test_without_a_supplied_split_the_existing_cap_split_round_trips():
+    original = native_simulation(split=False)
+    np.testing.assert_allclose(values(original, ADDON), [0], atol=0.01, rtol=0)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(original, reloaded)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+
+
+def test_a_genuine_component_override_remains_authoritative():
+    original = native_simulation()
+    original.set_input(BASIC, DATA_YEAR, [1000])
+    np.testing.assert_allclose(values(original, ADDON), [0], atol=0.01, rtol=0)
+    recorded = set(original._user_input_keys)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+    assert original._user_input_keys == recorded
+    assert exported[f"{BASIC}__{DATA_YEAR}"].tolist() == [1000]
+    assert_same_pensions(original, reloaded)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [1000], atol=0.01, rtol=0
+    )
+
+
+def test_default_export_still_reads_only_inputs_without_completing_caches(monkeypatch):
+    original = native_simulation()
+    expected = original.to_input_dataframe()
+    attributes = copy.deepcopy(expected.attrs)
+    values(original, ADDON)
+
+    def no_calculation(*args, **kwargs):
+        pytest.fail("the default supplied-only export must not calculate")
+
+    monkeypatch.setattr(original, "calculate", no_calculation)
+    exported = original.to_input_dataframe()
+    pd.testing.assert_frame_equal(exported, expected)
+    assert exported.attrs == attributes
+    assert all(f"{name}__{DATA_YEAR}" not in exported for name in COMPONENTS)
+
+
+def test_partial_families_in_each_materialized_year_round_trip():
+    original = native_simulation()
+    years = (DATA_YEAR, DATA_YEAR + 1)
+    for year in years:
+        values(original, ADDON, year)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(original, reloaded, years)
+    for year in years:
+        assert all(f"{name}__{year}" in exported for name in COMPONENTS)
+
+
+def test_public_spanning_component_input_keeps_its_exact_extent():
+    # A public wide input is stored at that extent, not divided into annual
+    # arrays. Use the unweighted API: Microsimulation's weight lookup rejects
+    # this wide period independently of the component-export repair.
+    original = native_simulation(weighted=False)
+    when = period("year:2024:2")
+    original.set_input(BASIC, when, [2000])
+    holder = original.get_holder(BASIC)
+    assert holder.get_array(when, original.branch_name).tolist() == [2000]
+    for year in (DATA_YEAR, DATA_YEAR + 1):
+        assert holder.get_array(period(year), original.branch_name) is None
+
+    exported = computed_frame(original)
+    reloaded = Simulation(dataset=exported)
+    assert exported[f"{BASIC}__{when}"].tolist() == [2000]
+    assert reloaded.get_holder(BASIC).get_array(
+        when, reloaded.branch_name
+    ).tolist() == [2000]
+    for year in (DATA_YEAR, DATA_YEAR + 1):
+        assert all(f"{name}__{year}" not in exported for name in COMPONENTS)
+    assert f"{ADDON}__{when}" not in exported
+    assert f"{NEW}__{when}" not in exported
+
+
+@pytest.mark.parametrize(
+    ("cached_period", "is_exported"),
+    [("year:2024:2", True), ("2024-06", False)],
+)
+def test_opaque_noncomputable_cache_extents_keep_existing_exportability(
+    cached_period, is_exported
+):
+    original = native_simulation(split=False, weighted=False)
+    when = period(cached_period)
+    # This is deliberately a raw-cache compatibility control, separate from
+    # the native cash regression. Core can export a cached wide extent without
+    # being able to calculate a missing YEAR sibling at that extent.
+    holder = original.get_holder(ADDON)
+    holder._memory_storage.put(
+        np.array([123.0], dtype=np.float32),
+        when,
+        original.branch_name,
+        derived=True,
+    )
+    exported = computed_frame(original)
+    column = f"{ADDON}__{when}"
+    assert (column in exported) is is_exported
+    if is_exported:
+        assert exported[column].tolist() == [123]
+    assert f"{BASIC}__{when}" not in exported
+    assert f"{NEW}__{when}" not in exported
+    np.testing.assert_array_equal(holder.get_array(when, original.branch_name), [123])
+
+
+@pytest.mark.parametrize("clear_fast_cache", [False, True])
+def test_a_disk_only_calculated_component_gets_a_coherent_export(
+    clear_fast_cache, tmp_path
+):
+    original = native_simulation()
+    np.testing.assert_allclose(values(original, ADDON), [3913], atol=0.01, rtol=0)
+    holder = original.get_holder(ADDON)
+    queried = period(DATA_YEAR)
+    # Move only the actual calculated component, retaining its derived mark.
+    # A global disk configuration would exercise the unrelated stored-draw
+    # limitation (Core #526), rather than this export/storage contract.
+    assert holder._memory_storage.is_derived(queried, original.branch_name)
+    native_array = holder._memory_storage.get(queried, original.branch_name).copy()
+    holder._disk_storage = OnDiskStorage(str(tmp_path), preserve_storage_dir=True)
+    holder._disk_storage.put(native_array, queried, original.branch_name, derived=True)
+    holder._memory_storage.delete(queried, original.branch_name)
+    assert holder._disk_storage.has(queried, original.branch_name)
+    assert holder._disk_storage.is_derived(queried, original.branch_name)
+    assert not holder._memory_storage.has(queried, original.branch_name)
+    assert (ADDON, original.branch_name, queried) not in original._user_input_keys
+    assert all(
+        other._disk_storage is None
+        for population in original.populations.values()
+        for other in population._holders.values()
+        if other is not holder
+    )
+    if clear_fast_cache:
+        original._fast_cache.pop((ADDON, queried), None)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(original, reloaded)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+
+
+@pytest.mark.parametrize("depth", [1, 2])
+def test_branch_export_uses_its_view_not_an_unrelated_siblings_component(depth):
+    parent = native_simulation()
+    sibling = parent.get_branch("unrelated")
+    sibling.set_input(ADDON, DATA_YEAR + 2, [777])
+    chosen = parent.get_branch("chosen")
+    chosen.set_input("employment_income", DATA_YEAR, [1234])
+    if depth == 2:
+        chosen = chosen.get_branch("nested")
+    values(chosen, ADDON)
+    parent_inputs = parent.to_input_dataframe()
+    sibling_inputs = sibling.to_input_dataframe()
+
+    exported = computed_frame(chosen)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(chosen, reloaded, (DATA_YEAR, DATA_YEAR + 2))
+    assert exported[f"employment_income__{DATA_YEAR}"].tolist() == [1234]
+    assert not np.array_equal(values(chosen, ADDON, DATA_YEAR + 2), [777])
+    assert values(sibling, ADDON, DATA_YEAR + 2).tolist() == [777]
+    pd.testing.assert_frame_equal(parent.to_input_dataframe(), parent_inputs)
+    pd.testing.assert_frame_equal(sibling.to_input_dataframe(), sibling_inputs)
+
+
+def test_mixed_people_keep_their_own_split_ids_inputs_and_export_metadata():
+    original = native_simulation(mixed=True)
+    original.set_input("employment_income", DATA_YEAR, [1234, 5678])
+    values(original, ADDON)
+    inputs = original.to_input_dataframe()
+    attributes = copy.deepcopy(inputs.attrs)
+    recorded = set(original._user_input_keys)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported)
+
+    assert len(exported) == 2
+    assert exported[f"person_id__{DATA_YEAR}"].tolist() == [0, 1]
+    assert exported[f"person_benunit_id__{DATA_YEAR}"].tolist() == [0, 1]
+    assert exported[f"person_household_id__{DATA_YEAR}"].tolist() == [0, 1]
+    assert exported[f"employment_income__{DATA_YEAR}"].tolist() == [1234, 5678]
+    assert exported.attrs == attributes
+    assert exported.attrs["policyengine_uk.savings_income_projection"] == (
+        "obr_savings_income_2022_2025"
+    )
+    assert exported.attrs["policyengine_uk.isa_income_contract"]["years"]["2024"] == {
+        "version": 1,
+        "representation": "additive",
+        "projection": "additive",
+    }
+    assert original._user_input_keys == recorded
+    assert_same_pensions(original, reloaded)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL, 10400], atol=0.01, rtol=0
+    )
+
+
+def test_population_axes_keep_each_replicated_pension_and_identifier():
+    original = Simulation(
+        situation={
+            "people": {
+                "pensioner": {
+                    "age": {DATA_YEAR: 75},
+                    "gender": {DATA_YEAR: "MALE"},
+                    "months_since_last_birthday": {DATA_YEAR: 3},
+                    "state_pension_reported": {DATA_YEAR: TOTAL},
+                    FLAT_SHARE: {DATA_YEAR: 0.5},
+                    ADDON_BASE: {DATA_YEAR: 75.25},
+                }
+            },
+            "benunits": {"family": {"members": ["pensioner"]}},
+            "households": {
+                "home": {
+                    "members": ["pensioner"],
+                    "region": {DATA_YEAR: "LONDON"},
+                }
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "count": 3,
+                        "min": 0,
+                        "max": 1000,
+                        "period": str(DATA_YEAR),
+                    }
+                ]
+            ],
+        }
+    )
+    # Situations do not store the identifier variables automatically. These
+    # one-person, one-family, one-home axes need explicit unique frame IDs.
+    assert all(population.count == 3 for population in original.populations.values())
+    identifiers = np.arange(3, dtype=np.int64)
+    for name in (
+        "person_id",
+        "person_benunit_id",
+        "person_household_id",
+        "benunit_id",
+        "household_id",
+    ):
+        original.set_input(name, DATA_YEAR, identifiers)
+    original.drop_computed_arrays()
+    values(original, ADDON)
+    exported = computed_frame(original)
+    reloaded = Simulation(dataset=exported)
+    assert len(exported) == 3
+    np.testing.assert_array_equal(
+        exported[f"person_id__{DATA_YEAR}"],
+        values(original, "person_id"),
+    )
+    assert_same_pensions(original, reloaded)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL] * 3, atol=0.01, rtol=0
+    )
+
+
+class NeutralizedAdditional(Reform):
+    def apply(self):
+        self.neutralize_variable(ADDON)
+
+
+class RedefinedAdditional(Reform):
+    def apply(self):
+        class additional_state_pension(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                return person.filled_array(1000)
+
+        self.update_variable(additional_state_pension)
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [NeutralizedAdditional, RedefinedAdditional],
+    ids=["neutralized", "redefined"],
+)
+def test_component_reforms_keep_the_native_reformed_values_on_reload(reform):
+    original = native_simulation(reform=reform)
+    values(original, ADDON)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported, reform=reform)
+    assert_same_pensions(original, reloaded)
+
+
+@pytest.mark.parametrize(
+    ("reform", "expected"),
+    [
+        ({"gov.contrib.abolish_state_pension": True}, 0),
+        ({"gov.contrib.cec.state_pension_increase": 0.1}, 9152),
+    ],
+    ids=["abolished", "increased"],
+)
+def test_aggregate_contribution_reforms_still_apply_to_the_component_sum(
+    reform, expected
+):
+    original = native_simulation(reform=reform)
+    values(original, ADDON)
+    exported = computed_frame(original)
+    reloaded = Microsimulation(dataset=exported, reform=reform)
+    # No supplied aggregate override is used to make this comparison pass.
+    np.testing.assert_allclose(
+        values(original, "state_pension"), [expected], atol=0.01, rtol=0
+    )
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [expected], atol=0.01, rtol=0
+    )
+    assert_same_pensions(original, reloaded)
+
+
+def test_a_removed_component_name_does_not_break_remaining_variable_exports():
+    original = native_simulation(split=False)
+    original.set_input(ADDON, DATA_YEAR, [123])
+    original.tax_benefit_system.variables.pop(BASIC)
+    exported = computed_frame(original)
+    assert exported[f"{ADDON}__{DATA_YEAR}"].tolist() == [123]
+    assert all(not column.startswith(f"{BASIC}__") for column in exported)
+
+
+class MonthlyBasic(Reform):
+    def apply(self):
+        class basic_state_pension(Variable):
+            value_type = float
+            entity = Person
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return person.filled_array(100)
+
+        self.update_variable(basic_state_pension)
+
+
+def test_a_monthly_redefinition_is_not_newly_calculated_for_a_year():
+    original = native_simulation(split=False)
+    original.apply_reform(MonthlyBasic)
+    original.drop_computed_arrays()
+    values(original, ADDON)
+    np.testing.assert_allclose(
+        values(original, BASIC, "2024-06"), [100], atol=0.01, rtol=0
+    )
+    exported = computed_frame(original)
+    assert exported[f"{BASIC}__2024-06"].tolist() == [100]
+    assert f"{BASIC}__{DATA_YEAR}" not in exported
+    assert exported[f"{ADDON}__{DATA_YEAR}"].tolist() == [0]

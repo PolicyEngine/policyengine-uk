@@ -240,6 +240,12 @@ print(sim.calculate("income_tax", 2025))  # One value per person
 print(sim.calculate("council_tax", 2025))  # One value per household
 ```
 
+By default, `to_input_dataframe()` exports supplied inputs. Pass
+`include_computed_variables=True` to include stored calculated values as well.
+For annual State Pension, this option calculates all three components before
+exporting a partly calculated pension. Reloading these values treats them as
+supplied overrides; use the default export to recalculate from the supplied data.
+
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
   `person_household_id__<year>` name them; with neither, each person is a

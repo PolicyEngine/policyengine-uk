@@ -15,7 +15,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
-from policyengine_core.periods import Period, period as period_
+from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -1882,6 +1882,32 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
+    def _complete_state_pension_components_for_export(self) -> None:
+        """Keep annual State Pension component exports together."""
+        components = (
+            "basic_state_pension",
+            "new_state_pension",
+            "additional_state_pension",
+        )
+        variables = self.tax_benefit_system.variables
+        if not all(
+            name in variables and variables[name].definition_period == YEAR
+            for name in components
+        ):
+            return
+
+        # Core exports each variable once. Prepare the whole family before
+        # a partial calculated pension becomes supplied overrides on reload.
+        export_periods = {
+            stored_period
+            for name in components
+            for stored_period in self.get_holder(name).get_known_periods()
+            if stored_period.unit == YEAR and stored_period.size == 1
+        }
+        for stored_period in sorted(export_periods, key=lambda value: value.start):
+            for name in components:
+                self.calculate(name, stored_period)
+
     def to_input_dataframe(
         self, include_computed_variables: bool = False
     ) -> pd.DataFrame:
@@ -1899,8 +1925,12 @@ class Simulation(CoreSimulation):
 
         Args:
             include_computed_variables: If True, export every stored value,
-                calculated ones included, as policyengine-core does.
+                calculated ones included, as policyengine-core does. Complete
+                annual State Pension components before exporting their values.
         """
+        if include_computed_variables:
+            self._complete_state_pension_components_for_export()
+
         frame = (
             super().to_input_dataframe(include_computed_variables=True)
             if include_computed_variables
