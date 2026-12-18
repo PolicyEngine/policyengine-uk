@@ -340,7 +340,7 @@
   period: 2026
   input: &boarding_son
     people:
-      h: {age: 45, is_household_head: true, is_liable_for_household_rent: true}
+      h: {age: 45, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
       s: &son {age: 25, is_claimant_or_partner: false, pays_rent_to_householder: true, rent_paid_as_boarder: 2_600, householder_relationship: PARENT}
     benunits:
       family: {members: [h, s]}
@@ -358,7 +358,7 @@
   input:
     <<: *boarding_son
     people:
-      h: {age: 45, is_household_head: true, is_liable_for_household_rent: true}
+      h: {age: 45, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
       s: {<<: *son, householder_rent_agreement_type: COMMERCIAL}
   output:
     # The agreement type doesn't change who owes the council.

@@ -7,6 +7,7 @@ from math import floor
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 from hypothesis import example, given, settings, strategies as st
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
@@ -70,6 +71,14 @@ def test_claimant_rent_is_bounded_by_the_bill_and_independent_of_order():
 @cache
 def property_system():
     return CountryTaxBenefitSystem()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_property_system():
+    # The system keeps its last simulation alive. Drop it once this
+    # module's tests are done, instead of for the rest of the test process.
+    yield
+    property_system.cache_clear()
 
 
 def shared_home(people, families, rent=RENT):
