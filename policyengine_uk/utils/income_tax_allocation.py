@@ -528,7 +528,11 @@ def _inputs(person, period, income_tax):
         pension=values("pension_contributions_relief"),
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
-        scottish=np.asarray(person("pays_scottish_income_tax", period)),
+        # Scotland used the UK non-savings bands before 2017-18.
+        scottish=(
+            np.asarray(person("pays_scottish_income_tax", period))
+            & (period.start.year >= 2017)
+        ),
         welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(
