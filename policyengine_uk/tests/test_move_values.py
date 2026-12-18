@@ -664,3 +664,224 @@ def test_native_constructor_moves_employment_pension_and_bus_fare_inputs():
     np.testing.assert_array_equal(
         simulation.calculate("employment_income", 2025), [12000]
     )
+
+
+@pytest.mark.parametrize("neutralised", [False, True])
+def test_default_store_snapshot_detaches_physical_default_from_named_slots(neutralised):
+    from policyengine_uk.simulation import _snapshot_default_stores
+
+    simulation = make_simulation()
+    requested = period(2026)
+    named_only = period(2027)
+    simulation.set_input(DONOR, requested, [120])
+    holder = simulation.get_holder(DONOR)
+    holder.set_input(requested, [9], branch_name="named")
+    holder.set_input(named_only, [7], branch_name="named")
+    if neutralised:
+        simulation.tax_benefit_system.neutralize_variable(DONOR)
+    # Rebind through Core's native holder API after replacing the definition.
+    holder = simulation.get_holder(DONOR)
+    assert holder.variable.is_neutralized == neutralised
+    assert set(holder.get_known_periods("default")) == {requested}
+    np.testing.assert_array_equal(holder._memory_storage.get(requested), [120])
+    np.testing.assert_array_equal(holder._memory_storage.get(requested, "named"), [9])
+    np.testing.assert_array_equal(holder._memory_storage.get(named_only, "named"), [7])
+    registered_before = set(simulation._user_input_keys)
+
+    disk_snapshot, requests = _snapshot_default_stores(holder, [requested])
+
+    assert disk_snapshot is None
+    assert len(requests) == 1
+    saved_period, saved_amount = requests[0]
+    assert saved_period == requested
+    np.testing.assert_array_equal(saved_amount, [120])
+    assert not np.shares_memory(saved_amount, holder._memory_storage.get(requested))
+    saved_amount[0] = 555
+    np.testing.assert_array_equal(holder._memory_storage.get(requested), [120])
+    np.testing.assert_array_equal(holder._memory_storage.get(requested, "named"), [9])
+    np.testing.assert_array_equal(holder._memory_storage.get(named_only, "named"), [7])
+    assert set(simulation._user_input_keys) == registered_before
+
+
+def test_default_store_snapshot_excludes_a_named_only_period():
+    from policyengine_uk.simulation import _snapshot_default_stores
+
+    simulation = make_simulation()
+    holder = simulation.get_holder(DONOR)
+    requested = period(2026)
+    holder.set_input(requested, [9], branch_name="named")
+    default_periods = holder.get_known_periods("default")
+    assert default_periods == []
+    np.testing.assert_array_equal(holder._memory_storage.get(requested, "named"), [9])
+    assert holder._memory_storage.get(requested, "default") is None
+
+    disk_snapshot, requests = _snapshot_default_stores(holder, default_periods)
+
+    assert disk_snapshot is None
+    assert requests == []
+    np.testing.assert_array_equal(holder._memory_storage.get(requested, "named"), [9])
+    assert holder._memory_storage.get(requested, "default") is None
+
+
+def test_default_store_snapshot_pins_disk_across_live_replacement_and_memory_shadow(
+    tmp_path,
+):
+    from policyengine_uk.simulation import _snapshot_default_stores
+
+    simulation = make_simulation()
+    holder = disk_inputs(simulation, tmp_path, [(2025, 200), (2026, 90)])
+    disk_period = period(2025)
+    shadowed_period = period(2026)
+    simulation.set_input(DONOR, shadowed_period, [120])
+    live_disk = holder._disk_storage
+    np.testing.assert_array_equal(live_disk.get(disk_period), [200])
+    np.testing.assert_array_equal(live_disk.get(shadowed_period), [90])
+    np.testing.assert_array_equal(holder._memory_storage.get(shadowed_period), [120])
+    assert holder._memory_storage.get(disk_period) is None
+    registered_before = set(simulation._user_input_keys)
+
+    disk_snapshot, requests = _snapshot_default_stores(
+        holder, [shadowed_period, disk_period]
+    )
+
+    assert disk_snapshot is not None
+    assert len(requests) == 2
+    saved = dict(requests)
+    assert set(saved) == {shadowed_period, disk_period}
+    np.testing.assert_array_equal(saved[shadowed_period], [120])
+    assert saved[disk_period] is None
+    np.testing.assert_array_equal(disk_snapshot.get(disk_period, "default"), [200])
+    # Real Core storage uses a new file on replacement after its metadata was
+    # cloned. The previous snapshot must still name the original200 file.
+    live_disk.put(np.array([999], dtype=np.float32), disk_period)
+    simulation.set_input(DONOR, shadowed_period, [444])
+    np.testing.assert_array_equal(live_disk.get(disk_period, "default"), [999])
+    np.testing.assert_array_equal(disk_snapshot.get(disk_period, "default"), [200])
+    np.testing.assert_array_equal(saved[shadowed_period], [120])
+    np.testing.assert_array_equal(holder._memory_storage.get(shadowed_period), [444])
+
+    later_disk, later_requests = _snapshot_default_stores(
+        holder, [shadowed_period, disk_period]
+    )
+    later = dict(later_requests)
+    assert len(later_requests) == 2
+    assert set(later) == {shadowed_period, disk_period}
+    np.testing.assert_array_equal(later[shadowed_period], [444])
+    assert later[disk_period] is None
+    np.testing.assert_array_equal(later_disk.get(disk_period, "default"), [999])
+    np.testing.assert_array_equal(disk_snapshot.get(disk_period, "default"), [200])
+    assert set(simulation._user_input_keys) == registered_before
+
+
+def test_native_constructor_propagates_partial_recipient_write_exception():
+    from copy import copy
+
+    from policyengine_uk.model_api import Scenario
+
+    sentinel = RuntimeError("native constructor partial-move sentinel")
+    witnessed = {}
+    accepted_calls = []
+    constructed_results = []
+    requested = period(2025)
+    first_month = period("2025-01")
+    target_name = "employment_income_before_lsr"
+
+    def store_then_raise(holder, input_period, amount):
+        simulation = holder.simulation
+        assert simulation is witnessed["configured_simulation"]
+        assert holder.variable.name == target_name
+        assert input_period == requested
+        np.testing.assert_array_equal(amount, [12000])
+        assert_stored(simulation, "employment_income", requested, 12000)
+        assert_stored(simulation, target_name, first_month, None)
+        # Core's builder has supplied-input names already. UK replaces this
+        # list only after its constructor transfers finish successfully.
+        pre_move_names = simulation.input_variables
+        assert isinstance(pre_move_names, list)
+        assert "employment_income" in pre_move_names
+        assert target_name not in pre_move_names
+        witnessed["pre_move_input_variables"] = pre_move_names
+        witnessed["pre_move_input_names"] = tuple(pre_move_names)
+        current_law = simulation.__dict__.get("_current_law")
+        assert current_law is None or (
+            not current_law.assigned and current_law.simulation is None
+        )
+        holder._set(first_month, amount)
+        assert_stored(simulation, target_name, first_month, 12000)
+        assert_stored(simulation, "employment_income", requested, 12000)
+        assert (target_name, "default", first_month) in simulation._user_input_keys
+        accepted_calls.append(input_period)
+        witnessed["partial_simulation"] = simulation
+        raise sentinel
+
+    def configure_before_load(simulation):
+        original_system = simulation.tax_benefit_system
+        original_variable = original_system.get_variable(target_name)
+        assert original_variable.definition_period == YEAR
+        # Only this new fault-injection case uses MONTH: Core invokes the
+        # custom handler for the constructor's annual input at that boundary.
+        local_system = original_system.clone()
+        local_system.variables = dict(original_system.variables)
+        local_variable = copy(original_variable)
+        local_variable.definition_period = MONTH
+        local_variable.set_input = store_then_raise
+        local_system.variables[target_name] = local_variable
+        assert local_system.person_entity is not original_system.person_entity
+        assert local_system.person_entity.get_variable(target_name) is local_variable
+        simulation.tax_benefit_system = local_system
+        witnessed.update(
+            configured_simulation=simulation,
+            original_system=original_system,
+            original_variables=original_system.variables,
+            original_variable=original_variable,
+            original_handler=original_variable.set_input,
+            local_variable=local_variable,
+        )
+        assert local_system is not original_system
+        assert local_variable is not original_variable
+
+    with pytest.raises(
+        RuntimeError, match="native constructor partial-move sentinel"
+    ) as error:
+        constructed_results.append(
+            Simulation(
+                situation={
+                    "people": {
+                        "person": {
+                            "age": {2025: 45},
+                            "employment_income": {2025: 12000},
+                        }
+                    },
+                    "benunits": {"family": {"members": ["person"]}},
+                    "households": {"home": {"members": ["person"]}},
+                },
+                scenario=Scenario(
+                    applied_before_data_load=True,
+                    simulation_modifier=configure_before_load,
+                ),
+            )
+        )
+
+    assert error.value is sentinel
+    assert constructed_results == []
+    assert accepted_calls == [requested]
+    partial = witnessed["partial_simulation"]
+    assert_stored(partial, "employment_income", requested, 12000)
+    assert_stored(partial, target_name, first_month, 12000)
+    assert_stored(partial, target_name, "2025-02", None)
+    assert ("employment_income", "default", requested) in partial._user_input_keys
+    assert (target_name, "default", first_month) in partial._user_input_keys
+    assert partial.input_variables is witnessed["pre_move_input_variables"]
+    assert tuple(partial.input_variables) == witnessed["pre_move_input_names"]
+    # Inspect the descriptor's raw state, without building a baseline.
+    current_law = partial.__dict__.get("_current_law")
+    assert current_law is None or (
+        not current_law.assigned and current_law.simulation is None
+    )
+    original_system = witnessed["original_system"]
+    original_variable = witnessed["original_variable"]
+    assert original_system.variables is witnessed["original_variables"]
+    assert original_system.variables[target_name] is original_variable
+    assert original_variable.definition_period == YEAR
+    assert original_variable.set_input is witnessed["original_handler"]
+    assert witnessed["local_variable"].definition_period == MONTH

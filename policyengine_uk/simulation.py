@@ -265,6 +265,29 @@ def _period_length(period: Period) -> int:
     return ordinal(period.stop) - ordinal(period.start) + 1
 
 
+def _snapshot_default_stores(holder, periods):
+    """Snapshot physical default slots, including neutralized donor stores.
+
+    Core's public get_array can synthesize neutralized defaults. Keep the
+    storage-layout dependency here: detach memory arrays and pin disk metadata
+    before a recipient input handler can invalidate the live donor.
+    """
+    memory = holder._memory_storage
+    disk = None
+    requests = []
+    for requested in periods:
+        amount = memory._arrays.get(f"default:{requested}")
+        if amount is not None:
+            amount = amount.copy()
+        else:
+            if holder._disk_storage is None:
+                raise ValueError(f"No default donor value remains for {requested}.")
+            if disk is None:
+                disk = holder._disk_storage.clone()
+        requests.append((requested, amount))
+    return disk, requests
+
+
 # Simulation.calculate: a variable that is not a stored draw read in a
 # simulation built from data.
 _UNCHECKED = object()
@@ -2413,21 +2436,7 @@ class Simulation(CoreSimulation):
 
         transfers = []
         for simulation, holder, recipient, branch, periods in prepared:
-            memory = holder._memory_storage
-            disk = None
-            requests = []
-            for requested in periods:
-                amount = memory._arrays.get(f"default:{requested}")
-                if amount is not None:
-                    amount = amount.copy()
-                else:
-                    if holder._disk_storage is None:
-                        raise ValueError(
-                            f"No default donor value remains for {requested}."
-                        )
-                    if disk is None:
-                        disk = holder._disk_storage.clone()
-                requests.append((requested, amount))
+            disk, requests = _snapshot_default_stores(holder, periods)
             requests.sort(
                 key=lambda request: (
                     request[0].unit == "eternity",

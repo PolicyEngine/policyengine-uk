@@ -510,6 +510,13 @@ handler raises after partially writing, accepted target writes remain; earlier
 completed groups also remain moved. This operation does not roll back arbitrary
 handler side effects or restore invalidated calculated caches.
 
+A failed automatic transfer during `Simulation` construction propagates its
+exception and prevents construction from returning a simulation. If you catch
+an error from a manual `move_values` call on an existing simulation, discard
+that simulation and rebuild it from the original inputs before calculating
+results. Accepted target writes and retained source inputs can otherwise
+coexist after the failure.
+
 Capital-gains transfers retain their separate provenance-aware path.
 
 ### Calculating multiple variables efficiently
