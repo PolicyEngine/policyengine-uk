@@ -135,6 +135,7 @@ programs:
     status: partial
     coverage: UK
     variable: guardians_allowance
+    budget: benefit
     parameter_prefix: gov.hmrc.guardians_allowance
     verified_start_year: 2024
     verified_end_year: 2026
@@ -1294,6 +1295,7 @@ budget_order:
     - scottish_high_value_council_tax
   benefit:
     - child_benefit
+    - guardians_allowance
     - council_tax_benefit
     - esa_income
     - esa_contrib
