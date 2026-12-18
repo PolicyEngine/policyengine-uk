@@ -29,9 +29,11 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "dividends, and the other Step 7 charges. Rent from boarders, lodgers "
         "and sub-tenants in the home falls outside that list: the tests count "
         "it, so legacy_means_test_income_tax holds its tax "
-        "(rent_a_room_income_tax). Calculate both pre-charge tax and tax "
-        "on counted income without anyone's wages or trade. Only their "
-        "difference, floored at nil, is excluded from actual tax. A supplied "
+        "(rent_a_room_income_tax). Where nobody in the household has wages "
+        "or trade, subtract any supplied legacy_means_test_income_tax from "
+        "actual pre-charge tax, even if that tax is also supplied. Otherwise "
+        "calculate both taxes without wages or trade. Only their difference, "
+        "floored at nil, is excluded from actual tax. A supplied "
         "earnings assessment does not change that difference. "
         "Income Support, Housing Benefit, Pension "
         "Credit and council tax reduction treat income derived from capital "
@@ -56,17 +58,24 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
 
     def formula(person, period, parameters):
         sources = earnings_sources(parameters, period, NO_EARNINGS)
-        recalculate = (PRE_CHARGE_TAX, "legacy_means_test_income_tax")
-        if not any(
-            (person(source, period) != 0).any() for source in sources
-        ) and not any(
-            supplied_tax_input(person, name, period) is not None for name in recalculate
+        earns = np.logical_or.reduce(
+            [person(source, period) != 0 for source in sources]
+        )
+        counted = supplied_tax_input(person, "legacy_means_test_income_tax", period)
+        if not earns.any() and (
+            counted is not None
+            or supplied_tax_input(person, PRE_CHARGE_TAX, period) is None
         ):
             return _excluded_tax(person, period)
-        return person_variable_with_inputs(
+        calculated = person_variable_with_inputs(
             person.simulation,
             period,
             dict.fromkeys(sources, np.zeros(person.count)),
             _excluded_tax,
-            recalculate=recalculate,
+            recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
+        )
+        if counted is None:
+            return calculated
+        return where(
+            person.household.any(earns), calculated, _excluded_tax(person, period)
         )

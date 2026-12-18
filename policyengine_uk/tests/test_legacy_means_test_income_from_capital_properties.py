@@ -627,6 +627,31 @@ def test_other_households_cannot_change_deductions_or_awards(
             )
 
 
+@pytest.mark.parametrize(
+    "assessments, excluded",
+    [
+        ({"legacy_means_test_income_tax": [500, 500, 0]}, 100),
+        ({ACTUAL: [700, 700, 0]}, 0),
+        ({ACTUAL: [700, 700, 0], "legacy_means_test_income_tax": [500, 500, 0]}, 200),
+    ],
+)
+def test_supplied_counted_tax_without_household_earnings(
+    tax_results, assessments, excluded
+):
+    # HB (SPC) Regs 2006 reg 33(12) allows tax on counted income. The
+    # pension alone bears £600. Only the first household's supplied split
+    # still applies after removing the partner's wages in the second.
+    pensioner = dict(age=72, private_pension_income=15_570)
+    variable = "legacy_means_test_uncounted_income_tax_without_earnings"
+    result = tax_results(
+        [pensioner],
+        [pensioner, dict(age=72, employment_income=500)],
+        assessments=assessments,
+        variables=[variable],
+    )
+    np.testing.assert_array_equal(result[variable], [excluded, 0, 0])
+
+
 def test_missing_assessment_for_an_earner_counts_as_zero(tax_results):
     employee = [
         dict(
