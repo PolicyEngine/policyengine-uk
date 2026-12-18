@@ -391,7 +391,7 @@ def test_future_1436_non_numeric_blend_fallback_preserves_the_exact_value(value)
         assert type(actual) is type(expected)
 
 
-def test_future_1436_raw_year_zero_is_preserved_and_keeps_existing_blend_fallback():
+def test_future_1436_raw_year_zero_is_preserved_without_disabling_blending():
     from policyengine_uk.utils.parameters import convert_to_fiscal_year_parameters
 
     root = _future_1436_tree(
@@ -406,7 +406,8 @@ def test_future_1436_raw_year_zero_is_preserved_and_keeps_existing_blend_fallbac
     convert_to_fiscal_year_parameters(root.gov)
     assert root.gov.future.values_list[-1] is original
     assert original.instant_str == "0000-01-01"
-    assert root.gov.future("2041-01-01") == 200
+    assert root.gov.future("2040-01-01") == 7
+    assert root.gov.future("2041-01-01") == pytest.approx((178 * 200 + 187 * 300) / 365)
     assert root.gov.future("2042-01-01") == 300
 
 
