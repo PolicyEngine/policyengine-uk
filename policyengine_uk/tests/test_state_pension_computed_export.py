@@ -37,11 +37,19 @@ def native_simulation(*, split=True, reform=None, mixed=False, weighted=True):
     people = [pensioner(75, 160)]
     inputs = {}
     if split:
-        inputs = {FLAT_SHARE: 0.5, ADDON_BASE: 75.25}
+        inputs = {
+            FLAT_SHARE: 0.5,
+            ADDON_BASE: 75.25,
+            "state_pension_split_type": "BASIC",
+        }
     if mixed:
         # 0.75 * 169.50 + 72.875 = GBP 200 a week for the second person.
         people.append(pensioner(75, 200))
-        inputs = {FLAT_SHARE: [0.5, 0.75], ADDON_BASE: [75.25, 72.875]}
+        inputs = {
+            FLAT_SHARE: [0.5, 0.75],
+            ADDON_BASE: [75.25, 72.875],
+            "state_pension_split_type": ["BASIC", "BASIC"],
+        }
     data = year_dataset(people, DATA_YEAR, person_inputs=inputs)
     if mixed:
         data = UKSingleYearDataset(
@@ -340,6 +348,7 @@ def test_population_axes_keep_each_replicated_pension_and_identifier():
                     "state_pension_reported": {DATA_YEAR: TOTAL},
                     FLAT_SHARE: {DATA_YEAR: 0.5},
                     ADDON_BASE: {DATA_YEAR: 75.25},
+                    "state_pension_split_type": {DATA_YEAR: "BASIC"},
                 }
             },
             "benunits": {"family": {"members": ["pensioner"]}},

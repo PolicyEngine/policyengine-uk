@@ -1923,6 +1923,11 @@ class Simulation(CoreSimulation):
         frame. See
         ``policyengine_uk.data.input_dataframe.with_identifiers_in_each_year``.
 
+        With ``include_computed_variables=True``, this calls ``calculate`` to
+        complete missing annual State Pension components and may populate
+        calculated caches. The computed export is not a read-only view of
+        existing caches.
+
         Args:
             include_computed_variables: If True, export every stored value,
                 calculated ones included, as policyengine-core does. Complete
