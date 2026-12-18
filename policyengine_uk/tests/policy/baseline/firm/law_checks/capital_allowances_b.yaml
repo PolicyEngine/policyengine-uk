@@ -1,0 +1,690 @@
+# Law checks for capital allowances: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# AIA 1m = US 100k + UM 300k + leasing pre-1-Jan 600k (s.51A(5),(7)); FE 400k (s.45S); s.45U 40% x 500k = 200k; SR 50% x 600k = 300k; FEBC 20k and TDR cut to 30k (s.59A); pool 500k+900k-30k = 1,370,000 x 18% = 246,600; cf adds FYA balances (s.58(5)). https://www.legislation.gov.uk/ukpga/2001/2/section/58
+- name: Case A1
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 500000
+    firm_special_rate_pool_brought_forward: 200000
+    firm_capex_main_pool_new: 400000
+    firm_capex_main_pool_new_for_leasing: 2000000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.25
+    firm_capex_main_pool_used: 300000
+    firm_capex_special_rate_new: 600000
+    firm_capex_special_rate_used: 100000
+    firm_disposal_proceeds_main_pool: 50000
+    firm_disposal_proceeds_full_expensing: 20000
+  output:
+    firm_capital_allowances: 2138600
+    firm_annual_investment_allowance: 1000000
+    firm_full_expensing_allowance: 400000
+    firm_special_rate_first_year_allowance: 300000
+    firm_main_rate_first_year_allowance: 200000
+    firm_main_pool_writing_down_allowance: 246600
+    firm_special_rate_pool_writing_down_allowance: 12000
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 20000
+    firm_main_pool_carried_forward: 1423400
+    firm_special_rate_pool_carried_forward: 488000
+    firm_aia_special_rate_used: 100000
+    firm_aia_main_pool_used: 300000
+    firm_aia_special_rate_new: 0
+    firm_aia_main_pool_new: 600000
+    firm_aia_main_pool_new_from_1_january: 0
+    firm_main_pool_balance: 1370000
+
+# bf from A1. AIA = UM 200k + leasing at 40% 600k + NS 200k; s.45U 50% x 400k (Budget 2026, announced) ; SR 50% x 100k; pool (1,423,400-100,000) x 14% (FA 2026 s.28) = 185,276; SR 488,000 x 6% (s.104D). https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: Case A2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1423400
+    firm_special_rate_pool_brought_forward: 488000
+    firm_capex_main_pool_new_for_leasing: 1000000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.4
+    firm_capex_main_pool_used: 200000
+    firm_capex_special_rate_new: 300000
+    firm_disposal_proceeds_main_pool: 100000
+  output:
+    firm_capital_allowances: 1464556
+    firm_annual_investment_allowance: 1000000
+    firm_special_rate_first_year_allowance: 50000
+    firm_main_rate_first_year_allowance: 200000
+    firm_main_pool_writing_down_allowance: 185276
+    firm_special_rate_pool_writing_down_allowance: 29280
+    firm_main_pool_carried_forward: 1338124
+    firm_special_rate_pool_carried_forward: 508720
+    firm_aia_main_pool_used: 200000
+    firm_aia_special_rate_new: 200000
+    firm_aia_main_pool_new: 600000
+    firm_aia_main_pool_new_from_1_january: 0
+
+# bf from A2. FEBC 100k (s.59A); pool 1,338,124 - 1,400,000 = -61,876: balancing charge (s.55(3)); SR 508,720 x 6% = 30,523.20. https://www.legislation.gov.uk/ukpga/2001/2/section/55
+- name: Case A3
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1338124
+    firm_special_rate_pool_brought_forward: 508720
+    firm_disposal_proceeds_main_pool: 1500000
+    firm_disposal_proceeds_full_expensing: 100000
+  output:
+    firm_capital_allowances: -131352.8
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 30523.2
+    firm_main_pool_balancing_charge: 61876
+    firm_full_expensing_balancing_charge: 100000
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 478196.8
+
+# bf from A3. AIA share 0; s.45U 50% x 100k; balance joins pool next year (s.58(5)); SR 478,196.80 x 6%.
+- name: Case A4
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 478196.8
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+  output:
+    firm_capital_allowances: 78691.81
+    firm_annual_investment_allowance: 0
+    firm_main_rate_first_year_allowance: 50000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 28691.81
+    firm_main_pool_carried_forward: 50000
+    firm_special_rate_pool_carried_forward: 449504.99
+
+# FA 2021 s.9: super-deduction 130% x 1m; SR allowance 50% x (1.5m - 770k AIA); leasing 80k excluded (s.46(2) excl. 6) so takes AIA; pool 300k x 18%; cf not reduced by the extra 30%. https://www.legislation.gov.uk/ukpga/2021/26/section/9
+- name: Case B
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 300000
+    firm_special_rate_pool_brought_forward: 100000
+    firm_capex_main_pool_new: 1000000
+    firm_capex_main_pool_new_for_leasing: 80000
+    firm_capex_main_pool_used: 100000
+    firm_capex_special_rate_new: 1500000
+    firm_capex_special_rate_used: 50000
+  output:
+    firm_capital_allowances: 2725000
+    firm_annual_investment_allowance: 1000000
+    firm_full_expensing_allowance: 1300000
+    firm_special_rate_first_year_allowance: 365000
+    firm_main_rate_first_year_allowance: 0
+    firm_main_pool_writing_down_allowance: 54000
+    firm_special_rate_pool_writing_down_allowance: 6000
+    firm_main_pool_carried_forward: 246000
+    firm_special_rate_pool_carried_forward: 459000
+    firm_aia_special_rate_used: 50000
+    firm_aia_main_pool_used: 100000
+    firm_aia_main_pool_new: 80000
+    firm_aia_special_rate_new: 770000
+
+# Sole trader: no s.45S (company only). AIA NS 100k + NM 900k; pool 10k + 300k = 310k x 18% = 55,800 (s.58(4A)). https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+- name: Case C
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_main_pool_brought_forward: 10000
+    firm_capex_main_pool_new: 1200000
+    firm_capex_special_rate_new: 100000
+  output:
+    firm_capital_allowances: 1055800
+    firm_annual_investment_allowance: 1000000
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_pool_writing_down_allowance: 55800
+    firm_main_pool_carried_forward: 254200
+    firm_aia_special_rate_new: 100000
+    firm_aia_main_pool_new: 900000
+
+# Sole trader: AIA 1m on pre-1-Jan spend; 200k to pool x 18% = 36,000; post-1-Jan 300k x 40% = 120,000 (s.45U, FA 2026 s.29); cf 164,000 + 180,000. https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: Case D
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_main_pool_new: 1500000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.2
+  output:
+    firm_capital_allowances: 1156000
+    firm_annual_investment_allowance: 1000000
+    firm_main_rate_first_year_allowance: 120000
+    firm_main_pool_writing_down_allowance: 36000
+    firm_main_pool_carried_forward: 344000
+    firm_aia_main_pool_new_from_1_january: 0
+
+# Just below AIA limit: AIA 999,999 (s.51A(5)). https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: Case E1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 999999
+  output:
+    firm_capital_allowances: 999999
+    firm_annual_investment_allowance: 999999
+    firm_main_pool_carried_forward: 0
+
+# At AIA limit: AIA 1,000,000 (s.51A(5)).
+- name: Case E2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 1000000
+  output:
+    firm_capital_allowances: 1000000
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_carried_forward: 0
+
+# Just above: AIA 1m; pool 1 written off as small pool (s.56A). https://www.legislation.gov.uk/ukpga/2001/2/section/56A
+- name: Case E3
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 1000001
+  output:
+    firm_capital_allowances: 1000001
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 1
+    firm_main_pool_carried_forward: 0
+
+# Shared limit 0.5 x 1m (s.51C-51E); 100k x 18% = 18,000.
+- name: Case E4
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 600000
+    firm_aia_share: 0.5
+  output:
+    firm_capital_allowances: 518000
+    firm_annual_investment_allowance: 500000
+    firm_main_pool_writing_down_allowance: 18000
+    firm_main_pool_carried_forward: 82000
+    firm_annual_investment_allowance_limit: 500000
+
+# AIA 1m; pool 2,000 x 14% = 280 (above small pool limit).
+- name: Case E5
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 1002000
+  output:
+    firm_capital_allowances: 1000280
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 280
+    firm_main_pool_carried_forward: 1720
+
+# Small pool at exactly 1,000: written off (s.56A, 'less than or equal to'). https://www.legislation.gov.uk/ukpga/2001/2/section/56A
+- name: Case F1
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1000
+  output:
+    firm_main_pool_writing_down_allowance: 1000
+    firm_main_pool_carried_forward: 0
+
+# 1,001 x 14% = 140.14 (s.56(1) as amended by FA 2026 s.28).
+- name: Case F2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1001
+  output:
+    firm_main_pool_writing_down_allowance: 140.14
+    firm_main_pool_carried_forward: 860.86
+
+# 1,001 x 18% = 180.18.
+- name: Case F3
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1001
+  output:
+    firm_main_pool_writing_down_allowance: 180.18
+    firm_main_pool_carried_forward: 820.82
+
+# 12% for periods beginning on or after 1 April 2027 (Budget 2026 policy paper, announced, not enacted).
+- name: "Case F4 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_main_pool_writing_down_allowance: 12000
+    firm_main_pool_carried_forward: 88000
+
+# 12% (announced).
+- name: "Case F4b (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_main_pool_writing_down_allowance: 12000
+    firm_main_pool_carried_forward: 88000
+
+# 18%: period begins before 1 April 2026 and ends 31 March 2026 (FA 2026 s.28(2)). https://www.legislation.gov.uk/ukpga/2026/11/section/28
+- name: Case F5
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_main_pool_writing_down_allowance: 18000
+
+# 14%: period begins 1 April 2026.
+- name: Case F6
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_main_pool_writing_down_allowance: 14000
+
+# Special rate small pool 1,000 written off (s.56A).
+- name: Case F7
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 1000
+  output:
+    firm_special_rate_pool_writing_down_allowance: 1000
+    firm_special_rate_pool_carried_forward: 0
+
+# 1,001 x 6% = 60.06 (s.104D). https://www.legislation.gov.uk/ukpga/2001/2/section/104D
+- name: Case F8
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 1001
+  output:
+    firm_special_rate_pool_writing_down_allowance: 60.06
+    firm_special_rate_pool_carried_forward: 940.94
+
+# TDR 800 > AQE 500: balancing charge 300 (s.55(3)).
+- name: Case F9
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 500
+    firm_disposal_proceeds_main_pool: 800
+  output:
+    firm_main_pool_balancing_charge: 300
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: -300
+
+# TDR = AQE: neither allowance nor charge (s.55).
+- name: Case F10
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 800
+    firm_disposal_proceeds_main_pool: 800
+  output:
+    firm_main_pool_balancing_charge: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 0
+
+# s.59A: charge 600, TDR reduced to 0, pool stays 1,500 (not a small pool): 1,500 x 18% = 270. https://www.legislation.gov.uk/ukpga/2001/2/section/59A
+- name: Case G1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1500
+    firm_disposal_proceeds_main_pool: 600
+    firm_disposal_proceeds_full_expensing: 600
+  output:
+    firm_full_expensing_balancing_charge: 600
+    firm_main_pool_writing_down_allowance: 270
+    firm_main_pool_carried_forward: 1230
+    firm_capital_allowances: -330
+
+# Ordinary disposal: pool 900, small pool written off.
+- name: Case G2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 1500
+    firm_disposal_proceeds_main_pool: 600
+  output:
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_writing_down_allowance: 900
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 900
+
+# FE 100% x 5m (s.45S, s.52(3)); AIA 1m on NS; 50% x 1m = 500k; 500k joins SR pool next year.
+- name: Case I
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new: 5000000
+    firm_capex_special_rate_new: 2000000
+  output:
+    firm_capital_allowances: 6500000
+    firm_full_expensing_allowance: 5000000
+    firm_annual_investment_allowance: 1000000
+    firm_special_rate_first_year_allowance: 500000
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 500000
+
+# Leasing, 2024: no FYA (s.46(2) excl. 6 bars s.45S; s.45U not yet); pool 100k x 18%.
+- name: Case J1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+  output:
+    firm_main_rate_first_year_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# Spend before 1 Jan 2026: no s.45U; pool x 18%.
+- name: Case J2
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+  output:
+    firm_main_rate_first_year_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# Spend from 1 Jan 2026: s.45U 40%; no WDA in year (s.58(5)).
+- name: Case J3
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_main_rate_first_year_allowance: 40000
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 60000
+    firm_capital_allowances: 40000
+
+# Spend to 31 Dec 2026: 40%.
+- name: Case J4
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+  output:
+    firm_main_rate_first_year_allowance: 40000
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 60000
+    firm_capital_allowances: 40000
+
+# Spend from 1 Jan 2027: 50% (Budget 2026, announced).
+- name: Case J5
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_main_rate_first_year_allowance: 50000
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 50000
+    firm_capital_allowances: 50000
+
+# 2027-28: 50% (announced).
+- name: "Case J6 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+  output:
+    firm_main_rate_first_year_allowance: 50000
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 50000
+    firm_capital_allowances: 50000
+
+# Leasing 2023: AIA 1m (no leasing bar on AIA); (400,000 + 600) x 18% = 72,108.
+- name: Case J7
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new_for_leasing: 1400000
+    firm_main_pool_brought_forward: 600
+  output:
+    firm_annual_investment_allowance: 1000000
+    firm_main_rate_first_year_allowance: 0
+    firm_full_expensing_allowance: 0
+    firm_main_pool_writing_down_allowance: 72108
+    firm_main_pool_carried_forward: 328492
+    firm_capital_allowances: 1072108
+
+# SBA 3% (s.270AA(5)): 2m x 3% x 0.5 + 1m x 3% = 60,000. https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: Case K1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_structures: 2000000
+    firm_sba_first_year_use_share: 0.5
+    firm_sba_qualifying_cost_brought_forward: 1000000
+  output:
+    firm_structures_and_buildings_allowance: 60000
+    firm_capital_allowances: 60000
+
+# 10m x 3% = 300,000.
+- name: Case K2
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_sba_qualifying_cost_brought_forward: 10000000
+  output:
+    firm_structures_and_buildings_allowance: 300000
+    firm_capital_allowances: 300000
+
+# Sole trader 2027-28: AIA 1m; s.45U 50% x 300k (announced); 100k x 12% (announced).
+- name: "Case L (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_main_pool_brought_forward: 100000
+    firm_capex_main_pool_new: 1300000
+  output:
+    firm_capital_allowances: 1162000
+    firm_annual_investment_allowance: 1000000
+    firm_full_expensing_allowance: 0
+    firm_main_rate_first_year_allowance: 150000
+    firm_main_pool_writing_down_allowance: 12000
+    firm_main_pool_carried_forward: 238000
+
+# See the verifier notes M1: AIA 250k (US 40k, UM 120k, NS 90k); FE 3.21m; SR 50% x 670k; s.45U 50% x 450k; FEBC 150k; pool (2,345,678 - 250,000) x 12%; SR 987,654 x 6%; SBA 13,500 + 120,000.
+- name: Case M1
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 2345678
+    firm_special_rate_pool_brought_forward: 987654
+    firm_capex_main_pool_new: 3210000
+    firm_capex_main_pool_new_for_leasing: 450000
+    firm_capex_main_pool_used: 120000
+    firm_capex_special_rate_new: 760000
+    firm_capex_special_rate_used: 40000
+    firm_disposal_proceeds_main_pool: 400000
+    firm_disposal_proceeds_full_expensing: 150000
+    firm_capex_structures: 1500000
+    firm_sba_first_year_use_share: 0.3
+    firm_sba_qualifying_cost_brought_forward: 4000000
+    firm_aia_share: 0.25
+  output:
+    firm_capital_allowances: 4314240.6
+    firm_annual_investment_allowance: 250000
+    firm_full_expensing_allowance: 3210000
+    firm_special_rate_first_year_allowance: 335000
+    firm_main_rate_first_year_allowance: 225000
+    firm_main_pool_writing_down_allowance: 251481.36
+    firm_special_rate_pool_writing_down_allowance: 59259.24
+    firm_structures_and_buildings_allowance: 133500
+    firm_full_expensing_balancing_charge: 150000
+    firm_main_pool_balancing_charge: 0
+    firm_main_pool_carried_forward: 2069196.64
+    firm_special_rate_pool_carried_forward: 1263394.76
+    firm_aia_special_rate_new: 90000
+    firm_aia_main_pool_new: 0
+
+# Super-deduction 130% x 250k; AIA 55k; pool 80,000 - 95,500 = -15,500 balancing charge (s.55(3)).
+- name: Case M2
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 80000
+    firm_capex_main_pool_new: 250000
+    firm_capex_special_rate_new: 40000
+    firm_capex_main_pool_used: 15000
+    firm_disposal_proceeds_main_pool: 95500
+  output:
+    firm_capital_allowances: 364500
+    firm_full_expensing_allowance: 325000
+    firm_annual_investment_allowance: 55000
+    firm_main_pool_balancing_charge: 15500
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_first_year_allowance: 0
+
+# Partnership of individuals: AIA 100k; 3,000 x 14% = 420; SR pool 900 written off (s.56A).
+- name: Case M3
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: PARTNERSHIP
+    firm_main_pool_brought_forward: 3000
+    firm_special_rate_pool_brought_forward: 900
+    firm_capex_main_pool_new: 80000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.5
+    firm_capex_special_rate_used: 20000
+  output:
+    firm_capital_allowances: 101320
+    firm_annual_investment_allowance: 100000
+    firm_main_pool_writing_down_allowance: 420
+    firm_special_rate_pool_writing_down_allowance: 900
+    firm_main_pool_carried_forward: 2580
+    firm_special_rate_pool_carried_forward: 0
+    firm_main_rate_first_year_allowance: 0
+
+# FE 750k; AIA 1m on NS; 50% x 800k; SR 2.5m x 6%; FEBC 30k with TDR cut to 0 so no pool charge (s.59A(4)).
+- name: Case M4
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 2500000
+    firm_capex_main_pool_new: 750000
+    firm_capex_special_rate_new: 1800000
+    firm_disposal_proceeds_main_pool: 30000
+    firm_disposal_proceeds_full_expensing: 30000
+  output:
+    firm_capital_allowances: 2270000
+    firm_full_expensing_allowance: 750000
+    firm_annual_investment_allowance: 1000000
+    firm_special_rate_first_year_allowance: 400000
+    firm_special_rate_pool_writing_down_allowance: 150000
+    firm_full_expensing_balancing_charge: 30000
+    firm_main_pool_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 2750000
+
+# AIA limit 20k: US 10k then UM 10k; SR 50% x 25k; pool (40k + 20k - 12k) x 18% = 8,640; SR 60k x 6%.
+- name: Case M5
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 40000
+    firm_special_rate_pool_brought_forward: 60000
+    firm_capex_main_pool_used: 30000
+    firm_capex_special_rate_used: 10000
+    firm_capex_special_rate_new: 25000
+    firm_disposal_proceeds_main_pool: 12000
+    firm_aia_share: 0.02
+  output:
+    firm_capital_allowances: 44740
+    firm_annual_investment_allowance: 20000
+    firm_special_rate_first_year_allowance: 12500
+    firm_main_pool_writing_down_allowance: 8640
+    firm_special_rate_pool_writing_down_allowance: 3600
+    firm_main_pool_carried_forward: 39360
+    firm_special_rate_pool_carried_forward: 68900
+    firm_aia_special_rate_used: 10000
+    firm_aia_main_pool_used: 10000
+    firm_aia_special_rate_new: 0
+
+# Sole trader 2026-27: AIA NS 400k, UM 100k, NM to 31 Dec 450k, NM from 1 Jan 50k; s.45U 50% x 400k = 200,000 (announced rate); balance to pool next year (s.58(5)).
+- name: Case N
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_main_pool_new: 900000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.5
+    firm_capex_special_rate_new: 400000
+    firm_capex_main_pool_used: 100000
+  output:
+    firm_capital_allowances: 1200000
+    firm_annual_investment_allowance: 1000000
+    firm_main_rate_first_year_allowance: 200000
+    firm_special_rate_first_year_allowance: 0
+    firm_full_expensing_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 200000
+    firm_special_rate_pool_carried_forward: 0
+    firm_aia_special_rate_new: 400000
+    firm_aia_main_pool_used: 100000
+    firm_aia_main_pool_new: 500000
+    firm_aia_main_pool_new_from_1_january: 50000
+
+# s.45U 40% x 100k claimed in full; balance 60k not in this year's pool (s.58(5)); pool 10,000 - 50,000: charge 40,000 (s.55(3)); cf 60,000.
+- name: Case Q
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_main_pool_brought_forward: 10000
+    firm_disposal_proceeds_main_pool: 50000
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+    firm_aia_share: 0
+  output:
+    firm_capital_allowances: 0
+    firm_main_rate_first_year_allowance: 40000
+    firm_main_pool_balancing_charge: 40000
+    firm_main_pool_writing_down_allowance: 0
+    firm_main_pool_carried_forward: 60000
+
+# SR 50% x 100k; balance joins pool next year (s.58(5)); pool 900 written off (s.56A).
+- name: Case R
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 900
+    firm_capex_special_rate_new: 100000
+    firm_aia_share: 0
+  output:
+    firm_capital_allowances: 50900
+    firm_special_rate_first_year_allowance: 50000
+    firm_special_rate_pool_writing_down_allowance: 900
+    firm_special_rate_pool_carried_forward: 50000

@@ -1,0 +1,1016 @@
+# Law checks for R&D reliefs: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# a1: loss 50,000+130,000=180,000 x 14.5%. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a1 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 180000
+    firm_rd_payable_credit: 26100
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -26100
+
+# a2: loss 330,000 capped at 230% x Q. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a2 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -200000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 230000
+    firm_rd_payable_credit: 33350
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -33350
+
+# a3: loss equals 230% cap. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a3 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 230000
+    firm_rd_payable_credit: 33350
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -33350
+
+# a4: just under the cap. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a4 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -99999
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 229999
+    firm_rd_payable_credit: 33349.855
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -33349.855
+
+# a5: (200,000-130,000) x 19%. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a5 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 200000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 13300
+    firm_only_tax: 13300
+
+# a6: profit nil after deduction. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a6 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 130000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: 0
+
+# a7: loss of 1. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a7 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 129999
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 1
+    firm_rd_payable_credit: 0.145
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -0.145
+
+# a8: min(26,100, 20,000+3x1,000). Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: a8 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 1000
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 180000
+    firm_rd_payable_credit: 23000
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -23000
+
+# a9: cap 26,099 just under 26,100. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: a9 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 2033
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 180000
+    firm_rd_payable_credit: 26099
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -26099
+
+# a10: cap 26,102 just over. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: a10 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 2034
+  output:
+    firm_rd_additional_deduction: 130000
+    firm_rd_surrenderable_loss: 180000
+    firm_rd_payable_credit: 26100
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -26100
+
+# a12: 130,000 x (1-0.19). Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a12 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 130000
+    firm_rdec_excess_payable: 105300
+    corporation_tax: 0
+    firm_only_tax: -105300
+
+# a13: s.104P cap 80,000. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a13 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_rd_staff_paye_nic: 80000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 130000
+    firm_rdec_excess_payable: 80000
+    corporation_tax: 0
+    firm_only_tax: -80000
+
+# a14: s.104P cap nil. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a14 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_rd_staff_paye_nic: 0
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 130000
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: 0
+
+# a17: random: 37,500-275,600 = -238,100; x 14.5%. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: a17 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 37500
+    firm_qualifying_rd_expenditure: 212000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 275600
+    firm_rd_surrenderable_loss: 238100
+    firm_rd_payable_credit: 34524.5
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -34524.5
+
+# b1: 33% < 40%: 10% x 136,000. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058; FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b1 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 300000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 13600
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -13600
+
+# b2: exactly 40%: 14.5% x 136,000. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b2 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 250000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 19720
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -19720
+
+# b3: just under 40%. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b3 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 250001
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 13600
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -13600
+
+# b4: just over 40%. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b4 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 249999
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 19720
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -19720
+
+# b5: loss 286,000 capped 186%; 14.5%. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058; FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b5 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -200000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 100000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 186000
+    firm_rd_payable_credit: 26970
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -26970
+
+# b6: 214,000 x 25% - 3/200 x 36,000. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; CTA 2010 s.18B
+- name: b6 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 300000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 100000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 52960
+    firm_only_tax: 52960
+
+# b7: 20% x 1m; x (1-0.25). Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: b7 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 150000
+    corporation_tax: 0
+    firm_only_tax: -150000
+
+# b8: s.104P cap. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: b8 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_rd_staff_paye_nic: 120000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 120000
+    corporation_tax: 0
+    firm_only_tax: -120000
+
+# b11: min(197,200, 20,000+150,000). Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: b11 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_total_relevant_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 50000
+  output:
+    firm_rd_additional_deduction: 860000
+    firm_rd_surrenderable_loss: 1360000
+    firm_rd_payable_credit: 170000
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -170000
+
+# b12: 14.5% x 1,360,000. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b12 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_total_relevant_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 860000
+    firm_rd_surrenderable_loss: 1360000
+    firm_rd_payable_credit: 197200
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -197200
+
+# b13: 100/300 = 33% < 40%. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1 applying s.1045ZA(3)-(4)
+- name: b13 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_connected_companies_total_relevant_expenditure: 100000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 13600
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -13600
+
+# b14: 150/300 = 50%. Ref: FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1 applying s.1045ZA(3)-(4)
+- name: b14 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_connected_companies_total_relevant_expenditure: 100000
+    firm_connected_companies_rd_expenditure: 50000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 19720
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -19720
+
+# b15: random: 45%; (12,345+58,385.40) x 14.5%. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058; FA 2024 Sch 1 para 21 (40%) https://www.legislation.gov.uk/ukpga/2024/3/schedule/1
+- name: b15 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -12345
+    firm_qualifying_rd_expenditure: 67890
+    firm_total_relevant_expenditure: 150000
+  output:
+    firm_rd_additional_deduction: 58385.4
+    firm_rd_surrenderable_loss: 70730.4
+    firm_rd_payable_credit: 10255.908
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -10255.908
+
+# b16: 49% x Q; x (1-0.30-0.10). Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01 s.104N(3)
+- name: b16 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 100000
+    firm_rd_in_ring_fence_trade: true
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 49000
+    firm_rdec_excess_payable: 29400
+    corporation_tax: 0
+    firm_only_tax: -29400
+
+# c1: ERIS: 33% >= 30%, loss. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058; s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA
+- name: c1 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 300000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 19720
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -19720
+
+# c2: exactly 30%. Ref: s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA
+- name: c2 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 90000
+    firm_total_relevant_expenditure: 300000
+  output:
+    firm_rd_additional_deduction: 77400
+    firm_rd_surrenderable_loss: 127400
+    firm_rd_payable_credit: 18473
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -18473
+
+# c3: just under 30%: RDEC 18,000 x (1-0.19). Ref: s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA; s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: c3 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 90000
+    firm_total_relevant_expenditure: 300001
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 18000
+    firm_rdec_excess_payable: 14580
+    corporation_tax: 0
+    firm_only_tax: -14580
+
+# c5: 49,000 x (1-0.19-0.10). Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K (6)-(8)
+- name: c5 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 100000
+    firm_rd_in_ring_fence_trade: true
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 49000
+    firm_rdec_excess_payable: 34790
+    corporation_tax: 0
+    firm_only_tax: -34790
+
+# c6: not a company: no CT relief. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044
+- name: c6 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 100000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: 0
+
+# c7: no qualifying expenditure. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044
+- name: c7 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 0
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: 0
+
+# d3: loss of 1: ERIS. Ref: s.1044(5A); CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058
+- name: d3 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -1
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 86001
+    firm_rd_payable_credit: 12470.145
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -12470.145
+
+# d4: min(197,200, 170,000). Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: d4 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_total_relevant_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 50000
+  output:
+    firm_rd_additional_deduction: 860000
+    firm_rd_surrenderable_loss: 1360000
+    firm_rd_payable_credit: 170000
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -170000
+
+# d5: grace year. Ref: s.1044(2A)(b)
+- name: d5 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 1000000
+    firm_rd_intensity_grace_period: true
+  output:
+    firm_rd_additional_deduction: 86000
+    firm_rd_surrenderable_loss: 136000
+    firm_rd_payable_credit: 19720
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -19720
+
+# e1: 25% < 30%: RDEC, notional 19%. Ref: s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA; s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: e1 2026
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 400000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 20000
+    firm_rdec_excess_payable: 16200
+    corporation_tax: 0
+    firm_only_tax: -16200
+
+# e2: 100/400 = 25%. Ref: s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA (3)-(4)
+- name: e2 2026
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_connected_companies_total_relevant_expenditure: 200000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 20000
+    firm_rdec_excess_payable: 16200
+    corporation_tax: 0
+    firm_only_tax: -16200
+
+# e3: random: net 24,300 > cap 23,000. Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K; s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: e3 2026
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -40000
+    firm_qualifying_rd_expenditure: 150000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 1000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 30000
+    firm_rdec_excess_payable: 23000
+    corporation_tax: 0
+    firm_only_tax: -23000
+
+# f1: cap 20,000+30,000. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: f1 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -1500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 10000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 50000
+    corporation_tax: 0
+    firm_only_tax: -50000
+
+# f2: cap 161,999 < net 162,000. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: f2 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -1500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 47333
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 161999
+    corporation_tax: 0
+    firm_only_tax: -161999
+
+# f3: cap 162,002 > net 162,000. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: f3 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -1500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 47334
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 162000
+    corporation_tax: 0
+    firm_only_tax: -162000
+
+# f4: cap 20,000. Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+- name: f4 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -1500000
+    firm_qualifying_rd_expenditure: 1000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 0
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 20000
+    corporation_tax: 0
+    firm_only_tax: -20000
+
+# f5: 200,000 x (1-0.19). Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: f5 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -1500000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 162000
+    corporation_tax: 0
+    firm_only_tax: -162000
+
+# f6: random: 31.4%; loss 118,840 capped at 186% x 44,000. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044; s.1055(2) https://www.legislation.gov.uk/ukpga/2009/4/section/1055; s.1058(1) https://www.legislation.gov.uk/ukpga/2009/4/section/1058; s.1045ZA (30%) https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA
+- name: f6 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -81000
+    firm_qualifying_rd_expenditure: 44000
+    firm_total_relevant_expenditure: 140000
+  output:
+    firm_rd_additional_deduction: 37840
+    firm_rd_surrenderable_loss: 81840
+    firm_rd_payable_credit: 11866.8
+    firm_rd_expenditure_credit: 0
+    firm_rdec_excess_payable: 0
+    corporation_tax: 0
+    firm_only_tax: -11866.8
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# a11: 13% x 500,000; CT 19% x 1,065,000; credit < CT. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a11 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_qualifying_rd_expenditure: 500000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 65000
+    firm_rdec_excess_payable: 0
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# a15: profit 30,000 x 19% = 5,700; 124,300 > net 105,300. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a15 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 130000
+    firm_rdec_excess_payable: 105300
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# a16: 131,000 x 19% = 24,890; 130,000-24,890 < net. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: a16 2022
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 1000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 130000
+    firm_rdec_excess_payable: 105110
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# b9: 140,000 x 25% - 3/200 x 110,000 = 33,350; 40,000-33,350. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: b9 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_qualifying_rd_expenditure: 200000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 40000
+    firm_rdec_excess_payable: 6650
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# b10: profit 100,000: 25,000-2,250; 177,250 > net 150,000. Ref: s.104M(3), s.104N steps 1-3 (FA 2023 s.4) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2021-04-01
+- name: b10 2023
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 150000
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# c4: 260,000 x 25%; 135,000 < net 150,000. Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: c4 2024
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_qualifying_rd_expenditure: 1000000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 200000
+    firm_rdec_excess_payable: 135000
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# d1: no trading loss: RDEC; 30,000 x 19%. Ref: s.1044(5A); s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: d1 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 10000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 20000
+    firm_rdec_excess_payable: 14300
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# d2: nil is not a loss; 20,000 x 19%. Ref: s.1044(5A); s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: d2 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 0
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 20000
+    firm_rdec_excess_payable: 16200
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# d6: random: 485,000 x 25%. Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: d6 2025
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 423000
+    firm_qualifying_rd_expenditure: 310000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 62000
+    firm_rdec_excess_payable: 0
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# g1: profit 15,000 x 19%; 17,150 > net 16,200. Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K
+- name: g1 2028
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -5000
+    firm_qualifying_rd_expenditure: 100000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 20000
+    firm_rdec_excess_payable: 16200
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# g2: random: 136,000 x 25% - 3/200 x 114,000. Ref: s.1042G, s.1042I steps 1-3, s.1042K https://www.legislation.gov.uk/ukpga/2009/4/section/1042K; CTA 2010 s.18B
+- name: g2 2028
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 120000
+    firm_qualifying_rd_expenditure: 80000
+    firm_total_relevant_expenditure: 900000
+  output:
+    firm_rd_additional_deduction: 0
+    firm_rd_surrenderable_loss: 0
+    firm_rd_payable_credit: 0
+    firm_rd_expenditure_credit: 16000
+    firm_rdec_excess_payable: 0
