@@ -40,8 +40,16 @@ including an explicitly declared anchor with no annual data, must satisfy the
 existing contract-coverage rules. Earlier data must not be relabelled as
 unnormalized gross interest or lose its projection origin on a later export.
 
-Unmarked frames retain the existing earliest-whole-year inference. This
-metadata contract does not add an H5 schema or infer lost provenance from cash
+Unmarked frames retain the existing earliest-whole-year inference. After
+validation and dataset construction succeed, warn with a standard `UserWarning`
+if recognized nonidentifier inputs span multiple whole calendar years. Report
+the earliest and latest input years, the inferred earliest year, and the remedy
+of restoring a known `policyengine_uk.data_year` attribute. This notice does not
+recover provenance or change any values. Marked frames and frames without that
+annual span stay quiet; identifier, monthly and unknown-column years do not
+make the frame ambiguous for this notice.
+
+This metadata contract does not add an H5 schema or infer lost provenance from cash
 amounts, identifiers, filenames or model versions. External writers that drop
 DataFrame attributes, including CSV writers, must preserve and restore the
 source-year, ISA-income and savings-projection declarations themselves.

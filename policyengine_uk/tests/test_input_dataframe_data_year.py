@@ -5,6 +5,7 @@ case uses existing current-main inputs and a naturally calculated final award;
 the other amounts are supplied-value identities, not statutory rate oracles.
 """
 
+import warnings
 from copy import deepcopy
 
 import numpy as np
@@ -175,7 +176,8 @@ def test_a_data_clone_rebuilt_from_a_situation_has_no_origin_declaration():
 def test_an_unmarked_legacy_frame_still_infers_the_first_data_year():
     source = frame()
     assert DATA_YEAR not in source.attrs
-    simulation = load(source)
+    with pytest.warns(UserWarning, match=AMBIGUOUS_ORIGIN_WARNING):
+        simulation = load(source)
 
     assert origin(simulation) == 2024
     assert simulation.calculate("hours_worked", 2024).tolist() == [1.0]
@@ -258,8 +260,11 @@ def test_invalid_explicit_origin_metadata_is_refused(invalid, tax_benefit_system
     source = frame()
     source.attrs[DATA_YEAR] = invalid
     before = deepcopy(source.attrs)
-    with pytest.raises(ValueError, match=r"(?i)(data.?year|origin)"):
-        dataset_from_input_dataframe(source, tax_benefit_system, YEAR)
+    with warnings.catch_warnings(record=True) as notices:
+        warnings.simplefilter("always")
+        with pytest.raises(ValueError, match=r"(?i)(data.?year|origin)"):
+            dataset_from_input_dataframe(source, tax_benefit_system, YEAR)
+    assert not ambiguous_origin_notices(notices)
     assert source.attrs == before
 
 
@@ -431,7 +436,8 @@ def test_earlier_isa_only_year_still_normalizes_later_legacy_gross():
 
     # Existing unmarked import carries the earlier explicit ISA exemption
     # when normalizing the later gross amount: [200-500, 500-50].
-    reference = load(source)
+    with pytest.warns(UserWarning, match=AMBIGUOUS_ORIGIN_WARNING):
+        reference = load(source)
     ordinary = reference.calculate("savings_interest_income", YEAR)
     taxable = reference.calculate("taxable_savings_interest_income", YEAR)
     np.testing.assert_array_equal(ordinary, [-300.0, 450.0])
@@ -473,3 +479,192 @@ def test_earlier_isa_only_year_still_normalizes_later_legacy_gross():
 
     pd.testing.assert_frame_equal(declared, before)
     assert declared.attrs == attrs_before
+
+
+AMBIGUOUS_ORIGIN_WARNING = "Unmarked input DataFrame has ambiguous data-year provenance"
+
+
+def ambiguous_origin_notices(notices):
+    return [
+        notice
+        for notice in notices
+        if issubclass(notice.category, UserWarning)
+        and str(notice.message).startswith(AMBIGUOUS_ORIGIN_WARNING)
+    ]
+
+
+def test_attrs_loss_warns_without_claiming_recovered_origin():
+    original = observed()
+    original.set_input("hours_worked", 2024, [1.0])
+    assert original.calculate("state_pension", YEAR).tolist() == [9_500.0]
+    exported = original.to_input_dataframe()
+    caller_values = exported.copy(deep=True)
+    caller_attrs = deepcopy(exported.attrs)
+
+    with warnings.catch_warnings(record=True) as marked_notices:
+        warnings.simplefilter("always")
+        marked = load(exported)
+    assert not ambiguous_origin_notices(marked_notices)
+    assert origin(marked) == YEAR
+    assert marked.calculate("state_pension", YEAR).tolist() == [9_500.0]
+
+    # Remove only this declaration deterministically: pandas transform
+    # propagation varies by version, and ISA/projection metadata still applies.
+    lost = exported.copy(deep=True)
+    lost.attrs = deepcopy(exported.attrs)
+    del lost.attrs[DATA_YEAR]
+    lost_values = lost.copy(deep=True)
+    lost_attrs = deepcopy(lost.attrs)
+    with pytest.warns(UserWarning, match=AMBIGUOUS_ORIGIN_WARNING) as notices:
+        restored = Simulation(dataset=lost)
+
+    target = ambiguous_origin_notices(notices)
+    assert len(target) == 1
+    message = str(target[0].message)
+    assert "2024" in message and str(max(original.dataset.years)) in message
+    assert DATA_YEAR in message
+    # A notice exposes the legacy choice; it cannot recover the lost origin.
+    assert origin(restored) == 2024
+    assert restored.calculate("hours_worked", 2024).tolist() == [1.0]
+    assert restored.calculate("state_pension_reported", YEAR).tolist() == [9_500.0]
+    pd.testing.assert_frame_equal(exported, caller_values)
+    assert exported.attrs == caller_attrs
+    pd.testing.assert_frame_equal(lost, lost_values)
+    assert lost.attrs == lost_attrs
+
+
+@pytest.mark.parametrize("include_middle", [False, True], ids=["reverse", "middle"])
+def test_unmarked_recognized_whole_year_span_warns_once(
+    include_middle, tax_benefit_system
+):
+    entries = [
+        ("hours_worked__2026", [6.0]),
+        ("hours_worked__2024", [4.0]),
+    ]
+    if include_middle:
+        entries.insert(1, ("hours_worked__2025", [5.0]))
+    source = pd.DataFrame({"person_id__2025": [1], **dict(entries)})
+    source.attrs["caller"] = {"nested": ["leave", "alone"]}
+    caller_values = source.copy(deep=True)
+    caller_attrs = deepcopy(source.attrs)
+
+    with pytest.warns(UserWarning, match=AMBIGUOUS_ORIGIN_WARNING) as notices:
+        dataset, _, _ = dataset_from_input_dataframe(source, tax_benefit_system, YEAR)
+
+    target = ambiguous_origin_notices(notices)
+    assert len(target) == 1
+    message = str(target[0].message)
+    assert "2024" in message and "2026" in message
+    assert DATA_YEAR in message
+    assert dataset.years == ([2024, 2025, 2026] if include_middle else [2024, 2026])
+    assert dataset[2024].person.hours_worked.tolist() == [4.0]
+    assert dataset[2026].person.hours_worked.tolist() == [6.0]
+    if include_middle:
+        assert dataset[2025].person.hours_worked.tolist() == [5.0]
+    pd.testing.assert_frame_equal(source, caller_values)
+    assert source.attrs == caller_attrs
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        "marked",
+        "single-year",
+        "month-only",
+        "identifier-only",
+        "unknown-earlier-year",
+        "identifier-later-year",
+        "single-year-with-earlier-month",
+    ],
+)
+def test_no_ambiguity_notice_for_marked_or_unambiguous_frames(
+    shape, tax_benefit_system
+):
+    source = pd.DataFrame({"person_id__2025": [1], "age__2025": [71]})
+    expected_years = [2025]
+    if shape == "marked":
+        source["hours_worked__2024"] = [1.0]
+        source.attrs[DATA_YEAR] = YEAR
+    elif shape == "month-only":
+        source = pd.DataFrame(
+            {
+                "person_id__2025": [1],
+                "hours_worked__2024-01": [4.0],
+                "hours_worked__2026-01": [6.0],
+            }
+        )
+    elif shape == "identifier-only":
+        source = pd.DataFrame({"person_id__2023": [1], "person_id__2026": [1]})
+        expected_years = [2023, 2026]
+    elif shape == "unknown-earlier-year":
+        source["not_a_model_variable__2023"] = [9.0]
+    elif shape == "identifier-later-year":
+        source["person_id__2030"] = [1]
+    elif shape == "single-year-with-earlier-month":
+        source["hours_worked__2024-01"] = [4.0]
+    source.attrs["caller"] = {"nested": ["leave", "alone"]}
+    caller_values = source.copy(deep=True)
+    caller_attrs = deepcopy(source.attrs)
+
+    with warnings.catch_warnings(record=True) as notices:
+        warnings.simplefilter("always")
+        dataset, replayed, _ = dataset_from_input_dataframe(
+            source, tax_benefit_system, YEAR
+        )
+
+    assert not ambiguous_origin_notices(notices)
+    assert dataset.years == expected_years
+    for year in expected_years:
+        assert dataset[year].person.person_id.tolist() == [1]
+    if shape == "month-only":
+        assert [
+            (name, time_period, values.tolist())
+            for name, time_period, values in replayed
+        ] == [
+            ("hours_worked", "2024-01", [4.0]),
+            ("hours_worked", "2026-01", [6.0]),
+        ]
+    elif shape == "marked":
+        assert [
+            (name, time_period, values.tolist())
+            for name, time_period, values in replayed
+        ] == [("hours_worked", "2024", [1.0])]
+    pd.testing.assert_frame_equal(source, caller_values)
+    assert source.attrs == caller_attrs
+
+
+@pytest.mark.parametrize("invalid", ["isa-coverage", "group-values", "period"])
+def test_validation_error_precedes_ambiguity_notice(invalid, tax_benefit_system):
+    source = frame()
+    if invalid == "isa-coverage":
+        source["savings_interest_income__2024"] = [200.0]
+        source["individual_savings_account_interest_income__2024"] = [50.0]
+        source.attrs[ISA_CONTRACT] = {
+            "version": 1,
+            "years": {"2025": deepcopy(ADDITIVE)},
+        }
+    elif invalid == "group-values":
+        source = pd.DataFrame(
+            {
+                "person_id__2025": [1, 2],
+                "person_benunit_id__2025": [1, 1],
+                "person_household_id__2025": [1, 1],
+                "age__2025": [71, 72],
+                "hours_worked__2024": [1.0, 2.0],
+                "council_tax__2025": [1_000.0, 2_000.0],
+            }
+        )
+    else:
+        source["hours_worked__not-a-period"] = [1.0]
+    source.attrs["caller"] = {"nested": ["leave", "alone"]}
+    caller_values = source.copy(deep=True)
+    caller_attrs = deepcopy(source.attrs)
+
+    with warnings.catch_warnings(record=True) as notices:
+        warnings.simplefilter("always")
+        with pytest.raises(ValueError):
+            dataset_from_input_dataframe(source, tax_benefit_system, YEAR)
+
+    assert not ambiguous_origin_notices(notices)
+    pd.testing.assert_frame_equal(source, caller_values)
+    assert source.attrs == caller_attrs

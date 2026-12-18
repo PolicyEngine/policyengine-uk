@@ -431,6 +431,7 @@ def dataset_from_input_dataframe(
             years.setdefault(start.year, no_tables())[entity][variable] = values
         inputs.append(((variable, period_text, values), whole_year))
 
+    annual_input_years = sorted(years)
     in_other_periods = {
         variable
         for (variable, time_period, _), whole_year in inputs
@@ -489,6 +490,18 @@ def dataset_from_input_dataframe(
             datasets=[
                 dataset[year] for year in dataset.years if year in materialized_years
             ]
+        )
+    if data_year is None and len(annual_input_years) > 1:
+        earliest, latest = annual_input_years[0], annual_input_years[-1]
+        warnings.warn(
+            "Unmarked input DataFrame has ambiguous data-year provenance: "
+            f"recognized whole-year inputs span {earliest} to {latest}. "
+            f"The data year is inferred as {earliest}, the earliest whole-year "
+            "input. Restore frame.attrs['policyengine_uk.data_year'] with the "
+            "known source year before loading; column years cannot recover "
+            "that provenance.",
+            UserWarning,
+            stacklevel=2,
         )
     return dataset, replayed, identifier_inputs
 

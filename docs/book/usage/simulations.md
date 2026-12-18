@@ -281,6 +281,12 @@ A caller can explicitly declare a known source year on a frame. It must be an
 integer from 1 through 9999; malformed declarations raise an error. Without
 the attribute, the loader retains its existing inference from the earliest
 whole-year data, then identifier years or the default input year if necessary.
+After validating the frame, the loader emits a `UserWarning` when an unmarked
+frame has recognized nonidentifier inputs for more than one whole calendar year.
+The notice gives the earliest and latest years and the earliest year used for
+inference. It does not change the supplied values or identify the intended source
+year. Marked frames, frames with one annual data year, and frames with only
+monthly, identifier or unknown-column years do not trigger this notice.
 
 Preserve DataFrame attributes when serializing or transforming an exported
 frame. CSV and other formats that discard `attrs` do not retain this declaration
