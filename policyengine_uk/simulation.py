@@ -34,6 +34,11 @@ from policyengine_core.tools.hugging_face import (
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
+from policyengine_uk.utils.uc_reclaim import (
+    RECLAIM_VARIABLES,
+    check_reclaim_input,
+    check_reclaim_start,
+)
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
     uk_fiscal_year_period,
@@ -50,6 +55,7 @@ from policyengine_uk.data.entity_contract import (
     align_years,
     _check_int32,
     check_entity_tables,
+    identifier_positions,
     whole_identifiers,
 )
 from policyengine_uk.utils.entity_ids import (
@@ -998,12 +1004,16 @@ class Simulation(CoreSimulation):
         self._capture_cgt_supplied_inputs()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
+        # Flat situations, data frames and later edits bypass
+        # preprocess_situation.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_input(period)
         if variable_name in REGISTERED_DRAW_NAMES:
             # Before core stores anything: never during a calculation, and
             # never over a value calculated from an earlier state.
             check_new_draw_input(self, variable_name)
         elif variable_name == STUDENT_LOAN_TAKE_UP:
-            # Before core casts the values: a missing value would load as True.
+            # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
         self._forget_partial_firm_input(variable_name, period)
         # What is set here is supplied, even a value equal to the model's own,
@@ -2368,7 +2378,10 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Load all variable values
+        # Match payroll reports on the original IDs. Core stores only their
+        # low 32 bits, and casting a large float directly can lose even those.
+        payroll = "employment_income_tax_paid"
+        payroll_ids = {}
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -2382,18 +2395,39 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
-                if variable in ENTITY_ID_VARIABLES and time_period == first_time_period:
-                    # The identifiers build_from_ids checked, as whole
-                    # numbers, so the export stores the 32-bit values the
-                    # collision check checked.
-                    values = whole_identifiers(
-                        variable, values, period_(first_time_period).start.year
-                    )
+                if variable in ENTITY_ID_VARIABLES and (
+                    time_period == first_time_period
+                    or (variable == "person_id" and payroll in data)
+                ):
+                    period = period_(time_period)
+                    values = whole_identifiers(variable, values, period.start.year)
+                    if variable == "person_id":
+                        payroll_ids[period] = values
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
         self.input_variables = self.get_known_variables()
         self.dataset = dataset
+
+        # The export below only sees the first year. Keep the reports Core
+        # actually stored, so a later report neither disappears nor causes
+        # the first year's default to become a supplied input.
+        reports = {}
+        if payroll in self.input_variables:
+            self.input_variables.remove(payroll)
+            holder = self.get_holder(payroll)
+            base_ids = payroll_ids[period_(first_time_period)]
+            for period in holder.get_input_periods(self.branch_name):
+                report = holder.get_array(period, self.branch_name)
+                # The rebuild keeps the first year's people. Only a period
+                # without stored IDs implicitly uses their original order.
+                ids = payroll_ids.get(period)
+                if ids is not None and ids is not base_ids:
+                    positions = identifier_positions(ids, base_ids)
+                    report = np.where(
+                        positions >= 0, report[positions], holder.variable.default_value
+                    )
+                reports[period] = report
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2402,9 +2436,16 @@ class Simulation(CoreSimulation):
             savings_income_projection=savings_income_projection,
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+        for year in multi_year_dataset.years:
+            report = reports.pop(period_(year), None)
+            if report is not None:
+                multi_year_dataset[year].person[payroll] = report
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
+        # Reports outside the projection horizon still apply in their own year.
+        for period, report in reports.items():
+            self.set_input(payroll, period, report)
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
@@ -2905,6 +2946,10 @@ class Simulation(CoreSimulation):
 
         period = period_(period)
 
+        # A cache hit in Core can bypass both formula and period validation.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
+
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:
             holder = self.get_holder(variable_name)
@@ -2982,7 +3027,16 @@ class Simulation(CoreSimulation):
             return self.map_result(raw, entity, map_to)
         return raw
 
+    def get_array(self, variable_name: str, period: Period):
+        # Core's cache drops the day, so 15 July would read July's value.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
+        return super().get_array(variable_name, period)
+
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
+        # Core splits the period into months starting on the first.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_add")
         with calculation():
