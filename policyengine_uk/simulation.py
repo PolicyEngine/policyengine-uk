@@ -21,12 +21,6 @@ from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.simulations.simulation import _uprating_index_value
 
-try:
-    # How core's clone shares cached arrays with a branch (policyengine-core
-    # 3.32.27 and later), as in utils/subsample.py.
-    from policyengine_core.simulations.simulation import _branch_clone
-except ImportError:  # pragma: no cover - a core without shared clones
-    _branch_clone = None
 from policyengine_core.tools.hugging_face import (
     download_huggingface_dataset,
     parse_hf_url,
@@ -47,7 +41,6 @@ from policyengine_uk.utils.parameters import (
 # PolicyEngine UK imports
 from policyengine_uk.data.dataset_schema import (
     check_firm_table_columns,
-    has_formula,
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
@@ -309,31 +302,6 @@ def _current_law_uprating_fingerprint(capital_gains_projection) -> str:
     return _current_law_uprating_fingerprints[key]
 
 
-def _root_population_keys(simulation) -> list:
-    """Keys of ``simulation``'s root populations (the firm's): those that are
-    neither its system's person population nor one of its group populations.
-
-    policyengine-core knows only people and groups of people, so its
-    ``clone`` and ``_bind_to_tax_benefit_system`` leave these out; the UK
-    ``Simulation`` handles them itself."""
-    system = simulation.tax_benefit_system
-    populations = getattr(simulation, "populations", None) or {}
-    if system is None:
-        return []
-    own = {system.person_entity.key, *system.group_entity_keys}
-    return [key for key in populations if key not in own]
-
-
-def _root_entity(system, key):
-    """The entity of ``system`` with ``key``. A cloned system copies its
-    ``entities`` apart from its person and group entities, so look it up
-    there."""
-    for entity in system.entities:
-        if entity.key == key:
-            return entity
-    return None
-
-
 def _with_firm_ids(table):
     """``table``, a firm table, with a ``firm_id`` column: a table without
     one numbers its firms 0, 1, ... in the order it gives them, as
@@ -343,22 +311,39 @@ def _with_firm_ids(table):
     return table.assign(**{FIRM_ID_VARIABLE: np.arange(len(table))})
 
 
-def _supplied_firm_masks(firms: dict, default_period) -> dict:
-    """``{(variable, period): mask}`` for a situation's ``firms`` entry: which
-    firms, in order, give each variable for each period."""
-    masks = {}
-    for index, inputs in enumerate(firms.values()):
-        for variable, values in inputs.items():
-            if not isinstance(values, dict):
-                values = {default_period: values}
-            for period, value in values.items():
-                if value is None:
-                    continue
-                mask = masks.setdefault(
-                    (variable, period_(period)), np.zeros(len(firms), dtype=bool)
-                )
-                mask[index] = True
-    return masks
+def firm_table_data_year(dataset) -> int | None:
+    """The year a dataset's firm table loads for, if it declares that the
+    table loads once (``firm_projection``), or None to load every year's.
+
+    Every year must give the same declaration, for the dataset's first
+    year."""
+    declarations = {
+        year: dataset[year].firm_projection
+        for year in dataset.years
+        if dataset[year].firm is not None
+    }
+    found = {
+        None if value is None else tuple(sorted(value.items()))
+        for value in declarations.values()
+    }
+    if len(found) > 1:
+        raise ValueError(
+            "Every year of the dataset must give the same firm_projection "
+            "declaration, or none."
+        )
+    declaration = next(iter(declarations.values()), None)
+    if declaration is None:
+        return None
+    data_year = declaration["data_year"]
+    if data_year != dataset.years[0]:
+        # Core grows inputs forward only, so the years before the data year
+        # would hold defaults.
+        raise ValueError(
+            f"The dataset declares that its firm table is for {data_year}, "
+            f"but its first year is {dataset.years[0]}. A firm table that "
+            "loads once must be for the dataset's first year."
+        )
+    return data_year
 
 
 def _check_firm_tables(dataset, system) -> None:
@@ -370,6 +355,7 @@ def _check_firm_tables(dataset, system) -> None:
     with_firms = [year for year in dataset.years if dataset[year].firm is not None]
     if not with_firms:
         return
+    declared = firm_table_data_year(dataset)
     without = [year for year in dataset.years if year not in with_firms]
     if without:
         raise ValueError(
@@ -380,7 +366,7 @@ def _check_firm_tables(dataset, system) -> None:
         )
     for year in with_firms:
         table = dataset[year].firm
-        check_firm_table_columns(table, system)
+        check_firm_table_columns(table, system, declared=declared is not None)
         ids = pd.Index(
             whole_identifiers(
                 FIRM_ID_VARIABLE, _with_firm_ids(table)[FIRM_ID_VARIABLE], year
@@ -395,33 +381,12 @@ def _check_firm_tables(dataset, system) -> None:
         _check_int32(FIRM_ID_VARIABLE, ids.to_numpy(), year)
         if year == with_firms[0]:
             first_ids = ids
-        _firm_table_in_population_order(table, first_ids)
-
-
-def _firm_table_in_population_order(table, firm_ids):
-    """``table``, a year's firm table, with its rows in the order of the firm
-    population's ``firm_ids`` (the first year's order), or None if there is
-    no table. A table without ``firm_id`` numbers its firms 0, 1, ... .
-
-    Each year's table must give exactly the first year's firms: the
-    population is built from the first year, so a later year's extra or
-    missing firms would otherwise be dropped or left without inputs.
-    ``_check_firm_tables`` has checked that each gives a firm once."""
-    if table is None:
-        return None
-    table = _with_firm_ids(table)
-    ids = table[FIRM_ID_VARIABLE].to_numpy()
-    firm_ids = np.asarray(firm_ids)
-    if np.array_equal(ids, firm_ids):
-        return table
-    position = pd.Series(np.arange(len(ids)), index=ids)
-    if set(ids.tolist()) != set(firm_ids.tolist()):
-        raise ValueError(
-            "Each year's firm table must give the same firms, each once, as "
-            f"the first year's: the first year gives {len(firm_ids)} firm(s), "
-            f"this table {len(ids)} row(s) with different firm ids."
-        )
-    return table.iloc[position.loc[firm_ids].to_numpy()]
+        elif set(ids.tolist()) != set(first_ids.tolist()):
+            raise ValueError(
+                "Each year's firm table must give the same firms, each once, as "
+                f"the first year's: the first year gives {len(first_ids)} firm(s), "
+                f"the table for {year} {len(ids)} row(s) with different firm ids."
+            )
 
 
 def _core_dataset_firm_ids(data, system):
@@ -535,10 +500,6 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
-    # Firm inputs that some firms supply and others do not: {(variable,
-    # period): (which firms supply it, the full array)}. Each population
-    # build gives the simulation its own dictionary; this one stays empty.
-    _partial_firm_inputs: Dict[Tuple[str, Period], Tuple[np.ndarray, np.ndarray]] = {}
 
     def __init__(
         self,
@@ -885,16 +846,6 @@ class Simulation(CoreSimulation):
         except KeyError:
             raise AttributeError("_user_input_keys") from None
 
-    def _forget_partial_firm_input(self, variable: str, period=None) -> None:
-        """Forget the values some firms supplied for ``variable``, for
-        ``period`` or for every period: an input for all of them replaces
-        them, or the values were deleted."""
-        if period is not None:
-            period = period_(period)
-        for key in list(self._partial_firm_inputs):
-            if key[0] == variable and period in (None, key[1]):
-                del self._partial_firm_inputs[key]
-
     def delete_arrays(self, variable: str, period: Period = None) -> None:
         refresh = False
         if (
@@ -915,7 +866,6 @@ class Simulation(CoreSimulation):
         finally:
             if holder is not None and stored_before != holder._stored_keys():
                 self._external_input_change_pending = True
-        self._forget_partial_firm_input(variable, period)
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
@@ -954,11 +904,7 @@ class Simulation(CoreSimulation):
             if name in CGT_DATASET_INPUTS
         }
         # Take a copy of what another simulation made, so that neither changes
-        # the other's values or records. The firms bring what some of them
-        # supplied for the variables the others leave to a formula or default.
-        firms_from = getattr(populations.get("firm"), "simulation", None)
-        partial = getattr(firms_from, "_partial_firm_inputs", {})
-        self._partial_firm_inputs = dict(partial)
+        # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         self.__dict__.pop("_state_pension_split_decisions", None)
@@ -1003,7 +949,11 @@ class Simulation(CoreSimulation):
             self._cgt_warned_unused = False
         self._capture_cgt_supplied_inputs()
 
-    def set_input(self, variable_name: str, period: Period, value) -> None:
+    def set_input(
+        self, variable_name: str, period: Period, value, supplied=None
+    ) -> None:
+        # ``supplied`` marks the records that supply the value (core's
+        # partial inputs); the others take the formula or the default.
         # Flat situations, data frames and later edits bypass
         # preprocess_situation.
         if variable_name in RECLAIM_VARIABLES:
@@ -1015,7 +965,6 @@ class Simulation(CoreSimulation):
         elif variable_name == STUDENT_LOAN_TAKE_UP:
             # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
-        self._forget_partial_firm_input(variable_name, period)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
         # stores a value for, and only those. set_model_value records its
@@ -1050,7 +999,10 @@ class Simulation(CoreSimulation):
                 else nullcontext(stored)
             )
             with recording as stored:
-                super().set_input(variable_name, period, value)
+                if supplied is None:
+                    super().set_input(variable_name, period, value)
+                else:
+                    super().set_input(variable_name, period, value, supplied=supplied)
         finally:
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
@@ -1068,157 +1020,8 @@ class Simulation(CoreSimulation):
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
         hold_identifiers_in(self, variable_name, period)
 
-    def _bind_to_tax_benefit_system(self) -> None:
-        """Bind every population to this simulation's system, as core does,
-        including the root (firm) populations core does not know.
-
-        Core binds the person and group populations, and raises for any
-        other. Take the root populations out while it runs, then bind each
-        to the system's entity of its key and each of its holders to the
-        system's variable, dropping holders (and their input records) for
-        variables the system does not have in that entity, as core does for
-        the others."""
-        roots = _root_population_keys(self)
-        if not roots:
-            super()._bind_to_tax_benefit_system()
-            return
-        populations = self.populations
-        taken = {key: populations.pop(key) for key in roots}
-        try:
-            super()._bind_to_tax_benefit_system()
-        finally:
-            populations.update(taken)
-        system = self.tax_benefit_system
-        variables = system.variables
-        dropped = set()
-        for key, population in taken.items():
-            entity = _root_entity(system, key)
-            if entity is not None:
-                population.entity = entity
-            for name, holder in list(population._holders.items()):
-                variable = variables.get(name)
-                if (
-                    variable is None
-                    or variable.entity.key != key
-                    or (variable.definition_period == ETERNITY)
-                    != holder._memory_storage.is_eternal
-                ):
-                    del population._holders[name]
-                    dropped.add(name)
-                else:
-                    holder.variable = variable
-        if not dropped:
-            return
-        user_input_keys = getattr(self, "_user_input_keys", None)
-        if user_input_keys is not None and any(
-            key[0] in dropped for key in user_input_keys
-        ):
-            self._user_input_keys = {
-                key for key in user_input_keys if key[0] not in dropped
-            }
-        input_variables = getattr(self, "input_variables", None)
-        if input_variables is not None and any(
-            name in dropped for name in input_variables
-        ):
-            self.input_variables = [
-                name for name in input_variables if name not in dropped
-            ]
-
-    @contextmanager
-    def _exporting_people_only(self):
-        """While core exports one row (or list entry) per person, leave out
-        the variables of root (firm) populations: firms are not people, and
-        their values do not map to them."""
-        roots = set(_root_population_keys(self))
-        variables = self.tax_benefit_system.variables
-        exportable = self._get_exportable_input_periods
-
-        def periods(variable_name, include_computed_variables):
-            if variables[variable_name].entity.key in roots:
-                return []
-            return exportable(variable_name, include_computed_variables)
-
-        # Restore whatever was there before (an instance override from an
-        # enclosing call, or none), so nested exports leave it as found.
-        missing = object()
-        previous = self.__dict__.get("_get_exportable_input_periods", missing)
-        self._get_exportable_input_periods = periods
-        try:
-            yield
-        finally:
-            if previous is missing:
-                del self._get_exportable_input_periods
-            else:
-                self._get_exportable_input_periods = previous
-
-    def _to_person_dataframe(self, get_periods, include_computed_variables=False):
-        roots = set(_root_population_keys(self))
-        variables = self.tax_benefit_system.variables
-
-        def periods(variable_name):
-            if variables[variable_name].entity.key in roots:
-                return []
-            return get_periods(variable_name)
-
-        return super()._to_person_dataframe(
-            periods, include_computed_variables=include_computed_variables
-        )
-
-    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
-        """Export the inputs as core does, one entry per person, leaving out
-        firm variables (firms are not people)."""
-        with self._exporting_people_only():
-            return super().to_input_dict(
-                include_computed_variables=include_computed_variables
-            )
-
-    def map_result(self, values, source_entity: str, target_entity: str, how=None):
-        """Map values between entities, as core does. A root (firm)
-        population has no members, so its values map only to itself: core
-        would route a firm-to-person mapping back through itself without
-        end."""
-        if source_entity != target_entity:
-            roots = set(_root_population_keys(self))
-            if source_entity in roots or target_entity in roots:
-                raise ValueError(
-                    f"Cannot map values from {source_entity} to {target_entity}: "
-                    "firms have no members, so firm values do not map to "
-                    "people or households, or the reverse."
-                )
-        return super().map_result(values, source_entity, target_entity, how=how)
-
     def clone(self, *args, **kwargs) -> "Simulation":
-        # Core's clone shares cached arrays when ``get_branch`` (or a
-        # subsample's baseline copy) announced it, and marks the request
-        # used; read it first, so the firm population shares them too.
-        request = _branch_clone.get() if _branch_clone is not None else None
-        share_arrays = (
-            request is not None and request.pending and request.simulation is self
-        )
         clone = super().clone(*args, **kwargs)
-        clone._partial_firm_inputs = dict(self._partial_firm_inputs)
-        # Core copies only the person and group populations, and the copy of
-        # this simulation's attributes left the firm shortcut pointing at
-        # this simulation's population. Give the clone its own copy, bound
-        # to the clone's system.
-        for key in _root_population_keys(self):
-            # The patched core clone (policyengine_uk.tax_benefit_system)
-            # has already given the clone its own copy, bound to it.
-            existing = clone.populations.get(key)
-            if (
-                existing is not None
-                and existing is not self.populations[key]
-                and getattr(existing, "simulation", None) is clone
-            ):
-                setattr(clone, key, existing)
-                continue
-            sharing = {"share_arrays": True} if share_arrays else {}
-            population = self.populations[key].clone(clone, **sharing)
-            entity = _root_entity(clone.tax_benefit_system, key)
-            if entity is not None:
-                population.entity = entity
-            clone.populations[key] = population
-            setattr(clone, key, population)
         clone._construction_reform_state = copy.deepcopy(
             getattr(self, "_construction_reform_state", None)
         )
@@ -1901,13 +1704,16 @@ class Simulation(CoreSimulation):
         self._external_input_change_pending = False
 
     def get_known_variables(self):
+        """The variables with a stored value, or an input some records
+        supplied and the others leave to the formula (a partial input)."""
         variables = []
         for variable in self.tax_benefit_system.variables:
-            if len(self.get_holder(variable).get_known_periods()) > 0:
+            holder = self.get_holder(variable)
+            if holder.get_known_periods() or holder.get_partial_input_periods(
+                self.branch_name
+            ):
                 variables.append(variable)
-        return variables + [
-            name for name in self._partial_formula_inputs() if name not in variables
-        ]
+        return variables
 
     def apply_parameter_changes(self, changes: dict):
         """Rebuild the parameters with ``Scenario.parameter_changes``.
@@ -1978,34 +1784,12 @@ class Simulation(CoreSimulation):
 
         # A copy: the caller's situation also builds a reform's baseline.
         situation = dict(situation)
-        firms = situation.pop("firms", None)
-        variables = self.tax_benefit_system.variables
-        root_inputs = sorted(
-            name
-            for name in situation
-            if name in variables
-            and variables[name].entity.key in _root_population_keys(self)
-        )
-        if root_inputs:
-            raise ValueError(
-                "A situation gives firms through its 'firms' entry, "
-                "{name: {variable: value}}, not as variables of its own: "
-                f"{', '.join(root_inputs)}."
-            )
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
-        if firms is not None and not situation:
-            # Firms alone: no people, benefit units or households.
-            builder.build_default_simulation(self.tax_benefit_system, 0, self)
-            self.input_variables = []
-        else:
-            builder.build_from_dict(self.tax_benefit_system, situation, self)
+        # Core builds the ``firms`` entry's firms too (a root entity), with or
+        # without people.
+        builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
-        # Core's builder knows only people and their groups, and its
-        # variable-only route gives every population, the firm's included,
-        # one record per person. A situation's firms come from its ``firms``
-        # entry alone.
-        self._build_firms_from_situation(firms or {})
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
@@ -2016,92 +1800,6 @@ class Simulation(CoreSimulation):
         # defaults there, a value core never stored (a later year holds the
         # input), so its record was never shown; the caller calculated nothing.
         self._forget_cgt_default_records(period=self.default_input_period)
-
-    def _build_firms_from_situation(self, firms: Dict) -> None:
-        """Give the firm population the firms of a situation's ``firms``
-        entry, and their inputs."""
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )
-
-        population = self.populations["firm"]
-        population.count = 0
-        population.ids = []
-        for holder in population._holders.values():
-            holder.delete_arrays()
-        population._holders = {}
-        if not firms:
-            return
-        builder = SimulationBuilder()
-        builder.default_period = self.default_input_period
-        builder.add_person_entity(population.entity, firms)
-        # Core fills a variable's whole array with its default as soon as one
-        # firm gives a value. Keep which firms gave it, and take the arrays of
-        # variables with a formula out of the buffer, so that the other firms
-        # run the formula (see ``_cache_result``).
-        variables = self.tax_benefit_system.variables
-        masks = _supplied_firm_masks(firms, self.default_input_period)
-        partial = {key: mask for key, mask in masks.items() if not mask.all()}
-        for (name, period), mask in partial.items():
-            if has_formula(variables[name]):
-                values = builder.input_buffer[name].pop(str(period))
-                if not builder.input_buffer[name]:
-                    del builder.input_buffer[name]
-                self._partial_firm_inputs[(name, period)] = (mask, values)
-                continue
-            # Without a formula, a firm that leaves the period out takes the
-            # default, where its own earlier value would otherwise carry over.
-            for (other, earlier), gave in masks.items():
-                if other != name or not earlier.start < period.start:
-                    continue
-                if (gave & ~mask).any():
-                    firm = list(firms)[int(np.argmax(gave & ~mask))]
-                    raise ValueError(
-                        f"Another firm gives {name} for {period}, so give it "
-                        f"for {firm} too: {firm} gives it for {earlier}, and "
-                        "would otherwise take the default, not that value."
-                    )
-            self._partial_firm_inputs[(name, period)] = (
-                mask,
-                builder.input_buffer[name][str(period)],
-            )
-        builder.finalize_variables_init(population)
-        known = set(self.input_variables or ())
-        self.input_variables = (
-            list(self.input_variables or ())
-            + [
-                name
-                for name, holder in population._holders.items()
-                if name not in known and holder.get_known_periods()
-            ]
-            + [
-                name
-                for name in self._partial_formula_inputs()
-                if name not in known and not self.get_holder(name).get_known_periods()
-            ]
-        )
-
-    def _partial_formula_inputs(self) -> list:
-        """The firm variables with a formula that some firms supply, for any
-        period, and others leave to the formula."""
-        return sorted(
-            {
-                name
-                for name, _ in self._partial_firm_inputs
-                if has_formula(self.tax_benefit_system.variables[name])
-            }
-        )
-
-    def _cache_result(self, holder, array, period, input_state):
-        """Cache a calculated value as core does, after putting back the
-        values that some firms supplied for a variable the others leave to
-        its formula. Core calls this last, after ``defined_for``, so a
-        supplied value stands wherever one supplied by every firm would."""
-        partial = self._partial_firm_inputs.get((holder.variable.name, period))
-        if partial is not None:
-            mask, values = partial
-            array = np.where(mask, values, array).astype(array.dtype)
-        return super()._cache_result(holder, array, period, input_state)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2516,6 +2214,10 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = dataset.savings_income_projection
 
         # Load variable values for all years
+        firm_data_year = firm_table_data_year(dataset)
+        self._firm_projection = (
+            None if firm_data_year is None else dataset[firm_data_year].firm_projection
+        )
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
@@ -2533,31 +2235,24 @@ class Simulation(CoreSimulation):
                         # does, the one the collision check checked.
                         values = whole_identifiers(variable, values, year)
                     self.set_input(variable, year, values)
-            firm_table = _firm_table_in_population_order(
-                dataset[year].firm, self.populations["firm"].ids
-            )
-            if firm_table is not None:
-                for variable in firm_table.columns:
-                    if variable not in self.tax_benefit_system.variables:
-                        continue
-                    values = firm_table[variable].to_numpy()
-                    if variable == FIRM_ID_VARIABLE:
-                        # As for the household-side identifiers above.
-                        values = whole_identifiers(variable, values, year)
-                    missing = pd.isna(values)
-                    if missing.any() and has_formula(
-                        self.tax_benefit_system.variables[variable]
-                    ):
-                        # Not supplied for these firms: they run the formula.
-                        if not missing.all():
-                            self._partial_firm_inputs[(variable, period_(year))] = (
-                                ~missing,
-                                np.where(missing, 0, values).astype(
-                                    self.tax_benefit_system.variables[variable].dtype
-                                ),
-                            )
-                        continue
-                    self.set_input(variable, year, values)
+            if dataset[year].firm is not None and firm_data_year in (None, year):
+                # Core matches the rows to the firms by firm_id, and leaves a
+                # variable's missing values to its formula. Store the whole
+                # numbers the contract checked, as for the household side.
+                # A table declared to load once loads for its data year only:
+                # core grows its inputs to later years by their uprating
+                # (policyengine_uk.data.firm_projection).
+                table = _with_firm_ids(dataset[year].firm)
+                table = table.assign(
+                    **{
+                        FIRM_ID_VARIABLE: whole_identifiers(
+                            FIRM_ID_VARIABLE, table[FIRM_ID_VARIABLE], year
+                        )
+                    }
+                )
+                # A missing value is a firm that did not supply the variable:
+                # its formula, or its default, gives it.
+                self.set_inputs_from_table("firm", table, year, missing="not_supplied")
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -2608,7 +2303,6 @@ class Simulation(CoreSimulation):
         self._cgt_warned_unused = False
         self._isa_income_contracts = {}
         self._savings_income_projection = None
-        self._partial_firm_inputs = {}
 
     def build_from_ids(
         self,
@@ -2690,7 +2384,7 @@ class Simulation(CoreSimulation):
         builder.declare_entity("benunit", np.unique(benunit_id))
         builder.declare_entity("household", np.unique(household_id))
         if firm_id is not None:
-            builder.declare_entity("firm", np.asarray(firm_id))
+            builder.declare_root_entity("firm", np.asarray(firm_id))
 
         # Link persons to benefit units and households
         builder.join_with_persons(
@@ -2766,11 +2460,6 @@ class Simulation(CoreSimulation):
         Returns:
             This simulation, subsampled.
         """
-        if self.populations["firm"].count > 0:
-            raise NotImplementedError(
-                "Cannot subsample a simulation with firms: the subsample draws "
-                "households, and firms are not members of households."
-            )
         # Subsampling keeps one genuine input per period on each simulation
         # and its baselines. The rebuilt holder may store it in a new tier.
         origins = []

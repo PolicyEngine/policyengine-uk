@@ -13,6 +13,7 @@ class firm_sba_special_tax_site_cost_brought_forward(Variable):
         "cost brought forward."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP
     default_value = 0

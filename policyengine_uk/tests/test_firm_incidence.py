@@ -24,7 +24,7 @@ CT_REFORM = {"gov.hmrc.corporation_tax.main_rate": {"2020-01-01.2035-12-31": 0.3
 # business rates 43.2p small and 48p standard multipliers, small business rate
 # relief in full up to a rateable value of 12,000; VAT 20%, registration above
 # 90,000 of taxable turnover.
-FIRMS = {
+FIRM_INPUTS = {
     # A single-director company: no Employment Allowance.
     "consultancy": {
         "firm_is_single_director_company": True,
@@ -52,6 +52,12 @@ FIRMS = {
         "firm_standard_rated_supplies": 500_000,
         "firm_input_vat": 40_000,
     },
+}
+# Given for YEAR itself: an input given for another year grows to YEAR by its
+# index (its uprating).
+FIRMS = {
+    name: {variable: {YEAR: value} for variable, value in inputs.items()}
+    for name, inputs in FIRM_INPUTS.items()
 }
 
 EXPECTED = {

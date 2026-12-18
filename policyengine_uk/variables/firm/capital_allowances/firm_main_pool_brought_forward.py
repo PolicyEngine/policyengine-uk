@@ -7,5 +7,6 @@ class firm_main_pool_brought_forward(Variable):
     label = "Firm main pool brought forward"
     documentation = "Tax written-down value of the main pool of plant and machinery brought forward from the previous year, including first-year allowance balances carried into the pool."
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP

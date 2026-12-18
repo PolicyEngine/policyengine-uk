@@ -15,6 +15,7 @@ class firm_rd_staff_paye_nic(Variable):
         "members. Used only when firm_rdec_paye_nic_cap_supplied is true."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.average_earnings"
     hidden_input = True
     unit = GBP
     default_value = 0

@@ -119,6 +119,7 @@ def filter_dataset(
         firm=new_dataset.firm,
         fiscal_year=year,
         energy_price_basis=new_dataset.energy_price_basis,
+        firm_projection=new_dataset.firm_projection,
         isa_income_contract=new_dataset.isa_income_contract,
         savings_income_projection=new_dataset.savings_income_projection,
     )

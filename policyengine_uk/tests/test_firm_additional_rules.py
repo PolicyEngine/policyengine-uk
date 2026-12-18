@@ -522,14 +522,24 @@ def test_a_first_year_allowance_reform_keeps_its_dates():
 
 def prior_year_firms(**firms) -> dict:
     """A situation of firms: 100 workers on a paybill of 1.6 million in
-    2024-25, with each firm's own inputs on top."""
-    return {
-        "firms": {
-            name: {"firm_paybill": {2024: 1_600_000}, "firm_employees": {2024: 100}}
-            | inputs
-            for name, inputs in firms.items()
-        }
+    2024-25, with each firm's own inputs on top. A firm that leaves out an
+    input another firm gives for a year gives None (null) for it, so it does
+    not supply it: the formula runs for it, or without one it takes the
+    default and counts as not supplied (``supplied_for_firms``)."""
+    situation = {
+        name: {"firm_paybill": {2024: 1_600_000}, "firm_employees": {2024: 100}}
+        | inputs
+        for name, inputs in firms.items()
     }
+    variables = {variable for inputs in situation.values() for variable in inputs}
+    for variable in variables:
+        years = {
+            year for inputs in situation.values() for year in inputs.get(variable, {})
+        }
+        for inputs in situation.values():
+            given = inputs.get(variable, {})
+            inputs[variable] = dict.fromkeys(years - set(given)) | given
+    return {"firms": situation}
 
 
 PRIOR_YEAR_PAYROLL = {
@@ -620,7 +630,9 @@ def test_this_years_supplied_contributions_estimate_last_years():
     gross = {"firm_employer_ni_before_allowance": {2024: 120_000}}
     earnings = {"firm_class_1_earnings_above_secondary_threshold": {2024: 800_000}}
     situation = prior_year_firms(payroll=gross, earnings=gross | earnings)
-    situation["firms"]["alone"] = gross
+    situation["firms"]["alone"] = gross | {
+        "firm_class_1_earnings_above_secondary_threshold": {2024: None}
+    }
     for reform in (None, {f"{SECONDARY_SCALE}.rate": {"2024": 0.2}}):
         simulation = Simulation(situation=situation, reform=reform)
         assert simulation.calculate(
@@ -689,21 +701,33 @@ def test_other_changes_this_year_leave_the_prior_year_estimate_alone(
 
 
 def test_the_prior_year_estimate_flag_follows_the_limit_and_the_data():
-    # No limit in 2019-20 or 2025-26. 2020-21 has last year's payroll;
-    # 2021-22 does not.
+    # No limit in 2019-20 or 2025-26. The first firm supplies its 2019-20
+    # payroll, which grows to 2020-21, so last year's payroll rests on
+    # supplied data in 2020-21 and 2021-22. The second supplies payroll from
+    # 2021-22 only (null before), so it rests on the estimate in both.
     simulation = Simulation(
         situation={
             "firms": {
-                "firm": {
-                    "firm_paybill": {2019: 1_600_000},
-                    "firm_employees": {2019: 100},
-                }
+                "early": {
+                    "firm_paybill": {2019: 1_600_000, 2021: None},
+                    "firm_employees": {2019: 100, 2021: None},
+                },
+                "late": {
+                    "firm_paybill": {2019: None, 2021: 1_600_000},
+                    "firm_employees": {2019: None, 2021: 100},
+                },
             }
         }
     )
-    for year, expected in ((2019, False), (2020, False), (2021, True), (2025, False)):
+    expected = {
+        2019: [False, False],
+        2020: [False, True],
+        2021: [False, True],
+        2025: [False, False],
+    }
+    for year, flags in expected.items():
         estimated = simulation.calculate("firm_prior_year_liabilities_estimated", year)
-        assert estimated.tolist() == [expected], year
+        assert estimated.tolist() == flags, year
 
 
 def test_a_rate_rise_last_year_too_moves_the_prior_year_test():
