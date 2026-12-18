@@ -71,12 +71,16 @@ processor selects the rate at 30 April and exposes it at the tax year's January
 label. It does not blend weeks at different rates.
 
 [HMRC's Budget 2026 Annex A](https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#child-benefit-and-guardians-allowance)
-announces £23.75 a week for 2027–28: 52 child-weeks give £1,235. The parameter
-records this amount at 30 April 2027 as the model's annual reference date,
-not a statutory commencement date or an enacted 2027 uprating order. Rates
-from 2028 are projections using `gov.benefit_uprating_cpi`, which follows the
-previous September's CPI. They do not extend verified statutory coverage
-beyond 2026.
+announces £23.75 a week for 2027–28.
+[HMRC's deposited rates table](https://data.parliament.uk/DepositedPapers/Files/DEP2026-0642/2026-10-27_HMRC_Benefit_Uprating_-_for_HoC_Library.pdf#page=1)
+proposes this weekly rate from 12 April 2027, and
+[HMRC's rates and allowances table](https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance)
+labels 2027–28 provisional. The raw parameter records the announced date;
+no enacted 2027 uprating order is cited. The annual processor still selects
+£23.75 at 30 April 2027 and exposes it at the January 2027 label, so 52
+child-weeks give £1,235. Rates from 2028 are projections using
+`gov.benefit_uprating_cpi`, which follows the previous September's CPI.
+They do not extend verified statutory coverage beyond 2026.
 
 Positive computed exposure before 2024 still requires authoritative direct
 cash. Direct cash, including zero, remains authoritative in every year. A

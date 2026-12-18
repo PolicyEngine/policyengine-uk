@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
+from policyengine_core.parameters import ParameterNode
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
@@ -388,9 +389,9 @@ def test_enacted_dates_announced_rate_and_annual_labels():
         "2024-04-08": 21.75,
         "2025-04-07": 22.10,
         "2026-04-06": 22.95,
-        # Annual model reference date for the announced 2027–28 rate,
-        # not a claimed statutory commencement date.
-        "2027-04-30": 23.75,
+        # HMRC proposes this provisional rate from 12 April 2027.
+        # No enacted 2027 uprating order is cited.
+        "2027-04-12": 23.75,
     }
     assert rates["metadata"]["uprating"] == "gov.benefit_uprating_cpi"
     cap = yaml.safe_load((MODEL / "parameters/gov/dwp/benefit_cap.yaml").read_text())
@@ -556,3 +557,23 @@ def test_future_computed_cash_projects_from_the_announced_2027_rate(year):
     assert weekly_rate == pytest.approx(expected_weekly_rate, abs=1e-3)
     cash = simulation.calculate("guardians_allowance", year)
     np.testing.assert_allclose(cash, [52 * expected_weekly_rate, 0], rtol=0, atol=0.01)
+
+
+def test_announced_2027_rate_keeps_native_raw_date_boundary():
+    """SI 2026/232 gives £22.95; HMRC DEP2026-0642 p1 proposes 12 April 2027."""
+    raw = ParameterNode(directory_path=str(MODEL / "parameters"))
+    rate = raw.gov.hmrc.guardians_allowance.weekly_rate
+    for date, expected_rate in [
+        ("2027-04-05", 22.95),
+        ("2027-04-11", 22.95),
+        ("2027-04-12", 23.75),
+        ("2027-04-29", 23.75),
+    ]:
+        assert rate(date) == expected_rate
+
+
+def test_announced_2027_rate_uses_existing_annual_fiscal_labels():
+    """The annual processor uses £23.75 throughout model year 2027."""
+    system = CountryTaxBenefitSystem()
+    for date in ["2027-04-05", "2027-04-11", "2027-04-12", "2027-04-29"]:
+        assert system.parameters(date).gov.hmrc.guardians_allowance.weekly_rate == 23.75
