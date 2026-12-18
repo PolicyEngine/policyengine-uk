@@ -1,0 +1,69 @@
+# Land Transaction Tax paid by firms on non-residential land in Wales (SI
+# 2018/128 Schedule, Table 3: 0% to £225,000, 1% to £250,000, 5% to
+# £1 million, 6% above; Table 4 on lease NPV: 0% to £225,000, 1% to
+# £2 million, 2% above, both from 22 December 2020).
+- name: Case 1, purchases either side of the 6% band, a lease and both together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_non_residential_consideration: [1_000_000, 1_500_000, 0, 1_500_000]
+    firm_non_residential_lease_npv: [0, 0, 2_500_000, 2_500_000]
+  output:
+    # 1% x 25,000 + 5% x 750,000 = 37,750.
+    # 37,750 + 6% x 500,000 = 67,750.
+    # Lease: 1% x 1,775,000 + 2% x 500,000 = 27,750.
+    # Both: 67,750 + 27,750 = 95,500.
+    firm_land_transaction_tax: [37_750, 67_750, 27_750, 95_500]
+    firm_stamp_duty_land_tax: [0, 0, 0, 0]
+    firm_property_transaction_tax: [37_750, 67_750, 27_750, 95_500]
+
+- name: Case 2, the bands apply to the average of several purchases.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_non_residential_consideration: [3_000_000]
+    firm_n_non_residential_purchases: [2]
+  output:
+    # Two purchases of 1,500,000: 2 x 67,750 = 135,500.
+    firm_land_transaction_tax: [135_500]
+
+- name: Case 3, firms outside Wales pay no LTT.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND]
+    firm_non_residential_consideration: [1_500_000, 1_500_000]
+  output:
+    firm_land_transaction_tax: [0, 0]
+
+# A non-residential lease premium loses the zero rate band where the relevant
+# rent is at least gov.wra.land_transaction_tax.lease_premium_nil_band_rent_limit
+# (2017 Act Sch 6 para 34(2)): £9,000 from April 2018 (WSI 2018/133) and
+# £13,500 from 4 February 2021 (WSI 2021/119), and is charged from the next
+# band.
+- name: Case 4, a premium with relevant rent at the £13,500 limit, just below it, and no rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_non_residential_consideration: [200_000, 200_000, 200_000]
+    firm_non_residential_lease_annual_rent: [13_500, 13_499, 0]
+  output:
+    # At the limit: 1% x 200,000 = 2,000. Below it and with no rent the
+    # premium is within the £225,000 zero rate band.
+    firm_land_transaction_tax: [2_000, 0, 0]
+    firm_property_transaction_tax: [2_000, 0, 0]
+
+- name: Case 5, the £9,000 limit and the £150,000 zero rate band in 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_non_residential_consideration: [200_000, 200_000]
+    firm_non_residential_lease_annual_rent: [9_000, 8_999]
+  output:
+    # At the limit: 1% x 150,000 + 1% x 50,000 = 2,000.
+    # Below it: 1% x 50,000 = 500.
+    firm_land_transaction_tax: [2_000, 500]

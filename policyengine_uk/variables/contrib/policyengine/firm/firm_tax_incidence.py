@@ -124,6 +124,34 @@ def _check_one_lever(simulation, p, period) -> None:
             "for firm-level analysis or the outturn for a household-only run, "
             "not both."
         )
+    stamp_duty = reform_p.gov.hmrc.stamp_duty
+    baseline_stamp_duty = baseline_p.gov.hmrc.stamp_duty
+    sdlt_outturn_moved = (
+        stamp_duty.statistics.non_residential.corporate.revenue
+        != baseline_stamp_duty.statistics.non_residential.corporate.revenue
+    )
+    sdlt_abolition_moved = stamp_duty.abolish != baseline_stamp_duty.abolish
+    if (sdlt_outturn_moved or sdlt_abolition_moved) and _firm_total_changed(
+        simulation, ("firm_stamp_duty_land_tax",), period
+    ):
+        if sdlt_outturn_moved:
+            raise ValueError(
+                "The reform changes both gov.hmrc.stamp_duty.statistics."
+                "non_residential.corporate.revenue, the outturn household "
+                "corporate_sdlt reads, and the firm Stamp Duty Land Tax that "
+                "firm_stamp_duty_land_tax works out. Both reach households by "
+                "shareholding, so the change would be counted twice: change "
+                "the rates and bands for firm-level analysis or the outturn "
+                "for a household-only run, not both."
+            )
+        raise ValueError(
+            "The reform sets gov.hmrc.stamp_duty.abolish, which zeroes both "
+            "household corporate_sdlt and the firm Stamp Duty Land Tax that "
+            "firm_stamp_duty_land_tax works out, so the change would be "
+            "counted twice. For firm-level analysis, set the rates of "
+            "gov.hmrc.stamp_duty.non_residential.purchase and "
+            "gov.hmrc.stamp_duty.non_residential.rent to 0 instead."
+        )
 
 
 class firm_tax_incidence(Variable):
@@ -137,7 +165,9 @@ class firm_tax_incidence(Variable):
         "consumer and labour shares must sum to 1. It raises an error if a "
         "reform also moves the same tax through corporate_incident_tax_change "
         "(with a capital share above 0), consumer_incident_tax_change (with a "
-        "consumer share above 0) or the business rates outturn. Not "
+        "consumer share above 0), the business rates outturn, or the "
+        "non-residential Stamp Duty Land Tax outturn or abolition switch "
+        "that household corporate_sdlt reads. Not "
         "yet a term of gov_tax or household_tax: it will be once a "
         "calibrated firm dataset is available."
     )
