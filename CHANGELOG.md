@@ -1,3 +1,67 @@
+## [3.8.7] - 2026-12-18
+
+### Fixed
+
+- Corrected the earnings disregard and the tax and National Insurance deducted from self-employed profit for working-age Council Tax Reduction applicants without Universal Credit in Newham from 2023–24 and in Merton and Kingston upon Thames from 2025–26.
+- Fixed the income-related ESA limit for mixed-age couples by counting the claimant's and partner's student income and excluding children's income. The model treats grants and loans as ordinary maintenance support, spreads grants over their payment period and assumes the reported loan is the maximum available (zero if unreported). It spreads loans over 43 benefit weeks from 1 September in a continuing course year and assumes no postgraduate loan, assessed contribution, covenant income or other income used to assess support.
+
+
+## [3.8.6] - 2026-12-18
+
+### Fixed
+
+- Legacy means tests now use actual tax for households without earnings and either supplied assessment for households with wages but no trade. Housing Benefit and pensioner Council Tax Reduction calculate the tax on excluded income using the same earnings assumptions throughout each comparison.
+
+
+## [3.8.5] - 2026-12-18
+
+### Changed
+
+- Supply `state_pension_split_type` with the State Pension share and weekly add-on for the dataset’s first year. The model now checks each person’s type and report separately, warns about mismatches on positive reports and keeps matching splits for everyone else.
+
+
+## [3.8.4] - 2026-12-18
+
+### Fixed
+
+- Universal Credit and Housing Benefit now cover the rent owed by people on the claim and exclude joint tenants from non-dependant deductions. Universal Credit divides a shared bill equally among tenants. When individual tenants report payments that cover the bill, Housing Benefit uses those amounts to split rent and shared non-dependant deductions, including the shares of tenants who do not claim. Families keep their rent and lodging bills separate, including unpaid lodging. Universal Credit also recognises a non-dependant's own reported Pension Credit. Council Tax Reduction can change when a Universal Credit award changes, when the model identifies who owes rent to the householder or when a scheme disregards a resident relative's payment.
+
+
+## [3.8.3] - 2026-12-18
+
+### Fixed
+
+- Limit a mixed-age couple's reported income-related ESA to their income shortfall unless either member has a student loan or education grant or the paid claimant has a directly entered work exemption. The cap starts when either member reaches their own State Pension age (so a man who reached Pension Credit age earlier is outside it until then), excludes housing costs and special cases, and has no input for transitional additions preserved by SI 2010/1907 Schedule 2 paragraph 4A.
+
+
+## [3.8.2] - 2026-12-18
+
+### Changed
+
+- Require policyengine-core 3.49.22 or later and lock it; 3.49.22 is the one core version the stored-draw tests qualify. A missing value in a true-or-false input now raises an error where policyengine-core 3.49.12 read it as true (PolicyEngine/policyengine-core#801).
+
+
+## [3.8.1] - 2026-12-17
+
+### Fixed
+
+- Northern Ireland Housing Benefit now applies the extra bedroom rules for qualifying carers and children who cannot share because of disability from 20 February 2017. A supplied child qualification still counts in any year. Qualifying carers are exempt from the shared rate from that date. In Great Britain, the carer bedroom starts on 1 April 2013 and the exemption on 4 December 2013.
+
+
+## [3.8.0] - 2026-12-17
+
+### Added
+
+- Added a separate calculation of the first Universal Credit transitional element for qualifying Great Britain claims with supplied migration assessments. Set `uc_migration_claim` to `QUALIFYING` for a qualifying claim in the year the first assessment period starts. It defaults to `NOT_QUALIFYING`.
+
+
+## [3.7.1] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a family or household given without members, so a family entered as not claiming Universal Credit was awarded it.
+
+
 ## [3.7.0] - 2026-12-17
 
 ### Added

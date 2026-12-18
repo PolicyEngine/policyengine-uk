@@ -1,6 +1,6 @@
 [project] 
 name = "policyengine-uk"
-version = "3.7.0"
+version = "3.8.7"
 description = "PolicyEngine tax and benefit system for the UK."
 readme = "README.md"
 authors = [
@@ -24,7 +24,9 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "policyengine-core>=3.49.12",
+    # 3.49.19 to 3.49.21 drop true-or-false inputs on a family or household
+    # given without members; 3.49.22 keeps them (PolicyEngine/policyengine-core#829).
+    "policyengine-core>=3.49.22",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",

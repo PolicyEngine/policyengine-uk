@@ -7,8 +7,11 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
+    NO_EARNINGS,
     PRE_CHARGE_TAX,
-    person_variable_with_inputs_zeroed,
+    assessed_tax,
+    calculated_income_tax,
+    employment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
@@ -17,6 +20,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    pensioner_assessments,
     pensioner_income_tax_inputs,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
@@ -24,6 +28,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     STATUTORY_PAY,
+    london_disregard_schemes,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -78,7 +83,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "employed earnings: employment income and statutory sick, maternity "
         "and paternity pay. S is self-employment income. U is the taxed "
         "income the pensioner schemes do not count, such as interest, "
-        "dividends and rent from property. "
+        "dividends and rent from property. When using a supplied assessment "
+        "for someone without wages, cap their share of T less T(E) at the "
+        "calculated change in their tax caused by other people's wages. "
         "Scotland's working-age scheme (SSI 2021/249) deducts tax from "
         "earnings only. Where the applicant has no award of Universal Credit "
         "(council_tax_reduction_universal_credit_award, which includes an "
@@ -92,7 +99,8 @@ class council_tax_reduction_tax_deduction(Variable):
         "2012/2885), Wales (WSI 2013/3029) and Scotland (SSI 2012/319) "
         "disregard the tax deducted from earnings and the tax payable on "
         "income taken into account, so the formula deducts T less T(E), "
-        "never negative; T(E, S, U), the tax on the other counted income "
+        "never negative, plus T(E, U) when the claim includes wages "
+        "but no trade, or T(E, S, U) otherwise. This is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -116,12 +124,20 @@ class council_tax_reduction_tax_deduction(Variable):
         "includes any tax they add on savings and dividends and through the "
         "marriage allowance. Benefits in kind stay in both terms of each "
         "difference, since no scheme counts a payment in kind as earnings. "
-        "In the English and Welsh working-age schemes, and for families "
-        "outside Great Britain, the formula deducts what the legacy means "
-        "tests deduct: the applicant's and partner's "
-        "legacy_means_test_deducted_income_tax, with their sum floored at "
-        "nil, and all their National Insurance. With an award of Universal "
-        "Credit, those schemes do not count rent from boarders, lodgers and "
+        "For English and Welsh working-age claims and families outside "
+        "Great Britain, the formula starts with the applicant's and partner's "
+        "legacy_means_test_deducted_income_tax and National Insurance. "
+        "In Newham from 2023–24 and Merton and Kingston upon Thames from "
+        "2025–26, paragraphs 52, 61 and 62 apply to traders without "
+        "Universal Credit. Pay carries T less T(E) and primary Class 1. "
+        "The model removes T(E) less T(E, S) from the legacy estimate so "
+        "other income bears the tax due without pay or profit. It floors "
+        "the family's remaining tax at nil after the rent adjustment and "
+        "uses pension_credit_self_employment_deductions for the tax and "
+        "contributions on profit. Other families on the legacy calculation "
+        "deduct the adjusted tax floored at nil and all their National "
+        "Insurance. With an award of Universal Credit, those schemes do "
+        "not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
         "(rent_a_room_income_tax_without_earnings). Without an award, the "
@@ -138,6 +154,9 @@ class council_tax_reduction_tax_deduction(Variable):
     definition_period = YEAR
     unit = GBP
     reference = [
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/51",
@@ -167,9 +186,8 @@ class council_tax_reduction_tax_deduction(Variable):
         pensioner = benunit("council_tax_reduction_pensioner", period)
         pensioner_scheme = in_great_britain & pensioner
         scottish_working_age = scotland & ~pensioner
-        with_universal_credit = scottish_working_age & applicant_has_universal_credit(
-            benunit, period
-        )
+        has_universal_credit = applicant_has_universal_credit(benunit, period)
+        with_universal_credit = scottish_working_age & has_universal_credit
         without_universal_credit = scottish_working_age & ~with_universal_credit
 
         income_tax = person(PRE_CHARGE_TAX, period)
@@ -177,11 +195,9 @@ class council_tax_reduction_tax_deduction(Variable):
         class_1 = total(person("ni_class_1_employee", period))
         zeros = np.zeros_like(tax)
 
-        # The other schemes deduct what the legacy means tests deduct: the
-        # applicant's and partner's legacy_means_test_deducted_income_tax,
-        # whose sum the formula floors at nil because one member's value can
-        # turn negative where another's earnings move a Step 7 charge off
-        # them, and all their National Insurance.
+        # Floor the family's tax after adjustments. One member's estimate
+        # can turn negative when another's earnings move a Step 7 charge
+        # off them.
         other_schemes = ~(
             with_universal_credit | without_universal_credit | pensioner_scheme
         )
@@ -190,7 +206,7 @@ class council_tax_reduction_tax_deduction(Variable):
             # already disregarded because they came from a non-dependant.
             uncounted_rent_tax = (
                 where(
-                    applicant_has_universal_credit(benunit, period),
+                    has_universal_credit,
                     total(person("rent_a_room_income_tax_without_earnings", period)),
                     tax_on_disregarded_non_dependant_rent(benunit, period, members),
                 )
@@ -206,46 +222,68 @@ class council_tax_reduction_tax_deduction(Variable):
                 if use_report.any():
                     # Keep an unreported spouse's earnings in the Marriage
                     # Allowance calculation. Payroll covers benefits in kind too.
-                    remaining_tax = person_variable_with_inputs_zeroed(
-                        person.simulation,
-                        period,
-                        [
-                            "employment_income",
-                            *STATUTORY_PAY,
-                            "employment_benefits",
-                            "benefits_in_kind",
-                        ],
-                        PRE_CHARGE_TAX,
-                        person_mask=use_report,
-                    )
-                    wage_tax = income_tax - remaining_tax
+                    pay = [
+                        "employment_income",
+                        *STATUTORY_PAY,
+                        "employment_benefits",
+                        "benefits_in_kind",
+                    ]
+                    without_pay = {
+                        name: where(use_report, 0, person(name, period)) for name in pay
+                    }
+
+                    wage_tax = calculated_income_tax(
+                        person, period, {}
+                    ) - calculated_income_tax(person, period, without_pay)
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
-            legacy_deduction = (
-                max_(0, total(estimated) - uncounted_rent_tax)
-                + payroll
-                + total(person("national_insurance", period))
+            deductible_tax = total(estimated) - uncounted_rent_tax
+            contributions = total(person("national_insurance", period))
+            areas, _ = london_disregard_schemes(benunit, period, parameters)
+            london_trade = (
+                np.logical_or.reduce(areas)
+                & ~has_universal_credit
+                & benunit.any(members & (person("self_employment_income", period) > 0))
             )
+            if london_trade.any():
+                # Merton, Newham and Kingston paras 52(3), 61 and 62.
+                # Measure the tax on profit with pay set to nil. Removing it
+                # keeps the tax added by pay and the tax on other counted income.
+                profit_tax = total(
+                    person(
+                        "pension_credit_income_tax_without_employment_income", period
+                    )
+                    - person("pension_credit_income_tax_without_earnings", period)
+                )
+                deductible_tax = where(
+                    london_trade, deductible_tax - profit_tax, deductible_tax
+                )
+                trade_deductions = total(
+                    person("pension_credit_self_employment_deductions", period)
+                )
+                contributions = where(
+                    london_trade, class_1 + trade_deductions, contributions
+                )
+            legacy_deduction = max_(0, deductible_tax) + payroll + contributions
         else:
             legacy_deduction = zeros
 
         # Each branch of income tax is read only where a scheme uses it.
         if (without_universal_credit | pensioner_scheme).any():
-            tax_without_employment = total(
-                person("pension_credit_income_tax_without_employment_income", period)
+            tax_on_employed_earnings = max_(
+                0, total(employment_tax_change(person, period, parameters))
             )
         else:
-            tax_without_employment = tax
-        tax_on_employed_earnings = max_(0, tax - tax_without_employment)
+            tax_on_employed_earnings = zeros
 
         if with_universal_credit.any():
-            tax_without_earnings = total(
-                person("pension_credit_income_tax_without_earnings", period)
+            tax_after_removing_earnings = total(
+                assessed_tax(person, period, parameters, NO_EARNINGS)
             )
         else:
-            tax_without_earnings = tax
+            tax_after_removing_earnings = tax
         uc_deduction = (
-            max_(0, tax - tax_without_earnings)
+            max_(0, tax - tax_after_removing_earnings)
             + class_1
             + total(add(person, period, ["ni_class_2", "ni_class_4"]))
         )
@@ -266,20 +304,31 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            tax_on_other_counted_income = total(deductible)
+            # Marriage Allowance can move tax between partners. Apply the
+            # floor to the joint deduction after combining both effects.
+            tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
-            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
-            disregarded_pension_tax = tax_on_disregarded_income(
-                person,
-                period,
-                inputs,
-                {"private_pension_income": pension_disregard},
-                deductible,
-            )
-            tax_on_other_counted_income -= min_(
-                max_(0, tax_on_other_counted_income),
-                max_(0, total(disregarded_pension_tax)),
-            )
+            if (pension_disregard > 0).any():
+                for assessment, claims in pensioner_assessments(
+                    benunit, period, parameters, members
+                ):
+                    inputs = pensioner_income_tax_inputs(
+                        person, period, parameters, counted, assessment
+                    )
+                    disregarded_pension_tax = tax_on_disregarded_income(
+                        person,
+                        period,
+                        inputs,
+                        {
+                            "private_pension_income": pension_disregard
+                            * benunit.project(claims)
+                        },
+                        deductible,
+                    )
+                    tax_on_other_counted_income -= min_(
+                        tax_on_other_counted_income,
+                        max_(0, total(disregarded_pension_tax)) * claims,
+                    )
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
             # the Welsh Ministers allow the same personal reliefs (SI

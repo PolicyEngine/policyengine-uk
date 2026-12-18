@@ -117,7 +117,7 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     # non-dependant even when the scheme excludes them from the split.
     # Council tax liability includes independent tenants and joint owners.
     sharers = benunit.any(shares_council_tax_with_head(person, period))
-    every = resides_with_every_joint_occupier(benunit, period, sharers)
+    every = resides_with_every_joint_occupier(benunit, period, sharers=sharers)
     in_household = benunit.max(person.household.sum(counted * every))
     # For a shared deduction, remove the applicant's own family but keep
     # their in-unit non-dependants. A restricted deduction is routed below.
