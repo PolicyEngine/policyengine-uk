@@ -164,6 +164,8 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "winter_heating_payment",
     "scottish_benefit_cap_mitigation",
     "scottish_young_parent_top_up",
+    # Added for issue 220 after the main-branch budget list.
+    "education_maintenance_allowance",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
