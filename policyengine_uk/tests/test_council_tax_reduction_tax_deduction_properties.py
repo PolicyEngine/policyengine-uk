@@ -229,11 +229,16 @@ def test_scottish_working_age_deduction_matches_pension_credit_earnings_tax(
 def test_pensioner_deduction_ignores_uncounted_income_without_earnings(
     households, uncounted, change, partner
 ):
-    """Invariant 2. In every pensioner scheme, with no employed earnings, the
-    deduction does not change when any uncounted income changes, for either
-    member of a couple. The notional amount on self-employed profit reads the
-    personal reliefs to which the person is entitled, which the uncounted
-    income can taper, so the test compares the deduction less that amount."""
+    """Invariant 2. With unchanged income-tested relief facts, uncounted
+    receipts do not change the tax on counted income in any pensioner scheme.
+    Compare each family's natural no-earnings baseline on both sides: actual
+    uncounted receipts can withdraw Personal or Marriage Allowance entitlement,
+    and that can legitimately change the deduction. These 2026 households have
+    no Pension Tax Allowance, so its remaining-tax cap is inactive here.
+    No relief inputs are held or overridden. Keep the generated countries,
+    couples and income sources, comparing only families whose baseline reliefs
+    are unchanged. Subtract the statutory deduction on self-employed profit,
+    which has its own actual personal-relief test."""
     changed = []
     for h in households:
         adults = [dict(a) for a in h["benunits"][0]]
@@ -243,6 +248,51 @@ def test_pensioner_deduction_ignores_uncounted_income_without_earnings(
     before = simulate(households)
     after = simulate(changed)
     schemes(before, households)
+
+    def no_earnings_baseline(families):
+        return simulate(
+            [
+                {
+                    **family,
+                    "benunits": [
+                        [
+                            {**person, "self_employment_income": 0.0}
+                            for person in family["benunits"][0]
+                        ]
+                    ],
+                }
+                for family in families
+            ]
+        )
+
+    baseline_before = no_earnings_baseline(households)
+    baseline_after = no_earnings_baseline(changed)
+    unchanged = np.ones(len(households), dtype=bool)
+    for variable in (
+        "personal_allowance",
+        "marriage_allowance",
+        "pension_tax_allowance",
+    ):
+        different = ~np.isclose(
+            baseline_before.calculate(variable, YEAR),
+            baseline_after.calculate(variable, YEAR),
+            atol=0.001,
+            rtol=0,
+        )
+        unchanged &= (
+            np.asarray(
+                baseline_before.map_result(
+                    different.astype(float), "person", "benunit", how="sum"
+                )
+            )
+            == 0
+        )
+    for same_facts in unchanged:
+        event(
+            "income-tested relief facts unchanged"
+            if same_facts
+            else "crosses an income-tested relief boundary"
+        )
 
     def without_notional(simulation):
         notional = np.where(
@@ -254,13 +304,54 @@ def test_pensioner_deduction_ignores_uncounted_income_without_earnings(
         )
         return benunit_values(simulation, DEDUCTION) - notional
 
-    assert np.allclose(without_notional(before), without_notional(after), atol=0.01), (
+    before_tax = without_notional(before)
+    after_tax = without_notional(after)
+    assert np.allclose(before_tax[unchanged], after_tax[unchanged], atol=0.01), (
         households,
         uncounted,
         change,
-        without_notional(before),
-        without_notional(after),
+        unchanged,
+        before_tax,
+        after_tax,
     )
+
+
+def test_real_pa_withdrawal_can_increase_tax_on_counted_income():
+    """ITA 2007 s35: two extra savings pounds withdraw one PA pound.
+
+    With £60,000 pension, £40,000 savings gives the £12,570 PA; £40,002
+    savings gives £12,569. Counted pension tax is £37,700 x20% plus
+    £9,730 (or £9,731) x40%: £11,432 increases to £11,432.40.
+    Unlike the conditional exclusion property, this case crosses the actual
+    income test and asserts its legitimate effect without holding any inputs.
+    """
+
+    def household_at(savings):
+        return {
+            "country": "ENGLAND",
+            "pensioner": True,
+            "benunits": [
+                [
+                    {
+                        "age": 70,
+                        "private_pension_income": 60_000,
+                        "savings_interest_income": savings,
+                    }
+                ]
+            ],
+        }
+
+    before = simulate([household_at(40_000)])
+    after = simulate([household_at(40_002)])
+    assert before.calculate("personal_allowance", YEAR)[0] == 12_570
+    assert after.calculate("personal_allowance", YEAR)[0] == 12_569
+    variable = "council_tax_reduction_income_tax_on_other_counted_income"
+    before_tax = float(before.calculate(variable, YEAR)[0])
+    after_tax = float(after.calculate(variable, YEAR)[0])
+    assert np.isclose(before_tax, 11_432, atol=0.01, rtol=0)
+    assert np.isclose(after_tax, 11_432.40, atol=0.01, rtol=0)
+    assert np.isclose(after_tax - before_tax, 0.40, atol=0.01, rtol=0)
+    assert before.branches == after.branches == {}
 
 
 @st.composite
