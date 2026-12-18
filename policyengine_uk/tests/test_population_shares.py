@@ -10,13 +10,22 @@ has, unless the share is set as an input (policyengine-uk#2896).
 """
 
 import copy
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from policyengine_uk import Simulation
-from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.filter_dataset import filter_dataset
+from policyengine_uk.model_api import (
+    Household,
+    ParameterNode,
+    Reform,
+    Variable,
+    periods,
+)
 
 YEAR = 2026
 
@@ -368,6 +377,326 @@ def calculate_at(sim, variable, year):
     return np.asarray(sim.calculate(variable, year, map_to="household"))
 
 
+def test_published_carbon_tax_is_independent_of_other_investors_carried_spending():
+    investor = copy.deepcopy(ISSUE_HOUSEHOLD)
+    investor["households"]["hh"]["shareholding"] = {YEAR: 0.0001}
+    alone = copies(investor, [1])
+    together = copies(investor, [1, 1])
+    together["households"]["hh_1"]["uk_total_transport_consumption"] = {YEAR: 10_000}
+
+    reform = CASES["carbon_tax"]
+    tax = in_situation(alone, "carbon_tax", reform)[0]
+    assert tax > 0
+    assert in_situation(together, "carbon_tax", reform)[0] == tax
+
+
+FOOD = "food_and_non_alcoholic_beverages_consumption"
+FOOD_TAX_REFORM = {
+    **CASES["carbon_tax"],
+    f"household.consumption.total_by_category.{FOOD}": {YEAR: 1_000_000},
+    "household.consumption.carbon.emissions.food_and_non_alcoholic_beverages": {
+        YEAR: 1_000
+    },
+}
+FOOD_INVESTOR = {
+    "region": "LONDON",
+    "employment_income": 0,
+    "household_weight": 5,
+    "shareholding": 0.1,
+    FOOD: 4_000,
+}
+
+
+def test_weighted_carbon_tax_honours_abolished_footprint():
+    class AbolishFootprint(Reform):
+        def apply(self):
+            self.parameters.gov.add_child(
+                "abolitions",
+                ParameterNode(
+                    "gov.abolitions",
+                    data={"carbon_consumption": {"values": {f"{YEAR}-01-01": True}}},
+                ),
+            )
+
+    sim = population_simulation(
+        [FOOD_INVESTOR], reform=(FOOD_TAX_REFORM, AbolishFootprint)
+    )
+    assert calculate(sim, "carbon_tax") == pytest.approx([0])
+
+
+def test_weighted_carbon_tax_honours_adopted_neutralised_footprint():
+    class NeutraliseFootprint(Reform):
+        def apply(self):
+            self.neutralize_variable("carbon_consumption")
+
+    donor = population_simulation([FOOD_INVESTOR], reform=NeutraliseFootprint)
+    # Materialise the donor's neutralised holder before adopting its populations.
+    assert calculate(donor, "carbon_consumption") == pytest.approx([0])
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    sim.build_from_populations(donor.populations)
+    assert calculate(sim, "carbon_consumption") == pytest.approx([0])
+    assert calculate(sim, "carbon_tax") == pytest.approx([0])
+
+
+def supply_during_spending(sim, variable, values):
+    class transport_consumption(Variable):
+        def formula(household, period):
+            household.simulation.set_input(variable, period, np.array(values))
+            return household.empty_array()
+
+    sim.tax_benefit_system.update_variable(transport_consumption)
+
+
+@pytest.mark.parametrize(
+    ("reform", "expected_tax"),
+    [
+        pytest.param(FOOD_TAX_REFORM, 350, id="corporate"),
+        pytest.param(
+            {
+                **FOOD_TAX_REFORM,
+                "gov.contrib.ubi_center.carbon_tax.consumer_incidence": {YEAR: 0.5},
+                f"household.consumption.total_by_category.{FOOD}": {YEAR: None},
+                f"household.consumption.carbon.intensity.{FOOD}": {YEAR: None},
+            },
+            525,
+            id="mixed-without-food-intensity",
+        ),
+    ],
+)
+def test_weighted_carbon_tax_honours_footprint_supplied_during_spending(
+    reform, expected_tax
+):
+    sim = population_simulation([FOOD_INVESTOR], reform=reform)
+    supply_during_spending(sim, "carbon_consumption", [7.0])
+    first_tax = calculate(sim, "carbon_tax")
+    assert calculate(sim, "carbon_consumption") == pytest.approx([7])
+    # At 50% incidence the consumer pays £350 and the investor £175.
+    assert [first_tax[0], calculate(sim, "carbon_tax")[0]] == pytest.approx(
+        [expected_tax, expected_tax]
+    )
+
+
+@pytest.mark.parametrize(
+    ("variable", "value"), [("shareholding", 0.2), ("household_weight", 10)]
+)
+def test_carbon_tax_uses_input_updated_during_spending(variable, value):
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    supply_during_spending(sim, variable, [value])
+    first_tax = calculate(sim, "carbon_tax")
+    assert calculate(sim, variable) == pytest.approx([value])
+    # Doubling either the share or the weight doubles the £200 charge.
+    assert [first_tax[0], calculate(sim, "carbon_tax")[0]] == pytest.approx([400, 400])
+
+
+def test_carbon_tax_calculates_shares_with_weight_updated_during_spending():
+    investor = {**FOOD_INVESTOR, "corporate_wealth": 100}
+    del investor["shareholding"]
+    sim = population_simulation([investor], reform=FOOD_TAX_REFORM)
+    supply_during_spending(sim, "household_weight", [10])
+    assert calculate(sim, "carbon_tax") == pytest.approx([400])
+    assert calculate(sim, "shareholding") == pytest.approx([0.1])
+
+
+def test_carbon_tax_counts_newly_positive_weights_after_spending():
+    other = {**FOOD_INVESTOR, "shareholding": 0, "household_weight": 0, FOOD: 3_000}
+    sim = population_simulation([FOOD_INVESTOR, other], reform=FOOD_TAX_REFORM)
+    supply_during_spending(sim, "household_weight", [0, 2])
+    # Only the second household's 2 × 3 tonnes now count.
+    assert calculate(sim, "carbon_tax") == pytest.approx([60, 0])
+
+
+def test_carbon_tax_rejects_invalid_weight_supplied_during_spending():
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    supply_during_spending(sim, "household_weight", [-2])
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        calculate(sim, "carbon_tax")
+
+
+def test_weighted_carbon_tax_recalculates_after_branch_footprint_override():
+    class tax_with_override(Variable):
+        entity = Household
+        definition_period = periods.YEAR
+        value_type = float
+        label = "Carbon tax with a seven-tonne footprint"
+
+        def formula(household, period):
+            assert household("carbon_tax", period) == pytest.approx([200])
+            with household.simulation.temporary_branch() as branch:
+                branch.set_input("carbon_consumption", period, np.array([7.0]))
+                return branch.calculate("carbon_tax", period)
+
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    sim.tax_benefit_system.add_variable(tax_with_override)
+    assert calculate(sim, "tax_with_override") == pytest.approx([350])
+    assert calculate(sim, "carbon_tax") == pytest.approx([200])
+
+
+def simulation_with_invalid_weight(rows, weight, carried=None):
+    # Core rejects NaN inputs, but a weight formula can produce one.
+    class household_weight(Variable):
+        def formula(household, period):
+            return np.array([5, weight])
+
+    sim = population_simulation(rows, carried=carried, reform=FOOD_TAX_REFORM)
+    sim.tax_benefit_system.update_variable(household_weight)
+    return sim
+
+
+@pytest.mark.parametrize(
+    "weight", [-2, np.nan, np.inf], ids=["negative", "nan", "infinite"]
+)
+def test_weighted_carbon_tax_rejects_invalid_weights(weight):
+    investor = FOOD_INVESTOR.copy()
+    del investor["household_weight"]
+    sim = simulation_with_invalid_weight(
+        [investor, {**investor, "shareholding": 0, FOOD: 3_000}], weight
+    )
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        calculate(sim, "carbon_tax")
+
+
+@pytest.mark.parametrize(
+    ("weight", "carried"),
+    [
+        pytest.param(-2, {f"uk_total_{FOOD}": 10_000}, id="negative"),
+        pytest.param(-5, None, id="cancelling"),
+        pytest.param(np.nan, {f"uk_total_{FOOD}": 10_000}, id="nan"),
+        pytest.param(np.inf, {f"uk_total_{FOOD}": 10_000}, id="infinite"),
+    ],
+)
+def test_carbon_tax_rejects_invalid_weights_in_calculated_shares(weight, carried):
+    investor = {"region": "LONDON", "employment_income": 0, "corporate_wealth": 100}
+    sim = simulation_with_invalid_weight([investor, investor], weight, carried)
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        calculate(sim, "carbon_tax")
+
+
+def test_weighted_carbon_tax_skips_zero_weight_spending_before_intensity_lookup():
+    sim = population_simulation(
+        [
+            {**FOOD_INVESTOR, "transport_consumption": 0},
+            {
+                "region": "LONDON",
+                "employment_income": 0,
+                "household_weight": 0,
+                "shareholding": 0,
+                FOOD: 0,
+                "transport_consumption": 2_000,
+            },
+        ],
+        reform={
+            **FOOD_TAX_REFORM,
+            "household.consumption.total_by_category.transport_consumption": {
+                YEAR: None
+            },
+            "household.consumption.carbon.intensity.transport_consumption": {
+                YEAR: None
+            },
+        },
+    )
+    assert calculate(sim, "carbon_tax") == pytest.approx([200, 0])
+
+
+def test_weighted_carbon_tax_includes_supplied_non_shareholder_footprints():
+    sim = population_simulation(
+        [
+            {
+                "region": "LONDON",
+                "employment_income": 0,
+                "household_weight": weight,
+                "shareholding": share,
+                "carbon_consumption": tonnes,
+            }
+            for weight, share, tonnes in [(5, 0.1, 4), (2, 0, 3), (0, 0, 10)]
+        ],
+        reform=CASES["carbon_tax"],
+    )
+    # The investor bears 10% of the charge on 5 × 4 + 2 × 3 tonnes.
+    assert calculate(sim, "carbon_tax") == pytest.approx([260, 0, 0])
+
+
+@pytest.mark.parametrize(
+    (
+        "carried",
+        "transport_spending",
+        "transport_emissions",
+        "incidence",
+        "expected_tax",
+    ),
+    [
+        pytest.param(
+            {"uk_total_transport_consumption": 10_000},
+            2_000_000,
+            0,
+            0.5,
+            200,
+            id="measured-zero",
+        ),
+        pytest.param(
+            {
+                "uk_total_transport_consumption": 10_000,
+                "uk_total_food_and_non_alcoholic_beverages_consumption": -10_000,
+            },
+            2_000_000,
+            4_000,
+            0.5,
+            250,
+            id="offsetting-carried-spending",
+        ),
+        pytest.param(
+            {"uk_total_food_and_non_alcoholic_beverages_consumption": -10_000},
+            None,
+            4_000,
+            0.5,
+            150,
+            id="negative-only-carried-spending",
+        ),
+        pytest.param(None, None, 4_000, 0.5, 300, id="weighted-fallback"),
+        pytest.param(None, None, 4_000, 0, 200, id="full-corporate-weighted-fallback"),
+    ],
+)
+def test_dataset_carbon_tax_uses_the_available_national_emissions(
+    carried, transport_spending, transport_emissions, incidence, expected_tax
+):
+    consumption = "household.consumption"
+    sim = population_simulation(
+        [
+            {
+                "region": "LONDON",
+                "carbon_consumption": 4,
+                "employment_income": 0,
+                "household_weight": 5,
+                "shareholding": 0.1,
+            }
+        ],
+        carried=carried,
+        reform={
+            **SPREAD_REFORM,
+            "gov.contrib.ubi_center.carbon_tax.consumer_incidence": {YEAR: incidence},
+            f"{consumption}.total_by_category.transport_consumption": {
+                YEAR: transport_spending
+            },
+            f"{consumption}.total_by_category.food_and_non_alcoholic_beverages_consumption": {
+                YEAR: 1_000_000
+            },
+            f"{consumption}.carbon.emissions.transport": {YEAR: transport_emissions},
+            f"{consumption}.carbon.emissions.food_and_non_alcoholic_beverages": {
+                YEAR: 1_000
+            },
+            f"{consumption}.carbon.intensity.transport_consumption": {YEAR: None},
+        },
+    )
+    # The corporate charge applies to 0, 10 or -10 carried tonnes, or 20
+    # weighted tonnes when no sector totals are carried.
+    assert calculate(sim, "carbon_tax") == pytest.approx([expected_tax])
+
+
 def test_part_of_the_uk_carrying_the_uk_totals_gets_its_national_shares():
     whole = spread_values(population_simulation(POPULATION))
     # Wales on its own, as a region filtered from the data.
@@ -496,7 +825,6 @@ def test_a_region_taken_after_add_uk_totals_gets_its_national_shares():
 
 
 def test_add_uk_totals_gives_each_year_of_a_multi_year_dataset_its_own():
-    from policyengine_uk.data import UKMultiYearDataset
     from policyengine_uk.utils.uk_totals import add_uk_totals
 
     later = [
@@ -520,8 +848,6 @@ def test_add_uk_totals_gives_each_year_of_a_multi_year_dataset_its_own():
 def test_filter_dataset_extract_keeps_its_national_share():
     """An extract of one household used to take every UK total: its share was
     1 over its own weight."""
-    from policyengine_uk.data.filter_dataset import filter_dataset
-
     whole_sim = population_simulation(POPULATION)
     whole = spread_values(whole_sim)
     extract = filter_dataset(whole_sim, household_id=3, year=YEAR)
@@ -530,3 +856,53 @@ def test_filter_dataset_extract_keeps_its_national_share():
         assert values[variable] == pytest.approx(whole[variable][2:3], rel=1e-5), (
             variable
         )
+
+
+def extract_investor(other_weight, carried=None):
+    investor = {"region": "LONDON", "employment_income": 0, "corporate_wealth": 100}
+    dataset = population_dataset(
+        [
+            {**investor, "household_weight": 5, FOOD: 2_000},
+            {**investor, "household_weight": other_weight, FOOD: 0},
+        ],
+        carried=carried,
+    )
+    # Exercise the source table directly, before Core can reject a NaN input.
+    dataset.person = dataset.person.assign(
+        months_since_last_birthday=0, attends_private_school=False
+    )
+    sim = SimpleNamespace(dataset=UKMultiYearDataset(datasets=[dataset]))
+    return filter_dataset(sim, household_id=1, year=YEAR)
+
+
+@pytest.mark.parametrize(
+    "weight", [-2, np.nan, np.inf], ids=["negative", "nan", "infinite"]
+)
+def test_filter_dataset_rejects_invalid_weights_before_summing_uk_totals(weight):
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        extract_investor(weight)
+
+
+def test_filter_dataset_allows_zero_weight_when_summing_uk_totals():
+    extract = extract_investor(0)
+    sim = Simulation(dataset=extract, reform=FOOD_TAX_REFORM)
+    assert calculate(sim, "carbon_tax") == pytest.approx([200])
+
+
+def test_filter_dataset_keeps_independent_uk_totals():
+    from policyengine_uk.utils.uk_totals import uk_total_columns
+
+    carried = dict.fromkeys(uk_total_columns(), 0)
+    carried.update({"uk_total_corporate_wealth": 1_000, f"uk_total_{FOOD}": 25_000})
+    # The discarded row's weight is irrelevant to independently supplied totals.
+    extract = extract_investor(-2, carried=carried)
+    sim = Simulation(dataset=extract, reform=FOOD_TAX_REFORM)
+    assert calculate(sim, "carbon_tax") == pytest.approx([250])
+
+
+def test_filter_dataset_fills_only_missing_uk_totals():
+    extract = extract_investor(0, carried={"uk_total_corporate_wealth": 1_000})
+    assert extract.household["uk_total_corporate_wealth"].tolist() == [1_000]
+    assert extract.household[f"uk_total_{FOOD}"].tolist() == [10_000]

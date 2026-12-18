@@ -1,9 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
-    deduction_per_family,
-)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
-    council_tax_reduction_joint_liability_non_dep_deductions,
+    household_non_dep_deductions,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
@@ -71,30 +68,12 @@ class council_tax_reduction_non_dep_deductions(Variable):
             )
             * individual_non_dep_deduction(person, period, parameters, ~head_pensioner),
         }
-        # By default a non-dependant normally resides with all jointly
-        # liable people (SI 2012/2885 reg 9(1)). A supplied residence group
-        # can limit that to some applicants. Reg 9(2)(e) excludes the
-        # person liable to pay the applicant. Reg 9(2)(a) excludes members
-        # of the applicant's own family.
-        in_unit = person(
-            "is_benefit_unit_non_dependant_for_council_tax_reduction", period
-        )
         head_family_pensioner = benunit.any(head_pensioner)
         non_dependants = {}
         for scheme, amounts in deductions.items():
             pensioner = head_family_pensioner ^ (scheme == "other")
-            both = universal_credit_couple & ~pensioner
-            family_amount = deduction_per_family(benunit, period, amounts, both)
-            own_in_unit = deduction_per_family(benunit, period, amounts * in_unit, both)
-            # A non-dependant of two or more jointly liable people is
-            # apportioned equally between them (Sch 1 para 8(5)), and one who
-            # resides with only one of them is that one's alone: each
-            # family's amount counted once, between the applicants the
-            # non-dependant normally resides with.
-            non_dependants[scheme] = (
-                council_tax_reduction_joint_liability_non_dep_deductions(
-                    benunit, period, family_amount, own_in_unit
-                )
+            non_dependants[scheme] = household_non_dep_deductions(
+                benunit, period, amounts, universal_credit_couple & ~pensioner
             )
         own_scheme_is_heads = (
             benunit("council_tax_reduction_pensioner", period) == head_family_pensioner

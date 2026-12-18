@@ -50,7 +50,6 @@ UNCOUNTED = [
     "savings_interest_income",
     "other_investment_income",
     "dividend_income",
-    "miscellaneous_income",
     "company_car_benefit",
 ]
 # The same with the profits of a property business, which the strategies below
@@ -141,6 +140,7 @@ def adult(draw, pensioner, earnings=True, self_employment=True):
         self_employment_income=draw(maybe(90_000)) if self_employment else 0.0,
         private_pension_income=draw(maybe(60_000)),
         property_income=draw(maybe(30_000)),
+        miscellaneous_income=draw(maybe(40_000)),
         **{v: draw(maybe(40_000)) for v in UNCOUNTED},
     )
     if pensioner:
@@ -628,7 +628,6 @@ UNCOUNTED_CASES = [
     ("savings_interest_income", 10_000.0),
     ("other_investment_income", 10_000.0),
     ("dividend_income", 10_000.0),
-    ("miscellaneous_income", 10_000.0),
     ("company_car_benefit", 10_000.0),
     ("property_income", 10_000.0),
 ]
