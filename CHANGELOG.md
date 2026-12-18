@@ -1,3 +1,11 @@
+## [3.8.7] - 2026-12-18
+
+### Fixed
+
+- Corrected the earnings disregard and the tax and National Insurance deducted from self-employed profit for working-age Council Tax Reduction applicants without Universal Credit in Newham from 2023–24 and in Merton and Kingston upon Thames from 2025–26.
+- Fixed the income-related ESA limit for mixed-age couples by counting the claimant's and partner's student income and excluding children's income. The model treats grants and loans as ordinary maintenance support, spreads grants over their payment period and assumes the reported loan is the maximum available (zero if unreported). It spreads loans over 43 benefit weeks from 1 September in a continuing course year and assumes no postgraduate loan, assessed contribution, covenant income or other income used to assess support.
+
+
 ## [3.8.6] - 2026-12-18
 
 ### Fixed
