@@ -1,0 +1,42 @@
+description: Soft drinks industry levy charged per litre of chargeable soft drink with at least 5 but less than 8 grams of sugar per 100 millilitres.
+# The levy is charged from 6 April 2018, so the model states a zero before then.
+values:
+  0000-01-01: 0
+  2018-04-06:
+    value: 0.18
+    metadata:
+      reference:
+        - title: Finance Act 2017 s.30 (£1.80 per 10 litres), as enacted
+          href: https://www.legislation.gov.uk/ukpga/2017/10/section/30/enacted
+  2025-04-01:
+    value: 0.194
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.79 (£1.94 per 10 litres)
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/79
+  2026-04-01:
+    value: 0.208
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.108
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/108
+  # Announced at Budget 2026 and in Finance Bill 2026-27 (Bill 173, as
+  # introduced) clause 84. Not enacted: the Bill had not received Royal Assent
+  # on 7 December 2026.
+  2027-04-01:
+    value: 0.225
+    metadata:
+      reference:
+        - title: Budget 2026 OOTLAR Annex A, Soft Drinks Industry Levy (£2.25 per 10 litres from 1 April 2027)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+        - title: Finance Bill 2026-27 (Bill 173, as introduced) clause 84
+          href: https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Soft drinks industry levy lower rate per litre
+  reference:
+    - title: Finance Act 2017 Part 2
+      href: https://www.legislation.gov.uk/ukpga/2017/10/part/2
+    - title: Check if your drink is liable for the Soft Drinks Industry Levy (GOV.UK)
+      href: https://www.gov.uk/guidance/check-if-your-drink-is-liable-for-the-soft-drinks-industry-levy

@@ -1,0 +1,1 @@
+Fixed the `firms` entry of a situation so that one firm supplying an input that has a formula no longer makes the other firms take its default: they run the formula. A missing value in such a column of a firm table means the same.

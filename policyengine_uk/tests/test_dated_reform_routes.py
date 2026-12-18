@@ -2063,3 +2063,52 @@ def test_future_1436_failed_annualised_batch_restores_exact_saved_list_and_flags
     assert rate("2041-01-01") == before
     assert system.legacy_overrides == []
     assert not any(node.modified for node in path)
+
+
+BANK_SURCHARGE_RATE = "gov.hmrc.bank_surcharge.rate"
+
+
+@pytest.mark.parametrize("route", ["reform_dict", "parameter_changes"])
+def test_a_bare_year_on_a_corporation_tax_year_parameter_names_1_april_to_31_march(
+    route,
+):
+    """The bank surcharge rate is blended over the financial year from 1
+    April, so a bare "2027" covers 1 April 2027 to 31 March 2028: the whole
+    2027 label takes the new rate, and 2026 and 2028 keep current law. With
+    a 6 April window, 2027 would get 361/366 of it and leak 5 days into
+    2028."""
+    simulation = ROUTES[route]({BANK_SURCHARGE_RATE: {"2027": 0.10}})
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2027) == pytest.approx(0.10)
+    # 2026-27: 275 days at 3% and 90 at 6% from 1 January 2027.
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2026) == pytest.approx(
+        (275 * 0.03 + 90 * 0.06) / 365
+    )
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2028) == pytest.approx(0.03)
+
+
+@pytest.mark.parametrize("route", ["reform_dict", "parameter_changes"])
+@pytest.mark.parametrize(
+    "path, year, value, before, after",
+    [
+        # The levy is 38% in 2028-29 and ends on 1 April 2030.
+        ("gov.hmrc.energy_profits_levy.rate", 2029, 0.30, 0.38, 0),
+        # The limit is £1,000,000 in every year from 2023-24.
+        (
+            "gov.hmrc.corporation_tax.capital_allowances.annual_investment_allowance.limit",
+            2027,
+            2_000_000,
+            1_000_000,
+            1_000_000,
+        ),
+    ],
+)
+def test_a_bare_year_on_the_other_1_april_parameters_names_1_april_to_31_march(
+    route, path, year, value, before, after
+):
+    """The energy profits levy rate and the annual investment allowance
+    limit also blend over the financial year from 1 April, so a bare year
+    sets that whole label and leaves its neighbours at current law."""
+    simulation = ROUTES[route]({path: {str(year): value}})
+    assert annual(simulation, path, year) == pytest.approx(value)
+    assert annual(simulation, path, year - 1) == pytest.approx(before)
+    assert annual(simulation, path, year + 1) == pytest.approx(after)
