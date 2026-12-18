@@ -1,1 +1,1 @@
-Legacy means tests now use actual tax for claims without earnings and keep supplied tax without wages for households with wages but no trade. Pensioner Council Tax Reduction accounts for both partners’ tax changes when excluding income.
+Legacy means tests now use actual tax for households without earnings and either supplied assessment for households with wages but no trade. Housing Benefit and pensioner Council Tax Reduction calculate the tax on excluded income using the same earnings assumptions throughout each comparison.

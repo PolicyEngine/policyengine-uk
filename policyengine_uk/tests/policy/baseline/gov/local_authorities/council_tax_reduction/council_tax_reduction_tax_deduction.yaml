@@ -952,6 +952,7 @@
   # £1,500 of the £5,000 starting band. After the remaining £3,500 and
   # £1,000 savings allowance, £3,500 of interest bears £700 tax.
   # Without the £500 wages, keep £1,050 - £700 = £350 of the supplied tax.
+  # Wages add £1,200 - £1,050 = £150. Deduct £150 + £350 = £500.
   period: 2026
   input:
     age: 72
@@ -962,3 +963,4 @@
     pension_credit_income_tax_without_earnings: 1_050
   output:
     council_tax_reduction_income_tax_on_other_counted_income: 350
+    council_tax_reduction_tax_deduction: 500

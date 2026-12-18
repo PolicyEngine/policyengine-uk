@@ -1,10 +1,19 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
-    person_variable_with_inputs_zeroed,
-    tax_without_earnings,
+    NO_EARNINGS,
+    PRE_CHARGE_TAX,
+    earnings_sources,
+    person_variable_with_inputs,
 )
+
+
+def _excluded_tax(person, period):
+    return max_(
+        0,
+        person(PRE_CHARGE_TAX, period) - person("legacy_means_test_income_tax", period),
+    )
 
 
 class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
@@ -20,9 +29,11 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "dividends, and the other Step 7 charges. Rent from boarders, lodgers "
         "and sub-tenants in the home falls outside that list: the tests count "
         "it, so legacy_means_test_income_tax holds its tax "
-        "(rent_a_room_income_tax). It is that pre-charge tax "
-        "less legacy_means_test_income_tax, both on the branch without "
-        "earnings, floored at nil. Income Support, Housing Benefit, Pension "
+        "(rent_a_room_income_tax). Calculate both pre-charge tax and tax "
+        "on counted income without anyone's wages or trade. Only their "
+        "difference, floored at nil, is excluded from actual tax. A supplied "
+        "earnings assessment does not change that difference. "
+        "Income Support, Housing Benefit, Pension "
         "Credit and council tax reduction treat income derived from capital "
         "as capital and disregard tax only on income they take into account "
         "(IS Regs 1987 Sch 9 paras 1 and 22; HB Regs 2006 Sch 5 paras 1 and "
@@ -44,19 +55,18 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
     )
 
     def formula(person, period, parameters):
-        income_tax = tax_without_earnings(person, period, parameters)
-        # Zero the same earnings as pension_credit_income_tax_without_earnings,
-        # so both taxes describe the same world without earnings.
-        sources = employed_earnings_sources(parameters, period) + [
-            "self_employment_income"
-        ]
-        if not any((person(source, period) != 0).any() for source in sources):
-            counted = person("legacy_means_test_income_tax", period)
-        else:
-            counted = person_variable_with_inputs_zeroed(
-                person.simulation,
-                period,
-                sources,
-                "legacy_means_test_income_tax",
-            )
-        return max_(0, income_tax - counted)
+        sources = earnings_sources(parameters, period, NO_EARNINGS)
+        recalculate = (PRE_CHARGE_TAX, "legacy_means_test_income_tax")
+        if not any(
+            (person(source, period) != 0).any() for source in sources
+        ) and not any(
+            supplied_tax_input(person, name, period) is not None for name in recalculate
+        ):
+            return _excluded_tax(person, period)
+        return person_variable_with_inputs(
+            person.simulation,
+            period,
+            dict.fromkeys(sources, np.zeros(person.count)),
+            _excluded_tax,
+            recalculate=recalculate,
+        )
