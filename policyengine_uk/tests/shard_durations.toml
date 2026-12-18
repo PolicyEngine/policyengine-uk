@@ -902,6 +902,7 @@
 "policyengine_uk/tests/test_dataset_group_order.py::test_scalar_core_input_does_not_broadcast_to_multiple_households[core_h5]" = 23
 "policyengine_uk/tests/test_dated_reform_routes.py::test_an_extended_freeze_moves_the_aligned_nics_thresholds[reform_dict]" = 23
 "policyengine_uk/tests/test_esa_income_pension_age_properties.py::test_a_parameter_reform_keeps_the_age_and_take_up_conditions" = 23
+"policyengine_uk/tests/test_housing_benefit_lha_bedroom_dates.py::test_housing_benefit_bedroom_dates" = 23
 "policyengine_uk/tests/test_income_tax_allocation.py::test_drawn_recipient_share_gives_the_least_income_tax" = 23
 "policyengine_uk/tests/test_ni_parameter_scales.py::test_all_five_generated_thresholds_keep_legacy_and_canonical_reform_routes[class_4.thresholds.lower_profits_limit-15000]" = 23
 "policyengine_uk/tests/test_other_investment_income_household_income_properties.py::test_other_investment_income_counts_like_bank_interest" = 23

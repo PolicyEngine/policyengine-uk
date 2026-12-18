@@ -1,4 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def children_qualifying_for_own_bedroom(person, period, rule_applies):
+    """The start date governs only qualifications calculated for this year."""
+    name = "is_child_who_cannot_share_bedroom"
+    qualifies = person(name, period)
+    supplied = is_supplied_input(person, name, period, qualifies)
+    return qualifies & (rule_applies | supplied)
 
 
 class is_child_who_cannot_share_bedroom(Variable):
@@ -6,16 +15,15 @@ class is_child_who_cannot_share_bedroom(Variable):
     entity = Person
     label = "Child who cannot share a bedroom (LHA size criteria)"
     documentation = (
-        "A child under 16 who receives the middle or highest care component "
-        "of Disability Living Allowance or Child Disability Payment and "
-        "cannot reasonably share a bedroom with another child because of their "
-        "disability (cannot_reasonably_share_bedroom_due_to_disability). "
-        "This is the child in the Universal Credit disabled child condition "
-        "and the Housing Benefit 'child who cannot share a bedroom', in force "
-        "from 4 December 2013. Whether "
-        "the child would otherwise be expected to share is decided in the "
-        "size criteria (see LHA_cannot_share_bedrooms and "
-        "housing_benefit_LHA_cannot_share_bedrooms)."
+        "The child is under 16 and receives the middle or highest care "
+        "component of Disability Living Allowance or Child Disability "
+        "Payment. Their disability makes it unreasonable to expect them "
+        "to share a bedroom with another child. A supplied true or false "
+        "decides whether the child qualifies for that year, even before "
+        "the rule starts. Universal Credit and Housing Benefit each apply "
+        "their own start date to a calculated result, including one from "
+        "a reform that replaces this formula. Both benefits still check "
+        "whether the child would otherwise share."
     )
     definition_period = YEAR
     reference = (
@@ -23,6 +31,7 @@ class is_child_who_cannot_share_bedroom(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/2828/made",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
     )
 
     def formula(person, period, parameters):
@@ -37,4 +46,4 @@ class is_child_who_cannot_share_bedroom(Variable):
         cannot_share = person(
             "cannot_reasonably_share_bedroom_due_to_disability", period
         )
-        return p.in_effect & child & qualifying_benefit & cannot_share
+        return child & qualifying_benefit & cannot_share

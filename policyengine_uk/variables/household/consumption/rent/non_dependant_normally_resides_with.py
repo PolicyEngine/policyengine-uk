@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import lower_bound, upper_bound
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    joint_liability_part,
+)
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class NonDependantResidence(Enum):
@@ -29,7 +35,9 @@ class non_dependant_normally_resides_with(Variable):
         "tenant's sister, counts only for that tenant, who bears the whole "
         "deduction. The default is every joint occupier. With more than one "
         "family sharing the rent with the household head's family, the third "
-        "value covers all of those families together. Where no family shares "
+        "value covers all of those families together. Council Tax Reduction "
+        "includes an adult who independently shares the tenancy in the "
+        "group for their benefit unit. Where no family shares "
         "the rent, every value means the household head's family. This input "
         "also applies to boarders and lodgers whom the close-relative or "
         "noncommercial agreement rules treat as non-dependants, and to "
@@ -53,24 +61,32 @@ class non_dependant_normally_resides_with(Variable):
     )
 
 
+def _joint_occupier_families(benunit, period, sharers=None):
+    """CTR supplies the families that share liability after student exclusions."""
+    head_family = benunit("benunit_contains_household_head", period)
+    if sharers is None:
+        sharers = shares_rent_with_head(benunit, period)
+    rent_is_shared = benunit.any(
+        benunit.members.household.any(benunit.project(sharers))
+    )
+    return head_family, sharers, rent_is_shared
+
+
 def rent_shared_with_another_family(benunit, period):
     """Whether a family other than the household head's shares the
     household's rent (liable_for_share_of_household_rent). The head's family
     is always liable, so the flag on the head's own family means nothing."""
-    person = benunit.members
-    in_sharer_family = person.benunit(
-        "liable_for_share_of_household_rent", period
-    ) & ~person.benunit("benunit_contains_household_head", period)
-    return benunit.any(person.household.any(in_sharer_family))
+    _, _, rent_is_shared = _joint_occupier_families(benunit, period)
+    return rent_is_shared
 
 
-def _joint_occupiers_by_residence(benunit, period):
+def _joint_occupiers_by_residence(benunit, period, sharers=None):
     """Pairs of (residence value, whether each family is one of the joint
     occupiers a non-dependant with that value normally resides with)."""
     values = NonDependantResidence
-    head_family = benunit("benunit_contains_household_head", period)
-    sharer = benunit("liable_for_share_of_household_rent", period) & ~head_family
-    rent_is_shared = rent_shared_with_another_family(benunit, period)
+    head_family, sharer, rent_is_shared = _joint_occupier_families(
+        benunit, period, sharers
+    )
     return (
         (values.EVERY_JOINT_OCCUPIER, head_family | sharer),
         (values.HOUSEHOLD_HEAD_FAMILY, head_family),
@@ -88,8 +104,7 @@ def outside_joint_occupiers(benunit, period):
     joint occupier, and the size criteria in his own family."""
     person = benunit.members
     head_family = person.benunit("benunit_contains_household_head", period)
-    sharer = person.benunit("liable_for_share_of_household_rent", period)
-    return ~head_family & ~sharer
+    return ~head_family & ~shares_rent_with_head(person.benunit, period)
 
 
 def _household_total_over_families(benunit, period, value, families):
@@ -118,7 +133,7 @@ def non_dependants_residing_with(benunit, period, non_dependant):
     return count
 
 
-def resides_with_every_joint_occupier(benunit, period):
+def resides_with_every_joint_occupier(benunit, period, sharers=None):
     """Whether each person, if a non-dependant, is every joint occupier's:
     a member of a joint occupier's own family (such as an adult son in its
     benefit unit), a member of another family that normally resides with
@@ -131,15 +146,15 @@ def resides_with_every_joint_occupier(benunit, period):
     Reduction (council_tax_reduction_joint_liability_share)."""
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    rent_is_shared = rent_shared_with_another_family(benunit, period)
-    return (
-        ~outside_joint_occupiers(benunit, period)
-        | (residence == NonDependantResidence.EVERY_JOINT_OCCUPIER)
-        | ~benunit.project(rent_is_shared)
+    head_family, sharer, rent_is_shared = _joint_occupier_families(
+        benunit, period, sharers
+    )
+    return benunit.project(head_family | sharer | ~rent_is_shared) | (
+        residence == NonDependantResidence.EVERY_JOINT_OCCUPIER
     )
 
 
-def _deductions_by_residence(benunit, period, deductions, other_only):
+def _deductions_by_residence(benunit, period, deductions, other_only, sharers=None):
     """Pairs of (whether each family is one of the joint occupiers, one amount
     per person that those joint occupiers bear between them), for the
     non-dependants who normally reside with only some of the joint occupiers.
@@ -150,9 +165,11 @@ def _deductions_by_residence(benunit, period, deductions, other_only):
     the other joint occupiers alone, even where the person also lives with the
     head."""
     residence = benunit.members.benunit("non_dependant_normally_resides_with", period)
-    source = deductions * ~resides_with_every_joint_occupier(benunit, period)
+    source = deductions * ~resides_with_every_joint_occupier(benunit, period, sharers)
     values = NonDependantResidence
-    for value, joint_occupier in _joint_occupiers_by_residence(benunit, period):
+    for value, joint_occupier in _joint_occupiers_by_residence(
+        benunit, period, sharers
+    ):
         if value == values.EVERY_JOINT_OCCUPIER:
             continue
         amounts = source * (residence == value)
@@ -169,7 +186,7 @@ def _liable_people(benunit, liable, joint_occupier):
 
 
 def council_tax_reduction_deductions_by_residence(
-    benunit, period, deductions, other_only
+    benunit, period, deductions, other_only, sharers
 ):
     """For each family, its part of the Council Tax Reduction deductions for
     the household's non-dependants who normally reside with only some of the
@@ -180,35 +197,30 @@ def council_tax_reduction_deductions_by_residence(
     among them (SI 2012/2885 Sch 1 para 8(5)), counted as
     council_tax_reduction_joint_liability_share counts them (see
     council_tax_reduction_liable_person; students excluded from the scheme
-    are left out), and the whole where only the family is liable. A family
-    that is a non-dependant's only host, a couple included, bears the whole
-    deduction (HB Guidance Manual A5 para 5.622): the model cannot tell
-    whether both partners are named tenants liable under LGFA 1992 s.6 (when
-    the literal para 8(5) would split it between them) or liable only as
-    spouses (s.9).
+    are left out), and the whole where only the applicant and partner are
+    liable. A family that is a non-dependant's only host, a couple included,
+    bears the whole deduction (HB Guidance Manual A5 para 5.622): the model
+    cannot tell whether both partners are named tenants liable under LGFA 1992
+    s.6 (when the literal para 8(5) would split it between them) or liable
+    only as spouses (s.9).
     """
     person = benunit.members
-    # The people council_tax_reduction_joint_liability_share divides by:
-    # those liable for the council tax, less students excluded from the
-    # scheme (SI 2012/2885 Sch 1 para 7(5)), the applicant always counted.
-    liable = person("council_tax_reduction_liable_person", period)
-    counted = liable & ~person("in_HE", period)
-    applicant_is_student = benunit.sum(counted) == 0
-    liable_in_family = benunit.sum(liable)
     total = 0
+    # A commercial lodger living with everyone pays only the head. An
+    # independent tenant in the head's unit still shares this deduction.
+    if other_only.any():
+        residence = person.benunit("non_dependant_normally_resides_with", period)
+        lodgers = other_only * (residence == NonDependantResidence.EVERY_JOINT_OCCUPIER)
+        other_only = other_only - lodgers
+        in_head_unit = person.benunit("benunit_contains_household_head", period)
+        applicant = person("is_council_tax_reduction_applicant_or_partner", period)
+        hosts = benunit.project(sharers) | (in_head_unit & ~applicant)
+        pool = benunit.max(person.household.sum(lodgers))
+        total = sharers * joint_liability_part(benunit, period, hosts) * pool
     for joint_occupier, amounts in _deductions_by_residence(
-        benunit, period, deductions, other_only
+        benunit, period, deductions, other_only, sharers
     ):
-        part = where(
-            (liable_in_family > 0)
-            & (_liable_people(benunit, liable, joint_occupier) > liable_in_family),
-            1
-            / max_(
-                _liable_people(benunit, counted, joint_occupier) + applicant_is_student,
-                1,
-            ),
-            1,
-        )
+        part = joint_liability_part(benunit, period, benunit.project(joint_occupier))
         pool = benunit.max(person.household.sum(amounts))
         total = total + joint_occupier * part * pool
     return total
