@@ -14,76 +14,6 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
 )
-from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    outside_joint_occupiers,
-    rent_shared_with_another_family,
-)
-from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
-    severe_disability_non_dependant,
-)
-from policyengine_uk.variables.household.income._householder_rent import (
-    close_relative_of_householder,
-    ctr_commercial_payer,
-)
-
-
-def has_esa_non_dependant(family, period, parameters, couple):
-    """Residents who prevent the premium under ESA regulation 71."""
-    person = family.members
-    # Reg 71(2)(b) excludes young people outside the claimant's family.
-    young = person("is_qualifying_young_person_for_child_benefit", period)
-
-    def blocks(excluded):
-        return severe_disability_non_dependant(
-            family, period, parameters, excluded=young | excluded
-        )
-
-    # Reg 71(1) and (6). Where families share the rent, a resident can
-    # live with just one of them. The joint occupier assertion covers
-    # the liability and history conditions in paragraphs (4) to (6).
-    # Nested benefit calculations can return the stored enum indices.
-    residence_name = "non_dependant_normally_resides_with"
-    residence = np.asarray(family(residence_name, period))
-    values = family.entity.get_variable(residence_name).possible_values
-    other_family = outside_joint_occupiers(family, period)
-    head_only = other_family & family.project(
-        residence == values.HOUSEHOLD_HEAD_FAMILY.index
-    )
-    sharers_only = (
-        other_family
-        & family.project(rent_shared_with_another_family(family, period))
-        & family.project(residence == values.OTHER_JOINT_OCCUPIERS.index)
-    )
-
-    # Reg 71(3)(a)-(c). The benefit unit represents the payer's or
-    # landlord's household. Rent paid to the head only excludes the payer
-    # for that couple. A third family in the dwelling still counts.
-    payer = ctr_commercial_payer(person, period)
-    if not (payer | head_only | sharers_only).any():
-        return blocks(False)
-    head = person("is_resolved_household_head", period)
-    head_family = family("benunit_contains_household_head", period)
-    head_unit = family.project(head_family)
-    lodgers = payer | (
-        ~head_unit
-        & person.benunit.any(payer)
-        & ~close_relative_of_householder(person, period)
-    )
-    receives = person.household.any(couple & head)
-    pays = family.any(couple & payer)
-    sharer = family("liable_for_share_of_household_rent", period) & ~head_family
-    # A joint tenant can also owe the head for a room. Remove everyone
-    # excluded for that family before testing whether anyone remains.
-    blocked = blocks(False)
-    for applies, excluded in (
-        (head_family, sharers_only | (receives & lodgers)),
-        (pays & ~sharer, head_unit),
-        (sharer & ~pays, head_only),
-        (sharer & pays, head_unit | head_only),
-    ):
-        if applies.any() and excluded.any():
-            blocked = where(applies, blocks(excluded), blocked)
-    return blocked
 
 
 def mixed_age_severe_disability_premium(family, period, parameters, claimant, partner):
@@ -111,7 +41,9 @@ def mixed_age_severe_disability_premium(family, period, parameters, claimant, pa
     # claimant must actually receive a qualifying benefit under 6(2)(a).
     blind_partner = family.any(partner & ~receipt & person("is_blind", period))
     single = blind_partner & family.any(claimant & qualifies & ~cared_for)
-    eligible = ~has_esa_non_dependant(family, period, parameters, couple)
+    # Regulation 71 reads several enums. A variable keeps them encoded
+    # when this runs on the branch without income-related ESA.
+    eligible = ~family("esa_income_severe_disability_non_dependant", period)
     rates = where(both, couple_rates, single)
     weekly = select(
         [rates == 2, rates == 1], [p.severe_couple, p.severe_single], default=0

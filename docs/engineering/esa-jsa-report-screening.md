@@ -55,10 +55,14 @@ benefit, the couple can get one severe disability rate under
 
 For ESA, a commercial lodger paying the claimant or partner does not block
 the premium. The same applies to a resident landlord the couple pays and
-to members of either the lodger's or the landlord's household. Close
-relatives of the claimant or partner cannot use these exclusions
-([regulation 71(3)](https://www.legislation.gov.uk/uksi/2008/794/regulation/71)).
-The model uses the benefit unit for each such household. It assumes a
+to members of either the lodger's or the landlord's household, and to a
+qualifying young person in another family. A close relative of the
+claimant or partner still counts
+([regulation 71(2)(b) and (3)](https://www.legislation.gov.uk/uksi/2008/794/regulation/71)).
+The relationship input is to the household head only, so the model counts
+a close relative of the head but leaves out a lodger related only to the
+other member of the couple. The model uses the benefit unit for each such
+household. It assumes a
 commercial agreement between unrelated people when a lodging payment
 is recorded without more information. The relationship and agreement
 inputs can override those assumptions.
