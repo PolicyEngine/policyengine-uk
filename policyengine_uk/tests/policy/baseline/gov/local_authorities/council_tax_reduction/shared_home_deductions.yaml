@@ -489,7 +489,7 @@
     council_tax_reduction: 764.80
     oxford_council_tax_reduction_non_dep_deductions: 135.20
 
-- name: Oxford splits the deduction equally between a married applicant couple and a sharer
+- name: Oxford deducts half for a married couple and a third for the sharer
   period: 2026
   absolute_error_margin: 0.01
   input: &oxford_sharers
@@ -525,13 +525,14 @@
         <<: *oxford
         members: [head, partner, sharer, friend]
   output:
-    # Para 41 gives the couple £1,800 / 2 and the sharer £1,800 / 3.
-    # Both claims deduct (52 × £5.20) / 2 = £135.20 under paras 43 and 45.
+    # Paras 41 and 45 leave out only the applicant's own spouse.
+    # The couple gets £1,800 / 2 - (52 × £5.20) / 2 = £900 - £135.20 = £764.80.
+    # The sharer gets £1,800 / 3 - (52 × £5.20) / 3 = £600 - £90.13 = £509.87.
     council_tax_reduction_joint_liability_share: [0.5, 0.333333, 1]
-    oxford_council_tax_reduction_non_dep_deductions: [135.20, 135.20, 0]
-    oxford_council_tax_reduction: [764.80, 464.80, 0]
+    oxford_council_tax_reduction_non_dep_deductions: [135.20, 90.13, 0]
+    oxford_council_tax_reduction: [764.80, 509.87, 0]
 
-- name: Oxford splits the deduction equally between an unmarried applicant couple and a sharer
+- name: Oxford deducts half for an unmarried couple and a third for the sharer
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -542,10 +543,12 @@
         <<: *oxford_couple
         is_married: false
   output:
-    # Para 45 counts the couple once in both claims. Each deducts £270.40 / 2.
+    # Paras 41 and 45 also leave out the unmarried partner only in the couple's claim.
+    # The couple gets £1,800 / 2 - (52 × £5.20) / 2 = £900 - £135.20 = £764.80.
+    # The sharer gets £1,800 / 3 - (52 × £5.20) / 3 = £600 - £90.13 = £509.87.
     council_tax_reduction_joint_liability_share: [0.5, 0.333333, 1]
-    oxford_council_tax_reduction_non_dep_deductions: [135.20, 135.20, 0]
-    oxford_council_tax_reduction: [764.80, 464.80, 0]
+    oxford_council_tax_reduction_non_dep_deductions: [135.20, 90.13, 0]
+    oxford_council_tax_reduction: [764.80, 509.87, 0]
 
 - name: Edinburgh excludes the other family's young person in approved training
   period: 2026
