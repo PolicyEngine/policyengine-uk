@@ -26,7 +26,7 @@ before the cap, or one the model computes), not on it, or on a legacy benefit:
    family claims Universal Credit and its amount before the cap is positive.
 2. Passport: a passported family has nil applicable income, assessable capital
    and tariff income; its earnings disregard is its net earnings; and its
-   entitlement is exactly the maximum Housing Benefit. Every family's
+   entitlement is the maximum subject to the 50p weekly minimum. Every family's
    entitlement is at most that maximum.
 3. Metamorphic: for a family on Universal Credit, raising its earnings,
    pensions and savings changes neither the passport nor its entitlement.
@@ -55,6 +55,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
+from policyengine_uk.tests.hb_oracles import exact_pounds, payable_hb
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -267,7 +268,10 @@ def maximum_housing_benefit(values):
     rent = values["benunit_rent"]
     lha = values["LHA_eligible"].astype(bool)
     capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return np.maximum(0, capped_rent - values["housing_benefit_non_dep_deductions"])
+    return payable_hb(
+        exact_pounds(capped_rent)
+        - exact_pounds(values["housing_benefit_non_dep_deductions"])
+    )
 
 
 def passported(values):
