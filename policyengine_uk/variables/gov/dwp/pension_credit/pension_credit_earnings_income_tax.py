@@ -27,7 +27,17 @@ def person_variable_with_inputs_zeroed(
     simulation, period, variables, output, *, person_mask=None
 ):
     """Each person's ``output`` with ``variables`` set to nil on a temporary
-    branch, for the people in ``person_mask`` or for everyone if it is absent."""
+    branch, for the people in ``person_mask`` or for everyone if it is absent.
+
+    Removing all employment sources also removes their Payroll Giving
+    deduction. Other zeroed inputs leave that deduction in place.
+    """
+    if "employment_income" in variables and "payroll_giving" not in variables:
+        employment_sources = employed_earnings_sources(
+            simulation.tax_benefit_system.parameters, period
+        )
+        if all(source in variables for source in employment_sources):
+            variables = [*variables, "payroll_giving"]
     people = simulation.populations["person"]
     if person_mask is None:
         inputs = {variable: np.zeros(people.count) for variable in variables}
