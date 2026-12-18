@@ -176,6 +176,7 @@ def raw_pension_simulation(storage, tmp_path):
                 "person": {
                     "age": {AWARD_YEAR: 70},
                     "state_pension_type": {AWARD_YEAR: "BASIC"},
+                    "state_pension_split_type": {AWARD_YEAR: "BASIC"},
                     "state_pension_reported": {AWARD_YEAR: 5200},
                     "state_pension_flat_share": {AWARD_YEAR: 0},
                     "state_pension_addon_weekly_base": {AWARD_YEAR: 100},
@@ -304,3 +305,72 @@ def test_cleanup_during_formula_preserves_later_dependency_invalidation():
     np.testing.assert_array_equal(
         simulation.calculate("reset_history_active_result", AWARD_YEAR), [220]
     )
+
+
+@pytest.mark.parametrize("storage", ["memory", "disk"])
+def test_core_holder_record_inputs_contract_is_available_and_replays_retained_stores(
+    storage, tmp_path, monkeypatch
+):
+    from policyengine_core.holders.holder import Holder
+
+    compatibility_message = (
+        "PolicyEngine Core compatibility: Holder._record_inputs must remain "
+        "a callable zero-argument replay hook for UK reset-store-history cleanup."
+    )
+    assert callable(getattr(Holder, "_record_inputs", None)), compatibility_message
+    simulation, _ = raw_pension_simulation(storage, tmp_path)
+    holder = simulation.get_holder(RAW_COMPONENT)
+    record_inputs = getattr(holder, "_record_inputs", None)
+    assert callable(record_inputs), compatibility_message
+
+    retained_period = period(AWARD_YEAR)
+    derived_period = period(AWARD_YEAR + 1)
+    backend = holder._memory_storage if storage == "memory" else holder._disk_storage
+    physical_key = (
+        f"default:{retained_period}"
+        if storage == "memory"
+        else f"default_{retained_period}"
+    )
+    # This independent oracle comes from the fixed physical input's actual
+    # sequence, never from _record_inputs() or inputs_since() output.
+    expected_sequence = backend._sequence_numbers[physical_key]
+    assert expected_sequence > 0
+    np.testing.assert_array_equal(holder.get_array(retained_period), [5200])
+    assert not holder.is_derived(retained_period)
+    assert holder.get_array(derived_period) is None
+    backend.put(np.array([999], dtype=np.float32), derived_period, derived=True)
+    assert holder.is_derived(derived_period)
+    raw_before = holder.get_array(retained_period).copy()
+    derived_before = holder.get_array(derived_period).copy()
+    sequences_before = backend._sequence_numbers.copy()
+    supplied_before = set(simulation._user_input_keys)
+    raw_key = (RAW_COMPONENT, "default", retained_period)
+    assert raw_key not in supplied_before
+
+    history = simulation._get_store_history()
+    history.prune()
+    assert history.earliest_dependency(RAW_COMPONENT, retained_period) is None
+    assert history.earliest_dependency(RAW_COMPONENT, derived_period) is None
+    recorded = []
+    native_record_store = holder._record_store
+
+    def record_store(stored_period, sequence_number):
+        recorded.append((stored_period, sequence_number))
+        return native_record_store(stored_period, sequence_number)
+
+    monkeypatch.setattr(holder, "_record_store", record_store)
+    record_inputs()
+
+    assert recorded == [(retained_period, expected_sequence)]
+    assert (
+        history.earliest_dependency(RAW_COMPONENT, retained_period) == expected_sequence
+    )
+    assert history.earliest_dependency(RAW_COMPONENT, derived_period) is None
+    np.testing.assert_array_equal(holder.get_array(retained_period), raw_before)
+    np.testing.assert_array_equal(holder.get_array(derived_period), derived_before)
+    np.testing.assert_array_equal(holder.get_array(retained_period), [5200])
+    np.testing.assert_array_equal(holder.get_array(derived_period), [999])
+    assert not holder.is_derived(retained_period)
+    assert holder.is_derived(derived_period)
+    assert backend._sequence_numbers == sequences_before
+    assert set(simulation._user_input_keys) == supplied_before
