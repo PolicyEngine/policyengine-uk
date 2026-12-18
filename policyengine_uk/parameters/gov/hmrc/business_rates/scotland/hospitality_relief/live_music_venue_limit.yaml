@@ -1,0 +1,15 @@
+description: Scotland gives live music venues the relief rate above the main rateable value limit only up to and including this rateable value.
+values:
+  2027-04-01:
+    value: 1_000_000
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2 (live music venues with an RV of up to £1 million; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+metadata:
+  label: Scotland live music venue relief rateable value limit
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Scottish Budget 2027-28, chapter 2 (live music venues with an RV of up to £1 million)
+      href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
