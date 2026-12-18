@@ -782,3 +782,69 @@ the enum names above. Supported H5 files, copies, input frames and household ext
 retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
+
+## English council tax joint liability
+
+The model can use verified person-level interests and statutory disregard facts
+when it decides who is liable for an English household's council tax. These
+facts apply before a Council Tax Reduction scheme assesses the claim.
+
+Set `council_tax_resident_interest` to the resident's first applicable class under
+[LGFA 1992 section 6(2)](https://www.legislation.gov.uk/ukpga/1992/14/section/6):
+
+| Value | Recorded fact |
+| --- | --- |
+| `FREEHOLDER` | Resident with a freehold interest |
+| `NON_INFERIOR_LEASEHOLDER` | Resident with a leasehold interest not inferior to another resident's |
+| `STATUTORY_SECURE_OR_INTRODUCTORY_TENANT` | Resident in this statutory tenancy class |
+| `CONTRACTUAL_LICENSEE` | Resident with a contractual licence |
+| `RESIDENT_ONLY` | Other resident |
+| `UNKNOWN` | Interest not established |
+
+Household tenure alone cannot identify each person's interest. The model uses
+these classes only when every resident aged 18 or over has a known class.
+Otherwise it retains its household-head, partner and rent-sharing inference.
+The existing limitation for non-resident owners remains.
+
+Set `council_tax_liability_disregard_category` from the complete applicable
+statutory qualification:
+
+- `SEVERELY_MENTALLY_IMPAIRED` means the permanent severe impairment, medical
+  certificate and prescribed qualifying conditions of
+  [Schedule 1 paragraph 2](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/2)
+  and [SI 1992/548 article 3](https://www.legislation.gov.uk/uksi/1992/548/article/3)
+  are satisfied. A disability benefit receipt alone does not prove this.
+- `STUDENTS_ETC` means the applicable student, language-assistant, apprentice,
+  student-nurse or youth-trainee conditions in
+  [paragraph 4](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/4)
+  and [the Order](https://www.legislation.gov.uk/uksi/1992/548/schedule/1)
+  are satisfied. The full-time course route also tests establishment, duration,
+  weeks, hours and work experience. HE/FE enrolment, a full-time flag or a
+  Universal Credit education status alone does not prove these conditions.
+- `NOT_DISREGARDED` records verified absence of those disregards.
+- `UNKNOWN` means the qualification is not established. The model imputes none
+  of these categories.
+
+Within the highest applicable interest class, the model removes disregarded
+people only when every primary member's category is known and the group contains
+both disregarded and ordinary members. All-disregarded primary groups stay
+jointly liable under section 6(3). A sole student owner therefore retains primary
+liability beside an ordinary lodger with a lower interest. A resident spouse or
+cohabiting partner can acquire liability under
+[section 9](https://www.legislation.gov.uk/ukpga/1992/14/section/9), unless that
+partner has a qualified paragraph 2 or 4 disregard. An unknown partner category
+keeps the existing inclusion assumption.
+
+Both inputs describe a constant status during the modeled year. Core carries
+earlier supplied values forward; callers update them when circumstances change.
+There is no daily proration. The source qualification and tests cover model
+years 2015 onward; this is not a new 2026 English rule. Wales, Scotland, Northern
+Ireland and UNKNOWN-country calculations retain their existing rules.
+
+These are property and statutory qualification facts, rather than overrides of
+CTR income, eligibility or an award. An explicit
+`council_tax_reduction_liable_person` input remains an authoritative final
+override: its caller must supply the liability after the statutory rules.
+Existing datasets without the new facts keep their legacy treatment; no release
+is reclassified or population effect measured here. Council tax inputs continue
+to describe the actual bill after discounts and exemptions.
