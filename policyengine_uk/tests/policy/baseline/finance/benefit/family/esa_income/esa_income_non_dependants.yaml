@@ -1,0 +1,309 @@
+# ESA Regulations 2008 Sch 4 paras 6(2)(b)(iii) and 11(2). The couple
+# qualify for two rates unless a non-dependant aged 18 or over lives with them.
+# Sch 8 para 20 disregards the whole £1,040 (£20 x 52) from a lodger.
+
+- name: An unrelated commercial lodger leaves the full ESA report payable
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 1_040
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, lodger]
+  output:
+    # Reg 71(3)(a). £18,023.20 + £8,621.60 - £22,000 = £4,644.80,
+    # more than the £3,000 reported. The shared premium still counts the lodger.
+    esa_income: [3_000, 0]
+    has_non_dependant_for_severe_disability_premium: [true, false]
+    severe_disability_premium: [0, 0]
+
+- name: An unrelated commercial lodger leaves ESA capped at the shortfall
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 1_040
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, lodger]
+  output:
+    # Reg 71(3)(a). £18,023.20 + £8,621.60 - £22,000 limits the £6,000 report.
+    esa_income: [4_644.80, 0]
+
+- name: A close relative paying commercial rent blocks both ESA rates
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      relative:
+        age: 30
+        rent_paid_as_lodger: 1_040
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [relative]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, relative]
+  output:
+    # Reg 71(3) retains close relatives. £22,000 exceeds £18,023.20.
+    esa_income: [0, 0]
+
+- name: The ESA couple lodge with an unrelated landlord and his partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+        rent_paid_as_lodger: 1_040
+        householder_relationship: NOT_CLOSE_RELATIVE
+      landlord:
+        age: 50
+        is_household_head: true
+      spouse:
+        age: 49
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [landlord, spouse]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, landlord, spouse]
+  output:
+    # Reg 71(3)(b) and (c) exclude both. £18,023.20 + £8,621.60 - £22,000.
+    esa_income: [4_644.80, 0]
+
+- name: A non-paying adult in the commercial lodger's household does not block ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      lodger:
+        age: 55
+        rent_paid_as_lodger: 1_040
+      son:
+        age: 25
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [lodger, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, lodger, son]
+  output:
+    # Reg 71(3)(c) includes the lodger's son. £18,023.20 + £8,621.60 - £22,000.
+    pays_rent_to_householder: [false, false, true, false]
+    esa_income: [4_644.80, 0]
+
+- name: A non-commercial payment does not exclude an adult from the ESA test
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      adult:
+        age: 30
+        rent_paid_as_lodger: 1_040
+        householder_rent_agreement_type: NON_COMMERCIAL
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, adult]
+  output:
+    # Reg 71(3)(a) requires commercial liability. £22,000 exceeds £18,023.20.
+    esa_income: [0, 0]
+
+- name: An adult outside the lodger's household still blocks the ESA premium
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 1_040
+      adult:
+        age: 25
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [lodger]
+        would_claim_uc: false
+      third:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, lodger, adult]
+  output:
+    # Reg 71(3)(c) does not cover the third family. £22,000 exceeds £18,023.20.
+    esa_income: [0, 0, 0]
+
+- name: A qualifying young person living with another family does not block ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      parent:
+        age: 45
+        is_blind: true
+      student:
+        age: 18
+        current_education: UPPER_SECONDARY
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [parent, student]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, parent, student]
+  output:
+    # Reg 71(2)(b) excludes the student and Sch 4 para 6(4)(c) ignores
+    # the blind parent. £18,023.20 + £8,621.60 - £22,000.
+    esa_income: [4_644.80, 0]
+
+- name: A joint tenant pays the head for a room and lives apart from the head's guest
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+        rent_paid_as_lodger: 1_040
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      landlord:
+        age: 50
+        is_household_head: true
+      guest:
+        age: 30
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+      other:
+        members: [landlord]
+        would_claim_uc: false
+      third:
+        members: [guest]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        members: [claimant, partner, landlord, guest]
+  output:
+    # Reg 71(3)(b) excludes the landlord. The guest normally resides only
+    # with the landlord under reg 71(1). £18,023.20 + £8,621.60 - £22,000.
+    esa_income: [4_644.80, 0, 0]
