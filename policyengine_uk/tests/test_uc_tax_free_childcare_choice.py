@@ -288,6 +288,21 @@ def test_a_reform_applied_to_a_branch_is_still_compared_after_dropping_its_value
     )
 
 
+def test_an_award_from_other_inputs_on_a_branch_carries_deductions():
+    """In a run without a reform, a branch with other inputs has current-law
+    rules, so an award those inputs make keeps its deduction, as it does after
+    set_input on the simulation itself."""
+    simulation = Simulation(
+        situation=situation(couple_with_childcare(58_000.0, **DEDUCTION))
+    )
+    assert values(simulation, "universal_credit_pre_benefit_cap")[0] == 0
+    branch = simulation.get_branch("lower_earnings")
+    branch.set_input("employment_income", YEAR, np.array([40_000.0, 40_000.0, 0, 0]))
+    branch.drop_computed_arrays()
+    assert values(branch, "universal_credit_pre_benefit_cap")[0] > 0
+    assert values(branch, "uc_deductions")[0] == pytest.approx(1_252.28, abs=0.01)
+
+
 def test_a_branch_sharing_its_parents_rules_is_marked_once_its_parent_is():
     """The parent can change after the branch is made, and the branch's rules
     with it."""
