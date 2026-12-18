@@ -1,0 +1,12 @@
+description: Largest yearly increase, before inflation, in the bill before other reliefs of small properties (rateable value up to £20,000, or £28,000 in London) under the England 2026 scheme.
+values:
+  2026-04-01: 0.05
+  2027-04-01: 0.1
+  2028-04-01: 0.25
+metadata:
+  label: England 2026 transitional relief cap, small properties
+  unit: /1
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 10
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/10

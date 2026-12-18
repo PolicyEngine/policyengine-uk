@@ -1,0 +1,10 @@
+description: Properties with a rateable value on 1 April 2023 above this amount are large for the England 2023 scheme.
+values:
+  2023-04-01: 100_000
+metadata:
+  label: England 2023 transitional relief large property threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2022 (SI 2022/1403), reg 10
+      href: https://www.legislation.gov.uk/uksi/2022/1403/regulation/10

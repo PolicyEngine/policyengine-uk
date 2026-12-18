@@ -1,0 +1,18 @@
+description: Share of the bill increase at the 2023 revaluation that is taken off the bill in Wales.
+values:
+  2023-04-01:
+    value: 0.67
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2022 (WSI 2022/1350), reg 14
+          href: https://www.legislation.gov.uk/wsi/2022/1350/regulation/14/made
+  2024-04-01:
+    value: 0.34
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2022 (WSI 2022/1350), reg 15
+          href: https://www.legislation.gov.uk/wsi/2022/1350/regulation/15/made
+metadata:
+  label: Wales 2023 transitional relief share
+  unit: /1
+  period: year

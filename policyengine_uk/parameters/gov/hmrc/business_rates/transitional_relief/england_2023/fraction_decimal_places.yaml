@@ -1,0 +1,13 @@
+description: Decimal places to which the inflation fractions of the England 2023 scheme are worked out.
+# The regulations say "calculated to three decimal places only", without
+# saying round or truncate. The model rounds to nearest, as it does for small
+# business rate relief.
+values:
+  2023-04-01: 3
+metadata:
+  label: England 2023 transitional relief fraction decimal places
+  unit: int
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2022 (SI 2022/1403), reg 10
+      href: https://www.legislation.gov.uk/uksi/2022/1403/regulation/10

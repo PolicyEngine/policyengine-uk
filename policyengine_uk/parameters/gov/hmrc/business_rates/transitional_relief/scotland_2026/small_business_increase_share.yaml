@@ -1,0 +1,24 @@
+description: Share of the increase since 2025-26 in the bill after reliefs that is charged under the 2026 Small Business Transitional Relief in Scotland.
+values:
+  2026-04-01:
+    value: 0.25
+    metadata:
+      reference:
+        - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2026 (SSI 2026/70), reg 14
+          href: https://www.legislation.gov.uk/ssi/2026/70/regulation/14
+  2027-04-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Scottish Government, Local Government Finance Circular 7/2026, Small Business Transitional Relief (announced, not yet law)
+          href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+  2028-04-01:
+    value: 0.75
+    metadata:
+      reference:
+        - title: Scottish Government, Local Government Finance Circular 7/2026, Small Business Transitional Relief (announced, not yet law)
+          href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+metadata:
+  label: Scotland 2026 Small Business Transitional Relief increase share
+  unit: /1
+  period: year

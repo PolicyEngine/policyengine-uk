@@ -1,0 +1,10 @@
+description: Year in which the first rate year of the England transitional relief scheme for the 2023 revaluation begins. The base is the bill of the year before.
+values:
+  0000-01-01: 2023
+metadata:
+  label: England 2023 transitional relief first year
+  unit: year
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2022 (SI 2022/1403), reg 4
+      href: https://www.legislation.gov.uk/uksi/2022/1403/regulation/4

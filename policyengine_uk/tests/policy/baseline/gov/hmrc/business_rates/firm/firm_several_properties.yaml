@@ -1,0 +1,242 @@
+# Business rates worked out property by property, for a firm that gives the
+# value of its largest property. Multipliers for 2026-27: England 43.2p below
+# £51,000, 48.0p from there, 50.8p from £500,000; Wales 50.2p; Scotland 48.1p,
+# plus 5.4p above £51,000 and 6.7p above £100,000. The margin covers float32
+# storage.
+- name: England, the multiplier follows each property's value and not the total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [120_000, 120_000, 90_000]
+    firm_n_properties: [3, 3, 2]
+    firm_largest_property_rateable_value: [0, 40_000, 60_000]
+  output:
+    # Firm 1 gives no detail: one property of 120,000 x 0.48 = 57,600.
+    # Firm 2: 3 x 40,000 x 0.432 = 51,840.
+    # Firm 3: 60,000 x 0.48 + 30,000 x 0.432 = 28,800 + 12,960 = 41,760,
+    #   an average of 41,760 / 90,000 = 0.464.
+    firm_business_rates_multiplier: [0.48, 0.432, 0.464]
+    firm_gross_business_rates: [57_600, 51_840, 41_760]
+    firm_business_rates: [57_600, 51_840, 41_760]
+
+- name: England, small business relief on the main property when the others are small
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [12_899, 12_900, 14_500, 14_500, 19_999, 20_000, 16_400]
+    firm_n_properties: [2, 2, 3, 3, 4, 4, 2]
+    firm_largest_property_rateable_value: [10_000, 10_000, 10_000, 10_000, 12_000, 12_000, 13_500]
+    firm_second_largest_property_rateable_value: [0, 0, 4_000, 0, 2_899, 2_899, 0]
+  output:
+    # 1: other property 2,899, total 12,899 <= 19,999: relief 10,000 x 0.432.
+    # 2: other property 2,900: none.
+    # 3: 10,000 + 4,000 + 500: second property above 2,899, none.
+    # 4: without the second value the others average 2,250: relief 4,320.
+    # 5: 12,000 + 2,899 + 2 x 2,550 = 19,999: relief 12,000 x 0.432 = 5,184.
+    # 6: total 20,000: none.
+    # 7: other 2,900: none, though 13,500 alone would be in the taper.
+    firm_small_business_rate_relief: [4_320, 0, 0, 4_320, 5_184, 0, 0]
+
+- name: England, the aggregate limit in London and from 2027-28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, WEST_MIDLANDS]
+    firm_rateable_value: [27_999, 28_000, 27_999]
+    firm_n_properties: [11, 11, 11]
+    firm_largest_property_rateable_value: [12_000, 12_000, 12_000]
+  output:
+    # Ten others averaging 1,600.
+    firm_small_business_rate_relief: [5_184, 0, 0]
+
+- name: England 2027-28, one aggregate limit of £29,999 and the higher retail limits
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, LONDON]
+    firm_rateable_value: [29_999, 30_000, 29_999]
+    firm_n_properties: [7, 7, 7]
+    firm_largest_property_rateable_value: [19_500, 19_500, 19_500]
+    firm_is_rhl_property: [true, true, true]
+  output:
+    # 19,500 x 0.395 = 7,702.50; E = 3,000 / 1,500 = 2 -> relief 3,851.25.
+    firm_small_business_rate_relief: [3_851.25, 0, 3_851.25]
+
+- name: One property with its own value given as the largest changes nothing
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [13_333, 13_333, 13_333, 0]
+    firm_n_properties: [1, 1, 1, 2]
+    firm_largest_property_rateable_value: [0, 13_333, 5_000, 5_000]
+    firm_second_largest_property_rateable_value: [0, 0, 4_000, 0]
+  output:
+    # 13,333 x 0.432 = 5,759.856; E = 3,000 / 1,333 = 2.251 (3 dp) ->
+    #   bill 2,558.798.
+    firm_business_rates: [2_558.7988, 2_558.7988, 2_558.7988, 0]
+
+- name: Values that cannot be right are brought into range
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [120_000, 120_000, 160_000]
+    firm_n_properties: [2, 2, 3]
+    firm_largest_property_rateable_value: [500_000, 10_000, 60_000]
+    firm_second_largest_property_rateable_value: [0, 0, 90_000]
+  output:
+    # 1: at most the total, so 120,000 and 0: 120,000 x 0.48 = 57,600.
+    # 2: at least the average, so 60,000 twice: 120,000 x 0.48 = 57,600.
+    # 3: second at most the largest, so 60,000, 60,000 and 40,000:
+    #   120,000 x 0.48 + 40,000 x 0.432 = 57,600 + 17,280 = 74,880.
+    firm_gross_business_rates: [57_600, 57_600, 74_880]
+
+- name: England, the empty property limit is tested on each property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [7_899, 7_899]
+    firm_n_properties: [2, 2]
+    firm_largest_property_rateable_value: [5_000, 0]
+    firm_property_occupied: [false, false]
+    firm_months_empty: [12, 12]
+  output:
+    # 2,899 is below 2,900 and exempt: 2,899 x 0.432 = 1,252.368.
+    # As one property worth 7,899 nothing is exempt.
+    firm_empty_property_rates_exemption: [1_252.368, 0]
+    firm_business_rates: [2_160, 3_412.368]
+
+- name: England 2027-28, the large venue rate follows each live music venue
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_600_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 1_200_000
+    firm_is_pub_or_live_music_venue: true
+    firm_is_live_music_venue: true
+  output:
+    # 1,200,000 x 0.525 = 630,000 at 15% = 94,500;
+    # 400,000 x 0.497 = 198,800 at 35% = 69,580. Together 164,080.
+    firm_pubs_and_live_music_venues_rate_relief: 164_080
+
+- name: Wales, relief on the best two properties in each authority
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES, WALES, WALES]
+    firm_rateable_value: [12_000, 12_000, 23_000, 23_000, 17_000, 24_000]
+    firm_n_properties: [2, 2, 3, 3, 3, 4]
+    firm_largest_property_rateable_value: [0, 6_000, 11_000, 11_000, 8_000, 6_000]
+    firm_second_largest_property_rateable_value: [0, 0, 6_000, 6_000, 5_000, 0]
+    firm_n_local_authorities: [1, 1, 1, 2, 1, 1]
+  output:
+    # 1: no detail, one property of 12,000: no relief, 12,000 x 0.502 = 6,024.
+    # 2: two of 6,000: full relief.
+    # 3: 11,000, 6,000, 6,000 in one authority: notional values 1,833, 6,000
+    #   and 6,000, so the two smaller ones: 11,000 x 0.502 = 5,522 left.
+    # 4: in two authorities: all three. 11,000 gets 1,000 / 6,000:
+    #   5,522 x 5 / 6 = 4,601.667.
+    # 5: 8,000, 5,000, 4,000: notional 5,333, 5,000, 4,000: the first two.
+    #   8,000 x 0.502 x 2 / 6 = 1,338.667; 4,000 x 0.502 = 2,008.
+    # 6: four of 6,000: two relieved, 12,000 x 0.502 = 6,024 left.
+    firm_business_rates: [6_024, 0, 5_522, 4_601.667, 3_346.667, 6_024]
+
+- name: Wales, the retail and higher multipliers follow each property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [80_000, 190_000]
+    firm_n_properties: [2, 2]
+    firm_largest_property_rateable_value: [40_000, 110_000]
+    firm_is_wales_retail_property: [true, false]
+  output:
+    # 80,000 x 0.35 = 28,000; 110,000 x 0.515 + 80,000 x 0.502 = 96,810.
+    firm_gross_business_rates: [28_000, 96_810]
+
+- name: Scotland, the Small Business Bonus Scheme for several properties
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [12_000, 12_000, 12_001, 23_000, 35_000, 35_001]
+    firm_n_properties: [2, 2, 2, 2, 2, 2]
+    firm_largest_property_rateable_value: [0, 7_000, 7_000, 18_000, 30_000, 30_000]
+  output:
+    # 1: no detail, no relief: 12,000 x 0.481 = 5,772.
+    # 2: total 12,000: 100%.
+    # 3: total 12,001: 25% on each: 12,001 x 0.481 x 0.75 = 4,329.361.
+    # 4: 18,000 gets 25% x 2,000 / 5,000 = 10%: 18,000 x 0.481 x 0.9 =
+    #   7,792.20; 5,000 x 0.481 x 0.75 = 1,803.75. Together 9,595.95.
+    # 5: total 35,000: 30,000 x 0.481 + 1,803.75 = 16,233.75.
+    # 6: total 35,001: none. 35,001 x 0.481 = 16,835.481.
+    firm_business_rates: [5_772, 0, 4_329.361, 9_595.95, 16_233.75, 16_835.481]
+
+- name: Scotland, the property supplements follow each property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 180_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 120_000
+  output:
+    # 120,000 x 0.548 + 60,000 x 0.535 = 65,760 + 32,100 = 97,860.
+    firm_gross_business_rates: 97_860
+
+- name: Northern Ireland, small business relief by each property's value
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_northern_ireland_district: [BELFAST, BELFAST, BELFAST]
+    firm_rateable_value: [14_500, 14_500, 14_500]
+    firm_n_properties: [3, 3, 4]
+    firm_largest_property_rateable_value: [0, 10_000, 10_000]
+    firm_second_largest_property_rateable_value: [0, 3_000, 3_000]
+  output:
+    # Belfast 2026-27: 0.3079 + 0.342388 = 0.650288. Shares of the bill: 14,500 at 20%; 10,000 at 20%, 3,000 at 25% and
+    # 1,500 at 50% = 3,500 / 14,500; none with four properties.
+    firm_business_rates_reliefs: [1_885.835, 2_276.008, 0]
+
+- name: Northern Ireland, the unoccupied limit is tested on each property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 11_999
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 10_000
+    firm_property_occupied: false
+    firm_months_empty: 12
+  output:
+    # 1,999 is below 2,000 and exempt; 10,000 is charged half.
+    firm_business_rates: 3_251.44
+
+- name: England 2027-28, the venue rates are weighted by the bill left after the small business scheme
+  period: 2027
+  absolute_error_margin: 0.2
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_600_000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 1_200_000
+    firm_rateable_value_march_2026: 1_000_000
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_is_live_music_venue: true
+  output:
+    # 2025-26 bills 750,000 and 250,000 x 0.555 = 416,250 and 138,750, less
+    # 110,000 / 555,000 of each = 333,750 and 111,250. Caps of 30% and then
+    # inflation of 3.5%: 333,750 x 1.30 x 1.035 = 449,060.625 and 111,250 x
+    # 1.30 x 1.035 = 149,686.875.
+    # 15% of the first and 35% of the second: 67,359.094 + 52,390.406.
+    firm_pubs_and_live_music_venues_rate_relief: 119_749.50
+    firm_business_rates: 478_998
