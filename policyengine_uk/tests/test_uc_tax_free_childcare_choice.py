@@ -200,7 +200,9 @@ def test_a_current_law_simulation_is_not_compared_with_its_baseline():
     assert holder.get_known_periods() == []
 
 
-def test_a_temporary_branch_of_a_current_law_run_calculates_no_universal_credit_on_its_copy():
+def test_a_temporary_branch_of_a_current_law_run_calculates_no_universal_credit_on_its_copy(
+    monkeypatch,
+):
     """A means test works out income tax at adjusted inputs on a temporary
     branch, whose computed arrays it drops first. The branch shares its
     parent's rules, so it is compared with current law only where its parent
@@ -239,7 +241,17 @@ def test_a_temporary_branch_of_a_current_law_run_calculates_no_universal_credit_
             },
         }
     )
+    worked_out = set()
+    run_formula = Simulation._run_formula
+
+    def recording(branch, variable, population, period):
+        if "means_test_adjusted_inputs" in branch._get_visible_branch_names():
+            worked_out.add(variable.name)
+        return run_formula(branch, variable, population, period)
+
+    monkeypatch.setattr(Simulation, "_run_formula", recording)
     simulation.calculate("household_net_income", year)
+    assert "uc_award_carries_deductions" in worked_out
     award = simulation.calculate("universal_credit_pre_benefit_cap", year)
     assert award[1] > 0
     current_law = simulation.current_law_simulation()

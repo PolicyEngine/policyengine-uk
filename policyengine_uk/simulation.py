@@ -717,10 +717,12 @@ class Simulation(CoreSimulation):
         after each step that changes a built simulation (its _apply_step).
 
         A branch sharing its parent's tax-benefit system has its parent's
-        rules, so it is marked only where its parent is. Formulas drop the
-        values of such branches to calculate with other inputs. A mark the
-        branch already has stays: apply_reform on a branch changes the shared
-        system and marks only the branch."""
+        rules, so the drop marks it only where its parent is marked. Formulas
+        drop the values of such branches to calculate with other inputs. The
+        drop never removes a mark: apply_reform on a branch changes the shared
+        system and marks only the branch. To change parameters on a branch,
+        make it with ``get_branch(name, clone_system=True)``; the drop marks a
+        branch with its own system."""
         dropped = super().drop_computed_arrays()
         self.__dict__.pop("_state_pension_split_decisions", None)
         self._forget_cgt_default_records()

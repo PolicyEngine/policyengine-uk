@@ -71,9 +71,11 @@ A simulation is compared with its baseline where it may differ from it
   `drop_computed_arrays`, as policyengine.py's simulation modifiers do. Its
   baseline is the copy made when it was built.
 
-A branch made inside a calculation with its parent's tax-benefit system, such as
-the one that works out income tax at a means test's adjusted inputs, is compared
-only where its parent is.
+`drop_computed_arrays` on a branch that shares its parent's tax-benefit system
+leaves the branch compared only where its parent is. Formulas make such branches,
+for example to work out income tax at a means test's adjusted inputs. To change
+parameters on a branch and compare it, make it with
+`get_branch(name, clone_system=True)`.
 
 In any other simulation every award carries deductions, so a plain current-law
 run does not work out Universal Credit twice, in those branches either. A
