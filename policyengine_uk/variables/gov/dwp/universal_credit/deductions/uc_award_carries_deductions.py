@@ -25,9 +25,10 @@ class uc_award_carries_deductions(Variable):
         "simulation modifiers do. Its baseline is then the current-law "
         "simulation, or the copy made when it was built. On a branch sharing "
         "its parent's tax-benefit system, such as one a formula makes to "
-        "calculate with other inputs, drop_computed_arrays keeps the parent's "
-        "answer, unless apply_reform changed the branch. In any other "
-        "simulation every award carries deductions."
+        "calculate with other inputs, drop_computed_arrays sets "
+        "changed_from_baseline only where the parent has it, and leaves it set "
+        "where apply_reform changed the branch. In any other simulation every "
+        "award carries deductions."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/380/schedule/6"

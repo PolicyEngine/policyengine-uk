@@ -75,9 +75,10 @@ A simulation is compared with its baseline where it may differ from it
 leaves the branch compared only where its parent is, unless `apply_reform`
 changed the branch. Formulas make such branches, for example to work out income
 tax at a means test's adjusted inputs. In a run without a reform, an award that
-only a branch's other inputs create therefore carries deductions. To change
+only such a branch's other inputs create therefore carries deductions. To change
 parameters on a branch and compare it, make it with
-`get_branch(name, clone_system=True)`.
+`get_branch(name, clone_system=True)` and call `drop_computed_arrays` on it after
+the change.
 
 In any other simulation every award carries deductions, so a plain current-law
 run does not work out Universal Credit twice, in those branches either. A

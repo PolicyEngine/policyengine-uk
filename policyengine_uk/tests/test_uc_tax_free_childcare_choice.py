@@ -289,9 +289,9 @@ def test_a_reform_applied_to_a_branch_is_still_compared_after_dropping_its_value
 
 
 def test_an_award_from_other_inputs_on_a_branch_carries_deductions():
-    """In a run without a reform, a branch with other inputs has current-law
-    rules, so an award those inputs make keeps its deduction, as it does after
-    set_input on the simulation itself."""
+    """In a run without a reform, a branch that shares its parent's tax-benefit
+    system has current-law rules, so an award its other inputs make keeps its
+    deduction, as it does after set_input on the simulation itself."""
     simulation = Simulation(
         situation=situation(couple_with_childcare(58_000.0, **DEDUCTION))
     )
