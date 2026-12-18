@@ -16,8 +16,9 @@ Invariants, for any generated population of households:
    partner:
    - their family gains one Universal Credit bedroom unless they are a
      qualifying young person no one is responsible for (para 9(2)(g)), the
-     family's foster child (under 18, para 9(2)(c)), or liable for rent
-     and not a qualifying young person (para 9(2)(d));
+     family's foster child (under 18, para 9(2)(c)), a commercial payer
+     outside the qualifying young person rules (para 9(2)(d)), or another
+     claim counts them instead of their family's claim (para 9(2)(f));
    - their family gains one Housing Benefit bedroom unless they are placed
      with it as a foster child (HB reg 21(3)) or are a joint tenant
      outside the claimant's household (reg 13D(12));
@@ -27,16 +28,10 @@ Invariants, for any generated population of households:
    - if they join a non-dependant's family, the claim that counts the
      household's non-dependants (uc_non_dependants_counted) gains one
      Universal Credit bedroom unless no one is responsible for them;
-   - if they are an in-unit non-dependant (invariant 6) of a family that
-     makes no Universal Credit claim of its own and does not count the
-     household's non-dependants, the claim that does gains one Universal
-     Credit bedroom, as it bears their contribution (para 9(2)(f));
-   - if they are the foster child, not a qualifying young person, of
-     the head's, a sharer's, a boarder's or a lodger's family, the
-     claim that counts the household's non-dependants gains one
-     Universal Credit bedroom unless it is that family's or they owe
-     rent (para 9(2)(d)). Para 9(2)(c) takes them out of their foster
-     parent's extended benefit unit only;
+   - the first eligible tenant's claim gains the bedroom of an in-unit
+     non-dependant, unless a lodger's or boarder's claim keeps them
+     (para 9(2)(f)). For a foster child outside the qualifying young
+     person test, skip their foster parent's claim (para 9(2)(c));
    - if they join a non-dependant's, boarder's or lodger's family, every
      family liable for the rent gains one Housing Benefit bedroom, even if
      they are placed with that family: reg 21(3) takes out only a child or
@@ -72,17 +67,11 @@ Invariants, for any generated population of households:
    model, so it checks the implementation of those readings, not the
    readings themselves:
    - one for the claimant or couple;
-   - one for each other member aged 16 or over (UC: except a qualifying
-     young person no one is responsible for, a foster child under 18 and a
-     rent payer who is not a qualifying young person; HB: except one
+   - one for each other member aged 16 or over (UC: as in invariant 2,
+     including anyone counted from another family; HB: except one
      placed with the family as a foster child or a joint tenant outside
      the claimant's household);
-   - for the claim counting the non-dependants (UC), one for each person
-     aged 16 or over in a non-dependant's family, except one no one is
-     responsible for, one for each in-unit non-dependant of a family
-     that makes no claim of its own, and one for each foster child of
-     another family who is not a qualifying young person and does not
-     owe rent; for a family liable for the rent
+   - for a family liable for the rent
      (HB), one for the couple or single adult of each non-dependant's,
      boarder's or lodger's family and one for each other member aged 16 or
      over, including one placed with that family;
@@ -111,16 +100,11 @@ Invariants, for any generated population of households:
      share (reg 13D(3), closing words); unreported (0) means no limit.
 6. In-unit non-dependants: every member of a benefit unit aged 16 or over
    who is neither the claimant nor partner nor a Universal Credit
-   qualifying young person nor a commercial payer (para 9(2)(d)) nor the family's
-   foster child (para 9(2)(c)) is a non-dependant (para 9(2)) with a
-   bedroom (para 10(1)(c)). So their family has one more Universal Credit
-   bedroom with them than without them, and making them qualifying young
-   persons the renter is responsible for (para 10(1)(b)) leaves every
-   family's Universal Credit bedrooms unchanged, except that the claim
-   counting the household's non-dependants loses the bedroom of one whose
-   own family makes no claim and is not that claim (para 9(2)(g)). The
-   model's is_benefit_unit_non_dependant_for_universal_credit, which the
-   formula reads, marks exactly these members.
+   qualifying young person nor the family's foster child is a non-dependant
+   unless they owe commercial rent (para 9(2)(c)-(d)). Their bedroom
+   follows invariant 2. Making them a qualifying young person gives their
+   own family the bedroom and only passes it on if that family is a
+   non-dependant's (paras 9(2)(g), 10).
 7. Close-relative adopters: marking every child's adopter as a foster
    parent or close relative of the child (UC reg 89(3)(a)) takes away the
    foster parent condition exactly where an adoption placement was the
@@ -133,16 +117,14 @@ Invariants, for any generated population of households:
    being a non-dependant (para 13). Adding an adult aged 16 to 64, not in
    education, to any family: if they are an in-unit non-dependant, they owe
    a contribution unless aged under 21 or receiving Attendance Allowance
-   (para 16(2)); the claim that bears it (their own family's if it makes a
-   claim, otherwise the one that counts the household's non-dependants)
+   (para 16(2)); the claim that counts their bedroom (invariant 2)
    gains exactly that contribution, unless its renter is exempt (para 15),
    and one bedroom; no other family's contributions change.
-9. Coding: moving such an adult aged 20 or over, not claiming, between a
+9. Coding: moving a non-paying adult aged 20 or over, not claiming, between a
    family and a benefit unit of their own leaves every claiming family's
-   Universal Credit bedrooms, contributions and award unchanged, with one
-   exception. Where the adult's family makes its own claim and does not
-   count the household's non-dependants, that claim bears them while the
-   family includes them (invariant 8), and the claim that counts the
+   Universal Credit bedrooms, shared-rate status, contributions and award
+   unchanged, with one exception. A boarder's or lodger's own claim bears
+   them while the family includes them (invariant 8), and the claim that counts the
    household's non-dependants bears them in a benefit unit of their own.
    Their bedroom then moves between those two claims, and no other claim
    changes. Someone younger can be a qualifying young person, and their
@@ -174,7 +156,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 
-YEAR = 2025  # Situation inputs without a period are set for 2025.
+YEAR = 2025
 PROPERTY_SETTINGS = settings(
     max_examples=25,
     deadline=None,
@@ -256,11 +238,23 @@ def without_overnight_care(person):
 
 
 @st.composite
+def lodging(draw, role):
+    # A second commercial bill in a lodging family leaves the household's
+    # external tenancy unchanged.
+    if role in ("boarder", "lodger") and draw(st.booleans()):
+        return dict(
+            rent_paid_as_lodger=5_000, householder_rent_agreement_type="COMMERCIAL"
+        )
+    return {}
+
+
+@st.composite
 def scenario(draw):
     population = draw(st.lists(household(), min_size=1, max_size=4))
     h = draw(st.integers(0, len(population) - 1))
     f = draw(st.integers(0, len(population[h]) - 1))
     person = draw(young_person())
+    person.update(draw(lodging(population[h][f]["role"])))
     # On some draws the person added to the head's family heads the household
     # in place of its first adult, whose claimant role does not change.
     if f == 0:
@@ -381,8 +375,23 @@ def build(
     return situation, keys
 
 
+def simulate(situation):
+    return Simulation(
+        situation={
+            group: {
+                name: {
+                    key: value if key == "members" else {YEAR: value}
+                    for key, value in inputs.items()
+                }
+                for name, inputs in entities.items()
+            }
+            for group, entities in situation.items()
+        }
+    )
+
+
 def bedrooms(situation):
-    sim = Simulation(situation=situation)
+    sim = simulate(situation)
     uc = np.asarray(sim.calculate("LHA_allowed_bedrooms", YEAR))
     hb = np.asarray(sim.calculate("housing_benefit_LHA_allowed_bedrooms", YEAR))
     return sim, uc, hb
@@ -391,8 +400,8 @@ def bedrooms(situation):
 def household_rent_payers(situation):
     """In build's households only the claimant and partner of the head's
     family and of each sharer's family owe the landlord. The added person
-    can head the household without being either. Only claimants in these
-    examples pay the householder for board or lodging."""
+    can head the household without being either. Separate payments to the
+    householder do not make anyone a direct tenant."""
     people = situation["people"]
     payers = set()
     for unit in situation["benunits"].values():
@@ -422,14 +431,44 @@ def claim_roles(sim, situation):
 
 
 def own_claims(sim):
-    """Per benefit unit: whether it makes its own Universal Credit claim as a
-    renter, the test uc_non_dep_deductions applies to an in-unit
-    non-dependant's family."""
+    """Eligible, claiming renters. All generated tenancies have positive rent."""
     return (
         np.asarray(sim.calculate("benunit_is_rent_liable", YEAR))
         & np.asarray(sim.calculate("is_uc_eligible", YEAR))
         & np.asarray(sim.calculate("claims_universal_credit", YEAR))
     )
+
+
+def added_uc_bedrooms(
+    population, keys, target, claims, qualifying=False, fostered=False, payer=False
+):
+    """Count the added member's room independently of model assignments."""
+    h, f = target
+    t = keys.index(target)
+    role = population[h][f]["role"]
+    rooms = np.zeros(len(keys), dtype=int)
+    # Sch 4 para 9(2)(d) excludes a commercial payer as a non-dependant.
+    # A qualifying young person can still count under para 9(1)(b).
+    if payer and not qualifying:
+        return rooms
+    # Non-claiming families retain their own hypothetical size criteria.
+    rooms[t] = int(not fostered)
+    if qualifying and (fostered or role != "non_dependant"):
+        return rooms  # Para 9(2)(g). Only a non-dependant's child follows them.
+    if not fostered and claims[t] and role in ("boarder", "lodger"):
+        return rooms
+    # The generator lists the head's family first. Skip the foster parent
+    # even if that family would usually count this person (para 9(2)(c),(f)).
+    for i, family in enumerate(population[h]):
+        b = keys.index((h, i))
+        if family["role"] in ("head", "sharer") and claims[b]:
+            if fostered and b == t:
+                continue
+            if claims[t]:
+                rooms[t] = 0
+            rooms[b] = 1
+            break
+    return rooms
 
 
 def fewest_rooms_for_children(children):
@@ -549,6 +588,14 @@ def child_benefit_qualifying_young_person(p):
     )
 
 
+def pays_commercial_rent(person):
+    """The added person can owe a separate commercial bill to the head."""
+    return person.get("householder_rent_agreement_type") == "COMMERCIAL" and (
+        person.get("rent_paid_as_lodger", 0) > 0
+        or person.get("rent_paid_as_boarder", 0) > 0
+    )
+
+
 def flags(situation, target):
     """The added person's status, from the inputs alone."""
     name = f"h{target[0]}_f{target[1]}_added"
@@ -560,18 +607,11 @@ def flags(situation, target):
     hb_young = child_benefit_qualifying_young_person(p)
     placed = looked_after and hb_young
     return dict(
-        # A qualifying young person no one is responsible for (UC para
-        # 9(2)(g); reg 4(6)(a)).
-        unclaimed=looked_after and qualifying,
+        qualifying=qualifying,
+        payer=liable or pays_commercial_rent(p),
         # The family's foster child: looked after and under 18 (UC reg 2,
         # "foster parent"; para 9(3)).
         fostered=looked_after,
-        # A UC bedroom of their own: a qualifying young person the renter is
-        # responsible for (para 10(1)(b)), or a non-dependant (para
-        # 10(1)(c)) who owes no rent and is not a foster child (para 9(2)(c)-(d)).
-        own_uc_room=not looked_after and (qualifying or not liable),
-        # A foster child can count for a different renter (para 9(2)(c)-(g)).
-        fostered_on=looked_after and not qualifying and not liable,
         # HB regs 21(3) and 13D(12) exclude a placement with the family
         # and a joint tenant who is outside the claimant's household.
         placed=placed,
@@ -611,6 +651,22 @@ def lone(role, age):
 
 @PROPERTY_SETTINGS
 @given(scenario())
+# A 19-year-old who owes commercial rent separately from the other lodger
+# gives neither renter a UC bedroom (Sch 4 para 9(2)(d)).
+@example(
+    (
+        [[lone("head", 30), lone("lodger", 40)]],
+        (0, 1),
+        dict(
+            LOOKED_AFTER_QYP,
+            age=19,
+            current_education="NOT_IN_EDUCATION",
+            is_looked_after_by_local_authority=False,
+            rent_paid_as_lodger=5_000,
+            householder_rent_agreement_type="COMMERCIAL",
+        ),
+    )
+)
 # A non-paying 17-year-old head outside education is a non-dependant
 # of the 40-year-old renter (UC Sch 4 paras 9(2)(d) and 10(1)(c)).
 @example(
@@ -750,36 +806,23 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
     assert np.array_equal(liable, liable_before)
     added = flags(after, target)
     fam = population[target[0]][target[1]]
-    names = list(after["people"])
-    marked = in_unit_non_dependants(sim, after)[
-        names.index(f"h{target[0]}_f{target[1]}_added")
-    ]
+    in_unit_non_dependants(sim, after)
     # 2. Exact effect.
-    expected_uc = np.zeros(len(keys))
+    expected_uc = added_uc_bedrooms(
+        population,
+        keys,
+        target,
+        own_claims(sim),
+        added["qualifying"],
+        added["fostered"],
+        payer=added["payer"],
+    )
     expected_hb = np.zeros(len(keys))
     t = keys.index(target)
-    expected_uc[t] += int(added["own_uc_room"])
     expected_uc[t] += int(added["fostered"] and not fosters(fam))
     expected_hb[t] += int(added["own_hb_room"])
     expected_hb[t] += int(added["placed"] and not fosters(fam))
     same_household = np.array([h == target[0] for h, _ in keys])
-    passed_on = (
-        fam["role"] != "non_dependant"
-        and marked
-        and not own_claims(sim)[t]
-        and not counted[t]
-    )
-    # A foster child who is not a qualifying young person is out of their
-    # foster parent's extended benefit unit only (para 9(2)(c)).
-    fostered_on = (
-        fam["role"] != "non_dependant" and added["fostered_on"] and not counted[t]
-    )
-    if (
-        (fam["role"] == "non_dependant" and not added["unclaimed"])
-        or passed_on
-        or fostered_on
-    ):
-        expected_uc[same_household & counted] += 1
     if fam["role"] in OCCUPIER_ROLES:
         expected_hb[same_household & liable] += 1
     assert np.array_equal(uc_after - uc_before, expected_uc)
@@ -790,7 +833,7 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
     has_non_dependant = np.asarray(
         sim.calculate("lha_renter_has_non_dependant", YEAR)
     ).astype(bool)
-    gained = (uc_after > uc_before) & same_household & counted
+    gained = (uc_after > uc_before) & same_household
     gained[t] = False
     assert has_non_dependant[gained].all()
 
@@ -941,16 +984,22 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         sim.calculate("housing_benefit_LHA_cannot_share_bedrooms", YEAR)
     )
     added = flags(situation, target)
-    own_claim = own_claims(sim)
-    names = list(situation["people"])
-    marked = in_unit_non_dependants(sim, situation)
+    in_unit_non_dependants(sim, situation)
+    added_rooms = added_uc_bedrooms(
+        population,
+        keys,
+        target,
+        own_claims(sim),
+        added["qualifying"],
+        added["fostered"],
+        payer=added["payer"],
+    )
     # 5. Reference count.
     for b, (h, f) in enumerate(keys):
         families = population[h]
         fam = families[f]
         is_target = (h, f) == target
-        # Own members aged 16 or over who are not the claimant or partner.
-        uc_rooms = 1 + int(is_target and added["own_uc_room"])
+        uc_rooms = 1 + added_rooms[b]
         hb_rooms = 1 + int(is_target and added["own_hb_room"])
         # Children: UC counts the children the family is responsible for
         # (not foster children); HB counts occupiers (not children placed
@@ -962,8 +1011,9 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         uc_overnight = hb_overnight = any(o for _, o in fam["adults"]) or any(
             c[3] for c in fam["children"]
         )
+        if added["overnight"]:
+            uc_overnight |= bool(added_rooms[b]) or (is_target and added["fostered"])
         if is_target and added["overnight"]:
-            uc_overnight |= added["fostered"] or added["own_uc_room"]
             hb_overnight |= added["placed"] or added["own_hb_room"]
         uc_foster = fosters(fam) or (is_target and added["fostered"])
         hb_carer = fosters(fam) or (is_target and added["placed"])
@@ -975,23 +1025,11 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
                 continue
             joins = target == (h, g)
             if counted[b] and other["role"] == "non_dependant":
-                uc_rooms += len(other["adults"]) + int(joins and not added["unclaimed"])
+                uc_rooms += len(other["adults"])
                 uc_children += [c for c in other["children"] if c[2] != "foster"]
                 uc_overnight |= any(o for _, o in other["adults"]) or any(
                     c[3] for c in other["children"] if c[2] != "foster"
                 )
-                uc_overnight |= joins and added["overnight"] and not added["unclaimed"]
-            elif counted[b] and joins:
-                # UC: an in-unit non-dependant of a family that makes no
-                # claim of its own (para 9(2)(f)), and another family's
-                # foster child who is not a qualifying young person (para
-                # 9(2)(c)), count in this claim.
-                passed_on = (
-                    marked[names.index(f"h{h}_f{g}_added")]
-                    and not own_claim[keys.index((h, g))]
-                ) or added["fostered_on"]
-                uc_rooms += int(passed_on)
-                uc_overnight |= bool(passed_on and added["overnight"])
             if liable[b] and other["role"] in OCCUPIER_ROLES:
                 # HB reg 13D(3)(a), (b): the occupier family's couple or
                 # single adult has one bedroom, and the added person one.
@@ -1042,6 +1080,7 @@ def in_unit_non_dependants(sim, situation):
             p["age"] >= 16
             and not p["is_claimant_or_partner"]
             and name not in payers
+            and not pays_commercial_rent(p)
             and not p.get(
                 "is_qualifying_young_person_for_universal_credit",
                 uc_qualifying_young_person(p),
@@ -1066,38 +1105,19 @@ def test_every_in_unit_non_dependant_has_a_bedroom(case):
     sim, uc, _ = bedrooms(situation)
     marked = in_unit_non_dependants(sim, situation)
     names = list(situation["people"])
-    # 6. A marked member has a bedroom of their own: without them, their
-    # family has one fewer, and so does the claim counting the household's
-    # non-dependants if they are in a non-dependant's family, or in a family
-    # that neither makes its own claim nor is that claim. Only the added
-    # person can be marked: the generated adults are claimants or partners
-    # and the generated children are under 16.
+    # 6. Only the added member can be marked. Compare their bedroom as a
+    # non-dependant and as a qualifying young person (paras 9 and 10).
+    expected_change = np.zeros(len(keys))
     if marked[names.index(f"h{target[0]}_f{target[1]}_added")]:
         without, _ = build(population)
         _, uc_without, _ = bedrooms(without)
-        expected = np.zeros(len(keys))
-        expected[keys.index(target)] = 1
-        role = population[target[0]][target[1]]["role"]
-        counted, _ = claim_roles(sim, situation)
-        t = keys.index(target)
-        if role == "non_dependant" or not (own_claims(sim)[t] or counted[t]):
-            same_household = np.array([h == target[0] for h, _ in keys])
-            expected[same_household & counted] += 1
+        claims = own_claims(sim)
+        expected = added_uc_bedrooms(population, keys, target, claims)
         assert np.array_equal(uc - uc_without, expected)
-    # Making every marked member a qualifying young person the renter is
-    # responsible for leaves every family's bedrooms unchanged, except that
-    # the claim counting the household's non-dependants loses the bedroom of
-    # one whose own family makes no claim and is not that claim: another
-    # family's qualifying young person is not that renter's non-dependant
-    # (para 9(2)(g)).
-    expected_change = np.zeros(len(keys))
-    if marked[names.index(f"h{target[0]}_f{target[1]}_added")]:
-        counted, _ = claim_roles(sim, situation)
-        t = keys.index(target)
-        role = population[target[0]][target[1]]["role"]
-        if role != "non_dependant" and not (own_claims(sim)[t] or counted[t]):
-            same_household = np.array([h == target[0] for h, _ in keys])
-            expected_change[same_household & counted] = -1
+        as_qualifying = added_uc_bedrooms(
+            population, keys, target, claims, qualifying=True
+        )
+        expected_change = as_qualifying - expected
     as_dependants = {
         **situation,
         "people": {
@@ -1192,14 +1212,17 @@ def adult_member(draw):
 
 
 @st.composite
-def adult_scenario(draw):
+def adult_scenario(draw, allow_lodging=False):
     population = draw(st.lists(household(), min_size=1, max_size=3))
     h = draw(st.integers(0, len(population) - 1))
     f = draw(st.integers(0, len(population[h]) - 1))
     # Whether each family would claim Universal Credit, so that the claim
     # bearing a non-dependant is sometimes not their own family's.
     would_claim = [[draw(st.booleans()) for _ in families] for families in population]
-    return population, (h, f), draw(adult_member()), would_claim
+    person = draw(adult_member())
+    if allow_lodging:
+        person.update(draw(lodging(population[h][f]["role"])))
+    return population, (h, f), person, would_claim
 
 
 def with_claim_flags(situation, would_claim):
@@ -1229,7 +1252,7 @@ def in_own_benefit_unit(population, target, person, would_claim):
 
 
 def claim_and_contributions(situation):
-    sim = Simulation(situation=situation)
+    sim = simulate(situation)
 
     def calc(variable):
         return np.asarray(sim.calculate(variable, YEAR))
@@ -1243,7 +1266,7 @@ def claim_and_contributions(situation):
 
 
 @PROPERTY_SETTINGS
-@given(adult_scenario())
+@given(adult_scenario(allow_lodging=True))
 def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     population, target, person, would_claim = case
     before, keys = build(population)
@@ -1265,13 +1288,13 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     names = list(after["people"])
     i = names.index(f"h{target[0]}_f{target[1]}_added")
     in_unit = calc("is_benefit_unit_non_dependant_for_universal_credit")[i]
-    liable = names[i] in household_rent_payers(after)
     # The added member is never a claimant. Outside education, they count as
     # a qualifying young person only before the 1 September after their 16th
     # birthday (UC reg 5(1)(a)), which the formula reads.
     qualifying = calc("is_qualifying_young_person_for_universal_credit")[i]
-    assert in_unit == (person["age"] >= 16 and not liable and not qualifying)
-    if not in_unit:
+    payer = pays_commercial_rent(person)
+    assert in_unit == (not qualifying and not payer)
+    if qualifying:
         return
     # An in-unit non-dependant owes a contribution unless aged under 21 or
     # receiving Attendance Allowance (para 16(2)(a), (2)(c)).
@@ -1279,29 +1302,22 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
         YEAR
     ).gov.dwp.universal_credit.elements.housing.non_dep_deduction
     exempt = person["age"] < p.age_threshold or person["attendance_allowance"] > 0
-    assert owes[i] == (not exempt)
-    # The claim that bears them: their own family's if it makes one,
-    # otherwise the one counting the household's non-dependants.
-    b = keys.index(target)
-    role = population[target[0]][target[1]]["role"]
-    same_household = np.array([h == target[0] for h, _ in keys])
-    if own_claim[b] and role != "non_dependant":
-        bearer = np.arange(len(keys)) == b
-    else:
-        bearer = same_household & counted.astype(bool)
+    assert owes[i] == (in_unit and not exempt)
+    # The claim with the bedroom bears the whole contribution (paras 9 and 13).
+    expected_rooms = added_uc_bedrooms(population, keys, target, own_claim, payer=payer)
+    bearer = own_claim & (expected_rooms > 0)
     renter_exempt = calc("uc_non_dep_deductions_renter_exempt")
     expected = bearer * (not exempt) * ~renter_exempt * p.amount * 12
     delta = calc("uc_non_dep_deductions") - calc_before("uc_non_dep_deductions")
     assert np.allclose(delta, expected)
     # The claim that bears the contribution also has their bedroom.
     rooms = calc("LHA_allowed_bedrooms") - calc_before("LHA_allowed_bedrooms")
-    assert np.all(rooms[bearer] == 1)
+    assert np.array_equal(rooms, expected_rooms)
 
 
 @PROPERTY_SETTINGS
 @given(adult_scenario())
-# A claiming sharer's family bears the adult, whom the head's claim counts
-# once they have a benefit unit of their own.
+# The head's claim counts the adult in either survey coding.
 @example(
     (
         [
@@ -1343,14 +1359,12 @@ def test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim(ca
     assert np.array_equal(own_claim_in, own_claim_out[:n])
     counted = calc_in("uc_non_dependants_counted").astype(bool)
     assert np.array_equal(counted, calc_out("uc_non_dependants_counted")[:n] > 0)
-    # 9. In their family, the family's own claim bears the adult if it makes
-    # one (invariant 8); in a benefit unit of their own, the claim that counts
-    # the household's non-dependants bears them. Where those claims differ,
-    # the adult's bedroom moves from the first to the second.
+    # 9. Only moving out of a boarder's or lodger's separate accommodation
+    # can switch which claim counts the adult (para 9(2)(e)-(f)).
     t = keys.index(target)
     role = population[target[0]][target[1]]["role"]
     counting = np.array([h == target[0] for h, _ in keys]) & counted
-    moves = own_claim_in[t] and role != "non_dependant" and not counted[t]
+    moves = own_claim_in[t] and role in ("boarder", "lodger")
     changed = np.zeros(n, dtype=bool)
     if moves:
         changed[t] = True
@@ -1359,11 +1373,12 @@ def test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim(ca
         rooms_out = calc_out("LHA_allowed_bedrooms")[:n]
         assert rooms_in[t] == rooms_out[t] + 1
         assert np.all(rooms_out[counting] == rooms_in[counting] + 1)
-    # Every other family making a claim keeps its bedrooms, contribution and
-    # award whether the adult is coded in a benefit unit or in their own.
+    # The shared-rate restriction depends on who counts the adult
+    # (Sch 4 para 28(4)), regardless of which family records them.
     keep = own_claim_in & ~changed
     for variable in (
         "LHA_allowed_bedrooms",
+        "is_lha_shared_accommodation_rate_specified_renter",
         "uc_non_dep_deductions",
         "universal_credit",
     ):

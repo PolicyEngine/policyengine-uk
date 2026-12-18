@@ -717,6 +717,36 @@ relative. The payer's own housing support is barred for a known resident-close-r
 payment or noncommercial agreement. These rules leave actual payments, received rent,
 and gross personal/family rent expenses recorded.
 
+For shared homes, `uc_non_dependant_first_treated_by` records which UC claim
+first counted a person. Choose `HOUSEHOLD_HEAD_FAMILY` or `OTHER_JOINT_OCCUPIERS`
+(first eligible other renter). With `NOT_KNOWN` (default) or an ineligible
+claim, the model tries the head's family first, then other renters in benefit
+unit order. This order is a modelling assumption.
+[Schedule 4 paragraph 9(2)(f)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
+requires a single claim but gives no priority when the history is missing.
+
+`uc_non_dependant_claim` gives the selected unit's position in the home,
+starting at one. Zero or a position past the last unit means no claim counts
+the person as a non-dependant. A renter's own child still counts as a dependant.
+If a child is temporarily away, the model uses the claimant's home to locate
+the family's claim.
+
+Give explicit claimant roles and mark the non-dependant `is_parent` when
+recorded with their children in a renter's unit. Otherwise, or if the claimant
+or partner is marked too, the child stays with the unit's claimant and partner.
+When parents count in different claims, the model assumes the child follows
+the earlier unit. A child marked `is_placed_for_adoption` stays with the
+adopter. The same rules identify who qualifies for the
+[under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
+
+When a renter owes rent to someone in the home,
+[Schedule 4 paragraph 9(2)(e)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
+excludes the payee and members of the payee's household. The model includes
+the householder, their partner and resident close relatives in that household.
+Use `householder_relationship` to record a relative even in a separate unit.
+A payment to a resident parent does not create this liability under
+[Schedule 2 paragraph 5](https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5).
+
 For Housing Benefit and Council Tax Reduction, a known commercial agreement with
 the head excludes an unrelated lodger from the head's non-dependants. The lodger
 can still count for another joint tenant they normally live with, even as an adult

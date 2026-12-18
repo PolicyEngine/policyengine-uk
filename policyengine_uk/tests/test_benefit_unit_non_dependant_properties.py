@@ -325,10 +325,8 @@ def oracle(
                 "dependant",
                 "looked_after",
             )
-            # UC: a member of a family not liable for rent counts in the
-            # claim that counts the household's non-dependants; a non-QYP
-            # member aged 16+ of any other family counts in their own family's
-            # claim if it makes one, otherwise in that same counted claim.
+            # UC Sch 4 para 9(2)(e)–(f). Joint tenants share the default
+            # order. A lodger claiming for separate lodging keeps their own.
             # Para 16: Attendance Allowance or PIP daily living, or Pension
             # Credit, which only a claimant or partner receives.
             uc_exempt = row["disability_benefit"] or (
@@ -337,7 +335,7 @@ def oracle(
             uc_non_dependant = other_family or own_family
             if uc_non_dependant and row["age"] >= 21 and not uc_exempt:
                 expected_uc_individual[p] = UC_CONTRIBUTION
-            own_claim = own_family and not other_family and uc_own_claim[f]
+            own_claim = own_family and role == "lodger" and uc_own_claim[f]
             bearer = f if own_claim else counted_family
             if (
                 uc_non_dependant
