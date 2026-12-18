@@ -902,6 +902,7 @@
 "policyengine_uk/tests/test_dataset_group_order.py::test_scalar_core_input_does_not_broadcast_to_multiple_households[core_h5]" = 23
 "policyengine_uk/tests/test_dated_reform_routes.py::test_an_extended_freeze_moves_the_aligned_nics_thresholds[reform_dict]" = 23
 "policyengine_uk/tests/test_esa_income_pension_age_properties.py::test_a_parameter_reform_keeps_the_age_and_take_up_conditions" = 23
+"policyengine_uk/tests/test_housing_benefit_lha_bedroom_dates.py::test_housing_benefit_bedroom_dates" = 23
 "policyengine_uk/tests/test_income_tax_allocation.py::test_drawn_recipient_share_gives_the_least_income_tax" = 23
 "policyengine_uk/tests/test_ni_parameter_scales.py::test_all_five_generated_thresholds_keep_legacy_and_canonical_reform_routes[class_4.thresholds.lower_profits_limit-15000]" = 23
 "policyengine_uk/tests/test_other_investment_income_household_income_properties.py::test_other_investment_income_counts_like_bank_interest" = 23
@@ -999,3 +1000,6 @@
 "policyengine_uk/tests/test_uc_standard_allowance_uplift.py::test_amounts_after_a_bounded_reform_follow_the_uplift_in_force" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_no_deduction_comes_out_of_an_award_only_the_reform_creates" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_taper_cut_leaves_tax_free_childcare_families_no_worse_off[none-60000.0]" = 20
+# Local estimates until the next CI measurement.
+"policyengine_uk/tests/test_esa_income_means_test.py::test_an_extra_pound_cannot_raise_combined_awards" = 14
+"policyengine_uk/tests/test_esa_income_means_test.py::test_working_age_awards_keep_the_report_less_tariff" = 12

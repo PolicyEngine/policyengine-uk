@@ -13,6 +13,11 @@ from policyengine_core.model_api import WEEKS_IN_YEAR
 STEPS = 4
 
 
+def whole_pence(amount):
+    """Compare a calculated amount and its limit to the nearest penny."""
+    return np.rint(np.asarray(amount, dtype=np.float64) * 100)
+
+
 def exact_pence(stored, worked_out=None):
     """The number of pence that a stored 32-bit amount stands for, in 64 bits.
 

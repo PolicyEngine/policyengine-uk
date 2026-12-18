@@ -118,7 +118,9 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """Evaluate a person variable or function on a branch with replaced inputs."""
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
-    while name in simulation.branches or name == simulation.branch_name:
+    # Reusing an ancestor's name can hide a nearer override of the same input.
+    visible = simulation._get_visible_branch_names()
+    while name in simulation.branches or name in visible:
         name += "_"
     branch = simulation.get_branch(name)
     try:

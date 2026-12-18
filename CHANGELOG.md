@@ -1,3 +1,59 @@
+## [3.8.4] - 2026-12-18
+
+### Fixed
+
+- Universal Credit and Housing Benefit now cover the rent owed by people on the claim and exclude joint tenants from non-dependant deductions. Universal Credit divides a shared bill equally among tenants. When individual tenants report payments that cover the bill, Housing Benefit uses those amounts to split rent and shared non-dependant deductions, including the shares of tenants who do not claim. Families keep their rent and lodging bills separate, including unpaid lodging. Universal Credit also recognises a non-dependant's own reported Pension Credit. Council Tax Reduction can change when a Universal Credit award changes, when the model identifies who owes rent to the householder or when a scheme disregards a resident relative's payment.
+
+
+## [3.8.3] - 2026-12-18
+
+### Fixed
+
+- Limit a mixed-age couple's reported income-related ESA to their income shortfall unless either member has a student loan or education grant or the paid claimant has a directly entered work exemption. The cap starts when either member reaches their own State Pension age (so a man who reached Pension Credit age earlier is outside it until then), excludes housing costs and special cases, and has no input for transitional additions preserved by SI 2010/1907 Schedule 2 paragraph 4A.
+
+
+## [3.8.2] - 2026-12-18
+
+### Changed
+
+- Require policyengine-core 3.49.22 or later and lock it; 3.49.22 is the one core version the stored-draw tests qualify. A missing value in a true-or-false input now raises an error where policyengine-core 3.49.12 read it as true (PolicyEngine/policyengine-core#801).
+
+
+## [3.8.1] - 2026-12-17
+
+### Fixed
+
+- Northern Ireland Housing Benefit now applies the extra bedroom rules for qualifying carers and children who cannot share because of disability from 20 February 2017. A supplied child qualification still counts in any year. Qualifying carers are exempt from the shared rate from that date. In Great Britain, the carer bedroom starts on 1 April 2013 and the exemption on 4 December 2013.
+
+
+## [3.8.0] - 2026-12-17
+
+### Added
+
+- Added a separate calculation of the first Universal Credit transitional element for qualifying Great Britain claims with supplied migration assessments. Set `uc_migration_claim` to `QUALIFYING` for a qualifying claim in the year the first assessment period starts. It defaults to `NOT_QUALIFYING`.
+
+
+## [3.7.1] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a family or household given without members, so a family entered as not claiming Universal Credit was awarded it.
+
+
+## [3.7.0] - 2026-12-17
+
+### Added
+
+- Added `buy_to_let_property_value`, the buy-to-let part of `other_residential_property_value`, as a household input that no formula reads. Projected years move it by the same OBR house-price ratio as its total, so it keeps its share of the total and stays within it.
+
+
+## [3.6.12] - 2026-12-17
+
+### Fixed
+
+- Charge in-unit adult non-dependants under the working-age Council Tax Reduction schemes in Merton, Kingston upon Thames, Newham, Westminster and Oxford. Use a couple's joint income and each adult's own hours, except that Oxford uses either partner's work. Attribute Universal Credit entitlement to the people it assesses, including awards reduced to nil, and use each claimant's own earnings for the exemption. Apply Newham's 2025–26 rates, count Industrial Injuries Disablement Benefit in Merton's banding income, and use the lowest band for negative gross income. Disregard adults covered by another person's Child Benefit claim in Merton, Kingston upon Thames, Newham and Oxford. Count independent joint tenants outside the claimant and partner roles when sharing the bill and allocating deductions by residence. Leave excluded full-time students out of joint liability, including those in further education. Check each student's own pensioner status. Count students under Newham's working-age scheme and apply the national student exclusion to pensioner claims there. When the two schemes count different numbers of tenants, limit Newham's working-age awards to the tax left after pensioner awards. Ignore the rent-sharing flag on the head's own unit. Treat people in separate families who are each marked as liable for the council tax as joint claimants. Keep the exemption for benefits covered by the hospital-stay inputs and treat lower-rate DLA care with a reported zero payment as suspended. Apply the close-relative payer exception within that unit and split a commercial lodger's deduction among the other tenants they live with. In Oxford, leave the applicant's own partner out of the number the tax is divided by, and count each couple once when dividing a deduction. The eligibility change can alter the 2022 Scottish and Welsh energy-bill rebate. Cap reported reductions alongside paying simulated claims so their total stays within the bill.
+
+
 ## [3.6.11] - 2026-12-17
 
 ### Fixed
