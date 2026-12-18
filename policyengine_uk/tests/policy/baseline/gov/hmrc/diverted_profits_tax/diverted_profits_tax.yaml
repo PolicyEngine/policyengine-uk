@@ -1,0 +1,124 @@
+# Diverted profits tax (Finance Act 2015 Part 3) and, from accounting periods
+# beginning on or after 1 January 2026, corporation tax on unassessed transfer
+# pricing profits (Finance Act 2026 s.46, Sch. 5), on £10m of diverted
+# profits. Model accounting periods begin on 1 April, so the 2025 label (from
+# 1 April 2025) is the last diverted profits tax year and 2026 the first year
+# of the new charge. Neither is time-apportioned.
+- name: Case 1, 2015-16, the first year, at 25%.
+  period: 2015
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # FA 2015 s.79(2)(a) as enacted, periods beginning from 1 April 2015
+    # (s.116(1)): 25% x 10m = 2.5m.
+    diverted_profits_tax: [2_500_000]
+    unassessed_transfer_pricing_profits_charge: [0]
+
+- name: Case 2, 2022-23, the last year at 25%.
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # The period begins 1 April 2022, before FA 2021 s.8(2)'s 1 April 2023,
+    # so FA 2015 s.79(2)(a)'s 25% still applies: 25% x 10m = 2.5m.
+    diverted_profits_tax: [2_500_000]
+    unassessed_transfer_pricing_profits_charge: [0]
+
+- name: Case 3, 2023-24 at 31%.
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # FA 2021 s.8(1)(a) and (2): 31% for periods beginning on or after
+    # 1 April 2023, so no straddle: 31% x 10m = 3.1m.
+    diverted_profits_tax: [3_100_000]
+    unassessed_transfer_pricing_profits_charge: [0]
+
+- name: Case 4, 2025-26 begins before 1 January 2026, so wholly diverted profits tax.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # FA 2026 s.46(2): the repeal and the new charge apply to periods
+    # beginning on or after 1 January 2026, with no time apportionment. The
+    # period from 1 April 2025 to 31 March 2026 stays in diverted profits
+    # tax: 31% x 10m = 3.1m, not 275/365 at DPT and 90/365 at the new rate.
+    diverted_profits_tax: [3_100_000]
+    unassessed_transfer_pricing_profits_charge: [0]
+
+- name: Case 5, 2026-27, the first year of the corporation tax charge.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # TIOPA 2010 s.217A(3), inserted by FA 2026 Sch. 5 para. 1(1): the main
+    # rate of 25% plus 6% = 31%; 31% x 10m = 3.1m. Diverted profits tax is
+    # repealed (Sch. 5 para. 1(3)).
+    diverted_profits_tax: [0]
+    unassessed_transfer_pricing_profits_charge: [3_100_000]
+
+- name: Case 6, 2030-31 under the new regime.
+  period: 2030
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [10_000_000]
+  output:
+    # TIOPA 2010 s.217A(3) with the model's 25% main rate (set for
+    # FY2023 by Finance Act 2021 s.6(2)(b) and carried forward): (25% + 6%) x 10m = 3.1m.
+    diverted_profits_tax: [0]
+    unassessed_transfer_pricing_profits_charge: [3_100_000]
+
+- name: Case 7, zero and negative input give nothing.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [0, -5_000_000]
+  output:
+    # FA 2015 s.79(2)(a) charges 31% of the taxable diverted profits in a
+    # notice: 31% x 0 = 0; a negative amount is floored at 0 (no notice
+    # charges a loss).
+    diverted_profits_tax: [0, 0]
+    unassessed_transfer_pricing_profits_charge: [0, 0]
+
+- name: Case 8, zero and negative input give nothing under the new regime.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_diverted_profits: [0, -5_000_000]
+  output:
+    # TIOPA 2010 s.217A(2)-(3): 31% of the assessed profits, 31% x 0 = 0;
+    # a negative amount is floored at 0.
+    diverted_profits_tax: [0, 0]
+    unassessed_transfer_pricing_profits_charge: [0, 0]
+
+- name: Case 9, only companies pay, in both regimes.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER, PARTNERSHIP, OTHER]
+    firm_diverted_profits: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+  output:
+    # DPT is charged on a company (FA 2015 ss.79(1), 80, 81 and 86): 31% x
+    # 1m = 310,000 for the company and 0 for the others. The new charge does
+    # not apply to a period beginning 1 April 2025 (FA 2026 s.46(2)).
+    diverted_profits_tax: [310_000, 0, 0, 0]
+    unassessed_transfer_pricing_profits_charge: [0, 0, 0, 0]
+
+- name: Case 10, only companies pay under the new regime.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER, PARTNERSHIP, OTHER]
+    firm_diverted_profits: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+  output:
+    # TIOPA 2010 s.217A charges corporation tax, which falls on companies
+    # (Corporation Tax Act 2009 s.2(1); TIOPA 2010 s.217A(1)): (25% + 6%) x 1m = 310,000 for the
+    # company; sole traders and partnerships pay income tax instead, and
+    # OTHER firms are treated as not liable. DPT is repealed (FA 2026 s.46).
+    diverted_profits_tax: [0, 0, 0, 0]
+    unassessed_transfer_pricing_profits_charge: [310_000, 0, 0, 0]

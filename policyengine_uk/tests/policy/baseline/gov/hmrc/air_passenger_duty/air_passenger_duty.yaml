@@ -1,0 +1,196 @@
+# Air passenger duty: chargeable passengers times the rate per passenger for
+# their destination band and class (Finance Act 1994 s.30). In Cases 1 to 4
+# each firm carries passengers in one class only, so every band x class rate
+# of 2026-27 (Finance Act 2025 s.74) is checked on its own.
+- name: Case 1, 2026-27 domestic band, each class.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000, 0, 0]
+    firm_apd_passengers_domestic_standard: [0, 1_000, 0]
+    firm_apd_passengers_domestic_higher: [0, 0, 1_000]
+  output:
+    # 1,000 x £8 (s.30(1B)(a)); 1,000 x £16 (s.30(1B)(b));
+    # 1,000 x £142 (s.30(4E)(za)).
+    air_passenger_duty: [8_000, 16_000, 142_000]
+
+- name: Case 2, 2026-27 band A, each class.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_reduced: [1_000, 0, 0]
+    firm_apd_passengers_band_a_standard: [0, 1_000, 0]
+    firm_apd_passengers_band_a_higher: [0, 0, 1_000]
+  output:
+    # 1,000 x £15 (s.30(2)(a)); 1,000 x £32 (s.30(2)(b));
+    # 1,000 x £142 (s.30(4E)(a)).
+    air_passenger_duty: [15_000, 32_000, 142_000]
+
+- name: Case 3, 2026-27 band B, each class.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_b_reduced: [1_000, 0, 0]
+    firm_apd_passengers_band_b_standard: [0, 1_000, 0]
+    firm_apd_passengers_band_b_higher: [0, 0, 1_000]
+  output:
+    # 1,000 x £102 (s.30(2A)(a)); 1,000 x £244 (s.30(2A)(b));
+    # 1,000 x £1,097 (s.30(4E)(aa)).
+    air_passenger_duty: [102_000, 244_000, 1_097_000]
+
+- name: Case 4, 2026-27 band C, each class.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_c_reduced: [1_000, 0, 0]
+    firm_apd_passengers_band_c_standard: [0, 1_000, 0]
+    firm_apd_passengers_band_c_higher: [0, 0, 1_000]
+  output:
+    # 1,000 x £106 (s.30(4A)(a)); 1,000 x £253 (s.30(4A)(b));
+    # 1,000 x £1,141 (s.30(4E)(d)).
+    air_passenger_duty: [106_000, 253_000, 1_141_000]
+
+- name: Case 5, year boundary, 2025-26 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_standard: [1_000]
+    firm_apd_passengers_band_b_higher: [10]
+  output:
+    # Finance Act 2025 s.73: 1,000 x £28 + 10 x £647 = 28,000 + 6,470
+    # = 34,470.
+    air_passenger_duty: [34_470]
+
+- name: Case 6, year boundary, 2026-27 rates for the same passengers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_standard: [1_000]
+    firm_apd_passengers_band_b_higher: [10]
+  output:
+    # Finance Act 2025 s.74: 1,000 x £32 + 10 x £1,097 = 32,000 + 10,970
+    # = 42,970.
+    air_passenger_duty: [42_970]
+
+- name: Case 7, 2027-28 enacted rates in pence.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000]
+    firm_apd_passengers_band_b_standard: [100]
+    firm_apd_passengers_band_c_higher: [3]
+  output:
+    # Finance Act 2026 s.99: 1,000 x £8.26 + 100 x £251.95 + 3 x £1,178.20
+    # = 8,260 + 25,195 + 3,534.60 = 36,989.60.
+    air_passenger_duty: [36_989.6]
+
+- name: Case 8, 2028-29 announced rates, not yet law.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000]
+    firm_apd_passengers_band_b_standard: [100]
+    firm_apd_passengers_band_c_higher: [3]
+  output:
+    # Budget 2026 OOTLAR Annex A: 1,000 x £8.52 + 100 x £259.77
+    # + 3 x £1,214.78 = 8,520 + 25,977 + 3,644.34 = 38,141.34.
+    air_passenger_duty: [38_141.34]
+
+- name: Case 9, 2023-24, the first year of four bands.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000, 0, 0]
+    firm_apd_passengers_band_c_reduced: [0, 1_000, 0]
+    firm_apd_passengers_band_b_higher: [0, 0, 10]
+  output:
+    # Finance (No. 2) Act 2023 s.322: 1,000 x £6.50; 1,000 x £91;
+    # 10 x £574.
+    air_passenger_duty: [6_500, 91_000, 5_740]
+
+- name: Case 10, 2022-23, two bands, the same passengers as Case 9.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000, 0, 0]
+    firm_apd_passengers_band_c_reduced: [0, 1_000, 0]
+    firm_apd_passengers_band_b_higher: [0, 0, 10]
+  output:
+    # A domestic journey pays the band A rate (s.30(2)(a)): 1,000 x £13.
+    # A band C journey pays the band B rate (s.30(4A)(a), Finance Act 2021
+    # s.107): 1,000 x £84. Band B higher (s.30(4E)(d)) is 6.6 x £84
+    # = £554.40: 10 x £554.40 = 5,544.
+    # No rounding rule was found in Finance Act 1994 Part I Chapter IV
+    # (ss.28-44); the air passenger duty regulations were not searched.
+    # GOV.UK's historic rates page prints £554 rounded to the pound.
+    air_passenger_duty: [13_000, 84_000, 5_544]
+
+- name: Case 11, 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_standard: [1_000]
+    firm_apd_passengers_band_b_reduced: [1_000]
+    firm_apd_passengers_band_b_higher: [10]
+  output:
+    # HMRC historic rates from 1 April 2015: 1,000 x £26 + 1,000 x £71
+    # + 10 x £426 (6 x £71) = 26,000 + 71,000 + 4,260 = 101,260.
+    air_passenger_duty: [101_260]
+
+- name: Case 12, 2014-15, before the modelled years.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_standard: [1_000]
+    firm_apd_passengers_band_b_reduced: [1_000]
+  output:
+    # Four bands A to D applied before 1 April 2015 (Finance Act 2014 s.79
+    # omitted s.30(3), (4)); not modelled, so every rate is 0: 1,000 x 0
+    # + 1,000 x 0 = 0.
+    air_passenger_duty: [0]
+
+- name: Case 13, no passengers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_standard: [0]
+  output:
+    # 0 x £32 (s.30(2)(b), Finance Act 2025 s.74) = 0; every other input
+    # defaults to 0.
+    air_passenger_duty: [0]
+
+- name: Case 14, a negative input counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_reduced: [-1_000]
+    firm_apd_passengers_band_a_standard: [1_000]
+  output:
+    # max(-1,000, 0) x £15 + 1,000 x £32 = 0 + 32,000.
+    air_passenger_duty: [32_000]
+
+- name: Case 15, 2024-25 rates.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_domestic_reduced: [1_000, 0]
+    firm_apd_passengers_band_b_higher: [0, 10]
+  output:
+    # Finance Act 2024 s.25: 1,000 x £7 (s.30(1B)(a), s.25(2)(a));
+    # 10 x £581 (s.30(4E)(aa), s.25(5)(a)) = 5,810.
+    air_passenger_duty: [7_000, 5_810]
+
+- name: Case 16, 2019-20, the first year of the 6.6 multiple.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_b_standard: [1_000, 0]
+    firm_apd_passengers_band_b_higher: [0, 10]
+  output:
+    # Finance Act 2018 s.43: band B standard £172 (s.30(4A)(b), s.43(2)):
+    # 1,000 x £172. Band B higher 6.6 x £78 = £514.80 (s.30(4E)(d),
+    # s.43(3)): 10 x £514.80 = 5,148.
+    # No rounding rule was found in Finance Act 1994 Part I Chapter IV
+    # (ss.28-44); the air passenger duty regulations were not searched.
+    # GOV.UK's historic rates page prints £515 rounded to the pound.
+    air_passenger_duty: [172_000, 5_148]

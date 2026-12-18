@@ -1,0 +1,231 @@
+description: Small producer relief discount bands for beer from 3.5% to below 8.5% (non-draught), from the table headed "Beer of an alcoholic strength of at least 3.5%" in Part 1 of Schedule 9 to the Finance (No. 2) Act 2023 (other than qualifying draught products).
+# Each bracket is a discount band: its threshold is the band's start threshold
+# in hectolitres of alcohol, and a band runs from above its start threshold
+# to its end threshold, the next band's start (s. 59(5)); the last band ends at
+# the 4,500 hectolitre small production limit. A dash in the Act's table is 0.
+# The 2025 and 2026 tables print each marginal discount rounded to the penny
+# and each cumulative discount from unrounded marginal discounts, so the
+# cumulative column is stored as printed rather than derived. No table was
+# substituted on 1 February 2024. Each Schedule 9 version comes into force
+# with the Schedule 7 and 8 rates it is substituted with (Finance Act 2025
+# s. 63(6), Finance Act 2026 s. 89(6)), so every leaf keeps its statutory
+# dates (preserve_calendar_dates) and firm_alcohol_duty reads the table in
+# force in each part of the fiscal year, as it reads the rates.
+marginal:
+  description: The Finance (No. 2) Act 2023 sets this marginal discount (M in s. 59(2), in pounds) for each discount band, for beer from 3.5% to below 8.5% (non-draught) under alcohol duty small producer relief.
+  metadata:
+    type: single_amount
+    threshold_unit: hectolitre
+    amount_unit: currency-GBP
+    period: year
+    label: Alcohol duty small producer relief marginal discount, beer from 3.5% to below 8.5% (non-draught)
+    reference:
+      - title: Finance (No. 2) Act 2023 s. 59 (duty discount formula and discount bands)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/section/59
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as enacted (from 1 August 2023)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9/2023-08-01
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as substituted by Finance Act 2025 s. 63(4) (from 1 February 2025)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9/2025-02-01
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as substituted by Finance Act 2026 s. 89(4) (from 1 February 2026)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9
+  brackets:
+    # Band 1.
+    - threshold:
+        values:
+          2023-08-01: 0
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 18.91
+          2025-02-01: 19.94
+          2026-02-01: 20.67
+        metadata:
+          preserve_calendar_dates: true
+    # Band 2.
+    - threshold:
+        values:
+          2023-08-01: 5
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 10.51
+          2025-02-01: 11.08
+          2026-02-01: 11.48
+        metadata:
+          preserve_calendar_dates: true
+    # Band 3.
+    - threshold:
+        values:
+          2023-08-01: 112.5
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 9.45
+          2025-02-01: 9.97
+          2026-02-01: 10.33
+        metadata:
+          preserve_calendar_dates: true
+    # Band 4.
+    - threshold:
+        values:
+          2023-08-01: 225
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 5.25
+          2025-02-01: 5.54
+          2026-02-01: 5.74
+        metadata:
+          preserve_calendar_dates: true
+    # Band 5.
+    - threshold:
+        values:
+          2023-08-01: 450
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 3.15
+          2025-02-01: 3.32
+          2026-02-01: 3.44
+        metadata:
+          preserve_calendar_dates: true
+    # Band 6.
+    - threshold:
+        values:
+          2023-08-01: 900
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 0
+          2025-02-01: 0
+          2026-02-01: 0
+        metadata:
+          preserve_calendar_dates: true
+    # Band 7.
+    - threshold:
+        values:
+          2023-08-01: 1_350
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: -1.55
+          2025-02-01: -1.64
+          2026-02-01: -1.7
+        metadata:
+          preserve_calendar_dates: true
+cumulative:
+  description: The Finance (No. 2) Act 2023 sets this cumulative discount (C in s. 59(2), in pounds) for each discount band, for beer from 3.5% to below 8.5% (non-draught) under alcohol duty small producer relief.
+  metadata:
+    type: single_amount
+    threshold_unit: hectolitre
+    amount_unit: currency-GBP
+    period: year
+    label: Alcohol duty small producer relief cumulative discount, beer from 3.5% to below 8.5% (non-draught)
+    reference:
+      - title: Finance (No. 2) Act 2023 s. 59 (duty discount formula and discount bands)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/section/59
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as enacted (from 1 August 2023)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9/2023-08-01
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as substituted by Finance Act 2025 s. 63(4) (from 1 February 2025)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9/2025-02-01
+      - title: Finance (No. 2) Act 2023 Sch. 9 Part 1, as substituted by Finance Act 2026 s. 89(4) (from 1 February 2026)
+        href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/9
+  brackets:
+    # Band 1.
+    - threshold:
+        values:
+          2023-08-01: 0
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 0
+          2025-02-01: 0
+          2026-02-01: 0
+        metadata:
+          preserve_calendar_dates: true
+    # Band 2.
+    - threshold:
+        values:
+          2023-08-01: 5
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 94.55
+          2025-02-01: 99.68
+          2026-02-01: 103.34
+        metadata:
+          preserve_calendar_dates: true
+    # Band 3.
+    - threshold:
+        values:
+          2023-08-01: 112.5
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 1_224.38
+          2025-02-01: 1_290.33
+          2026-02-01: 1_337.72
+        metadata:
+          preserve_calendar_dates: true
+    # Band 4.
+    - threshold:
+        values:
+          2023-08-01: 225
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 2_287.5
+          2025-02-01: 2_411.75
+          2026-02-01: 2_500.33
+        metadata:
+          preserve_calendar_dates: true
+    # Band 5.
+    - threshold:
+        values:
+          2023-08-01: 450
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 3_468.75
+          2025-02-01: 3_657.77
+          2026-02-01: 3_792.12
+        metadata:
+          preserve_calendar_dates: true
+    # Band 6.
+    - threshold:
+        values:
+          2023-08-01: 900
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 4_886.25
+          2025-02-01: 5_153
+          2026-02-01: 5_342.27
+        metadata:
+          preserve_calendar_dates: true
+    # Band 7.
+    - threshold:
+        values:
+          2023-08-01: 1_350
+        metadata:
+          preserve_calendar_dates: true
+      amount:
+        values:
+          2023-08-01: 4_886.25
+          2025-02-01: 5_153
+          2026-02-01: 5_342.27
+        metadata:
+          preserve_calendar_dates: true

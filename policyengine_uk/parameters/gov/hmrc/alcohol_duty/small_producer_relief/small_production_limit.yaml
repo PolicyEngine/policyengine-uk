@@ -1,0 +1,12 @@
+description: Alcohol duty small producer relief applies only where neither the previous production year's nor the estimated current year's alcohol production exceeds this small production limit, in hectolitres of alcohol.
+values:
+  2023-08-01: 4_500
+metadata:
+  unit: hectolitre
+  period: year
+  label: Alcohol duty small producer relief small production limit
+  reference:
+    - title: Finance (No. 2) Act 2023 s. 56(2) and (4)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/56
+    - title: Finance (No. 2) Act 2023 s. 57(1) (alcohol production amount)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/57

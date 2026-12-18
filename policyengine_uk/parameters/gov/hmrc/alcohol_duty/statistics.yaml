@@ -1,0 +1,21 @@
+description: Alcohol duty statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule: a reconciliation target for firm_alcohol_duty
+# summed over firms with firm_weight. Household alcohol_duty taxes the same
+# goods, so this is the same money, not an addition to it. Dates are the first
+# calendar year of each fiscal year (2025-01-01 = 2025-26). Cash receipts, UK.
+# The HTML bulletin gives £12.4 billion to one decimal place; exact £ million
+# figures are only in the ODS tables, which are not read here. The Alcohol
+# Bulletin HTML commentary gives April to October totals only.
+receipts:
+  description: Alcohol duty receipts.
+  values:
+    2025-01-01: 12_400_000_000
+  metadata:
+    unit: currency-GBP
+    label: Alcohol duty receipts
+    reference:
+      - title: HMRC, HMRC tax receipts and National Insurance contributions for the UK (annual bulletin), Alcohol Duty, receipts of £12.4 billion in 2025 to 2026
+        href: https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk/hmrc-tax-receipts-and-national-insurance-contributions-for-the-uk-new-annual-bulletin
