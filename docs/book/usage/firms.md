@@ -14,7 +14,7 @@ Firm-side results are not yet part of the household totals. `household_tax`, `go
 - No person is a member of a firm. A firm variable cannot be mapped to a person, benefit unit or household, and the model raises an error if a formula tries (for example `firm.household` or `map_result` between firms and households).
 - A situation or dataset without firms has a firm count of 0, so existing household situations and datasets work unchanged.
 - `firm_weight` is the number of firms in the population that a record represents. It defaults to 1, so each firm in a situation counts once. Weighted firm sums, such as `sim.calculate("firm_paybill", 2025).sum()`, use `firm_weight`, never a household weight.
-- Firm variables are left out of per-person data exports. `sim.to_entity_dataframe("firm")` exports the firm table, one row per firm, and `sim.set_inputs_from_table("firm", table)` loads one. Both come from policyengine-core, where `Firm` is a root entity.
+- Firm variables are left out of per-person data exports. `sim.to_entity_dataframe("firm")` exports the firm table, one row per firm, and `sim.set_inputs_from_table("firm", table)` loads one. Both come from policyengine-core, where `Firm` is a root entity. A missing value in a table loaded this way raises an error unless you pass `missing="not_supplied"`, which marks that firm as not supplying the variable; an exported table, which leaves such values missing, loads back with it. Datasets' firm tables are loaded this way.
 
 Since per-employee pay is not linked to firms yet, employee data is held at firm level: the paybill (`firm_paybill`), the number of employees (`firm_employees`) and earnings that carry a zero rate of employer National Insurance (`firm_zero_rated_class_1_earnings`).
 

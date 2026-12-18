@@ -438,7 +438,8 @@ def _apply(
         else:
             simulation.set_input(name, period, values)
     if firm_table is not None:
-        simulation.set_inputs_from_table("firm", firm_table)
+        # The exported table leaves missing the values firms did not supply.
+        simulation.set_inputs_from_table("firm", firm_table, missing="not_supplied")
     # The rebuild reset what the simulation recorded about its data, and
     # recorded each capital gains input as supplied; restore them.
     for name, value in subsample.records.items():

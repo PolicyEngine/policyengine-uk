@@ -2250,7 +2250,9 @@ class Simulation(CoreSimulation):
                         )
                     }
                 )
-                self.set_inputs_from_table("firm", table, year)
+                # A missing value is a firm that did not supply the variable:
+                # its formula, or its default, gives it.
+                self.set_inputs_from_table("firm", table, year, missing="not_supplied")
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.

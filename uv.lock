@@ -2196,7 +2196,7 @@ wheels = [
 [[package]]
 name = "policyengine-core"
 version = "3.49.22"
-source = { git = "https://github.com/PolicyEngine/policyengine-core?branch=root-populations#59f4c64ade571cfc11fdfb0e3c4cc1e2d513a3e7" }
+source = { git = "https://github.com/PolicyEngine/policyengine-core?branch=root-populations#dfe6c1fa4843f69d5cdd52f9ffbc09c47c9ca5a0" }
 dependencies = [
     { name = "dpath" },
     { name = "h5py" },
