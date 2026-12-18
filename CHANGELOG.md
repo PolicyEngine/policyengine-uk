@@ -1,3 +1,213 @@
+## [3.8.3] - 2026-12-18
+
+### Fixed
+
+- Limit a mixed-age couple's reported income-related ESA to their income shortfall unless either member has a student loan or education grant or the paid claimant has a directly entered work exemption. The cap starts when either member reaches their own State Pension age (so a man who reached Pension Credit age earlier is outside it until then), excludes housing costs and special cases, and has no input for transitional additions preserved by SI 2010/1907 Schedule 2 paragraph 4A.
+
+
+## [3.8.2] - 2026-12-18
+
+### Changed
+
+- Require policyengine-core 3.49.22 or later and lock it; 3.49.22 is the one core version the stored-draw tests qualify. A missing value in a true-or-false input now raises an error where policyengine-core 3.49.12 read it as true (PolicyEngine/policyengine-core#801).
+
+
+## [3.8.1] - 2026-12-17
+
+### Fixed
+
+- Northern Ireland Housing Benefit now applies the extra bedroom rules for qualifying carers and children who cannot share because of disability from 20 February 2017. A supplied child qualification still counts in any year. Qualifying carers are exempt from the shared rate from that date. In Great Britain, the carer bedroom starts on 1 April 2013 and the exemption on 4 December 2013.
+
+
+## [3.8.0] - 2026-12-17
+
+### Added
+
+- Added a separate calculation of the first Universal Credit transitional element for qualifying Great Britain claims with supplied migration assessments. Set `uc_migration_claim` to `QUALIFYING` for a qualifying claim in the year the first assessment period starts. It defaults to `NOT_QUALIFYING`.
+
+
+## [3.7.1] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a family or household given without members, so a family entered as not claiming Universal Credit was awarded it.
+
+
+## [3.7.0] - 2026-12-17
+
+### Added
+
+- Added `buy_to_let_property_value`, the buy-to-let part of `other_residential_property_value`, as a household input that no formula reads. Projected years move it by the same OBR house-price ratio as its total, so it keeps its share of the total and stays within it.
+
+
+## [3.6.12] - 2026-12-17
+
+### Fixed
+
+- Charge in-unit adult non-dependants under the working-age Council Tax Reduction schemes in Merton, Kingston upon Thames, Newham, Westminster and Oxford. Use a couple's joint income and each adult's own hours, except that Oxford uses either partner's work. Attribute Universal Credit entitlement to the people it assesses, including awards reduced to nil, and use each claimant's own earnings for the exemption. Apply Newham's 2025–26 rates, count Industrial Injuries Disablement Benefit in Merton's banding income, and use the lowest band for negative gross income. Disregard adults covered by another person's Child Benefit claim in Merton, Kingston upon Thames, Newham and Oxford. Count independent joint tenants outside the claimant and partner roles when sharing the bill and allocating deductions by residence. Leave excluded full-time students out of joint liability, including those in further education. Check each student's own pensioner status. Count students under Newham's working-age scheme and apply the national student exclusion to pensioner claims there. When the two schemes count different numbers of tenants, limit Newham's working-age awards to the tax left after pensioner awards. Ignore the rent-sharing flag on the head's own unit. Treat people in separate families who are each marked as liable for the council tax as joint claimants. Keep the exemption for benefits covered by the hospital-stay inputs and treat lower-rate DLA care with a reported zero payment as suspended. Apply the close-relative payer exception within that unit and split a commercial lodger's deduction among the other tenants they live with. In Oxford, leave the applicant's own partner out of the number the tax is divided by, and count each couple once when dividing a deduction. The eligibility change can alter the 2022 Scottish and Welsh energy-bill rebate. Cap reported reductions alongside paying simulated claims so their total stays within the bill.
+
+
+## [3.6.11] - 2026-12-17
+
+### Fixed
+
+- The model now counts a carer whose net earnings are a penny a week over the Carer's Allowance earnings limit as over it in 2020-21 to 2024-25, and in the years projected from 2034-35. Rounding in single precision had counted them as within it.
+
+
+## [3.6.10] - 2026-12-16
+
+### Fixed
+
+- Households with miscellaneous income now have it counted alongside its tax for Income Support, Housing Benefit, Pension Credit and Council Tax Reduction. This stops extra income from increasing awards just because its tax was deducted.
+
+
+## [3.6.9] - 2026-12-16
+
+### Fixed
+
+- Correct Universal Credit housing cost contributions for 2015–16 to 2018–19, and prevent errors in Universal Credit and Housing Benefit bedroom calculations for years before the rules they read.
+
+
+## [3.6.8] - 2026-12-16
+
+### Fixed
+
+- Property wealth now includes directly owned UK land, overseas property and other real estate. The last two are new inputs, `overseas_property_value` and `other_property_value`, and every means test that counts household property reads them. Pension Credit now adds land and property, other than the main residence, to a financial-only capital report. Before, the report replaced them. Household land now applies each region's land share to residential, non-residential and other real estate rather than to `property_wealth`, and adds directly owned UK land at full value. This changes household land only for a dataset that stores its own `property_wealth`: on policyengine-uk-data 1.58.1 it rises from about £5,113bn to £5,521bn ([measurement](https://github.com/PolicyEngine/policyengine-uk/pull/2688#issuecomment-6449462413)). A household whose region is unknown now gets the average land share rather than none.
+
+
+## [3.6.7] - 2026-12-16
+
+### Fixed
+
+- Apply the June 2023 childcare limits for Scottish Council Tax Reduction applicants who receive Universal Credit. The model spreads charges uniformly from 1 April to 31 March, rounds the weekly charge to the nearest penny with halves up, and applies each limit for the days it covers. Negative charges give no childcare deduction. In a reform dictionary, a single date or month changes only that day or month for these limits, without an annual parameter warning. A bare year starts on 6 April. Use both dates to change a full Scottish year, for example 2025-04-01.2026-03-31.
+
+
+## [3.6.6] - 2026-12-16
+
+### Fixed
+
+- Use stored carbon intensities when sector aggregates are missing and calculate only the emissions each carbon charge needs. Use carried UK sector spending when any component is nonzero, preserving zero emissions and offsetting signed spending, and correct the food and non-alcoholic beverage label. Honour neutralised footprints and any footprints, shares or weights supplied during spending calculations. Reject negative or non-finite household weights when calculating weighted emissions, corporate wealth or UK totals for household extracts.
+
+
+## [3.6.5] - 2026-12-16
+
+### Changed
+
+- Require policyengine-core 3.49.12 or later and lock it; 3.49.12 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Preserve cached parameter values when probing reforms and round OBR wage projections to the nearest penny using exact decimal inputs.
+
+
+## [3.6.4] - 2026-12-15
+
+### Fixed
+
+- Apply the weekly Housing Benefit payment minimum before averaging within-year awards, testing it in exact pence, and round each joint tenant's weekly non-dependant deduction share to the nearest penny.
+
+
+## [3.6.3] - 2026-12-15
+
+### Fixed
+
+- Corrected the additional Class 1 National Insurance rate for ordinary employees, salary sacrifice, ESA exempt work earnings and Universal Credit’s optional employee deduction so that 3.25% applies only to paydays from 6 April to 5 November 2022.
+
+
+## [3.6.2] - 2026-12-15
+
+### Fixed
+
+- Value share-like capital by asset type in the six DWP capital assessments (Universal Credit, Pension Credit, Housing Benefit, Income Support, income-based JSA and income-related ESA). Directly held shares, and any `corporate_wealth` a dataset does not itemise, take the 10% sale-expense deduction. Unit trusts count at full value (ADM H1673-H1674), as does the survey's combined unit and investment trust bucket, an approximation for its investment trusts. Stocks and shares ISAs count at their full withdrawal value, a reading that rests on ADM H1656 saying nothing about costs of sale.
+- The six DWP assessments apply sale-expense deductions to their configured sources and use supplied secured debts for three property and land categories. Asset-specific debts within a category, share encumbrances and cross-collateralised charges are outside this representation. UC continues to omit standalone land from its configured sources. Adds a land secured-debt input. The five legacy assessments use it and the two existing property-debt inputs when they count those assets. Council Tax Reduction uses land debt on its household route. UC rounds half up to the nearest penny. HB permits this where appropriate, and the model applies it on its own assessment. Savings-credit-only HB uses Pension Credit’s capital assessment. The model rounds capital down for Income Support, income-based JSA and income-related ESA under baseline policy. Pension Credit compares both capital candidates under the active entitlement calculation and rounds up only when that increases the award. Missing capital stays missing without preventing the comparison for other units. The assessments deduct secured debt before rounding the net value, recover itemised holdings before valuing their share-like capital, and apply their penny rounding to Lifetime ISA surrender values, including supplied or reformed values. UC removes disregarded company holdings from the gross shares backing them before valuing the remainder. Reporting and non-reporting units share the same gross holding budget. A complete capital override deducts the change in assessed share value after removing a backed holding. UC also supports property-only sale-expense reforms.
+- Add up the capital that councils test against a limit in exact pennies: a couple's trust capital, the retained Equitable Life payments that Welsh councils count with it, and the savings and trust capital of a Scottish pensioner. A total of exactly £10,000 or £16,000 no longer counts as more than the limit.
+
+
+## [3.6.1] - 2026-12-15
+
+### Fixed
+
+- Correct the CPS marriage tax reforms so the full transfer uses supplied Personal Allowances and preserves supplied net-pay pension relief up to the total relief, while uncovered couples keep their statutory treatment. A supplied allowance total is the baseline's final total. Where a supplied relinquished amount or election shows that a covered spouse gave up allowance, and no Personal Allowance is supplied, the full transfer restores the statutory debit given in the new `cps_baseline_marriage_allowance_debit` input (0 where the baseline took none). On those rows it raises an error when the debit is missing, non-finite or above the relinquished amount by more than £0.0078125 plus float32 epsilon times that amount. On covered rows with a supplied total, a positive debit also raises when a Personal Allowance is supplied or no positive relinquished amount is established. Eligibility uses current education, and income splitting pools income after usable deductions and shares Step 2 deductions in the tax calculation. The model rejects a supplied donor total that cannot cover the transfer after restoring the original debit. Recalculate allowances or supply a consistent total and debit. For the property finance cost limit, spouses who split income share the usable amount of their covenanted payments equally, regardless of who paid.
+
+
+## [3.6.0] - 2026-12-15
+
+### Added
+
+- Calculate a first consecutive Universal Credit reclaim before the benefit cap for single GB claimants with explicit monthly histories in 2022–23, no unearned income and no minimum income floor.
+
+
+## [3.5.12] - 2026-12-15
+
+### Fixed
+
+- Treat each person's negative childcare expenses as zero when calculating Universal Credit, Housing Benefit, Council Tax Reduction and Tax-Free Childcare.
+
+
+## [3.5.11] - 2026-12-15
+
+### Fixed
+
+- Apply supplied resident-householder relationship and agreement facts to HB, CTR and UC non-dependant, housing-liability and income rules while preserving unknown-fact defaults and gross rent payments.
+
+
+## [3.5.10] - 2026-12-15
+
+### Fixed
+
+- Corrected Working Tax Credit childcare, working-hours and joint disability elements, and Child Tax Credit disability, taper and baseline entitlement calculations.
+- Look up each distinct local authority's Band D amount, and each distinct council tax band ratio in each nation, once. The parameter records these two formulas leave in a traced simulation no longer grow with the number of households. Values are unchanged.
+
+
+## [3.5.9] - 2026-12-15
+
+### Changed
+
+- Measure the Aggregate impact job's base and head at the same time, which should cut it from nearly four hours to about two.
+
+
+## [3.5.8] - 2026-12-15
+
+### Fixed
+
+- Use reported payroll tax for eligible earnings in Universal Credit, Housing Benefit, Income Support and Council Tax Reduction. Match reports to people in each year, including large numeric IDs. Limit payroll deductions to each person's remaining earnings in Housing Benefit, Income Support and Oxford's pre-April 2026 calculation. In Oxford, keep the deduction when earnings exhaust Universal Credit or the family chooses Tax-Free Childcare, preserve unreported wages when estimating pension tax and avoid double-counting tax on benefits in kind. Keep the Income Support tax estimate for statutory sick and parental pay even if total employment benefits are overridden. Avoid adding back tax on miscellaneous income in Scotland when Universal Credit used payroll tax.
+
+
+## [3.5.7] - 2026-12-15
+
+### Fixed
+
+- Count reported income from Part 2 capital in Pension Credit and on the general routes for Great Britain pension-age Housing Benefit and national pensioner Council Tax Reduction. Count Part 2 capital towards the Scottish pensioner Council Tax Reduction capital limit, without tariff income. Deduct the tax attributable to counted receipts. Add inputs for the receipt source and separate Housing Benefit and Council Tax Reduction disregards, with a boolean flag for each scheme to distinguish an explicit zero from the Pension Credit default.
+
+
+## [3.5.6] - 2026-12-14
+
+### Fixed
+
+- Apply the Childcare Grant income taper to reported statutory dependants' income for full-year Student Finance England awards.
+
+
+## [3.5.5] - 2026-12-14
+
+### Fixed
+
+- Fixed dataset uprating to preserve each year's stored unused pension annual allowance without carrying it into projected years.
+
+
+## [3.5.4] - 2026-12-14
+
+### Fixed
+
+- Counted spousal maintenance and Widowed Parent's Allowance in Scottish and Welsh working-age Council Tax Reduction, less the schemes' £15 weekly disregards (#2931).
+
+
+## [3.5.3] - 2026-12-14
+
+### Fixed
+
+- Fixed excise duty and bus fare calculations for reforms with no start date.
+
+
 ## [3.5.2] - 2026-12-14
 
 ### Changed
