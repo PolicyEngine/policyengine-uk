@@ -1,0 +1,160 @@
+# Theatre (CTA 2009 Part 15C), orchestra (15D) and museums and galleries
+# exhibition (15E) tax reliefs, from 2025-26 in the model. An additional
+# deduction of min(UK core spend, 80% of core spend), and a payable credit on
+# the loss surrendered, at most the deduction (s.1217KA): 45% touring, 40%
+# non-touring, 45% orchestra (s.1217K(4), s.1217RG, s.1218ZCH). Museums: at
+# most £100,000 touring, £80,000 non-touring (s.1218ZCK). Not taxable.
+- name: Deduction and credit by type
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING, THEATRE_TOURING, ORCHESTRA, MUSEUM_TOURING, MUSEUM_NON_TOURING, FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_creative_uk_core_expenditure: [900_000, 900_000, 900_000, 1_000_000, 1_000_000, 900_000]
+    firm_taxable_trading_profit: [-200_000, -200_000, -200_000, -1_000_000, -1_000_000, -200_000]
+  output:
+    # Deduction min(UK, 800,000) = 800,000; loss 1m or 1.8m, so 800,000
+    # surrendered.
+    # 1: 40% = 320,000. 2: 45% = 360,000. 3: 45% = 360,000.
+    # 4: 360,000 capped at 100,000. 5: 320,000 capped at 80,000.
+    # 6: a film gets the expenditure credit instead.
+    firm_cultural_additional_deduction: [800_000, 800_000, 800_000, 800_000, 800_000, 0]
+    firm_cultural_surrenderable_loss: [800_000, 800_000, 800_000, 800_000, 800_000, 0]
+    firm_cultural_payable_credit: [320_000, 360_000, 360_000, 100_000, 80_000, 0]
+
+- name: The loss after the deduction, kept from other profits of the year
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING, THEATRE_NON_TOURING, THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [1_000_000, 1_000_000, 1_000_000]
+    firm_creative_uk_core_expenditure: [900_000, 900_000, 900_000]
+    firm_taxable_trading_profit: [500_000, 500_000, 1_000_000]
+    firm_non_trading_profits: [0, 100_000, 0]
+  output:
+    # 1: 500,000 - 800,000: a loss of 300,000, all from the deduction;
+    #    40% = 120,000. It is not a loss for the rest of the tax.
+    # 2: the same loss cannot be set against the 100,000 of other profits
+    #    (s.1217MB(3)): 300,000 surrendered, 120,000. Tax on 100,000:
+    #    25,000 - 3/200 x 150,000 = 22,750; net 22,750 - 120,000 = -97,250.
+    # 3: profit 200,000 after the deduction: no loss, no credit; the
+    #    deduction cuts the profit.
+    firm_cultural_surrenderable_loss: [300_000, 300_000, 0]
+    firm_cultural_payable_credit: [120_000, 120_000, 0]
+    firm_profits_before_patent_box: [0, 100_000, 200_000]
+    corporation_tax: [0, 22_750, 49_250]
+    firm_only_tax: [-120_000, -97_250, 49_250]
+
+- name: From 2025-26 in the model
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: -200_000
+  output:
+    firm_cultural_payable_credit: 320_000
+
+- name: Not before 2025-26
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: -200_000
+  output:
+    firm_cultural_additional_deduction: 0
+    firm_cultural_payable_credit: 0
+
+- name: UK spend under 10% of core spend
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: ORCHESTRA
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 90_000
+    firm_taxable_trading_profit: -200_000
+  output:
+    firm_cultural_additional_deduction: 0
+    firm_cultural_payable_credit: 0
+
+- name: Group relief does not reduce the loss; and the credit comes off the tax totals
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING, THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [1_000_000, 1_000_000]
+    firm_creative_uk_core_expenditure: [900_000, 900_000]
+    firm_taxable_trading_profit: [500_000, -200_000]
+    firm_trading_loss_surrendered: [100_000, 0]
+  output:
+    # 1: loss 300,000, all from the deduction, so none of it can be
+    #    surrendered as group relief (s.1217MB(3)), and the 100,000 group
+    #    surrender input does not reduce it: 300,000; 40% = 120,000.
+    # Both make a loss after the deduction, so no corporation tax: each
+    # total is minus the credit paid.
+    firm_cultural_surrenderable_loss: [300_000, 800_000]
+    firm_cultural_payable_credit: [120_000, 320_000]
+    firm_only_tax: [-120_000, -320_000]
+    firm_tax: [-120_000, -320_000]
+
+- name: The deduction comes off trading profit for Patent Box
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: 500_000
+    firm_relevant_ip_profits: 1_000_000
+  output:
+    # 500,000 - 800,000: no trading profit, so no IP profits count.
+    firm_patent_box_deduction: 0
+
+- name: With SME R&D, the R&D loss test leaves out the cultural deduction
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: 500_000
+    firm_qualifying_rd_expenditure: 400_000
+    firm_is_sme: true
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    # The R&D side sees a 500,000 profit, so no SME relief and no R&D loss
+    # to surrender. Cultural: 500,000 - 800,000 = 300,000 loss, at 40%.
+    # Neither loss is counted twice.
+    firm_rd_trade_profit: 500_000
+    firm_rd_payable_credit: 0
+    firm_cultural_surrenderable_loss: 300_000
+    firm_cultural_payable_credit: 120_000
+
+- name: Loss from the deduction cannot shelter other profits
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING, THEATRE_TOURING]
+    firm_creative_core_expenditure: [500_000, 500_000]
+    firm_creative_uk_core_expenditure: [500_000, 500_000]
+    firm_taxable_trading_profit: [0, -50_000]
+    firm_non_trading_profits: [100_000, 100_000]
+  output:
+    # CTA 2009 s.1217MB(3): loss attributable to the additional deduction
+    # cannot be set against other profits. Deduction min(500,000, 80% x
+    # 500,000) = 400,000.
+    # 1: the whole 400,000 loss comes from the deduction, so the 100,000
+    #    other profits are taxed: 25% x 100,000 less marginal relief
+    #    3/200 x (250,000 - 100,000) = 22,750. Credit 45% x 400,000 =
+    #    180,000; net 22,750 - 180,000 = -157,250.
+    # 2: loss 450,000, of which 400,000 from the deduction. The other
+    #    50,000 shelters other profits, leaving 50,000 at 19%: 9,500.
+    #    Credit 180,000; net -170,500.
+    firm_cultural_surrenderable_loss: [400_000, 400_000]
+    firm_cultural_payable_credit: [180_000, 180_000]
+    firm_profits_before_patent_box: [100_000, 50_000]
+    corporation_tax: [22_750, 9_500]
+    firm_only_tax: [-157_250, -170_500]

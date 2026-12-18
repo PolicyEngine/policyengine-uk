@@ -1,0 +1,10 @@
+description: "Most core expenditure on a certified low-budget film that counts towards the expenditure credit, UK expenditure counted first. The model applies it to the year's spending."
+values:
+  2000-01-01: 15_000_000
+metadata:
+  label: "Independent film core expenditure cap"
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: "Corporation Tax Act 2009 s.1179DR(2)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1179DR

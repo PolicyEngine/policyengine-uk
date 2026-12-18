@@ -1,0 +1,92 @@
+description: "Theatre, orchestra or museums and galleries exhibition tax credit as a share of the loss surrendered, by kind of production. Audio-visual and video games productions get the expenditure credit instead."
+NONE:
+  description: "No creative relief."
+  values:
+    0000-01-01: 0
+  metadata:
+    label: "Cultural payable credit rate, no creative relief"
+    unit: /1
+    period: year
+FILM_OR_HIGH_END_TV:
+  description: "A film or high-end television programme."
+  values:
+    0000-01-01: 0
+  metadata:
+    label: "Cultural payable credit rate, a film or high-end television programme"
+    unit: /1
+    period: year
+ANIMATION_OR_CHILDRENS_TV:
+  description: "An animated film or an animated or children's television programme."
+  values:
+    0000-01-01: 0
+  metadata:
+    label: "Cultural payable credit rate, an animated film or an animated or children's television programme"
+    unit: /1
+    period: year
+INDEPENDENT_FILM:
+  description: "A certified low-budget (independent) film."
+  values:
+    0000-01-01: 0
+  metadata:
+    label: "Cultural payable credit rate, a certified low-budget (independent) film"
+    unit: /1
+    period: year
+VIDEO_GAME:
+  description: "A video game."
+  values:
+    0000-01-01: 0
+  metadata:
+    label: "Cultural payable credit rate, a video game"
+    unit: /1
+    period: year
+THEATRE_TOURING:
+  description: "A touring theatrical production."
+  values:
+    0000-01-01: 0.45
+  metadata:
+    label: "Cultural payable credit rate, a touring theatrical production"
+    unit: /1
+    period: year
+THEATRE_NON_TOURING:
+  description: "A non-touring theatrical production."
+  values:
+    0000-01-01: 0.4
+  metadata:
+    label: "Cultural payable credit rate, a non-touring theatrical production"
+    unit: /1
+    period: year
+ORCHESTRA:
+  description: "An orchestral concert or concert series."
+  values:
+    0000-01-01: 0.45
+  metadata:
+    label: "Cultural payable credit rate, an orchestral concert or concert series"
+    unit: /1
+    period: year
+MUSEUM_TOURING:
+  description: "A touring museum or gallery exhibition."
+  values:
+    0000-01-01: 0.45
+  metadata:
+    label: "Cultural payable credit rate, a touring museum or gallery exhibition"
+    unit: /1
+    period: year
+MUSEUM_NON_TOURING:
+  description: "A non-touring museum or gallery exhibition."
+  values:
+    0000-01-01: 0.4
+  metadata:
+    label: "Cultural payable credit rate, a non-touring museum or gallery exhibition"
+    unit: /1
+    period: year
+metadata:
+  label: "Cultural payable credit rate"
+  reference:
+    - title: "Corporation Tax Act 2009 s.1217K(4) (theatre)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1217K
+    - title: "Corporation Tax Act 2009 s.1217RG(4) (orchestra)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1217RG
+    - title: "Corporation Tax Act 2009 s.1218ZCH(4) (museums and galleries)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCH
+    - title: "Finance (No. 2) Act 2024 ss.16 to 18 (permanent rates from 1 April 2025)"
+      href: https://www.legislation.gov.uk/ukpga/2024/12/section/16

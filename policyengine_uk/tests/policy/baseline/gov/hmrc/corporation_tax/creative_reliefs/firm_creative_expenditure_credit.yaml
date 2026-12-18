@@ -1,0 +1,160 @@
+# Audio-Visual and Video Games Expenditure Credits (CTA 2009 Part 14A), from
+# 2027-28 in the model. Credit = rate x min(UK core spend, 80% of core spend)
+# (s.1179CA), at 34% film and high-end TV, 39% animation and children's TV,
+# 53% independent film on no more than £15m of core spend (s.1179DV,
+# s.1179DR(2)), 34% video games (s.1179FN). No credit unless UK spend is at
+# least 10% of core spend (s.1179DO, s.1179FH).
+- name: Credit by type
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV, ANIMATION_OR_CHILDRENS_TV, INDEPENDENT_FILM, VIDEO_GAME, VIDEO_GAME, NONE, THEATRE_TOURING]
+    firm_creative_core_expenditure: [10_000_000, 10_000_000, 20_000_000, 1_000_000, 1_000_000, 10_000_000, 1_000_000]
+    firm_creative_uk_core_expenditure: [9_000_000, 5_000_000, 18_000_000, 50_000, 100_000, 9_000_000, 900_000]
+  output:
+    # 1: min(9m, 8m) = 8m at 34%.
+    # 2: min(5m, 8m) = 5m at 39%.
+    # 3: 15m counted, UK first: min(15m, 0.8 x 15m) = 12m at 53%.
+    # 4: UK 5% of core, under 10%: nothing.
+    # 5: UK exactly 10%: 100,000 at 34%.
+    # 6: no type. 7: a theatre gets a deduction, not this credit.
+    firm_creative_qualifying_expenditure: [8_000_000, 5_000_000, 12_000_000, 0, 100_000, 0, 800_000]
+    firm_creative_expenditure_credit: [2_720_000, 1_950_000, 6_360_000, 0, 34_000, 0, 0]
+
+- name: Only from 2027-28 in the model
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: FILM_OR_HIGH_END_TV
+    firm_creative_core_expenditure: 10_000_000
+    firm_creative_uk_core_expenditure: 9_000_000
+  output:
+    firm_creative_expenditure_credit: 0
+
+- name: Not for a sole trader
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_creative_relief_type: FILM_OR_HIGH_END_TV
+    firm_creative_core_expenditure: 10_000_000
+    firm_creative_uk_core_expenditure: 9_000_000
+  output:
+    firm_creative_expenditure_credit: 0
+
+- name: Visual effects credit (s.1179EC)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV, ANIMATION_OR_CHILDRENS_TV, FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10_000_000, 10_000_000, 10_000_000, 10_000_000, 10_000_000]
+    firm_creative_uk_core_expenditure: [9_000_000, 7_000_000, 1_000_000, 7_000_000, 500_000]
+    firm_creative_uk_vfx_expenditure: [2_000_000, 2_000_000, 2_000_000, 2_000_000, 400_000]
+  output:
+    # The extra credit is 39% of VFX spend less the VFX part of the ordinary
+    # credit: 0.34 x (VFX - the UK spend the 80% cap removed), not below 0.
+    # 1: cap removes 1m: 0.39 x 2m - 0.34 x 1m = 440,000; with 8m x 34%.
+    # 2: nothing removed: 0.39 x 2m - 0.34 x 2m = 100,000; with 7m x 34%.
+    # 3: VFX is part of UK spend, so at most 1m: 0.05 x 1m = 50,000; with
+    #    1m x 34%.
+    # 4: animation, at 39%, cannot have it.
+    # 5: UK spend 5% of core: no credit at all.
+    firm_creative_expenditure_credit: [3_160_000, 2_480_000, 390_000, 2_730_000, 0]
+
+- name: The credit is taxable, then set against corporation tax and paid out net of tax
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10_000_000, 10_000_000, 10_000_000]
+    firm_creative_uk_core_expenditure: [9_000_000, 9_000_000, 9_000_000]
+    firm_taxable_trading_profit: [0, -5_000_000, 10_000_000]
+  output:
+    # Credit 2,720,000 in each case (s.1179CB: a receipt of the trade).
+    # 1: profits 2.72m, tax 25% = 680,000; credit set against it (step 1),
+    #    2.04m left, within the cap of 2.72m x (1 - 25%) (step 2): paid.
+    # 2: a loss: no tax; 2.72m left, capped at 2.04m (s.1179CC step 2, at
+    #    the main rate).
+    # 3: profits 12.72m, tax 3.18m; the credit covers 2.72m of it.
+    corporation_tax_before_credits: [680_000, 0, 3_180_000]
+    corporation_tax: [0, 0, 460_000]
+    firm_creative_expenditure_credit_payable: [2_040_000, 2_040_000, 0]
+
+- name: Inputs at their defaults change nothing
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 1_000_000
+  output:
+    firm_creative_expenditure_credit: 0
+    firm_creative_expenditure_credit_payable: 0
+    corporation_tax: 250_000
+
+- name: With an R&D expenditure credit, that comes off corporation tax first
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_creative_relief_type: FILM_OR_HIGH_END_TV
+    firm_creative_core_expenditure: 10_000_000
+    firm_creative_uk_core_expenditure: 9_000_000
+  output:
+    # R&D credit 20% x 1m = 200,000; creative credit 2,720,000. Profits
+    # 2,920,000, tax 730,000. The R&D credit is set off first (no rule sets
+    # the order); 530,000 of tax is left for the creative credit, leaving
+    # 2,190,000, capped at 2,040,000.
+    firm_rd_expenditure_credit: 200_000
+    corporation_tax_before_credits: 730_000
+    firm_rdec_excess_payable: 0
+    firm_creative_expenditure_credit_payable: 2_040_000
+    corporation_tax: 0
+
+- name: The 10% test comes before the independent film cap
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: INDEPENDENT_FILM
+    firm_creative_core_expenditure: 200_000_000
+    firm_creative_uk_core_expenditure: 15_000_000
+  output:
+    # UK spend is 7.5% of all core spend: no credit, though it would be all
+    # of the first £15m.
+    firm_creative_expenditure_credit: 0
+
+- name: The credit paid out comes off the firm's tax totals
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: FILM_OR_HIGH_END_TV
+    firm_creative_core_expenditure: 10_000_000
+    firm_creative_uk_core_expenditure: 9_000_000
+    firm_taxable_trading_profit: -5_000_000
+  output:
+    # No other tax: both totals are minus the 2,040,000 paid.
+    firm_tax: -2_040_000
+    firm_only_tax: -2_040_000
+
+- name: The credit is part of the trade's profit for Patent Box and the R&D loss test
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10_000_000, 10_000_000]
+    firm_creative_uk_core_expenditure: [9_000_000, 9_000_000]
+    firm_taxable_trading_profit: [0, -1_000_000]
+    firm_relevant_ip_profits: [1_000_000, 0]
+    firm_qualifying_rd_expenditure: [0, 500_000]
+    firm_is_sme: [false, true]
+    firm_total_relevant_expenditure: [0, 1_200_000]
+  output:
+    # 1: trading profit with the credit is 2,720,000, so all 1m of IP
+    #    profits count: 1m x (25% - 10%) / 25% = 600,000 deducted; tax
+    #    (2,720,000 - 600,000) x 25% = 530,000.
+    # 2: -1m + 2,720,000 = 1,720,000: no loss, so no SME relief; the R&D
+    #    expenditure credit, 20% of 500,000, instead; tax on
+    #    1,720,000 + 100,000 at 25% = 455,000.
+    firm_patent_box_deduction: [600_000, 0]
+    corporation_tax_before_credits: [530_000, 455_000]
+    firm_rd_trade_profit: [2_720_000, 1_720_000]
+    firm_rd_payable_credit: [0, 0]
+    firm_rd_expenditure_credit: [0, 100_000]
