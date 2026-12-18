@@ -1,0 +1,23 @@
+description: Bank levy rate charged on a bank's long-term chargeable equity and liabilities above its share of the allowance.
+# Dated and read as the short-term rate: see short_term.yaml.
+values:
+  2016-01-01: 0.0009
+  2017-01-01: 0.00085
+  2018-01-01: 0.0008
+  2019-01-01: 0.00075
+  2020-01-01: 0.0007
+  2021-01-01:
+    value: 0.0005
+    metadata:
+      reference:
+        - title: Finance Act 2011 Sch 19 para 6(2) Step 7
+          href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6
+metadata:
+  unit: /1
+  period: year
+  label: Bank levy long-term rate
+  reference:
+    - title: Finance Act 2011 Sch 19 para 7 (rates for periods before 1 January 2021)
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/7
+    - title: Finance Act 2011 Sch 19 para 6(2) Step 7
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6

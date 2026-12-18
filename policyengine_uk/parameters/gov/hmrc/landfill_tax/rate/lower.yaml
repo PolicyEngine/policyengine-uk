@@ -1,0 +1,71 @@
+description: Landfill tax lower rate charged per tonne of qualifying material or qualifying fines disposed of at a landfill site.
+# Dated and read as the standard rate: see standard.yaml.
+values:
+  0000-01-01: 0
+  1996-10-01: 2
+  2008-04-01: 2.5
+  2015-04-01: 2.6
+  2016-04-01: 2.65
+  2017-04-01: 2.7
+  2018-04-01: 2.8
+  2019-04-01: 2.9
+  2020-04-01:
+    value: 3
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(2) as amended by Finance Act 2020 s.94
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2020-05-01
+  2021-04-01:
+    value: 3.1
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(2) as amended by Finance Act 2021 s.111
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2021-04-01
+  2022-04-01:
+    value: 3.15
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(2) as amended by Finance Act 2022 s.83
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2022-04-01
+  2023-04-01:
+    value: 3.25
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(2) as amended by Finance (No. 2) Act 2023 s.327
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2023-05-01
+  2024-04-01:
+    value: 3.3
+    metadata:
+      reference:
+        - title: Finance Act 2024 s.29
+          href: https://www.legislation.gov.uk/ukpga/2024/3/section/29
+  2025-04-01:
+    value: 4.05
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.76
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/76
+  2026-04-01:
+    value: 8.65
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.101
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/101
+  # Announced, not yet law: see standard.yaml.
+  2027-04-01:
+    value: 14.6
+    metadata:
+      reference:
+        - title: HMRC, Landfill Tax rates (updated 28 October 2026), from 1 April 2027 (not yet law)
+          href: https://www.gov.uk/government/publications/rates-and-allowances-landfill-tax/landfill-tax-rates-from-1-april-2013
+        - title: Budget 2026 OOTLAR Annex A, Landfill Tax (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Landfill tax lower rate per tonne
+  reference:
+    - title: Finance Act 1996 s.42(2)
+      href: https://www.legislation.gov.uk/ukpga/1996/8/section/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates (1996 to 2025)
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates
