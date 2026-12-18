@@ -126,7 +126,7 @@ def _vat_rule_change(firms, baseline_firms, period) -> float:
 
 
 class firm_tax_change_total(Variable):
-    label = "UK change in firm-only tax liability"
+    label = "UK change in firm-only and firm-borne tax"
     documentation = (
         "The change in firm_only_tax summed over the simulation's firms with "
         "firm_weight, the reform less its baseline, less the change in the "
@@ -140,7 +140,10 @@ class firm_tax_change_total(Variable):
         "threshold, the flat rate scheme and partial exemption, including "
         "the de minimis tests), with the "
         "rates held at baseline, since household vat already carries rate "
-        "changes; a reform that changes both drops their interaction. "
+        "changes; a reform that changes both drops their interaction. It "
+        "adds the change in the weighted firm_borne_tax too: fuel duty and "
+        "insurance premium tax that firms bear through prices, on firms' "
+        "own fuel and insurance, which no household term counts. "
         "Without a supplied prior-year "
         "input, the 2020-21 to 2024-25 limit on prior-year liabilities reads "
         "the previous year's payroll, or failing that an estimate from this "
@@ -174,5 +177,6 @@ class firm_tax_change_total(Variable):
             _weighted_change(firms, baseline_firms, "firm_only_tax", period)
             - _weighted_change(firms, baseline_firms, "employment_allowance", period)
             + _vat_rule_change(firms, baseline_firms, period)
+            + _weighted_change(firms, baseline_firms, "firm_borne_tax", period)
         )
         return zero + change

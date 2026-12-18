@@ -1,0 +1,26 @@
+description: Fuel duty statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn for reconciliation only: no rule reads these values. Dates are the
+# first calendar year of each fiscal year (2025-01-01 = 2025-26). There is no
+# forecast or uprating, so the latest outturn carries forward,
+# and also reads back to earlier years.
+receipts:
+  description: HMRC receipts of hydrocarbon oil duties, from households and firms together.
+  # HMRC gives no split between business and household use, so a firm total
+  # summed with firm_weight can be compared with these receipts only as a
+  # ceiling. Receipts cover every hydrocarbon oil, including red diesel, not
+  # only road petrol and diesel.
+  values:
+    2025-01-01:
+      value: 24_250_000_000
+      metadata:
+        note: Provisional. Petrol £9,667m and diesel £14,341m.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Fuel duty receipts
+    reference:
+      - title: HMRC, Hydrocarbon Oils Bulletin commentary (January to June 2026), section 4 "Monthly hydrocarbon oils receipts" (provisional 2025-26 receipts, £24,250 million)
+        href: https://www.gov.uk/government/statistics/hydrocarbon-oils-bulletin/hydrocarbon-oils-bulletin-commentary-july-to-december-2025
