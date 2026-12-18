@@ -1,0 +1,182 @@
+# Limited cost trader (VAT Regulations 1995 regs 55A(4) and 55KA, from 1
+# April 2017): spending on relevant goods including VAT less than the higher
+# of 2% of VAT-inclusive turnover and £1,000 a year. The test is computed only
+# where firm_flat_rate_relevant_goods_supplied is true; otherwise
+# firm_is_limited_cost_trader is used.
+
+- name: Case 1, the computed test is strict at 2% of turnover.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000, 100_000]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [2_399.99, 2_400, 2_400.01]
+  output:
+    # Turnover 120,000; 2% is 2,400, above £1,000. Spending of exactly
+    # 2,400 is not less than it.
+    firm_flat_rate_limited_cost_trader: [true, false, false]
+    firm_flat_rate_percentage: [0.165, 0.12, 0.12]
+
+- name: Case 2, the £1,000 minimum applies to a small turnover.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [40_000, 40_000, 40_000]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [960, 999.99, 1_000]
+  output:
+    # Turnover 48,000; 2% is 960, so the limit is £1,000.
+    firm_flat_rate_limited_cost_trader: [true, true, false]
+
+- name: Case 3, without the flag the supplied input is used and spending ignored.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000, 100_000]
+    firm_flat_rate_relevant_goods_supplied: [false, false, true]
+    firm_flat_rate_relevant_goods_expenditure: [0, 50_000, 50_000]
+    firm_is_limited_cost_trader: [false, true, true]
+  output:
+    # The flag true makes the computed test win: 50,000 is not under 2,400.
+    firm_flat_rate_limited_cost_trader: [false, true, false]
+    firm_flat_rate_percentage: [0.12, 0.165, 0.12]
+
+- name: Case 4, there were no limited cost traders before April 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_is_limited_cost_trader: [true, false]
+    firm_flat_rate_relevant_goods_supplied: [false, true]
+    firm_uses_flat_rate_scheme: [true, true]
+  output:
+    firm_flat_rate_limited_cost_trader: [false, false]
+    # Both keep the 12% sector rate (Case 7): 120,000 x 12% = 14,400.
+    firm_vat: [14_400, 14_400]
+
+- name: Case 5, the rules apply from 2017-18.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_is_limited_cost_trader: true
+    firm_uses_flat_rate_scheme: true
+  output:
+    # 120,000 x 16.5% (Case 7).
+    firm_vat: 19_800
+
+- name: Case 6, the limited cost trader rate replaces the category rate.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [RETAILING_FOOD_TOBACCO_NEWSPAPERS_OR_CHILDRENS_CLOTHING, LAWYER_OR_LEGAL_SERVICES]
+    firm_is_limited_cost_trader: [true, true]
+  output:
+    firm_flat_rate_sector_percentage: [0.04, 0.145]
+    firm_flat_rate_percentage: [0.165, 0.165]
+
+- name: Case 7, the percentages behind Cases 4 and 5.
+  absolute_error_margin: 0.0001
+  period: 2016
+  input:
+    firm_is_limited_cost_trader: [true, false]
+    firm_flat_rate_relevant_goods_supplied: [false, true]
+  output:
+    firm_flat_rate_percentage: [0.12, 0.12]
+
+- name: Case 8, the limited cost trader rate in 2017-18.
+  period: 2017
+  absolute_error_margin: 0.0001
+  input:
+    firm_is_limited_cost_trader: true
+  output:
+    firm_flat_rate_percentage: 0.165
+
+- name: Case 9, the 2% limit is not rounded to the penny.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_flat_rate_category: [ACCOUNTANCY_OR_BOOKKEEPING, ACCOUNTANCY_OR_BOOKKEEPING, ACCOUNTANCY_OR_BOOKKEEPING]
+    firm_uses_flat_rate_scheme: [true, true, true]
+    firm_standard_rated_supplies: [100_000, 100_000, 100_000]
+    firm_zero_rated_supplies: [0.10, 0, 0.10]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [2_400, 2_400, 2_400.01]
+  output:
+    # Turnover 120,000.10: 2% is 2,400.002, and 2,400 is less than it. At
+    # 120,000, 2,400 equals 2% and is not less; 2,400.01 is above 2,400.002.
+    firm_flat_rate_turnover: [120_000.10, 120_000, 120_000.10]
+    firm_flat_rate_limited_cost_trader: [true, false, false]
+    firm_flat_rate_percentage: [0.165, 0.145, 0.145]
+    # 16.5% x 120,000.10 = 19,800.0165; 14.5% x 120,000 = 17,400; 14.5% x
+    # 120,000.10 = 17,400.0145.
+    firm_vat: [19_800.0165, 17_400, 17_400.0145]
+
+- name: Case 10, spending equal to 2% is not less than it after single-precision storage.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_zero_rated_supplies: [50_002, 50_002.01, 50_001.99]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [1_000.04, 1_000.04, 1_000.04]
+  output:
+    # 2% of 50,002 is 1,000.04 exactly; of 50,002.01 it is 1,000.0402, and
+    # of 50,001.99 it is 1,000.0398. Single precision holds 50,002 exactly
+    # but not 1,000.04, 50,002.01 or 50,001.99.
+    firm_flat_rate_limited_cost_trader: [false, true, false]
+
+- name: Case 11, turnover is not rounded to the penny.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [50_000.42, 50_000.42]
+    firm_flat_rate_relevant_goods_supplied: [true, true]
+    firm_flat_rate_relevant_goods_expenditure: [1_200.01, 1_200.02]
+  output:
+    # VAT of 10,000.084 gives turnover of 60,000.504, and 2% of it is
+    # 1,200.01008: 1,200.01 is less than it and 1,200.02 is not. Rounded to
+    # 60,000.50, the turnover would put 1,200.01 at 2% exactly.
+    firm_flat_rate_limited_cost_trader: [true, false]
+
+- name: Case 12, spending equal to 2% of a turnover summed in single precision is not less than it.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [100_000.45, 100_001.2, 100_001.35, 100_001.7, 100_002.45, 100_002.6, 100_002.95, 100_003.7]
+    firm_zero_rated_supplies: [0.46, 0.06, 0.38, 0.46, 0.06, 0.38, 0.46, 0.06]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true, true, true, true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [2_400.02, 2_400.03, 2_400.04, 2_400.05, 2_400.06, 2_400.07, 2_400.08, 2_400.09]
+  output:
+    # 100,000.45 x 1.2 + 0.46 = 120,001.00, and 2% of it is 2,400.02
+    # exactly; likewise 120,001.50, 120,002.00, ..., 120,004.50. Adding the
+    # parts in single precision lands above each.
+    firm_flat_rate_limited_cost_trader: [false, false, false, false, false, false, false, false]
+
+- name: Case 13, the test is exact for turnover over £131,072 made of supplies under it.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [ACCOUNTANCY_OR_BOOKKEEPING, ACCOUNTANCY_OR_BOOKKEEPING]
+    firm_uses_flat_rate_scheme: [true, true]
+    firm_standard_rated_supplies: [125_000, 109_227.5]
+    firm_zero_rated_supplies: [0.01, 0.01]
+    firm_flat_rate_relevant_goods_supplied: [true, true]
+    firm_flat_rate_relevant_goods_expenditure: [3_000, 2_621.46]
+  output:
+    # Turnover of 150,000.01 and 131,073.01, which single precision holds
+    # only to 1.5625p; 2% is 3,000.0002 and 2,621.4602. Each supply is under
+    # £131,072, so single precision holds it to the penny.
+    firm_flat_rate_limited_cost_trader: [true, true]
+    firm_flat_rate_percentage: [0.165, 0.165]
+
+- name: Case 14, a supplied turnover that is not the sum of the supplies is used as it is.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_flat_rate_turnover: 200_000
+    firm_flat_rate_relevant_goods_supplied: true
+    firm_flat_rate_relevant_goods_expenditure: 3_000
+  output:
+    # 2% of 200,000 is 4,000; of the 120,000 the supplies give, 2,400.
+    firm_flat_rate_limited_cost_trader: true

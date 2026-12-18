@@ -1,0 +1,814 @@
+description: "Flat rate percentage of the VAT flat rate scheme for each category of business in the regulation 55K table, applied to VAT-inclusive turnover."
+# Rates from 4 January 2011 (SI 2010/2940), checked against HMRC manual
+# page VATFRS FRS7300. Earlier rates are not encoded, so the scheme cannot
+# be calculated before 2011. Only catering, hotel or accommodation and pubs
+# had temporary rates. Read at 30 April, 2020-21 reads the ordinary rates
+# and 2021-22 the rates from 15 July 2020.
+ACCOUNTANCY_OR_BOOKKEEPING:
+  description: "Accountancy or book-keeping."
+  values:
+    2011-01-04:
+      value: 0.145
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, accountancy or book-keeping"
+    unit: /1
+    period: year
+ADVERTISING:
+  description: "Advertising."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, advertising"
+    unit: /1
+    period: year
+AGRICULTURAL_SERVICES:
+  description: "Agricultural services."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, agricultural services"
+    unit: /1
+    period: year
+ANY_OTHER_ACTIVITY:
+  description: "Any other activity not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, any other activity not listed elsewhere"
+    unit: /1
+    period: year
+ARCHITECT_ENGINEER_OR_SURVEYOR:
+  description: "Architect, civil and structural engineer or surveyor."
+  values:
+    2011-01-04:
+      value: 0.145
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, architect, civil and structural engineer or surveyor"
+    unit: /1
+    period: year
+BOARDING_OR_CARE_OF_ANIMALS:
+  description: "Boarding or care of animals."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, boarding or care of animals"
+    unit: /1
+    period: year
+BUSINESS_SERVICES_NOT_LISTED:
+  description: "Business services that are not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, business services that are not listed elsewhere"
+    unit: /1
+    period: year
+CATERING:
+  description: "Catering services including restaurants and takeaways."
+  values:
+    2011-01-04:
+      value: 0.125
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+    2020-07-15:
+      value: 0.045
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Coronavirus) Order 2020 (SI 2020/728) arts 5 and 6, from 15 July 2020 to 12 January 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/728/made
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Extension of Time Period) (Coronavirus) Order 2020 (SI 2020/1413) art 2, extending SI 2020/728 art 5 to 31 March 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/1413/made
+          - title: "Finance Act 2021 s.92, extending SI 2020/728 art 5 to 30 September 2021"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/92
+    # Derived start date: the day after the SI 2020/728 period ended
+    # on 30 September 2021 (Finance Act 2021 ss.92 and 93(5)).
+    2021-10-01:
+      value: 0.085
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+    # Derived start date: the day after the Finance Act 2021 s.93(5)
+    # relevant period ended on 31 March 2022; the 2011 table applies again.
+    2022-04-01:
+      value: 0.125
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, catering services including restaurants and takeaways"
+    unit: /1
+    period: year
+COMPUTER_AND_IT_CONSULTANCY:
+  description: "Computer and IT consultancy or data processing."
+  values:
+    2011-01-04:
+      value: 0.145
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, computer and IT consultancy or data processing"
+    unit: /1
+    period: year
+COMPUTER_REPAIR:
+  description: "Computer repair services."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, computer repair services"
+    unit: /1
+    period: year
+WASTE_OR_SCRAP:
+  description: "Dealing in waste or scrap."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, dealing in waste or scrap"
+    unit: /1
+    period: year
+ENTERTAINMENT_OR_JOURNALISM:
+  description: "Entertainment or journalism."
+  values:
+    2011-01-04:
+      value: 0.125
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, entertainment or journalism"
+    unit: /1
+    period: year
+ESTATE_AGENCY_OR_PROPERTY_MANAGEMENT:
+  description: "Estate agency or property management services."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, estate agency or property management services"
+    unit: /1
+    period: year
+FARMING_OR_AGRICULTURE_NOT_LISTED:
+  description: "Farming or agriculture that is not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.065
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, farming or agriculture that is not listed elsewhere"
+    unit: /1
+    period: year
+FILM_RADIO_TELEVISION_OR_VIDEO_PRODUCTION:
+  description: "Film, radio, television or video production."
+  values:
+    2011-01-04:
+      value: 0.13
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, film, radio, television or video production"
+    unit: /1
+    period: year
+FINANCIAL_SERVICES:
+  description: "Financial services."
+  values:
+    2011-01-04:
+      value: 0.135
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, financial services"
+    unit: /1
+    period: year
+FORESTRY_OR_FISHING:
+  description: "Forestry or fishing."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, forestry or fishing"
+    unit: /1
+    period: year
+GENERAL_BUILDING_OR_CONSTRUCTION:
+  description: "General building or construction services."
+  values:
+    2011-01-04:
+      value: 0.095
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, general building or construction services"
+    unit: /1
+    period: year
+HAIRDRESSING_OR_BEAUTY:
+  description: "Hairdressing or other beauty treatment services."
+  values:
+    2011-01-04:
+      value: 0.13
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, hairdressing or other beauty treatment services"
+    unit: /1
+    period: year
+HIRING_OR_RENTING_GOODS:
+  description: "Hiring or renting goods."
+  values:
+    2011-01-04:
+      value: 0.095
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, hiring or renting goods"
+    unit: /1
+    period: year
+HOTEL_OR_ACCOMMODATION:
+  description: "Hotel or accommodation."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+    2020-07-15:
+      value: 0
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Coronavirus) Order 2020 (SI 2020/728) arts 5 and 6, from 15 July 2020 to 12 January 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/728/made
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Extension of Time Period) (Coronavirus) Order 2020 (SI 2020/1413) art 2, extending SI 2020/728 art 5 to 31 March 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/1413/made
+          - title: "Finance Act 2021 s.92, extending SI 2020/728 art 5 to 30 September 2021"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/92
+    # Derived start date: the day after the SI 2020/728 period ended
+    # on 30 September 2021 (Finance Act 2021 ss.92 and 93(5)).
+    2021-10-01:
+      value: 0.055
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+    # Derived start date: the day after the Finance Act 2021 s.93(5)
+    # relevant period ended on 31 March 2022; the 2011 table applies again.
+    2022-04-01:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, hotel or accommodation"
+    unit: /1
+    period: year
+INVESTIGATION_OR_SECURITY:
+  description: "Investigation or security."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, investigation or security"
+    unit: /1
+    period: year
+LABOUR_ONLY_BUILDING_OR_CONSTRUCTION:
+  description: "Labour-only building or construction services."
+  values:
+    2011-01-04:
+      value: 0.145
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, labour-only building or construction services"
+    unit: /1
+    period: year
+LAUNDRY_OR_DRY_CLEANING:
+  description: "Laundry or dry-cleaning services."
+  values:
+    2011-01-04:
+      value: 0.12
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, laundry or dry-cleaning services"
+    unit: /1
+    period: year
+LAWYER_OR_LEGAL_SERVICES:
+  description: "Lawyer or legal services."
+  values:
+    2011-01-04:
+      value: 0.145
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, lawyer or legal services"
+    unit: /1
+    period: year
+LIBRARY_ARCHIVE_MUSEUM_OR_CULTURAL:
+  description: "Library, archive, museum or other cultural activity."
+  values:
+    2011-01-04:
+      value: 0.095
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, library, archive, museum or other cultural activity"
+    unit: /1
+    period: year
+MANAGEMENT_CONSULTANCY:
+  description: "Management consultancy."
+  values:
+    2011-01-04:
+      value: 0.14
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, management consultancy"
+    unit: /1
+    period: year
+MANUFACTURING_FABRICATED_METAL:
+  description: "Manufacturing fabricated metal products."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, manufacturing fabricated metal products"
+    unit: /1
+    period: year
+MANUFACTURING_FOOD:
+  description: "Manufacturing food."
+  values:
+    2011-01-04:
+      value: 0.09
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, manufacturing food"
+    unit: /1
+    period: year
+MANUFACTURING_NOT_LISTED:
+  description: "Manufacturing that is not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.095
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, manufacturing that is not listed elsewhere"
+    unit: /1
+    period: year
+MANUFACTURING_YARN_TEXTILES_OR_CLOTHING:
+  description: "Manufacturing yarn, textiles or clothing."
+  values:
+    2011-01-04:
+      value: 0.09
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, manufacturing yarn, textiles or clothing"
+    unit: /1
+    period: year
+MEMBERSHIP_ORGANISATION:
+  description: "Membership organisation."
+  values:
+    2011-01-04:
+      value: 0.08
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, membership organisation"
+    unit: /1
+    period: year
+MINING_OR_QUARRYING:
+  description: "Mining or quarrying."
+  values:
+    2011-01-04:
+      value: 0.1
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, mining or quarrying"
+    unit: /1
+    period: year
+PACKAGING:
+  description: "Packaging."
+  values:
+    2011-01-04:
+      value: 0.09
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, packaging"
+    unit: /1
+    period: year
+PHOTOGRAPHY:
+  description: "Photography."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, photography"
+    unit: /1
+    period: year
+POST_OFFICES:
+  description: "Post offices."
+  values:
+    2011-01-04:
+      value: 0.05
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, post offices"
+    unit: /1
+    period: year
+PRINTING:
+  description: "Printing."
+  values:
+    2011-01-04:
+      value: 0.085
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, printing"
+    unit: /1
+    period: year
+PUBLISHING:
+  description: "Publishing."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, publishing"
+    unit: /1
+    period: year
+PUBS:
+  description: "Pubs."
+  values:
+    2011-01-04:
+      value: 0.065
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+    2020-07-15:
+      value: 0.01
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Coronavirus) Order 2020 (SI 2020/728) arts 5 and 6, from 15 July 2020 to 12 January 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/728/made
+          - title: "The Value Added Tax (Reduced Rate) (Hospitality and Tourism) (Extension of Time Period) (Coronavirus) Order 2020 (SI 2020/1413) art 2, extending SI 2020/728 art 5 to 31 March 2021"
+            href: https://www.legislation.gov.uk/uksi/2020/1413/made
+          - title: "Finance Act 2021 s.92, extending SI 2020/728 art 5 to 30 September 2021"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/92
+    # Derived start date: the day after the SI 2020/728 period ended
+    # on 30 September 2021 (Finance Act 2021 ss.92 and 93(5)).
+    2021-10-01:
+      value: 0.04
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+    # Derived start date: the day after the Finance Act 2021 s.93(5)
+    # relevant period ended on 31 March 2022; the 2011 table applies again.
+    2022-04-01:
+      value: 0.065
+      metadata:
+        reference:
+          - title: "Finance Act 2021 s.93(3) to (5), the modified percentages for the relevant period ending 31 March 2022"
+            href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, pubs"
+    unit: /1
+    period: year
+REAL_ESTATE_NOT_LISTED:
+  description: "Real estate activity not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.14
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, real estate activity not listed elsewhere"
+    unit: /1
+    period: year
+REPAIRING_PERSONAL_OR_HOUSEHOLD_GOODS:
+  description: "Repairing personal or household goods."
+  values:
+    2011-01-04:
+      value: 0.1
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, repairing personal or household goods"
+    unit: /1
+    period: year
+REPAIRING_VEHICLES:
+  description: "Repairing vehicles."
+  values:
+    2011-01-04:
+      value: 0.085
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, repairing vehicles"
+    unit: /1
+    period: year
+RETAILING_FOOD_TOBACCO_NEWSPAPERS_OR_CHILDRENS_CLOTHING:
+  description: "Retailing food, confectionery, tobacco, newspapers or children's clothing."
+  values:
+    2011-01-04:
+      value: 0.04
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, retailing food, confectionery, tobacco, newspapers or children's clothing"
+    unit: /1
+    period: year
+RETAILING_PHARMACEUTICALS_MEDICAL_GOODS_OR_TOILETRIES:
+  description: "Retailing pharmaceuticals, medical goods, cosmetics or toiletries."
+  values:
+    2011-01-04:
+      value: 0.08
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, retailing pharmaceuticals, medical goods, cosmetics or toiletries"
+    unit: /1
+    period: year
+RETAILING_NOT_LISTED:
+  description: "Retailing that is not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.075
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, retailing that is not listed elsewhere"
+    unit: /1
+    period: year
+RETAILING_VEHICLES_OR_FUEL:
+  description: "Retailing vehicles or fuel."
+  values:
+    2011-01-04:
+      value: 0.065
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, retailing vehicles or fuel"
+    unit: /1
+    period: year
+SECRETARIAL_SERVICES:
+  description: "Secretarial services."
+  values:
+    2011-01-04:
+      value: 0.13
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, secretarial services"
+    unit: /1
+    period: year
+SOCIAL_WORK:
+  description: "Social work."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, social work"
+    unit: /1
+    period: year
+SPORT_OR_RECREATION:
+  description: "Sport or recreation."
+  values:
+    2011-01-04:
+      value: 0.085
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, sport or recreation"
+    unit: /1
+    period: year
+TRANSPORT_OR_STORAGE:
+  description: "Transport or storage, including couriers, freight, removals and taxis."
+  values:
+    2011-01-04:
+      value: 0.1
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, transport or storage, including couriers, freight, removals and taxis"
+    unit: /1
+    period: year
+TRAVEL_AGENCY:
+  description: "Travel agency."
+  values:
+    2011-01-04:
+      value: 0.105
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, travel agency"
+    unit: /1
+    period: year
+VETERINARY_MEDICINE:
+  description: "Veterinary medicine."
+  values:
+    2011-01-04:
+      value: 0.11
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, veterinary medicine"
+    unit: /1
+    period: year
+WHOLESALING_AGRICULTURAL_PRODUCTS:
+  description: "Wholesaling agricultural products."
+  values:
+    2011-01-04:
+      value: 0.08
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, wholesaling agricultural products"
+    unit: /1
+    period: year
+WHOLESALING_FOOD:
+  description: "Wholesaling food."
+  values:
+    2011-01-04:
+      value: 0.075
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, wholesaling food"
+    unit: /1
+    period: year
+WHOLESALING_NOT_LISTED:
+  description: "Wholesaling that is not listed elsewhere."
+  values:
+    2011-01-04:
+      value: 0.085
+      metadata:
+        reference:
+          - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+            href: https://www.legislation.gov.uk/uksi/2010/2940/made
+  metadata:
+    label: "VAT flat rate percentage, wholesaling that is not listed elsewhere"
+    unit: /1
+    period: year
+metadata:
+  label: "VAT flat rate percentage by category of business"
+  reference:
+    - title: "Value Added Tax Regulations 1995, regulation 55K (the table of categories)"
+      href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/55K
+    - title: "The Value Added Tax (Amendment) (No. 3) Regulations 2010 (SI 2010/2940), substituting the regulation 55K table from 4 January 2011"
+      href: https://www.legislation.gov.uk/uksi/2010/2940/made
+    - title: "HMRC VAT Flat Rate Scheme Manual, FRS7300 (trade sectors and flat rate percentages)"
+      href: https://www.gov.uk/hmrc-internal-manuals/vat-flat-rate-scheme/frs7300

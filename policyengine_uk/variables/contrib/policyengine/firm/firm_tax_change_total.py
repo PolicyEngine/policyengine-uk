@@ -2,7 +2,12 @@ import pandas as pd
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
-from policyengine_uk.utils.flat_rate_scheme import flat_rate_scheme_eligible_at
+from policyengine_uk.utils.measurement_branches import drop_calculated_values
+
+# The VAT rates under gov.hmrc.vat. Household vat carries a change in them,
+# so the firm-only total holds them at baseline.
+VAT_RATE_PARAMETERS = ("standard_rate", "reduced_rate")
+BASELINE_RATES_BRANCH = "firm_vat_at_baseline_vat_rates"
 
 
 def _firms(simulation):
@@ -65,23 +70,47 @@ def _vat_under_reform_rules_at_baseline_rates(
 ) -> np.ndarray:
     """Each firm's VAT under the reform's rules (registration, the flat rate
     scheme and partial exemption) with the VAT rates held at baseline, in the
-    reform's order of firms. Only firm_output_vat reads the rates, and
-    firm_flat_rate_turnover takes them through it, so those two come from the
-    baseline, matched by firm id, and everything else from the reform. The
-    flat rate scheme's leaving limit is tested on that turnover too. This
-    repeats the two top-level choices in firm_vat and
-    firm_vat_liability_if_registered; keep them in step."""
-    rows = _baseline_rows(firms, baseline_firms)
-    registered = firms("firm_vat_registered", period)
-    flat_rate_turnover = baseline_firms("firm_flat_rate_turnover", period)[rows]
-    uses_flat_rate = firms(
-        "firm_uses_flat_rate_scheme", period
-    ) & flat_rate_scheme_eligible_at(firms, period, flat_rate_turnover)
-    flat_rate = firms("firm_flat_rate_percentage", period) * flat_rate_turnover
-    normal = baseline_firms("firm_output_vat", period)[rows] - firms(
-        "firm_recoverable_input_vat", period
+    reform's order of firms: firm_vat in a branch of the reform whose VAT
+    rates (VAT_RATE_PARAMETERS) are the baseline's. Everything else is the
+    reform's, including any variable it redefines or neutralises, which the
+    branch works out at the baseline's rates. Where the rates are the
+    baseline's already, this is the reform's own firm_vat."""
+    _baseline_rows(firms, baseline_firms)
+    simulation = firms.simulation
+    rates = simulation.tax_benefit_system.parameters.gov.hmrc.vat
+    baseline_rates = (
+        baseline_firms.simulation.tax_benefit_system.parameters.gov.hmrc.vat
     )
-    return where(registered, where(uses_flat_rate, flat_rate, normal), 0)
+    if all(
+        rates.children[name] == baseline_rates.children[name]
+        for name in VAT_RATE_PARAMETERS
+    ):
+        return firms("firm_vat", period)
+    # get_branch returns an existing branch of that name, or this simulation
+    # if it has that name, so take a name in use by neither.
+    name = BASELINE_RATES_BRANCH
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name, clone_system=True)
+    try:
+        if branch.tax_benefit_system is simulation.tax_benefit_system:
+            raise RuntimeError(
+                "Holding the VAT rates at baseline requires a cloned "
+                "tax-benefit system; refusing to change the reform's own."
+            )
+        branch_rates = branch.tax_benefit_system.parameters.gov.hmrc.vat
+        for parameter in VAT_RATE_PARAMETERS:
+            branch_rates.children[parameter].values_list = [
+                value.clone()
+                for value in baseline_rates.children[parameter].values_list
+            ]
+        branch.tax_benefit_system.reset_parameter_caches()
+        drop_calculated_values(branch)
+        # Through the population, so a microsimulation returns an
+        # unweighted array.
+        return branch.populations[firms.entity.key]("firm_vat", period)
+    finally:
+        simulation.branches.pop(name, None)
 
 
 def _vat_rule_change(firms, baseline_firms, period) -> float:
