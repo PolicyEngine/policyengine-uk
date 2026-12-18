@@ -200,6 +200,96 @@ def test_a_current_law_simulation_is_not_compared_with_its_baseline():
     assert holder.get_known_periods() == []
 
 
+def test_a_temporary_branch_of_a_current_law_run_calculates_no_universal_credit_on_its_copy():
+    """A means test works out income tax at adjusted inputs on a temporary
+    branch, whose computed arrays it drops first. The branch shares its
+    parent's rules, so it is compared with current law only where its parent
+    is. Here it works out Universal Credit: the landlord's property allowance
+    choice turns on the winter fuel payment charge, which reads the benefits
+    of everyone in the household."""
+    year = 2026
+    landlord = {
+        "age": {year: 70},
+        "property_rental_income": {year: 2_000.0},
+        "property_income": {year: 2_000.0},
+        "property_finance_costs": {year: 1_500.0},
+        "private_pension_income": {year: 33_500.0},
+    }
+    claimant = {"age": {year: 30}, "employment_income": {year: 6_000.0}}
+    simulation = Simulation(
+        situation={
+            "people": {"landlord": landlord, "claimant": claimant},
+            "benunits": {
+                "landlord_family": {
+                    "members": ["landlord"],
+                    "would_claim_pc": {year: True},
+                    "would_claim_uc": {year: False},
+                },
+                "claimant_family": {
+                    "members": ["claimant"],
+                    "would_claim_pc": {year: False},
+                    "would_claim_uc": {year: True},
+                },
+            },
+            "households": {
+                "household": {
+                    "members": ["landlord", "claimant"],
+                    "country": {year: "ENGLAND"},
+                }
+            },
+        }
+    )
+    simulation.calculate("household_net_income", year)
+    award = simulation.calculate("universal_credit_pre_benefit_cap", year)
+    assert award[1] > 0
+    current_law = simulation.current_law_simulation()
+    holder = current_law.get_holder("universal_credit_pre_benefit_cap")
+    assert holder.get_known_periods() == []
+
+
+def test_a_branch_with_its_own_rules_is_still_compared_after_dropping_its_values():
+    """A branch with its own tax-benefit system can have other rules than its
+    parent, so dropping its values marks it as changed from current law."""
+    simulation = Simulation(
+        situation=situation(couple_with_childcare(58_000.0, **DEDUCTION))
+    )
+    branch = simulation.get_branch("taper_at_50", clone_system=True)
+    apply_taper_cut_as_a_modifier(branch)
+    assert branch.calculate("household_net_income", YEAR)[0] == pytest.approx(
+        102_453.65, abs=0.01
+    )
+
+
+def test_a_reform_applied_to_a_branch_is_still_compared_after_dropping_its_values():
+    """apply_reform changes the tax-benefit system the branch shares with its
+    parent, and marks only the branch. Dropping its values keeps that mark."""
+    simulation = Simulation(
+        situation=situation(couple_with_childcare(58_000.0, **DEDUCTION))
+    )
+    branch = simulation.get_branch("reformed")
+    branch.apply_reform(TAPER_CUT)
+    branch.drop_computed_arrays()
+    assert branch.tax_benefit_system is simulation.tax_benefit_system
+    assert not simulation.changed_from_baseline
+    assert branch.calculate("household_net_income", YEAR)[0] == pytest.approx(
+        102_453.65, abs=0.01
+    )
+
+
+def test_a_branch_sharing_its_parents_rules_is_marked_once_its_parent_is():
+    """The parent can change after the branch is made, and the branch's rules
+    with it."""
+    simulation = Simulation(
+        situation=situation(couple_with_childcare(58_000.0, **DEDUCTION))
+    )
+    branch = simulation.get_branch("same_rules")
+    branch.drop_computed_arrays()
+    assert not branch.changed_from_baseline
+    apply_taper_cut_as_a_modifier(simulation)
+    branch.drop_computed_arrays()
+    assert branch.changed_from_baseline
+
+
 def test_the_scottish_child_payment_a_claim_brings_is_weighed():
     """In Scotland any award qualifies the children for Scottish Child
     Payment. At £45,000 each the £1,571 award brings £3,037 of it, together
