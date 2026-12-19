@@ -38,10 +38,15 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. An explicit benunit_is_rent_liable "
-        "declaration, including false, sets the family's liability for its "
-        "supplied year. Otherwise ordinary renters use the claimant or "
-        "partner's liability, including zero-charge periods; qualifying "
+        "don't pay it twice. A supplied benunit_is_rent_liable declaration "
+        "sets the family's liability for its year, including false for "
+        "inferred tenancy and qualifying owner payments. An independently "
+        "supplied affirmative is_liable_for_household_rent fact for a "
+        "claimant or partner retains an ordinary social or private tenancy "
+        "for the same year. Derived or cached personal values and another "
+        "member's liability do not create that exception. Otherwise "
+        "ordinary renters use the claimant or partner's liability, "
+        "including zero-charge periods; qualifying "
         "owner site or mooring payments also need payment liability "
         "(has_qualifying_site_or_mooring_liability). That supplied payment "
         "fact does not replace the age, claim, accommodation or capital "
@@ -163,25 +168,31 @@ class housing_benefit_eligible(Variable):
         )
         # Reg 8 covers a tenant even in a rent-free period, and a
         # claimant or partner liable for board or lodging.
+        personal_liability = person("is_liable_for_household_rent", period)
         claimant_liable = (
             claim_share_of_direct_rent(benunit, period) > 0
         ) | benunit.any(
             person("is_claimant_or_partner", period)
-            & (
-                person("is_liable_for_household_rent", period)
-                | person("pays_rent_to_householder", period)
-            )
+            & (personal_liability | person("pays_rent_to_householder", period))
         )
-        # A supplied declaration overrides the whole family array for its
-        # own period, including false. A calculated or cached rent>0 flag
-        # is not that declaration and cannot remove a rent-free tenancy.
+        # Family declarations take precedence over inferred liability.
+        # An independently supplied claimant or partner tenancy can still
+        # establish ordinary rental liability for the same period.
         declared = is_supplied_input(
             benunit, "benunit_is_rent_liable", period, payment_liable
         )
         inferred_liability = ((social | renting) & claimant_liable) | (
             site_or_mooring & payment_liable
         )
-        liable = where(declared, payment_liable, inferred_liability)
+        personal_declared = is_supplied_input(
+            person, "is_liable_for_household_rent", period, personal_liability
+        )
+        personal_tenancy = benunit.any(
+            person("is_claimant_or_partner", period) & personal_liability
+        )
+        liable = where(declared, payment_liable, inferred_liability) | (
+            (social | renting) & personal_declared & personal_tenancy
+        )
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting | site_or_mooring)

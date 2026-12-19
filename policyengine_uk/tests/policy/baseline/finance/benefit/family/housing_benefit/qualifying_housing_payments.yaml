@@ -509,3 +509,83 @@
     benunit_is_rent_liable: true
     housing_benefit_eligible: false
     housing_benefit: 0
+
+# Explicit current claimant/partner tenancy, role, period/cache and owner controls.
+
+- name: Case 20, a supplied claimant tenancy retains ordinary liability in a zero-charge period.
+  period: 2026
+  input:
+    people:
+      claimant: {"age": 70, "state_pension": 0, "is_household_head": true, "is_claimant_or_partner": true, "is_liable_for_household_rent": true}
+    benunits:
+      family: {"is_married": false, "would_claim_uc": false, "would_claim_housing_benefit": true, "benunit_is_rent_liable": false, "members": ["claimant"]}
+    households:
+      home: {"country": "ENGLAND", "region": "LONDON", "tenure_type": "RENT_PRIVATELY", "accommodation_type": "MOBILE", "rent": 0, "members": ["claimant"]}
+  output:
+    is_liable_for_household_rent: true
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 21, a supplied partner tenancy retains ordinary social-housing liability.
+  period: 2026
+  input:
+    people:
+      claimant: {"age": 70, "state_pension": 0, "is_household_head": true, "is_claimant_or_partner": true, "is_liable_for_household_rent": false}
+      partner: {"age": 70, "state_pension": 0, "is_household_head": false, "is_claimant_or_partner": true, "is_liable_for_household_rent": true}
+    benunits:
+      family: {"is_married": true, "would_claim_uc": false, "would_claim_housing_benefit": true, "benunit_is_rent_liable": false, "members": ["claimant", "partner"]}
+    households:
+      home: {"country": "ENGLAND", "region": "LONDON", "tenure_type": "RENT_FROM_COUNCIL", "accommodation_type": "MOBILE", "rent": 0, "members": ["claimant", "partner"]}
+  output:
+    is_liable_for_household_rent: [false, true]
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 22, another member's supplied tenancy does not override the family's false declaration.
+  period: 2026
+  input:
+    people:
+      claimant: {"age": 70, "state_pension": 0, "is_household_head": true, "is_claimant_or_partner": true, "is_liable_for_household_rent": false}
+      young_person: {"age": 19, "current_education": "UPPER_SECONDARY", "is_household_head": false, "is_claimant_or_partner": false, "is_liable_for_household_rent": true}
+    benunits:
+      family: {"is_married": false, "would_claim_uc": false, "would_claim_housing_benefit": true, "benunit_is_rent_liable": false, "members": ["claimant", "young_person"]}
+    households:
+      home: {"country": "ENGLAND", "region": "LONDON", "tenure_type": "RENT_PRIVATELY", "accommodation_type": "MOBILE", "rent": 5200, "members": ["claimant", "young_person"]}
+  output:
+    is_liable_for_household_rent: [false, true]
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+
+- name: Case 23, other-year personal inputs and a cached current value do not override the family's false declaration.
+  period: 2026
+  input:
+    people:
+      claimant: {"age": 70, "state_pension": 0, "is_household_head": true, "is_claimant_or_partner": true, "is_liable_for_household_rent": {"2025": true, "2027": true}}
+    benunits:
+      family: {"is_married": false, "would_claim_uc": false, "would_claim_housing_benefit": true, "benunit_is_rent_liable": false, "members": ["claimant"]}
+    households:
+      home: {"country": "ENGLAND", "region": "LONDON", "tenure_type": "RENT_PRIVATELY", "accommodation_type": "MOBILE", "rent": 0, "members": ["claimant"]}
+  output:
+    # Read the derived current value first; its cache is not a supplied input.
+    is_liable_for_household_rent: true
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+
+- name: Case 24, a supplied personal tenancy does not override a qualified owner's false family declaration.
+  period: 2026
+  input:
+    people:
+      claimant: {"age": 70, "state_pension": 0, "is_household_head": true, "is_claimant_or_partner": true, "is_liable_for_household_rent": true}
+    benunits:
+      family: {"is_married": false, "would_claim_uc": false, "would_claim_housing_benefit": true, "benunit_is_rent_liable": false, "members": ["claimant"], "has_qualifying_site_or_mooring_liability": true}
+    households:
+      home: {"country": "ENGLAND", "region": "LONDON", "tenure_type": "OWNED_OUTRIGHT", "accommodation_type": "MOBILE", "rent": 5200, "members": ["claimant"]}
+  output:
+    is_liable_for_household_rent: true
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
