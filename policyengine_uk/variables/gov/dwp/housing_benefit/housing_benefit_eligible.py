@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
     householder_housing_claim_allowed,
@@ -37,7 +38,14 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The tenure and capital tests still apply, and "
+        "don't pay it twice. An explicit benunit_is_rent_liable "
+        "declaration, including false, sets the family's liability for its "
+        "supplied year. Otherwise ordinary renters use the claimant or "
+        "partner's liability, including zero-charge periods; qualifying "
+        "owner site or mooring payments also need payment liability "
+        "(has_qualifying_site_or_mooring_liability). That supplied payment "
+        "fact does not replace the age, claim, accommodation or capital "
+        "conditions. The capital test still applies, and "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
         "other working-age award to end without a claim (SI 2025/1148 art. "
@@ -66,7 +74,12 @@ class housing_benefit_eligible(Variable):
         "https://www.legislation.gov.uk/uksi/2025/1148/article/7",
         "https://www.legislation.gov.uk/nisr/2025/176/article/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/12",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/13",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/8",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/8",
     )
 
     def formula(benunit, period, parameters):
@@ -126,15 +139,18 @@ class housing_benefit_eligible(Variable):
         # only Housing Benefit pays it.
         accommodation = benunit("in_specified_or_temporary_accommodation", period)
         social = benunit.any(person("in_social_housing", period))
-        # The tenure test: social and private renters both pass it. A local
+        # Social and private renters pass the payment-type test. A local
         # authority determines no maximum rent (LHA) for a private renter of
         # a houseboat, caravan or mobile home (SI 2006/213 and SI 2006/214
         # reg 13C(5)(d)(i); NI: SR 2006/405 and SR 2006/406 reg 14C(5)(d)(i)),
         # and Housing Benefit can still meet the rent, mooring charges and
-        # site payments (reg 12(1); NI reg 13(1)). So this test reads
-        # benunit_is_renting, not LHA_eligible, and a supplied LHA_eligible
-        # selects the eligible-rent calculation without changing eligibility.
+        # site payments (reg 12(1); NI reg 13(1)). An owner can have a
+        # qualifying site or mooring liability too. The supplied payment
+        # fact opens that route, subject to the same liability and other
+        # award conditions. LHA_eligible only selects eligible rent.
         renting = benunit("benunit_is_renting", period)
+        site_or_mooring = benunit("has_qualifying_site_or_mooring_liability", period)
+        payment_liable = benunit("benunit_is_rent_liable", period)
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
@@ -147,16 +163,28 @@ class housing_benefit_eligible(Variable):
         )
         # Reg 8 covers a tenant even in a rent-free period, and a
         # claimant or partner liable for board or lodging.
-        liable = (claim_share_of_direct_rent(benunit, period) > 0) | benunit.any(
+        claimant_liable = (
+            claim_share_of_direct_rent(benunit, period) > 0
+        ) | benunit.any(
             person("is_claimant_or_partner", period)
             & (
                 person("is_liable_for_household_rent", period)
                 | person("pays_rent_to_householder", period)
             )
         )
+        # A supplied declaration overrides the whole family array for its
+        # own period, including false. A calculated or cached rent>0 flag
+        # is not that declaration and cannot remove a rent-free tenancy.
+        declared = is_supplied_input(
+            benunit, "benunit_is_rent_liable", period, payment_liable
+        )
+        inferred_liability = ((social | renting) & claimant_liable) | (
+            site_or_mooring & payment_liable
+        )
+        liable = where(declared, payment_liable, inferred_liability)
         return (
             (pension_age | continuing_award | accommodation)
-            & (social | renting)
+            & (social | renting | site_or_mooring)
             & liable
             & (capital <= limit)
             & householder_housing_claim_allowed(

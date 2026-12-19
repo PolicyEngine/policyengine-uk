@@ -1,0 +1,511 @@
+# Current 2026 qualifying payment liabilities, not ordinary owner costs.
+# GB: SI 2006/213 and SI 2006/214 reg 12(1)(f)/(g); NI: SR 2006/405
+# and SR 2006/406 reg 13(1)(f)/(g). The explicit payment-type input means
+# actual/deemed liability, home occupation and relevant exclusions have been
+# established outside the model; rent supplies only the qualifying amount.
+# With no income, capital, non-dependants or meals, the existing non-LHA
+# eligible-rent approximation pays the supplied 5,200. No PC cash is asserted.
+# https://www.legislation.gov.uk/uksi/2006/214/regulation/12
+# https://www.legislation.gov.uk/nisr/2006/406/regulation/13
+
+- name: Case 1, an owner receives Housing Benefit for a qualifying mobile-home site payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 5_200
+
+- name: Case 2, a financed houseboat owner receives Housing Benefit for a qualifying mooring charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_WITH_MORTGAGE
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 5_200
+
+- name: Case 3, positive generic rent does not establish a qualifying owner payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 0
+
+- name: Case 4, an explicit false payment-type flag leaves an owner without Housing Benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 0
+
+- name: Case 5, the qualifying payment-type flag does not override absent liability.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+        benunit_is_rent_liable: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 0
+
+- name: Case 6, a private tenant without liability receives no Housing Benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        benunit_is_rent_liable: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: RENT_PRIVATELY
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 0
+
+- name: Case 7, a liable private mobile-home tenant retains Housing Benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: RENT_PRIVATELY
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 5_200
+
+- name: Case 8, a liable social tenant retains Housing Benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 5_200
+
+- name: Case 9, a Northern Ireland owner receives Housing Benefit for a qualifying site payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 5_200
+
+- name: Case 10, a social tenant without liability receives no Housing Benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        benunit_is_rent_liable: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    housing_benefit: 0
+
+- name: Case 11, a qualifying owner keeps owner tenure and passes the liability gateway.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    has_qualifying_site_or_mooring_liability: true
+    benunit_is_renting: false
+    benunit_is_rent_liable: true
+    housing_benefit_eligible: true
+
+- name: Case 12, the payment-type input defaults to false for an ordinary owner.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    has_qualifying_site_or_mooring_liability: false
+    benunit_is_renting: false
+    housing_benefit_eligible: false
+
+- name: Case 13, an omitted rent input leaves a reported award recorded but no Housing Benefit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 0
+        housing_benefit_reported: 5_200
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        # The reported award and qualifying facts do not supply a rent amount.
+  output:
+    housing_benefit_reported: 5_200
+    benunit_rent: 0
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+
+- name: Case 14, qualifying and provider facts do not bypass known householder exclusions for Housing Benefit.
+  period: 2026
+  input:
+    people:
+      householder:
+        age: 70
+        state_pension: 0
+        is_household_head: true
+        is_claimant_or_partner: true
+      relative:
+        age: 70
+        state_pension: 0
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 5_200
+      noncommercial:
+        age: 70
+        state_pension: 0
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 5_200
+    benunits:
+      head_family:
+        members: [householder]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+      relative_family:
+        members: [relative]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+      noncommercial_family:
+        members: [noncommercial]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        has_qualifying_site_or_mooring_liability: true
+        qualifying_site_or_mooring_provider_is_social: true
+    households:
+      household:
+        members: [householder, relative, noncommercial]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+  output:
+    # Main's exclusions remove eligible support, not the underlying expenses.
+    pays_rent_to_householder: [false, true, true]
+    housing_benefit_reported: [0, 5_200, 5_200]
+    benunit_rent: [0, 5_200, 5_200]
+    benunit_is_rent_liable: [false, true, true]
+    housing_benefit_eligible_rent: [0, 0, 0]
+    housing_benefit_eligible: [false, false, false]
+    housing_benefit: [0, 0, 0]
+
+# Merge-contract controls: explicit family declarations retain Core's
+# whole-array, exact-period precedence. Without one, HB reg 8's claimant
+# liability includes rent-free periods, not another member's separate bill.
+- name: Case 15, a claimant's zero-charge tenancy survives a calculated false payment flag.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    # Reading this default first also exercises the calculated cache.
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 16, an accepted false family-liability declaration overrides inferred tenant liability.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, benunit_is_rent_liable: false}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+
+- name: Case 17, a later-year declaration does not replace current Northern Ireland claimant liability.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+    benunits:
+      family:
+        members: [claimant]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        benunit_is_rent_liable: {2027: false}
+    households:
+      home: {members: [claimant], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 18, a qualified owner's affirmative declaration survives a zero-charge site period.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_is_rent_liable: true}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: true
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 19, another member's liability does not admit the claimant through a cached positive rent flag.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+      young_person: {age: 19, current_education: UPPER_SECONDARY, is_household_head: false, is_claimant_or_partner: false, is_liable_for_household_rent: true}
+    benunits:
+      family: {members: [claimant, young_person], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true}
+    households:
+      home: {members: [claimant, young_person], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 5_200}
+  output:
+    # These are observed outputs, never supplied eligibility intermediates.
+    benunit_is_rent_liable: true
+    housing_benefit_eligible: false
+    housing_benefit: 0
