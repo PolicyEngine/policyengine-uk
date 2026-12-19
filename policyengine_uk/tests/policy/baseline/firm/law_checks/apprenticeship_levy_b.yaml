@@ -51,7 +51,7 @@
 
 - name: 33 large pay bill quarter share 2024-25
   period: 2024
-  relative_error_margin: 0.001
+  absolute_error_margin: 1
   input:
     firm_paybill: [250_000_000]
     firm_apprenticeship_levy_allowance_share: [0.25]
