@@ -1,3 +1,10 @@
+## [3.8.8] - 2026-12-19
+
+### Fixed
+
+- Added swap space, a parallel-only memory watchdog that stops one side before the runner runs out of memory, and a 345-minute time limit to the Aggregate impact workflow so overlapping measurement peaks no longer cancel the job without a result.
+
+
 ## [3.8.7] - 2026-12-18
 
 ### Fixed
