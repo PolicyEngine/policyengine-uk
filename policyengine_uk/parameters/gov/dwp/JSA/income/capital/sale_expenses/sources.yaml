@@ -17,6 +17,12 @@ description: >
   with the guidance and the approximation for investment trusts, which the
   survey cannot separate from unit trusts. Sources not counted as income-based
   JSA capital are ignored.
+  `overseas_property_value` covers overseas land and property, and
+  `other_property_value` covers other real estate with unspecified
+  geography and type. Both use the real-property sale-expense treatment
+  when counted. These broad household sources cannot identify individual
+  beneficial ownership or every statutory disregard; no separate secured
+  debt is available for either category.
 metadata:
   label: Income-based JSA capital sources with sale expenses
   period: year
@@ -24,6 +30,8 @@ metadata:
   reference:
     - title: Jobseeker's Allowance Regulations 1996 reg. 111(a)
       href: https://www.legislation.gov.uk/uksi/1996/207/regulation/111
+    - title: Jobseeker's Allowance Regulations 1996 reg. 112
+      href: https://www.legislation.gov.uk/uksi/1996/207/regulation/112
     - title: Jobseeker's Allowance Regulations (Northern Ireland) 1996 reg. 111(a), as substituted by S.R. 2007/396 reg. 7(11)
       href: https://www.legislation.gov.uk/nisr/2007/396/regulation/7
     - title: Decision Makers' Guide chapter 29, paras. 29620-29623
@@ -40,3 +48,5 @@ values:
     - other_residential_property_value
     - non_residential_property_value
     - share_like_capital_with_sale_expenses
+    - overseas_property_value
+    - other_property_value

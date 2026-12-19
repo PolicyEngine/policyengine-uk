@@ -92,7 +92,9 @@ def families(draw, reported_allowed):
     )
 
 
-def situation(units, claims_all=None, flip_would_claim_uc=False, pension_bump=0.0):
+def situation(
+    units, claims_all=None, flip_would_claim_uc=False, pension_bump=0.0, liability=None
+):
     people, benunits, households = {}, {}, {}
     for i, unit in enumerate(units):
         names = []
@@ -121,6 +123,8 @@ def situation(units, claims_all=None, flip_would_claim_uc=False, pension_bump=0.
             "members": names,
             "would_claim_uc": {YEAR: unit["would_claim_uc"] ^ flip_would_claim_uc},
         }
+        if liability is not None:
+            benunit["benunit_is_rent_liable"] = {YEAR: bool(liability[i])}
         # claims_all_entitled_benefits sums reported benefits across the whole
         # simulation, so set it per family whenever any family reports one.
         if claims_all is not None:
@@ -179,7 +183,9 @@ def check_structural(values):
 @PROPERTY_SETTINGS
 @given(st.lists(families(reported_allowed=False), min_size=1, max_size=30))
 def test_new_claims_follow_the_pension_age_route(units):
-    values = calculate(units)
+    values = calculate(
+        units, liability=[np.float32(unit["rent"]) > 0 for unit in units]
+    )
     check_structural(values)
     for i, unit in enumerate(units):
         expected = (
@@ -202,7 +208,11 @@ def test_new_claims_follow_the_pension_age_route(units):
 @PROPERTY_SETTINGS
 @given(st.lists(families(reported_allowed=True), min_size=1, max_size=30))
 def test_dataset_take_up_stays_anchored_to_reported_claims(units):
-    values = calculate(units, claims_all=False)
+    values = calculate(
+        units,
+        claims_all=False,
+        liability=[np.float32(unit["rent"]) > 0 for unit in units],
+    )
     check_structural(values)
     for i, unit in enumerate(units):
         if values["housing_benefit"][i] > 0:

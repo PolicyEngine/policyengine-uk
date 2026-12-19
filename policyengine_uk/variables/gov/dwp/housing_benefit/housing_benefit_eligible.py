@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
     householder_housing_claim_allowed,
 )
 
@@ -11,7 +13,7 @@ class housing_benefit_eligible(Variable):
     documentation = (
         "Supplied resident-householder relationship and noncommercial-agreement "
         "facts also bar a claim with no eligible rent under HB reg 9(1)(a) and (b). "
-        "Gross rent and tenure alone do not open that claim. "
+        "The claimant or partner must be liable, even at zero charge. "
         "Whether this family can receive Housing Benefit. A family whose "
         "claimant and any partner have reached the qualifying age for State "
         "Pension Credit can make a new claim, unless DWP moved it to "
@@ -36,9 +38,11 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The family must be liable for rent "
-        "(benunit_is_rent_liable) and either rent, live in social housing, or "
-        "have qualifying site or mooring payment liability "
+        "don't pay it twice. An explicit benunit_is_rent_liable "
+        "declaration, including false, sets the family's liability for its "
+        "supplied year. Otherwise ordinary renters use the claimant or "
+        "partner's liability, including zero-charge periods; qualifying "
+        "owner site or mooring payments also need payment liability "
         "(has_qualifying_site_or_mooring_liability). That supplied payment "
         "fact does not replace the age, claim, accommodation or capital "
         "conditions. The capital test still applies, and "
@@ -52,6 +56,7 @@ class housing_benefit_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
@@ -145,7 +150,7 @@ class housing_benefit_eligible(Variable):
         # award conditions. LHA_eligible only selects eligible rent.
         renting = benunit("benunit_is_renting", period)
         site_or_mooring = benunit("has_qualifying_site_or_mooring_liability", period)
-        liable = benunit("benunit_is_rent_liable", period)
+        payment_liable = benunit("benunit_is_rent_liable", period)
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
@@ -156,6 +161,27 @@ class housing_benefit_eligible(Variable):
             hb_capital.pension_age.limit,
             hb_capital.working_age.limit,
         )
+        # Reg 8 covers a tenant even in a rent-free period, and a
+        # claimant or partner liable for board or lodging.
+        claimant_liable = (
+            claim_share_of_direct_rent(benunit, period) > 0
+        ) | benunit.any(
+            person("is_claimant_or_partner", period)
+            & (
+                person("is_liable_for_household_rent", period)
+                | person("pays_rent_to_householder", period)
+            )
+        )
+        # A supplied declaration overrides the whole family array for its
+        # own period, including false. A calculated or cached rent>0 flag
+        # is not that declaration and cannot remove a rent-free tenancy.
+        declared = is_supplied_input(
+            benunit, "benunit_is_rent_liable", period, payment_liable
+        )
+        inferred_liability = ((social | renting) & claimant_liable) | (
+            site_or_mooring & payment_liable
+        )
+        liable = where(declared, payment_liable, inferred_liability)
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting | site_or_mooring)

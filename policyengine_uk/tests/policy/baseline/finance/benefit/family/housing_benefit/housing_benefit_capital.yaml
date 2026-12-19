@@ -309,3 +309,123 @@
   output:
     housing_benefit_assessable_capital: 5_000
     housing_benefit_eligible: true
+
+- name: Housing Benefit values overseas land and property less sale expenses
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: false
+    overseas_property_value: 10_000
+  output:
+    # 10,000 gross less 10% sale expenses; no identified secured debt.
+    housing_benefit_assessable_capital: 9_000
+
+- name: Housing Benefit preserves household allocation for overseas land and property
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 40
+      second:
+        age: 40
+      partner:
+        age: 40
+    benunits:
+      single:
+        members: first
+        housing_benefit_on_passporting_benefit: false
+      couple:
+        members: [second, partner]
+        housing_benefit_on_passporting_benefit: false
+    households:
+      household:
+        members: [first, second, partner]
+        overseas_property_value: 18_000
+  output:
+    # The 16,200 net household value is shared by one and two adults.
+    housing_benefit_assessable_capital: [5_400, 10_800]
+
+- name: Housing Benefit passport disregards overseas land and property
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: true
+    overseas_property_value: 18_000
+  output:
+    housing_benefit_assessable_capital: 0
+
+- name: Housing Benefit values unclassified other real estate less sale expenses
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: false
+    other_property_value: 10_000
+  output:
+    # 10,000 gross less 10% sale expenses; no identified secured debt.
+    housing_benefit_assessable_capital: 9_000
+
+- name: Housing Benefit preserves household allocation for unclassified other real estate
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 40
+      second:
+        age: 40
+      partner:
+        age: 40
+    benunits:
+      single:
+        members: first
+        housing_benefit_on_passporting_benefit: false
+      couple:
+        members: [second, partner]
+        housing_benefit_on_passporting_benefit: false
+    households:
+      household:
+        members: [first, second, partner]
+        other_property_value: 18_000
+  output:
+    # The 16,200 net household value is shared by one and two adults.
+    housing_benefit_assessable_capital: [5_400, 10_800]
+
+- name: Housing Benefit passport disregards unclassified other real estate
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: true
+    other_property_value: 18_000
+  output:
+    housing_benefit_assessable_capital: 0
+
+- name: Housing Benefit deducts sale expenses before combined secured debt for second homes and buy-to-let
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: false
+    # Second homes of 50,000 and buy-to-let of 70,000 share one component.
+    other_residential_property_value: 120_000
+    other_residential_property_secured_debt: 80_000
+  output:
+    # max(0, 90% of 120,000 - 80,000); no separate buy-to-let input.
+    housing_benefit_assessable_capital: 28_000
+
+- name: Housing Benefit floors combined property equity at zero for second homes and buy-to-let
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    housing_benefit_on_passporting_benefit: false
+    # Second homes of 50,000 and buy-to-let of 70,000 share one component.
+    other_residential_property_value: 120_000
+    other_residential_property_secured_debt: 120_000
+  output:
+    # max(0, 90% of 120,000 - 120,000); no separate buy-to-let input.
+    housing_benefit_assessable_capital: 0

@@ -428,3 +428,84 @@
     housing_benefit_eligible_rent: [0, 0, 0]
     housing_benefit_eligible: [false, false, false]
     housing_benefit: [0, 0, 0]
+
+# Merge-contract controls: explicit family declarations retain Core's
+# whole-array, exact-period precedence. Without one, HB reg 8's claimant
+# liability includes rent-free periods, not another member's separate bill.
+- name: Case 15, a claimant's zero-charge tenancy survives a calculated false payment flag.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    # Reading this default first also exercises the calculated cache.
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 16, an accepted false family-liability declaration overrides inferred tenant liability.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, benunit_is_rent_liable: false}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: false
+    housing_benefit: 0
+
+- name: Case 17, a later-year declaration does not replace current Northern Ireland claimant liability.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+    benunits:
+      family:
+        members: [claimant]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        benunit_is_rent_liable: {2027: false}
+    households:
+      home: {members: [claimant], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: false
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 18, a qualified owner's affirmative declaration survives a zero-charge site period.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+    benunits:
+      family: {members: [claimant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_is_rent_liable: true}
+    households:
+      home: {members: [claimant], country: ENGLAND, region: LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 0}
+  output:
+    benunit_is_rent_liable: true
+    housing_benefit_eligible: true
+    housing_benefit: 0
+
+- name: Case 19, another member's liability does not admit the claimant through a cached positive rent flag.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, state_pension: 0, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+      young_person: {age: 19, current_education: UPPER_SECONDARY, is_household_head: false, is_claimant_or_partner: false, is_liable_for_household_rent: true}
+    benunits:
+      family: {members: [claimant, young_person], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true}
+    households:
+      home: {members: [claimant, young_person], country: ENGLAND, region: LONDON, tenure_type: RENT_PRIVATELY, accommodation_type: MOBILE, rent: 5_200}
+  output:
+    # These are observed outputs, never supplied eligibility intermediates.
+    benunit_is_rent_liable: true
+    housing_benefit_eligible: false
+    housing_benefit: 0

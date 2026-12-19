@@ -214,10 +214,11 @@ def _subsample_single_year_dataset(
     benunit_household = person.groupby("person_benunit_id")[
         "person_household_id"
     ].first()
+    person_counts = draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)
         for table, table_counts in (
-            (person, draws_of(person["person_household_id"])),
+            (person, person_counts),
             (
                 benunit,
                 draws_of(benunit_household.reindex(benunit["benunit_id"].values)),
@@ -237,6 +238,9 @@ def _subsample_single_year_dataset(
         savings_income_projection=dataset.savings_income_projection,
     )
     subsample._enum_columns = dict(dataset._enum_columns)
+    subsample._split_excluded = dataset._split_excluded
+    if dataset._split_paired_rows is not None:
+        subsample._split_paired_rows = dataset._split_paired_rows[person_counts > 0]
     return subsample
 
 

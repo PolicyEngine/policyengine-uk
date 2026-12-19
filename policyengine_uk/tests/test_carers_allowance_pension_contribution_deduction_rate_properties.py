@@ -21,14 +21,17 @@ that no floor binds:
 3. Eligibility follows earnings through the limit: on both sides the person
    is gainfully employed exactly when weekly earnings, with a fraction of a
    penny disregarded (reg. 5), exceed the limit, and then has no underlying
-   entitlement. The pence are counted in the precision the model stores
-   earnings in (float32), as the formula counts them. A lower share can only end entitlement and a higher share can
+   entitlement, except in England and Wales in 2030, when the Budget 2026 taper
+   starts. A lower share can only end entitlement and a higher share can
    only restore it.
 4. Current law: the share is 0.5 in every year from 2015 (the first year the
    model simulates) to 2030.
 """
 
+from decimal import Decimal
+
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -111,21 +114,18 @@ VARIABLES = [
 
 def calculate(people, year, reform=None):
     sim = Simulation(situation=situation(people, year), reform=reform)
-    # Keep each variable's stored dtype: the rounding check below must count
-    # pence in the precision the formula does.
+    # Keep each variable's stored dtype, which over_limit needs.
     return {v: np.asarray(sim.calculate(v, year)) for v in VARIABLES}
 
 
 def over_limit(earnings, limit):
     # Reg. 5: a fraction of a penny is disregarded. ``earnings`` is the stored
-    # array, so this counts the pence as is_gainfully_employed_for_carers_allowance
-    # does, in float32: promoting to float64 first floors 10,608.52 a year,
-    # stored as 10,608.51953125, to 204.00 a week instead of 204.01.
-    return np.floor(earnings / 52 * 100 + 1e-6) / 100 > limit
+    # float32, whose text is the shortest decimal that identifies it: £10,608.52
+    # is stored as 10,608.51953125 but prints as 10608.52.
+    return Decimal(str(earnings)) * 100 // 52 > round(limit * 100)
 
 
-# A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01), on
-# the float32 boundary described in over_limit.
+# A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01).
 PENNY_OVER = dict(
     country="ENGLAND",
     age=45,
@@ -176,7 +176,8 @@ def test_earnings_fall_by_contributions_times_the_change_in_share(people, shares
             over = over_limit(values["carers_allowance_earnings"][i], limit)
             gainful = bool(values["is_gainfully_employed_for_carers_allowance"][i])
             assert gainful == over, case
-            if gainful:
+            tapers = year == 2030 and carer["country"] in ("ENGLAND", "WALES")
+            if gainful and not tapers:
                 assert values["carers_allowance_pre_overlap"][i] == 0, case
         was = bool(base["is_gainfully_employed_for_carers_allowance"][i])
         now = bool(moved["is_gainfully_employed_for_carers_allowance"][i])
@@ -192,3 +193,55 @@ def test_the_share_is_one_half_in_every_year():
             parameters = system.parameters(f"{year}-{day}")
             share = parameters.gov.dwp.carers_allowance
             assert share.pension_contribution_deduction_rate == 0.5, (year, day)
+
+
+def employed_carer(pay, employee=0, personal=0):
+    return dict(
+        country="ENGLAND",
+        age=45,
+        employment_income=pay,
+        # Hold actual wages fixed through the projected salary sacrifice cap.
+        salary_sacrifice_broad_base_haircut=0,
+        employee_pension_contributions=employee,
+        personal_pension_contributions=personal,
+    )
+
+
+def test_personal_pension_deduction_preserves_the_full_weekly_taper():
+    year = 2031
+    carer = employed_carer(12_537.27, personal=104.14)
+    sim = Simulation(situation=situation([carer], year))
+    # (£12,537.27 - £104.14 / 2) / 52 = £240.10 a week.
+    # The 100% taper takes (£240.10 - £234) × 52 = £317.20 off the annual award.
+    rate = system.parameters("2031-04-30").gov.dwp.carers_allowance.rate
+    award = float(sim.calculate("carers_allowance", year)[0])
+    assert rate * 52 - award == pytest.approx(317.20, abs=0.005)
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    assert float(excess[0]) == pytest.approx(6.10, abs=0.00001)
+    assert sim.calculate("is_gainfully_employed_for_carers_allowance", year)[0]
+
+
+@pytest.mark.parametrize("year", [2026, 2031])
+def test_weekly_earnings_after_pensions_match_decimal(year):
+    # Pay is below the personal allowance and Primary Threshold. Each weekly
+    # result exceeds both years' limits, so the excess reveals the pence counted.
+    # The last two rows give exactly £236.01 a week and half an annual penny less.
+    cases = [
+        # Annual pay, employee contribution, personal contribution in pence.
+        (1_253_727, 10_414, 0),
+        (1_247_563, 10_105, 30_517),
+        (1_247_563, 10_105, 30_518),
+    ]
+    people = [
+        employed_carer(pay / 100, employee / 100, personal / 100)
+        for pay, employee, personal in cases
+    ]
+    sim = Simulation(situation=situation(people, year))
+    limit = system.parameters(f"{year}-04-30").gov.dwp.carers_allowance.earnings_limit
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    for i, (pay, employee, personal) in enumerate(cases):
+        # Halve the combined contributions (DMG 15386), then disregard only
+        # the fraction of a penny in weekly earnings (reg. 5).
+        net_pence = Decimal(pay) - Decimal(employee + personal) / 2
+        weekly = (net_pence // 52) / 100
+        assert limit + float(excess[i]) == pytest.approx(float(weekly), abs=0.00001)

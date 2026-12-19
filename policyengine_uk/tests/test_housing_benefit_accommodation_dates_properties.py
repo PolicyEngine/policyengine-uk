@@ -410,7 +410,9 @@ def accommodation_families(draw):
 ROUTE_POPULATIONS = st.lists(accommodation_families(), min_size=1, max_size=12)
 
 
-def accommodation_simulation(units, year, benunit_overrides=None, status=True):
+def accommodation_simulation(
+    units, year, benunit_overrides=None, status=True, liability=None
+):
     """One household per family, each in specified or temporary accommodation
     unless status is False. With status None, the situation leaves the input
     unset.
@@ -442,6 +444,8 @@ def accommodation_simulation(units, year, benunit_overrides=None, status=True):
             "would_claim_uc": {year: unit["would_claim_uc"]},
             "would_claim_uc_at_legacy_closure": {year: unit["claim_at_closure"]},
         }
+        if liability is not None:
+            benunit["benunit_is_rent_liable"] = {year: bool(liability[i])}
         if status is not None:
             benunit["in_specified_or_temporary_accommodation"] = {year: status}
         if unit["claims_all"] is not None:
@@ -474,10 +478,10 @@ def test_r1_universal_credit_leaves_the_rent_out(units, year):
 @ROUTE_SETTINGS
 @given(units=ROUTE_POPULATIONS, year=st.sampled_from(ROUTE_YEARS))
 def test_r2_eligibility_ignores_the_claim_and_the_closure(units, year):
-    natural = accommodation_simulation(units, year)
-    tenure_and_capital = natural.calculate("housing_benefit_eligible", year)
     # Liability comes from the raw rent, normalized to the engine input dtype.
     rent_liable = np.asarray([unit["rent"] for unit in units], dtype=np.float32) > 0
+    natural = accommodation_simulation(units, year, liability=rent_liable)
+    tenure_and_capital = natural.calculate("housing_benefit_eligible", year)
     # The tenure and capital tests, read from the same simulation.
     social = natural.populations["benunit"].any(
         natural.calculate("in_social_housing", year)
@@ -505,6 +509,7 @@ def test_r2_eligibility_ignores_the_claim_and_the_closure(units, year):
                     "claims_universal_credit": claims,
                     "legacy_benefits_closed": closed,
                 },
+                liability=rent_liable,
             )
             np.testing.assert_array_equal(
                 forced.calculate("housing_benefit_eligible", year),
