@@ -434,18 +434,50 @@ def test_dropped_subset_releases_branch_arrays():
             "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
         },
     )
-    simulation.calculate("income_tax", 2026)
+    expected = np.asarray(simulation.calculate("income_tax", 2026)).copy()
+    expected_base = np.asarray(simulation.baseline.calculate("income_tax", 2026)).copy()
     people = np.array([False, True, True, False])
     with household_subset(simulation, "release_check", people) as subset:
         branch = subset.simulation
         baseline_branch = branch.baseline
         assert branch is not simulation
         assert baseline_branch is not simulation.baseline
+        branch.calculate("income_tax", 2026)
+        child = branch.get_branch("leftover_child")
+        child.calculate("income_tax", 2026)
         assert any(p._holders for p in branch.populations.values())
         assert any(p._holders for p in baseline_branch.populations.values())
+        assert any(p._holders for p in child.populations.values())
     assert "release_check" not in simulation.branches
     assert "release_check" not in simulation.baseline.branches
-    assert not any(p._holders for p in branch.populations.values())
-    assert not any(p._holders for p in baseline_branch.populations.values())
-    assert getattr(branch, WHOLE_POPULATION, None) is None
-    assert getattr(baseline_branch, WHOLE_POPULATION, None) is None
+    for dropped in (branch, baseline_branch, child):
+        assert not dropped.branches
+        assert not any(p._holders for p in dropped.populations.values())
+        assert not dropped._fast_cache
+        assert not getattr(dropped, "_model_values", {})
+        assert getattr(dropped, WHOLE_POPULATION, None) is None
+    assert np.array_equal(simulation.calculate("income_tax", 2026), expected)
+    assert np.array_equal(
+        simulation.baseline.calculate("income_tax", 2026), expected_base
+    )
+
+
+def test_subset_falls_back_when_reported_benefit_inputs_present():
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
+        reform={
+            "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
+        },
+    )
+    people = np.array([False, True, True, False])
+    simulation._reported_benefit_inputs = {"2026": True}
+    with household_subset(simulation, "reported_parent", people) as subset:
+        assert subset.simulation is simulation
+        assert subset.person is None
+    del simulation._reported_benefit_inputs
+    simulation.baseline._reported_benefit_inputs = {"2026": True}
+    with household_subset(simulation, "reported_baseline", people) as subset:
+        assert subset.simulation is simulation
+        assert subset.person is None
+    assert "reported_baseline" not in simulation.branches
+    assert "reported_baseline" not in simulation.baseline.branches

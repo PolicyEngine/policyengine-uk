@@ -347,33 +347,29 @@ class makes_marriage_allowance_election(Variable):
         # CPS checks whether anyone has a full transfer when adding listed
         # statutory amounts, so keep those households too.
         compare = could_elect if covered is None else could_elect | covered
-        # The reported-benefit ledger keeps alternate input arrays outside
-        # the holders that household_subset slices.
-        if getattr(simulation, "_reported_benefit_inputs", None):
-            compare = np.ones_like(compare)
         with household_subset(simulation, "electing_households", compare) as homes:
-            held = {name: homes.take(value) for name, value in held.items()}
+            subset_held = {name: homes.take(value) for name, value in held.items()}
             amount = homes.take(transferable)
             without = tax_position(
                 homes.simulation,
                 "marriage_allowance_without_election",
                 period,
                 np.zeros_like(amount),
-                held,
+                subset_held,
             )
             relinquishing = tax_position(
                 homes.simulation,
                 "marriage_allowance_relinquishing",
                 period,
                 homes.take(spouse * transferable),
-                held,
+                subset_held,
             )
             receiving = tax_position(
                 homes.simulation,
                 "marriage_allowance_receiving",
                 period,
                 np.zeros_like(amount),
-                held,
+                subset_held,
                 receivable=homes.take(spouse * partner(transferable)),
             )
         # s. 55B(6): the election cuts the elector's personal allowance by
