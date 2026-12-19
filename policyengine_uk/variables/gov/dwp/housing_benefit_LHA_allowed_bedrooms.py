@@ -8,6 +8,7 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
 from policyengine_uk.variables.household.income._householder_rent import (
     hb_commercial_payer,
     householder_rent_facts_known,
+    joint_tenant_outside_hb_family,
     separate_lodger_liability,
 )
 
@@ -67,8 +68,10 @@ def housing_benefit_occupiers_total(benunit, period):
     # criteria (LHA Guidance Manual para 2.110); one who lives with one joint
     # tenant only counts for that tenant alone (para 2.093, example 2). See
     # housing_benefit_other_occupiers.
+    joint_tenant = joint_tenant_outside_hb_family(person, period)
+
     def occupiers_total(values):
-        own = benunit.sum(values * ~placed * ~lodger)
+        own = benunit.sum(values * ~placed * ~lodger * ~joint_tenant)
         others = housing_benefit_other_occupiers(benunit, period, values * other)
         return own + where(is_liable_claim, others, 0)
 

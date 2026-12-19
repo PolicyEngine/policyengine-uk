@@ -264,6 +264,7 @@ def single_adult_family(age, *, student=False, sharer=False):
                 single_adult_family(21, student=True, sharer=True),
             ],
             scheme=("ENGLAND", "NEWHAM"),
+            bill_limit_binds=True,
             council_tax=3_000.0,
             rent=12_000.0,
             savings=0.0,
@@ -363,6 +364,16 @@ def test_claimant_invariants(population):
     assert np.all(reduction[~claimant] == 0)
     council_tax = calc(sim, "council_tax")
     assert np.all(per_household(reduction, facts) <= council_tax + 0.01)
+
+    # Keep the pinned Newham example above the bill before its limit applies.
+    if any(house.get("bill_limit_binds", False) for house in population):
+        local = calc(sim, "newham_council_tax_reduction")
+        uncapped = per_household(np.where(pensioner, reduction, local), facts)
+        capped = per_household(reduction, facts)
+        for h, house in enumerate(population):
+            if house.get("bill_limit_binds", False):
+                assert uncapped[h] > council_tax[h]
+                assert np.isclose(capped[h], council_tax[h], atol=0.01, rtol=0)
 
     # 8. SI 2012/2885 Sch 1 para 7(3)-(5) and Newham para 29(3)-(5).
     # A couple sharing only with each other gets one undivided bill.

@@ -180,6 +180,7 @@ def _council_tax_growth(region, year):
 RESIDENTIAL_STOCKS = (
     "main_residence_value",
     "other_residential_property_value",
+    "buy_to_let_property_value",
 )
 
 
