@@ -251,6 +251,20 @@ def _restrict(branch, positions) -> bool:
 
 
 def _drop(made) -> None:
-    """Drop the branches made for a subset, the latest first."""
+    """Drop the branches made for a subset, the latest first, and release
+    their copied arrays immediately.
+
+    policyengine-core records each created branch in active calculations,
+    which keeps the branch object alive until the outer calculation ends.
+    Clearing the popped branch's holders prevents sliced copies of large
+    microsimulation arrays from remaining pinned in memory.
+    """
     for simulation, name in reversed(made):
-        simulation.branches.pop(name, None)
+        branch = simulation.branches.pop(name, None)
+        if branch is not None:
+            for population in branch.populations.values():
+                population._holders.clear()
+            branch._fast_cache = {}
+            if hasattr(branch, "_model_values"):
+                branch._model_values = {}
+            branch.__dict__.pop(WHOLE_POPULATION, None)

@@ -425,3 +425,27 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
         "months_since_last_birthday does, and list them in "
         "TAKEN_FROM_WHOLE_POPULATION."
     )
+
+
+def test_dropped_subset_releases_branch_arrays():
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
+        reform={
+            "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
+        },
+    )
+    simulation.calculate("income_tax", 2026)
+    people = np.array([False, True, True, False])
+    with household_subset(simulation, "release_check", people) as subset:
+        branch = subset.simulation
+        baseline_branch = branch.baseline
+        assert branch is not simulation
+        assert baseline_branch is not simulation.baseline
+        assert any(p._holders for p in branch.populations.values())
+        assert any(p._holders for p in baseline_branch.populations.values())
+    assert "release_check" not in simulation.branches
+    assert "release_check" not in simulation.baseline.branches
+    assert not any(p._holders for p in branch.populations.values())
+    assert not any(p._holders for p in baseline_branch.populations.values())
+    assert getattr(branch, WHOLE_POPULATION, None) is None
+    assert getattr(baseline_branch, WHOLE_POPULATION, None) is None
