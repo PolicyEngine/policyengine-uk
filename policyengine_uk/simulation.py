@@ -1043,6 +1043,7 @@ class Simulation(CoreSimulation):
         clone._savings_income_projection = getattr(
             self, "_savings_income_projection", None
         )
+        clone._firm_projection = getattr(self, "_firm_projection", None)
         return clone
 
     def _isa_latest_input(self, name, period, *, earlier=False):
@@ -2303,6 +2304,10 @@ class Simulation(CoreSimulation):
         self._cgt_warned_unused = False
         self._isa_income_contracts = {}
         self._savings_income_projection = None
+        # The firm table's projection declaration belongs to the source that
+        # declared it. A declared dataset sets it again after this reset;
+        # clone and subsample keep the previous one on purpose.
+        self._firm_projection = None
 
     def build_from_ids(
         self,
@@ -2424,7 +2429,8 @@ class Simulation(CoreSimulation):
         so is every value the model stored as its own (``set_model_value``),
         which stays the model's. So does the record of where each capital
         gains input came from, and what the dataset declared about how its
-        amounts grow (its ISA income contracts and savings income series). Calculated values are dropped and recalculated
+        amounts grow (its ISA income contracts, savings income series and
+        firm table projection). Calculated values are dropped and recalculated
         on the sample, and the tracer starts again.
 
         Each supplied weight is replaced so that its total is unchanged in

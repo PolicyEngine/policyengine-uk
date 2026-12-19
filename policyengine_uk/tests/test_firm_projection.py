@@ -590,6 +590,39 @@ def test_a_source_data_year_after_the_data_year_is_refused():
         )
 
 
+NEW_FIRMS = {
+    "firms": {"firm": {"firm_paybill": {2026: 1_000_000}, "firm_employees": {2026: 20}}}
+}
+
+
+def export(simulation, year):
+    return UKSingleYearDataset.from_simulation(simulation, fiscal_year=year)
+
+
+@pytest.mark.parametrize("kind", [Simulation, Microsimulation])
+def test_a_new_source_drops_the_previous_declaration(kind):
+    # The declaration belongs to the dataset that made it, not to firms a
+    # situation later puts in its place.
+    simulation = kind(dataset=dataset())
+    simulation.build_from_situation(NEW_FIRMS)
+    fresh = Simulation(situation=NEW_FIRMS)
+    assert simulation.dataset.firm_projection is None
+    for year in (2026, 2028):
+        rebuilt, new = export(simulation, year), export(fresh, year)
+        assert rebuilt.firm_projection is None
+        pd.testing.assert_frame_equal(rebuilt.firm, new.firm)
+
+
+def test_a_clone_keeps_the_declaration_and_a_rebuilt_clone_drops_its_own():
+    original = Simulation(dataset=dataset())
+    declaration = {"data_year": 2026, "map_version": 1, "source_data_year": YEAR}
+    assert export(original.clone(), 2026).firm_projection == declaration
+    rebuilt = original.clone()
+    rebuilt.build_from_situation(NEW_FIRMS)
+    assert export(rebuilt, 2026).firm_projection is None
+    assert export(original, 2026).firm_projection == declaration
+
+
 def test_expected_income_next_year_applies_to_its_own_year_only():
     # A continuing member over the 230,000 leaving limit stays in on expected
     # income of at most 191,500, for the year it is given, not later years.
