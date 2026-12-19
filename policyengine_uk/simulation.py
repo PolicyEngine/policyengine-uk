@@ -903,10 +903,22 @@ class Simulation(CoreSimulation):
             for name, holder in population._holders.items()
             if name in CGT_DATASET_INPUTS
         }
+        # The firm table's projection declaration follows the firm population:
+        # kept if it is this simulation's own, taken from the simulation that
+        # made it otherwise, and dropped for new firms. Set once the build
+        # succeeds.
+        firms = populations.get("firm")
+        maker = None if firms is None else firms.simulation
+        firm_projection = getattr(self, "_firm_projection", None)
+        if firms is None or maker is None:
+            firm_projection = None
+        elif maker is not self and firms is not previous.get("firm"):
+            firm_projection = getattr(maker, "_firm_projection", None)
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
+        self._firm_projection = firm_projection
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.

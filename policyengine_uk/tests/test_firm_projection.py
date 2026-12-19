@@ -621,6 +621,30 @@ def test_a_clone_keeps_the_declaration_and_a_rebuilt_clone_drops_its_own():
     rebuilt.build_from_situation(NEW_FIRMS)
     assert export(rebuilt, 2026).firm_projection is None
     assert export(original, 2026).firm_projection == declaration
+    branch = original.get_branch("reform")
+    assert export(branch, 2026).firm_projection == declaration
+
+
+def test_the_declaration_follows_adopted_firms():
+    declared = Simulation(dataset=dataset())
+    situation = Simulation(situation=NEW_FIRMS)
+    # The declared simulation takes the situation's firms, and its own
+    # declaration goes with its firms.
+    took_new = Simulation(dataset=dataset())
+    took_new.build_from_populations(situation.populations)
+    assert export(took_new, 2028).firm_projection is None
+    pd.testing.assert_frame_equal(
+        export(took_new, 2028).firm, export(situation, 2028).firm
+    )
+    # A situation simulation that takes the declared firms takes their
+    # declaration too.
+    took_declared = Simulation(situation=NEW_FIRMS)
+    took_declared.build_from_populations(declared.populations)
+    assert (
+        export(took_declared, 2028).firm_projection
+        == export(declared, 2028).firm_projection
+        == {"data_year": 2028, "map_version": 1, "source_data_year": YEAR}
+    )
 
 
 def test_expected_income_next_year_applies_to_its_own_year_only():
