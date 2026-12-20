@@ -99,3 +99,15 @@
     # 402,160, so the 8 rejoin the rest: 8 share 284,000, average 35,500;
     # (35,500 - 6,240) x 8 = 234,080.
     firm_auto_enrolment_qualifying_earnings: [0, 237_600, 237_600, 234_080]
+
+- name: Case 8, average pay under the earnings trigger with no split supplied.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [90_000]
+    firm_employees: [10]
+  output:
+    # Average pay is under the £10,000 trigger; with no split supplied everyone
+    # is still treated as enrolled: (9,000 - 6,240) x 10 = 27,600; x 3% = 828.
+    firm_auto_enrolment_qualifying_earnings: [27_600]
+    firm_auto_enrolment_employer_contribution: [828]
