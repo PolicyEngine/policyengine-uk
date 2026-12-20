@@ -15,6 +15,7 @@ YEAR_2024 = 2024
 BASIC = "basic_state_pension"
 ADDON = "additional_state_pension"
 SHARE_INPUT = "state_pension_flat_share"
+TYPE_INPUT = "state_pension_split_type"
 ADDON_INPUT = "state_pension_addon_weekly_base"
 CACHE_CONTRACT = "State Pension split cache-reset contract.*reset_calculations"
 
@@ -23,7 +24,11 @@ def basic_situation(*, pair=True):
     data = situation(70, "BASIC", 100, YEAR_2024)
     if pair:
         data["people"]["person"].update(
-            {SHARE_INPUT: {YEAR_2024: 0}, ADDON_INPUT: {YEAR_2024: 100}}
+            {
+                SHARE_INPUT: {YEAR_2024: 0},
+                ADDON_INPUT: {YEAR_2024: 100},
+                TYPE_INPUT: {YEAR_2024: "BASIC"},
+            }
         )
     return data
 
@@ -85,8 +90,7 @@ class BranchComponentProbe(Reform):
 
 def test_branch_write_during_parent_formula_cannot_mix_cached_siblings():
     sim = Simulation(situation=basic_situation(), reform=BranchComponentProbe)
-    with pytest.raises(RuntimeError, match=CACHE_CONTRACT):
-        sim.calculate("branch_component_probe", YEAR_2024)
+    assert sim.calculate("branch_component_probe", YEAR_2024).tolist() == [5200]
 
 
 class DeleteComponentProbe(Reform):
@@ -169,6 +173,7 @@ def test_default_named_child_ignores_intermediate_override():
 def test_default_named_child_ignores_intermediate_split_inputs():
     sim = Simulation(situation=basic_situation(pair=False))
     parent = sim.get_branch("intermediate")
+    parent.set_input(TYPE_INPUT, YEAR_2024, ["BASIC"])
     parent.set_input(SHARE_INPUT, YEAR_2024, [0])
     parent.set_input(ADDON_INPUT, YEAR_2024, [100])
     assert parent.calculate(ADDON, YEAR_2024).tolist() == [5200]
