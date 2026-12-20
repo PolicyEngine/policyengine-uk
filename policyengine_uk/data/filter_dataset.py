@@ -3,6 +3,7 @@ import typing
 import numpy as np
 import pandas as pd
 
+from policyengine_uk.data.dataset_schema import _split_for_export
 from policyengine_uk.data.entity_contract import (
     UKDatasetContractError,
     align_years,
@@ -89,7 +90,10 @@ def filter_dataset(
         new_dataset.household = new_dataset.household.assign(
             **{name: totals[name] for name in missing}
         )
-    person = new_dataset.person
+    columns = None
+    if hasattr(sim, "populations"):
+        sim, columns, _ = _split_for_export(sim, year)
+    person = new_dataset._person_for_export(columns)
     # These are imputed across the whole population: birthdays are spread over
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
-    commercial_payer_to_householder,
+    uc_commercial_payer,
 )
 
 
@@ -27,13 +27,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). The "
-        "household head (is_resolved_household_head), a householder in whose "
-        "name the accommodation is rented, is liable for it and so never a "
-        "non-dependant (para 9(2)(d)), even where the benefit unit's "
-        "claimant and partner are someone else. Nor is a member who pays the "
-        "household head as a boarder or lodger (pays_rent_to_householder), "
-        "who is liable for their own occupation. Where the renter claims as a "
+        "LHA_allowed_bedrooms). A person liable for the household rent or "
+        "for commercial payments to the householder is excluded under "
+        "para 9(2)(d), whoever heads the household. Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
     )
@@ -49,21 +45,16 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     def formula(person, period, parameters):
         # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
         not_a_child = ~person("is_child_for_universal_credit", period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )
-        # Para 9(2)(d): the household head is liable for the accommodation,
-        # and a member who pays the head for their occupation is liable too.
-        household_head = person("is_resolved_household_head", period)
-        pays_householder = commercial_payer_to_householder(person, period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
         return (
             not_a_child
             & ~claimant_or_partner
             & ~qualifying_young_person
-            & ~household_head
-            & ~pays_householder
+            & ~uc_commercial_payer(person, period)
             & ~foster_child
         )
