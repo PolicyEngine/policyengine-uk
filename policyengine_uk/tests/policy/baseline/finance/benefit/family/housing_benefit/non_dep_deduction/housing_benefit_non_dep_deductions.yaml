@@ -85,6 +85,7 @@
     benunits:
       benunit_1:
         members: person_1
+        benunit_is_rent_liable: true
       benunit_2:
         members: person_2
         # A lodger or a sharer of the rent.
@@ -260,6 +261,7 @@
       claimant:
         age: 70
         is_household_head: true
+        is_claimant_or_partner: true
       father:
         age: 50
         employment_income: 9_360 # 180 a week
@@ -315,6 +317,7 @@
       claimant:
         age: 70
         is_household_head: true
+        is_claimant_or_partner: true
       father:
         age: 50
         employment_income: 9_360 # 180 a week

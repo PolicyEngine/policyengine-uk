@@ -14,12 +14,6 @@ def income_related_esa_award(benunit, period, reported_award):
     apply_limit = benunit.any(couple & pensioner) & (award > 0)
     if not apply_limit.any():
         return award
-    # Regulations 131 to 137 need the purpose and period of student support
-    # and the loans available, which annual totals cannot establish.
-    student_income = (person("education_grants", period) > 0) | (
-        person("student_loans", period) > 0
-    )
-    apply_limit &= ~benunit.any(couple & student_income)
     # A supplied exemption can cover councillor duties under reg 40(2)(a).
     # The input does not separate those earnings (Sch 7 para 7) from
     # permitted work (para 5).
@@ -78,8 +72,7 @@ class esa_income(Variable):
         "age, Pension Credit, capital and remunerative work tests "
         "(esa_income_eligible). Where the claimant or partner has reached "
         "State Pension age, the couple's payment is also limited to their "
-        "income shortfall (esa_income_mixed_age_limit) unless either member "
-        "has a positive education grant or student loan or the paid claimant "
+        "income shortfall (esa_income_mixed_age_limit) unless the paid claimant "
         "has a directly entered work exemption. Reports whose award "
         "has ended are left out (esa_income_report_closed): the owner's "
         "legacy benefits have closed, the owner is the claimant or "

@@ -102,3 +102,9 @@ nodeid = "policyengine_uk/tests/test_marriage_allowance_election_reforms.py::tes
 outcome = "xfailed"
 reason = "limit 7 in the module docstring"
 why = "A reform that charges one spouse when the other elects can make the Marriage Allowance election differ from the least-tax one: the comparison counts the elector's own rise and the recipient's fall, not a charge on the recipient. No current-law reform does this. Pinned by a strict xfail until #3045 is fixed."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_state_pension_dataset_years.py::test_earlier_whole_year_input_keeps_pension_data_year_on_reload"
+outcome = "xfailed"
+reason = "^E15: loading an earlier whole-year input moves the frame's data year"
+why = "An earlier whole-year input moves the data year and changes the pension on frame reload (#3078)."
