@@ -16,8 +16,8 @@ the choice settled for Pension Credit on PolicyEngine/policyengine-uk#2019
 (option (a)): the tax on earnings is the extra tax the earnings cause, with
 the earnings as the top slice of income. council_tax_reduction_tax_deduction
 applies these rules, and council_tax_reduction_applicable_income deducts it.
-In the English and Welsh working-age schemes, the formula deducts what the
-legacy means tests deduct (legacy_means_test_deducted_income_tax).
+The working-age examples in North West England and Wales use the legacy
+means test deduction (legacy_means_test_deducted_income_tax).
 
 Each test builds households by hand in 2026, states its invariant in its
 docstring, and records the scheme of each household it draws as a Hypothesis
@@ -716,7 +716,7 @@ def test_branch_takes_each_uncounted_income_out_of_income_tax():
     )
 )
 def test_other_schemes_deduct_the_legacy_means_test_measure(households):
-    """Invariant 8. In the English and Welsh working-age schemes, the
+    """Invariant 8. At working age in North West England and Wales, the
     deduction equals what the legacy means tests deduct: the applicant's and
     partner's legacy_means_test_deducted_income_tax, with the sum floored at
     nil, plus their National Insurance. So these schemes take no tax on the
