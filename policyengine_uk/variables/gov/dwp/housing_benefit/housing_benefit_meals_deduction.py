@@ -7,8 +7,8 @@ class housing_benefit_meals_deduction(Variable):
     label = "Housing Benefit deduction for meals in the rent"
     documentation = (
         "The amount of the rent that is ineligible for Housing Benefit "
-        "because it pays for meals: a fixed weekly amount for the claimant "
-        "and each family member, by the meals provided and whether the "
+        "because it pays for meals. A fixed weekly amount applies to each "
+        "person covered by the charge, by the meals provided and whether the "
         "person is 16 or over. Only meals included in eligible rent for "
         "that person count (housing_benefit_meals_in_eligible_rent)."
     )
