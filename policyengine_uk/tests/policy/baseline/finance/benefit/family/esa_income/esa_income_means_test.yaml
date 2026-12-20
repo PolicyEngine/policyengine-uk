@@ -741,7 +741,7 @@
     # = £166.72 = 16 × £10.42. £15,956.20 - £10,000 - (£30 - £20) × 52.
     esa_income: 5_436.20
 
-- name: A student maintenance grant leaves the reported award subject to the usual screens
+- name: A maintenance grant reduces the ESA limit after travel and books deductions
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -764,10 +764,11 @@
       home:
         members: [claimant, partner]
   output:
-    # ESA Regs 131–137. A 52-week maintenance grant with no loan available
-    # would count as £1,733 - £303 - £390 = £1,040, leaving £983.20.
-    # The inputs do not identify the grant terms. Keep £3,000 less £0 tariff.
-    esa_income: 3_000
+    # With no loan available, ESA reg 132(3) leaves £1,733 - £303 - £390
+    # = £1,040 of grant. The weekly disregard in reg 137(3) is for loans.
+    # Sch 4 paras 1, 5 and 11 give (£144.65 + £201.95) × 52 = £18,023.20.
+    # £18,023.20 - £6,000 - £10,000 - £1,040 = £983.20.
+    esa_income: 983.20
 
 - name: A paid councillor with a supplied work exemption keeps the screened award
   period: 2025
@@ -895,7 +896,7 @@
     esa_income: 1_023.20
     income_tax: [0, 486]
 
-- name: Student loan income exempts only the couple receiving it from the cap
+- name: A partner's small loan and a child's grant both leave the ESA limit unchanged
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -934,10 +935,13 @@
         members: [claimant2, partner2, child]
         savings: 7_000
   output:
-    # Reg 137 needs loan terms. Both awards still lose £208 tariff income.
-    # £3,000 - £208 and £18,023.20 - £17,000 - £208 respectively.
+    # ESA reg 137(3)(e), (5) and (6) leave £1,000 - £303 - £390 - 43 × £10
+    # below zero, so the partner's loan counts as £0. Reg 83(2) excludes
+    # the child's grant. Reg 118 gives (£7,000 - £6,000) / £250 × £1 × 52
+    # = £208 tariff income each. Both limits are £18,023.20 - £17,000
+    # - £208 = £815.20.
     is_couple: [true, true]
-    esa_income: [2_792, 815.20]
+    esa_income: [815.20, 815.20]
 
 - name: A partner entitled to a carer benefit attracts one carer premium
   period: 2025
