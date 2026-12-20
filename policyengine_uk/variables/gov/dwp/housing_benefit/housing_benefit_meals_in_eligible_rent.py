@@ -5,6 +5,7 @@ from policyengine_uk.variables.household.consumption.rent.meals_included_in_rent
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     hb_excluded_householder_rent,
+    joint_tenant_outside_hb_family,
 )
 
 
@@ -15,7 +16,8 @@ class housing_benefit_meals_in_eligible_rent(Variable):
     entity = Person
     label = "Meals provided to this person under rent eligible for Housing Benefit"
     documentation = (
-        "Defaults to meals_included_in_rent for the family. When a board "
+        "Defaults to meals_included_in_rent for everyone in the benefit unit "
+        "except those with a separate rent or lodging bill. When a board "
         "agreement is excluded, its meals are excluded for that boarder, "
         "and for the whole family if no board remains. Supply the meals "
         "actually covered for each person if a separate tenancy provides "
@@ -39,13 +41,21 @@ class housing_benefit_meals_in_eligible_rent(Variable):
             & (person("rent_paid_as_lodger", period) <= 0)
         )
         board = (person("rent_paid_as_boarder", period) > 0) | unpaid
-        excluded = board & hb_excluded_householder_rent(person, period)
+        claimant = person("is_claimant_or_partner", period)
+        # Sch 1 para 2(6)–(7) counts meals under the claimant's charge,
+        # including those for a non-paying adult outside their family.
+        separate = joint_tenant_outside_hb_family(person, period) | (
+            ~claimant & person("pays_rent_to_householder", period)
+        )
+        excluded = board & (~claimant | hb_excluded_householder_rent(person, period))
         no_board_left = person.benunit.any(excluded) & ~person.benunit.any(
             board & ~excluded
         )
         return EnumArray(
             where(
-                excluded | no_board_left, meals.possible_values.NONE.index, meals
+                separate | excluded | no_board_left,
+                meals.possible_values.NONE.index,
+                meals,
             ).astype(np.int16),
             meals.possible_values,
         )

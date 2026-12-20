@@ -934,13 +934,12 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # With no rent of its own the sharer's family is not rent-liable, so the
-    # rent-based flag marks the sharer. A joint occupier is still no one's
+    # A zero charge does not end liability. A joint occupier is still no one's
     # non-dependant (reg 3(2)(d)): the head, on the PIP daily living
     # component, meets para 14(2)(a). Both lack exclusive use of
     # self-contained accommodation; the head has the one-bedroom rate (B)
     # all the same, and the sharer the shared accommodation rate (A).
-    is_non_dependant_of_household_head: [false, true]
+    is_non_dependant_of_household_head: [false, false]
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_severe_disability_premium_applies: [true, false]
     housing_benefit_LHA_category: [B, A]
