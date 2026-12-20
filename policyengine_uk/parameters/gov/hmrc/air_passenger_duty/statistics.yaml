@@ -2,7 +2,7 @@ description: Air passenger duty statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# receipts: outturn, read by no rule: a reconciliation target for
 # air_passenger_duty summed over firms with firm_weight. Receipts are UK air
 # passenger duty, so they leave out Northern Ireland direct long-haul
 # passengers (rate £0). Dates are the first calendar year of each fiscal year
@@ -18,3 +18,24 @@ receipts:
     reference:
       - title: HMRC, Air Passenger Duty statistics commentary July 2026, "total provisional Air Passenger Duty (APD) receipts for the last complete financial year 2025 to 2026 were £4,618 million"
         href: https://www.gov.uk/government/statistics/air-passenger-duty-bulletin/air-passenger-duty-statistics-commentary-march-2021
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of air passenger duty receipts, cash, October 2026 EFO.
+  # Compared with air_passenger_duty.
+  values:
+    2026-01-01: 4_848_959_462
+    2027-01-01: 4_739_688_127
+    2028-01-01: 5_017_566_246
+    2029-01-01: 5_323_665_121
+    2030-01-01: 5_600_940_597
+    2031-01-01: 5_885_042_643
+  metadata:
+    unit: currency-GBP
+    label: Air passenger duty receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Air passenger duty" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

@@ -1,0 +1,30 @@
+description: Pillar 2 statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Read by no rule. Dates are the first calendar year of each fiscal year
+# (2027-01-01 = 2027-28).
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of Pillar 2 receipts, cash, October 2026 EFO.
+  domestic_top_up_tax:
+    description: OBR forecast of domestic top-up tax receipts, cash, October 2026 EFO.
+    # Compared with firm_domestic_top_up_tax. The multinational top-up tax is a
+    # separate OBR line that the model does not cover.
+    values:
+      2026-01-01: 287_961_484
+      2027-01-01: 146_956_429
+      2028-01-01: 149_860_054
+      2029-01-01: 157_186_119
+      2030-01-01: 164_064_164
+      2031-01-01: 170_999_705
+    metadata:
+      unit: currency-GBP
+      label: Domestic top-up tax receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Pillar 2: Domestic top-up tax" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

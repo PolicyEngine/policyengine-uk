@@ -1,0 +1,34 @@
+description: National Insurance statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Read by no rule. Dates are the first calendar year of each fiscal year
+# (2027-01-01 = 2027-28).
+# forecast: the OBR's October 2026 EFO forecast of Class 1 employer NICs
+# (Table 4.4, not the cash basis of Table 4.8), 2026-27 to 2031-32, read by
+# no rule: a target for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one vintage, not outturn. Years
+# before 2026-27 read the 2026-27 value and years after 2031-32 the 2031-32
+# value.
+forecast:
+  description: OBR forecast of National Insurance receipts, October 2026 EFO.
+  class_1_employer:
+    description: OBR forecast of Class 1 employer National Insurance contributions, October 2026 EFO.
+    # Compared with firm_employer_ni plus firm_off_payroll_employer_ni. All employers,
+    # public sector included. Class 1A and 1B are in the OBR's "Other NIC" line,
+    # not here. Table 4.4 is on a different basis from Table 4.8: its NICs total
+    # for 2027-28 is 220.80 against 220.63. Table 4.4 is not in the committed
+    # fixture; the values come from the original workbook (SHA-256 d1157057...).
+    values:
+      2026-01-01: 152_739_945_171
+      2027-01-01: 157_485_960_943
+      2028-01-01: 162_956_346_110
+      2029-01-01: 171_855_998_989
+      2030-01-01: 178_047_946_008
+      2031-01-01: 183_860_214_855
+    metadata:
+      unit: currency-GBP
+      label: Class 1 employer NICs, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.4 "Income tax and NICs forecast: detailed breakdown", "Class 1 Employer NICs" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

@@ -1,0 +1,1 @@
+Added the OBR's October 2026 forecasts of the firm tax receipts lines (2026-27 to 2031-32) as `statistics.forecast` parameters, read by no rule, and a test that pins each published total, with a helper that computes the gap a weighted firm run would need to close. No dataset or result changes.
