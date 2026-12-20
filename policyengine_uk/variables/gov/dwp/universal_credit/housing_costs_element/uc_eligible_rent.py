@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
     rent_after_householder_liability_test,
-    uc_disallowed_householder_rent,
 )
 
 
@@ -12,7 +11,7 @@ class uc_eligible_rent(Variable):
     unit = GBP
     label = "Gross rent meeting the householder liability conditions"
     documentation = (
-        "Family gross rent before caps and ineligible charges, excluding rent "
+        "The share owed by the renter, partner and children or qualifying young people they are responsible for, excluding rent "
         "owed to a resident close relative of the claimant, partner, or a "
         "child or qualifying young person they are responsible for (including "
         "a relationship recorded as PARENT), or under a "
@@ -25,6 +24,8 @@ class uc_eligible_rent(Variable):
     reference = (
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/2",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/24",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
@@ -32,8 +33,8 @@ class uc_eligible_rent(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return rent_after_householder_liability_test(
-            benunit,
-            period,
-            barred=uc_disallowed_householder_rent(benunit.members, period),
+        person = benunit.members
+        listed = person("is_uc_assessed_claimant", period) | person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
         )
+        return rent_after_householder_liability_test(benunit, period, uc_listed=listed)
