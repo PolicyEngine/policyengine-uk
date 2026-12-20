@@ -944,7 +944,16 @@ class Simulation(CoreSimulation):
                 len(inputs) < input_count and not calculation_in_flight()
             ):
                 self._external_input_change_pending = True
+        partly_supplied = len(self._partial_firm_inputs)
         self._forget_partial_firm_input(variable, period)
+        if (
+            len(self._partial_firm_inputs) < partly_supplied
+            and not calculation_in_flight()
+        ):
+            # As for an input above: the values some firms supplied are not
+            # in core's record of inputs, and results calculated from them
+            # are stale.
+            self._external_input_change_pending = True
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
