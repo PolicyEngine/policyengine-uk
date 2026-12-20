@@ -154,6 +154,8 @@ LINES = {
         ("aggregates_levy",),
         obr_lines=("Aggregates levy",),
     ),
+    # From 2027-28 both sides leave out departures from airports in Scotland:
+    # see test_air_passenger_duty_target_leaves_out_scotland_from_2027.
     "air_passenger_duty": Line(
         (f"{HMRC}.air_passenger_duty.statistics.forecast",),
         ("air_passenger_duty",),
@@ -296,6 +298,28 @@ def test_employer_nics_forecast_matches_table_4_4():
     line = LINES["employer_ni"]
     for year, value_bn in zip(FORECAST_YEARS, EMPLOYER_NICS_BN):
         assert target(line, year) == pytest.approx(value_bn * 1e9, abs=1)
+
+
+# OBR, Devolved tax and spending forecasts, October 2026, Table 3.1, £ million,
+# 2027-28 to 2031-32: air passenger duty in England, Wales and Northern Ireland,
+# and Scottish air departure tax, which is announced to replace it in Scotland
+# from 1 April 2027. Not in the committed fixture, so pinned here by hand.
+APD_OUTSIDE_SCOTLAND_M = (4_760, 5_040, 5_344, 5_622, 5_947)
+SCOTTISH_AIR_DEPARTURE_TAX_M = (424, 445, 466, 485, 503)
+
+
+def test_air_passenger_duty_target_leaves_out_scotland_from_2027():
+    # The inputs leave out departures from airports in Scotland from 2027-28, so
+    # the line is a target only if the OBR's does too. Table 4.8 has no note on
+    # this. It is on a cash basis and differs slightly from Table 3.1, by much
+    # less than the Scottish tax.
+    line = LINES["air_passenger_duty"]
+    assert line.basis == "target"
+    for year, outside, scottish in zip(
+        range(2027, 2032), APD_OUTSIDE_SCOTLAND_M, SCOTTISH_AIR_DEPARTURE_TAX_M
+    ):
+        difference = abs(target(line, year) / 1e6 - outside)
+        assert difference < scottish / 4, year
 
 
 def test_every_target_is_a_referenced_statistic_outside_the_economy():
