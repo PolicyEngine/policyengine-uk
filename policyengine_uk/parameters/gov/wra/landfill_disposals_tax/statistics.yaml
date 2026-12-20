@@ -1,0 +1,30 @@
+description: Landfill disposals tax statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule: a reconciliation target for
+# landfill_disposals_tax summed over firms with firm_weight. Dates are the first
+# calendar year of each fiscal year (2025-01-01 = 2025-26). Tax due at the
+# standard and lower rates, by the year the waste was disposed of; the table has
+# no column for the unauthorised disposals rate. 2025-26 is marked revised:
+# £28.9m at the standard rate and £2.9m at the lower rate. Earlier years are
+# revised too: compare releases before using one as a target.
+tax_due:
+  description: Landfill disposals tax due on waste disposed of to landfill in Wales.
+  values:
+    2018-01-01: 48_400_000
+    2019-01-01: 36_900_000
+    2020-01-01: 31_900_000
+    2021-01-01: 45_000_000
+    2022-01-01: 42_100_000
+    2023-01-01: 29_400_000
+    2024-01-01: 30_800_000
+    2025-01-01: 31_800_000
+  metadata:
+    unit: currency-GBP
+    label: Landfill disposals tax due
+    reference:
+      - title: Welsh Government, Landfill Disposals Tax statistics July to September 2026, Table 3, Tax due on waste disposed to landfill, by financial year waste was disposed
+        href: https://gov.wales/landfill-disposals-tax-statistics-july-september-2026-html
+      - title: Welsh Government, Landfill Disposals Tax statistics April to June 2026, Table 3 (the same totals, headed £ millions)
+        href: https://gov.wales/landfill-disposals-tax-statistics-april-june-2026-html

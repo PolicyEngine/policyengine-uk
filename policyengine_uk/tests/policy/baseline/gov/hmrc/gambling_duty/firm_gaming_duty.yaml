@@ -1,0 +1,58 @@
+# Gaming duty (Finance Act 1997 s.11(2)), per casino and six months: 15% on
+# the first £2,686,000, 20% on the next £1,852,000, 30% on the next £3,243,000,
+# 40% on the next £6,845,000 and 50% on the rest. The model splits the year's
+# yield equally: 2 x premises x bands(yield / (2 x premises)).
+- name: Case 1, one casino with a yield of £20m.
+  period: 2027
+  absolute_error_margin: 1 # Single precision at £5m.
+  input:
+    firm_casino_gross_gaming_yield: [20_000_000]
+  output:
+    # £10m a half: 402,900 + 370,400 + 972,900 + 2,219,000 x 40%
+    # = 2,633,800, twice.
+    firm_gaming_duty: [5_267_600]
+
+- name: Case 2, two casinos with £40m, split equally.
+  period: 2027
+  absolute_error_margin: 1 # Single precision at £10m.
+  input:
+    firm_casino_gross_gaming_yield: [40_000_000]
+    firm_casino_premises: [2]
+  output:
+    firm_gaming_duty: [10_535_200]
+
+- name: Case 3, the same two casinos as separate rows of £30m and £10m.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_casino_gross_gaming_yield: [30_000_000, 10_000_000]
+    firm_casino_premises: [1, 1]
+  output:
+    # 2 x (4,484,200 + 374,000 x 50%) and 2 x (773,300 + 462,000 x 30%):
+    # £11,166,200 in all, £631,000 more than the equal split.
+    firm_gaming_duty: [9_342_400, 1_823_800]
+
+- name: Case 4, premises below one count as one.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_casino_gross_gaming_yield: [20_000_000, 20_000_000]
+    firm_casino_premises: [0, -3]
+  output:
+    firm_gaming_duty: [5_267_600, 5_267_600]
+
+- name: Case 5, the top of the first band, zero and a negative yield.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    firm_casino_gross_gaming_yield: [5_372_000, 0, -5_372_000]
+  output:
+    # 2 x 2,686,000 x 15%; a negative yield is nil (s.11(10ZA)).
+    firm_gaming_duty: [805_800, 0, 0]
+
+- name: Case 6, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_casino_gross_gaming_yield: [20_000_000]
+  output:
+    firm_gaming_duty: [0]

@@ -173,6 +173,11 @@ SEGMENTED_VARIABLES = {
     "tobacco_duty": ("transactions", 2026),
     "firm_alcohol_duty": ("firm", 2025),
     "firm_tobacco_duty": ("firm", 2026),
+    "firm_general_betting_duty": ("firm", 2026),
+    "firm_lottery_duty": ("firm", 2026),
+    "firm_machine_games_duty": ("firm", 2026),
+    "firm_pool_betting_duty": ("firm", 2026),
+    "firm_remote_gaming_duty": ("firm", 2025),
     "machine_games_duty": ("transactions", 2026),
     "bingo_duty": ("bingo", 2025),
     "general_betting_duty": ("transactions", 2026),
@@ -257,12 +262,21 @@ def traced_and_untraced(request):
             {"pension_credit": {2020: 0}},
             {},
         ),
-        # A firm releasing spirits and cigarettes at the excise duty point.
+        # A firm releasing spirits and cigarettes at the excise duty point, and
+        # liable for each flat-rate gambling duty as operator.
         "firm": (
             {
                 "firm_alcohol_lpa_above_22": {2025: 100},
                 "firm_cigarette_sticks": {2026: 1_000},
                 "firm_cigarette_retail_value": {2026: 740},
+                "firm_remote_betting_profits": {2026: 1_000},
+                "firm_lottery_ticket_sales": {2026: 1_000},
+                "firm_machine_games_standard_rate_net_takings": {2026: 1_000},
+                "firm_machine_games_standard_rate_higher_stake_net_takings": {
+                    2026: 500
+                },
+                "firm_pool_betting_profits": {2026: 1_000},
+                "firm_remote_gaming_profits": {2025: 1_000},
             },
             None,
             None,

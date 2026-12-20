@@ -1,0 +1,68 @@
+# Scottish landfill tax on 1,000 tonnes at the standard rate and 100 at the
+# lower rate. It replaced UK landfill tax in Scotland on 1 April 2015.
+- name: Case 1, 2015-16, the first year, in place of UK landfill tax.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, LONDON, WALES, NORTHERN_IRELAND]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000, 1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100, 100, 100]
+  output:
+    # 1,000 x 82.60 + 100 x 2.60 = 82,600 + 260 = 82,860.
+    scottish_landfill_tax: [82_860, 0, 0, 0]
+    landfill_tax: [0, 82_860, 82_860, 82_860]
+
+- name: Case 2, 2014-15, before the tax started.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    scottish_landfill_tax: [0]
+    # UK rates of £72 and £2.50: 1,000 x 72 + 100 x 2.50 = 72,250.
+    landfill_tax: [72_250]
+
+- name: Case 3, 2025-26 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 126.15 + 100 x 4.05 = 126,150 + 405 = 126,555.
+    scottish_landfill_tax: [126_555]
+
+- name: Case 4, 2026-27 by nation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, SCOTLAND, WALES]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000, 1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100, 100, 100]
+  output:
+    # 1,000 x 130.75 + 100 x 8.65 = 130,750 + 865 = 131,615.
+    scottish_landfill_tax: [0, 0, 131_615, 0]
+
+- name: Case 5, 2027-28 announced rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 136.70 + 100 x 14.60 = 136,700 + 1,460 = 138,160.
+    scottish_landfill_tax: [138_160]
+
+- name: Case 6, no tonnes, and negative tonnes count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_landfill_tonnes_standard_rate: [0, -1_000]
+    firm_landfill_tonnes_lower_rate: [0, 100]
+  output:
+    scottish_landfill_tax: [0, 865]

@@ -1,0 +1,99 @@
+# Machine games duty (Finance Act 2012 Sch. 24): 5%, 20% and 25% of net
+# takings by type of machine (para 9), summed (para 6(2)), a negative sum
+# treated as nil (para 10). The higher-stake part of the standard-rate takings
+# is announced to move to 25% from 1 April 2027 (Finance Bill 2026-27, not yet
+# law).
+- name: Case 1, each type of machine at its own rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_machine_games_lower_rate_net_takings: [1_000, 0, 0]
+    firm_machine_games_standard_rate_net_takings: [0, 1_000, 0]
+    firm_machine_games_higher_rate_net_takings: [0, 0, 1_000]
+  output:
+    firm_machine_games_duty: [50, 200, 250]
+
+- name: Case 2, an arcade in 2027-28, after the higher-stake change.
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    firm_machine_games_lower_rate_net_takings: [100_000]
+    firm_machine_games_standard_rate_net_takings: [1_000_000]
+    firm_machine_games_standard_rate_higher_stake_net_takings: [600_000]
+  output:
+    # 100,000 x 5% + 400,000 x 20% + 600,000 x 25%.
+    firm_machine_games_duty: [235_000]
+
+- name: Case 3, the same arcade in 2025-26, before the change.
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    firm_machine_games_lower_rate_net_takings: [100_000]
+    firm_machine_games_standard_rate_net_takings: [1_000_000]
+    firm_machine_games_standard_rate_higher_stake_net_takings: [600_000]
+  output:
+    # 100,000 x 5% + 1,000,000 x 20%.
+    firm_machine_games_duty: [205_000]
+
+- name: Case 4, the same arcade in 2026-27, with five days of the change.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_machine_games_lower_rate_net_takings: [100_000]
+    firm_machine_games_standard_rate_net_takings: [1_000_000]
+    firm_machine_games_standard_rate_higher_stake_net_takings: [600_000]
+  output:
+    # (205,000 x 360 + 235,000 x 5) / 365.
+    firm_machine_games_duty: [205_410.96]
+
+- name: Case 5, a loss on one type reduces the duty on another.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_machine_games_lower_rate_net_takings: [-1_000, 1_000]
+    firm_machine_games_standard_rate_net_takings: [1_000, 1_000]
+    firm_machine_games_higher_rate_net_takings: [0, -800]
+  output:
+    # -50 + 200; 50 + 200 - 200.
+    firm_machine_games_duty: [150, 50]
+
+- name: Case 6, a negative total gives no duty.
+  period: 2025
+  input:
+    firm_machine_games_lower_rate_net_takings: [1_000]
+    firm_machine_games_standard_rate_net_takings: [-1_000]
+  output:
+    # 50 - 200 is below 0.
+    firm_machine_games_duty: [0]
+
+- name: Case 7, a negative amount before a rate change reduces the duty after it.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_machine_games_standard_rate_net_takings: [1_000_000, 1_000_000]
+    firm_machine_games_standard_rate_higher_stake_net_takings: [1_000_000, 1_000_000]
+    firm_machine_games_higher_rate_net_takings: [-900_000, -800_100]
+  output:
+    # 360 days at 20% on the standard takings, then 5 at 25% (para 10(1)(b)).
+    # -25,000 x 360 / 365 + 25,000 x 5 / 365 is below 0, so nil;
+    # -25 x 360 / 365 + 49,975 x 5 / 365.
+    firm_machine_games_duty: [0, 659.93]
+
+- name: Case 8, the higher-stake part may be negative or exceed the standard takings.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_machine_games_standard_rate_net_takings: [1_000, 1_000, -1_000]
+    firm_machine_games_standard_rate_higher_stake_net_takings: [5_000, -5_000, 500]
+    firm_machine_games_higher_rate_net_takings: [0, 0, 2_000]
+  output:
+    # -4,000 x 20% + 5,000 x 25%; 6,000 x 20% - 5,000 x 25% is below 0;
+    # -1,500 x 20% + 2,500 x 25%.
+    firm_machine_games_duty: [450, 0, 325]
+
+- name: Case 9, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_machine_games_standard_rate_net_takings: [1_000]
+  output:
+    firm_machine_games_duty: [0]
