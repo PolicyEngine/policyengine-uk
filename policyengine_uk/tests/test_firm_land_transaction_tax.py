@@ -435,6 +435,17 @@ def test_abolition_raises_with_dwelling_purchases_alone(purchases):
         (RESIDENTIAL_OUTTURN_REFORM, {"residential": LONDON_DWELLING}, 0),
         # Abolition changes no tax of a Scottish or Welsh buyer.
         (SDLT_ABOLITION, {"residential": (0.0, 300_000.0, 300_000.0)}, 0),
+        # Abolition beside a Scottish change: the total moves, so the check
+        # runs, but no firm Stamp Duty Land Tax changes.
+        (
+            {
+                "gov.revenue_scotland.lbtt.residential."
+                "additional_residence_surcharge": {FAR_FUTURE: 0.10},
+                **SDLT_ABOLITION,
+            },
+            {"residential": (0.0, 300_000.0, 0.0)},
+            42_000,
+        ),
     ],
     ids=[
         "higher_rates_with_non_residential_outturn",
@@ -443,6 +454,7 @@ def test_abolition_raises_with_dwelling_purchases_alone(purchases):
         "wales",
         "outturn_alone",
         "abolition_outside_england",
+        "abolition_with_a_scottish_change",
     ],
 )
 def test_dwelling_reforms_that_must_not_raise(reform, purchases, change):

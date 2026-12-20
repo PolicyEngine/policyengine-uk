@@ -240,3 +240,23 @@
     firm_residential_stamp_duty_land_tax: [0, 0, 0, 0]
     firm_residential_land_and_buildings_transaction_tax: [0, 0, 0, 0]
     firm_residential_land_transaction_tax: [0, 0, 0, 0]
+
+- name: Case 21, 2022-23, with the band at £125,000 back in force.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    # 3% x 125,000 + 5% x 125,000 + 8% x 50,000.
+    firm_residential_stamp_duty_land_tax: [14_000]
+
+- name: Case 22, 2025-26, with the band at £125,000 back in force.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    # 5% x 125,000 + 7% x 125,000 + 10% x 50,000.
+    firm_residential_stamp_duty_land_tax: [20_000]
