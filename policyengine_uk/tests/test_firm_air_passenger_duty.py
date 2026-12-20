@@ -236,3 +236,18 @@ def test_receipts_are_outturn_statistics_outside_the_economy():
     assert parameter.metadata["economy"] is False
     assert parameter.metadata["reference"]
     assert parameter("2025-01-01") == 4_618_000_000
+
+
+SCOTTISH_EXCLUSION_DOCUMENTED = ("air_passenger_duty",) + tuple(
+    f"firm_apd_passengers_{band}_{travel_class}" for band, travel_class in CELLS
+)
+
+
+@pytest.mark.parametrize("name", SCOTTISH_EXCLUSION_DOCUMENTED)
+def test_documentation_leaves_out_scottish_departures_from_2027(name):
+    # Scottish air departure tax is not modelled: from 2027-28 the inputs
+    # leave out passengers departing airports in Scotland, so the
+    # documentation is the only place the exclusion lives.
+    variable = CountryTaxBenefitSystem().variables[name]
+    assert "airports in Scotland" in variable.documentation
+    assert "2027-28" in variable.documentation

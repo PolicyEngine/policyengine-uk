@@ -15,8 +15,11 @@ class firm_apd_passengers_band_a_reduced(Variable):
         "Chargeable passengers only (Finance Act 1994 ss.28, 31): leave out "
         "exempt passengers (children under 16 (s.31(4), (4ZA)), transit, "
         "connected flights, pleasure flights of 60 minutes or less "
-        "(s.31(4A)), Highlands and Islands departures (s.31(4B))). Defaults "
-        "to 0."
+        "(s.31(4A)), Highlands and Islands departures (s.31(4B))). From "
+        "2027-28 also leave out passengers departing airports in Scotland "
+        "(Scottish air departure tax, not modelled, is announced to replace "
+        "air passenger duty there from 1 April 2027; Scotland Act 2016 s.17). "
+        "Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

@@ -17,7 +17,10 @@ class firm_apd_passengers_band_b_reduced(Variable):
         "(4ZA)), transit, connected flights, pleasure flights of 60 minutes "
         "or less (s.31(4A)), Highlands and Islands departures (s.31(4B))). "
         "Also leave out Northern Ireland direct long-haul passengers, whose "
-        "rate, set by the Northern Ireland Assembly under s.30A, is £0. "
+        "rate, set by the Northern Ireland Assembly under s.30A, is £0. From "
+        "2027-28 also leave out passengers departing airports in Scotland "
+        "(Scottish air departure tax, not modelled, is announced to replace "
+        "air passenger duty there from 1 April 2027; Scotland Act 2016 s.17). "
         "Defaults to 0."
     )
     definition_period = YEAR
