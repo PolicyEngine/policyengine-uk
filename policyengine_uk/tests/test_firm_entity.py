@@ -328,6 +328,65 @@ def test_a_multi_year_dataset_keeps_its_firm_tables(tmp_path):
     assert UKMultiYearDataset(file_path=without)[YEAR].firm is None
 
 
+STATE_PENSION_SPLIT = {
+    "state_pension_flat_share": {YEAR: 0},
+    "state_pension_addon_weekly_base": {YEAR: 100},
+    "state_pension_split_type": {YEAR: "BASIC"},
+}
+
+
+@pytest.mark.parametrize(
+    "second, complete",
+    [
+        (STATE_PENSION_SPLIT, True),
+        ({}, False),
+        ({"state_pension_flat_share": {YEAR: 0}}, False),
+    ],
+    ids=["both_give_a_split", "one_gives_none", "one_gives_half"],
+)
+def test_a_dataset_keeps_a_state_pension_split_and_a_firm_table_apart(second, complete):
+    """A situation can give both a State Pension split and firms. The person
+    table keeps the split and the firm table keeps the firms' inputs,
+    including the missing values of an input only one firm gives. An export
+    clears the split of a person who gives none or half of one. For half of
+    one it reads both tables from a copy of the simulation."""
+    pensioner = {
+        "age": {YEAR: 75},
+        "state_pension_type": {YEAR: "BASIC"},
+        "state_pension_reported": {YEAR: 5_200},
+    }
+    people = {
+        "first": {**pensioner, **STATE_PENSION_SPLIT},
+        "second": {**pensioner, **second},
+    }
+    members = {"members": list(people)}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"benunit": members},
+            "households": {"household": members},
+            "firms": {
+                **FIRMS,
+                "third": {"firm_paybill": {YEAR: 5}, ABOVE_THRESHOLD: {YEAR: 1}},
+            },
+        }
+    )
+    exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=YEAR)
+    for dataset in (simulation.dataset, exported):
+        assert not any(name.startswith("firm_") for name in dataset.person.columns)
+        assert not any(name.startswith("state_pension") for name in dataset.firm)
+        assert dataset.firm["firm_paybill"].tolist() == [1_000_000, 40_000, 5]
+        assert dataset.firm[ABOVE_THRESHOLD].isna().tolist() == [True, True, False]
+        assert dataset.person["state_pension_addon_weekly_base"].tolist() == [
+            100,
+            100 if complete else 0,
+        ]
+    assert exported.person["state_pension_split_type"].tolist() == [
+        "BASIC",
+        "BASIC" if complete else "NOT_SUPPLIED",
+    ]
+
+
 def test_every_export_leaves_firms_out(with_firms):
     frame = with_firms.to_input_dataframe(include_computed_variables=True)
     assert not any(str(column).startswith("firm_") for column in frame.columns)
@@ -680,6 +739,25 @@ def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
     household.firm = table.assign(firm_paybill=[np.nan, 60_000.0])
     with pytest.raises(ValueError, match="'firm_paybill' contains NaN"):
         household.validate()
+
+
+def test_deleting_a_partly_supplied_input_recalculates_what_read_it():
+    """Deleting the value one firm supplied leaves every firm to the formula,
+    and what was calculated from that value is calculated again, as it is
+    when every firm supplied the value."""
+    for first in ({}, {ABOVE_THRESHOLD: 40_000}):
+        simulation = Simulation(
+            situation={
+                "firms": {
+                    "first": {**DIRECTOR_COMPANY, **first},
+                    "second": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: 40_000},
+                }
+            }
+        )
+        assert firm_values(simulation, "firm_employer_ni")[1] == 6_000
+        simulation.delete_arrays(ABOVE_THRESHOLD, YEAR)
+        assert firm_values(simulation, ABOVE_THRESHOLD) == [55_000, 55_000]
+        assert firm_values(simulation, "firm_employer_ni") == [8_250, 8_250]
 
 
 def test_a_plain_input_is_not_reset_for_a_firm_that_gave_it_earlier():

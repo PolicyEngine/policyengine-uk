@@ -11,7 +11,8 @@ class firm_domestic_top_up_tax(Variable):
         "accounting periods beginning on or after 31 December 2023: for a "
         "qualifying entity (firm_pillar_two_in_scope), the minimum rate less "
         "the UK effective tax rate (firm_pillar_two_effective_tax_rate), if "
-        "positive, times the firm's share of the UK excess profit "
+        "positive, with a negative rate read as 0% (s.202(2)(b), with s.132(1) "
+        "Step 5), times the firm's share of the UK excess profit "
         "(firm_pillar_two_excess_profit), as s.194(1) computes the total "
         "top-up amount, applied by s.272(1) without the credit for a "
         "qualifying domestic top-up tax (s.272(3)). The multinational top-up "
@@ -28,6 +29,7 @@ class firm_domestic_top_up_tax(Variable):
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ukpga/2023/30/section/194",
+        "https://www.legislation.gov.uk/ukpga/2023/30/section/202",
         "https://www.legislation.gov.uk/ukpga/2023/30/section/270",
         "https://www.legislation.gov.uk/ukpga/2023/30/section/272",
         "https://www.legislation.gov.uk/ukpga/2023/30/section/278",
@@ -36,7 +38,9 @@ class firm_domestic_top_up_tax(Variable):
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.pillar_two
         in_scope = firm("firm_pillar_two_in_scope", period)
-        effective_tax_rate = firm("firm_pillar_two_effective_tax_rate", period)
+        # With a UK profit and negative covered taxes, the rate is 0%
+        # (s.202(2)(b), with s.132(1) Step 5).
+        effective_tax_rate = max_(firm("firm_pillar_two_effective_tax_rate", period), 0)
         excess_profit = max_(firm("firm_pillar_two_excess_profit", period), 0)
         top_up_percentage = max_(p.minimum_rate - effective_tax_rate, 0)
         tax = top_up_percentage * excess_profit

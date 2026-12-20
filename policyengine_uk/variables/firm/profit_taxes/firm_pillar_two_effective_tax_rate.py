@@ -17,12 +17,20 @@ class firm_pillar_two_effective_tax_rate(Variable):
         "under the baseline or a reform. Never fill with 0, nor with 0.15, "
         "which gives a top-up under a reform that raises the minimum rate. "
         "Where net profits are nil or less, s.132 Step 3 treats the rate as "
-        "15%; the model does not apply that, as the rate is supplied."
+        "15%; the model does not apply that, as the rate is supplied. Where "
+        "there is a net profit but covered taxes are negative, the rate is 0% "
+        "and the negative amount reduces the covered taxes of the next period "
+        "with a profit (s.202): firm_domestic_top_up_tax reads a negative rate "
+        "as 0%, but nothing is carried forward, so the later period's rate "
+        "must be supplied after that reduction."
     )
     definition_period = YEAR
     hidden_input = True
     unit = "/1"
-    reference = "https://www.legislation.gov.uk/ukpga/2023/30/section/132"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2023/30/section/132",
+        "https://www.legislation.gov.uk/ukpga/2023/30/section/202",
+    )
 
     def formula(firm, period, parameters):
         minimum_rate = parameters(period).gov.hmrc.pillar_two.minimum_rate

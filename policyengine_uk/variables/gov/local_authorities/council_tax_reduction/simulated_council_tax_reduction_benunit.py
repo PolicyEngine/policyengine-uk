@@ -10,8 +10,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     is_wales_scheme,
 )
-from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    _household_total_over_families,
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
 )
 
 LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES = [
@@ -175,8 +175,8 @@ class simulated_council_tax_reduction_benunit(Variable):
             person.household.max(benunit.project(share * (national_ctr > 0)))
         )
         limited = newham & (share < pensioner_share)
-        other_awards = _household_total_over_families(benunit, period, award, ~limited)
-        claims = _household_total_over_families(benunit, period, award, limited)
+        other_awards = household_total_over_families(benunit, award, ~limited)
+        claims = household_total_over_families(benunit, award, limited)
         remaining = max_(0, bill - other_awards)
         return where(
             limited & (claims > remaining),
