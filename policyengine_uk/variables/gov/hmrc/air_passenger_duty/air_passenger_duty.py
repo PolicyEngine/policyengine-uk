@@ -32,12 +32,17 @@ class air_passenger_duty(Variable):
         "Ireland Assembly under s.30A, is £0 (leave them out); the child, "
         "transit, connected-flight, pleasure-flight of 60 minutes or less "
         "(s.31(4A)) and Highlands and Islands (s.31(4B)) exemptions (inputs "
-        "are chargeable passengers); Scottish air departure tax (not in "
-        "force, so departures from Scotland pay air passenger duty: the "
+        "are chargeable passengers); Scottish air departure tax; and the "
+        "extension of the higher rate to business jets from 1 April 2027 "
+        "(Finance Bill 2026-27, not yet law). Departures from airports in "
+        "Scotland pay air passenger duty up to 2026-27. From 2027-28 leave "
+        "them out of the inputs: the Scottish Government and Revenue Scotland "
+        "have announced that air departure tax (Air Departure Tax (Scotland) "
+        "Act 2017) replaces air passenger duty there from 1 April 2027. The "
         "Scotland Act 2016 s.17(4) change to s.28(4) has effect only from a "
-        "day the Treasury appoint (s.17(7)), and HMRC still applies UK rates "
-        "to Scottish departures); and the extension of the higher rate to "
-        "business jets from 1 April 2027 (Finance Bill 2026-27, not yet law)."
+        "day the Treasury appoint by regulations (s.17(7)); no such "
+        "regulations were found on 20 December 2026, and if the day is later, "
+        "keep those passengers in until it."
     )
     definition_period = YEAR
     unit = GBP
@@ -45,6 +50,8 @@ class air_passenger_duty(Variable):
         "https://www.legislation.gov.uk/ukpga/1994/9/section/28",
         "https://www.legislation.gov.uk/ukpga/1994/9/section/30",
         "https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty",
+        "https://www.legislation.gov.uk/ukpga/2016/11/section/17",
+        "https://www.gov.scot/policies/taxes/air-departure-tax/",
     )
 
     def formula(firm, period, parameters):
