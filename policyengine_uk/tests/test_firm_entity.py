@@ -328,6 +328,50 @@ def test_a_multi_year_dataset_keeps_its_firm_tables(tmp_path):
     assert UKMultiYearDataset(file_path=without)[YEAR].firm is None
 
 
+@pytest.mark.parametrize("everyone", [True, False])
+def test_a_dataset_keeps_a_state_pension_split_and_a_firm_table_apart(everyone):
+    """A situation can give both a State Pension split and firms. The person
+    table keeps the split and the firm table keeps the firms' inputs, also
+    where only one of two pensioners gives a split: an export then reads both
+    from a copy of the simulation and clears the other person's row."""
+    split = {
+        "state_pension_flat_share": {YEAR: 0},
+        "state_pension_addon_weekly_base": {YEAR: 100},
+        "state_pension_split_type": {YEAR: "BASIC"},
+    }
+    pensioner = {
+        "age": {YEAR: 75},
+        "state_pension_type": {YEAR: "BASIC"},
+        "state_pension_reported": {YEAR: 5_200},
+    }
+    people = {
+        "first": {**pensioner, **split},
+        "second": {**pensioner, **(split if everyone else {})},
+    }
+    members = {"members": list(people)}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"benunit": members},
+            "households": {"household": members},
+            "firms": {**FIRMS, "third": {"firm_paybill": {YEAR: 5}}},
+        }
+    )
+    exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=YEAR)
+    for dataset in (simulation.dataset, exported):
+        assert not any(name.startswith("firm_") for name in dataset.person.columns)
+        assert not any(name.startswith("state_pension") for name in dataset.firm)
+        assert dataset.firm["firm_paybill"].tolist() == [1_000_000, 40_000, 5]
+        assert dataset.person["state_pension_addon_weekly_base"].tolist() == [
+            100,
+            100 if everyone else 0,
+        ]
+    assert exported.person["state_pension_split_type"].tolist() == [
+        "BASIC",
+        "BASIC" if everyone else "NOT_SUPPLIED",
+    ]
+
+
 def test_every_export_leaves_firms_out(with_firms):
     frame = with_firms.to_input_dataframe(include_computed_variables=True)
     assert not any(str(column).startswith("firm_") for column in frame.columns)

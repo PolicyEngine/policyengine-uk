@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
@@ -36,9 +37,15 @@ class rent_a_room_income_tax_without_earnings(Variable):
     def formula(person, period, parameters):
         # The same world without earnings as
         # legacy_means_test_uncounted_income_tax_without_earnings.
-        # Taxable rent-a-room income does not depend on earnings, so without
-        # it there is no tax on it on any branch.
-        if not (person("taxable_rent_a_room_income", period) > 0).any():
+        # With no taxable receipts, calculated rent tax is zero on both
+        # branches. A tax amount can also be supplied without the receipts.
+        if not (person("taxable_rent_a_room_income", period) != 0).any() and not any(
+            supplied_tax_input(person, name, period) is not None
+            for name in (
+                "rent_a_room_income_tax",
+                "rent_a_room_income_tax_after_reductions",
+            )
+        ):
             return person.empty_array()
         sources = employed_earnings_sources(parameters, period) + [
             "self_employment_income"
