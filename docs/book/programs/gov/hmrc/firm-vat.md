@@ -4,6 +4,7 @@
 **Partly modelled.** PolicyEngine UK now has a `Firm` entity and firm-side
 VAT rules (see [Firms](../../../usage/firms.md)): the registration threshold
 (`gov.hmrc.vat.registration.threshold`, £90,000 since 1 April 2024),
+the deregistration threshold for a firm liable to be registered last year,
 output VAT on standard- and reduced-rated supplies, recoverable input VAT
 with a partial exemption share, net liability (`firm_vat`) and the flat
 rate scheme, including the limited cost trader rate. Supplies are firm
@@ -151,8 +152,8 @@ The sector-driven supply split is not modelled: supplies are firm inputs.
 ### Tests
 
 The YAML tests in `policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm/`
-cover the registration threshold (turnover just below, at and just above
-it), normal accounting, the flat rate scheme and the partial exemption de
+cover the registration and deregistration thresholds (turnover just below,
+at and just above each), normal accounting, the flat rate scheme and the partial exemption de
 minimis tests. A test against published HMRC VAT receipts awaits a
 calibrated firm dataset.
 

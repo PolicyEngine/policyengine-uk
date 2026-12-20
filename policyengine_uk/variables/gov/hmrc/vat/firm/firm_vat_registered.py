@@ -17,9 +17,11 @@ class firm_vat_registered(Variable):
         "registration, although cancellation is on request; set "
         "firm_vat_voluntarily_registered for one that stays. Not modelled: the "
         "exclusion where supplies fall because the firm stops or suspends "
-        "trading (para 4(2)), the capital assets disregard (para 4(3)), and "
-        "the entry test in para 1(3), which never binds on a single year's "
-        "turnover."
+        "trading (para 4(2)), the capital assets disregard (para 4(3)) for "
+        "any capital asset sale other than firm_flat_rate_capital_goods_sales, "
+        "which is supplied apart from turnover, and the entry test in para "
+        "1(3), which cannot bind on a single year's turnover while the "
+        "deregistration threshold is below the registration threshold."
     )
     entity = Firm
     definition_period = YEAR
