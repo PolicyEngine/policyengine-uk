@@ -41,8 +41,10 @@ scheme, whose applicable amount can be lower.
    report no Child Tax Credit, so none has an award.
 3. A pensioner with no child and capital up to £10,000 gets no child amount,
    family premium or tariff income, and a working-age family gets no child
-   amount or family premium, so their applicable amount and applicable income
-   match main. Their awards match main too, except that Scottish and Welsh
+   amount or family premium under the pensioner rules. For the comparison
+   households, their applicable amount and applicable income match main.
+   We exclude lone parents where Schedule 7 changes their earnings disregard.
+   Their awards match main too, except that Scottish and Welsh
    working-age families take theirs from the working-age route
    (council_tax_reduction_devolved_working_age). An English working-age family
    also gets no tariff income here, because its local scheme sets its own.
@@ -280,8 +282,7 @@ def test_northern_ireland_gets_no_new_amounts():
 
 
 # Pensioners with no child and capital up to £10,000, and working-age
-# families with and without children and capital, in each nation, including
-# English working-age families under the five local schemes the model runs.
+# families with and without children and capital in each nation.
 UNCHANGED_HOUSEHOLDS = [
     spec
     for country in sorted(AUTHORITIES)
@@ -318,29 +319,36 @@ UNCHANGED_HOUSEHOLDS = [
         },
         {"country": country, "age": 25, "income": 9_000, "savings": 8_000},
     )
-] + [
-    {
-        "country": "ENGLAND",
-        "local_authority": authority,
-        "age": 40,
-        "children": [7],
-        "income": 12_000,
-        "savings": 14_000,
-    }
-    for authority in (
-        "MERTON",
-        "KINGSTON_UPON_THAMES",
-        "NEWHAM",
-        "WESTMINSTER",
-        "OXFORD",
-    )
 ]
+
+
+def unchanged_lone_parents(year):
+    # The model applies the £25 weekly disregard in Schedule 7 para 5
+    # from 2023–24 in Newham and 2025–26 in Merton and Kingston.
+    authorities = []
+    if year < 2025:
+        authorities.extend(["MERTON", "KINGSTON_UPON_THAMES"])
+    if year < 2023:
+        authorities.append("NEWHAM")
+    return [
+        {
+            "country": "ENGLAND",
+            "local_authority": authority,
+            "age": 40,
+            "children": [7],
+            "income": 12_000,
+            "savings": 14_000,
+        }
+        for authority in [*authorities, "WESTMINSTER", "OXFORD"]
+    ]
+
+
 DIFFERENTIAL_OUTPUTS = (
     "council_tax_reduction_applicable_amount",
     "council_tax_reduction_applicable_income",
     "council_tax_benefit",
 )
-# We computed these on main at 9dd44e142 for UNCHANGED_HOUSEHOLDS, in order:
+# Main at 9dd44e142, for UNCHANGED_HOUSEHOLDS then unchanged_lone_parents:
 # applicable amount, applicable income and council_tax_benefit. In Scotland
 # and Wales the working-age families with savings of 12,000, 16,000 and 8,000
 # have working-age tariff income of 1 a week for each 250, or part, over
@@ -413,7 +421,6 @@ ORIGIN_MAIN = {
         (4_706, 13_331.2, 274.96),
         (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 0),
-        (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 2_000),
     ],
     2026: [
@@ -435,9 +442,6 @@ ORIGIN_MAIN = {
         (4_968.6, 16_974.2, 1_329.96),
         (7_807.8, 26_189, 1_034.31),
         (4_968.6, 9_416, 1_228.04),
-        (4_968.6, 13_406.6, 312.4),
-        (4_968.6, 13_406.6, 0),
-        (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 2_000),
     ],
@@ -446,6 +450,7 @@ ORIGIN_MAIN = {
 
 @pytest.mark.parametrize("year", sorted(ORIGIN_MAIN))
 def test_matches_origin_main_on_unchanged_households(year):
-    result = calculate(UNCHANGED_HOUSEHOLDS, year, DIFFERENTIAL_OUTPUTS)
+    households = UNCHANGED_HOUSEHOLDS + unchanged_lone_parents(year)
+    result = calculate(households, year, DIFFERENTIAL_OUTPUTS)
     observed = np.stack([result[name] for name in DIFFERENTIAL_OUTPUTS], axis=1)
     np.testing.assert_allclose(observed, ORIGIN_MAIN[year], atol=0.01, rtol=0)
