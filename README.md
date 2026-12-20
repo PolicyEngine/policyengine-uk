@@ -37,3 +37,5 @@ The primary maintainer for PolicyEngine UK is Nikhil Woodruff, co-founder and CT
 ## Citation
 
 You may cite the source of your analysis as "PolicyEngine UK release #.#.#, author's calculations."
+
+For academic work, please also cite the PolicyEngine JOSS paper ([doi:10.21105/joss.11115](https://doi.org/10.21105/joss.11115)); see [`CITATION.cff`](CITATION.cff) or GitHub's **Cite this repository** button.
