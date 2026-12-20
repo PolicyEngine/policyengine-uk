@@ -392,7 +392,7 @@ programs:
 
   - id: firm_property_transaction_tax
     name: Land transaction taxes (firms)
-    full_name: Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax paid by firms on non-residential land
+    full_name: Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax paid by firms on non-residential land and dwellings
     category: Taxes
     agency: HMRC
     status: partial
@@ -400,7 +400,7 @@ programs:
     variable: firm_property_transaction_tax
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Dwellings bought by firms other than sole traders pay the higher rates for additional dwellings, the Scottish supplement or the Welsh higher rates, with the SDLT company flat rate and non-resident surcharge, on supplied consideration averaged over the number of purchases, from 2016-17 (2018-19 in Wales). Not in household_tax or gov_tax.
 
   - id: insurance_premium_tax
     name: Insurance premium tax
@@ -484,7 +484,7 @@ programs:
     variable: landfill_tax
     parameter_prefix: gov.hmrc.landfill_tax
     verified_start_year: 2015
-    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator. Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018; Scottish landfill tax and Welsh landfill disposals tax are not modelled. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator. Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018, where the scottish_landfill_tax and landfill_disposals_tax entries apply. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
 
   - id: aggregates_levy
     name: Aggregates levy
@@ -496,7 +496,7 @@ programs:
     variable: aggregates_levy
     parameter_prefix: gov.hmrc.aggregates_levy
     verified_start_year: 2015
-    notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Also charged in Scotland until 31 March 2026; from 1 April 2026 the Scottish aggregates tax (not modelled) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Also charged in Scotland until 31 March 2026; from 1 April 2026 the Scottish aggregates tax (the scottish_aggregates_tax entry) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
 
   - id: climate_change_levy
     name: Climate change levy
@@ -544,7 +544,7 @@ programs:
     variable: firm_domestic_top_up_tax
     parameter_prefix: gov.hmrc.pillar_two
     verified_start_year: 2024
-    notes: Firm-level top-up to the 15% minimum rate on supplied UK excess profit (after the substance based income exclusion), for supplied qualifying entities, from accounting periods beginning on or after 31 December 2023. The effective tax rate is supplied too, and defaults to the minimum rate. The multinational top-up tax, including the undertaxed profits rule, the safe harbours and the side-by-side package are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level top-up to the 15% minimum rate on supplied UK excess profit (after the substance based income exclusion), for supplied qualifying entities, from accounting periods beginning on or after 31 December 2023. The effective tax rate is supplied too, and defaults to the minimum rate. The safe harbours and the side-by-side package are not modelled. The multinational top-up tax is the multinational_top_up_tax entry. Not in household_tax or gov_tax.
 
   - id: air_passenger_duty
     name: Air passenger duty
@@ -608,6 +608,95 @@ programs:
     verified_start_year: 2024
     verified_end_year: 2026
     notes: Firm-level duty on supplied cigarette sticks, their retail price value and kilograms of other products the firm releases for consumption; the cigarette minimum excise tax applies at the firm's average price per stick within each fiscal-year segment. Reuses the household rates. The household-side measure is the tobacco_duty entry. Not in household_tax or gov_tax.
+
+  - id: scottish_landfill_tax
+    name: Scottish landfill tax
+    full_name: Scottish Landfill Tax
+    category: Taxes
+    agency: Revenue Scotland
+    status: partial
+    coverage: Scotland
+    variable: scottish_landfill_tax
+    parameter_prefix: gov.revenue_scotland.landfill_tax
+    verified_start_year: 2015
+    verified_end_year: 2027
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator, from 1 April 2015 in place of UK landfill tax. Reuses the landfill tax tonnes inputs. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+
+  - id: landfill_disposals_tax
+    name: Landfill disposals tax
+    full_name: Welsh Landfill Disposals Tax
+    category: Taxes
+    agency: Welsh Government
+    status: partial
+    coverage: Wales
+    variable: landfill_disposals_tax
+    parameter_prefix: gov.wra.landfill_disposals_tax
+    verified_start_year: 2018
+    verified_end_year: 2027
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator, from 1 April 2018 in place of UK landfill tax. Reuses the landfill tax tonnes inputs. The unauthorised disposals rate is not modelled. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+
+  - id: scottish_aggregates_tax
+    name: Scottish aggregates tax
+    full_name: Scottish Aggregates Tax
+    category: Taxes
+    agency: Revenue Scotland
+    status: partial
+    coverage: Scotland
+    variable: scottish_aggregates_tax
+    parameter_prefix: gov.revenue_scotland.aggregates_tax
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: Firm-level tax on supplied tonnes of taxable aggregate at the rate per tonne, from 1 April 2026 in place of the UK aggregates levy. Reuses the aggregates levy tonnes input. Cross-border aggregate is not modelled. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
+
+  - id: multinational_top_up_tax
+    name: Multinational top-up tax
+    full_name: Multinational Top-up Tax (Pillar Two)
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_multinational_top_up_tax
+    parameter_prefix: gov.hmrc.pillar_two
+    verified_start_year: 2024
+    notes: Firm-level top-up to the 15% minimum rate on supplied excess profit of the group's low-taxed territories charged on the firm, for supplied qualifying entities, under the income inclusion rule and, from 2025-26, the undertaxed profits rule. Net of the safe harbours; a minimum rate reform is approximate. Not in household_tax or gov_tax.
+
+  - id: firm_vehicle_excise_duty
+    name: Vehicle excise duty on vans (firms)
+    full_name: Vehicle Excise Duty on light goods vehicles registered to firms
+    category: Taxes
+    agency: DfT
+    status: partial
+    coverage: UK
+    variable: firm_vehicle_excise_duty
+    parameter_prefix: gov.dft.vehicle_excise_duty
+    verified_start_year: 2023
+    verified_end_year: 2027
+    notes: Firm-level duty on a supplied number of vans at the standard light goods vehicle rate. The 1 April 2027 rate is announced, not yet law. Business cars, heavy goods vehicles and the HGV levy are not modelled. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+
+  - id: firm_gambling_duty
+    name: Gambling duties (firms)
+    full_name: Betting and gaming duties paid by operators
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_gambling_duty
+    parameter_prefix: gov.hmrc.gambling_duty
+    verified_start_year: 2024
+    verified_end_year: 2027
+    notes: Firm-level general betting, pool betting, remote gaming, machine games, gaming and lottery duties on supplied profits, net takings, casino yield and ticket sales, at the rates the household side reads and the statutory casino bands. Bingo duty (abolished from 1 April 2026) is not modelled. The household-side measure is the gambling_duty entry. Not in household_tax or gov_tax.
+
+  - id: firm_stamp_tax_on_shares
+    name: Stamp taxes on shares (firms)
+    full_name: Stamp Duty and Stamp Duty Reserve Tax on shares bought by firms
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_stamp_tax_on_shares
+    parameter_prefix: gov.hmrc.stamp_taxes_on_shares
+    verified_start_year: 2015
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. The 1.5% charge is not modelled. Not in household_tax or gov_tax.
 
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)

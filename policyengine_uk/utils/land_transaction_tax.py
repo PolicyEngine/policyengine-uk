@@ -91,3 +91,26 @@ def firm_transaction_tax(
             consideration_tax,
         )
     return n * (consideration_tax + rent_scale.calc(lease_npv / n))
+
+
+def firm_dwelling_transaction_tax(firm, period, purchase, flat_rate=0) -> np.ndarray:
+    """A firm's tax on the dwellings it buys in the year.
+
+    As in ``firm_transaction_tax``, the year's total is split equally between
+    the purchases: tax = n x tax(total / n), where ``purchase`` maps the
+    consideration for one purchase to tax. ``flat_rate`` is charged on the
+    whole of ``firm_residential_flat_rate_consideration``; only Stamp Duty
+    Land Tax has one. Negative inputs count as 0.
+
+    A sole trader is an individual, taxed under other tests and through the
+    household inputs, so it pays 0 here. Every other legal form is charged.
+    """
+    n = max_(firm("firm_n_residential_purchases", period), 1)
+    consideration = max_(firm("firm_residential_consideration", period), 0)
+    flat_rate_consideration = max_(
+        firm("firm_residential_flat_rate_consideration", period), 0
+    )
+    legal_form = firm("firm_legal_form", period)
+    is_sole_trader = legal_form == legal_form.possible_values.SOLE_TRADER
+    tax = n * purchase(consideration / n) + flat_rate * flat_rate_consideration
+    return where(is_sole_trader, 0, tax)

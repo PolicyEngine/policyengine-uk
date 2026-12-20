@@ -8,13 +8,12 @@ Two things reach no household: the casino bands, which household
 side applies to the sum over types of machine and the household side to each
 type. Every input defaults to 0 (premises to 1), so with none supplied every
 duty is 0.
-
-These tests hold whether or not ``firm_gambling_duty`` is in ``firm_tax``.
 """
 
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
@@ -301,3 +300,36 @@ def test_a_traced_simulation_gives_the_same_duties(household_and_firms):
         assert (
             values(traced, duty, 2026)[0] == values(household_and_firms, duty, 2026)[0]
         ), duty
+
+
+class NeutraliseGamblingDuties(Reform):
+    def apply(self):
+        for variable in (*DUTIES, "firm_gambling_duty"):
+            self.neutralize_variable(variable)
+
+
+def test_gambling_duty_is_in_firm_tax_only(remote_gaming_reform):
+    variables = remote_gaming_reform.tax_benefit_system.variables
+    assert "firm_gambling_duty" in variables["firm_tax"].adds
+    assert not set(DUTIES) & set(variables["firm_tax"].adds)
+    for total in ("firm_only_tax", "firm_borne_tax"):
+        assert not {*DUTIES, "firm_gambling_duty"} & set(variables[total].adds)
+
+
+@pytest.mark.parametrize("reform", ("remote_gaming_reform", "bands_reform"))
+def test_a_reform_moves_firm_tax_by_the_change_in_the_duty(reform, request):
+    simulation = request.getfixturevalue(reform)
+    expected = change(simulation, "firm_gambling_duty")
+    assert (expected > 0).any()
+    assert change(simulation, "firm_tax") == pytest.approx(expected, abs=0.1)
+
+
+def test_totals_match_a_system_without_the_duties_when_inputs_are_unset():
+    firms = {
+        "company": {"firm_taxable_trading_profit": {YEAR: 1_000_000}},
+        "sole_trader": {"firm_legal_form": {YEAR: "SOLE_TRADER"}},
+    }
+    with_duties = Simulation(situation={"firms": firms})
+    without = Simulation(situation={"firms": firms}, reform=NeutraliseGamblingDuties)
+    for total in ("firm_tax", "firm_only_tax", "firm_borne_tax"):
+        assert np.array_equal(values(with_duties, total), values(without, total))
