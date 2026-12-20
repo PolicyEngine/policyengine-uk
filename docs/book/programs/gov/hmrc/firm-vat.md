@@ -137,9 +137,9 @@ The model's firm VAT parameters sit under `parameters/gov/hmrc/vat/`:
 
 - `registration/threshold.yaml`: £90,000 from 1 April 2024.
 - `registration/deregistration_threshold.yaml`: £88,000 from 1 April
-  2024. No formula reads it: registration is tested on the year's
-  turnover against the registration threshold, with no deregistration
-  step.
+  2024. `firm_vat_registered` reads it only for a firm flagged
+  `firm_liable_to_be_vat_registered_last_year`, which stays registered
+  while its turnover is above it (VATA 1994 Sch 1 para 4).
 - Rates: the existing `standard_rate.yaml` and `reduced_rate.yaml`.
   Zero-rated supplies need no rate parameter.
 - `flat_rate/`: the flat rate scheme's join and leave thresholds, the
