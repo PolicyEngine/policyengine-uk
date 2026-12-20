@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_other_occupiers,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    joint_tenant_outside_hb_family,
+)
 
 
 class housing_benefit_LHA_additional_bedrooms(Variable):
@@ -68,7 +71,9 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
         own = where(
-            p.overnight_care_beyond_claimant, overnight_care, overnight_care & claimant
+            p.overnight_care_beyond_claimant,
+            overnight_care & ~joint_tenant_outside_hb_family(person, period),
+            overnight_care & claimant,
         )
         others = others * p.overnight_care_beyond_claimant
         overnight_room = benunit.any(own) | (others > 0)
