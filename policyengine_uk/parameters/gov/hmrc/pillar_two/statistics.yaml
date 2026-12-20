@@ -5,16 +5,26 @@ metadata:
 # Read by no rule. Dates are the first calendar year of each fiscal year
 # (2027-01-01 = 2027-28).
 # forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
-# 2031-32, read by no rule: a target for the firm total summed with
-# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# 2031-32, read by no rule: a target from 2027-28, and a sense check in
+# 2026-27, for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one
 # vintage, not outturn. Years before 2026-27 read the 2026-27 value and
-# years after 2031-32 the 2031-32 value.
+# years after 2031-32 the 2031-32 value. No payment was due before June 2026:
+# Table 4.8 gives a 2025-26 outturn of 0. No later outturn was found, so there
+# is no receipts node.
 forecast:
   description: OBR forecast of Pillar 2 receipts, cash, October 2026 EFO.
   domestic_top_up_tax:
     description: OBR forecast of domestic top-up tax receipts, cash, October 2026 EFO.
-    # Compared with firm_domestic_top_up_tax. The multinational top-up tax is a
-    # separate OBR line that the model does not cover.
+    # Compared with firm_domestic_top_up_tax. The multinational top-up tax, which
+    # the model does not cover, is a separate OBR line (£368 million in 2027-28),
+    # and neither is in the "Onshore" corporation tax line.
+    # Cash receipts lag liability by about a year. 2026-27 is the first year of
+    # payment and holds about two years' liability (Table 4.6 of the same workbook
+    # shows £148 million for 2026-27), so it is a sense check, not a target; from
+    # 2027-28 the line is a target. That holds only if the supplied excess profit
+    # is net of the safe harbours and the side-by-side package, which the model
+    # does not apply.
     values:
       2026-01-01: 287_961_484
       2027-01-01: 146_956_429

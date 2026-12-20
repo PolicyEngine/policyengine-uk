@@ -30,8 +30,10 @@ Basis of each line:
 - ``target``: the firm variables should sum to the published total.
 - ``ceiling``: the published total also covers households, so the firm total
   should be at or below it.
-- ``check``: the published total covers more than firms pay (VAT is net
-  receipts of the whole economy), so it is a sense check, not a target.
+- ``check``: the published total does not match what the model computes, so it
+  is a sense check, not a target. Either it covers more than firms pay (VAT is
+  net receipts of the whole economy) or, in a line's ``check_years``, the cash
+  is not one year's liability (domestic top-up tax in 2026-27).
 """
 
 from dataclasses import dataclass
@@ -63,6 +65,10 @@ class Line:
     subtracts: tuple = ()
     basis: str = "target"
     obr_lines: tuple = ()  # Table 4.8 labels the targets are read from
+    check_years: tuple = ()  # years in which the line is only a ``check``
+
+    def basis_in(self, year: int) -> str:
+        return "check" if year in self.check_years else self.basis
 
 
 LINES = {
@@ -84,6 +90,8 @@ LINES = {
         (f"{HMRC}.pillar_two.statistics.forecast.domestic_top_up_tax",),
         ("firm_domestic_top_up_tax",),
         obr_lines=("Pillar 2: Domestic top-up tax",),
+        # First year of payment: about two years' liability in one year's cash.
+        check_years=(2026,),
     ),
     "bank_surcharge": Line(
         (f"{HMRC}.bank_surcharge.statistics.forecast",),
@@ -256,7 +264,7 @@ def firm_receipts_gap(simulation, year: int) -> pd.DataFrame:
         rows.append(
             dict(
                 line=name,
-                basis=line.basis,
+                basis=line.basis_in(year),
                 target=published,
                 model=model,
                 gap=published - model,
@@ -320,6 +328,47 @@ def test_air_passenger_duty_target_leaves_out_scotland_from_2027():
     ):
         difference = abs(target(line, year) / 1e6 - outside)
         assert difference < scottish / 4, year
+
+
+# OBR October 2026 EFO, receipts Table 4.6, £ billion, 2026-27 to 2031-32: the
+# domestic top-up tax part of the onshore corporation tax forecast. The table
+# does not name its basis. Not in the committed fixture, so pinned here by hand.
+DOMESTIC_TOP_UP_TAX_TABLE_46_BN = (
+    0.14763964646427485,
+    0.15223883703675026,
+    0.15963319923546263,
+    0.16649005620442234,
+    0.17359968771915887,
+    0.18122608166317486,
+)
+
+
+def test_domestic_top_up_tax_is_a_target_from_2027():
+    # Groups with calendar-year periods pay for 2024 by 30 June 2026 and for 2025
+    # by 31 March 2027, both in 2026-27. So that year's cash is about twice one
+    # year's liability, and each later year's is close to the year before's.
+    line = LINES["domestic_top_up_tax"]
+    assert [line.basis_in(year) for year in FORECAST_YEARS] == ["check"] + [
+        "target"
+    ] * 5
+    one_year = [value * 1e9 for value in DOMESTIC_TOP_UP_TAX_TABLE_46_BN]
+    assert target(line, 2026) == pytest.approx(2 * one_year[0], rel=0.05)
+    for year, year_before in zip(range(2027, 2032), one_year):
+        assert target(line, year) == pytest.approx(year_before, rel=0.05), year
+
+
+def test_pillar_two_lines_are_outside_the_onshore_line():
+    # The four parts add up to the corporation tax line, so the onshore target
+    # holds no top-up tax, and the multinational top-up tax, which the model does
+    # not cover, is in no target.
+    multinational = "Pillar 2: Multinational top-up tax"
+    parts = ("Onshore", "Pillar 2: Domestic top-up tax", multinational, "Offshore")
+    for column in range(7):
+        assert sum(T48[part][column] for part in parts) == pytest.approx(
+            T48["Corporation tax"][column], abs=1e-6
+        )
+    assert T48[multinational][2] == pytest.approx(0.3676, abs=1e-4)
+    assert not any(multinational in line.obr_lines for line in LINES.values())
 
 
 def test_every_target_is_a_referenced_statistic_outside_the_economy():
