@@ -226,6 +226,11 @@ def _restrict(branch, positions) -> bool:
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
                 storage._arrays[storage_key] = values[kept]
+            omissions = getattr(holder, "_split_omissions", None)
+            if omissions:
+                holder._split_omissions = {
+                    slot: missing[kept] for slot, missing in omissions.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)

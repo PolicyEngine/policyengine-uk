@@ -1,10 +1,17 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import lower_bound, upper_bound
+from policyengine_uk.utils.single_precision import exact_pence, lower_bound, upper_bound
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     joint_liability_part,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    direct_rent_weights,
+    hb_tenant_other_than_householder,
+)
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
 )
 
 
@@ -61,10 +68,15 @@ class non_dependant_normally_resides_with(Variable):
     )
 
 
-def _joint_occupier_families(benunit, period, sharers=None):
-    """CTR supplies the families that share liability after student exclusions."""
+def _joint_occupier_families(benunit, period, *, sharers=None, rent_liable=None):
+    """HB counts families with a tenant, including the head's only if liable
+    (HB reg 3(4)). CTR supplies the other families sharing liability after
+    student exclusions (SI 2012/2885 Sch 1 para 7(5))."""
     head_family = benunit("benunit_contains_household_head", period)
-    if sharers is None:
+    if rent_liable is not None:
+        sharers = rent_liable & ~head_family
+        head_family = rent_liable & head_family
+    elif sharers is None:
         sharers = shares_rent_with_head(benunit, period)
     rent_is_shared = benunit.any(
         benunit.members.household.any(benunit.project(sharers))
@@ -72,20 +84,20 @@ def _joint_occupier_families(benunit, period, sharers=None):
     return head_family, sharers, rent_is_shared
 
 
-def rent_shared_with_another_family(benunit, period):
-    """Whether a family other than the household head's shares the
-    household's rent (liable_for_share_of_household_rent). The head's family
-    is always liable, so the flag on the head's own family means nothing."""
-    _, _, rent_is_shared = _joint_occupier_families(benunit, period)
+def rent_shared_with_another_family(benunit, period, rent_liable=None, *, sharers=None):
+    """Whether another family shares the rent, using the survey flag by default."""
+    _, _, rent_is_shared = _joint_occupier_families(
+        benunit, period, sharers=sharers, rent_liable=rent_liable
+    )
     return rent_is_shared
 
 
-def _joint_occupiers_by_residence(benunit, period, sharers=None):
+def _joint_occupiers_by_residence(benunit, period, *, sharers=None, rent_liable=None):
     """Pairs of (residence value, whether each family is one of the joint
     occupiers a non-dependant with that value normally resides with)."""
     values = NonDependantResidence
     head_family, sharer, rent_is_shared = _joint_occupier_families(
-        benunit, period, sharers
+        benunit, period, sharers=sharers, rent_liable=rent_liable
     )
     return (
         (values.EVERY_JOINT_OCCUPIER, head_family | sharer),
@@ -107,16 +119,6 @@ def outside_joint_occupiers(benunit, period):
     return ~head_family & ~shares_rent_with_head(person.benunit, period)
 
 
-def _household_total_over_families(benunit, period, value, families):
-    """For each family, the household total of a family-level ``value`` over
-    the families marked by ``families``."""
-    person = benunit.members
-    on_head = person("is_benunit_head", period)
-    return benunit.max(
-        person.household.sum(on_head * benunit.project(value * families))
-    )
-
-
 def non_dependants_residing_with(benunit, period, non_dependant):
     """For each family, the sum of ``non_dependant`` (a count or weight for
     each member of a non-dependant family, zero for anyone else) over the
@@ -125,15 +127,22 @@ def non_dependants_residing_with(benunit, period, non_dependant):
     families are never counted."""
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    source = non_dependant * outside_joint_occupiers(benunit, period)
+    # HB reg 3(4). Use the actual tenants even where the head is not
+    # liable. Council Tax Reduction has its own joint occupiers below.
+    liable = benunit.any(person("is_liable_for_household_rent", period))
+    source = non_dependant * ~benunit.project(liable)
     count = 0
-    for value, joint_occupier in _joint_occupiers_by_residence(benunit, period):
+    for value, joint_occupier in _joint_occupiers_by_residence(
+        benunit, period, rent_liable=liable
+    ):
         in_household = benunit.max(person.household.sum(source * (residence == value)))
         count = count + joint_occupier * in_household
     return count
 
 
-def resides_with_every_joint_occupier(benunit, period, sharers=None):
+def resides_with_every_joint_occupier(
+    benunit, period, sharers=None, *, rent_liable=None
+):
     """Whether each person, if a non-dependant, is every joint occupier's:
     a member of a joint occupier's own family (such as an adult son in its
     benefit unit), a member of another family that normally resides with
@@ -147,14 +156,16 @@ def resides_with_every_joint_occupier(benunit, period, sharers=None):
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
     head_family, sharer, rent_is_shared = _joint_occupier_families(
-        benunit, period, sharers
+        benunit, period, sharers=sharers, rent_liable=rent_liable
     )
     return benunit.project(head_family | sharer | ~rent_is_shared) | (
         residence == NonDependantResidence.EVERY_JOINT_OCCUPIER
     )
 
 
-def _deductions_by_residence(benunit, period, deductions, other_only, sharers=None):
+def _deductions_by_residence(
+    benunit, period, deductions, other_only, *, sharers=None, rent_liable=None
+):
     """Pairs of (whether each family is one of the joint occupiers, one amount
     per person that those joint occupiers bear between them), for the
     non-dependants who normally reside with only some of the joint occupiers.
@@ -165,10 +176,12 @@ def _deductions_by_residence(benunit, period, deductions, other_only, sharers=No
     the other joint occupiers alone, even where the person also lives with the
     head."""
     residence = benunit.members.benunit("non_dependant_normally_resides_with", period)
-    source = deductions * ~resides_with_every_joint_occupier(benunit, period, sharers)
+    source = deductions * ~resides_with_every_joint_occupier(
+        benunit, period, sharers=sharers, rent_liable=rent_liable
+    )
     values = NonDependantResidence
     for value, joint_occupier in _joint_occupiers_by_residence(
-        benunit, period, sharers
+        benunit, period, sharers=sharers, rent_liable=rent_liable
     ):
         if value == values.EVERY_JOINT_OCCUPIER:
             continue
@@ -218,7 +231,7 @@ def council_tax_reduction_deductions_by_residence(
         pool = benunit.max(person.household.sum(lodgers))
         total = sharers * joint_liability_part(benunit, period, hosts) * pool
     for joint_occupier, amounts in _deductions_by_residence(
-        benunit, period, deductions, other_only, sharers
+        benunit, period, deductions, other_only, sharers=sharers
     ):
         part = joint_liability_part(benunit, period, benunit.project(joint_occupier))
         pool = benunit.max(person.household.sum(amounts))
@@ -232,28 +245,31 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     _deductions_by_residence), by the joint occupiers' shares of the rent (HB
     reg 74(5)).
 
-    A non-dependant of every joint occupier is split by
-    share_of_household_rent. For one of only some of them, each family's part
-    is its share over the shares of all of those, or its people liable for the
-    rent over theirs where those shares sum to zero. Round each family's part
-    of each non-dependant's deduction to the nearest penny a week, half up,
-    before adding them."""
+    Use the claimants' rent over all payments by the joint occupiers
+    the non-dependant lives with. Without a breakdown use family shares,
+    or the numbers liable where those shares sum to zero. Round each part
+    to the nearest penny a week, half up, before adding them."""
     person = benunit.members
     share = benunit("share_of_household_rent", period)
-    every = resides_with_every_joint_occupier(benunit, period)
+    liable = person("is_liable_for_household_rent", period)
+    tenant_family = benunit.any(liable)
+    every = resides_with_every_joint_occupier(
+        benunit, period, rent_liable=tenant_family
+    )
     # The shares are 32-bit numbers. Use the most they allow, so as not to
     # round an exact half penny down.
-    parts = [(deductions * every, min_(upper_bound(share), 1) * (share > 0))]
-    liable = person("is_liable_for_household_rent", period)
+    parts = [
+        (deductions * every, min_(upper_bound(share), 1) * (share > 0), tenant_family)
+    ]
     for joint_occupier, amounts in _deductions_by_residence(
-        benunit, period, deductions, other_only
+        benunit, period, deductions, 0, rent_liable=tenant_family
     ):
-        share_of_joint_occupiers = _household_total_over_families(
-            benunit, period, share, joint_occupier
+        share_of_joint_occupiers = household_total_over_families(
+            benunit, share, joint_occupier
         )
         weight = where(share_of_joint_occupiers > 0, share, benunit.sum(liable))
-        others = _household_total_over_families(
-            benunit, period, lower_bound(weight), joint_occupier
+        others = household_total_over_families(
+            benunit, lower_bound(weight), joint_occupier
         ) - joint_occupier * lower_bound(weight)
         borne = (share_of_joint_occupiers > 0) | (
             _liable_people(benunit, liable, joint_occupier) > 0
@@ -261,7 +277,43 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         # The most the family's part can be: its highest weight beside the
         # lowest of the others'.
         highest = upper_bound(weight) / where(borne, upper_bound(weight) + others, 1)
-        parts.append((amounts, joint_occupier * borne * (weight > 0) * highest))
+        parts.append(
+            (amounts, joint_occupier * borne * (weight > 0) * highest, joint_occupier)
+        )
+    # HB reg 74(5). A tenant outside the claim still contributes to
+    # the denominator. Keep the rents in pence until the weekly charge
+    # has been multiplied by the claimant's payment.
+    claim, family, complete, weights = direct_rent_weights(benunit, period)
+
+    def payment_share(amounts, fraction, occupiers):
+        total = household_total_over_families(benunit, family, occupiers)
+        known = complete & (total > 0)
+        return (
+            amounts,
+            where(known, claim * occupiers, fraction * claim),
+            where(known, total, max_(family, 1)),
+        )
+
+    parts = [payment_share(*part) for part in parts]
+    if other_only.any():
+        # HB regs 3(2)(e)(i) and 74(5). Exclude the host and their partner,
+        # but keep the rent of every other tenant, even outside a claim.
+        other = hb_tenant_other_than_householder(person, period, claimants_only=False)
+        claimant = person("is_claimant_or_partner", period)
+        bill = benunit.household("rent", period)
+        # Multiply in 64 bits and recover each rent to the nearest penny.
+        # A 32-bit product can move a half penny below the rounding threshold.
+        rent = where(
+            bill > 0, np.rint(share.astype(np.float64) * exact_pence(bill)), share
+        )
+
+        def payment(tenants):
+            weight = benunit.sum(weights * tenants)
+            return where(complete, weight, rent * weight / max_(family, 1))
+
+        total = household_total_over_families(benunit, payment(other), tenant_family)
+        part = payment(other & claimant)
+        parts.append((other_only, part, where(total > 0, total, 1)))
     return _sum_of_rounded_shares(benunit, parts)
 
 
@@ -269,21 +321,26 @@ def _sum_of_rounded_shares(benunit, parts):
     """Each family's share of each person's amounts, to the nearest penny a
     week, added up in 64 bits.
 
-    ``parts`` pairs one annual amount per person with the share of it each
-    family bears. A person's amounts are for one deduction, so add their
+    Each part gives an annual amount per person and the numerator and
+    denominator of each family's share. For one deduction, add the
     shares before rounding. A family that bears a whole deduction has nothing
     apportioned, so its amount is not rounded."""
     household = benunit.members.household
     position = household.members_position
     total = np.zeros(benunit.count)
-    for place in np.unique(position[sum(amounts != 0 for amounts, _ in parts) > 0]):
-        whole, weekly_pence, apportioned = 0, 0, False
-        for amounts, share in parts:
+    for place in np.unique(position[sum(amounts != 0 for amounts, _, _ in parts) > 0]):
+        whole, numerator, denominator, apportioned = 0, 0, 1, False
+        for amounts, part, total_rent in parts:
             amount = benunit.max(household.sum(where(position == place, amounts, 0)))
-            whole = whole + amount * share
-            weekly_pence = weekly_pence + _weekly_pence(amount) * share
-            apportioned = apportioned | ((amount > 0) & (share > 0) & (share < 1))
-        rounded = np.floor(weekly_pence + 0.5) * WEEKS_IN_YEAR / 100
+            whole = whole + amount * (part == total_rent)
+            divisor = where(amount > 0, total_rent, 1)
+            numerator = numerator * divisor + _weekly_pence(amount) * part * denominator
+            denominator = denominator * divisor
+            apportioned = apportioned | (
+                (amount > 0) & (part > 0) & (part < total_rent)
+            )
+        pence = np.floor_divide(2 * numerator + denominator, 2 * denominator)
+        rounded = pence * WEEKS_IN_YEAR / 100
         total = total + where(apportioned, rounded, whole)
     return total
 
