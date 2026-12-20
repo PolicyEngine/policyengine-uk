@@ -1,5 +1,6 @@
 description: Stamp Duty Land Tax rate HMRC charges on the whole price when a company, a partnership with a company member or a collective investment scheme buys a dwelling above the Schedule 4A threshold and no relief applies. Only the firm variable firm_residential_stamp_duty_land_tax reads it.
 values:
+  0000-01-01: 0
   2012-03-21:
     value: 0.15
     metadata:

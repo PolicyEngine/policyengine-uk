@@ -2,7 +2,8 @@
 
 The devolved landfill and aggregates taxes, the multinational top-up tax,
 van duty and the stamp taxes on shares are terms of ``firm_tax`` and
-``firm_only_tax``. Gambling duties are in ``firm_tax`` only, since household
+``firm_only_tax``, as are the land transaction taxes on dwellings, through
+``firm_property_transaction_tax``. Gambling duties are in ``firm_tax`` only, since household
 ``gambling_duty`` taxes the same money. With the new inputs unset, every total
 is what it was before these taxes were added.
 """
