@@ -1,0 +1,1 @@
+Firm auto-enrolment: documented that the earnings trigger is applied only through the supplied pay split, so a reform to it changes nothing unless the split is measured again, and pinned that behaviour in a test. The large-headcount employer cost tests now use absolute error margins.
