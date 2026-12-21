@@ -122,10 +122,10 @@ class stocks_and_shares_isa_countable_capital(Variable):
         # bound, missing, and bounded_holdings then leaves finite balances
         # of nil or more unchanged.
         stored = household(part, period)
+        # At zero the spacing is the smallest subnormal by definition.
+        with np.errstate(under="ignore", invalid="ignore"):
+            spacing = np.spacing(np.abs(share_like))
         with np.errstate(invalid="ignore"):
-            # Nil and subnormal holdings have a valid subnormal float32 spacing.
-            with np.errstate(under="ignore"):
-                spacing = np.spacing(np.abs(share_like))
             short = where(
                 formula_split(household, period, parameters),
                 backing - stored > spacing,

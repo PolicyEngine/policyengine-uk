@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 
 
 class uc_minimum_income_floor_national_insurance(Variable):
@@ -13,7 +14,9 @@ class uc_minimum_income_floor_national_insurance(Variable):
         "contributions the person would pay if the threshold were their only "
         "earnings: Class 2 and Class 4 on self-employed profits of that "
         "amount, as in DWP's figures, or primary Class 1 on pay of that "
-        "amount where the parameter selects it."
+        "amount where the parameter selects it. For Class 1 the model spreads "
+        "pay evenly across month ends from April to March and uses the "
+        "additional rate in force on each payday."
     )
     definition_period = YEAR
     unit = GBP
@@ -41,11 +44,10 @@ class uc_minimum_income_floor_national_insurance(Variable):
         upper_earnings_limit = (
             class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
         )
+        additional_rate = average_employee_additional_rate(parameters, period)
         employee = class_1.employee_scale.components[1].rate * max_(
             0, min_(threshold, upper_earnings_limit) - primary_threshold
-        ) + class_1.employee_scale.components[2].rate * max_(
-            0, threshold - upper_earnings_limit
-        )
+        ) + additional_rate * max_(0, threshold - upper_earnings_limit)
         # Class 2 and Class 4 on profits equal to the threshold, by the same
         # s.11(2) test and contribution weeks as ni_class_2: from 2022-23
         # profits up to the lower profits threshold are treated as paid.

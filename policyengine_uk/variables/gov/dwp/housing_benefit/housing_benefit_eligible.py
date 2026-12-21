@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
+    claim_share_of_direct_rent,
     householder_housing_claim_allowed,
 )
 
@@ -11,7 +12,7 @@ class housing_benefit_eligible(Variable):
     documentation = (
         "Supplied resident-householder relationship and noncommercial-agreement "
         "facts also bar a claim with no eligible rent under HB reg 9(1)(a) and (b). "
-        "Gross rent and tenure alone do not open that claim. "
+        "The claimant or partner must be liable, even at zero charge. "
         "Whether this family can receive Housing Benefit. A family whose "
         "claimant and any partner have reached the qualifying age for State "
         "Pension Credit can make a new claim, unless DWP moved it to "
@@ -47,6 +48,7 @@ class housing_benefit_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
@@ -143,9 +145,19 @@ class housing_benefit_eligible(Variable):
             hb_capital.pension_age.limit,
             hb_capital.working_age.limit,
         )
+        # Reg 8 covers a tenant even in a rent-free period, and a
+        # claimant or partner liable for board or lodging.
+        liable = (claim_share_of_direct_rent(benunit, period) > 0) | benunit.any(
+            person("is_claimant_or_partner", period)
+            & (
+                person("is_liable_for_household_rent", period)
+                | person("pays_rent_to_householder", period)
+            )
+        )
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting)
+            & liable
             & (capital <= limit)
             & householder_housing_claim_allowed(
                 benunit, period, "housing_benefit_eligible_rent"

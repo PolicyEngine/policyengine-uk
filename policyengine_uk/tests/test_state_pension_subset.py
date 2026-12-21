@@ -23,6 +23,7 @@ def situation():
                 "age": {YEAR: 70},
                 "state_pension_type": {YEAR: "BASIC"},
                 "state_pension_reported": {YEAR: 5_200},
+                "state_pension_split_type": {YEAR: "BASIC"},
                 "state_pension_flat_share": {YEAR: 0},
                 "state_pension_addon_weekly_base": {YEAR: 100},
                 "property_rental_income": {YEAR: 800},

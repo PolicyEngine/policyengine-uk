@@ -73,8 +73,8 @@
     housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
     housing_benefit_has_non_dependant: [true, true, false]
     housing_benefit_LHA_category: [C, C, A]
-    # Reg 74(5): equal shares of the rent, so half of the deduction each.
-    housing_benefit_non_dep_deductions: [500, 500, 0]
+    # Reg 74(5) rounds each half of £19.23 a week up to £9.62.
+    housing_benefit_non_dep_deductions: [500.24, 500.24, 0]
     # CTR Sch 1 para 8(5): equally between the two liable persons.
     council_tax_reduction_non_dep_deductions: [150, 150, 0]
     # UC: Peter counts in John's claim only (Sch 4 para 9(2)(f)).
@@ -234,7 +234,7 @@
     # Four people liable: the couple's share is 2/4, each single sharer's
     # 1/4 (reg 12B(4)), and the deduction follows (reg 74(5)).
     share_of_household_rent: [0.5, 0.25, 0.25, 0]
-    housing_benefit_non_dep_deductions: [500, 250, 250, 0]
+    housing_benefit_non_dep_deductions: [500.24, 250.12, 250.12, 0]
     # CTR: equally between the four liable persons; the applicant couple's
     # family bears one person's part, as for the council tax itself (see
     # council_tax_reduction_joint_liability_share).
@@ -283,7 +283,7 @@
     # deduction (equal shares of the rent between them) and half the CTR
     # deduction; the household head's couple bears none and does not count
     # the friend.
-    housing_benefit_non_dep_deductions: [0, 500, 500, 0]
+    housing_benefit_non_dep_deductions: [0, 500.24, 500.24, 0]
     council_tax_reduction_non_dep_deductions: [0, 150, 150, 0]
     housing_benefit_LHA_allowed_bedrooms: [1, 2, 2, 1]
 
@@ -485,7 +485,7 @@
   output:
     # Reg 74(5): "having regard to ... the proportion of the payments in
     # respect of the dwelling payable by each of them".
-    housing_benefit_non_dep_deductions: [750, 250, 0]
+    housing_benefit_non_dep_deductions: [749.84, 250.12, 0]
 
 - name: A non-dependant of some joint tenants is split by their supplied rent shares
   period: 2026
@@ -525,8 +525,8 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # 0.3 / (0.3 + 0.2) and 0.2 / (0.3 + 0.2) of the deduction.
-    housing_benefit_non_dep_deductions: [0, 600, 400, 0]
+    # 60% and 40% of £19.23 round to £11.54 and £7.69 a week.
+    housing_benefit_non_dep_deductions: [0, 600.08, 399.88, 0]
 
 - name: A sharer with no rent is never its own or the head's non-dependant
   period: 2026
@@ -559,7 +559,7 @@
     housing_benefit_LHA_allowed_bedrooms: [1, 1]
     housing_benefit_LHA_category: [A, A]
 
-- name: Without sharers the CTR deductions keep the previous formula, national and local
+- name: Without sharers only the claiming family bears CTR deductions, national and local
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -592,12 +592,10 @@
   output:
     # The household head's family, the only one that claims
     # (council_tax_reduction_claimant_benunit), has every other family's
-    # deductions: 300 + 200. A family that does not claim bears none under
-    # the national schemes. The local scheme's variable gives every family
-    # every other family's deductions (only the claimant's value is used):
-    # 300 + 200, 200 and 300.
+    # deductions: 300 + 200. A family that does not claim bears none, under
+    # the national and local schemes alike.
     council_tax_reduction_non_dep_deductions: [500, 0, 0]
-    merton_council_tax_reduction_non_dep_deductions: [500, 200, 300]
+    merton_council_tax_reduction_non_dep_deductions: [500, 0, 0]
 
 - name: A non-dependant of only a couple who share the rent with a sharer falls wholly on the couple's CTR claim
   period: 2026
@@ -670,9 +668,9 @@
         tenure_type: RENT_PRIVATELY
   output:
     # The head's family is always liable; the flag matters only for other
-    # families, so this is the no-sharer case and the previous formula holds.
+    # families, so this is the no-sharer case.
     council_tax_reduction_non_dep_deductions: [500, 0, 0]
-    merton_council_tax_reduction_non_dep_deductions: [500, 200, 300]
+    merton_council_tax_reduction_non_dep_deductions: [500, 0, 0]
 
 - name: Without sharers every residence value takes the supplied rent share
   period: 2026
@@ -701,7 +699,7 @@
   output:
     # As for the default value: the household head's family's supplied
     # share of the rent times the deduction.
-    housing_benefit_non_dep_deductions: [600, 0]
+    housing_benefit_non_dep_deductions: [600.08, 0]
 
 - name: A sharer's own adult son is every joint tenant's non-dependant while the head's friend is the head's alone
   period: 2026
@@ -740,11 +738,12 @@
     is_claimant_or_partner: [true, true, false, true]
     # The son is a non-dependant within the sharer's own benefit unit. The
     # input is on a non-dependant's family, not a joint occupier's, so the
-    # deduction formulas keep him as every joint occupier's: half of 400 each
-    # (reg 74(5)) and half of 200 each (CTR Sch 1 para 8(5)). The friend
+    # deduction formulas keep him as every joint occupier's. Each bears
+    # £3.85 a week for HB (reg 74(5)) and half of 200 for CTR (Sch 1 para
+    # 8(5)). The friend
     # resides with the head only, who bears all of 1,000 and of 300 (HBGM A5
     # para 5.622).
-    housing_benefit_non_dep_deductions: [1_200, 200, 0]
+    housing_benefit_non_dep_deductions: [1_200.20, 200.20, 0]
     council_tax_reduction_non_dep_deductions: [400, 100, 0]
     # Size criteria: the head counts the friend; the sharer counts the son,
     # a member of the sharer's own family, and not the friend.
@@ -935,13 +934,12 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # With no rent of its own the sharer's family is not rent-liable, so the
-    # rent-based flag marks the sharer. A joint occupier is still no one's
+    # A zero charge does not end liability. A joint occupier is still no one's
     # non-dependant (reg 3(2)(d)): the head, on the PIP daily living
     # component, meets para 14(2)(a). Both lack exclusive use of
     # self-contained accommodation; the head has the one-bedroom rate (B)
     # all the same, and the sharer the shared accommodation rate (A).
-    is_non_dependant_of_household_head: [false, true]
+    is_non_dependant_of_household_head: [false, false]
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_severe_disability_premium_applies: [true, false]
     housing_benefit_LHA_category: [B, A]

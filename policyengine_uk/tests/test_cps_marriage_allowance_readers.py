@@ -500,7 +500,8 @@ REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
-        "esa_exempt_work_earnings.py": 1,
+        # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
+        "esa_exempt_work_earnings.py": 2,
         # Personal reliefs and provenance for a supplied aggregate's debit.
         "income_tax.py": 2,
         "income_tax_allocation.py": 1,

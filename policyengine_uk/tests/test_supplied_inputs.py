@@ -309,8 +309,7 @@ def assert_supplied(sim, expected):
         assert sim.get_holder(variable)._stores_user_input(period, branch_name)
 
 
-# The model refuses a State Pension split that does not fit the person's
-# report, and this person reports none, so both parts of the split are zero.
+# This person reports no State Pension, so both monetary parts are zero.
 STATE_PENSION_SPLIT = {"state_pension_flat_share", "state_pension_addon_weekly_base"}
 
 

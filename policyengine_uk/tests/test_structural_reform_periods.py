@@ -1489,6 +1489,7 @@ def test_public_reform_replay_preserves_dataset_pension_split(reported_mode):
         dataset[year].person = dataset[year].person.assign(
             age=[70.0, 39.0, 30.0],
             state_pension_type=["NEW", "NONE", "NONE"],
+            state_pension_split_type=["NEW", "NONE", "NONE"],
             state_pension_reported=[5_200.0, 0.0, 0.0],
             state_pension_flat_share=[0.0, 0.0, 0.0],
             state_pension_addon_weekly_base=[100.0, 0.0, 0.0],

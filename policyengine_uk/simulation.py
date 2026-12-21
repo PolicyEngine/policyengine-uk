@@ -121,19 +121,21 @@ from policyengine_uk.utils.supplied_inputs import (
     forget_replaced_model_values,
     keep_population_records,
     model_value_input_records,
-    reads_post_load_input,
-    supplied_store_sequence,
 )
 from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
+    COMPONENTS as PENSION_COMPONENTS,
     FLAT_SHARE,
     SPLIT_CACHE_INPUTS,
-    STATE_PENSION_TYPE_INPUTS,
+    SPLIT_INPUTS,
+    has_reformed_pension_type,
+    record_split_omissions,
 )
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
     STUDENT_LOAN_TAKE_UP,
     calculation,
+    calculation_in_flight,
     check_boolean_input,
     check_draw_answer,
     check_new_draw_input,
@@ -197,6 +199,7 @@ class _InputKeyLog(set):
     This set also adds each key to the logs of operations recording writes
     to its variable or to the whole simulation.
 
+    An accepted pension amount replaces any row omissions in a situation.
     Each accepted capital gains input also records its origin. A copy or
     pickle of the registry is a plain set. A deep copy binds its own callback
     when it next accesses the record.
@@ -590,6 +593,7 @@ class Simulation(CoreSimulation):
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
+        self._update_split_exports()
         self._cgt_warning_enabled = True
         from policyengine_uk.scenarios.uc_reform import warn_shadowed_lcwra_reform
 
@@ -668,9 +672,41 @@ class Simulation(CoreSimulation):
         finally:
             if linked is not None:
                 system.simulation = linked
+        self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
         if getattr(self, "baseline", None) is not None:
             self.changed_from_baseline = True
+
+    def _update_split_exports(self):
+        """Keep a reform's export exclusions local to this simulation."""
+        dataset = getattr(self, "dataset", None)
+        if isinstance(dataset, UKSingleYearDataset):
+            years = {int(dataset.time_period): dataset}
+        elif isinstance(dataset, UKMultiYearDataset):
+            years = dataset.datasets
+        else:
+            return
+        for year, single in years.items():
+            if not all(name in single._person for name in SPLIT_INPUTS):
+                continue
+            excluded = any(
+                self.tax_benefit_system.variables[name].is_neutralized
+                or self._abolished(name, period_(year))
+                for name in SPLIT_INPUTS
+            )
+            if single._split_excluded == excluded:
+                continue
+            # Year objects and tables can be shared with the baseline,
+            # other branches and the dataset cache. Keep the raw tables.
+            single = copy.copy(single)
+            single._split_excluded = excluded
+            if isinstance(dataset, UKSingleYearDataset):
+                self.dataset = single
+            else:
+                if self.dataset is dataset:
+                    self.dataset = copy.copy(dataset)
+                    self.dataset.datasets = years.copy()
+                self.dataset.datasets[year] = single
 
     def drop_computed_arrays(self) -> int:
         """Drop every calculated value, as core does, and mark a built
@@ -685,30 +721,15 @@ class Simulation(CoreSimulation):
         return dropped
 
     def _invalidate_and_rebind_dataset_inputs(self) -> None:
-        dataset_inputs = getattr(self, "_state_pension_dataset_inputs", None)
-        if dataset_inputs:
-            # Core gives replayed inputs new sequence numbers. Carry forward
-            # only the dataset stores that still hold the original inputs.
-            replayed = [
-                key
-                for key, sequence in dataset_inputs.items()
-                if supplied_store_sequence(self, key) == sequence
-            ]
         result = super()._invalidate_all_caches()
-        if dataset_inputs:
-            self._state_pension_dataset_inputs = {
-                key: sequence
-                for key in replayed
-                if (sequence := supplied_store_sequence(self, key)) is not None
-            }
         self.__dict__.pop("_state_pension_split_decisions", None)
         if not self.read_only:
             self._forget_cgt_default_records()
         return result
 
     def _refresh_calculated_values(self) -> None:
-        self.__dict__.pop("_state_pension_split_decisions", None)
         drop_calculated_values(self)
+        self.__dict__.pop("_state_pension_split_decisions", None)
         self._external_input_change_pending = False
 
     @property
@@ -726,7 +747,7 @@ class Simulation(CoreSimulation):
     def _user_input_keys(self, keys) -> None:
         if keys is not None:
             logs = _input_key_logs.get(id(self), ())
-            keys = _InputKeyLog(keys, logs, self._record_cgt_input)
+            keys = _InputKeyLog(keys, logs, self._record_input)
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter
@@ -1247,6 +1268,10 @@ class Simulation(CoreSimulation):
         self.drop_computed_arrays()
 
     def delete_arrays(self, variable: str, period: Period = None) -> None:
+        # Core removes the keys of inputs actually deleted, including on
+        # branches. Deleting just a calculated value leaves the count intact.
+        inputs = getattr(self, "_user_input_keys", None) or ()
+        input_count = len(inputs)
         refresh = False
         if (
             variable in SPLIT_CACHE_INPUTS
@@ -1264,7 +1289,11 @@ class Simulation(CoreSimulation):
         try:
             super().delete_arrays(variable, period)
         finally:
-            if holder is not None and stored_before != holder._stored_keys():
+            # A reformed type can depend on any input. During a calculation
+            # keep the narrower rule above, including on marginal-rate branches.
+            if (holder is not None and stored_before != holder._stored_keys()) or (
+                len(inputs) < input_count and not calculation_in_flight()
+            ):
                 self._external_input_change_pending = True
         # Explicit deletion retires ownership even when the inactive view
         # currently holds genuine absence at that physical slot.
@@ -1296,7 +1325,11 @@ class Simulation(CoreSimulation):
     def _has_split_input_to_refresh(self) -> bool:
         """Check replay keys when deletion may affect the pension split."""
         branches = _visible_branch_names(self)
-        years = getattr(self.dataset, "years", None)
+        # During conversion a Core Dataset interprets unknown attributes as
+        # requests to load columns. Only UK multi-year data fix the data year.
+        years = (
+            self.dataset.years if isinstance(self.dataset, UKMultiYearDataset) else None
+        )
         data_period = period_(min(years)) if years else None
         return any(
             name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
@@ -1375,7 +1408,7 @@ class Simulation(CoreSimulation):
             # never over a value calculated from an earlier state.
             check_new_draw_input(self, variable_name)
         elif variable_name == STUDENT_LOAN_TAKE_UP:
-            # Before core casts the values: a missing value would load as True.
+            # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
@@ -1384,8 +1417,8 @@ class Simulation(CoreSimulation):
         records = model_value_input_records(self, variable_name)
         # This depth covers every calculate call, including nongains
         # variables. A formula can write to a new branch whose own depth is
-        # zero while an ancestor is calculating. Core already invalidates
-        # that branch's affected dependencies; keep its unrelated caches.
+        # zero while an ancestor is calculating. Core tracks formula reads,
+        # but the pension split also depends on which inputs are stored.
         # Direct edits with every ancestor idle must refresh dependent values
         # before the next outermost calculation.
         calculation = self
@@ -1396,12 +1429,17 @@ class Simulation(CoreSimulation):
         external = (
             getattr(self, "input_variables", None) is not None and calculation is None
         )
-        refresh_branch_split = (
-            calculation is not None
-            and calculation is not self
-            and variable_name in STATE_PENSION_TYPE_INPUTS
-            and getattr(self, "_state_pension_dataset_inputs", None) is not None
-            and bool(getattr(self, "_state_pension_split_decisions", None))
+        branch_input = calculation is not self and variable_name in SPLIT_CACHE_INPUTS
+        refresh_split = calculation is not None and (
+            variable_name in SPLIT_INPUTS
+            or (
+                (
+                    branch_input
+                    or variable_name in PENSION_COMPONENTS
+                    or has_reformed_pension_type(self)
+                )
+                and self._has_split_input_to_refresh()
+            )
         )
         stored = set()
         failures = []
@@ -1420,7 +1458,7 @@ class Simulation(CoreSimulation):
         try:
             recording = (
                 self._record_stored_inputs()
-                if external or refresh_branch_split
+                if external or refresh_split
                 else nullcontext(stored)
             )
             with recording as stored:
@@ -1435,16 +1473,13 @@ class Simulation(CoreSimulation):
         except BaseException as error:
             remember_failure(error)
         try:
-            if external and stored:
+            if stored and refresh_split:
+                # The split inspects stores without calling their formulas.
+                # Core cannot see those dependencies. Clear calculated
+                # consumers too, before another read or clone in this formula.
+                self._refresh_calculated_values()
+            elif stored:
                 self._external_input_change_pending = True
-            elif refresh_branch_split and stored:
-                data_period = period_(min(self.dataset.years))
-                if any(
-                    key[2] == data_period for key in stored
-                ) and reads_post_load_input(self, variable_name, data_period):
-                    # Even an equal write can change which split applies. Refresh
-                    # the branch before its next calculation within the parent.
-                    self._external_input_change_pending = True
         except BaseException as error:
             remember_failure(error)
         try:
@@ -1690,9 +1725,18 @@ class Simulation(CoreSimulation):
             "projection_fingerprint": None,
         }
 
-    def _record_cgt_input(
+    def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+            # An accepted array write supplies every row, even for an
+            # unchanged zero. Clones share the old mapping until a write.
+            holder = self.get_holder(variable)
+            omissions = getattr(holder, "_split_omissions", None)
+            if omissions and (branch, period) in omissions:
+                holder._split_omissions = omissions.copy()
+                del holder._split_omissions[branch, period]
+            return
         if variable not in CGT_DATASET_INPUTS:
             return
         holder = self.get_holder(variable)
@@ -2151,25 +2195,16 @@ class Simulation(CoreSimulation):
         # must not be promoted to supplied inputs for export or reform replay.
         split_names = (
             SPLIT_CACHE_INPUTS & self.tax_benefit_system.variables.keys()
-            if decisions
+            if decisions or self._has_split_input_to_refresh()
             else set()
         )
-        for name in split_names:
-            holder = self.get_holder(name)
-            for storage in (holder._memory_storage, holder._disk_storage):
-                if storage is not None:
-                    storage.drop_computed()
-        if split_names and getattr(self, "_fast_cache", None):
-            self._fast_cache = {
-                key: value
-                for key, value in self._fast_cache.items()
-                if key[0] not in split_names
-            }
         for variable in self.tax_benefit_system.variables:
             if variable not in retained and variable not in split_names:
                 self.delete_arrays(variable)
         drop_calculated_years(
-            self, retained.intersection(self.tax_benefit_system.variables) - split_names
+            self,
+            retained.intersection(self.tax_benefit_system.variables) | split_names,
+            keep_overrides=split_names,
         )
         self._external_input_change_pending = False
 
@@ -2229,6 +2264,7 @@ class Simulation(CoreSimulation):
             # Building from a situation or dataset can calculate values;
             # recompute them under the rebuilt parameters.
             self._invalidate_all_caches()
+            self._update_split_exports()
 
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.
@@ -2245,11 +2281,12 @@ class Simulation(CoreSimulation):
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
+        record_split_omissions(self.persons, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
-            self, fiscal_year=self.default_input_period
+            self, fiscal_year=self.default_input_period, _for_rebuild=True
         )
         # The snapshot calculates each supplied input variable at the default
         # input year. A capital gains input supplied only for later years
@@ -2385,8 +2422,6 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
-        # The remaining writes also come from the frame's columns.
-        self._state_pension_dataset_inputs = None
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -2434,7 +2469,6 @@ class Simulation(CoreSimulation):
             gross_mode = incoming_gross
         if gross_mode:
             translate_stored_savings(to_gross=False)
-        self._record_state_pension_dataset_inputs()
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False
@@ -2586,6 +2620,7 @@ class Simulation(CoreSimulation):
             fiscal_year=first_time_period,
             energy_price_basis=energy_price_basis,
             savings_income_projection=savings_income_projection,
+            _for_rebuild=True,
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
         for year in multi_year_dataset.years:
@@ -2692,20 +2727,6 @@ class Simulation(CoreSimulation):
                             variable, period_(year), self._cgt_unknown_record()
                         )
 
-        self._record_state_pension_dataset_inputs()
-
-    def _record_state_pension_dataset_inputs(self) -> None:
-        """Remember which data-year type and age inputs came from the loader."""
-        data_period = period_(min(self.dataset.years))
-        keys = (
-            (name, self.branch_name, data_period) for name in STATE_PENSION_TYPE_INPUTS
-        )
-        self._state_pension_dataset_inputs = {
-            key: sequence
-            for key in keys
-            if (sequence := supplied_store_sequence(self, key)) is not None
-        }
-
     def _start_new_population(self, built_from_dataset: bool) -> None:
         """Record the new population's source, and drop what the simulation
         cached for the previous one, so rebuilding in place (e.g. a clone)
@@ -2715,7 +2736,6 @@ class Simulation(CoreSimulation):
         self._reported_benefit_observers = []
         self._reported_benefit_observer_error = None
         self.built_from_dataset = built_from_dataset
-        self.__dict__.pop("_state_pension_dataset_inputs", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
