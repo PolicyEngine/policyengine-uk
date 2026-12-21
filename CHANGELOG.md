@@ -1,3 +1,10 @@
+## [3.11.0] - 2026-12-21
+
+### Added
+
+- Added optional household main-home land values with explicit supplied flags, regional fallback and house-price projection, without adding to wealth or means-tested capital.
+
+
 ## [3.10.0] - 2026-12-21
 
 ### Added
