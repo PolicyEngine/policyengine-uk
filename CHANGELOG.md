@@ -1,3 +1,10 @@
+## [3.11.1] - 2026-12-21
+
+### Changed
+
+- `drop_computed_arrays` on a branch that shares its parent's tax-benefit system marks it as changed from current law only where its parent is marked. A run without a reform no longer works out Universal Credit on its current-law simulation from the temporary branches its formulas make, and its own values do not change. In such a run, a Universal Credit award that exists only at the inputs set on such a branch now carries debt deductions after the branch's values are dropped.
+
+
 ## [3.11.0] - 2026-12-21
 
 ### Added
