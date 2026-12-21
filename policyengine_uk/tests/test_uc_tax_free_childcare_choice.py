@@ -284,6 +284,7 @@ def test_a_reform_applied_to_a_branch_is_still_compared_after_dropping_its_value
     branch.drop_computed_arrays()
     assert branch.tax_benefit_system is simulation.tax_benefit_system
     assert not simulation.changed_from_baseline
+    assert branch.changed_from_baseline
     assert branch.calculate("household_net_income", YEAR)[0] == pytest.approx(
         102_453.65, abs=0.01
     )
