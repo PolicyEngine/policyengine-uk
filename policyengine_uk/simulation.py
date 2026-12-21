@@ -574,9 +574,9 @@ class Simulation(CoreSimulation):
         # with a reform, whose baseline is a separate current-law simulation,
         # or was changed after it was built (apply_reform,
         # drop_computed_arrays), when its baseline is the copy made here.
-        # Branches copy it. A branch made with the same tax-benefit system
-        # takes its parent's value again when its computed arrays are dropped,
-        # unless it is marked already.
+        # Branches copy it. Dropping the computed arrays of a branch made with
+        # the same tax-benefit system marks it only where its parent is marked,
+        # and never clears a mark.
         self.changed_from_baseline = scenario is not None
         self.baseline.changed_from_baseline = False
         self.baseline._cgt_warning_enabled = False
