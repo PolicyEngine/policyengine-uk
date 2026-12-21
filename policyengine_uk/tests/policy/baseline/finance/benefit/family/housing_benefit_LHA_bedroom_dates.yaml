@@ -407,6 +407,8 @@
     housing_benefit: 4806.88
 
 # Native placement and raw DLA inputs preserve commencement coverage.
+# These annual cases sample policy on 30 April, so 2016 is before
+# the 20 February 2017 NI commencement and 2017 is after it.
 - name: A Northern Ireland carer aged 70 with a looked-after child has one bedroom in 2016
   period: 2016
   input:
