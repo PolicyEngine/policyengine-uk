@@ -31,7 +31,10 @@ class council_tax_reduction_liable_person(Variable):
         "with a qualified disregard. Unknown interests preserve the legacy "
         "inference; unknown primary categories prevent unproved removal. "
         "Other countries and explicit final-liability inputs retain their "
-        "existing treatment."
+        "existing treatment. "
+        "From 1 April 2026, the Welsh partner exception in section 9(2A)(b) "
+        "refers to section 6(4C)'s Welsh disregard test; that separate test is "
+        "outside this England-only implementation."
     )
     definition_period = YEAR
     reference = (
