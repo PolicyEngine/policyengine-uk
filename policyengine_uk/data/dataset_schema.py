@@ -431,13 +431,17 @@ class UKSingleYearDataset:
                 entity_dfs["person"][name] = value
 
         # The firm table, only for a simulation with firms: one row per firm,
-        # in the population's order, with every firm input core recorded for
-        # the year. A value a firm's formula gives stays missing, so that
-        # loading the table runs the formula again.
+        # in the population's order, with every firm input as of the year,
+        # including one given for an earlier year that carries to it. A value
+        # a firm's formula gives stays missing, so that loading the table runs
+        # the formula again. Core also writes later years' inputs as
+        # <variable>__<period> columns; this table is for one year, so they
+        # are left out.
         firm = None
         firm_population = getattr(simulation, "populations", {}).get("firm")
         if firm_population is not None and firm_population.count > 0:
-            firm = simulation.to_entity_dataframe("firm", fiscal_year)
+            firm = simulation.to_entity_dataframe("firm", fiscal_year, projected=True)
+            firm = firm.drop(columns=[col for col in firm.columns if "__" in str(col)])
             if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
                 # A situation names its firms; a dataset numbers them.
                 firm["firm_id"] = np.arange(firm_population.count)
