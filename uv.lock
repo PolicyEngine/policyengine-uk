@@ -2196,7 +2196,7 @@ wheels = [
 [[package]]
 name = "policyengine-core"
 version = "3.49.22"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/PolicyEngine/policyengine-core?rev=dfe6c1fa4843f69d5cdd52f9ffbc09c47c9ca5a0#dfe6c1fa4843f69d5cdd52f9ffbc09c47c9ca5a0" }
 dependencies = [
     { name = "dpath" },
     { name = "h5py" },
@@ -2215,10 +2215,6 @@ dependencies = [
     { name = "sortedcontainers" },
     { name = "standard-imghdr" },
     { name = "wheel" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/af/76/dee0a0d308cf06326367e39191548eb0b7bd1dabeedbfccc6ee085dd8240/policyengine_core-3.49.22.tar.gz", hash = "sha256:eef2e9d7682cdbfc39bf3f8ffdd6b7779914e28aaaab9cef439dc855ed291331", size = 1389590, upload-time = "2026-12-18T02:13:55.161Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/a9/2e503627ae0020358cf0e9f435c6309bc7246a3c4ade9570f2a9a0757159/policyengine_core-3.49.22-py3-none-any.whl", hash = "sha256:03d90a6f522b01ada6cb55a55da50f3858b422e0b9859899ac55791f9f5643dd", size = 456640, upload-time = "2026-12-18T02:13:53.684Z" },
 ]
 
 [[package]]
@@ -2259,7 +2255,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", specifier = ">=3.49.22" },
+    { name = "policyengine-core", git = "https://github.com/PolicyEngine/policyengine-core?rev=dfe6c1fa4843f69d5cdd52f9ffbc09c47c9ca5a0" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },
