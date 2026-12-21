@@ -1,3 +1,39 @@
+## [3.9.0] - 2026-12-21
+
+### Removed
+
+- Removed the variables `baseline_ctc_entitlement`, `baseline_wtc_entitlement`, `housing_benefit_baseline_entitlement` and `is_uc_entitled_baseline`. No formula read them. Each returned the current-law value of `ctc_entitlement`, `wtc_entitlement`, `housing_benefit_entitlement` or `is_uc_entitled`; calculate those variables on a current-law simulation instead. With no current-law simulation to compare with, the last three returned 1 or true, not the family's own value.
+
+
+## [3.8.9] - 2026-12-21
+
+### Changed
+
+- Reduced the number of households used to compare income tax when deciding Marriage Allowance elections.
+
+
+## [3.8.8] - 2026-12-19
+
+### Fixed
+
+- Added swap space, a parallel-only memory watchdog that stops one side before the runner runs out of memory, and a 345-minute time limit to the Aggregate impact workflow so overlapping measurement peaks no longer cancel the job without a result.
+
+
+## [3.8.7] - 2026-12-18
+
+### Fixed
+
+- Corrected the earnings disregard and the tax and National Insurance deducted from self-employed profit for working-age Council Tax Reduction applicants without Universal Credit in Newham from 2023–24 and in Merton and Kingston upon Thames from 2025–26.
+- Fixed the income-related ESA limit for mixed-age couples by counting the claimant's and partner's student income and excluding children's income. The model treats grants and loans as ordinary maintenance support, spreads grants over their payment period and assumes the reported loan is the maximum available (zero if unreported). It spreads loans over 43 benefit weeks from 1 September in a continuing course year and assumes no postgraduate loan, assessed contribution, covenant income or other income used to assess support.
+
+
+## [3.8.6] - 2026-12-18
+
+### Fixed
+
+- Legacy means tests now use actual tax for households without earnings and either supplied assessment for households with wages but no trade. Housing Benefit and pensioner Council Tax Reduction calculate the tax on excluded income using the same earnings assumptions throughout each comparison.
+
+
 ## [3.8.5] - 2026-12-18
 
 ### Changed

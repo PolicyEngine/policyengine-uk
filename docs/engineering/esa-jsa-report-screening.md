@@ -23,11 +23,22 @@ the reports of working-age families unchanged
 ([Welfare Reform Act 2007 section 4](https://www.legislation.gov.uk/ukpga/2007/5/section/4)
 and [Schedule 1 paragraph 6](https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6)).
 
-Two cases keep the screened report less tariff income, without the shortfall
-limit. If either member has a positive education grant or student loan, the
-annual inputs do not show which amounts count or the weeks they cover
-([ESA Regulations 2008, regulations 131 to 137](https://www.legislation.gov.uk/uksi/2008/794/regulation/131)).
-If a paid claimant has a directly entered work exemption, the model cannot
+The limit counts each partner's ordinary maintenance support and excludes
+children's income ([ESA Regulations 2008, regulation 83](https://www.legislation.gov.uk/uksi/2008/794/regulation/83)).
+The model assumes each student reports the maximum loan available, so a
+zero report means no loan is available. It assumes no postgraduate loan,
+assessed contribution, covenant income or other income used to assess support.
+Without a loan, the student deducts the allowances for travel, books and
+equipment from the grant spread over its payment period
+([regulation 132](https://www.legislation.gov.uk/uksi/2008/794/regulation/132)).
+With a loan, the grant counts in full. The model deducts those costs from
+the loan and disregards £10 for each of 43 benefit weeks. It assumes a
+continuing year with the first benefit week starting on 1 September and
+counts complete weeks ending by 30 June
+([regulation 137](https://www.legislation.gov.uk/uksi/2008/794/regulation/137)).
+
+A paid claimant with a directly entered work exemption keeps the screened
+report less tariff income without the shortfall limit. The model cannot
 distinguish councillor earnings from other exempt work. Councillor earnings
 share a £20 weekly disregard under [Schedule 7 paragraph 7](https://www.legislation.gov.uk/uksi/2008/794/schedule/7)
 because councillor duties fall under [regulation 40(2)(a)](https://www.legislation.gov.uk/uksi/2008/794/regulation/40).
