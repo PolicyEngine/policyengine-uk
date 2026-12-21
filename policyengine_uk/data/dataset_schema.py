@@ -516,20 +516,19 @@ class UKSingleYearDataset:
                 entity_dfs["person"][name] = value
 
         # The firm table, only for a simulation with firms: one row per firm,
-        # in the population's order, with every firm input core recorded for
-        # the year. A value a firm's formula gives stays missing, so that
-        # loading the table runs the formula again. A simulation whose firm
-        # table loaded once exports the table as of this year (the values
-        # core grew to it, and later years' inputs as <variable>__<period>),
-        # declared to load once for this year.
+        # in the population's order, with every firm input as of the year,
+        # including one given for an earlier year that grows or carries to
+        # it. A value a firm's formula gives stays missing, so that loading
+        # the table runs the formula again. A simulation whose firm table
+        # loaded once exports the table declared to load once for this year,
+        # with later years' inputs as <variable>__<period> columns. Otherwise
+        # the table is for this year alone, and those columns are left out.
         firm = None
         firm_projection = None
         firm_population = getattr(simulation, "populations", {}).get("firm")
         if firm_population is not None and firm_population.count > 0:
             loaded_once = getattr(simulation, "_firm_projection", None) is not None
-            firm = simulation.to_entity_dataframe(
-                "firm", fiscal_year, projected=loaded_once
-            )
+            firm = simulation.to_entity_dataframe("firm", fiscal_year, projected=True)
             if loaded_once:
                 source = simulation._firm_projection
                 firm_projection = {
@@ -539,6 +538,10 @@ class UKSingleYearDataset:
                         "source_data_year", source["data_year"]
                     ),
                 }
+            else:
+                firm = firm.drop(
+                    columns=[col for col in firm.columns if "__" in str(col)]
+                )
             if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
                 # A situation names its firms; a dataset numbers them.
                 firm["firm_id"] = np.arange(firm_population.count)

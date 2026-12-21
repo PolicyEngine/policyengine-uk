@@ -1,6 +1,6 @@
 # The firm entity and the code that reads policyengine-core internals,
 # tested against policyengine-core's root-populations branch
-# (PolicyEngine/policyengine-core#786) for this proof.
+# (PolicyEngine/policyengine-core#786) until a core release includes it.
 #
 # Firm is a core root entity (is_root=True): core gives it its population,
 # situations, tables, partial inputs and subsampling, and policyengine-uk
@@ -8,7 +8,7 @@
 # Simulation and Holder attributes (as on main), so a core change can still
 # break it; this job runs those tests on the core under test.
 #
-# It is not a required check: a red run means core master has moved, not that
+# It is not a required check: a red run means #786's branch has moved, not that
 # the pull request is wrong. The core version gate
 # (tests/code_health/test_core_version_gate.py) is left out, because it fails
 # by design on any core it has not qualified. It runs on pull requests that
