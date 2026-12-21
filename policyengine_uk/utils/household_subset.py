@@ -176,6 +176,10 @@ def _restricted_branch(simulation, name, positions, made, memo):
     made."""
     if id(simulation) in memo:
         return memo[id(simulation)]
+    # Alternate reported-benefit input arrays live outside holders that
+    # _restrict slices; fall back to the whole simulation when present.
+    if getattr(simulation, "_reported_benefit_inputs", None):
+        return None
     if any(
         holder._disk_storage is not None
         for population in simulation.populations.values()
@@ -219,6 +223,11 @@ def _restrict(branch, positions) -> bool:
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
                 storage._arrays[storage_key] = values[kept]
+            omissions = getattr(holder, "_split_omissions", None)
+            if omissions:
+                holder._split_omissions = {
+                    slot: missing[kept] for slot, missing in omissions.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
@@ -245,7 +254,32 @@ def _restrict(branch, positions) -> bool:
     return True
 
 
+def _release_branch(branch) -> None:
+    """Release a dropped branch and any remaining child branches."""
+    for child in list(getattr(branch, "branches", {}).values()):
+        _release_branch(child)
+    if hasattr(branch, "branches"):
+        branch.branches.clear()
+    for population in branch.populations.values():
+        population._holders.clear()
+    if hasattr(branch, "_fast_cache"):
+        branch._fast_cache = {}
+    if hasattr(branch, "_model_values"):
+        branch._model_values = {}
+    branch.__dict__.pop(WHOLE_POPULATION, None)
+
+
 def _drop(made) -> None:
-    """Drop the branches made for a subset, the latest first."""
+    """Drop the branches made for a subset, the latest first, and release
+    their copied arrays immediately.
+
+    policyengine-core records each created branch in active calculations,
+    which keeps the branch object alive until the outer calculation ends.
+    Clearing the popped branch's holders (and any remaining child branches)
+    prevents sliced copies of large microsimulation arrays from remaining
+    pinned in memory.
+    """
     for simulation, name in reversed(made):
-        simulation.branches.pop(name, None)
+        branch = simulation.branches.pop(name, None)
+        if branch is not None:
+            _release_branch(branch)

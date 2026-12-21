@@ -1,10 +1,13 @@
 """Two claims on one bill, for every combination of liable people."""
 
+from fractions import Fraction
 from functools import cache
 from itertools import product
+from math import floor
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 from hypothesis import example, given, settings, strategies as st
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
@@ -68,6 +71,14 @@ def test_claimant_rent_is_bounded_by_the_bill_and_independent_of_order():
 @cache
 def property_system():
     return CountryTaxBenefitSystem()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_property_system():
+    # The system keeps its last simulation alive. Drop it once this
+    # module's tests are done, instead of for the rest of the test process.
+    yield
+    property_system.cache_clear()
 
 
 def shared_home(people, families, rent=RENT):
@@ -287,3 +298,42 @@ def test_shared_deductions_follow_personal_rents(payments, working):
     )
     rounding = sum(pence * bill - part for pence, part in zip(rounded, parts))
     assert round(sum(deductions) * 100 / 52) * bill == charge * bill + rounding
+
+
+@settings(max_examples=16, deadline=None)
+@given(payments=st.lists(st.integers(1, 30_000), min_size=3, max_size=3))
+@example(payments=[9_370, 6_369, 3_001])
+def test_commercial_lodger_deduction_by_rent_share(payments):
+    # HB regs 3(2)(e)(i) and 74(2)(b), (5). Sam pays A, so only B and C
+    # share the weekly deduction for earnings of £12,480 ÷ 52 = £240.
+    bill = sum(payments)
+    people, families = {}, {}
+    for name, rent in zip(("a", "b", "c"), payments):
+        people[name] = dict(
+            age=40, is_household_head=name == "a", is_liable_for_household_rent=True
+        )
+        families[name] = (
+            [name],
+            dict(
+                share_of_household_rent=rent / bill,
+                liable_for_share_of_household_rent=name != "a",
+            ),
+        )
+    people["sam"] = dict(
+        age=30,
+        is_liable_for_household_rent=False,
+        rent_paid_as_lodger=2_000,
+        householder_rent_agreement_type="COMMERCIAL",
+        weekly_hours=20,
+        employment_income=12_480,
+    )
+    families["sam"] = (["sam"], {})
+    sim = shared_home(people, families, bill)
+    deductions = sim.calculate("housing_benefit_non_dep_deductions", YEAR)
+    shared = sum(payments[1:])
+    weekly_pence = [
+        floor(Fraction(4_685 * rent, shared) + Fraction(1, 2)) for rent in payments[1:]
+    ]
+    np.testing.assert_allclose(
+        deductions, np.array([0, *weekly_pence, 0]) * 52 / 100, rtol=0, atol=0.005
+    )

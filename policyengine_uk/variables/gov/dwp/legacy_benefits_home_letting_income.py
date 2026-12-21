@@ -25,8 +25,11 @@ def pays_disregarded_rent_to_head(benunit, period, *, housing_benefit=False):
         non_dependant = person("is_non_dependant_of_household_head", period)
         disregarded = non_dependant & hb_excluded_householder_rent(person, period)
     else:
-        # Welsh reg 9(3)(a) and Sch 9 para 25. A relative who pays
-        # the applicant can be a CTR non-dependant even on the tenancy.
+        # England's Default Scheme (SI 2012/2886 Sch para 9(3)(a), Sch 8
+        # para 25), Scotland's working-age scheme to March 2022 (SSI
+        # 2012/303 reg 3(3)(a), Sch 4 para 24) and Wales (WSI 2013/3029
+        # reg 9(3)(a), Sch 9 para 25). A relative who pays the applicant
+        # can be a CTR non-dependant even on the tenancy.
         disregarded = (
             in_other_non_liable_family(person, period)
             & disallowed_householder_rent(person, period)

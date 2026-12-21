@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     householder_rent_pence,
     household_total_over_families,
@@ -134,9 +137,7 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
         claimant = person("is_claimant_or_partner", period)
         liable = liable | (claimant & person.benunit.any(claimant & liable))
     else:
-        sharer = person.benunit(
-            "liable_for_share_of_household_rent", period
-        ) & ~person.benunit("benunit_contains_household_head", period)
+        sharer = shares_rent_with_head(person.benunit, period)
     return (
         commercial(person, period)
         & known
@@ -272,23 +273,22 @@ def _lodging_rent(benunit, period, gross, uc_listed):
         return 0, 0
     landlord_rent, personal = householder_rent_pence(benunit, period)
     total = benunit.sum(personal * payer)
-    # HB regs 8 and 12B(4), UC reg 25. The outstanding balance of a
-    # lodging agreement belongs to that agreement before direct rent is
-    # apportioned. A separate family bill can sit beside another adult's
-    # lodging payment.
+    # HB regs 8 and 12B(4), UC reg 25. A payment identifies the payer
+    # even when the agreement type is unknown. Reserve the tenant family's
+    # landlord rent and treat the whole balance as lodging, including arrears.
+    # A family outside the tenancy can owe its own bill alongside another
+    # adult's lodging payment.
     tenant = benunit.any(person("is_liable_for_household_rent", period)) | (
         benunit("share_of_household_rent", period) > 0
     )
-    agreement = person("householder_rent_agreement_type", period)
-    known = agreement != agreement.possible_values.UNKNOWN
-    balance_due = where(
-        tenant,
-        benunit.any(payer & known),
-        benunit.any(payer & person("is_claimant_or_partner", period)),
-    )
+    balance_due = tenant | benunit.any(payer & person("is_claimant_or_partner", period))
     excess = max_(0, exact_pence(gross) - landlord_rent) * benunit.any(payer)
     lodging = where(balance_due | (total == 0), max_(total, excess), total)
     lodging = min_(gross, lodging / 100)
+    # The household head's own family owes no lodging. A member's payment
+    # to the head is the head's income, and the caller takes it off the
+    # family's rent as `internal`.
+    lodging = where(benunit("benunit_contains_household_head", period), 0, lodging)
     if uc_listed is not None:
         allowed = uc_listed & ~uc_disallowed_householder_rent(person, period)
     else:

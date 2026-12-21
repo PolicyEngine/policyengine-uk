@@ -235,6 +235,32 @@
     housing_benefit_eligible_rent: [5_200, 10_400]
     uc_eligible_rent: [5_200, 10_400]
 
+- name: A joint tenant part-pays her resident sister without a recorded agreement type
+  period: 2026
+  input:
+    <<: *part_paid
+    people:
+      a: *first_tenant
+      b: &part_payer {age: 40, is_liable_for_household_rent: true, rent_paid_as_lodger: 2_600, householder_relationship: CLOSE_RELATIVE}
+  output:
+    # HB reg 12B(4) and UC Sch 4 para 35(4) give each tenant £10,400 ÷ 2.
+    # HB reg 9(1)(b) and UC Sch 2 para 5 exclude £2,600 paid and £2,600 owed.
+    housing_benefit_eligible_rent: [5_200, 5_200]
+    uc_eligible_rent: [5_200, 5_200]
+
+- name: A joint tenant part-pays an unrelated tenant without a recorded agreement type
+  period: 2026
+  input:
+    <<: *part_paid
+    people:
+      a: *first_tenant
+      b: {<<: *part_payer, householder_relationship: NOT_CLOSE_RELATIVE}
+  output:
+    # HB regs 8 and 12B(4), UC reg 25 and Sch 4 para 35(4). Both owe £5,200
+    # to the council. B also owes £2,600 paid + £2,600 unpaid for lodging.
+    housing_benefit_eligible_rent: [5_200, 10_400]
+    uc_eligible_rent: [5_200, 10_400]
+
 - name: A commercial lodger lives with a joint tenant outside both claims
   period: 2026
   absolute_error_margin: 0.01
@@ -258,13 +284,13 @@
 - name: A commercial lodger's weekly deduction ends in half a penny for both other tenants
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &shared_lodger
     people:
       a: *first_tenant
       b: &tenant {age: 40, is_liable_for_household_rent: true}
       c: *tenant
       sam: {age: 30, is_liable_for_household_rent: false, rent_paid_as_lodger: 2_000, householder_rent_agreement_type: COMMERCIAL, employment_income: 12_480, weekly_hours: 20}
-    benunits:
+    benunits: &lodger_families
       first: {members: [a], share_of_household_rent: 0.5}
       second: {members: [b], liable_for_share_of_household_rent: true, share_of_household_rent: 0.12652081109925292}
       third: {members: [c], liable_for_share_of_household_rent: true, share_of_household_rent: 0.37347918890074705}
@@ -276,6 +302,21 @@
     # 4,685p × (2,371 or 6,999) ÷ 9,370 gives 1,185.5p or 3,499.5p.
     # Round each up before multiplying by 52.
     housing_benefit_non_dep_deductions: [0, 616.72, 1_820, 0]
+
+- name: A commercial lodger's deduction is split between rents of £6,369 and £3,001
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_lodger
+    benunits:
+      <<: *lodger_families
+      second: {members: [b], liable_for_share_of_household_rent: true, share_of_household_rent: 0.3398612593383138}
+      third: {members: [c], liable_for_share_of_household_rent: true, share_of_household_rent: 0.16013874066168624}
+  output:
+    # HB regs 3(2)(e)(i) and 74(2)(b), (5). Sam pays A, leaving B and C.
+    # 4,685p × (6,369 or 3,001) ÷ 9,370 gives 3,184.5p or 1,500.5p.
+    # Round each up to a penny and multiply by 52.
+    housing_benefit_non_dep_deductions: [0, 1_656.20, 780.52, 0]
 
 - name: A commercial classification alone does not cap a Maidstone council tenancy
   period: 2026
@@ -294,3 +335,32 @@
     # under the lodging agreement, so the private rent cap does not apply.
     pays_rent_to_householder: [false, false]
     uc_housing_costs_element: [12_000.04, 12_000.04]
+
+- name: A household head's son in her own benefit unit pays her board without a recorded agreement type
+  period: 2026
+  input: &boarding_son
+    people:
+      h: {age: 45, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+      s: &son {age: 25, is_claimant_or_partner: false, pays_rent_to_householder: true, rent_paid_as_boarder: 2_600, householder_relationship: PARENT}
+    benunits:
+      family: {members: [h, s]}
+    households:
+      home: {members: [h, s], tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
+  output:
+    # HB regs 8(1)(a) and 12(1)(a), UC reg 25(2)(a) and (3). H is liable
+    # for £12,000 of rent to the council. Her son's board is her income,
+    # not a payment she is liable to make.
+    housing_benefit_eligible_rent: 12_000
+    uc_eligible_rent: 12_000
+
+- name: The same son pays his mother board under a commercial agreement
+  period: 2026
+  input:
+    <<: *boarding_son
+    people:
+      h: {age: 45, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+      s: {<<: *son, householder_rent_agreement_type: COMMERCIAL}
+  output:
+    # The agreement type doesn't change who owes the council.
+    housing_benefit_eligible_rent: 12_000
+    uc_eligible_rent: 12_000
