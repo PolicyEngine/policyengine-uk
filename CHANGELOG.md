@@ -1,3 +1,10 @@
+## [3.8.9] - 2026-12-21
+
+### Changed
+
+- Reduced the number of households used to compare income tax when deciding Marriage Allowance elections.
+
+
 ## [3.8.8] - 2026-12-19
 
 ### Fixed
