@@ -63,7 +63,12 @@ class housing_benefit_severe_disability_premium(Variable):
         "when both qualifying members have attributable carers. Council Tax "
         "Reduction and Pension Credit retain "
         "their separate rules. Hospital facts are caller-adjudicated annual "
-        "snapshots; no hospital duration or within-year proration is calculated."
+        "snapshots; no hospital duration or within-year proration is calculated. "
+        "Working-age Housing Benefit hospital deeming remains unmodelled by this "
+        "component. Dataset population of the three hospital-state inputs is "
+        "outside this component. These inputs default to false; if they are "
+        "unpopulated, the shared assessment is retained. Callers must supply "
+        "adjudicated hospital facts to exercise these rules."
     )
     definition_period = YEAR
     unit = GBP
