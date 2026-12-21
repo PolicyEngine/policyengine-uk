@@ -18,7 +18,7 @@ from policyengine_uk.utils.state_pension import (
     split_amount_rows,
     supplied_split_input,
 )
-from policyengine_uk.utils.supplied_inputs import firm_input_mask, supplied_input
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -34,6 +34,7 @@ from policyengine_uk.data.savings_income_projection import (
     uniform_savings_income_projection,
     validate_savings_income_projection,
 )
+from policyengine_uk.utils.entity_ids import FIRM_ID_VARIABLE
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
@@ -44,11 +45,6 @@ from policyengine_uk.data.isa_income import (
     simulation_contract,
     validate_contract,
 )
-
-
-def has_formula(variable) -> bool:
-    """Whether ``variable`` is calculated where no value is supplied."""
-    return bool(variable.formulas or variable.adds or variable.subtracts)
 
 
 def _storable(firm: pd.DataFrame) -> pd.DataFrame:
@@ -371,8 +367,11 @@ class UKSingleYearDataset:
     def validate(self, tax_benefit_system=None):
         """Check the tables hold no NaNs and the firm table, if any, gives
         only firm variables (or columns naming no variable, which loading
-        skips). A firm variable with a formula may hold NaNs: loading runs
-        the formula for those firms. ``tax_benefit_system`` defaults to the
+        skips). A firm variable's column may hold NaNs, which mark the firms
+        that do not supply it: loading runs the formula for those firms, or
+        without one gives them the default and records them as not supplied
+        (core's ``set_inputs_from_table``), as ``from_simulation`` writes
+        them. ``firm_id`` may not. ``tax_benefit_system`` defaults to the
         baseline system."""
         # Check for NaNs in the tables
         for df in self.tables:
@@ -389,7 +388,7 @@ class UKSingleYearDataset:
         variables = tax_benefit_system.variables
         for col in self._firm.columns:
             if self._firm[col].isna().any() and not (
-                col in variables and has_formula(variables[col])
+                col in variables and col != FIRM_ID_VARIABLE
             ):
                 raise ValueError(f"Column '{col}' contains NaN values.")
 
@@ -432,36 +431,15 @@ class UKSingleYearDataset:
                 entity_dfs["person"][name] = value
 
         # The firm table, only for a simulation with firms: one row per firm,
-        # in the population's order, with every firm input.
+        # in the population's order, with every firm input core recorded for
+        # the year. A value a firm's formula gives stays missing, so that
+        # loading the table runs the formula again.
         firm = None
         firm_population = getattr(simulation, "populations", {}).get("firm")
         if firm_population is not None and firm_population.count > 0:
-            firm_variables = [
-                variable
-                for variable in simulation.input_variables
-                if simulation.tax_benefit_system.variables[variable].entity.key
-                == "firm"
-            ]
-            partly_supplied = simulation._partial_formula_inputs()
-            firm_columns = {}
-            for variable in firm_variables:
-                if variable not in partly_supplied:
-                    firm_columns[variable] = np.asarray(
-                        simulation.calculate(variable, fiscal_year)
-                    )
-                    continue
-                # Leave a value that a firm's formula gives missing, so that
-                # loading the table runs the formula again.
-                supplied = firm_input_mask(
-                    simulation, variable, period_(str(fiscal_year))
-                )
-                if supplied.any():
-                    values = np.asarray(simulation.calculate(variable, fiscal_year))
-                    firm_columns[variable] = np.where(
-                        supplied, values.astype(float), np.nan
-                    )
-            firm = pd.DataFrame(firm_columns)
-            if "firm_id" not in firm.columns:
+            firm = simulation.to_entity_dataframe("firm", fiscal_year)
+            if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
+                # A situation names its firms; a dataset numbers them.
                 firm["firm_id"] = np.arange(firm_population.count)
 
         dataset = UKSingleYearDataset(
