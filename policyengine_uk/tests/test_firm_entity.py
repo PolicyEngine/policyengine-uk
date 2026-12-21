@@ -826,9 +826,9 @@ def test_an_export_for_a_later_year_keeps_inputs_given_for_an_earlier_one():
         ]
         assert exported.firm["firm_paybill"].tolist() == [1_000_000, 40_000]
         assert exported.firm["firm_turnover"].tolist() == turnover
-    # The 2025 table, loaded as 2025 data, gives 2025's results.
-    assert YEAR == 2025
-    exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=YEAR)
+    # The 2025 table, loaded as 2025 data (tables() is for 2025), gives
+    # 2025's results.
+    exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2025)
     loaded = Microsimulation(dataset=tables(exported.firm.assign(firm_weight=1.0)))
     for name in ("firm_paybill", "firm_turnover", "firm_vat_registered"):
-        assert firm_values(loaded, name) == firm_values(simulation, name)
+        assert firm_values(loaded, name, 2025) == firm_values(simulation, name, 2025)
