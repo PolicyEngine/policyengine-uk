@@ -213,6 +213,31 @@ def test_a_missing_rate_takes_the_minimum_rate_and_0_15_does_not():
     )
 
 
+def test_none_takes_the_minimum_rate_and_leaving_the_rate_out_takes_0():
+    """Three firms in scope with 1bn of excess profit, in one situation. One
+    supplies 10%: (15% - 10%) x 1bn = 50m. One gives None, so its rate is the
+    minimum rate and there is no top-up. One leaves the rate out while
+    another firm supplies it, so it takes the default, 0%: 15% x 1bn =
+    150m."""
+    in_scope = {
+        "firm_pillar_two_in_scope": {YEAR: True},
+        "firm_pillar_two_excess_profit": {YEAR: 1_000_000_000},
+    }
+    rate = "firm_pillar_two_effective_tax_rate"
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "supplied": {**in_scope, rate: {YEAR: 0.1}},
+                "unknown": {**in_scope, rate: {YEAR: None}},
+                "left_out": in_scope,
+            }
+        }
+    )
+    assert values(simulation, TAX) == pytest.approx(
+        [50_000_000, 0, 150_000_000], abs=20
+    )
+
+
 def test_commencement_turns_the_tax_on_from_2024():
     situation = {
         "firms": {
