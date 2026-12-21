@@ -122,6 +122,26 @@ def other_income_deductions(person, period, parameters):
     return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
 
 
+def student_income(person, period, rules):
+    """Annual maintenance grant and loan income under ESA regs 132 and 137."""
+    # Assume ordinary maintenance support, no assessed contribution, covenant
+    # income or postgraduate loan, and no other income used to assess support
+    # (reg 141). The reported loan is the maximum available, including zero
+    # when none is reported (reg 137(4) and (5)).
+    grant = person("education_grants", period)
+    loan = person("student_loans", period)
+    expenses = rules.travel + rules.books_and_equipment
+    # Reg 132(3) and (4) spread the grant over its payment period. Only a
+    # student without a loan deducts expenses from the grant. Otherwise reg
+    # 137(6) deducts them from the loan before the weekly disregard in (3).
+    disregard = rules.loan_weeks * rules.weekly_loan_disregard
+    return where(
+        loan > 0,
+        grant + max_(0, loan - expenses - disregard),
+        max_(0, grant - expenses),
+    )
+
+
 def other_income(family, period, parameters, couple):
     """Annual non-earnings income of the claimant and partner (regs 83, 104–105)."""
     p = parameters(period)
@@ -155,9 +175,13 @@ def other_income(family, period, parameters, couple):
         )
         * couple
     )
+    limits = p.gov.dwp.ESA.income
+    # Reg 83(1) and (2) count the partner's income and exclude a child's.
+    receipts += family.sum(
+        student_income(person, period, limits.student_income) * couple
+    )
     # Schedule 8 paras 17 and 39. The data combine war disablement pensions
     # and guaranteed income payments in afcs. Apply one disregard to that sum.
-    limits = p.gov.dwp.ESA.income
     disregard = limits.war_and_widow_disregard * WEEKS_IN_YEAR
     ignored = family.empty_array()
     for source in ("afcs", "war_widows_pension", "widowed_parents_allowance"):
@@ -193,8 +217,9 @@ class esa_income_mixed_age_limit(Variable):
         "45(4) otherwise. Where both could apply, this gives the smaller "
         "disregard. Positive miscellaneous "
         "receipts are assumed countable, including annuities. "
-        "The model leaves the cap off if either member has a positive "
-        "education grant or student loan (regulations 131 to 137), or if "
+        "The model treats grants and loans as maintenance support and assumes "
+        "the reported loan is the maximum available over 43 benefit weeks "
+        "(regulations 132 and 137). The model leaves the cap off if "
         "the paid claimant has a directly entered work exemption. The work "
         "input cannot distinguish councillor earnings under regulation "
         "40(2)(a) from other exempt work. "
