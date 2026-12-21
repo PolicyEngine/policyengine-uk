@@ -429,9 +429,7 @@ def prior_year_firms(**firms) -> dict:
     variables = {variable for inputs in situation.values() for variable in inputs}
     for variable in variables:
         years = {
-            year
-            for inputs in situation.values()
-            for year in inputs.get(variable, {})
+            year for inputs in situation.values() for year in inputs.get(variable, {})
         }
         for inputs in situation.values():
             given = inputs.get(variable, {})
