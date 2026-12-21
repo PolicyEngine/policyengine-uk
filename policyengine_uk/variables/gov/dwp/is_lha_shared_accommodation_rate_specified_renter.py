@@ -45,7 +45,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
             "uc_member_of_couple_claims_as_single_person", period
         )
         other_member = other_member_of_single_claim(person, period)
-        renter = person("is_claimant_or_partner", period) & ~other_member
+        renter = person("is_uc_assessed_claimant", period) & ~other_member
         renter_age = benunit.max(where(renter, person("age", period), -np.inf))
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence

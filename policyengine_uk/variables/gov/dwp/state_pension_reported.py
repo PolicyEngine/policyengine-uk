@@ -17,13 +17,9 @@ class state_pension_reported(Variable):
         "additional State Pension or a protected payment. The data year is "
         "the year the report was observed: the dataset's first year, or the "
         "simulated year in a simulation without a dataset. A dataset can "
-        "supply the data-year split instead (state_pension_flat_share and "
-        "state_pension_addon_weekly_base). The model then uses it only for a "
-        "person over State Pension age in the data year whose BASIC or NEW "
-        "type stays the same, only in a year in which the model's own "
-        "formulas give every component and no reform abolishes one, and only "
-        "when the data-year type and age checks documented on state_pension_flat_share "
-        "and state_pension_addon_weekly_base pass."
+        "supply state_pension_flat_share, state_pension_addon_weekly_base "
+        "and state_pension_split_type for that year. See state_pension_flat_share "
+        "for how the model checks the split against each person's type and report."
     )
     definition_period = YEAR
     unit = GBP

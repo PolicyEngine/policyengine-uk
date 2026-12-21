@@ -29,6 +29,8 @@ import importlib.metadata
 import re
 from pathlib import Path
 
+import pytest
+
 from policyengine_uk.utils.stored_draws import QUALIFIED_CORE_VERSIONS
 
 PACKAGE = Path(__file__).resolve().parents[2]
@@ -50,7 +52,9 @@ def locked_core_version(lock_text: str) -> str:
 
 
 def resolver_floor(pyproject_text: str) -> str:
-    match = re.search(r'"policyengine-core>=([^",;\s]+)"', pyproject_text)
+    match = re.search(
+        r'"policyengine-core>=([^",;\s]+)(?:,<[^",;\s]+)?"', pyproject_text
+    )
     assert match, "pyproject.toml declares no policyengine-core floor."
     return match.group(1)
 
@@ -108,9 +112,10 @@ def test_the_resolver_floor_is_the_one_qualified_version():
     )
 
 
-def test_the_floor_parser_reads_the_core_requirement():
+@pytest.mark.parametrize("cap", ["", ",<3.40"])
+def test_the_floor_parser_reads_the_core_requirement(cap):
     pyproject = (
         'dependencies = [\n    "policyengine-core-extra>=9.9.9",\n'
-        '    "policyengine-core>=3.34.3",\n]\n'
+        f'    "policyengine-core>=3.34.3{cap}",\n]\n'
     )
     assert resolver_floor(pyproject) == "3.34.3"

@@ -18,10 +18,17 @@ identify, and the rest stay at zero.
 | `DVOprValR8_sum` | `other_property_value` | Other real estate with unspecified geography and property type |
 
 The data producer combines second homes and buy-to-let before exporting
-`other_residential_property_value`. There is no additional buy-to-let model
-input to add to an aggregate, benefit-capital list or purchase calculation.
-The associated `other_residential_property_secured_debt` likewise combines
-their identified secured debt.
+`other_residential_property_value`. The associated
+`other_residential_property_secured_debt` likewise combines their identified
+secured debt.
+
+A producer can also export the buy-to-let part alone as
+`buy_to_let_property_value`, for analysis that needs the let share of
+residential property. No formula reads it. It is not an input to add to an
+aggregate, benefit-capital list or purchase calculation:
+`other_residential_property_value` already includes it, so adding it would
+count let property twice. Its value should not exceed
+`other_residential_property_value`; the model does not check this.
 
 The [WAS round-8 derived-variable specification](https://doc.ukdataservice.ac.uk/doc/7215/mrdoc/excel/7215_property_dv_spec_r8.xlsx),
 worksheet `DV_Spec_Property_R8`, defines `DVPropertyR8` as the sum of all
@@ -88,7 +95,12 @@ using the YAML map. Stored annual inputs take precedence over formula and
 fallback calculations.
 
 Current `main_residence_value` and `other_residential_property_value` use the
-model's annual OBR house-price index in both routes. Non-residential property
+model's annual OBR house-price index in both routes, and so does
+`buy_to_let_property_value`. Dataset projection moves all three from the
+observed year by one cumulative index ratio (`RESIDENTIAL_PROPERTY_INPUTS` in
+`policyengine_uk/data/economic_assumptions.py`), so the buy-to-let part keeps
+its share of `other_residential_property_value` and stays within it in every
+projected year. Non-residential property
 and direct UK land retain GDP-per-capita uprating. The property-component
 change preserves these existing choices; the historical specification's
 blanket GDP treatment for residential inputs is obsolete. Each projected
