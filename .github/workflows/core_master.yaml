@@ -1,15 +1,14 @@
 # The firm entity and the code that reads policyengine-core internals,
-# tested against core's default branch, master.
+# tested against policyengine-core's root-populations branch
+# (PolicyEngine/policyengine-core#786) until a core release includes it.
 #
-# policyengine-uk gives the firm entity a root population by replacing core's
-# TaxBenefitSystem.instantiate_entities and Simulation.clone, imports core's
-# private _branch_clone, and reads private Simulation and Holder attributes in
-# simulation.py. A core release that renames any of them would break
-# `import policyengine_uk` for every user. pyproject.toml caps core below the
-# next minor version, and this job runs the tests that use those internals on
-# core's master, so a rename shows here before a release reaches the cap.
+# Firm is a core root entity (is_root=True): core gives it its population,
+# situations, tables, partial inputs and subsampling, and policyengine-uk
+# replaces no core method for it. The household side still reads private
+# Simulation and Holder attributes (as on main), so a core change can still
+# break it; this job runs those tests on the core under test.
 #
-# It is not a required check: a red run means core master has moved, not that
+# It is not a required check: a red run means #786's branch has moved, not that
 # the pull request is wrong. The core version gate
 # (tests/code_health/test_core_version_gate.py) is left out, because it fails
 # by design on any core it has not qualified. It runs on pull requests that
@@ -35,7 +34,7 @@ concurrency:
 
 jobs:
   Core-Master:
-    name: Firm and core-internals tests on policyengine-core master
+    name: Firm and core-internals tests on policyengine-core root-populations
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -45,11 +44,11 @@ jobs:
         uses: actions/checkout@v6
       - name: Install the locked environment
         uses: ./.github/actions/test-environment
-      - name: Install policyengine-core from master
+      - name: Install policyengine-core from the root-populations branch
         run: |
           set -euo pipefail
           uv pip install --python .venv/bin/python \
-            "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@master"
+            "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@root-populations"
           python -c "import importlib.metadata as m; print('policyengine-core', m.version('policyengine-core'))"
       - name: Smoke-import
         run: python -c "import policyengine_uk; print('import OK')"
@@ -59,7 +58,7 @@ jobs:
           policyengine_uk/tests/test_firm_entity.py
           policyengine_uk/tests/test_firm_incidence.py
           policyengine_uk/tests/test_firm_regression_gate.py
-          policyengine_uk/tests/test_firm_yaml_guard.py
+          policyengine_uk/tests/test_firm_yaml_blocks.py
           policyengine_uk/tests/test_entity_ids.py
           policyengine_uk/tests/test_subsample.py
           policyengine_uk/tests/test_input_dataframe_export.py
