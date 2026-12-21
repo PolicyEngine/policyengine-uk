@@ -377,22 +377,11 @@ def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
 def firm_input_mask(simulation, variable_name: str, period: Period) -> np.ndarray:
     """Which firms ``variable_name`` was supplied for, as an input for exactly
     ``period``: not a default, a value carried over from an earlier year or a
-    formula's. One firm can supply a variable that another leaves out, which
-    ``Simulation._partial_firm_inputs`` records; a plain policyengine-core
-    simulation has no such record."""
-    period = periods.period(period)
-    partial = getattr(simulation, "_partial_firm_inputs", {}).get(
-        (variable_name, period)
+    formula's. One firm can supply a variable that another leaves to its
+    formula: core's ``Population.supplied`` says which."""
+    return simulation.populations["firm"].supplied(
+        variable_name, periods.period(period)
     )
-    if partial is not None:
-        return partial[0].copy()
-    firm = simulation.populations["firm"]
-    holder = firm.get_holder(variable_name)
-    supplied = any(
-        holder._is_input(period, branch_name)
-        for branch_name in _visible_branch_names(simulation)
-    )
-    return np.full(firm.count, supplied)
 
 
 def supplied_for_firms(firm, variable_name: str, period: Period) -> np.ndarray:
