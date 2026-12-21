@@ -113,6 +113,14 @@ READERS_UNDER_THE_FREEZE = [
     "esa_income_eligible",
 ]
 
+# The formulas here that make a subset of the reform simulation's households
+# (utils.household_subset): the property allowance choice and the Marriage
+# Allowance election.
+FORMULAS_MAKING_A_HOUSEHOLD_SUBSET = {
+    "uses_property_allowance",
+    "makes_marriage_allowance_election",
+}
+
 # Families that make each formula read current-law values, not only ask
 # whether the simulation compares: one claiming Universal Credit, one claiming
 # Pension Credit, a couple whose claim to income-related ESA stays open, so
@@ -227,10 +235,9 @@ def test_each_moved_reader_reports_declared_calls(reform):
         reform == EMPLOYER_NI_RATE_RISE
     )
     # A subset of the households (utils.household_subset) still reads the
-    # current-law simulation it restricts through the alias. The property
-    # allowance choice is the only formula here that makes one of the reform
-    # simulation.
-    assert reads_the_alias - {"uses_property_allowance"} == set()
+    # current-law simulation it restricts through the alias, so only the
+    # formulas that make one of the reform simulation may read it.
+    assert reads_the_alias - FORMULAS_MAKING_A_HOUSEHOLD_SUBSET == set()
 
 
 def test_a_supplied_current_law_award_is_used_without_calculating_it():
