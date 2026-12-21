@@ -336,3 +336,32 @@ def test_an_index_reform_retaining_the_native_formula_keeps_its_draw():
     # The supplied5 would be indexed after a None result; the native formula wins.
     assert not np.array_equal(np.array([5.0, 5.0]) * ratio, [9.0, 3.0])
     np.testing.assert_array_equal(simulation.calculate(MONTHS, 2033), [9.0, 3.0])
+
+
+def test_none_formula_carries_stored_months_past_the_projected_horizon():
+    from policyengine_uk.utils.data_source import built_from_data
+
+    simulation = Simulation(dataset=observed_year(year=2025, months=5.0))
+    requested = period_(2040)
+    system = simulation.tax_benefit_system
+    variable = system.get_variable(MONTHS)
+    population = simulation.get_variable_population(MONTHS)
+    holder = population.get_holder(MONTHS)
+    branch = simulation.branch_name
+
+    assert built_from_data(simulation)
+    assert system.auto_carry_over_input_variables
+    assert variable.calculate_output is None
+    assert variable.uprating is None
+    assert requested.start.year > max(simulation.dataset.years)
+    assert period_(2025) in holder.get_input_periods(branch)
+    np.testing.assert_array_equal(holder.get_array(period_(2025), branch), [5.0, 5.0])
+    assert all(
+        known.start < requested.start for known in holder.get_known_periods(branch)
+    )
+    assert holder.get_array(requested, branch) is None
+
+    formula = variable.get_formula(requested)
+    assert formula is not None
+    assert formula(population, requested, system.parameters) is None
+    np.testing.assert_array_equal(simulation.calculate(MONTHS, 2040), [5.0, 5.0])
