@@ -77,8 +77,10 @@ TWO_TERRITORIES = group(80_000_000, (20 * 0.05 + 60 * 0.12) / 80)
 # £100m at 5%, with £6m of domestic top-up tax abroad credited against the
 # £10m top-up (s.194(4)), so the input is scaled by 4/10.
 PART_CREDIT = group(40_000_000, 0.05)
-# In scope with excess profit but no rate.
-NO_RATE = {SCOPE: {YEAR: True}, EXCESS: {YEAR: 1_000_000_000}}
+# In scope with excess profit but no rate: None leaves the rate to its
+# formula while other firms supply theirs (a firm that left it out would take
+# the default, 0%).
+NO_RATE = {SCOPE: {YEAR: True}, EXCESS: {YEAR: 1_000_000_000}, RATE: {YEAR: None}}
 
 FIRMS = {
     **EXAMPLE_FIRMS,
