@@ -22,10 +22,10 @@ class firm_pillar_two_multinational_effective_tax_rate(Variable):
         "supplied; otherwise it reports the Pillar Two minimum rate, so that no "
         "top-up arises, under the baseline or a reform to that rate. Leave the "
         "rate missing for a firm whose rate is unknown (NaN in a dataset, None "
-        "in a situation; a firm that leaves it out of a situation in which "
-        "another firm supplies one takes 0%, the full top-up): that firm takes "
-        "the minimum rate, under the baseline or a reform. Never fill with 0, "
-        "nor with 0.15, which gives a top-up under a reform that raises the "
+        "in a situation): that firm takes the minimum rate, under the baseline "
+        "or a reform. A firm that leaves the rate out of a situation in which "
+        "another firm supplies one takes 0%, the full top-up. Never fill with "
+        "0, nor with 0.15, which gives a top-up under a reform that raises the "
         "minimum rate."
     )
     definition_period = YEAR
