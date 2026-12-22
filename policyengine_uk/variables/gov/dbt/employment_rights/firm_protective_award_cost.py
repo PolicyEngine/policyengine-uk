@@ -29,11 +29,12 @@ class firm_protective_award_cost(Variable):
         "under TULRCA s.207A (not a change made by the 2025 Act). The cost "
         "is therefore a maximum for the period found. Supply "
         "firm_protective_award_cost where the amount paid is known. "
-        "Negative inputs count as 0. In Northern Ireland the "
-        "maximum is 90 days throughout (Employment Rights (Northern "
-        "Ireland) Order 1996 art 217(4)): the 2025 Act's change does not "
-        "extend there. A firm whose region is UNKNOWN takes Great "
-        "Britain's maximum."
+        "Negative inputs count as 0. A firm whose firm_region is Northern "
+        "Ireland takes Northern Ireland's maximum, 90 days in every year "
+        "(Employment Rights (Northern Ireland) Order 1996 art. 217(4)); the "
+        "2025 Act's change does not extend there. The rest of the rule is "
+        "Great Britain's; Northern Ireland's other protective award "
+        "provisions were not checked."
     )
     definition_period = YEAR
     unit = GBP
@@ -51,6 +52,10 @@ class firm_protective_award_cost(Variable):
             href="https://www.legislation.gov.uk/ukpga/2025/36/section/30",
         ),
         dict(
+            title="The Employment Rights (Northern Ireland) Order 1996 art. 217",
+            href="https://www.legislation.gov.uk/nisi/1996/1919/article/217",
+        ),
+        dict(
             title="Trade Union and Labour Relations (Consolidation) Act 1992 s.191",
             href="https://www.legislation.gov.uk/ukpga/1992/52/section/191",
         ),
@@ -62,23 +67,17 @@ class firm_protective_award_cost(Variable):
             ),
             href="https://www.legislation.gov.uk/uksi/2026/323/made",
         ),
-        dict(
-            title="The Employment Rights (Northern Ireland) Order 1996 art 217",
-            href="https://www.legislation.gov.uk/nisi/1996/1919/article/217",
-        ),
     ]
 
     def formula(firm, period, parameters):
-        gb = parameters(period).gov.dbt.employment_rights.collective_redundancy
-        ni = parameters(period).gov.economy_ni.employment_rights.collective_redundancy
-        region = firm("firm_region", period)
-        in_ni = region == region.possible_values.NORTHERN_IRELAND
-        maximum_days = where(
-            in_ni,
-            ni.protective_award_maximum_days,
-            gb.protective_award_maximum_days,
-        )
+        p = parameters(period).gov.dbt.employment_rights.collective_redundancy
         employees = max_(firm("firm_protective_award_employees", period), 0)
         weekly_pay = max_(firm("firm_protective_award_weekly_pay", period), 0)
-        days = min_(max_(firm("firm_protective_award_days", period), 0), maximum_days)
+        region = firm("firm_region", period)
+        maximum = where(
+            region == region.possible_values.NORTHERN_IRELAND,
+            p.protective_award_maximum_days_northern_ireland,
+            p.protective_award_maximum_days,
+        )
+        days = min_(max_(firm("firm_protective_award_days", period), 0), maximum)
         return employees * days / DAYS_IN_WEEK * weekly_pay

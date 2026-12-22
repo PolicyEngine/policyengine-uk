@@ -57,6 +57,16 @@ metadata:
   unit: currency-GBP
   period: week
   label: Statutory sick pay weekly rate
+  # After the last value, rises each 6 April with the same CPI growth as the
+  # DWP rates (gov.benefit_uprating_cpi, the year to the September before).
+  # The rise is dated 6 April, not 1 January, so the day-weighted year from
+  # 6 April keeps the known rate for the whole of its last year.
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-06"
   reference:
     - title: Social Security Contributions and Benefits Act 1992 s.157
       href: https://www.legislation.gov.uk/ukpga/1992/4/section/157

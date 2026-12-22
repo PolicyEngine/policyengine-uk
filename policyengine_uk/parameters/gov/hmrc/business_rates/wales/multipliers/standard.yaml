@@ -5,6 +5,13 @@ values:
   2024-04-01: 0.562
   2025-04-01: 0.568
   2026-04-01: 0.502
+  2027-04-01:
+    value: 0.519
+    metadata:
+      note: Announced, not yet law. The Welsh Government's standard multiplier for 2027-28.
+      reference:
+        - title: Welsh Government written statement, Non-domestic rates support in 2027-28 (16 December 2026; multipliers 0.362, 0.519 and 0.541)
+          href: https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28
 metadata:
   label: Wales standard non-domestic rating multiplier
   unit: /1
