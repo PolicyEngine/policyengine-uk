@@ -1,3 +1,32 @@
+## [3.12.3] - 2026-12-22
+
+### Fixed
+
+- Remove the charge on cash interest in non-cash ISAs from current law from 2027-28, because SI 2026/1218 revokes the regulations that would have introduced it. A reform can still apply the charge.
+- Abolishing council tax no longer stops the £100 Household Energy Payment for Welsh households in bands E to I that receive Council Tax Reduction.
+
+
+## [3.12.2] - 2026-12-22
+
+### Changed
+
+- Formulas, response helpers and dynamics read current law through policyengine-core's declared calls instead of the deprecated `simulation.baseline`, with no value changed. Seven variables, such as `universal_credit_pre_benefit_cap` and `pension_credit`, declare `current_law_read`, so a reform run given a finished current-law run's values with `supply_current_law_values` uses them.
+
+
+## [3.12.1] - 2026-12-22
+
+### Changed
+
+- Development installs no longer include Sphinx, furo, their extensions or docutils, which the documentation build doesn't use.
+
+
+## [3.12.0] - 2026-12-22
+
+### Added
+
+- Added annualised main residence SDLT using the purchase probability and first-time buyer share.
+
+
 ## [3.11.1] - 2026-12-21
 
 ### Changed
