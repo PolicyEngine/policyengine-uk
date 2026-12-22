@@ -1,0 +1,48 @@
+description: The United Kingdom limits the value of living accommodation counted as pay for the minimum wage to this amount per day under the National Minimum Wage Regulations 2015.
+# NMW Regulations 2015 reg 16(1): the offset is the days in the pay reference
+# period on which accommodation is provided for the whole day (reg 16(2))
+# times this daily sum. GOV.UK's weekly figure is this times 7. Rates take
+# effect on 1 April and model year Y is read at 30 April Y. The Government
+# accepted £11.53 a day from 1 April 2027 on 28 October 2026, but its
+# amending regulations are not yet made, so later years carry the 2026
+# figure forward.
+values:
+  2022-04-01:
+    value: 8.7
+    metadata:
+      reference:
+        - title: National Minimum Wage Regulations 2015 reg 16(1), as at 1 April 2022 (S.I. 2022/382)
+          href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16/2022-04-01
+  2023-04-01:
+    value: 9.1
+    metadata:
+      reference:
+        - title: National Minimum Wage Regulations 2015 reg 16(1), as at 1 April 2023 (S.I. 2023/354)
+          href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16/2023-04-01
+  2024-04-01:
+    value: 9.99
+    metadata:
+      reference:
+        - title: National Minimum Wage Regulations 2015 reg 16(1), as at 1 April 2024 (S.I. 2024/432)
+          href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16/2024-04-01
+  2025-04-01:
+    value: 10.66
+    metadata:
+      reference:
+        - title: National Minimum Wage Regulations 2015 reg 16(1), as at 1 April 2025 (S.I. 2025/401)
+          href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16/2025-04-01
+  2026-04-01:
+    value: 11.1
+    metadata:
+      reference:
+        - title: National Minimum Wage Regulations 2015 reg 16(1) (S.I. 2026/357)
+          href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16
+        - title: GOV.UK, National Minimum Wage and National Living Wage, accommodation
+          href: https://www.gov.uk/national-minimum-wage-accommodation
+metadata:
+  unit: currency-GBP
+  period: day
+  label: Accommodation offset daily amount
+  reference:
+    - title: National Minimum Wage Regulations 2015 reg 16
+      href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16

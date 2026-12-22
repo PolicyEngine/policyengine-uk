@@ -122,3 +122,17 @@
   output:
     # 10 x 90 / 7 x 700 = 90,000.
     firm_protective_award_cost: [90_000]
+
+- name: Case N1, Northern Ireland keeps the 90-day maximum from 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, LONDON, UNKNOWN]
+    firm_protective_award_employees: [10, 10, 10]
+    firm_protective_award_days: [120, 120, 120]
+    firm_protective_award_weekly_pay: [700, 700, 700]
+  output:
+    # Employment Rights (Northern Ireland) Order 1996 art 217(4): 90 days, so
+    # 10 x 90 / 7 x 700 = 90,000. Great Britain (and UNKNOWN) allows 120 days
+    # from 6 April 2026: 120,000.
+    firm_protective_award_cost: [90_000, 120_000, 120_000]

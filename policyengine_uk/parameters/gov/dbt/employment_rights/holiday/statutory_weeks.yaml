@@ -1,0 +1,19 @@
+description: Great Britain provides this amount of weeks of paid annual leave under the Working Time Regulations 1998.
+# 4 weeks under reg 13(1) plus 1.6 weeks of additional leave under
+# reg 13A(2)(e) for leave years beginning on or after 1 April 2009, so 5.6
+# weeks; reg 13A(3) caps the total at 28 days. Irregular-hours and part-year
+# workers accrue 12.07% of hours worked from leave years beginning on or after
+# 1 April 2024 (reg 15B), also capped at 28 days; the model does not split
+# them out. Northern Ireland's Working Time Regulations were not checked, so
+# the model gives 0 there.
+values:
+  2009-04-01: 5.6
+metadata:
+  unit: week
+  period: year
+  label: Statutory annual leave weeks in Great Britain
+  reference:
+    - title: Working Time Regulations 1998 reg 13(1)
+      href: https://www.legislation.gov.uk/uksi/1998/1833/regulation/13
+    - title: Working Time Regulations 1998 reg 13A(2)(e) and (3)
+      href: https://www.legislation.gov.uk/uksi/1998/1833/regulation/13A

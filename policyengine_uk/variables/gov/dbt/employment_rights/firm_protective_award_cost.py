@@ -29,8 +29,11 @@ class firm_protective_award_cost(Variable):
         "under TULRCA s.207A (not a change made by the 2025 Act). The cost "
         "is therefore a maximum for the period found. Supply "
         "firm_protective_award_cost where the amount paid is known. "
-        "Negative inputs count as 0. The rules are Great "
-        "Britain's; the model does not gate by region."
+        "Negative inputs count as 0. In Northern Ireland the "
+        "maximum is 90 days throughout (Employment Rights (Northern "
+        "Ireland) Order 1996 art 217(4)): the 2025 Act's change does not "
+        "extend there. A firm whose region is UNKNOWN takes Great "
+        "Britain's maximum."
     )
     definition_period = YEAR
     unit = GBP
@@ -59,14 +62,23 @@ class firm_protective_award_cost(Variable):
             ),
             href="https://www.legislation.gov.uk/uksi/2026/323/made",
         ),
+        dict(
+            title="The Employment Rights (Northern Ireland) Order 1996 art 217",
+            href="https://www.legislation.gov.uk/nisi/1996/1919/article/217",
+        ),
     ]
 
     def formula(firm, period, parameters):
-        p = parameters(period).gov.dbt.employment_rights.collective_redundancy
+        gb = parameters(period).gov.dbt.employment_rights.collective_redundancy
+        ni = parameters(period).gov.economy_ni.employment_rights.collective_redundancy
+        region = firm("firm_region", period)
+        in_ni = region == region.possible_values.NORTHERN_IRELAND
+        maximum_days = where(
+            in_ni,
+            ni.protective_award_maximum_days,
+            gb.protective_award_maximum_days,
+        )
         employees = max_(firm("firm_protective_award_employees", period), 0)
         weekly_pay = max_(firm("firm_protective_award_weekly_pay", period), 0)
-        days = min_(
-            max_(firm("firm_protective_award_days", period), 0),
-            p.protective_award_maximum_days,
-        )
+        days = min_(max_(firm("firm_protective_award_days", period), 0), maximum_days)
         return employees * days / DAYS_IN_WEEK * weekly_pay

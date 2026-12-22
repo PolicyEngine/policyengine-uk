@@ -26,6 +26,11 @@ TERMS = (
     "firm_statutory_payments_net_cost",
     "firm_protective_award_cost",
     "firm_packaging_epr_fee",
+    "firm_statutory_redundancy_pay",
+    "firm_guarantee_pay",
+    "firm_suspension_pay",
+    "firm_redundancy_time_off_pay",
+    "firm_agricultural_wage_cost",
 )
 TAX_TOTALS = ("firm_tax", "firm_only_tax", "firm_borne_tax")
 
@@ -49,6 +54,14 @@ STATUTORY_INPUTS = {
     "firm_protective_award_days": 120,
     "firm_protective_award_weekly_pay": 700,
     "firm_packaging_household_tonnes_plastic": 100,
+    "firm_redundancy_service_years_22_to_40": 10,
+    "firm_redundancy_weekly_pay": 800,
+    "firm_guarantee_pay_days": 5,
+    "firm_guarantee_pay_daily_pay": 50,
+    "firm_medical_suspension_pay": 1_000,
+    "firm_redundancy_time_off_employees": 2,
+    "firm_agricultural_scotland_hours": 1_000,
+    "firm_agricultural_scotland_pay": 12_000,
 }
 COMPANY = {
     "firm_taxable_trading_profit": 1_000_000,
@@ -120,14 +133,22 @@ def statutory_columns():
 
 def test_total_is_the_sum_of_its_terms():
     simulation = Simulation(
-        situation=situation({**COMPANY, **MINIMUM_WAGE_INPUTS, **STATUTORY_INPUTS})
+        situation=situation(
+            {
+                **COMPANY,
+                **MINIMUM_WAGE_INPUTS,
+                **STATUTORY_INPUTS,
+                # The agricultural wage shortfall counts only in its nation.
+                "firm_region": "SCOTLAND",
+            }
+        )
     )
     terms = [values(simulation, term)[0] for term in TERMS]
     assert all(term != 0 for term in terms)
     assert values(simulation, TOTAL)[0] == pytest.approx(sum(terms), abs=0.05)
 
 
-def test_total_lists_exactly_the_five_terms():
+def test_total_lists_exactly_its_terms():
     variables = CountryTaxBenefitSystem().variables
     assert sorted(variables[TOTAL].adds) == sorted(TERMS)
 

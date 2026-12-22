@@ -16,3 +16,16 @@
     firm_spbp_normal_weekly_earnings: [1_000]
   output:
     firm_spbp_paid: [0]
+
+- name: Case N1, Northern Ireland miscarriage weeks from 6 April 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    # Two weeks of pay after a miscarriage before 24 weeks (SR 2026/63),
+    # for an employee with no 26 weeks of service (SR 2026/74).
+    firm_spbp_weeks: [2]
+    firm_spbp_normal_weekly_earnings: [150]
+  output:
+    # 2 x min(194.32, 0.9 x 150 = 135) = 270.
+    firm_spbp_paid: [270]

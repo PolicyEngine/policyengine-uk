@@ -21,7 +21,15 @@ class firm_spbp_paid(Variable):
         "the fiscal year from the date the maternity pay rate changes; in "
         "2026 this payment changed one day later. Negative inputs count as "
         "0. The rules are Great Britain's; years before 2020-21 are not "
-        "verified."
+        "verified. Northern Ireland's parental bereavement pay has had the "
+        "same rate in every year from 2022-23. From 6 April 2026 it is also "
+        "paid for a miscarriage before 24 weeks (SR 2026/63), and needs no "
+        "26 weeks of service (SR 2026/74): a Northern Ireland firm counts "
+        "those weeks in firm_spbp_weeks; a Great Britain firm does not. Not "
+        "checked or gated for Northern Ireland: the firm's recovery of this "
+        "pay, which firm_statutory_payments_net_cost nets off, and the "
+        "start date (6 April 2022 in Northern Ireland; the model's switch "
+        "is on from 6 April 2020)."
     )
     definition_period = YEAR
     unit = GBP
@@ -33,6 +41,14 @@ class firm_spbp_paid(Variable):
         dict(
             title="The Statutory Parental Bereavement Pay (General) Regulations 2020 (SI 2020/233) reg 20",
             href="https://www.legislation.gov.uk/uksi/2020/233/regulation/20",
+        ),
+        dict(
+            title="Statutory Rule 2026/63 (Northern Ireland): parental bereavement leave and pay for miscarriage",
+            href="https://www.legislation.gov.uk/nisr/2026/63/made",
+        ),
+        dict(
+            title="Statutory Rule 2026/74 (Northern Ireland): parental bereavement pay from day one",
+            href="https://www.legislation.gov.uk/nisr/2026/74/made",
         ),
     ]
 

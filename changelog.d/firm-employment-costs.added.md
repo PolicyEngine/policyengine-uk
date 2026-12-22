@@ -1,0 +1,1 @@
+Firm employment costs required by law: statutory redundancy, guarantee, suspension and redundancy time-off pay and the agricultural minimum wage shortfall in `firm_statutory_cost`, with notice pay, the accommodation offset and the holiday pay share as memos, Northern Ireland limits and the 90-day Northern Ireland protective award maximum.
