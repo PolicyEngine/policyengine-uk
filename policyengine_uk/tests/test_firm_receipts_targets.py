@@ -35,7 +35,7 @@ Basis of each line:
 - ``check``: the published total does not match what the model computes, so it
   is a sense check, not a target. Either it covers more than firms pay (VAT is
   net receipts of the whole economy) or, in a line's ``check_years``, the cash
-  is not one year's liability (domestic top-up tax in 2026-27).
+  is not one year's liability (the two top-up taxes in 2026-27).
 """
 
 from dataclasses import dataclass
@@ -93,6 +93,13 @@ LINES = {
         ("firm_domestic_top_up_tax",),
         obr_lines=("Pillar 2: Domestic top-up tax",),
         # First year of payment: about two years' liability in one year's cash.
+        check_years=(2026,),
+    ),
+    "multinational_top_up_tax": Line(
+        (f"{HMRC}.pillar_two.statistics.forecast.multinational_top_up_tax",),
+        ("firm_multinational_top_up_tax",),
+        obr_lines=("Pillar 2: Multinational top-up tax",),
+        # First year of payment: about 3.3 years' liability in one year's cash.
         check_years=(2026,),
     ),
     "bank_surcharge": Line(
@@ -359,10 +366,35 @@ def test_domestic_top_up_tax_is_a_target_from_2027():
         assert target(line, year) == pytest.approx(year_before, rel=0.05), year
 
 
+# OBR October 2026 EFO, receipts Table 4.6, £ billion, 2026-27 to 2031-32: the
+# multinational top-up tax part of the onshore corporation tax forecast. Not in
+# the committed fixture, so pinned here by hand.
+MULTINATIONAL_TOP_UP_TAX_TABLE_46_BN = (
+    0.3518011598715043,
+    0.36396732191006786,
+    0.38115770597322013,
+    0.39904650147579596,
+    0.4175512099829291,
+    0.4235234708284429,
+)
+
+
+def test_multinational_top_up_tax_is_a_target_from_2027():
+    # 2026-27 is the first year of payment, and its cash is about 3.3 times that
+    # year's liability; each later year's is close to the year before's.
+    line = LINES["multinational_top_up_tax"]
+    assert [line.basis_in(year) for year in FORECAST_YEARS] == ["check"] + [
+        "target"
+    ] * 5
+    one_year = [value * 1e9 for value in MULTINATIONAL_TOP_UP_TAX_TABLE_46_BN]
+    assert target(line, 2026) == pytest.approx(3.3 * one_year[0], rel=0.05)
+    for year, year_before in zip(range(2027, 2032), one_year):
+        assert target(line, year) == pytest.approx(year_before, rel=0.05), year
+
+
 def test_pillar_two_lines_are_outside_the_onshore_line():
     # The four parts add up to the corporation tax line, so the onshore target
-    # holds no top-up tax, and the multinational top-up tax, a separate line, is
-    # in no target here yet.
+    # holds no top-up tax, and each top-up tax has a line of its own.
     multinational = "Pillar 2: Multinational top-up tax"
     parts = ("Onshore", "Pillar 2: Domestic top-up tax", multinational, "Offshore")
     for column in range(7):
@@ -370,7 +402,8 @@ def test_pillar_two_lines_are_outside_the_onshore_line():
             T48["Corporation tax"][column], abs=1e-6
         )
     assert T48[multinational][2] == pytest.approx(0.3676, abs=1e-4)
-    assert not any(multinational in line.obr_lines for line in LINES.values())
+    assert LINES["multinational_top_up_tax"].obr_lines == (multinational,)
+    assert LINES["domestic_top_up_tax"].obr_lines == ("Pillar 2: Domestic top-up tax",)
 
 
 def test_every_target_is_a_referenced_statistic_outside_the_economy():
@@ -422,6 +455,7 @@ TARGETS_2027_BN = {
     "corporation_tax_onshore": 110.39,
     "corporation_tax_offshore": 1.13,
     "domestic_top_up_tax": 0.15,
+    "multinational_top_up_tax": 0.37,
     "bank_surcharge": 2.39,
     "bank_levy": 1.63,
     "apprenticeship_levy": 4.77,

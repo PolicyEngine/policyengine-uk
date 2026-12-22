@@ -275,11 +275,15 @@ def test_fiscal_year_values_at_1_january_instants(system):
 
 
 def test_receipts_are_a_forecast_with_no_outturn(system):
-    """The OBR forecasts the domestic top-up tax on a line of its own. No
-    outturn was found, so there is no ``receipts`` node."""
+    """The OBR forecasts each top-up tax on a line of its own. No outturn was
+    found, so there is no ``receipts`` node."""
     statistics = system.parameters.gov.hmrc.pillar_two.statistics
     assert set(statistics.children) == {"forecast"}
-    assert set(statistics.forecast.children) == {"domestic_top_up_tax"}
+    assert set(statistics.forecast.children) == {
+        "domestic_top_up_tax",
+        "multinational_top_up_tax",
+    }
+    assert statistics.forecast.multinational_top_up_tax("2027-01-01") == 367_608_824
     forecast = statistics.forecast.domestic_top_up_tax
     assert forecast("2027-01-01") == 146_956_429
     assert forecast.metadata["economy"] is False
