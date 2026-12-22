@@ -1,0 +1,11 @@
+description: >-
+  Whether a reform's change in a firm's deductible costs flows into its corporation tax. Firm profits are supplied net of costs, so without this a reform that raises a deductible cost, such as employer National Insurance, leaves corporation tax unchanged. With it on, the reform's taxable profit is reduced by the capital share (gov.contrib.policyengine.firm_incidence.capital) of the change in firm_deductible_costs from the baseline. It is a model switch, not law, and is off by default.
+values:
+  2010-01-01: false
+metadata:
+  label: Corporation tax feedback from deductible costs
+  unit: bool
+  period: year
+  reference:
+    - title: Corporation Tax Act 2009 s.54 (expenses not wholly and exclusively for the trade)
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/54

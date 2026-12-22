@@ -6,8 +6,8 @@ class firm_packaging_green_share(Variable):
     label = "Share of the firm's household packaging rated green"
     documentation = (
         "Share of the firm's household packaging tonnes with a green RAM "
-        "rating, applied to every material. The rest is amber, the base "
-        "fee. Ratings that differ by material are not modelled. Modulation starts with the "
+        "rating, applied to every material. Packaging not rated green or "
+        "amber (firm_packaging_amber_share) is red. Ratings that differ by material are not modelled. Modulation starts with the "
         "2026 assessment year (reg 64(1)), so the share has no effect in "
         "2025. A negative share counts as 0, and the green share is cut so "
         "that red and green together do not exceed 1. Defaults to 0. "

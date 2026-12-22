@@ -180,7 +180,7 @@ def test_statutory_inputs_leave_the_tax_totals_alone(total):
             "gov.dbt.employment_rights.collective_redundancy"
             ".protective_award_maximum_days": {ALWAYS: 30}
         },
-        {"gov.defra.packaging_epr.disposal_fee.amber.plastic": {ALWAYS: 1_000}},
+        {"gov.defra.packaging_epr.disposal_fee.red.plastic": {ALWAYS: 1_000}},
     ],
     ids=["ssp_waiting_days", "recovery_rate", "protective_award", "epr_fee"],
 )

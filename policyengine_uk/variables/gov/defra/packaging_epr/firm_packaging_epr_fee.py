@@ -56,6 +56,8 @@ class firm_packaging_epr_fee(Variable):
         f = parameters(period).gov.defra.packaging_epr.disposal_fee
         red = min_(max_(firm("firm_packaging_red_share", period), 0), 1)
         green = min_(max_(firm("firm_packaging_green_share", period), 0), 1 - red)
+        # Amber is what red and green leave, as before; with the red share
+        # at its default it is the supplied amber share.
         amber = 1 - red - green
         fee = 0
         for material in MATERIALS:
