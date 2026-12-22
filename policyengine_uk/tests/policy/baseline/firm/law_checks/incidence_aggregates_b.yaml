@@ -56,9 +56,10 @@
 # https://www.legislation.gov.uk/ukpga/2020/14/part/2/crossheading/charge-to-tax
 - name: D1 UK revenues exactly 25m, not above
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input: {firm_uk_digital_services_revenues: [25_000_000], firm_group_digital_services_revenues: [600_000_000]}
-  output: {digital_services_tax: [0]}
+  output:
+    digital_services_tax: [0]
 
 - name: D2 UK revenues 25,000,100 -> 2% x 100
   period: 2023
@@ -68,9 +69,10 @@
 
 - name: D3 worldwide exactly 500m, not above
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input: {firm_uk_digital_services_revenues: [100_000_000], firm_group_digital_services_revenues: [500_000_000]}
-  output: {digital_services_tax: [0]}
+  output:
+    digital_services_tax: [0]
 
 - name: D4 worldwide just above 500m -> 2% x 75m
   period: 2025
@@ -89,12 +91,13 @@
 
 - name: D6 group UK revenues 20m below 25m
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_uk_digital_services_revenues: [10_000_000]
     firm_group_uk_digital_services_revenues: [20_000_000]
     firm_group_digital_services_revenues: [1_000_000_000]
-  output: {digital_services_tax: [0]}
+  output:
+    digital_services_tax: [0]
 
 - name: D7 D8 defaults (group = firm) 600m -> 2% x 575m; 400m -> 0
   period: 2028
@@ -204,9 +207,10 @@
 
 - name: R2 2024 RPDT profits exactly 25m -> 0
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input: {firm_rpd_profits: [25_000_000]}
-  output: {residential_property_developer_tax: [0]}
+  output:
+    residential_property_developer_tax: [0]
 
 - name: R4 2022 EPL day-weighted (220 d x 25% + 90 d x 35%)/365 x 1m (sheet convention)
   period: 2022

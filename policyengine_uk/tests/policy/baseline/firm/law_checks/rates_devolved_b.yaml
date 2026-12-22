@@ -43,6 +43,14 @@
     firm_rateable_value: 6001
   output:
     firm_gross_business_rates: 3210.54
+
+- name: "W02, amounts under the margin, to the penny"
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6001
+  output:
     firm_business_rates: 0.54
 
 # W03: E=2.000; 4815/2. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
@@ -109,8 +117,16 @@
     firm_rateable_value: 50999
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.35
     firm_business_rates: 17849.65
+
+- name: "W09, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50999
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
 
 # W10: not below 51,000 -> standard 0.502. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W10
@@ -121,8 +137,16 @@
     firm_rateable_value: 51000
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.502
     firm_business_rates: 25602.0
+
+- name: "W10, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 51000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # W11: not more than 100,000 -> standard. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W11
@@ -132,8 +156,15 @@
     firm_region: WALES
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.502
     firm_business_rates: 50200.0
+
+- name: "W11, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # W12: higher 0.515. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W12
@@ -143,8 +174,15 @@
     firm_region: WALES
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.515
     firm_business_rates: 51500.51
+
+- name: "W12, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.515
 
 # W13: excluded description -> standard. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W13
@@ -155,8 +193,16 @@
     firm_rateable_value: 150000
     firm_is_wales_higher_multiplier_excluded: true
   output:
-    firm_business_rates_multiplier: 0.502
     firm_business_rates: 75300.0
+
+- name: "W13, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 150000
+    firm_is_wales_higher_multiplier_excluded: true
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # W14: retail 0.350, SBRR E=2: 3150/2. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W14
@@ -167,8 +213,16 @@
     firm_rateable_value: 9000
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.35
     firm_business_rates: 1575.0
+
+- name: "W14, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
 
 # W15: each property 60,000 is not above 100,000 -> standard on each. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
 - name: W15
@@ -185,7 +239,7 @@
 # W16: two qualifying properties in one authority, both 100% (art 12 bites only with more than two)
 - name: W16
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: WALES
     firm_rateable_value: 9000
@@ -236,7 +290,7 @@
 # W20: four qualifying properties, two in each of two authorities; art 12 applies per local list, so all relieved
 - name: W20
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: WALES
     firm_rateable_value: 16000
@@ -432,7 +486,7 @@
 # W36: BL=3786.67, NCA=6526.00, rise=2739.33, relief=0.00. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29) (bill not asserted: Welsh multipliers for this year not yet set)
 - name: W36
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: WALES
     firm_rateable_value: 13000

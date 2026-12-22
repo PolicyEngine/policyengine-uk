@@ -13,7 +13,7 @@
 # 0.5% x 3,000,000 = 15,000; not > 15,000 so no charge. FA 2016 s.99(1),(2),(5),(6): 0.5% x pay bill less allowance (GBP 15,000), charged only if positive
 - name: Case 1
   period: 2022
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 3000000
   output:
@@ -22,7 +22,7 @@
 # 14,995 < 15,000 -> nil. s.99(1)(b)
 - name: Case 2
   period: 2022
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 2999000
   output:
@@ -40,7 +40,7 @@
 # 7,500 - 0.5x15,000 = 0. s.101(2)-(4) connected companies share one 15,000
 - name: Case 4
   period: 2023
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 1500000
     firm_apprenticeship_levy_allowance_share: 0.5
@@ -50,7 +50,7 @@
 # 7,495 < 7,500 -> nil. s.101
 - name: Case 5
   period: 2023
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 1499000
     firm_apprenticeship_levy_allowance_share: 0.5
@@ -80,7 +80,7 @@
 # no pay bill. s.99(1)(a)
 - name: Case 8
   period: 2026
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 0
   output:
@@ -236,7 +236,7 @@
 # 15,001 - 15,000
 - name: Case 23
   period: 2028
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: 3000200
     firm_legal_form: OTHER
@@ -246,7 +246,7 @@
 # no (negative) pay bill -> nil
 - name: Case 24
   period: 2025
-  absolute_error_margin: 0.05
+  absolute_error_margin: 0.01
   input:
     firm_paybill: -500000
   output:

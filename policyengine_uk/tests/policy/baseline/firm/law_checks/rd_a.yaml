@@ -127,11 +127,21 @@
     firm_total_relevant_expenditure: 0
   output:
     firm_rd_additional_deduction: 130000
-    firm_rd_surrenderable_loss: 1
-    firm_rd_payable_credit: 0.145
     firm_rd_expenditure_credit: 0
     firm_rdec_excess_payable: 0
     corporation_tax: 0
+
+- name: "a7 2022, amounts under the margin, to the penny"
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 129999
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 0
+  output:
+    firm_rd_surrenderable_loss: 1
+    firm_rd_payable_credit: 0.145
     firm_only_tax: -0.145
 
 # a8: min(26,100, 20,000+3x1,000). Ref: s.1112B (pre-2024 s.1058(1A)) https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
@@ -592,7 +602,7 @@
 # c6: not a company: no CT relief. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044
 - name: c6 2024
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_sme: true
     firm_taxable_trading_profit: -50000
@@ -611,7 +621,7 @@
 # c7: no qualifying expenditure. Ref: CTA 2009 s.1044(8) https://www.legislation.gov.uk/ukpga/2009/4/section/1044
 - name: c7 2024
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_sme: true
     firm_taxable_trading_profit: -50000

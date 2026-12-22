@@ -199,7 +199,7 @@
   # cap nil
   # ref: CTA 2009 s.104N step 3, s.104P (pre-April 2024) https://www.legislation.gov.uk/ukpga/2009/4/section/104N/2023-06-01
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: -2000000
     firm_qualifying_rd_expenditure: 1000000
@@ -225,7 +225,7 @@
   # old cap is R&D staff PAYE/NIC (nil), not all-employee figure
   # ref: CTA 2009 s.104P
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: -2000000
     firm_qualifying_rd_expenditure: 1000000
@@ -495,12 +495,23 @@
     firm_qualifying_rd_expenditure: 150000
     firm_total_relevant_expenditure: 500000
   output:
-    firm_claims_rd_sme_relief: true
     firm_rd_additional_deduction: 129000
     firm_rd_surrenderable_loss: 279000
     firm_rd_payable_credit: 40455
     firm_rd_expenditure_credit: 0
     firm_rdec_excess_payable: 0
+
+- name: "F1, flags and rates, no margin"
+  # exactly 30%: ERIS; AD 129,000; loss 429,000; SL 279,000; PC 14.5%
+  # ref: CTA 2009 s.1045ZA https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA ; FA 2024 Sch 1 paras 20-21 https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/part/3
+  period: 2024
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 150000
+    firm_total_relevant_expenditure: 500000
+  output:
+    firm_claims_rd_sme_relief: true
 
 - name: F2
   # 29.9994%: merged RDEC; EC 30,000; XP x0.81
@@ -513,12 +524,23 @@
     firm_qualifying_rd_expenditure: 150000
     firm_total_relevant_expenditure: 500010
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 30000
     corporation_tax: 0
     firm_rdec_excess_payable: 24300
     firm_rd_payable_credit: 0
+
+- name: "F2, flags and rates, no margin"
+  # 29.9994%: merged RDEC; EC 30,000; XP x0.81
+  # ref: CTA 2009 s.1045ZA https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA ; FA 2024 Sch 1 paras 20-21 https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/part/3
+  period: 2024
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -300000
+    firm_qualifying_rd_expenditure: 150000
+    firm_total_relevant_expenditure: 500010
+  output:
+    firm_claims_rd_sme_relief: false
 
 - name: F5
   # loss of 1: ERIS; AD 86,000; SL 86,001; x14.5%
@@ -531,11 +553,22 @@
     firm_total_relevant_expenditure: 200000
     firm_taxable_trading_profit: -1
   output:
-    firm_claims_rd_sme_relief: true
     firm_rd_additional_deduction: 86000
     firm_rd_surrenderable_loss: 86001
     firm_rd_payable_credit: 12470.15
     firm_rd_expenditure_credit: 0
+
+- name: "F5, flags and rates, no margin"
+  # loss of 1: ERIS; AD 86,000; SL 86,001; x14.5%
+  # ref: CTA 2009 s.1044(5A)
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_taxable_trading_profit: -1
+  output:
+    firm_claims_rd_sme_relief: true
 
 - name: F6
   # not SME: RDEC; EC 20,000; XP x0.81
@@ -547,11 +580,21 @@
     firm_qualifying_rd_expenditure: 100000
     firm_total_relevant_expenditure: 200000
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_expenditure_credit: 20000
     firm_rdec_excess_payable: 16200
     firm_rd_payable_credit: 0
     firm_rd_additional_deduction: 0
+
+- name: "F6, flags and rates, no margin"
+  # not SME: RDEC; EC 20,000; XP x0.81
+  # ref: CTA 2009 s.1044(2)
+  period: 2026
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+  output:
+    firm_claims_rd_sme_relief: false
 
 - name: F7
   # AD 860,000; loss 2,860,000; SL 1,860,000; x14.5%
@@ -641,10 +684,23 @@
     firm_connected_companies_rd_expenditure: 50000
     firm_connected_companies_total_relevant_expenditure: 300000
   output:
-    firm_claims_rd_sme_relief: true
     firm_rd_additional_deduction: 86000
     firm_rd_surrenderable_loss: 136000
     firm_rd_payable_credit: 19720
+
+- name: "F12, flags and rates, no margin"
+  # connected 150/500=30%: ERIS; AD 86,000; SL 136,000; x14.5%
+  # ref: CTA 2009 s.1045ZA https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA ; FA 2024 Sch 1 paras 20-21 https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/part/3
+  period: 2027
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_connected_companies_rd_expenditure: 50000
+    firm_connected_companies_total_relevant_expenditure: 300000
+  output:
+    firm_claims_rd_sme_relief: true
 
 - name: F13
   # connected just under 30%: RDEC 20,000 x0.81
@@ -659,10 +715,23 @@
     firm_connected_companies_rd_expenditure: 50000
     firm_connected_companies_total_relevant_expenditure: 300010
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_expenditure_credit: 20000
     firm_rdec_excess_payable: 16200
     firm_rd_payable_credit: 0
+
+- name: "F13, flags and rates, no margin"
+  # connected just under 30%: RDEC 20,000 x0.81
+  # ref: CTA 2009 s.1045ZA https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA ; FA 2024 Sch 1 paras 20-21 https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/part/3
+  period: 2027
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -50000
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_connected_companies_rd_expenditure: 50000
+    firm_connected_companies_total_relevant_expenditure: 300010
+  output:
+    firm_claims_rd_sme_relief: false
 
 - name: F14
   # grace supplied: ERIS at 5% intensity; AD 43,000; loss 143,000; SL 93,000; x14.5%
@@ -676,16 +745,28 @@
     firm_total_relevant_expenditure: 1000000
     firm_rd_intensity_grace_period: true
   output:
-    firm_claims_rd_sme_relief: true
     firm_rd_additional_deduction: 43000
     firm_rd_surrenderable_loss: 93000
     firm_rd_payable_credit: 13485
+
+- name: "F14, flags and rates, no margin"
+  # grace supplied: ERIS at 5% intensity; AD 43,000; loss 143,000; SL 93,000; x14.5%
+  # ref: CTA 2009 s.1044(2A)(b)
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -100000
+    firm_qualifying_rd_expenditure: 50000
+    firm_total_relevant_expenditure: 1000000
+    firm_rd_intensity_grace_period: true
+  output:
+    firm_claims_rd_sme_relief: true
 
 - name: F16
   # sole trader: Part 13 is for companies
   # ref: CTA 2009 s.1039, s.1044
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_sme: true
     firm_legal_form: SOLE_TRADER
@@ -711,11 +792,24 @@
     firm_rdec_paye_nic_cap_supplied: true
     firm_relevant_paye_nic_liabilities: 100000
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_expenditure_credit: 469135.6
     corporation_tax: 0
     firm_rdec_excess_payable: 320000
     firm_rd_payable_credit: 0
+
+- name: "F17, flags and rates, no margin"
+  # EC 469,135.6; CT 0; net 379,999.84; cap 320,000
+  # ref: CTA 2009 s.1112B https://www.legislation.gov.uk/ukpga/2009/4/section/1112B
+  period: 2028
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: -500000
+    firm_qualifying_rd_expenditure: 2345678
+    firm_total_relevant_expenditure: 10000000
+    firm_rdec_paye_nic_cap_supplied: true
+    firm_relevant_paye_nic_liabilities: 100000
+  output:
+    firm_claims_rd_sme_relief: false
 
 - name: F18
   # loss 186,000 = 186% cap
@@ -886,11 +980,22 @@
     firm_total_relevant_expenditure: 200000
     firm_taxable_trading_profit: 10000
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 20000
     firm_rdec_excess_payable: 14300
     firm_rd_payable_credit: 0
+
+- name: "F3, flags and rates, no margin"
+  # intensive but profit before AD: no ERIS; EC 20,000; profit 30,000; CT 5,700; rem 14,300
+  # ref: CTA 2009 s.1044(5A); CIRD121000
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_taxable_trading_profit: 10000
+  output:
+    firm_claims_rd_sme_relief: false
 
 # corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
 - name: F4
@@ -904,10 +1009,21 @@
     firm_total_relevant_expenditure: 200000
     firm_taxable_trading_profit: 0
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 20000
     firm_rdec_excess_payable: 16200
+
+- name: "F4, flags and rates, no margin"
+  # zero profit is not a loss: EC 20,000; CT 3,800; XP 16,200
+  # ref: CTA 2009 s.1044(5A)
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100000
+    firm_total_relevant_expenditure: 200000
+    firm_taxable_trading_profit: 0
+  output:
+    firm_claims_rd_sme_relief: false
 
 # corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
 - name: F15
@@ -922,8 +1038,20 @@
     firm_total_relevant_expenditure: 1000000
     firm_rd_intensity_grace_period: true
   output:
-    firm_claims_rd_sme_relief: false
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 10000
     firm_rdec_excess_payable: 0
     firm_rd_payable_credit: 0
+
+- name: "F15, flags and rates, no margin"
+  # grace but profitable: RDEC 10,000; profit 110,000; CT 25,400
+  # ref: CTA 2009 s.1044(5A)
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_taxable_trading_profit: 100000
+    firm_qualifying_rd_expenditure: 50000
+    firm_total_relevant_expenditure: 1000000
+    firm_rd_intensity_grace_period: true
+  output:
+    firm_claims_rd_sme_relief: false

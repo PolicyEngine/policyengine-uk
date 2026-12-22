@@ -12,7 +12,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B1 bank at 25m allowance'
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 25_000_000
@@ -23,7 +23,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B2 bank just below 25m'
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 24_990_000
@@ -56,7 +56,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B5 bank at 100m allowance'
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 100_000_000
@@ -78,7 +78,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B7 bank 60m, 2023 (under new allowance)'
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 60_000_000
@@ -89,7 +89,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B7b bank just below 100m'
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 99_990_000
@@ -112,7 +112,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B9 non-bank 500m'
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: 500_000_000
   output:
@@ -180,7 +180,7 @@
 # Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
 - name: 'B14 bank with a loss'
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: -50_000_000
@@ -439,7 +439,7 @@
 # Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
 - name: 'R16 ring fence loss'
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_ring_fence_profits: -100_000
   output:
@@ -532,7 +532,7 @@
 # Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
 - name: 'S3b loss not turned positive'
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_ring_fence_profits: -300_000
     firm_ring_fence_financing_costs: 250_000
@@ -590,7 +590,7 @@
 # Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
 - name: 'S7 allowance above adjusted profits'
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_ring_fence_profits: 500_000
     firm_ring_fence_investment_expenditure: 1_600_000
@@ -682,7 +682,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
 - name: 'E6 levy loss'
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: -5_000_000
   output:
@@ -692,7 +692,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
 - name: 'E7 zero'
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 0
   output:
@@ -702,7 +702,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
 - name: 'E8 not a company'
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 1_000_000
     firm_legal_form: SOLE_TRADER
@@ -723,7 +723,7 @@
 # Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: 'P1 at 25m allowance'
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 25_000_000
   output:
@@ -743,7 +743,7 @@
 # Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: 'P3 just below'
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 24_990_000
   output:
@@ -774,7 +774,7 @@
 # Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: 'P6 RPD loss'
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: -10_000_000
   output:
@@ -907,7 +907,7 @@
 # Ref: EPL Act 2022 s.1(1) https://www.legislation.gov.uk/ukpga/2022/40/section/1
 - name: 'X6 EPL partnership'
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 1_000_000
     firm_legal_form: PARTNERSHIP
@@ -918,7 +918,7 @@
 # Ref: FA 2022 ss.32, 34 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: 'X6b RPDT not a company'
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 30_000_000
     firm_legal_form: SOLE_TRADER

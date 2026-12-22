@@ -37,7 +37,7 @@
 
 - name: DST 2025 - D6 world defaults to UK 30m = 0; D10 firm has no UK revenues in a 100m group = 0
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_uk_digital_services_revenues: [30_000_000, 0]
     firm_group_uk_digital_services_revenues: [0, 100_000_000]
@@ -236,7 +236,7 @@
 
 - name: Composition 2025 - A5 empty firm = 0
   period: 2025
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     firm_turnover: [0]
   output:

@@ -464,7 +464,7 @@
 # C13: TDR = AQE: neither s.55(2) nor (3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/55
 - name: C13
   period: 2024
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     firm_main_pool_brought_forward: 50000
     firm_disposal_proceeds_main_pool: 50000
@@ -484,7 +484,7 @@
 # C14: TDR exceeds AQE by 1: charge 1 s.55(3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/55
 - name: C14
   period: 2024
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     firm_main_pool_brought_forward: 50000
     firm_disposal_proceeds_main_pool: 50001
@@ -588,7 +588,7 @@
 # C20: nothing claimed
 - name: C20
   period: 2024
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: -50000
   output:

@@ -244,7 +244,7 @@
 # URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
 - name: A15
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_rateable_value: 0
@@ -256,7 +256,7 @@
 # URL: https://www.legislation.gov.uk/uksi/2023/1250/made
 - name: B1
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_rateable_value: 12000
@@ -353,7 +353,7 @@
 # URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
 - name: "B10 (announced, not enacted)"
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_is_rhl_property: true
@@ -755,7 +755,7 @@
 # URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
 - name: E1
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_property_occupied: false
@@ -1545,7 +1545,7 @@
 # URL: https://www.legislation.gov.uk/uksi/2023/1250/made
 - name: J3
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_rateable_value: 9000
@@ -1690,7 +1690,7 @@
 # URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
 - name: K7
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_property_occupied: false
@@ -1705,7 +1705,7 @@
 # URL: https://www.legislation.gov.uk/uksi/2023/1250/made
 - name: K8
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SOUTH_EAST
     firm_rateable_value: 10000

@@ -17,9 +17,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 95000
   output:
-    firm_business_rates_multiplier: 0.511
     firm_gross_business_rates: 48545.00
     firm_business_rates: 48545.00
+
+- name: "S5 Scotland 2022 RV 95,000: intermediate rate, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 95000
+  output:
+    firm_business_rates_multiplier: 0.511
 
 # 51,000 x 0.498
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -30,9 +37,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 25398.00
     firm_business_rates: 25398.00
+
+- name: "S6 Scotland 2023 band edge RV 51,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 51,001 x 0.511
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -43,9 +57,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51001
   output:
-    firm_business_rates_multiplier: 0.511
     firm_gross_business_rates: 26061.51
     firm_business_rates: 26061.51
+
+- name: "S6 Scotland 2023 band edge RV 51,001, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51001
+  output:
+    firm_business_rates_multiplier: 0.511
 
 # 100,000 x 0.511
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -56,9 +77,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.511
     firm_gross_business_rates: 51100.00
     firm_business_rates: 51100.00
+
+- name: "S6 Scotland 2023 band edge RV 100,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.511
 
 # 100,001 x 0.524
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -69,9 +97,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.524
     firm_gross_business_rates: 52400.52
     firm_business_rates: 52400.52
+
+- name: "S6 Scotland 2023 band edge RV 100,001, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.524
 
 # 51,000 x 0.498
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -82,9 +117,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 25398.00
     firm_business_rates: 25398.00
+
+- name: "S6 Scotland 2024 band edge RV 51,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 51,001 x 0.545
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -95,9 +137,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51001
   output:
-    firm_business_rates_multiplier: 0.545
     firm_gross_business_rates: 27795.55
     firm_business_rates: 27795.55
+
+- name: "S6 Scotland 2024 band edge RV 51,001, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51001
+  output:
+    firm_business_rates_multiplier: 0.545
 
 # 100,000 x 0.545
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -108,9 +157,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.545
     firm_gross_business_rates: 54500.00
     firm_business_rates: 54500.00
+
+- name: "S6 Scotland 2024 band edge RV 100,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.545
 
 # 100,001 x 0.559
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -121,9 +177,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.559
     firm_gross_business_rates: 55900.56
     firm_business_rates: 55900.56
+
+- name: "S6 Scotland 2024 band edge RV 100,001, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.559
 
 # 51,000 x 0.498
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -134,9 +197,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 25398.00
     firm_business_rates: 25398.00
+
+- name: "S6 Scotland 2025 band edge RV 51,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 51,001 x 0.554
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -147,9 +217,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51001
   output:
-    firm_business_rates_multiplier: 0.554
     firm_gross_business_rates: 28254.55
     firm_business_rates: 28254.55
+
+- name: "S6 Scotland 2025 band edge RV 51,001, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51001
+  output:
+    firm_business_rates_multiplier: 0.554
 
 # 100,000 x 0.554
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -160,9 +237,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.554
     firm_gross_business_rates: 55400.00
     firm_business_rates: 55400.00
+
+- name: "S6 Scotland 2025 band edge RV 100,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.554
 
 # 100,001 x 0.568
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -173,9 +257,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 56800.57
     firm_business_rates: 56800.57
+
+- name: "S6 Scotland 2025 band edge RV 100,001, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # 51,000 x 0.481
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -186,9 +277,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 24531.00
     firm_business_rates: 24531.00
+
+- name: "S6 Scotland 2026 band edge RV 51,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 51,001 x 0.535
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -199,9 +297,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51001
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 27285.53
     firm_business_rates: 27285.53
+
+- name: "S6 Scotland 2026 band edge RV 51,001, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51001
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 100,000 x 0.535
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -212,9 +317,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 53500.00
     firm_business_rates: 53500.00
+
+- name: "S6 Scotland 2026 band edge RV 100,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 100,001 x 0.548
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -225,9 +337,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.548
     firm_gross_business_rates: 54800.55
     firm_business_rates: 54800.55
+
+- name: "S6 Scotland 2026 band edge RV 100,001, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.548
 
 # 51,000 x 0.481 (Budget 2027-28: 48.1p/55.4p/56.7p)
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -238,9 +357,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 51000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 24531.00
     firm_business_rates: 24531.00
+
+- name: "S7 Scotland 2027 (announced rates) RV 51,000 (announced, not enacted), flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # gross 5,976.00 x (1 - 1.00000)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -251,9 +377,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 12000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 5976.00
     firm_business_rates: 0
+
+- name: "S8 Scotland 2023 single RV 12,000: SBBS 100.000%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 5,976.50 x (1 - 0.99975)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -264,9 +397,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 12001
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 5976.50
     firm_business_rates: 1.494124
+
+- name: "S8 Scotland 2023 single RV 12,001: SBBS 99.975%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12001
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 6,723.00 x (1 - 0.62500)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -277,9 +417,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 13500
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 6723.00
     firm_business_rates: 2521.12
+
+- name: "S8 Scotland 2023 single RV 13,500: SBBS 62.500%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 7,470.00 x (1 - 0.25000)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -290,9 +437,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 15000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 7470.00
     firm_business_rates: 5602.50
+
+- name: "S8 Scotland 2023 single RV 15,000: SBBS 25.000%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 15000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 7,470.50 x (1 - 0.24995)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -303,9 +457,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 15001
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 7470.50
     firm_business_rates: 5603.25
+
+- name: "S8 Scotland 2023 single RV 15,001: SBBS 24.995%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 15001
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 8,715.00 x (1 - 0.12500)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -316,9 +477,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 17500
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 8715.00
     firm_business_rates: 7625.62
+
+- name: "S8 Scotland 2023 single RV 17,500: SBBS 12.500%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 17500
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 9,959.50 x (1 - 0.00005)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -329,9 +497,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 19999
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9959.50
     firm_business_rates: 9959.00
+
+- name: "S8 Scotland 2023 single RV 19,999: SBBS 0.005%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19999
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 9,960.00 x (1 - 0.00000)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -342,9 +517,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 20000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9960.00
     firm_business_rates: 9960.00
+
+- name: "S8 Scotland 2023 single RV 20,000: SBBS 0.000%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 20000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 7,118.80 x 0.70 = 4,983.16
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -355,9 +537,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 14800
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 7118.80
     firm_business_rates: 4983.16
+
+- name: "S9 Scotland 2026 single RV 14,800: SBBS 30% (Annex C ex 6 without RHL relief), flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14800
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 100%
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -368,9 +557,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 10000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 4810.00
     firm_business_rates: 0
+
+- name: "S10 Scotland 2026 single RV 10,000: SBBS 100% (Annex C ex 1), flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 10000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 6,493.50 x 0.375 = 2,435.06; basic rate frozen at 48.1p; SBBS thresholds unchanged for non-RHL property
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
@@ -381,15 +577,22 @@
     firm_region: SCOTLAND
     firm_rateable_value: 13500
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 6493.50
     firm_business_rates: 2435.06
+
+- name: "S11 Scotland 2027 single RV 13,500 (not RHL): SBBS 62.5%, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 100% relief; SBBS kept for the revaluation cycle
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
 - name: "S12 Scotland 2028 single RV 10,000: SBBS 100% -> nil whatever the 2028-29 poundage"
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SCOTLAND
     firm_rateable_value: 10000
@@ -440,7 +643,7 @@
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
 - name: "S14c Scotland 2024 two properties 7,000 + 5,000 (total 12,000): 100%"
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_region: SCOTLAND
     firm_rateable_value: 12000
@@ -500,9 +703,17 @@
     firm_rateable_value: 40000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 19920.00
     firm_business_rates: 3984.00
+
+- name: "S17a Scotland 2024 charity RV 40,000: 80%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 6,972 x 0.2 = 1,394.40
 # Ref: Local Government (Financial Provisions etc.) (Scotland) Act 1962 s.4(2) (80%); SSI 2023/30 reg 3(4) (SBBS reduced by charity relief, not below nil)
@@ -514,9 +725,17 @@
     firm_rateable_value: 14000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 6972.00
     firm_business_rates: 1394.40
+
+- name: "S17b Scotland 2025 charity RV 14,000: charity 80% > SBBS 50%, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # SBBS % = 100 - 75 x (600/3000) = 85; 6,274.80 x 0.15 = 941.22
 # Ref: Local Government (Financial Provisions etc.) (Scotland) Act 1962 s.4(2) (80%); SSI 2023/30 reg 3(4) (SBBS reduced by charity relief, not below nil)
@@ -528,9 +747,17 @@
     firm_rateable_value: 12600
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 6274.80
     firm_business_rates: 941.22
+
+- name: "S17c Scotland 2025 charity RV 12,600: SBBS 85% > charity 80%, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12600
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 100%
 # Ref: Local Government (Financial Provisions etc.) (Scotland) Act 1962 s.4(2) (80%); SSI 2023/30 reg 3(4) (SBBS reduced by charity relief, not below nil)
@@ -542,9 +769,17 @@
     firm_rateable_value: 10000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 4980.00
     firm_business_rates: 0
+
+- name: "S17d Scotland 2025 charity RV 10,000: SBBS 100%, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 10000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # base 30,000 x 0.498 = 14,940; x 1.25 = 18,675 < notional 24,900
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -556,9 +791,17 @@
     firm_rateable_value: 50000
     firm_rateable_value_march_2023: 30000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 24900.00
     firm_business_rates: 18675
+
+- name: "S18a Scotland 2023 RTR: RV 30,000 -> 50,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 50000
+    firm_rateable_value_march_2023: 30000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # limit 14,940 x 1.875 = 28,012.50 > notional 24,900: no cap
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -570,9 +813,17 @@
     firm_rateable_value: 50000
     firm_rateable_value_march_2023: 30000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 24900.00
     firm_business_rates: 24900
+
+- name: "S18b Scotland 2024 RTR: RV 30,000 -> 50,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 50000
+    firm_rateable_value_march_2023: 30000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # limit 14,940 x 3.281 > notional 24,900
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -584,9 +835,17 @@
     firm_rateable_value: 50000
     firm_rateable_value_march_2023: 30000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 24900.00
     firm_business_rates: 24900
+
+- name: "S18c Scotland 2025 RTR: RV 30,000 -> 50,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 50000
+    firm_rateable_value_march_2023: 30000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # base 97,000 x 0.524 = 50,828; x 1.375 = 69,888.50 < notional 135,000 x 0.524 = 70,740
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -598,9 +857,17 @@
     firm_rateable_value: 135000
     firm_rateable_value_march_2023: 97000
   output:
-    firm_business_rates_multiplier: 0.524
     firm_gross_business_rates: 70740.00
     firm_business_rates: 69888.50
+
+- name: "S19 Scotland 2023 RTR base uses 2022-23 higher rate above 95,000: RV 97,000 -> 135,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 135000
+    firm_rateable_value_march_2023: 97000
+  output:
+    firm_business_rates_multiplier: 0.524
 
 # base 90,000 x 0.511 = 45,990; x 1.375 = 63,236.25 < 78,600
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -612,9 +879,17 @@
     firm_rateable_value: 150000
     firm_rateable_value_march_2023: 90000
   output:
-    firm_business_rates_multiplier: 0.524
     firm_gross_business_rates: 78600.00
     firm_business_rates: 63236.25
+
+- name: "S20a Scotland 2023 RTR: RV 90,000 -> 150,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 150000
+    firm_rateable_value_march_2023: 90000
+  output:
+    firm_business_rates_multiplier: 0.524
 
 # limit 45,990 x 2.406 = 110,651.94 > notional 83,850
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -626,9 +901,17 @@
     firm_rateable_value: 150000
     firm_rateable_value_march_2023: 90000
   output:
-    firm_business_rates_multiplier: 0.559
     firm_gross_business_rates: 83850.00
     firm_business_rates: 83850.00
+
+- name: "S20b Scotland 2024 RTR: RV 90,000 -> 150,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 150000
+    firm_rateable_value_march_2023: 90000
+  output:
+    firm_business_rates_multiplier: 0.559
 
 # limit far above notional 85,200
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -640,9 +923,17 @@
     firm_rateable_value: 150000
     firm_rateable_value_march_2023: 90000
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 85200.00
     firm_business_rates: 85200.00
+
+- name: "S20c Scotland 2025: RV 90,000 -> 150,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 150000
+    firm_rateable_value_march_2023: 90000
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # A: 19,920 x 1.25 = 24,900 (< 51,100); B: 3,984 x 1.125 = 4,482 (< 9,960); total 29,382. No SBBS (cumulative > 35,000 both years)
 # Ref: SSI 2023/31 regs 7-10 (X 1.125/1.25/1.375); SSI 2024/5 (1.406/1.875/2.406); SSI 2025/39 (1.933/3.281/5.113); base liability = 2022-23 gross on 31 March 2023 RV incl. 2022 supplements (reg 10(2))
@@ -710,9 +1001,17 @@
     firm_rateable_value: 19000
     firm_rateable_value_march_2023: 10000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9462.00
     firm_business_rates: 600
+
+- name: "S22 Scotland 2023 SBTR: single RV 10,000 (100% SBBS in 2022-23) -> 19,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # RTR limit 4,980 x 1.406 = 7,001.88, SBBS 5%; SBTR limit 0 + 1,200
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -724,9 +1023,17 @@
     firm_rateable_value: 19000
     firm_rateable_value_march_2023: 10000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9462.00
     firm_business_rates: 1200
+
+- name: "S22 Scotland 2024 SBTR: single RV 10,000 (100% SBBS in 2022-23) -> 19,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # no RTR (limit 9,626.34 > 9,462); SBBS 5% -> 8,988.90; SBTR limit 0 + 1,800
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -738,9 +1045,17 @@
     firm_rateable_value: 19000
     firm_rateable_value_march_2023: 10000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9462.00
     firm_business_rates: 1800
+
+- name: "S22 Scotland 2025 SBTR: single RV 10,000 (100% SBBS in 2022-23) -> 19,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 2022-23 net bill 7,968 x 0.75 = 5,976; + 600 = 6,576; below the RTR-capped / gross bill (14,940; RTR limit 9,960 in 2023)
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -752,9 +1067,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 16000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 14940.00
     firm_business_rates: 6576.00
+
+- name: "S23 Scotland 2023 SBTR: single RV 16,000 (25% SBBS in 2022-23) -> 30,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 16000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 2022-23 net bill 7,968 x 0.75 = 5,976; + 1,200 = 7,176; below the RTR-capped / gross bill (14,940; RTR limit 9,960 in 2023)
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -766,9 +1089,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 16000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 14940.00
     firm_business_rates: 7176.00
+
+- name: "S23 Scotland 2024 SBTR: single RV 16,000 (25% SBBS in 2022-23) -> 30,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 16000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # 2022-23 net bill 7,968 x 0.75 = 5,976; + 1,800 = 7,776; below the RTR-capped / gross bill (14,940; RTR limit 9,960 in 2023)
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -780,9 +1111,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 16000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 14940.00
     firm_business_rates: 7776.00
+
+- name: "S23 Scotland 2025 SBTR: single RV 16,000 (25% SBBS in 2022-23) -> 30,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 16000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # net bill capped at 0 + 1,800
 # Ref: SSI 2023/31 reg 14 (deemed amount after reliefs + 600; 1,200 and 1,800 in SSI 2024/5 and 2025/39 reg 14); circular 7/2026 Annex D ex 3 and 5
@@ -794,9 +1133,17 @@
     firm_rateable_value: 20000
     firm_rateable_value_march_2023: 11000
   output:
-    firm_business_rates_multiplier: 0.498
     firm_gross_business_rates: 9960.00
     firm_business_rates: 1800
+
+- name: "S24 Scotland 2025 SBTR: single RV 11,000 -> 20,000 (Annex D ex 3, 2025-26 leg), flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2023: 11000
+  output:
+    firm_business_rates_multiplier: 0.498
 
 # gross 12,025 < 9,960 x 1.3
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -808,9 +1155,17 @@
     firm_rateable_value: 25000
     firm_rateable_value_march_2026: 20000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 12025.00
     firm_business_rates: 12025
+
+- name: "S25 Scotland 2026 RTR Annex E ex 1: RV 20,000 -> 25,000, no cap, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 25000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 9,960 x 1.3 = 12,948
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -822,9 +1177,17 @@
     firm_rateable_value: 35000
     firm_rateable_value_march_2026: 20000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 16835.00
     firm_business_rates: 12948
+
+- name: "S26a Scotland 2026 RTR Annex E ex 2: RV 20,000 -> 35,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 35000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # limit 9,960 x 1.872 = 18,645.12 > gross 35,000 x 0.481 = 16,835
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -836,9 +1199,17 @@
     firm_rateable_value: 35000
     firm_rateable_value_march_2026: 20000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 16835.00
     firm_business_rates: 16835.00
+
+- name: "S26b Scotland 2027 same property, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 35000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # base 55,000 x 0.554 = 30,470; x 1.5 = 45,705
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -850,9 +1221,17 @@
     firm_rateable_value: 110000
     firm_rateable_value_march_2026: 55000
   output:
-    firm_business_rates_multiplier: 0.548
     firm_gross_business_rates: 60280.00
     firm_business_rates: 45705
+
+- name: "S27a Scotland 2026 RTR Annex E ex 3: RV 55,000 -> 110,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 110000
+    firm_rateable_value_march_2026: 55000
+  output:
+    firm_business_rates_multiplier: 0.548
 
 # A: 19,920 x 1.3 = 25,896; B: 3,984 x 1.15 = 4,581.60; total 30,477.60
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -918,9 +1297,17 @@
     firm_rateable_value: 14000
     firm_rateable_value_march_2026: 11900
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 6734.00
     firm_business_rates: 841.75
+
+- name: "S30a Scotland 2026 SBTR Annex D ex 1: single RV 11,900 -> 14,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2026: 11900
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # gross 14,000 x 0.481 = 6,734; SBBS 50% -> 3,367; 0 + 50% x 3,367 = 1,683.50
 # Ref: SSI 2026/70 reg 14; circular 7/2026 Annex D (25% of rise in 2026-27); Scottish Budget 2027-28 (50% in 2027-28)
@@ -932,9 +1319,17 @@
     firm_rateable_value: 14000
     firm_rateable_value_march_2026: 11900
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 6734.00
     firm_business_rates: 1683.50
+
+- name: "S30b Scotland 2027 same property: 50%, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2026: 11900
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # gross 6,253; SBBS 75% -> 1,563.25; x 0.25 = 390.81
 # Ref: SSI 2026/70 reg 14; circular 7/2026 Annex D (25% of rise in 2026-27); Scottish Budget 2027-28 (50% in 2027-28)
@@ -946,9 +1341,17 @@
     firm_rateable_value: 13000
     firm_rateable_value_march_2026: 12000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 6253.00
     firm_business_rates: 390.81
+
+- name: "S31 Scotland 2026 SBTR Annex D ex 2: single RV 12,000 -> 13,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2026: 12000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 2025-26 net 1,800 (2023 SBTR); 2026-27 gross 10,101; 1,800 + 0.25 x 8,301 = 3,875.25
 # Ref: SSI 2026/70 reg 14; circular 7/2026 Annex D (25% of rise in 2026-27); Scottish Budget 2027-28 (50% in 2027-28)
@@ -961,9 +1364,18 @@
     firm_rateable_value_march_2023: 11000
     firm_rateable_value_march_2026: 20000
   output:
-    firm_business_rates_multiplier: 0.481
     firm_gross_business_rates: 10101.00
     firm_business_rates: 3875.25
+
+- name: "S32 Scotland 2026 SBTR Annex D ex 3: RV 11,000 (2022-23) -> 20,000 -> 21,000; was in the 2023 scheme, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 21000
+    firm_rateable_value_march_2023: 11000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates_multiplier: 0.481
 
 # 63,500 x 0.545 = 34,607.50
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -974,9 +1386,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 63500
   output:
-    firm_business_rates_multiplier: 0.545
     firm_gross_business_rates: 34607.50
     firm_business_rates: 34607.50
+
+- name: "S33 Scotland 2024 random RV 63,500, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 63500
+  output:
+    firm_business_rates_multiplier: 0.545
 
 # 1,250,000 x 0.568 = 710,000
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -987,9 +1406,16 @@
     firm_region: SCOTLAND
     firm_rateable_value: 1250000
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 710000.00
     firm_business_rates: 710000.00
+
+- name: "S34 Scotland 2025 random RV 1,250,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 1250000
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # E = 5,000,000
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1000,9 +1426,16 @@
     firm_region: WALES
     firm_rateable_value: 6000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 3210.00
     firm_business_rates: 0
+
+- name: "W1a Wales 2022 RV 6,000: SBRR 100%, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 30,000 x 0.535
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1013,9 +1446,16 @@
     firm_region: WALES
     firm_rateable_value: 30000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 16050.00
     firm_business_rates: 16050
+
+- name: "W1b Wales 2022 RV 30,000, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 3,210.54 / 6,000 = 0.54
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1026,8 +1466,23 @@
     firm_region: WALES
     firm_rateable_value: 6001
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 3210.54
+
+- name: "W2 Wales 2023 RV 6,001: E = 6,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6001
+  output:
+    firm_business_rates_multiplier: 0.535
+
+- name: "W2 Wales 2023 RV 6,001: E = 6,000, amounts under the margin, to the penny"
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6001
+  output:
     firm_business_rates: 0.535089
 
 # 5,058 / 2 = 2,529
@@ -1039,9 +1494,16 @@
     firm_region: WALES
     firm_rateable_value: 9000
   output:
-    firm_business_rates_multiplier: 0.562
     firm_gross_business_rates: 5058.00
     firm_business_rates: 2529.00
+
+- name: "W3 Wales 2024 RV 9,000: E = 2, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+  output:
+    firm_business_rates_multiplier: 0.562
 
 # E = 1
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1052,9 +1514,16 @@
     firm_region: WALES
     firm_rateable_value: 12000
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 6816.00
     firm_business_rates: 6816
+
+- name: "W4c Wales 2025 RV 12,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 12000
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # no SBRR: 6,816.57
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1065,9 +1534,16 @@
     firm_region: WALES
     firm_rateable_value: 12001
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 6816.57
     firm_business_rates: 6816.57
+
+- name: "W4d Wales 2025 RV 12,001, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 12001
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # 50,999 x 0.350 = 17,849.65
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1079,9 +1555,17 @@
     firm_rateable_value: 50999
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.35
     firm_gross_business_rates: 17849.65
     firm_business_rates: 17849.65
+
+- name: "W5a Wales 2026 shop RV 50,999: retail multiplier, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50999
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
 
 # 51,000 x 0.502 = 25,602
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1093,9 +1577,17 @@
     firm_rateable_value: 51000
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.502
     firm_gross_business_rates: 25602.00
     firm_business_rates: 25602.00
+
+- name: "W5b Wales 2026 shop RV 51,000: standard multiplier, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 51000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # 100,000 x 0.502
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1106,9 +1598,16 @@
     firm_region: WALES
     firm_rateable_value: 100000
   output:
-    firm_business_rates_multiplier: 0.502
     firm_gross_business_rates: 50200.00
     firm_business_rates: 50200
+
+- name: "W5c Wales 2026 RV 100,000: standard, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # 100,001 x 0.515 = 51,500.52
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1119,9 +1618,16 @@
     firm_region: WALES
     firm_rateable_value: 100001
   output:
-    firm_business_rates_multiplier: 0.515
     firm_gross_business_rates: 51500.51
     firm_business_rates: 51500.51
+
+- name: "W5d Wales 2026 RV 100,001: higher, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.515
 
 # 100,001 x 0.502 = 50,200.50
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1133,9 +1639,17 @@
     firm_rateable_value: 100001
     firm_is_wales_higher_multiplier_excluded: true
   output:
-    firm_business_rates_multiplier: 0.502
     firm_gross_business_rates: 50200.50
     firm_business_rates: 50200.50
+
+- name: "W5e Wales 2026 hospital RV 100,001: excluded from higher multiplier, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100001
+    firm_is_wales_higher_multiplier_excluded: true
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # 3,150 / 2 = 1,575
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1147,9 +1661,17 @@
     firm_rateable_value: 9000
     firm_is_wales_retail_property: true
   output:
-    firm_business_rates_multiplier: 0.35
     firm_gross_business_rates: 3150.00
     firm_business_rates: 1575.00
+
+- name: "W5f Wales 2026 shop RV 9,000: retail multiplier and SBRR E = 2, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
 
 # 16,860 x 0.2 = 3,372
 # Ref: LGFA 1988 Sch 4ZA para 2 (s.43(5)-(6) before April 2024): charity pays one fifth; charity rule takes precedence over SBRR
@@ -1161,9 +1683,17 @@
     firm_rateable_value: 30000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.562
     firm_gross_business_rates: 16860.00
     firm_business_rates: 3372.00
+
+- name: "W6a Wales 2024 charity RV 30,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.562
 
 # 2,840 x 0.2 = 568
 # Ref: LGFA 1988 Sch 4ZA para 2 (s.43(5)-(6) before April 2024): charity pays one fifth; charity rule takes precedence over SBRR
@@ -1175,9 +1705,17 @@
     firm_rateable_value: 5000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 2840.00
     firm_business_rates: 568.00
+
+- name: "W6b Wales 2025 charity RV 5,000: 80%, not SBRR, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 5000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # relief on the two with highest notional value (5,000 and 4,000); 3,000 x 0.568 = 1,704
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
@@ -1205,9 +1743,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 20000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 16050.00
     firm_business_rates: 12465.50
+
+- name: "W8a Wales 2023 TR: RV 20,000 -> 30,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 30,000 x 0.562 = 16,860; - 34% x 5,350 (the 2023 rise) = 15,041
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1219,9 +1765,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 20000
   output:
-    firm_business_rates_multiplier: 0.562
     firm_gross_business_rates: 16860.00
     firm_business_rates: 15041.00
+
+- name: "W8b Wales 2024 TR: same property, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates_multiplier: 0.562
 
 # 30,000 x 0.568
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1233,9 +1787,17 @@
     firm_rateable_value: 30000
     firm_rateable_value_march_2023: 20000
   output:
-    firm_business_rates_multiplier: 0.568
     firm_gross_business_rates: 17040.00
     firm_business_rates: 17040
+
+- name: "W8c Wales 2025: same property, relief ended, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # rise 299.60 <= 300: no relief; 10,999.60
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1247,9 +1809,17 @@
     firm_rateable_value: 20560
     firm_rateable_value_march_2023: 20000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 10999.60
     firm_business_rates: 10999.60
+
+- name: "W9a Wales 2023 TR threshold: RV 20,000 -> 20,560 (rise 299.60), flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20560
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 11,000.67 - 67% x 300.67 = 10,799.22
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1261,9 +1831,17 @@
     firm_rateable_value: 20562
     firm_rateable_value_march_2023: 20000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 11000.67
     firm_business_rates: 10799.22
+
+- name: "W9b Wales 2023 TR threshold: RV 20,000 -> 20,562 (rise 300.67), flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20562
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # old bill 0 (SBRR 100%); new 4,815 / 2 = 2,407.50; less 67% = 794.48
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1275,9 +1853,17 @@
     firm_rateable_value: 9000
     firm_rateable_value_march_2023: 5000
   output:
-    firm_business_rates_multiplier: 0.535
     firm_gross_business_rates: 4815.00
     firm_business_rates: 794.48
+
+- name: "W10a Wales 2023 TR after SBRR: RV 5,000 -> 9,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_rateable_value_march_2023: 5000
+  output:
+    firm_business_rates_multiplier: 0.535
 
 # 2,529 - 34% x 2,407.50 = 1,710.45
 # Ref: WSI 2022/1350 regs 4, 6, 9, 12-16 and explanatory note (67% / 34% of the rise in liability between 31 March and 1 April 2023, where it exceeds 300; liabilities after SBRR)
@@ -1289,9 +1875,17 @@
     firm_rateable_value: 9000
     firm_rateable_value_march_2023: 5000
   output:
-    firm_business_rates_multiplier: 0.562
     firm_gross_business_rates: 5058.00
     firm_business_rates: 1710.45
+
+- name: "W10b Wales 2024 TR after SBRR: same property, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_rateable_value_march_2023: 5000
+  output:
+    firm_business_rates_multiplier: 0.562
 
 # base 40,000 x 0.568 = 22,720; new 60,000 x 0.502 = 30,120; rise 7,400; 30,120 - 4,958 = 25,162
 # Ref: WSI 2025/1371 regs 4-12 (67% in 2026-27, 34% in 2027-28, rise of more than 300)
@@ -1303,9 +1897,17 @@
     firm_rateable_value: 60000
     firm_rateable_value_march_2026: 40000
   output:
-    firm_business_rates_multiplier: 0.502
     firm_gross_business_rates: 30120.00
     firm_business_rates: 25162.00
+
+- name: "W11a Wales 2026 TR: RV 40,000 -> 60,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 60000
+    firm_rateable_value_march_2026: 40000
+  output:
+    firm_business_rates_multiplier: 0.502
 
 # base 17,040; new 45,000 x 0.350 = 15,750
 # Ref: WSI 2025/1371 regs 4-12 (67% in 2026-27, 34% in 2027-28, rise of more than 300)
@@ -1318,9 +1920,18 @@
     firm_is_wales_retail_property: true
     firm_rateable_value_march_2026: 30000
   output:
-    firm_business_rates_multiplier: 0.35
     firm_gross_business_rates: 15750.00
     firm_business_rates: 15750
+
+- name: "W11b Wales 2026 shop: RV 30,000 -> 45,000, bill falls, no TR, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: WALES
+    firm_rateable_value: 45000
+    firm_is_wales_retail_property: true
+    firm_rateable_value_march_2026: 30000
+  output:
+    firm_business_rates_multiplier: 0.35
 
 # 275,000 x 0.562 = 154,550
 # Ref: Welsh multiplier 0.535 (2022-23, 2023-24), 0.562 (2024-25), 0.568 (2025-26); 2026-27 retail 0.350 / standard 0.502 / higher 0.515 (WSI 2025/1163 regs 3-4; WSI 2026/39; https://businesswales.gov.wales/non-domestic-rates-multipliers)
@@ -1331,9 +1942,16 @@
     firm_region: WALES
     firm_rateable_value: 275000
   output:
-    firm_business_rates_multiplier: 0.562
     firm_gross_business_rates: 154550.00
     firm_business_rates: 154550.00
+
+- name: "W12 Wales 2024 random RV 275,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: WALES
+    firm_rateable_value: 275000
+  output:
+    firm_business_rates_multiplier: 0.562
 
 # 50,000 x 0.533449 = 26,672.45 [poundage 0.533449]
 # Ref: finance-ni.gov.uk/articles/rate-poundages (district + regional poundage per pound of NAV); 2023-24 regional 27.90p SI 2023/198
@@ -1345,9 +1963,17 @@
     firm_northern_ireland_district: MID_ULSTER
     firm_rateable_value: 50000
   output:
-    firm_business_rates_multiplier: 0.533449
     firm_gross_business_rates: 26672.45
     firm_business_rates: 26672.45
+
+- name: "N1 NI 2023 Mid Ulster NAV 50,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: MID_ULSTER
+    firm_rateable_value: 50000
+  output:
+    firm_business_rates_multiplier: 0.533449
 
 # 4,000 x 0.551846 x 0.75 = 1,655.54 [poundage 0.551846]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1359,9 +1985,17 @@
     firm_northern_ireland_district: NEWRY_MOURNE_AND_DOWN
     firm_rateable_value: 4000
   output:
-    firm_business_rates_multiplier: 0.551846
     firm_gross_business_rates: 2207.38
     firm_business_rates: 1655.54
+
+- name: "N2 NI 2023 Newry, Mourne and Down NAV 4,000: SBRR 25%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: NEWRY_MOURNE_AND_DOWN
+    firm_rateable_value: 4000
+  output:
+    firm_business_rates_multiplier: 0.551846
 
 # 9,000 x 0.541079 x 0.8 = 3,895.77 (district rate 26.2079p from council rate statistics) [poundage 0.541079]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1373,9 +2007,17 @@
     firm_northern_ireland_district: ANTRIM_AND_NEWTOWNABBEY
     firm_rateable_value: 9000
   output:
-    firm_business_rates_multiplier: 0.541079
     firm_gross_business_rates: 4869.71
     firm_business_rates: 3895.77
+
+- name: "N3 NI 2023 Antrim and Newtownabbey NAV 9,000: SBRR 20%, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: ANTRIM_AND_NEWTOWNABBEY
+    firm_rateable_value: 9000
+  output:
+    firm_business_rates_multiplier: 0.541079
 
 # 2,000 x 0.599362 x 0.5 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1387,9 +2029,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 2000
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 1198.72
     firm_business_rates: 599.36
+
+- name: "N4 NI 2024 Belfast NAV 2,000: SBRR 50%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 2000
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 2,001 x 0.599362 x 0.75 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1401,9 +2051,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 2001
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 1199.32
     firm_business_rates: 899.49
+
+- name: "N4 NI 2024 Belfast NAV 2,001: SBRR 25%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 2001
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 5,000 x 0.599362 x 0.75 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1415,9 +2073,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 5000
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 2996.81
     firm_business_rates: 2247.61
+
+- name: "N4 NI 2024 Belfast NAV 5,000: SBRR 25%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 5000
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 5,001 x 0.599362 x 0.8 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1429,9 +2095,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 5001
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 2997.41
     firm_business_rates: 2397.93
+
+- name: "N4 NI 2024 Belfast NAV 5,001: SBRR 20%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 5001
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 15,000 x 0.599362 x 0.8 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1443,9 +2117,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 15000
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 8990.43
     firm_business_rates: 7192.34
+
+- name: "N4 NI 2024 Belfast NAV 15,000: SBRR 20%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 15000
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 15,001 x 0.599362 x 1 [poundage 0.599362]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1457,9 +2139,17 @@
     firm_northern_ireland_district: BELFAST
     firm_rateable_value: 15001
   output:
-    firm_business_rates_multiplier: 0.599362
     firm_gross_business_rates: 8991.03
     firm_business_rates: 8991.03
+
+- name: "N4 NI 2024 Belfast NAV 15,001: SBRR 0%, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 15001
+  output:
+    firm_business_rates_multiplier: 0.599362
 
 # 120,000 x 0.694893 = 83,387.16 [poundage 0.694893]
 # Ref: finance-ni.gov.uk/articles/rate-poundages (district + regional poundage per pound of NAV); 2023-24 regional 27.90p SI 2023/198
@@ -1471,9 +2161,17 @@
     firm_northern_ireland_district: DERRY_CITY_AND_STRABANE
     firm_rateable_value: 120000
   output:
-    firm_business_rates_multiplier: 0.694893
     firm_gross_business_rates: 83387.16
     firm_business_rates: 83387.16
+
+- name: "N5 NI 2025 Derry City and Strabane NAV 120,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: DERRY_CITY_AND_STRABANE
+    firm_rateable_value: 120000
+  output:
+    firm_business_rates_multiplier: 0.694893
 
 # 10,000 x 0.578402 x 0.8 = 4,627.22 [poundage 0.578402]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1485,9 +2183,17 @@
     firm_northern_ireland_district: FERMANAGH_AND_OMAGH
     firm_rateable_value: 10000
   output:
-    firm_business_rates_multiplier: 0.578402
     firm_gross_business_rates: 5784.02
     firm_business_rates: 4627.22
+
+- name: "N6 NI 2026 Fermanagh and Omagh NAV 10,000: SBRR 20%, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: FERMANAGH_AND_OMAGH
+    firm_rateable_value: 10000
+  output:
+    firm_business_rates_multiplier: 0.578402
 
 # 1,200 x 0.717075 x 0.5 = 430.25 [poundage 0.717075]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1499,9 +2205,17 @@
     firm_northern_ireland_district: MID_AND_EAST_ANTRIM
     firm_rateable_value: 1200
   output:
-    firm_business_rates_multiplier: 0.717075
     firm_gross_business_rates: 860.49
     firm_business_rates: 430.25
+
+- name: "N7 NI 2026 Mid and East Antrim NAV 1,200: SBRR 50%, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: MID_AND_EAST_ANTRIM
+    firm_rateable_value: 1200
+  output:
+    firm_business_rates_multiplier: 0.717075
 
 # 0.626592 x (10,000 x 0.8 + 4,000 x 0.75 + 1,500 x 0.5) = 7,362.46 [poundage 0.626592]
 # Ref: SR 2010/4 regs 2-3 as amended (50% to NAV 2,000; 25% to 5,000; 20% to 15,000; not if ratepayer occupies more than three hereditaments; years ending before 1 April 2027)
@@ -1544,9 +2258,18 @@
     firm_rateable_value: 80000
     firm_is_charity: true
   output:
-    firm_business_rates_multiplier: 0.58769
     firm_gross_business_rates: 47015.20
     firm_business_rates: 0
+
+- name: "N9 NI 2025 Antrim and Newtownabbey charity NAV 80,000: exempt, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: ANTRIM_AND_NEWTOWNABBEY
+    firm_rateable_value: 80000
+    firm_is_charity: true
+  output:
+    firm_business_rates_multiplier: 0.58769
 
 # nothing for 3 months, then 50% for 9: 12,531.84 x 0.5 x 9/12 = 4,699.44 [poundage 0.626592]
 # Ref: Rates (NI) Order 1977 art 25A and Sch 8A; SR 2011/36 Schedule paras 1, 4, 9 (50% after three months empty; NAV under 2,000 excluded)
@@ -1559,9 +2282,18 @@
     firm_rateable_value: 20000
     firm_property_occupied: false
   output:
-    firm_business_rates_multiplier: 0.626592
     firm_gross_business_rates: 12531.84
     firm_business_rates: 4699.44
+
+- name: "N10a NI 2025 Belfast unoccupied all year NAV 20,000, newly empty, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 20000
+    firm_property_occupied: false
+  output:
+    firm_business_rates_multiplier: 0.626592
 
 # 50% all year: 6,265.92 [poundage 0.626592]
 # Ref: Rates (NI) Order 1977 art 25A and Sch 8A; SR 2011/36 Schedule paras 1, 4, 9 (50% after three months empty; NAV under 2,000 excluded)
@@ -1575,9 +2307,19 @@
     firm_property_occupied: false
     firm_months_empty: 12
   output:
-    firm_business_rates_multiplier: 0.626592
     firm_gross_business_rates: 12531.84
     firm_business_rates: 6265.92
+
+- name: "N10b NI 2025 Belfast unoccupied NAV 20,000, already empty 12 months, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 20000
+    firm_property_occupied: false
+    firm_months_empty: 12
+  output:
+    firm_business_rates_multiplier: 0.626592
 
 # NAV under 2,000: not chargeable while empty [poundage 0.626592]
 # Ref: Rates (NI) Order 1977 art 25A and Sch 8A; SR 2011/36 Schedule paras 1, 4, 9 (50% after three months empty; NAV under 2,000 excluded)
@@ -1591,9 +2333,19 @@
     firm_property_occupied: false
     firm_months_empty: 12
   output:
-    firm_business_rates_multiplier: 0.626592
     firm_gross_business_rates: 1190.52
     firm_business_rates: 0
+
+- name: "N10c NI 2025 Belfast unoccupied NAV 1,900, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 1900
+    firm_property_occupied: false
+    firm_months_empty: 12
+  output:
+    firm_business_rates_multiplier: 0.626592
 
 # 37,400 x 0.547184 = 20,464.68 [poundage 0.547184]
 # Ref: finance-ni.gov.uk/articles/rate-poundages (district + regional poundage per pound of NAV); 2023-24 regional 27.90p SI 2023/198
@@ -1605,9 +2357,17 @@
     firm_northern_ireland_district: LISBURN_AND_CASTLEREAGH
     firm_rateable_value: 37400
   output:
-    firm_business_rates_multiplier: 0.547184
     firm_gross_business_rates: 20464.68
     firm_business_rates: 20464.68
+
+- name: "N11 NI 2024 Lisburn and Castlereagh random NAV 37,400, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: LISBURN_AND_CASTLEREAGH
+    firm_rateable_value: 37400
+  output:
+    firm_business_rates_multiplier: 0.547184
 
 # (60,000 x 0.511 + 9,000 x 0.498) x 0.2 = 7,028.40. Ref: 1962 Act s.4(2); SSI 2023/30 regs 4-5
 - name: "R1 Scotland 2023 charity, two properties 60,000 + 9,000"

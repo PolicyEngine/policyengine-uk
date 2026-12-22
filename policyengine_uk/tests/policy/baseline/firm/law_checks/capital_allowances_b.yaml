@@ -196,8 +196,15 @@
   output:
     firm_capital_allowances: 1000001
     firm_annual_investment_allowance: 1000000
-    firm_main_pool_writing_down_allowance: 1
     firm_main_pool_carried_forward: 0
+
+- name: "Case E3, amounts under the margin, to the penny"
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_capex_main_pool_used: 1000001
+  output:
+    firm_main_pool_writing_down_allowance: 1
 
 # Shared limit 0.5 x 1m (s.51C-51E); 100k x 18% = 18,000.
 - name: Case E4
@@ -329,7 +336,7 @@
 # TDR = AQE: neither allowance nor charge (s.55).
 - name: Case F10
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_main_pool_brought_forward: 800
     firm_disposal_proceeds_main_pool: 800

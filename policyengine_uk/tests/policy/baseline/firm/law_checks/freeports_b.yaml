@@ -690,7 +690,7 @@
 # ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
 - name: Case N5 England freeport 2024, 4 at secondary threshold 9,100
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_region: LONDON
@@ -735,7 +735,7 @@
 # ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
 - name: Case N9 Scottish investment zone 2024 (no site yet)
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
     firm_region: SCOTLAND
@@ -750,7 +750,7 @@
 # ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
 - name: Case N10 England investment zone 2023 (no site yet)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
     firm_region: LONDON
@@ -765,7 +765,7 @@
 # ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
 - name: Case N11 England freeport 2024 public body
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_region: LONDON
@@ -781,7 +781,7 @@
 # ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
 - name: Case N12 Welsh freeport 2023 (no site yet)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: WALES_FREEPORT
     firm_region: WALES
@@ -850,7 +850,7 @@
 # ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
 - name: Case R3 England investment zone 2023 RV 100,000 (no site yet)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
     firm_rateable_value: 100_000
@@ -862,7 +862,7 @@
 # ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
 - name: Case R4 Welsh freeport 2024 in Wales RV 100,000 full relief
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: WALES_FREEPORT
     firm_region: WALES

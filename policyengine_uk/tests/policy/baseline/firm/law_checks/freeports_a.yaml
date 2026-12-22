@@ -51,13 +51,24 @@
     firm_special_tax_site_paybill: 25001
   output:
     firm_special_tax_site_zero_rated_earnings: 15900
+
+- name: "N03, amounts under the margin, to the penny"
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 25001
+    firm_special_tax_site_employees: 1
+    firm_special_tax_site_paybill: 25001
+  output:
     firm_employer_ni_before_allowance: 0.14
 
 # pay at secondary threshold 9,100
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
 - name: N04
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_employees: 1
@@ -72,7 +83,7 @@
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
 - name: N05
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_employees: 1
@@ -87,7 +98,7 @@
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
 - name: N06
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_employees: 1
@@ -117,7 +128,7 @@
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
 - name: N08
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_employees: 1
@@ -132,7 +143,7 @@
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
 - name: N09
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_employees: 1
@@ -171,6 +182,17 @@
     firm_special_tax_site_paybill: 25001
   output:
     firm_special_tax_site_zero_rated_earnings: 20000
+
+- name: "N11, amounts under the margin, to the penny"
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 25001
+    firm_special_tax_site_employees: 1
+    firm_special_tax_site_paybill: 25001
+  output:
     firm_employer_ni_before_allowance: 0.15
 
 # at UST
@@ -271,7 +293,7 @@
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
 - name: D02
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
     firm_employees: 1
@@ -299,7 +321,7 @@
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
 - name: D04
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
     firm_employees: 1
@@ -329,7 +351,7 @@
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
 - name: D06
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: WALES_FREEPORT
     firm_employees: 1
@@ -344,7 +366,7 @@
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
 - name: D08
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: WALES_INVESTMENT_ZONE
     firm_employees: 1
@@ -359,7 +381,7 @@
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
 - name: D10
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
     firm_employees: 1
@@ -455,7 +477,7 @@
 # ref: England freeport rates guidance https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
 - name: R06
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_rateable_value: 200000
@@ -662,7 +684,7 @@
 # ref: England freeport rates guidance https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
 - name: R21
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_rateable_value: 200000
@@ -674,7 +696,7 @@
 # ref: England freeport rates guidance https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
 - name: R22
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_rateable_value: 200000
@@ -686,7 +708,7 @@
 # ref: England IZ rates guidance https://www.gov.uk/government/publications/investment-zones-business-rates-relief-scheme-guidance-for-local-authorities/investment-zone-business-rates-relief-local-authority-guidance
 - name: R23
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
     firm_rateable_value: 200000
@@ -698,7 +720,7 @@
 # ref: England freeport rates guidance https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
 - name: R24
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: ENGLAND_FREEPORT
     firm_rateable_value: 200000
@@ -859,7 +881,7 @@
 # ref: CAA 2001 s.45O, s.52(3) https://www.legislation.gov.uk/ukpga/2001/2/section/45O
 - name: C12
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
     firm_capex_special_rate_new: 300000
@@ -928,7 +950,7 @@
 # ref: gov.scot circular 4/2024, Interactions with other reliefs https://www.gov.scot/publications/local-government-finance-circular-4-2024/
 - name: X03
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
     firm_rateable_value: 10000

@@ -394,7 +394,7 @@
 # Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before); gov.uk SBRR page
 - name: "S8a 2026-27 SBRR 12,000 (thresholds unchanged in 2026 list)"
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 12000
     firm_in_england: true
@@ -468,7 +468,7 @@
 # Ref: BRIL 8/2026
 - name: "S11a 2027-28 RHL 18,000 full relief (announced) (announced, not enacted)"
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 18000
     firm_in_england: true
@@ -530,7 +530,7 @@
 # Ref: BRIL 8/2026
 - name: "S11e 2027-28 RHL 13,500 full relief (announced) (announced, not enacted)"
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 13500
     firm_in_england: true
@@ -577,7 +577,7 @@
 # Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
 - name: "S13a 2028-29 non-RHL 12,000 (multiplier not set; bill is 0 whatever it is)"
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 12000
     firm_in_england: true
@@ -591,7 +591,7 @@
 # Ref: BRIL 8/2026
 - name: "S13b 2028-29 RHL 18,000 (announced to 31.3.2029) (announced, not enacted)"
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 18000
     firm_in_england: true
@@ -623,7 +623,7 @@
 # Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
 - name: "S16 sole trader, 10,000"
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 10000
     firm_in_england: true
@@ -861,7 +861,7 @@
 # Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
 - name: "R12 2023-24 RHL 10,000: SBRR leaves nothing"
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 10000
     firm_in_england: true
@@ -1096,7 +1096,7 @@
 # Ref: SI 2026/81 reg 16
 - name: "B11 2026 supplement, 10,000: SBRR removes all"
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rateable_value: 10000
     firm_in_england: true

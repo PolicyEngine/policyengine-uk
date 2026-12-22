@@ -444,7 +444,7 @@
 # T3a: 24,999,900 is under the allowance: no surcharge.
 - name: G-T3a bank surcharge 2022-23, profits 100 below the 25m allowance
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 24_999_900
@@ -477,7 +477,7 @@
 # T4a: each paid 6,239, under the lower limit: 0.
 - name: G-T4a auto-enrolment, pay 6,239, 1 below the lower limit
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 100
     firm_paybill: 623_900
@@ -488,7 +488,7 @@
 # T4b: each paid 6,240: nothing is "more than" 6,240: 0.
 - name: G-T4b auto-enrolment, pay 6,240, at the lower limit
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 100
     firm_paybill: 624_000
@@ -584,7 +584,7 @@
 # T6a: UK revenues 24,999,900 do not exceed 25,000,000: no tax.
 - name: G-T6a DST, UK revenues 100 below the 25m threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_uk_digital_services_revenues: 24_999_900
     firm_group_digital_services_revenues: 600_000_000
@@ -597,7 +597,7 @@
 # step that is held exactly.
 - name: G-T6b DST, worldwide revenues 1,024 below the 500m threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_uk_digital_services_revenues: 100_000_000
     firm_group_digital_services_revenues: 499_998_976

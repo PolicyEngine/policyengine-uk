@@ -85,7 +85,7 @@
 # ST 9100: nothing at or below, 13.8% on the excess
 - name: Case 8 2024 ST edge P=9099
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 9099
@@ -95,7 +95,7 @@
 # ST 9100: nothing at or below, 13.8% on the excess
 - name: Case 8 2024 ST edge P=9100
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 9100
@@ -105,7 +105,7 @@
 # ST 9100: nothing at or below, 13.8% on the excess
 - name: Case 8 2024 ST edge P=9101
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 9101
@@ -115,7 +115,7 @@
 # ST 5000: nothing at or below, 15% on the excess
 - name: Case 9 2025 ST edge P=4999
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 4999
@@ -125,7 +125,7 @@
 # ST 5000: nothing at or below, 15% on the excess
 - name: Case 9 2025 ST edge P=5000
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 5000
@@ -135,7 +135,7 @@
 # ST 5000: nothing at or below, 15% on the excess
 - name: Case 9 2025 ST edge P=5001
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 5001
@@ -186,7 +186,7 @@
 # NICA 2022 s.6 veterans, 2027-28 listed in s.6(4) (SI 2026/231)
 - name: Case 13 2027 veteran all zero-rated
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 20000
@@ -336,7 +336,7 @@
 # as 20
 - name: Case 21 2023 prior=100000
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 10
     firm_paybill: 300000
@@ -481,7 +481,7 @@
 # £30,000 threshold (ITEPA s.403)
 - name: Case 30 2024 termination 29999
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_termination_awards: 29999
     firm_termination_award_recipients: 1
@@ -491,7 +491,7 @@
 # £30,000 threshold (ITEPA s.403)
 - name: Case 30 2024 termination 30000
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_termination_awards: 30000
     firm_termination_award_recipients: 1
@@ -501,7 +501,7 @@
 # £30,000 threshold (ITEPA s.403)
 - name: Case 30 2024 termination 30001
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_termination_awards: 30001
     firm_termination_award_recipients: 1
@@ -563,7 +563,7 @@
 # band 6240-50270: 0 / 44030 x 3% / capped at band width
 - name: Case 38 2024 AE P=6240
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 1
     firm_paybill: 6240
@@ -689,7 +689,7 @@
 # paid at or above 12.71: no cost
 - name: Case 42 2026 min wage at/above rate 50840
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 3
     firm_paybill: 60000
@@ -701,7 +701,7 @@
 # paid at or above 12.71: no cost
 - name: Case 42 2026 min wage at/above rate 52000
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_employees: 3
     firm_paybill: 60000
@@ -814,7 +814,7 @@
 # empty firm
 - name: Case R7 2025 zero firm
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input: {}
   output:
     firm_employer_ni_before_allowance: 0

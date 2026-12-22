@@ -14,7 +14,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B1
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 25000000.0
@@ -59,7 +59,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B5
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 100000000.0
@@ -81,7 +81,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B7
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 99999000.0
@@ -92,7 +92,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B8
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: -50000000.0
@@ -115,7 +115,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B10
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 50000000.0
@@ -153,7 +153,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B13
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_taxable_trading_profit: 500000000.0
   output:
@@ -186,7 +186,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B16
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 100000000.0
@@ -243,7 +243,7 @@
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: B21
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_is_bank: true
     firm_taxable_trading_profit: 300000000.0
@@ -305,7 +305,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 ss.1, 2, 17 https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; FA 2023 ss.1-2; FA 2025 ss.15-17
 - name: E6
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: -50000000.0
   output:
@@ -315,7 +315,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 ss.1, 2, 17 https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; FA 2023 ss.1-2; FA 2025 ss.15-17
 - name: E7
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 100000000.0
     firm_legal_form: SOLE_TRADER
@@ -336,7 +336,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 ss.1, 2, 17 https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; FA 2023 ss.1-2; FA 2025 ss.15-17
 - name: E9
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 1.0
   output:
@@ -366,7 +366,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 ss.1, 2, 17 https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; FA 2023 ss.1-2; FA 2025 ss.15-17
 - name: E12
   period: 2030
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 100000000.0
   output:
@@ -376,7 +376,7 @@
 # Ref: Energy (Oil and Gas) Profits Levy Act 2022 ss.1, 2, 17 https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; FA 2023 ss.1-2; FA 2025 ss.15-17
 - name: E13
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_epl_profits: 100000000.0
   output:
@@ -386,7 +386,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R1
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 25000000.0
   output:
@@ -406,7 +406,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R3
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 24999000.0
   output:
@@ -448,7 +448,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R7
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: -10000000.0
   output:
@@ -469,7 +469,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R9
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 40000000.0
     firm_legal_form: SOLE_TRADER
@@ -480,7 +480,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R10
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 80000000.0
   output:
@@ -490,7 +490,7 @@
 # Ref: FA 2022 ss.33, 38, 43, 51 https://www.legislation.gov.uk/ukpga/2022/3/part/2
 - name: R11
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_rpd_profits: 5000000.0
     firm_rpdt_allowance_share: 0.2
@@ -679,7 +679,7 @@
 # Ref: CTA 2010 ss.279A-279E, 330, 332E-332F; FA 2022 s.33; EPL Act 2022 s.1
 - name: X3
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_ring_fence_profits: 1000000.0
     firm_ring_fence_activated_allowance_brought_forward: 2000000.0

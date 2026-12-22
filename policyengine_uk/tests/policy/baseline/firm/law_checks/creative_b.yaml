@@ -140,7 +140,7 @@
   # UK 9.9999% < 10%: fails UK expenditure condition (s.1217RB)
   # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217RE https://www.legislation.gov.uk/ukpga/2009/4/section/1217RH https://www.legislation.gov.uk/ukpga/2009/4/section/1217RG https://www.legislation.gov.uk/ukpga/2009/4/section/1217RB
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: ORCHESTRA
     firm_legal_form: COMPANY
@@ -216,6 +216,20 @@
     firm_cultural_additional_deduction: 300000
     firm_cultural_surrenderable_loss: 0
     firm_cultural_payable_credit: 0
+
+- name: "Case 10, THEATRE_TOURING 2025, amounts under the margin, to the penny"
+  # profit 1 after deduction; CT 19% x 1
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: THEATRE_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 300001
+    firm_creative_core_expenditure: 375000
+    firm_creative_uk_core_expenditure: 375000
+    firm_n_associated_companies: 0
+  output:
     firm_taxable_profit: 1
     corporation_tax: 0.19
     firm_only_tax: 0.19
@@ -256,10 +270,24 @@
   output:
     firm_creative_qualifying_expenditure: 300000
     firm_cultural_additional_deduction: 300000
-    firm_cultural_surrenderable_loss: 1
-    firm_cultural_payable_credit: 0.45
     firm_taxable_profit: 0
     corporation_tax: 0
+
+- name: "Case 12, THEATRE_TOURING 2025, amounts under the margin, to the penny"
+  # loss 1; 45% x 1
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: THEATRE_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 299999
+    firm_creative_core_expenditure: 375000
+    firm_creative_uk_core_expenditure: 375000
+    firm_n_associated_companies: 0
+  output:
+    firm_cultural_surrenderable_loss: 1
+    firm_cultural_payable_credit: 0.45
     firm_only_tax: -0.45
 
 - name: Case 13, MUSEUM_TOURING 2026
@@ -476,7 +504,7 @@
   # sole trader: corporation tax relief only
   # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: THEATRE_TOURING
     firm_legal_form: SOLE_TRADER
@@ -497,7 +525,7 @@
   # no relief type
   # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217H
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: NONE
     firm_legal_form: COMPANY
@@ -623,7 +651,7 @@
   # no expenditure
   # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: THEATRE_TOURING
     firm_legal_form: COMPANY

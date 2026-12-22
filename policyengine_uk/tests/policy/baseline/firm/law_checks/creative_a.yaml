@@ -11,7 +11,7 @@
 # A6: UK below 10%: no credit (s.1179DO). Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
 - name: A6 UK below 10% - no credit (s.1179DO)
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
     firm_creative_core_expenditure: [1000000]
@@ -116,7 +116,7 @@
 # I6: UK below 10%. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
 - name: I6 UK below 10%
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [INDEPENDENT_FILM]
     firm_creative_core_expenditure: [23500000.0]
@@ -131,7 +131,7 @@
 # I7: UK 9% of actual total (12% of 15m): fails s.1179DO. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
 - name: I7 UK 9% of actual total (12% of 15m) - fails s.1179DO
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [INDEPENDENT_FILM]
     firm_creative_core_expenditure: [20000000]
@@ -336,7 +336,7 @@
 # P11: sole trader: no credit. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
 - name: P11 sole trader - no credit
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
     firm_creative_core_expenditure: [500000]
@@ -352,7 +352,7 @@
 # P12: no relief type. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
 - name: P12 no relief type
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [NONE]
     firm_creative_core_expenditure: [500000]
@@ -436,9 +436,19 @@
     firm_taxable_trading_profit: [319999]
   output:
     firm_cultural_additional_deduction: [320000]
+    corporation_tax: [0]
+
+- name: "C5 loss of 1, amounts under the margin, to the penny"
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [319999]
+  output:
     firm_cultural_surrenderable_loss: [1]
     firm_cultural_payable_credit: [0.4]
-    corporation_tax: [0]
 
 # C6: profit 80,000: 20,000 - 0.015 x 170,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
 - name: C6 profit 80,000 - 20,000 - 0.015 x 170,000
@@ -563,7 +573,7 @@
 # C14: UK below 10% (s.1217RB). Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
 - name: C14 UK below 10% (s.1217RB)
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [ORCHESTRA]
     firm_creative_core_expenditure: [100000]
@@ -593,7 +603,7 @@
 # C16: sole trader. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
 - name: C16 sole trader
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [THEATRE_TOURING]
     firm_creative_core_expenditure: [400000]
@@ -651,7 +661,7 @@
 # E7: no AVEC for APs ending before 1 Jan 2024. Ref: FA 2024 Sch 2 paras 16-19
 - name: E7 no AVEC for APs ending before 1 Jan 2024
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
     firm_creative_core_expenditure: [1000000]
