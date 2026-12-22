@@ -12,7 +12,7 @@ metadata:
 # payable per proceedings, and none where the court makes a restitution order
 # in the same proceedings (s.253F(1)(b)); that order is not modelled.
 victim_surcharge_band:
-  description: The victim surcharge on a fine of up to £10,000, by band of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies. Not deductible for corporation tax.
+  description: The victim surcharge on a fine of up to £10,000, by band of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies.
   metadata:
     label: Scottish victim surcharge on a fine up to £10,000
     fee:
@@ -160,7 +160,7 @@ victim_surcharge_band:
         unit: currency-GBP
         label: Scottish victim surcharge, band 7
 victim_surcharge_rate:
-  description: The victim surcharge on a fine above £10,000, the prescribed sum (Criminal Procedure (Scotland) Act 1995 s.225(8)), at 7.5% of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies. Not deductible for corporation tax.
+  description: The victim surcharge on a fine above £10,000, the prescribed sum (Criminal Procedure (Scotland) Act 1995 s.225(8)), at 7.5% of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies.
   metadata:
     label: Scottish victim surcharge on a fine above £10,000
     fee:

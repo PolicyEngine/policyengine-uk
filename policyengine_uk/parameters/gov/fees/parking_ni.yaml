@@ -11,7 +11,7 @@ metadata:
 # adds 50% after a charge certificate. A draft £300 coach charge (June 2026)
 # has no made instrument (checked 22 December 2026) and is not coded.
 pcn_full:
-  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Northern Ireland parking or bus lane penalty, paid full"
     fee:
@@ -52,7 +52,7 @@ pcn_full:
       unit: currency-GBP
       label: "Northern Ireland parking or bus lane penalty, paid full"
 pcn_discounted:
-  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the 50% discount for early payment."
   metadata:
     label: "Northern Ireland parking or bus lane penalty, paid discounted"
     fee:
@@ -93,7 +93,7 @@ pcn_discounted:
       unit: currency-GBP
       label: "Northern Ireland parking or bus lane penalty, paid discounted"
 pcn_after_charge_certificate:
-  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Northern Ireland parking or bus lane penalty, paid after charge certificate"
     fee:

@@ -7,14 +7,15 @@ metadata:
 # each council's designation order): Scottish Ministers' guidance sets maximum
 # charges of £100 (higher tier) and £80 (lower tier) from April 2023; each
 # council chooses one tier for its area and may set a charge at or below the
-# cap. The model uses the caps. Pavement, double and dropped-kerb parking
+# cap. The model uses the caps, so the rows are an upper bound where a
+# council charges less. Pavement, double and dropped-kerb parking
 # (Transport (Scotland) Act 2019 Part 6) is a fixed £100 under SSI 2023/373
 # from 11 December 2023. Each is halved if paid within 14 days and rises by
 # 50% after a charge certificate. A review is proposed for 2028; no new level
 # is set (checked 22 December 2026), so the amounts continue. Low emission
 # zone penalties are a separate scheme and are not here.
 dpe_higher_tier_full:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid at the full charge (after the discount period, before a charge certificate). The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid at the full charge (after the discount period, before a charge certificate). The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, higher tier, paid full"
     fee:
@@ -41,13 +42,13 @@ dpe_higher_tier_full:
         value: 100
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, higher tier, paid full"
 dpe_higher_tier_discounted:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid at the 50% discount for early payment. The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid at the 50% discount for early payment. The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, higher tier, paid discounted"
     fee:
@@ -74,13 +75,13 @@ dpe_higher_tier_discounted:
         value: 50
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, higher tier, paid discounted"
 dpe_higher_tier_after_charge_certificate:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid after a charge certificate (full charge plus 50%). The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the higher tier (cap £100 full charge), paid after a charge certificate (full charge plus 50%). The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, higher tier, paid after charge certificate"
     fee:
@@ -107,13 +108,13 @@ dpe_higher_tier_after_charge_certificate:
         value: 150
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, higher tier, paid after charge certificate"
 dpe_lower_tier_full:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid at the full charge (after the discount period, before a charge certificate). The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid at the full charge (after the discount period, before a charge certificate). The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, lower tier, paid full"
     fee:
@@ -140,13 +141,13 @@ dpe_lower_tier_full:
         value: 80
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, lower tier, paid full"
 dpe_lower_tier_discounted:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid at the 50% discount for early payment. The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid at the 50% discount for early payment. The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, lower tier, paid discounted"
     fee:
@@ -173,13 +174,13 @@ dpe_lower_tier_discounted:
         value: 40
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, lower tier, paid discounted"
 dpe_lower_tier_after_charge_certificate:
-  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid after a charge certificate (full charge plus 50%). The amount is the cap: a council may set a lower charge. Not deductible for corporation tax."
+  description: "A penalty charge notice under decriminalised parking enforcement where the council uses the lower tier (cap £80 full charge), paid after a charge certificate (full charge plus 50%). The amount is the cap: a council may set a lower charge."
   metadata:
     label: "Scotland parking penalty, lower tier, paid after charge certificate"
     fee:
@@ -206,13 +207,13 @@ dpe_lower_tier_after_charge_certificate:
         value: 120
         metadata:
           reference:
-            - title: "Transport Scotland, Penalty charge notice levels for decriminalised parking enforcement (maximum levels from April 2023)"
+            - title: "Scottish Ministers' guidance on penalty charge levels for decriminalised parking enforcement (maximum levels from April 2023), as published by Transport Scotland"
               href: https://www.transport.gov.scot/consultation/penalty-charge-notice-pcn-levels-for-decriminalised-parking-enforcement/
     metadata:
       unit: currency-GBP
       label: "Scotland parking penalty, lower tier, paid after charge certificate"
 pavement_full:
-  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Scotland pavement, double or dropped-kerb parking penalty, paid full"
     fee:
@@ -245,7 +246,7 @@ pavement_full:
       unit: currency-GBP
       label: "Scotland pavement, double or dropped-kerb parking penalty, paid full"
 pavement_discounted:
-  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid at the 50% discount for early payment."
   metadata:
     label: "Scotland pavement, double or dropped-kerb parking penalty, paid discounted"
     fee:
@@ -278,7 +279,7 @@ pavement_discounted:
       unit: currency-GBP
       label: "Scotland pavement, double or dropped-kerb parking penalty, paid discounted"
 pavement_after_charge_certificate:
-  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for pavement, double or dropped-kerb parking (£100 full charge, fixed by SSI 2023/373), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Scotland pavement, double or dropped-kerb parking penalty, paid after charge certificate"
     fee:

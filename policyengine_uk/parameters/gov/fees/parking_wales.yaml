@@ -12,7 +12,7 @@ metadata:
 # notices by band, level and the stage at which it paid. No later Welsh order
 # is recorded (checked 22 December 2026), so the amounts continue.
 band_1_higher_full:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Wales parking penalty, band 1 higher level, paid full"
     fee:
@@ -45,7 +45,7 @@ band_1_higher_full:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 higher level, paid full"
 band_1_higher_discounted:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the 50% discount for early payment."
   metadata:
     label: "Wales parking penalty, band 1 higher level, paid discounted"
     fee:
@@ -78,7 +78,7 @@ band_1_higher_discounted:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 higher level, paid discounted"
 band_1_higher_after_charge_certificate:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Wales parking penalty, band 1 higher level, paid after charge certificate"
     fee:
@@ -111,7 +111,7 @@ band_1_higher_after_charge_certificate:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 higher level, paid after charge certificate"
 band_1_lower_full:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Wales parking penalty, band 1 lower level, paid full"
     fee:
@@ -144,7 +144,7 @@ band_1_lower_full:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 lower level, paid full"
 band_1_lower_discounted:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the 50% discount for early payment."
   metadata:
     label: "Wales parking penalty, band 1 lower level, paid discounted"
     fee:
@@ -177,7 +177,7 @@ band_1_lower_discounted:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 lower level, paid discounted"
 band_1_lower_after_charge_certificate:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Wales parking penalty, band 1 lower level, paid after charge certificate"
     fee:
@@ -210,7 +210,7 @@ band_1_lower_after_charge_certificate:
       unit: currency-GBP
       label: "Wales parking penalty, band 1 lower level, paid after charge certificate"
 band_2_higher_full:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Wales parking penalty, band 2 higher level, paid full"
     fee:
@@ -243,7 +243,7 @@ band_2_higher_full:
       unit: currency-GBP
       label: "Wales parking penalty, band 2 higher level, paid full"
 band_2_higher_discounted:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the 50% discount for early payment."
   metadata:
     label: "Wales parking penalty, band 2 higher level, paid discounted"
     fee:
@@ -276,7 +276,7 @@ band_2_higher_discounted:
       unit: currency-GBP
       label: "Wales parking penalty, band 2 higher level, paid discounted"
 band_2_higher_after_charge_certificate:
-  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Wales parking penalty, band 2 higher level, paid after charge certificate"
     fee:
@@ -309,7 +309,7 @@ band_2_higher_after_charge_certificate:
       unit: currency-GBP
       label: "Wales parking penalty, band 2 higher level, paid after charge certificate"
 band_2_lower_full:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the full charge (after the discount period, before a charge certificate)."
   metadata:
     label: "Wales parking penalty, band 2 lower level, paid full"
     fee:
@@ -342,7 +342,7 @@ band_2_lower_full:
       unit: currency-GBP
       label: "Wales parking penalty, band 2 lower level, paid full"
 band_2_lower_discounted:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the 50% discount for early payment."
   metadata:
     label: "Wales parking penalty, band 2 lower level, paid discounted"
     fee:
@@ -375,7 +375,7 @@ band_2_lower_discounted:
       unit: currency-GBP
       label: "Wales parking penalty, band 2 lower level, paid discounted"
 band_2_lower_after_charge_certificate:
-  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid after a charge certificate (full charge plus 50%)."
   metadata:
     label: "Wales parking penalty, band 2 lower level, paid after charge certificate"
     fee:

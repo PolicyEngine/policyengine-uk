@@ -26,8 +26,11 @@ class firm_bsog_receipt(Variable):
         "so they are carried forward, not a forecast. Not modelled: "
         "eligibility of services (enter fuel for eligible commercial "
         "services only). BSOG+ is a separate grant (firm_bsog_plus_receipt). "
-        "This rule takes 7 inputs, above the six-input guide for rule-level "
-        "builds; it is built on the lead's instruction. Negative inputs "
+        "This rule takes 7 inputs, one more than the six-input guide. It is "
+        "built because each fuel and distance input is multiplied by its "
+        "own published rate, and nothing is looked up in a table. The 8% "
+        "smartcard and 2% vehicle location uplifts are added, not "
+        "multiplied; the guidance does not say which. Negative inputs "
         "count as 0 and shares are limited to 0 to 1. The receipt is not "
         "netted off any tax."
     )
