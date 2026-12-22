@@ -1,0 +1,1 @@
+The Pillar Two effective tax rate's documentation and firms.md say that a corporation tax reform does not change a supplied rate, so a cut that would take a group below 15% overstates its cost, with a worked example.
