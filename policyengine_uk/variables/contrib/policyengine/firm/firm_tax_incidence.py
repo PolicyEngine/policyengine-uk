@@ -55,8 +55,8 @@ def _consumer_terms_changed(simulation, period) -> bool:
     consumers: VAT through its rules (registration, the flat rate scheme,
     partial exemption) at baseline rates, as firm_tax_change_total counts
     it, the soft drinks industry levy or plastic packaging tax, or a tax
-    firms bear through prices (firm_borne_tax: fuel duty and insurance
-    premium tax)."""
+    firms bear through prices (firm_borne_tax: fuel duty, insurance premium
+    tax, climate change levy and the UK ETS allowance cost)."""
     firms = _firms(simulation)
     if firms is not None and _vat_rule_change(
         firms, _firms(simulation.baseline), period

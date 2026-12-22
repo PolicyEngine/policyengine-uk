@@ -1,0 +1,16 @@
+description: The UK uses this indicator to charge carbon price support in Northern Ireland under the Climate Change Levy program.
+# False from the start: the deemed supplies that bear the carbon price support
+# rates are of fuel arriving at a site in Great Britain.
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Carbon price support charged in Northern Ireland
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 24A(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/24A
+    - title: Finance Act 2000 Sch. 6 para. 24B(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/24B
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 3 notes ("CPS rates do not apply in Northern Ireland")
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-3-carbon-price-support-rates
