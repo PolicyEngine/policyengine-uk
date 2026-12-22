@@ -1,0 +1,50 @@
+# Memo: Stamp Duty Land Tax relief from the company flat rate (Finance Act
+# 2003 Sch 4A paras 5 to 5FA). In 2026 the flat rate is 17% and the higher
+# rates for additional dwellings are 5% to £125,000, 7% to £250,000 and 10% to
+# £925,000.
+- name: A relieved £600,000 dwelling saves the flat rate less the higher rates; the tax is unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_residential_consideration: [600_000, 600_000]
+    firm_residential_flat_rate_relieved_consideration: [600_000, 0]
+  output:
+    # Higher rates: 5% x 125,000 + 7% x 125,000 + 10% x 350,000 = 6,250 +
+    # 8,750 + 35,000 = 50,000. Flat rate: 17% x 600,000 = 102,000.
+    # Relief 52,000. The tax is 50,000 with or without the memo input.
+    firm_residential_flat_rate_relief: [52_000, 0]
+    firm_residential_stamp_duty_land_tax: [50_000, 50_000]
+    firm_property_transaction_tax: [50_000, 50_000]
+
+- name: The bands apply to the average relieved purchase.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_legal_form: [PARTNERSHIP]
+    firm_residential_flat_rate_relieved_consideration: [1_200_000]
+    firm_n_residential_flat_rate_relieved_purchases: [2]
+  output:
+    # Two purchases of 600,000: 2 x 52,000 = 104,000.
+    firm_residential_flat_rate_relief: [104_000]
+
+- name: No relief outside England and Northern Ireland, for a sole trader, or before 2016-17.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES, LONDON]
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_residential_flat_rate_relieved_consideration: [600_000, 600_000, 600_000]
+  output:
+    firm_residential_flat_rate_relief: [0, 0, 0]
+
+- name: Before 2016-17 the memo is 0, as the tax is.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_flat_rate_relieved_consideration: [600_000]
+  output:
+    firm_residential_flat_rate_relief: [0]

@@ -11,7 +11,12 @@ class firm_non_residential_consideration(Variable):
         "non-residential land transactions the firm makes as purchaser in "
         "the year: the price of freeholds bought and the premiums paid for "
         "new leases. Rent on new leases goes in "
-        "firm_non_residential_lease_npv. Defaults to 0."
+        "firm_non_residential_lease_npv. Include transactions relieved by "
+        "group, reconstruction, charities, special tax site or acquisition "
+        "relief: firm_group_relief_consideration, "
+        "firm_other_exempt_consideration and "
+        "firm_acquisition_relief_consideration say which part is relieved, "
+        "and are capped at this total. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
