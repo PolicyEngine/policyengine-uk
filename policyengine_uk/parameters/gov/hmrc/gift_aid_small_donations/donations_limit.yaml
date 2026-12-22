@@ -1,0 +1,24 @@
+description: "The most small donations on which a charity can claim the top-up in a tax year."
+# The scheme starts on 6 April 2013, so earlier years are 0. The extra limit for each community
+# building and the sharing of one limit among connected charities are not modelled. No later value
+# is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2013-04-06:
+    value: 5000
+    metadata:
+      reference:
+        - title: "Small Charitable Donations Act 2012, s. 1 (as enacted)"
+          href: https://www.legislation.gov.uk/ukpga/2012/23/section/1/enacted
+  2016-04-06:
+    value: 8000
+    metadata:
+      reference:
+        - title: "Small Charitable Donations Act (Amendment) Order 2015 (SI 2015/2027), art. 3"
+          href: https://www.legislation.gov.uk/uksi/2015/2027/made
+        - title: "HMRC, Claiming a top-up payment on small charitable donations"
+          href: https://www.gov.uk/guidance/claiming-a-top-up-payment-on-small-charitable-donations
+metadata:
+  unit: currency-GBP
+  period: year
+  label: "Small donations limit"

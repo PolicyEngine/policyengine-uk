@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class firm_nhs_nursing_care_income(Variable):
     value_type = float
     entity = Firm
-    label = "NHS-funded nursing care received"
+    label = "NHS-funded nursing care received (England)"
     documentation = (
         "NHS-funded nursing care the firm received in the year as a care "
         "home in England. Formula: standard resident-weeks times the "
