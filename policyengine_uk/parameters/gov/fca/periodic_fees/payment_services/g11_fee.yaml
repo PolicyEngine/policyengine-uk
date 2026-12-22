@@ -1,0 +1,12 @@
+description: 'FCA fee block G.11 (small electronic money institutions) flat fee (FEES 4 Annex 11R Part 5).'
+values:
+  2026-04-01: 1432
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FCA G.11 flat fee'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 11R, periodic fees in respect of payment services and electronic money issuance (Parts 1 to 5; Part 5 fee payable in relation to 2026/27)'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s15
+    - title: 'FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026'
+      href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
