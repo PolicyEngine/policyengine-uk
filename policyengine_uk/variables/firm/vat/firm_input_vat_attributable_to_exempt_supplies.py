@@ -16,6 +16,7 @@ class firm_input_vat_attributable_to_exempt_supplies(Variable):
     )
     entity = Firm
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     value_type = float
     unit = GBP

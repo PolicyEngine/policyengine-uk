@@ -277,6 +277,26 @@ matching that receipt. The producer must carry both period kind and year into
 the H5 artifact; this consumer change does not retrofit that metadata or verify
 the released private file.
 
+## Firm tables over time
+
+Firm inputs grow by the `uprating` their variables declare, at run time in
+policyengine-core, as household inputs do past the projection horizon:
+`apply_uprating` and the household tables never hold them, and
+`_unmapped_uprating_indices` skips root-entity variables. An undeclared firm
+table loads for every year of the dataset. A dataset that declares
+`firm_projection={"data_year": ..., "map_version": ...}` on
+`UKSingleYearDataset` (`data/firm_projection.py`) loads it once, for
+`data_year`, which must be the dataset's first year; `<variable>__<YYYY>`
+columns are inputs for that year. The declaration is stored as JSON in the H5
+root attribute `policyengine_uk.firm_projection`, or on each
+`/time_period/<year>` group of a multi-year file; copy, save/load,
+`filter_dataset` and `subsample` keep it, and a conflicting caller and file
+declaration raises an error. `from_simulation` exports a declared simulation
+as of the export year, with `source_data_year` recording the original data
+year. A declaration for another `FIRM_UPRATING_VERSION` is refused. The
+indices, the lists of flat inputs and their costs are documented in
+[Firms](../../book/usage/firms.md#firm-inputs-over-time).
+
 ## Bereavement-benefit split
 
 Bereavement Support Payment rates remain unchanged under the

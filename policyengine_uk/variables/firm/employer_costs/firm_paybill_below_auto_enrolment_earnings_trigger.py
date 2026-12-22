@@ -13,6 +13,7 @@ class firm_paybill_below_auto_enrolment_earnings_trigger(Variable):
         "firm_employees_below_auto_enrolment_earnings_trigger. Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.average_earnings"
     hidden_input = True
     unit = GBP
     reference = [

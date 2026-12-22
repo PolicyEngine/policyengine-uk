@@ -12,6 +12,7 @@ class firm_creative_uk_vfx_expenditure(Variable):
         "programme."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.per_capita_gdp"
     hidden_input = True
     unit = GBP
     default_value = 0

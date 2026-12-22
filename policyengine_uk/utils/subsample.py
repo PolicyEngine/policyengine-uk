@@ -85,12 +85,15 @@ UKDataset = Union[UKSingleYearDataset, UKMultiYearDataset]
 #   periods a neutralised capital gains input read as its default;
 # - the dataset's ISA income contract for each year, which sets how savings
 #   interest is represented and projected;
-# - the series the dataset's savings income grows by.
+# - the series the dataset's savings income grows by;
+# - the firm table's projection declaration (the year its table loaded once
+#   for), which every firm keeps, since the sample keeps every firm.
 DATASET_RECORDS = (
     "_cgt_input_provenance",
     "_cgt_defaulted_periods",
     "_isa_income_contracts",
     "_savings_income_projection",
+    "_firm_projection",
 )
 
 

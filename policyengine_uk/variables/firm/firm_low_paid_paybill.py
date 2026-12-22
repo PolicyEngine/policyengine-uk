@@ -10,6 +10,7 @@ class firm_low_paid_paybill(Variable):
         "Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.obr.national_living_wage"
     hidden_input = True
     unit = GBP
     reference = [

@@ -10,6 +10,7 @@ class firm_paybill_above_auto_enrolment_upper_limit(Variable):
         "firm_employees_above_auto_enrolment_upper_limit. Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.uk_totals.average_earnings"
     hidden_input = True
     unit = GBP
     reference = [

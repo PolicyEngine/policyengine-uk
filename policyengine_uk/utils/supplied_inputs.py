@@ -379,19 +379,28 @@ def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
     return False
 
 
-def firm_input_mask(simulation, variable_name: str, period: Period) -> np.ndarray:
-    """Which firms ``variable_name`` was supplied for, as an input for exactly
-    ``period``: not a default, a value carried over from an earlier year or a
-    formula's. One firm can supply a variable that another leaves to its
-    formula: core's ``Population.supplied`` says which."""
+def firm_input_mask(
+    simulation, variable_name: str, period: Period, follow_inputs: bool = True
+) -> np.ndarray:
+    """Which firms' value of ``variable_name`` for ``period`` rests on supplied
+    data: an input for ``period``, or one for an earlier year that core
+    carries or grows to it (its ``uprating``). Not a default or a formula's
+    value. One firm can supply a variable that another leaves to its formula:
+    core's ``Population.supplied`` says which.
+
+    Following earlier inputs gives a firm table loaded once, for its data year
+    (``policyengine_uk.data.firm_projection``), the answers the same table
+    loaded for every year gives. ``follow_inputs=False`` asks about an input
+    for exactly ``period``."""
     return simulation.populations["firm"].supplied(
-        variable_name, periods.period(period)
+        variable_name, periods.period(period), follow_inputs=follow_inputs
     )
 
 
 def supplied_for_firms(firm, variable_name: str, period: Period) -> np.ndarray:
     """``firm_input_mask`` for a formula, which may ask only about a variable
-    in ``SUPPLIED_INPUT_VARIABLES``."""
+    in ``SUPPLIED_INPUT_VARIABLES``: whether the value rests on supplied data,
+    given for ``period`` or carried or grown from an earlier year."""
     _check_registered(variable_name)
     return firm_input_mask(firm.simulation, variable_name, period)
 

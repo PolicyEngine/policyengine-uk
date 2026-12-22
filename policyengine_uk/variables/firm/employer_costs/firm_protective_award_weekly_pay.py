@@ -16,6 +16,7 @@ class firm_protective_award_weekly_pay(Variable):
         "supply the uncapped amount. Defaults to 0."
     )
     definition_period = YEAR
+    uprating = "gov.economic_assumptions.indices.obr.average_earnings"
     hidden_input = True
     unit = GBP
     reference = [

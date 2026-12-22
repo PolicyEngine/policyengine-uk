@@ -67,6 +67,9 @@ def test_declared_uprating_variables_are_in_the_yaml():
         name
         for name, variable in CountryTaxBenefitSystem().variables.items()
         if getattr(variable, "uprating", None)
+        # Firm inputs are in no household table: core grows each one from
+        # its latest earlier input (policyengine_uk.data.firm_projection).
+        and not variable.entity.is_root
         and name not in listed
         and name not in KNOWN_UNUPRATED
     )

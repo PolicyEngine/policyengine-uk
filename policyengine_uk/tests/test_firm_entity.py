@@ -621,8 +621,13 @@ def test_one_firms_input_leaves_the_others_their_formula():
     simulation = partly_supplied(**{ABOVE_THRESHOLD: 40_000})
     assert firm_values(simulation, "firm_employer_ni") == [8_250, 6_000]
     # Another year runs the formula for every firm, as it does for a
-    # variable supplied by them all.
-    assert firm_values(simulation, ABOVE_THRESHOLD, YEAR + 1) == [55_000, 55_000]
+    # variable supplied by them all: the paybill grown to that year by its
+    # index, less the £5,000 secondary threshold.
+    paybill = firm_values(simulation, "firm_paybill", YEAR + 1)
+    assert paybill[0] > 60_000
+    assert firm_values(simulation, ABOVE_THRESHOLD, YEAR + 1) == pytest.approx(
+        [paybill[0] - 5_000] * 2
+    )
 
 
 def test_partly_supplied_variables_feed_each_other():
@@ -799,10 +804,10 @@ def test_a_firm_that_leaves_out_a_plain_input_takes_its_default():
 
 
 def test_an_export_for_a_later_year_keeps_inputs_given_for_an_earlier_one():
-    """A firm input given for 2024 alone carries to later years, so a later
-    year's export writes it, and the exported table gives the same results
-    when loaded. Inputs given for a later year stay out of an earlier year's
-    table."""
+    """A firm input given for 2024 alone grows by its uprating, or carries,
+    to later years, so a later year's export writes that year's value, and
+    the exported table gives the same results when loaded. Inputs given for
+    a later year stay out of an earlier year's table."""
     simulation = Simulation(
         situation={
             "firms": {
@@ -817,15 +822,18 @@ def test_an_export_for_a_later_year_keeps_inputs_given_for_an_earlier_one():
             }
         }
     )
-    for year, turnover in ((2025, [5_000_000, 90_000]), (2026, [6_000_000, 95_000])):
+    for year in (2025, 2026):
         exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=year)
         assert sorted(exported.firm.columns) == [
             "firm_id",
             "firm_paybill",
             "firm_turnover",
         ]
-        assert exported.firm["firm_paybill"].tolist() == [1_000_000, 40_000]
-        assert exported.firm["firm_turnover"].tolist() == turnover
+        for name in ("firm_paybill", "firm_turnover"):
+            assert exported.firm[name].tolist() == firm_values(simulation, name, year)
+    # The paybill grows from 2024; 2026's turnover is the one given for it.
+    assert firm_values(simulation, "firm_paybill", 2025)[0] > 1_000_000
+    assert firm_values(simulation, "firm_turnover", 2026) == [6_000_000, 95_000]
     # The 2025 table, loaded as 2025 data (tables() is for 2025), gives
     # 2025's results.
     exported = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2025)

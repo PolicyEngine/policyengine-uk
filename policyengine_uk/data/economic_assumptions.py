@@ -264,10 +264,13 @@ def _unmapped_uprating_indices(uprating):
     from policyengine_uk.system import system
 
     mapped = {variable for variables in uprating.values() for variable in variables}
+    # Household tables only: a root entity's inputs (firms) are not in them,
+    # and core grows them by their own uprating.
     return {
         name: variable.uprating
         for name, variable in system.variables.items()
         if variable.uprating is not None
+        and not getattr(variable.entity, "is_root", False)
         and name not in mapped
         and name not in DATASET_UPRATING_EXCLUSIONS
         and name not in COUNTRY_UPRATED_INPUTS
