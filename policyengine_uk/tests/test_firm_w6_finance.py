@@ -519,3 +519,31 @@ def test_supplied_discount_can_lower_but_not_below_zero():
 
     assert fee(-100) == pytest.approx(1_000)
     assert fee(-5_000) == 0
+
+
+def test_future_banking_data_fee_base_and_credit_union_exclusion():
+    def pra(**inputs):
+        firm = {"firm_is_pra_authorised": {YEAR: True}}
+        firm.update({k: {YEAR: v} for k, v in inputs.items()})
+        simulation = Simulation(situation={"firms": {"firm": firm}})
+        return values(simulation, "firm_pra_periodic_fees")[0]
+
+    liabilities = 1_000_000_000
+    bank = pra(firm_fees_modified_eligible_liabilities=liabilities)
+    credit_union = pra(
+        firm_fees_modified_eligible_liabilities=liabilities, firm_is_credit_union=True
+    )
+    a1 = credit_union - 600
+    assert a1 > 0
+    assert bank == pytest.approx(600 + a1 * 1.03094)
+    # A deposit acceptor that also writes general insurance pays the fee on
+    # its total periodic fees excluding the minimum.
+    insurer_premiums = 10_000_000
+    both = pra(
+        firm_fees_modified_eligible_liabilities=liabilities,
+        firm_fees_general_insurance_premiums=insurer_premiums,
+    )
+    insurer_only = pra(firm_fees_general_insurance_premiums=insurer_premiums)
+    a3 = insurer_only - 600
+    assert a3 > 0
+    assert both == pytest.approx(600 + (a1 + a3) * 1.03094)
