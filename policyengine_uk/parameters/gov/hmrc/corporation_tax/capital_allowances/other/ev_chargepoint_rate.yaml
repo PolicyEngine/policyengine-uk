@@ -1,0 +1,29 @@
+description: First-year allowance on new and unused plant and machinery installed solely for electric vehicle charging points, as a share of the expenditure, under sections 45EA and 52(3) of the Capital Allowances Act 2001. For corporation tax the expenditure must be incurred from 23 November 2016 to 31 March 2027.
+values:
+  2015-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45EA(3) (no allowance on expenditure before 23 November 2016)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45EA
+  2016-11-23:
+    value: 1
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45EA(1) and (3) (relevant period from 23 November 2016), inserted by Finance (No. 2) Act 2017 s 38(3); s 52(3) Table (100%)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45EA
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45EA(3)(a) (relevant period ends 31 March 2027 for corporation tax), as amended by Finance Act 2026 s 30(b)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45EA
+metadata:
+  unit: /1
+  period: year
+  label: Electric vehicle chargepoint first-year allowance rate
+  reference:
+    - title: Capital Allowances Act 2001 s 45EA
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/45EA
+    - title: Capital Allowances Act 2001 s 52(3)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/52

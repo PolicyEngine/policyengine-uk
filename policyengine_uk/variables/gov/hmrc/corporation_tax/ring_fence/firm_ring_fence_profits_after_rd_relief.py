@@ -24,4 +24,6 @@ class firm_ring_fence_profits_after_rd_relief(Variable):
             "firm_rd_additional_deduction", period
         )
         in_ring_fence = firm("firm_rd_relief_in_ring_fence", period)
-        return firm("firm_ring_fence_profits", period) + where(in_ring_fence, relief, 0)
+        return firm("firm_ring_fence_profits_after_reliefs", period) + where(
+            in_ring_fence, relief, 0
+        )

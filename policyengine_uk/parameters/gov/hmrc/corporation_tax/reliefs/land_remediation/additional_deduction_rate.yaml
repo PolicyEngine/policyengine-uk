@@ -1,0 +1,15 @@
+description: Additional deduction a company takes in computing the profits of its trade or UK property business, as a share of its qualifying land remediation expenditure, under section 1149 of the Corporation Tax Act 2009. The expenditure itself is deducted as well, so relief is 150% in all.
+values:
+  2009-04-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2009 s 1149(8) (the additional deduction is 50% of the qualifying land remediation expenditure)
+          href: https://www.legislation.gov.uk/ukpga/2009/4/section/1149
+metadata:
+  unit: /1
+  period: year
+  label: Land remediation additional deduction rate
+  reference:
+    - title: Corporation Tax Act 2009 s 1149
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1149
