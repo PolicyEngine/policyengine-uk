@@ -1,6 +1,13 @@
 description: Properties in Wales with rateable value at or below this amount get 100% small business rates relief.
 values:
   2023-04-01: 6_000
+  2027-04-01:
+    value: 8_000
+    metadata:
+      note: Announced, not yet law. The Welsh Government will legislate early in 2027.
+      reference:
+        - title: Welsh Government written statement, Non-domestic rates support in 2027-28 (16 December 2026; full relief up to £8,000, partial relief up to £14,000, legislation to follow, to apply from 1 April 2027)
+          href: https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28
 metadata:
   label: Wales SBRR full relief threshold
   unit: currency-GBP
