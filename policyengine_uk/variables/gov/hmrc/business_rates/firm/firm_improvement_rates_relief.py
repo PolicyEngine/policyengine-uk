@@ -19,7 +19,7 @@ class firm_improvement_rates_relief(Variable):
         "2029, while the ratepayer stays in occupation. In Scotland the "
         "Business Growth Accelerator improved-property relief does the same "
         "with the increase in rateable value from the improvement, for 12 "
-        "months, in 2023-24 to 2026-27 (SSI 2022/49 regs 10 to 10C) and 2027-28 "
+        "months, in 2022-23 to 2026-27 (SSI 2022/49 regs 10 to 10C) and 2027-28 "
         "as announced in the Scottish Budget 2027-28 (not yet law), with no "
         "occupation condition. The relief is the bill left after "
         "firm_business_rates_main_reliefs times G over the firm's rateable "

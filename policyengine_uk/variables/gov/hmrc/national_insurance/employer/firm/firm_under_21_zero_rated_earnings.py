@@ -8,8 +8,9 @@ class firm_under_21_zero_rated_earnings(Variable):
     documentation = (
         "Earnings of the firm's employees under 21 between the secondary "
         "threshold and the upper secondary threshold, on which the "
-        "age-related secondary percentage is 0% (SSCBA 1992 s.9A). Put an "
-        "apprentice under 21 here, not in "
+        "age-related secondary percentage is 0% (SSCBA 1992 s.9A). An "
+        "apprentice under 21 is zero-rated under s.9B, not s.9A (s.9A(1A) "
+        "gives s.9B priority), but goes here by convention, not in "
         "firm_apprentice_zero_rated_earnings. An amount supplied, not a "
         "computed rule: the firm applies the thresholds to each employee's "
         "pay, as the firm-level model has no per-employee pay. It comes off "

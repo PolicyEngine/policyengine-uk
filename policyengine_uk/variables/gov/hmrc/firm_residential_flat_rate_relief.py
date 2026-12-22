@@ -19,8 +19,8 @@ class firm_residential_flat_rate_relief(Variable):
         "at 0 (Finance Act 2003 Sch 4A paras 3 and 5 to 5FA). The "
         "non-resident surcharge applies to both charges, so it cancels. "
         "Zero where firm_residential_stamp_duty_land_tax does not apply: "
-        "outside England and Northern Ireland (and Wales before April 2018), "
-        "for a sole trader, or when gov.hmrc.stamp_duty.abolish is set. "
+        "in Scotland, in Wales from April 2018 (when Land Transaction Tax "
+        "replaced SDLT), for a sole trader, or when gov.hmrc.stamp_duty.abolish is set. "
         "Modelled from 2016-17, as the tax is. HMRC's estimate of the "
         "relief is £45 million in 2025-26."
     )

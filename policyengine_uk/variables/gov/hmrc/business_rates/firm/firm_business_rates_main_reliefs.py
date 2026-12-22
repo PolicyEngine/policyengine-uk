@@ -46,7 +46,7 @@ class firm_business_rates_main_reliefs(Variable):
         "2017/1229 arts 8, 9 and 11) give 100% to registered child care "
         "property up to £100,000 (firm_is_wales_childcare_property) and to "
         "a post office up to £9,000, and 50% to a post office from £9,001 "
-        "to £12,000 (firm_is_wales_post_office), from 1 April 2019; such "
+        "to £12,000 (firm_is_wales_post_office), post office from 1 April 2018 and child care from 1 April 2019; such "
         "property is outside the two-property limit, and gets the larger "
         "relief where it also meets the rateable value conditions. Not "
         "modelled in Wales: the properties barred from SBRR by art 2 (advertising, "

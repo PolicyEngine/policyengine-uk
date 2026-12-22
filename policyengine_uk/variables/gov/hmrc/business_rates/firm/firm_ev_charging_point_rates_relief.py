@@ -8,13 +8,12 @@ class firm_ev_charging_point_rates_relief(Variable):
     label = "Electric vehicle charging point rates relief of the firm"
     documentation = (
         "Electric vehicle charging point relief: 100% of the chargeable "
-        "amount for an occupied, separately rated charging point or "
-        "EV-only forecourt (firm_is_ev_charging_point). England: "
-        "discretionary relief under LGFA 1988 s.47, refunded by section 31 "
-        "grant, for 2026-27 to 2035-36. Councils may backdate it to 1 April "
-        "2023; the backdated years are not modelled. Scotland: 2026-27, the "
-        "year the regulations cover (the Scottish Budget 2026-27 sets ten "
-        "years). The MHCLG guidance orders reliefs as improvement relief, "
+        "amount for a separately rated charging point or EV-only forecourt "
+        "(firm_is_ev_charging_point). England: discretionary relief under "
+        "LGFA 1988 s.47, refunded by section 31 grant, for 2026-27 to "
+        "2035-36, for occupied property (MHCLG guidance para 12). Councils may backdate it to 1 April "
+        "2023; the backdated years are not modelled. Scotland: 2026-27 to "
+        "2035-36 (SSI 2026/68 reg 8(1)), with no occupation condition. The MHCLG guidance orders reliefs as improvement relief, "
         "transitional relief, other mandatory reliefs, then section 47 "
         "reliefs: Supporting Small Business, charitable top-ups, other "
         "centrally funded reliefs including freeports, then this relief. So "
@@ -25,18 +24,18 @@ class firm_ev_charging_point_rates_relief(Variable):
     unit = GBP
     reference = (
         "https://www.gov.uk/government/publications/business-rates-electric-vehicle-charging-points-relief-local-authority-guidance/business-rates-electric-vehicle-charging-points-relief-local-authority-guidance",
+        "https://www.legislation.gov.uk/ssi/2026/68/made",
         "https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/",
     )
 
     def formula(firm, period, parameters):
         rates = parameters(period).gov.hmrc.business_rates
         facts = characteristics(firm, period)
-        in_effect = (facts.england & rates.reliefs.ev_charging_point.in_effect) | (
-            facts.scotland & rates.scotland.ev_charging_point.in_effect
+        england = (
+            facts.england & rates.reliefs.ev_charging_point.in_effect & facts.occupied
         )
-        eligible = (
-            in_effect & facts.occupied & firm("firm_is_ev_charging_point", period)
-        )
+        scotland = facts.scotland & rates.scotland.ev_charging_point.in_effect
+        eligible = (england | scotland) & firm("firm_is_ev_charging_point", period)
         bill = max_(
             firm("firm_gross_business_rates", period)
             + firm("firm_transitional_relief_supplement", period)

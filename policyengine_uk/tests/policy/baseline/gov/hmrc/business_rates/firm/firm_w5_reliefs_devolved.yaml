@@ -129,7 +129,7 @@
     firm_improvement_rates_relief: [4_810, 0, 0]
     firm_scotland_fresh_start_relief: [0, 19_240, 0]
 
-- name: Scotland improvement relief and Fresh Start are not encoded from 2028-29
+- name: Scotland improvement relief and Fresh Start carried forward in 2028-29 (carried forward, not a forecast)
   period: 2028
   absolute_error_margin: 0.1
   input:
@@ -139,8 +139,10 @@
     firm_improvement_relief_months: [12, 0]
     firm_scotland_fresh_start_months: [0, 12]
   output:
-    firm_improvement_rates_relief: [0, 0]
-    firm_scotland_fresh_start_relief: [0, 0]
+    # As 2027-28: 40,000 x 0.481 = 19,240.
+    # Improvement: 19,240 x 0.25 = 4,810. Fresh Start: all 19,240.
+    firm_improvement_rates_relief: [4_810, 0]
+    firm_scotland_fresh_start_relief: [0, 19_240]
 
 - name: Scotland day nursery, rural and district heating relief
   period: 2026
@@ -187,8 +189,20 @@
     firm_ev_charging_point_rates_relief: [53_500]
     firm_business_rates: [0]
 
-- name: Scotland charging point relief is not encoded for 2027-28
+- name: Scotland charging point relief carried forward in 2027-28 (carried forward, not a forecast)
   period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [100_000]
+    firm_is_ev_charging_point: [true]
+  output:
+    # 100,000 x (0.481 + 0.073) = 55,400, all relieved.
+    firm_ev_charging_point_rates_relief: [55_400]
+    firm_business_rates: [0]
+
+- name: Scotland charging point relief ends after 31 March 2036
+  period: 2036
   absolute_error_margin: 0.1
   input:
     firm_region: [SCOTLAND]
@@ -229,8 +243,8 @@
     firm_scotland_district_heating_rates_relief: [0, 0]
     firm_business_rates: [19_920, 19_920]
 
-- name: Wales post office relief is not encoded before 2019-20
-  period: 2018
+- name: Wales post office relief is not encoded before 2018-19
+  period: 2017
   absolute_error_margin: 0.1
   input:
     firm_region: [WALES]

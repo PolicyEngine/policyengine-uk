@@ -9,8 +9,10 @@ class firm_acquisition_relief_consideration(Variable):
     documentation = (
         "The part of firm_non_residential_consideration paid in transactions "
         "with acquisition relief: the firm, a company, takes over the "
-        "undertaking of another company whose main activity is a trade that "
-        "is not wholly or mainly dealing in land, for non-redeemable shares "
+        "all or part of another company's undertaking, where the undertaking "
+        "or part acquired has as its main activity a trade that does not "
+        "consist wholly or mainly of dealing in chargeable interests (land) "
+        "(FA 2003 Sch 7 para 8(1) and (5A)), for non-redeemable shares "
         "issued to that company or its shareholders, with any other "
         "consideration only cash up to 10% of the shares' nominal value or "
         "the assumption of its liabilities, for bona fide commercial reasons "

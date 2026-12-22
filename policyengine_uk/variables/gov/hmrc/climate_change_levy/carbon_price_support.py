@@ -21,9 +21,11 @@ class carbon_price_support(Variable):
         "through fuel duty by keeping back a carbon price support amount "
         "from the relief for oil used to generate electricity in Great "
         "Britain (from 1 April 2013; HMRC Excise Notice 175), is not "
-        "modelled. The exclusions (combined heat and power stations, small "
-        "generating stations and stand-by generators) are left out of the "
-        "inputs. Negative inputs count as 0."
+        "modelled. Fuel for small generating stations and stand-by "
+        "generators (paras. 24A(1)(d) and 24B(1)(c)) is left out of the "
+        "inputs. Fuel for a combined heat and power station counts only so "
+        "far as it is referable to electricity not covered by para. "
+        "24B(2A). Negative inputs count as 0."
     )
     definition_period = YEAR
     unit = GBP

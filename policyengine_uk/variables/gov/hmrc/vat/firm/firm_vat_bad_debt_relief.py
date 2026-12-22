@@ -9,7 +9,7 @@ class firm_vat_bad_debt_relief(Variable):
         "firm's qualifying bad debts (VATA 1994 s.36(2)): the VAT fraction "
         "of the standard rate times firm_vat_bad_debts_standard_rated plus "
         "that of the reduced rate times firm_vat_bad_debts_reduced_rated "
-        "(VAT Notice 700/18 section 3.1: £605 at 20% gives £100.83). The "
+        "(VAT Notice 700/18 section 3.7: £605 at 20% gives £100.83). The "
         "rates are this year's, so a debt on a supply made at an earlier "
         "rate is valued at today's. It reduces the liability of a "
         "registered firm (firm_vat_liability_if_registered), under normal "
@@ -18,7 +18,7 @@ class firm_vat_bad_debt_relief(Variable):
         "(VAT Notice 733 section 14.1); the cash turnover method's "
         "allowance (section 14.2) is not modelled. The customer's duty to "
         "repay input tax on a supply it has not paid for within 6 months "
-        "(reg 172F) is not modelled: supply firm_input_vat net of it. With "
+        "(regs 172G and 172H) is not modelled: supply firm_input_vat net of it. With "
         "both inputs at their default of 0 it is 0."
     )
     entity = Firm
