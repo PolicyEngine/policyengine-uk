@@ -1,0 +1,88 @@
+# Digital services tax with the alternative basis of charge (Finance Act 2020
+# s.48) and relief for cross-border marketplace transactions (s.50).
+- name: Case 1, with no election or claim the results of digital_services_tax.yaml.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, SOLE_TRADER]
+    firm_uk_digital_services_revenues: [100_000_000, 100_000_000, 25_001_000, 40_000_000, 100_000_000]
+    firm_group_uk_digital_services_revenues: [0, 0, 0, 100_000_000, 0]
+    firm_group_digital_services_revenues: [500_000_000, 501_000_000, 600_000_000, 600_000_000, 600_000_000]
+  output:
+    # As in digital_services_tax.yaml: worldwide not over 500m: 0;
+    # 2% x 75m = 1,500,000; 2% x 1,000 = 20; 2% x 75m x 40/100 = 600,000.
+    digital_services_tax: [0, 1_500_000, 20, 600_000, 1_500_000]
+
+- name: Case 2, alternative charge on all revenues, low margin and loss-making.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_uk_digital_services_revenues: [125_000_000, 125_000_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+    firm_group_dst_alternative_charge_revenues: [125_000_000, 125_000_000]
+    firm_group_dst_relevant_operating_expenses: [123_750_000, 130_000_000]
+  output:
+    # HMRC DST43410 example: margin (125m - 123.75m) / 125m = 1%; net
+    #   revenues 125m - 25m = 100m; 0.8 x 1% x 100m = 800,000 (2,000,000
+    #   at 2%).
+    # Expenses above revenues: margin nil, so nil.
+    digital_services_tax: [800_000, 0]
+
+- name: Case 3, one category elected, the other at 2%, shared between two members.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_uk_digital_services_revenues: [50_000_000, 150_000_000]
+    firm_group_uk_digital_services_revenues: [200_000_000, 200_000_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+    firm_group_dst_alternative_charge_revenues: [100_000_000, 100_000_000]
+    firm_group_dst_relevant_operating_expenses: [99_000_000, 99_000_000]
+  output:
+    # Elected 100m: allowance share 25m x 100/200 = 12.5m, net 87.5m;
+    #   margin (100m - 99m) / 100m = 1%; 0.8 x 1% x 87.5m = 700,000.
+    # Other 100m: net 87.5m; 2% x 87.5m = 1,750,000.
+    # Group amount 2,450,000; shares 50/200 = 612,500 and 150/200 = 1,837,500.
+    digital_services_tax: [612_500, 1_837_500]
+
+- name: Case 4, cross-border relief without and with the alternative charge.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_uk_digital_services_revenues: [125_000_000, 125_000_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+    firm_group_dst_cross_border_revenues: [50_000_000, 50_000_000]
+    firm_group_dst_alternative_charge_revenues: [0, 125_000_000]
+    firm_group_dst_relevant_operating_expenses: [0, 108_000_000]
+    firm_group_dst_cross_border_expenses: [0, 20_000_000]
+  output:
+    # No election: total 125m - 50% x 50m = 100m; 2% x (100m - 25m) = 1,500,000.
+    # Election: elected revenues 125m - 25m = 100m; expenses
+    #   108m - 50% x 20m = 98m; margin 2%; 0.8 x 2% x 75m = 1,200,000.
+    digital_services_tax: [1_500_000, 1_200_000]
+
+- name: Case 5, threshold uses revenues before the cross-border disregard.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: COMPANY
+    firm_uk_digital_services_revenues: 40_000_000
+    firm_group_digital_services_revenues: 600_000_000
+    firm_group_dst_cross_border_revenues: 20_000_000
+  output:
+    # UK revenues 40m exceed 25m, so the group is liable; total after the
+    #   disregard 40m - 10m = 30m; 2% x (30m - 25m) = 100,000.
+    digital_services_tax: 100_000
+
+- name: Case 6, no tax before April 2020 even with an election.
+  period: 2019
+  absolute_error_margin: 0.5
+  input:
+    firm_uk_digital_services_revenues: 125_000_000
+    firm_group_digital_services_revenues: 600_000_000
+    firm_group_dst_alternative_charge_revenues: 125_000_000
+    firm_group_dst_relevant_operating_expenses: 100_000_000
+  output:
+    digital_services_tax: 0

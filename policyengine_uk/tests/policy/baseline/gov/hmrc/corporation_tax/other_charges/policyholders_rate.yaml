@@ -1,0 +1,21 @@
+- name: Case 1, policyholders' rate equals the basic rate in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_policyholders_share_of_i_minus_e_profit: [1_000_000]
+  output:
+    # 20% x 1,000,000 = 200,000.
+    firm_policyholders_rate_tax: [200_000]
+
+- name: Case 2, savings basic rate from 2027-28 follows the model parameter.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_policyholders_share_of_i_minus_e_profit: [1_000_000]
+  output:
+    # Finance Act 2026 s.5 enacts 22% for 2027-28; the model's savings basic
+    # rate parameter holds 24% (Budget 2026's further 2 points, not yet
+    # enacted): 24% x 1,000,000 = 240,000.
+    firm_policyholders_rate_tax: [240_000]

@@ -1,0 +1,14 @@
+description: "The most employees and partners an employer can have to receive the reservist SME payment."
+# No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2014-10-01:
+    value: 250
+    metadata:
+      reference:
+        - title: "SI 2014/2410, Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2014/2410/schedule/1
+metadata:
+  unit: person
+  period: year
+  label: "Reservist SME payment employee limit"

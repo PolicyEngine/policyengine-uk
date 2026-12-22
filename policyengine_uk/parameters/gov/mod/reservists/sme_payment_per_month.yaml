@@ -1,0 +1,15 @@
+description: "The payment for each month a small or medium employer's full-time reservist employee is mobilised."
+# In force from 1 October 2014, so earlier years are 0. No later value is published, so the last
+# one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2014-10-01:
+    value: 500
+    metadata:
+      reference:
+        - title: "Reserve Forces (Payments to Employers and Partners) Regulations 2014, reg 3"
+          href: https://www.legislation.gov.uk/uksi/2014/2410/regulation/3
+metadata:
+  unit: currency-GBP
+  period: year
+  label: "Reservist SME payment per month"

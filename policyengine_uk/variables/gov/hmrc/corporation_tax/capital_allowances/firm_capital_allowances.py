@@ -25,8 +25,16 @@ class firm_capital_allowances(Variable):
         "firm_main_pool_writing_down_allowance",
         "firm_special_rate_pool_writing_down_allowance",
         "firm_structures_and_buildings_allowance",
+        "firm_zero_emission_first_year_allowances",
+        "firm_zero_emission_goods_vehicle_first_year_allowance",
+        "firm_gas_refuelling_station_first_year_allowance",
+        "firm_research_and_development_allowance",
+        "firm_mineral_extraction_allowance",
+        "firm_dredging_allowance",
     ]
     subtracts = [
         "firm_main_pool_balancing_charge",
         "firm_full_expensing_balancing_charge",
+        "firm_special_rate_first_year_balancing_charge",
+        "firm_super_deduction_balancing_charge",
     ]

@@ -1,0 +1,64 @@
+# Trading loss carry-back to the previous 12 months (CTA 2010 s.37(3)(b)).
+# The loss year is 2026-27; the repayment uses 2025-26 rates: main rate 25%,
+# small profits rate 19%, limits 50,000 and 250,000, fraction 3/200.
+- name: Case 1, repayment across the bands of the earlier year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0, 0]
+    firm_small_profits_rate_excluded: [false, false, false, true]
+    firm_profits_before_losses: [-80_000, -80_000, -30_000, -30_000]
+    firm_carry_back_profits_available: [300_000, 40_000, 100_000, 100_000]
+  output:
+    # 1. Carried back 80,000. Tax on 300,000: 25% = 75,000. On 220,000:
+    #    55,000 - 3/200 x 30,000 = 54,550. Repaid 20,450.
+    # 2. Carried back min(80,000, 40,000) = 40,000. Tax on 40,000: 19% =
+    #    7,600. On 0: 0. Repaid 7,600.
+    # 3. Carried back 30,000. Tax on 100,000: 25,000 - 3/200 x 150,000 =
+    #    22,750. On 70,000: 17,500 - 3/200 x 180,000 = 14,800. Repaid 7,950.
+    # 4. Excluded from the small profits rate: 25% x 30,000 = 7,500.
+    firm_trading_loss_carried_back: [80_000, 40_000, 30_000, 30_000]
+    firm_trading_loss_carry_back_repayment: [20_450, 7_600, 7_950, 7_500]
+
+- name: Case 2, associated companies divide the earlier year's limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 1
+    firm_profits_before_losses: -30_000
+    firm_carry_back_profits_available: 100_000
+  output:
+    # Limits 25,000 and 125,000. Tax on 100,000: 25,000 - 3/200 x 25,000 =
+    # 24,625. On 70,000: 17,500 - 3/200 x 55,000 = 16,675. Repaid 7,950.
+    firm_trading_loss_carry_back_repayment: 7_950
+
+- name: Case 3, no carry-back without a loss or earlier profits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_profits_before_losses: [50_000, -50_000, -50_000]
+    firm_carry_back_profits_available: [100_000, 0, 100_000]
+    firm_trading_loss_surrendered: [0, 0, 50_000]
+  output:
+    # A profit, no earlier profits, and a loss wholly surrendered as group
+    # relief all leave nothing to carry back.
+    firm_trading_loss_carried_back: [0, 0, 0]
+    firm_trading_loss_carry_back_repayment: [0, 0, 0]
+
+- name: Case 4, the repayment uses the earlier year's rates, a flat 19% in 2022-23.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_profits_before_losses: -80_000
+    firm_carry_back_profits_available: 300_000
+  output:
+    # The loss year 2023-24 has the 25% main rate
+    # and marginal relief; the earlier year 2022-23 had a single 19% rate.
+    # Repaid 19% x 80,000 = 15,200 (2023-24 rules would give 20,450).
+    firm_trading_loss_carry_back_repayment: 15_200
