@@ -225,3 +225,32 @@
   output:
     # One multiplier, 0.568, for both.
     firm_business_rates_multiplier: [0.568, 0.568]
+
+- name: Wales 2027-28 announced multipliers, lower multiplier for a pub
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [30_000, 100_001, 40_000, 40_000]
+    # The third is a public house, which WSI 2026/133 adds to the lower
+    # multiplier from 1 April 2027; the fourth is not flagged.
+    firm_is_wales_retail_property: [false, false, true, false]
+  output:
+    # 30,000 x 0.519 = 15,570. 100,001 x 0.541 = 54,100.541.
+    # 40,000 x 0.362 = 14,480. 40,000 x 0.519 = 20,760.
+    firm_business_rates_multiplier: [0.519, 0.541, 0.362, 0.519]
+    firm_business_rates: [15_570, 54_100.541, 14_480, 20_760]
+
+- name: Wales SBRR at its announced 2027-28 thresholds
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [8_000, 11_000, 14_000, 7_000]
+  output:
+    # 8,000 x 0.519 = 4,152, full relief. 11,000 x 0.519 = 5,709; share
+    # (14,000 - 11,000) / 6,000 = 0.5, relief 2,854.5. 14,000 x 0.519 =
+    # 7,266, no relief. 7,000 x 0.519 = 3,633, full relief (it was tapered
+    # under the £6,000 threshold).
+    firm_business_rates_reliefs: [4_152, 2_854.5, 0, 3_633]
+    firm_business_rates: [0, 2_854.5, 7_266, 0]
