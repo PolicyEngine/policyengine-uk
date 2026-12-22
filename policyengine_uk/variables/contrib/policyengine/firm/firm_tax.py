@@ -18,12 +18,21 @@ class firm_tax(Variable):
         "tax), carbon price support, the land transaction taxes on "
         "non-residential land and dwellings (Stamp Duty Land Tax, Land and "
         "Buildings Transaction Tax and Land Transaction Tax), the domestic and "
-        "multinational top-up taxes, vehicle excise duty on vans, stamp taxes "
-        "on shares, air passenger duty, diverted profits tax and, from 2026-27, "
-        "the corporation tax charge on unassessed transfer pricing profits that "
-        "replaces it, alcohol and tobacco duty on the products the firm "
-        "releases at the excise duty point, and the gambling duties it pays as "
-        "operator, less R&D tax credits paid out to the firm (R&D expenditure "
+        "multinational top-up taxes, vehicle excise duty on vans, the heavy "
+        "goods vehicle road user levy, stamp taxes on shares (the 0.5% charge "
+        "on purchases and the 1.5% charge on transfers into depositary receipt "
+        "and clearance services), the annual tax on enveloped dwellings, air "
+        "passenger duty and, from 2027-28, Scottish air departure tax, "
+        "diverted profits tax and, from 2026-27, the corporation tax charge on "
+        "unassessed transfer pricing profits that replaces it, the carbon "
+        "border adjustment mechanism, vaping products duty, the economic crime "
+        "levy, the immigration skills charge, the statutory gambling levy and "
+        "the horserace betting levy (paid to the Gambling Commission and the "
+        "Horserace Betting Levy Board), from 2021-22 customs duty as supplied "
+        "by the firm, alcohol and tobacco duty on the "
+        "products the firm releases at the excise duty point, and the gambling "
+        "duties it pays as operator, bingo duty included, less R&D tax credits "
+        "paid out to the firm (R&D expenditure "
         "credit above its corporation tax, and the payable credit for "
         "loss-making SMEs: every SME claiming the SME scheme before April 2024, "
         "and R&D-intensive SMEs from then), and the creative industry credits "
@@ -32,7 +41,8 @@ class firm_tax(Variable):
         "is liability, not incidence: summed over firms with firm_weight it is "
         "a receipts measure that must not be added to gov_tax, whose household "
         "terms already include employer National Insurance, VAT, business "
-        "rates, and alcohol, tobacco and gambling duties as incidence. It holds "
+        "rates, and alcohol, tobacco and gambling duties (bingo duty included) "
+        "as incidence. It holds "
         "no tax on the profits of sole traders and partnerships: their owners "
         "pay income tax and Class 2 and 4 National Insurance on them as "
         "self_employment_income on the household side, and "
@@ -79,6 +89,17 @@ class firm_tax(Variable):
         "firm_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
         "firm_gambling_duty",
+        "firm_annual_tax_on_enveloped_dwellings",
+        "firm_stamp_tax_on_shares_higher_rate",
+        "firm_vaping_products_duty",
+        "firm_economic_crime_levy",
+        "firm_gambling_levy",
+        "firm_horserace_betting_levy",
+        "firm_immigration_skills_charge",
+        "firm_hgv_road_user_levy",
+        "firm_carbon_border_adjustment_mechanism",
+        "scottish_air_departure_tax",
+        "firm_customs_duty",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

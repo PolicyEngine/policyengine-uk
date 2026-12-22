@@ -24,9 +24,12 @@ class firm_vehicle_excise_duty(Variable):
         "2001); the higher cost of six-month licences and the 5% addition for "
         "paying by instalments (s.4); business cars, including first-year rates "
         "and the expensive car supplement; heavy goods vehicles, including the "
-        "£1 rate on licences taken out from 1 July 2026 to 30 June 2027; the "
-        "heavy goods vehicle levy; and the electric vehicle duty announced from "
-        "April 2028, which covers cars, not vans."
+        "£1 rate on goods vehicle licences taken out from 1 July 2026 to 30 "
+        "June 2027 (Taxation (Energy and Vehicles) Act 2026 s.3), with no "
+        "refund for licences taken out before 1 July 2026; and the electric "
+        "vehicle duty announced from April 2028, which covers cars, not vans. "
+        "The heavy goods vehicle road user levy is firm_hgv_road_user_levy; "
+        "it is still charged in full on a lorry licensed at the £1 rate."
     )
     definition_period = YEAR
     unit = GBP

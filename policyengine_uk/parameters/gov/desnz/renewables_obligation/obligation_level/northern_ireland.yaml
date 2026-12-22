@@ -1,0 +1,57 @@
+description: The Department for the Economy sets this number of Renewables Obligation Certificates per megawatt hour of electricity supplied in Northern Ireland under the Renewables Obligation program.
+# The obligation period runs from 1 April to 31 March and the level is read at
+# 30 April. The model starts in 2019-20, with the Great Britain levels, and
+# states a zero before then. Northern Ireland has no exemption for
+# energy-intensive industries (Renewables Obligation Order (Northern Ireland)
+# 2009 art. 5). Later years carry the 2027-28 level forward; that is not a
+# forecast.
+values:
+  0000-01-01: 0
+  2019-04-01:
+    value: 0.190
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2019 to 2020
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2019-to-2020/calculating-the-level-of-the-renewables-obligation-for-2019-to-2020
+  2020-04-01: 0.185
+  2021-04-01: 0.194
+  2022-04-01: 0.193
+  2023-04-01:
+    value: 0.184
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2023 to 2024
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2023-to-2024/calculating-the-level-of-the-renewables-obligation-for-2023-to-2024
+  2024-04-01:
+    value: 0.192
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2024 to 2025
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2024-to-2025/calculating-the-level-of-the-renewables-obligation-for-2024-to-2025
+  2025-04-01:
+    value: 0.193
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2025 to 2026
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2025-to-2026/calculating-the-level-of-the-renewables-obligation-for-2025-to-2026
+  2026-04-01:
+    value: 0.184
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2026 to 2027
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2026-to-2027/calculating-the-level-of-the-renewables-obligation-for-2026-to-2027
+  2027-04-01:
+    value: 0.143
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2027 to 2028
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2027-to-2028/calculating-the-level-of-the-renewables-obligation-for-2027-to-2028
+metadata:
+  unit: /1
+  period: year
+  label: Renewables Obligation level in Northern Ireland
+  reference:
+    - title: Renewables Obligation Order (Northern Ireland) 2009 art. 5
+      href: https://www.legislation.gov.uk/nisr/2009/154/article/5
+    - title: Ofgem, Renewables Obligation buy-out price and mutualisation threshold and ceilings 2026-2027, Buy-out prices and obligation levels
+      href: https://www.ofgem.gov.uk/data/renewables-obligation-buy-out-price-and-mutualisation-threshold-and-ceilings-2026-2027

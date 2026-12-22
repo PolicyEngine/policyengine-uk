@@ -1,0 +1,27 @@
+description: The UK charges the carbon border adjustment mechanism at this amount per tonne of carbon dioxide equivalent embodied in imported goods under the Fertilisers heading of Schedule 16 to the Finance Act 2026.
+# The charge applies to goods imported from 1 January 2027 (Finance Act 2026
+# s.158(1)), so the model states a zero before then.
+values:
+  0000-01-01: 0
+  # Not yet in force on 22 December 2026. Section 149(3) requires HM Treasury
+  # to calculate and publish each quarter's rate; this is the rate it published
+  # for goods imported from 1 January to 31 March 2027. No Act or regulations
+  # state the amount. Not charged after 31 March 2027: see rate_published.
+  2027-01-01:
+    value: 1.55
+    metadata:
+      reference:
+        - title: HM Treasury and HMRC, Rates for the Carbon Border Adjustment Mechanism (CBAM), quarter 1 2027 (1 January to 31 March 2027)
+          href: https://www.gov.uk/guidance/rates-for-the-carbon-border-adjustment-mechanism-cbam
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Carbon border adjustment mechanism rate for fertilisers
+  reference:
+    - title: Finance Act 2026 s.149
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/149
+    - title: Finance Act 2026 Schedule 16
+      href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/16
+    - title: HM Treasury and HMRC, Rates for the Carbon Border Adjustment Mechanism (CBAM)
+      href: https://www.gov.uk/guidance/rates-for-the-carbon-border-adjustment-mechanism-cbam
+  preserve_calendar_dates: true

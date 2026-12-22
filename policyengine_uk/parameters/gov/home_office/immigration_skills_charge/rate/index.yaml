@@ -1,0 +1,11 @@
+description: Immigration skills charge amounts per certificate of sponsorship assigned to a skilled worker, by sponsor size, as a first-12-months amount and an amount for each further period of 6 months or part.
+# The Schedule to SI 2017/499 prints a table of 6-month periods up to 60
+# months. Each table is exactly linear: the first-12-months amount plus the
+# same amount for each further 6 months or part, so these four leaves rebuild
+# every row of both tables (as made, and as substituted from 16 December 2025).
+# The charge is due when the certificate is assigned, so the leaves keep their
+# calendar dates and firm_immigration_skills_charge day-weights them over the
+# fiscal year. The charge starts on 6 April 2017 (reg. 1); the model states a
+# zero before then.
+metadata:
+  label: Immigration skills charge amounts

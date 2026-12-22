@@ -10,7 +10,8 @@ description: Rate of stamp duty and stamp duty reserve tax on the consideration 
 # The Securities Transfer Tax in the Finance Bill 2026-27, not yet law, would
 # replace both taxes from late 2027 with a main charge at the same 0.5%.
 # The 1.5% charge on transfers to depositary receipt issuers and clearance
-# services (Finance Act 1986 ss.93, 96) is not modelled.
+# services (Finance Act 1986 ss.67, 70, 93, 96) is the higher_rate
+# parameter beside this one.
 values:
   1996-07-01: 0.005
 metadata:

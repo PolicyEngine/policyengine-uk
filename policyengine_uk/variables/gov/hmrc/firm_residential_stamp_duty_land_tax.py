@@ -35,8 +35,8 @@ class firm_residential_stamp_duty_land_tax(Variable):
         "rises from 31 October 2024. Not modelled: rent on residential leases, "
         "the 1% floor under multiple dwellings relief, that relief on six or "
         "more dwellings (repealed from 1 June 2024), contracts protected from a "
-        "rate rise, purchases by partnerships of individuals, and the annual "
-        "tax on enveloped dwellings."
+        "rate rise, and purchases by partnerships of individuals. The annual "
+        "tax on enveloped dwellings is firm_annual_tax_on_enveloped_dwellings."
     )
     definition_period = YEAR
     unit = GBP

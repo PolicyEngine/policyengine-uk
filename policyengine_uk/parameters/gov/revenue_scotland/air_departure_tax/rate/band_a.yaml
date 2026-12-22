@@ -1,0 +1,100 @@
+description: Scottish air departure tax rates per chargeable passenger for a final destination in band A (up to 2,000 miles from London to the capital city of the destination).
+# The Scottish Ministers set the bands and the amount of each rate by
+# regulations under s.17(1) of the Air Departure Tax (Scotland) Act 2017. None
+# were made or laid in draft by 22 December 2026, so every value is announced,
+# not yet law, from Revenue Scotland's rates and bands page. The tax is
+# announced to start on 1 April 2027, so the model states a zero before then.
+# Rates change on 1 April and are read for the fiscal year (30 April). If the
+# Treasury appoint a later day for air passenger duty to stop in Scotland
+# (Scotland Act 2016 s.17(7)), these rates start on that day instead.
+# Revenue Scotland says the 2028-29 rates include a private jet supplement. The
+# page prints no separate supplement, so the 2028-29 special rates carry it.
+metadata:
+  label: Scottish air departure tax band A rates
+standard:
+  description: Scottish air departure tax standard rate per chargeable passenger for a final destination in band A (up to 2,000 miles from London to the capital city of the destination), for a passenger whose agreement for carriage provides for standard class travel (the only or most basic class, seat pitch not over 1.016 metres) on every flight, on an aircraft that is not a special category aircraft.
+  values:
+    0000-01-01: 0
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2027-04-01:
+      value: 15.49
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2027 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2028-04-01:
+      value: 15.97
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2028 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Scottish air departure tax band A standard rate
+    reference:
+      - title: Air Departure Tax (Scotland) Act 2017 s.16(3)(b)(i)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/16
+      - title: Air Departure Tax (Scotland) Act 2017 s.17(1)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/17
+      - title: Revenue Scotland, Air Departure Tax rates and bands
+        href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+premium:
+  description: Scottish air departure tax premium rate per chargeable passenger for a final destination in band A (up to 2,000 miles from London to the capital city of the destination), for a passenger in any other class, on an aircraft that is not a special category aircraft.
+  values:
+    0000-01-01: 0
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2027-04-01:
+      value: 33.04
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2027 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2028-04-01:
+      value: 34.07
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2028 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Scottish air departure tax band A premium rate
+    reference:
+      - title: Air Departure Tax (Scotland) Act 2017 s.16(3)(b)(ii)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/16
+      - title: Air Departure Tax (Scotland) Act 2017 s.17(1)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/17
+      - title: Revenue Scotland, Air Departure Tax rates and bands
+        href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+special:
+  description: Scottish air departure tax special rate per chargeable passenger for a final destination in band A (up to 2,000 miles from London to the capital city of the destination), for a passenger on a special category aircraft (maximum take-off weight of 20 tonnes or more and seating no more than 18 passengers, s.16(6)), whatever the class. The Scottish Government has announced, not yet law, that from 1 April 2027 the special rate will follow the UK's wider definition of private and business jets (private, non-scheduled flights on aircraft over 5.7 tonnes; Scottish Budget 2027-28, chapter 2).
+  values:
+    0000-01-01: 0
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2027-04-01:
+      value: 146.63
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2027 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+    # Announced, not yet law: no regulations under s.17(1) set this amount.
+    2028-04-01:
+      value: 737.7
+      metadata:
+        reference:
+          - title: Revenue Scotland, Air Departure Tax rates and bands (updated 3 December 2026), rates for flights on or after 1 April 2028 (not yet law)
+            href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Scottish air departure tax band A special rate
+    reference:
+      - title: Air Departure Tax (Scotland) Act 2017 s.16(3)(a), (6)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/16
+      - title: Air Departure Tax (Scotland) Act 2017 s.17(1)
+        href: https://www.legislation.gov.uk/asp/2017/2/section/17
+      - title: Revenue Scotland, Air Departure Tax rates and bands
+        href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
