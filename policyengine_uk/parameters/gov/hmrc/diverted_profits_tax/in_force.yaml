@@ -1,0 +1,28 @@
+description: Whether diverted profits tax applies to accounting periods beginning in the year. It applies to periods beginning from 1 April 2015 and is repealed for periods beginning on or after 1 January 2026, from which unassessed transfer pricing profits are charged to corporation tax instead.
+# The law switches by when the accounting period begins, with no time
+# apportionment of a straddling period (Finance Act 2026 s.46(2)). Read at
+# 30 April, as the model's accounting periods run from 1 April: 2025-26
+# (beginning 1 April 2025) is wholly diverted profits tax and 2026-27 is the
+# first year of the corporation tax charge.
+values:
+  2015-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Finance Act 2015 s.116(1) (accounting periods beginning on or after 1 April 2015)
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/116/2025-04-01
+  2026-01-01:
+    value: false
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.46(1)(c) and (2) (abolition for accounting periods beginning on or after 1 January 2026)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/46
+        - title: Finance Act 2026 Sch. 5 para. 1(3) (Part 3 of Finance Act 2015 repealed)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/5/enacted
+metadata:
+  unit: bool
+  period: year
+  label: Diverted profits tax in force
+  reference:
+    - title: Finance Act 2015 Part 3
+      href: https://www.legislation.gov.uk/ukpga/2015/11/part/3/enacted

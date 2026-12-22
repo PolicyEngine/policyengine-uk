@@ -546,6 +546,69 @@ programs:
     verified_start_year: 2024
     notes: Firm-level top-up to the 15% minimum rate on supplied UK excess profit (after the substance based income exclusion), for supplied qualifying entities, from accounting periods beginning on or after 31 December 2023. The effective tax rate is supplied too, and defaults to the minimum rate. The multinational top-up tax, including the undertaxed profits rule, the safe harbours and the side-by-side package are not modelled. Not in household_tax or gov_tax.
 
+  - id: air_passenger_duty
+    name: Air passenger duty
+    full_name: Air Passenger Duty
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: air_passenger_duty
+    parameter_prefix: gov.hmrc.air_passenger_duty
+    verified_start_year: 2015
+    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0), Scottish air departure tax (from 2027-28 passengers departing airports in Scotland are left out of the inputs, unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later) and the business-jet extension of the higher rate are not modelled. Not in household_tax or gov_tax.
+
+  - id: diverted_profits_tax
+    name: Diverted profits tax
+    full_name: Diverted Profits Tax
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: diverted_profits_tax
+    parameter_prefix: gov.hmrc.diverted_profits_tax
+    verified_start_year: 2015
+    verified_end_year: 2025
+    notes: Firm-level 25% (31% from 1 April 2023) of supplied taxable diverted profits, companies only, for accounting periods beginning 1 April 2015 to 31 December 2025; repealed by Finance Act 2026 s.46 and replaced by corporation tax on unassessed transfer pricing profits. Ring fence (55%) and banking surcharge (33%) rates, interest and the credit for tax on the same profits are not modelled. Not in household_tax or gov_tax.
+
+  - id: unassessed_transfer_pricing_profits_charge
+    name: Corporation tax on unassessed transfer pricing profits
+    full_name: Corporation Tax on Unassessed Transfer Pricing Profits
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: unassessed_transfer_pricing_profits_charge
+    parameter_prefix: gov.hmrc.corporation_tax.unassessed_transfer_pricing_profits
+    verified_start_year: 2026
+    notes: Firm-level corporation tax on supplied unassessed transfer pricing profits at the main rate plus 6 points (TIOPA 2010 s.217A), for accounting periods beginning on or after 1 January 2026 (2026-27 onwards in the model). The company's own underlying rate is taken as the main rate. Kept out of corporation_tax. Not in household_tax or gov_tax.
+
+  - id: firm_alcohol_duty
+    name: Alcohol duty (firms)
+    full_name: Alcohol Duty paid by producers and importers
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_alcohol_duty
+    parameter_prefix: gov.hmrc.alcohol_duty
+    verified_start_year: 2024
+    verified_end_year: 2026
+    notes: Firm-level duty on supplied litres of alcohol by Schedule 9 category and draught status, with draught relief and small producer relief (Finance (No. 2) Act 2023 Part 2), for the person liable at the excise duty point. Reuses the household rates. The household-side measure is the alcohol_duty entry. Not in household_tax or gov_tax.
+
+  - id: firm_tobacco_duty
+    name: Tobacco duty (firms)
+    full_name: Tobacco Products Duty on manufacturers and importers
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_tobacco_duty
+    parameter_prefix: gov.hmrc.tobacco_duty
+    verified_start_year: 2024
+    verified_end_year: 2026
+    notes: Firm-level duty on supplied cigarette sticks, their retail price value and kilograms of other products the firm releases for consumption; the cigarette minimum excise tax applies at the firm's average price per stick within each fiscal-year segment. Reuses the household rates. The household-side measure is the tobacco_duty entry. Not in household_tax or gov_tax.
+
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
     full_name: Firm cost of meeting the National Minimum Wage
