@@ -1,0 +1,104 @@
+# The 21 and 22 and the 23 and 24 blocks (row gap05). Rates of
+# gov.hmrc.minimum_wage.non_apprentice read at 30 April:
+#   2016-17: 21 to 24 £6.70 (S.I. 2016/68), adults 25 and over £7.20.
+#   2020-21: 21 to 24 £8.20, adults £8.72.
+#   2021-22: 21 and 22 £8.36, 23 and over £8.91.
+#   2023-24: 21 and 22 £10.18, 23 and over £10.42.
+#   2024-25: 21 and over £11.44.
+
+- name: Case 1, in 2016-17 both blocks take the 21 to 24 rate, not the national living wage.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000, 100_000]
+    firm_low_paid_21_to_22_hours: [1_000, 0]
+    firm_low_paid_21_to_22_paybill: [6_000, 0]
+    firm_low_paid_23_to_24_hours: [1_000, 0]
+    firm_low_paid_23_to_24_paybill: [6_500, 0]
+    firm_low_paid_hours: [0, 2_000]
+    firm_low_paid_paybill: [0, 12_500]
+  output:
+    # 6.70 x 1,000 - 6,000 = 700; 6.70 x 1,000 - 6,500 = 200; 700 + 200.
+    # The same workers in the adult block: 7.20 x 2,000 - 12,500 = 1,900.
+    firm_minimum_wage_cost: [900, 1_900]
+    firm_paybill_after_minimum_wage: [100_900, 101_900]
+
+- name: Case 2, in 2020-21 both blocks take the 21 to 24 rate.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_21_to_22_hours: [1_000]
+    firm_low_paid_21_to_22_paybill: [8_000]
+    firm_low_paid_23_to_24_hours: [1_000]
+    firm_low_paid_23_to_24_paybill: [8_000]
+  output:
+    # 8.20 x 1,000 - 8,000 = 200, twice.
+    firm_minimum_wage_cost: [400]
+
+- name: Case 3, from April 2021 the 23 and 24 block takes the national living wage.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_21_to_22_hours: [1_000]
+    firm_low_paid_21_to_22_paybill: [8_500]
+    firm_low_paid_23_to_24_hours: [1_000]
+    firm_low_paid_23_to_24_paybill: [8_500]
+  output:
+    # 21 and 22: 8.36 x 1,000 - 8,500 floored at 0;
+    # 23 and 24: 8.91 x 1,000 - 8,500 = 410.
+    firm_minimum_wage_cost: [410]
+
+- name: Case 4, pay exactly at the 2023-24 rate for 21 and 22 costs nothing.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_21_to_22_hours: [1_000, 1_000]
+    firm_low_paid_21_to_22_paybill: [10_180, 10_179]
+  output:
+    # 10.18 x 1,000 = 10,180 - 10,180 = 0; 10,180 - 10,179 = 1.
+    firm_minimum_wage_cost: [0, 1]
+
+- name: Case 5, from April 2024 both blocks take the adult rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_low_paid_21_to_22_hours: [1_000, 0]
+    firm_low_paid_21_to_22_paybill: [11_000, 0]
+    firm_low_paid_23_to_24_hours: [1_000, 0]
+    firm_low_paid_23_to_24_paybill: [11_000, 0]
+    firm_low_paid_hours: [0, 2_000]
+    firm_low_paid_paybill: [0, 22_000]
+  output:
+    # 11.44 x 1,000 - 11,000 = 440, twice; the adult block gives the same.
+    firm_minimum_wage_cost: [880, 880]
+
+- name: Case 6, with the new blocks at their default of 0 the cost is as before.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000]
+    firm_low_paid_hours: [1_000]
+    firm_low_paid_paybill: [8_000]
+  output:
+    firm_low_paid_21_to_22_hours: [0]
+    firm_low_paid_23_to_24_hours: [0]
+    firm_low_paid_21_to_22_paybill: [0]
+    firm_low_paid_23_to_24_paybill: [0]
+    # 8.72 x 1,000 - 8,000 = 720.
+    firm_minimum_wage_cost: [720]
+    firm_paybill_after_minimum_wage: [100_720]
+
+- name: Case 7, the prior-year Employment Allowance estimate prices the 21 and 22 block at last year's rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [1_600_000]
+    firm_employees: [100]
+    firm_low_paid_21_to_22_hours: [1_000]
+    firm_low_paid_21_to_22_paybill: [10_000]
+  output:
+    # 2023-24 rules: 10.18 x 1,000 - 10,000 = 180;
+    # 13.8% x (1,600,180 - 100 x 9,100) = 13.8% x 690,180 = 95,244.84.
+    firm_prior_year_secondary_class_1_liabilities: [95_244.84]
+    # This year's cost at 11.44: 11,440 - 10,000 = 1,440.
+    firm_minimum_wage_cost: [1_440]
