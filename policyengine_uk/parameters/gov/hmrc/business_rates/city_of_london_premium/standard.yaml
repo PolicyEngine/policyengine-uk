@@ -1,0 +1,12 @@
+description: The City of London's business rate premium added to the standard, standard RHL and high-value multipliers for property in the City, in pounds per pound of rateable value.
+# 2027-28 carries 2026-27 forward; the Court of Common Council sets it each
+# year in late February or early March.
+values:
+  2026-04-01: 0.032
+metadata:
+  label: City of London business rate premium, standard
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: City of London, How your bill is calculated (0.032 for other businesses, 2026-27)
+      href: https://www.cityoflondon.gov.uk/services/business-rates/how-your-bill-is-calculated

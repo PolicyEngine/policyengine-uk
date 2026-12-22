@@ -1,0 +1,90 @@
+# The Crossrail business rate supplement (Business Rate Supplements Act 2009;
+# GLA MD3465 for 2026-27: 2p above £92,000) and the City of London premium
+# (2026-27: 3.2p, or 2.9p with the small business multipliers).
+- name: Crossrail supplement 2026-27, above, at and below the threshold, and outside London.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON, LONDON, LONDON, NORTH_WEST]
+    firm_rateable_value: [100_000, 92_000, 80_000, 100_000]
+  output:
+    # 0.02 x 100,000 = 2,000. 92,000 is not above the threshold. A firm in
+    # the North West pays none.
+    firm_crossrail_business_rate_supplement: [2_000, 0, 0, 0]
+    # Standard multiplier 0.48: 48,000 of rates, and the supplement beside it.
+    firm_business_rates: [48_000, 44_160, 38_400, 48_000]
+    firm_only_tax: [50_000, 44_160, 38_400, 48_000]
+
+- name: Crossrail supplement 2025-26 at the £75,000 threshold.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_rateable_value: [80_000, 75_000]
+  output:
+    # 0.02 x 80,000 = 1,600; 75,000 is not above the threshold.
+    firm_crossrail_business_rate_supplement: [1_600, 0]
+
+- name: Crossrail supplement is not modelled before 2023-24.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON]
+    firm_rateable_value: [100_000]
+  output:
+    firm_crossrail_business_rate_supplement: [0]
+
+- name: A charity pays the supplement after its 80% relief.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON]
+    firm_rateable_value: [100_000]
+    firm_is_charity: [true]
+  output:
+    # Rates 48,000 less 80% charitable relief = 9,600; the supplement is cut
+    # by the same 80%: 2,000 x 0.2 = 400.
+    firm_business_rates: [9_600]
+    firm_crossrail_business_rate_supplement: [400]
+
+- name: The supplement is charged property by property.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON]
+    firm_rateable_value: [200_000]
+    firm_n_properties: [3]
+    firm_largest_property_rateable_value: [120_000]
+    firm_second_largest_property_rateable_value: [50_000]
+  output:
+    # Only the 120,000 property is above 92,000: 0.02 x 120,000 = 2,400.
+    firm_crossrail_business_rate_supplement: [2_400]
+
+- name: City of London premium 2026-27 on each multiplier.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, NORTH_WEST]
+    firm_in_city_of_london: [true, true, true, true, true]
+    firm_rateable_value: [100_000, 40_000, 40_000, 600_000, 100_000]
+    firm_is_rhl_property: [false, false, true, false, false]
+  output:
+    # Standard 0.48 + 0.032 = 0.512; small 0.432 + 0.029 = 0.461; small RHL
+    # 0.382 + 0.029 = 0.411; high value 0.508 + 0.032 = 0.54. The flag is
+    # ignored outside London: 0.48.
+    firm_business_rates_multiplier: [0.512, 0.461, 0.411, 0.54, 0.48]
+    firm_business_rates: [51_200, 18_440, 16_440, 324_000, 48_000]
+    # The supplement does not depend on the premium: 0.02 x 100,000 and
+    # 0.02 x 600,000.
+    firm_crossrail_business_rate_supplement: [2_000, 0, 0, 12_000, 0]
+
+- name: City of London premium is not modelled before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON]
+    firm_in_city_of_london: [true]
+    firm_rateable_value: [100_000]
+  output:
+    # The 2025-26 standard multiplier, 0.555, without a premium.
+    firm_business_rates_multiplier: [0.555]

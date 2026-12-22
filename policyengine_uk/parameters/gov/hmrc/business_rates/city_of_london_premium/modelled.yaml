@@ -1,0 +1,11 @@
+description: Whether the City of London's business rate premium is modelled. The Common Council adds it to the national multipliers for property in the City; the model holds it from 2026-27, the first year read at source.
+values:
+  2010-04-01: false
+  2026-04-01: true
+metadata:
+  label: City of London business rate premium modelled
+  unit: bool
+  period: year
+  reference:
+    - title: Local Government Finance Act 1988 Sch 7 Part II (special authority multipliers)
+      href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/7
