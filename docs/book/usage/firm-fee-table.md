@@ -98,6 +98,9 @@ from model year 2026.
 | `companies_house.change_of_name` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 8(g)(iv) |
 | `companies_house.uk_establishment_registration` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 11(a) |
 | `ico.data_protection_fee` | Information Commission | banded | input: 1 if the firm must pay | UK | 25 May 2018 | SI 2018/480 reg 3 |
+| `cic_regulator.incorporation` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
+| `cic_regulator.conversion` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
+| `cic_regulator.annual_report` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
 | `citb.levy` | Construction Industry Training Board | variable (`firm_citb_levy`) | `firm_citb_paye_payroll`, `firm_citb_cis_net_payments`, `firm_citb_in_scope` | GB | model year 2021 to 2028 | SI 2021/421, SI 2022/492, SI 2025/525, SI 2026/349 |
 | `ecitb.site_levy` | Engineering Construction Industry Training Board | rate | input: the site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
 | `ecitb.off_site_levy` | Engineering Construction Industry Training Board | rate | input: the off-site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
@@ -113,6 +116,11 @@ What the rows leave out:
   Register of Overseas Entities fees are not rows: they are prices for
   optional services, or their earlier amounts could not be checked at
   source.
+- **Community interest companies**: the CIC Regulator's £15 fees are paid on
+  top of any Companies House fee for the same filing (the incorporation fee,
+  and the change of name fee on conversion; the CIC34 report goes with the
+  annual accounts), so each is its own row and nothing is counted twice. The model has no flag for
+  a community interest company, so every count is an input.
 - **Data protection fee**: the £5 direct debit discount, the tier 1 fee for
   charities and small occupational pension schemes whatever their size, and
   the staff-only test for public authorities are not modelled. A firm whose
