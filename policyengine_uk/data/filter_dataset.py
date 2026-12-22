@@ -11,7 +11,12 @@ from policyengine_uk.data.entity_contract import (
     value_kind,
     whole_identifiers,
 )
-from policyengine_uk.utils.uk_totals import uk_total_columns, uk_totals
+from policyengine_uk.utils.uk_totals import (
+    EMPLOYMENT_INCOME_TOTAL,
+    employment_income_total,
+    uk_total_columns,
+    uk_totals,
+)
 
 if typing.TYPE_CHECKING:
     from policyengine_uk import Microsimulation
@@ -89,6 +94,14 @@ def filter_dataset(
         totals = uk_totals(new_dataset.household)
         new_dataset.household = new_dataset.household.assign(
             **{name: totals[name] for name in missing}
+        )
+    if EMPLOYMENT_INCOME_TOTAL not in new_dataset.household:
+        new_dataset.household = new_dataset.household.assign(
+            **{
+                EMPLOYMENT_INCOME_TOTAL: employment_income_total(
+                    new_dataset.person, new_dataset.household
+                )
+            }
         )
     columns = None
     if hasattr(sim, "populations"):
