@@ -17,7 +17,7 @@ class firm_sdil_credit(Variable):
         "drinks charged in an earlier year at another rate are approximated. "
         "It is computed on its own and does not reduce "
         "soft_drinks_industry_levy, which stays the levy charged on what the "
-        "firm packages or imports; whether to net it is open. It is in no "
+        "firm packages or imports; it is a memo line. It is in no "
         "total and is not support. With the inputs at their default, 0, it is "
         "0. Not modelled: the s.39(1)(c) credit for flavour concentrates, the "
         "add-back of Case 2 estimates not supported by evidence (reg.16) and "

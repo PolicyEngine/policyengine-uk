@@ -10,8 +10,10 @@ class firm_scotland_district_heating_rates_relief(Variable):
         "District heating relief in Scotland, by "
         "firm_scotland_district_heating_class: 50% for occupied property "
         "used wholly or mainly for a district heating network, to 31 March "
-        "2032, and 90% from 1 April 2024 to 31 March 2027 where at least 80% "
-        "of its heat comes from renewable sources. Encoded from 2024-25. "
+        "2032, and 90% where at least 80% of its heat comes from renewable "
+        "sources: from 1 April 2024 to 31 March 2027 in law, and to 31 "
+        "March 2035 as announced in the Scottish Budget 2027-28 (not yet "
+        "law). Encoded from 2024-25. "
         "It is a share of the bill left after the earlier reliefs; the order "
         "is an assumption. The subsidy control limits are not modelled."
     )

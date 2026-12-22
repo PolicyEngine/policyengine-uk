@@ -10,10 +10,11 @@ class firm_sdil_credit_litres_lower_rate(Variable):
         "Litres of chargeable soft drinks with at least 5 but less than 8 grams of sugar per 100 millilitres, on which the firm was "
         "charged the levy at the lower rate, that it claims a credit for in "
         "the year because they were exported from the United Kingdom by it or "
-        "another person (Cases 1 and 2), or were lost or destroyed (Case 3) "
+        "another person (Case 1), or it reasonably expects another person to "
+        "export them (Case 2), or were lost or destroyed (Case 3) "
         "(Finance Act 2017 s.39; The Soft Drinks Industry Levy Regulations "
-        "2018 reg.15). These litres stay in firm_sdil_litres_lower_rate, "
-        "which counts every litre packaged or imported. Read only by "
+        "2018 reg.15). Leave these litres out of firm_sdil_litres_lower_rate, "
+        "whose litres are net of credited litres. Read only by "
         "firm_sdil_credit. Defaults to 0."
     )
     definition_period = YEAR

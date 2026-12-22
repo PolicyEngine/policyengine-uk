@@ -167,16 +167,37 @@
     firm_scotland_district_heating_rates_relief: [0, 0, 0, 48_150, 26_750]
     firm_business_rates: [0, 0, 1_151.5149, 5_350, 26_750]
 
-- name: Scotland renewable district heating falls to 50% in 2027-28
+- name: Scotland renewable district heating stays at 90% in 2027-28 (announced, not yet law)
   period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # 100,000 x (0.481 + 0.073) = 55,400; 90% = 49,860; 50% = 27,700.
+    firm_scotland_district_heating_rates_relief: [49_860, 27_700]
+
+- name: Scotland district heating in 2032-33, 90% renewable to March 2035, 50% ended
+  period: 2032
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # Rates carried forward: 55,400 as in 2027-28; 90% = 49,860; 0.
+    firm_scotland_district_heating_rates_relief: [49_860, 0]
+
+- name: Scotland renewable district heating ends after 31 March 2035
+  period: 2035
   absolute_error_margin: 0.1
   input:
     firm_region: [SCOTLAND]
     firm_rateable_value: [100_000]
     firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING]
   output:
-    # 100,000 x (0.481 + 0.073) = 55,400; 50% = 27,700.
-    firm_scotland_district_heating_rates_relief: [27_700]
+    firm_scotland_district_heating_rates_relief: [0]
 
 - name: Scotland charging point relief, 2026-27 only
   period: 2026

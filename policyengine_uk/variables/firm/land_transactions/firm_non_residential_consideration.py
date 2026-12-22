@@ -16,7 +16,7 @@ class firm_non_residential_consideration(Variable):
         "relief: firm_group_relief_consideration, "
         "firm_other_exempt_consideration and "
         "firm_acquisition_relief_consideration say which part is relieved, "
-        "and are capped at this total. Defaults to 0."
+        "and are capped at this total. Defaults to 0. Data calibrated to receipts leaves relieved transactions out; with such data keep the relief inputs at 0, or add the relieved amounts here too."
     )
     definition_period = YEAR
     hidden_input = True

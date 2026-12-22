@@ -14,6 +14,7 @@ class firm_non_residential_lease_npv(Variable):
         "relieved transactions: firm_group_relief_lease_npv and "
         "firm_other_exempt_lease_npv say which part is exempt, and are capped "
         "at this total. Defaults to 0."
+        " Data calibrated to receipts leaves relieved transactions out; with such data keep the relief inputs at 0, or add the relieved amounts here too."
     )
     definition_period = YEAR
     hidden_input = True
