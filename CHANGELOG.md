@@ -1,3 +1,11 @@
+## [3.12.3] - 2026-12-22
+
+### Fixed
+
+- Remove the charge on cash interest in non-cash ISAs from current law from 2027-28, because SI 2026/1218 revokes the regulations that would have introduced it. A reform can still apply the charge.
+- Abolishing council tax no longer stops the £100 Household Energy Payment for Welsh households in bands E to I that receive Council Tax Reduction.
+
+
 ## [3.12.2] - 2026-12-22
 
 ### Changed
