@@ -22,7 +22,9 @@ class firm_levy_funded_support_received(Variable):
     adds = [
         "firm_capacity_market_receipt",
         "firm_contracts_for_difference_receipt",
+        "firm_feed_in_tariff_receipt",
         "firm_green_gas_support_scheme_receipt",
         "firm_network_charging_compensation_receipt",
+        "firm_ni_renewables_obligation_receipt",
         "firm_renewables_obligation_receipt",
     ]

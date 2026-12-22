@@ -1,0 +1,21 @@
+description: Ofgem pays this Feed-in Tariff export tariff per kWh exported or deemed exported by installations with an eligibility date on or after 1 August 2012 (solar PV) or 1 December 2012 (other technologies).
+# Rate for 1 April 2026 to 31 March 2027, CPI-adjusted by Ofgem under article 13
+# of the Feed-in Tariffs Order 2012, read from Ofgem's 2026-27 tariff file
+# (approved download). Earlier years stay 0: no earlier value has been checked
+# against a source. Later years carry this value forward until Ofgem publishes
+# the next CPI update: carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 0.0764
+    metadata:
+      reference:
+        - title: "Ofgem, Feed-in Tariff: CPI adjusted tariffs from 1 April 2026 to 31 March 2027 (XLSX, Export sheet), published 23 March 2026"
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-03/fit_rates_cpi_update_26_27_20260311102855.xlsx
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Feed-in Tariff export tariff (standard)
+  reference:
+    - title: "Ofgem, Feed-in Tariff: CPI adjusted tariffs from 1 April 2026 to 31 March 2027 (XLSX)"
+      href: https://www.ofgem.gov.uk/sites/default/files/2026-03/fit_rates_cpi_update_26_27_20260311102855.xlsx

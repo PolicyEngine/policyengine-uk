@@ -16,4 +16,10 @@ class firm_public_service_income(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    adds = []
+    adds = [
+        "firm_air_discount_scheme_income",
+        "firm_england_bus_fare_cap_income",
+        "firm_england_concessionary_travel_income",
+        "firm_scotland_bus_fare_cap_income",
+        "firm_scotland_concessionary_travel_income",
+    ]

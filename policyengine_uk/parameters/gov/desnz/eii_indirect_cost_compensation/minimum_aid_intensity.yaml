@@ -8,12 +8,12 @@ values:
     value: 0.75
     metadata:
       reference:
-        - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+        - title: "Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
           href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants
 metadata:
   unit: /1
   period: year
   label: EII compensation minimum aid intensity (Si)
   reference:
-    - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+    - title: "Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
       href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants

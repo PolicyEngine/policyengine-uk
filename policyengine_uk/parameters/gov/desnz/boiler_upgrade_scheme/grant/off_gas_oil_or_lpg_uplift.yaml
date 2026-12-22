@@ -1,12 +1,9 @@
-description: The Department for Energy Security and Net Zero pays this grant per air-to-water or ground source heat pump installed off the gas grid replacing oil or LPG, on top of the heat pump grant, under the Boiler Upgrade Scheme program.
-# Grant values in force from 21 July 2026 (SI 2022/565 Sch. 1A, as amended by
-# SI 2026/390). The values in force before then were removed from GOV.UK and
-# are not confirmed, so the value is 0 before 21 July 2026. Values are read at
-# 30 April, so model year 2027 (2027-28) is the first to read this one; 2026-27
-# reads 0.
-# The notice sets £9,000 for these installations: the £7,500 heat pump grant
-# plus this £1,500, which runs until 31 March 2027, so it is 0 from 1 April
-# 2027 by the notice's own end date. Because values are read at 30 April, no
+description: The Department for Energy Security and Net Zero pays this extra grant per air-to-water or ground source heat pump installed off the gas grid replacing oil or LPG, on top of the heat pump grant, under the Boiler Upgrade Scheme program.
+# The notice sets £9,000 for these installations from 21 July 2026: the £7,500
+# heat pump grant plus this £1,500. Values before 21 July 2026 are not
+# confirmed, so the value is 0 before then. The GOV.UK guide says the extra
+# £1,500 is available until March 2027, so it is 0 from 1 April 2027. Values
+# are read at 30 April, so model year 2026 reads 0 and 2027 on read 0: no
 # model year reads the £1,500.
 values:
   0000-01-01: 0
@@ -20,8 +17,8 @@ values:
     value: 0
     metadata:
       reference:
-        - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
-          href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+        - title: "GOV.UK, Apply for the Boiler Upgrade Scheme: what you can get (extra £1,500 until March 2027)"
+          href: https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get
 metadata:
   unit: currency-GBP
   period: year

@@ -9,8 +9,9 @@ class firm_eii_indirect_cost_compensation_receipt(Variable):
     documentation = (
         "Compensation for energy-intensive industries for the indirect costs "
         "of the UK ETS and the Carbon Price Support mechanism passed through "
-        "in electricity prices, paid by the Department for Science, "
-        "Innovation and Technology from Exchequer funds. Formula, for "
+        "in electricity prices, paid from Exchequer funds and run by the "
+        "Department for Business, Innovation, Science and Trade (BIST). "
+        "Formula, for "
         "eligible firms (firm_eii_indirect_compensation_eligible): "
         "electricity E = firm_eii_benchmarked_electricity_mwh + "
         "fallback_benchmark x firm_eii_fallback_baseline_electricity_mwh; "
