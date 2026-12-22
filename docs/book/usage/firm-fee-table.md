@@ -105,6 +105,8 @@ from model year 2026.
 | `ecitb.site_levy` | Engineering Construction Industry Training Board | rate | input: the site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
 | `ecitb.off_site_levy` | Engineering Construction Industry Training Board | rate | input: the off-site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
 | `citb_ni.levy` | Construction Industry Training Board Northern Ireland | rate | input: relevant earnings | Northern Ireland | model year 2021 to 2026 | SR 2021/210 to SR 2026/137 |
+| `scottish_courts.victim_surcharge_band` | Scottish Ministers (Victim Surcharge Fund) | banded | `firm_scottish_court_fined` (tier by `firm_scottish_court_fine`) | Scotland | 25 Nov 2019 | SSI 2019/387 Schedule |
+| `scottish_courts.victim_surcharge_rate` | Scottish Ministers (Victim Surcharge Fund) | rate | `firm_scottish_court_fine`, above £10,000 | Scotland | 25 Nov 2019 | SSI 2019/387 Schedule; 1995 Act s.225(8) |
 
 What the rows leave out:
 

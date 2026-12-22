@@ -3,12 +3,19 @@ description: The Scottish Government pays this Scottish Suckler Beef Support Sch
 # the eligible calves claimed, set after claims close in January of the
 # following year. Scheme years are calendar years, dated 1 January; the
 # 2024 year was paid from 28 March 2025 and the 2025 year from 8 April 2026,
-# so payment falls in the fiscal year after the scheme year. Years before
-# 2024 stay 0: no earlier rate is coded from the law check. The 2026 rate is
+# so payment falls in the fiscal year after the scheme year. The 2023
+# rate is given on the 2024 payments page; years before 2023 stay 0 (not
+# checked). The 2026 rate is
 # not yet set (claims January 2027), so the 2025 rate is carried forward,
 # not a forecast.
 values:
   0000-01-01: 0
+  2023-01-01:
+    value: 105.10
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, SSBSS 2024 payments to commence (gives the 2023 rate)"
+          href: https://www.ruralpayments.org/news-events/scottish-suckler-beef-support-scheme--ssbss--2024-payments-to-commence.html
   2024-01-01:
     value: 111.33
     metadata:

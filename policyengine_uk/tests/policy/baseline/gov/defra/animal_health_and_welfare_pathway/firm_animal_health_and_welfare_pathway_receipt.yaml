@@ -52,16 +52,16 @@
     # 447.
     firm_animal_health_and_welfare_pathway_receipt: [447]
 
-- name: Case 6, 2028-29, reviews have ended but follow-ups carry forward.
+- name: Case 6, 2028-29, review and follow-up rates carry forward.
   period: 2028
   absolute_error_margin: 0.01
   input:
     firm_ahwp_review_visits_dairy: [1]
     firm_ahwp_follow_up_visits_sheep: [1]
   output:
-    # Review: 0 after 19 June 2027. Follow-up: 658, carried forward, not a
-    # forecast.
-    firm_animal_health_and_welfare_pathway_receipt: [658]
+    # Review: 447 and follow-up: 658, both carried forward, not a forecast.
+    # 447 + 658 = 1,105.
+    firm_animal_health_and_welfare_pathway_receipt: [1_105]
 
 - name: Case 7, 2024-25 has no published rates, so not modelled.
   period: 2024

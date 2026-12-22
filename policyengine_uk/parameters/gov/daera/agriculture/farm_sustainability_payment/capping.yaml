@@ -1,7 +1,9 @@
 description: DAERA reduces the Farm Sustainability Payment by these marginal rates on the part of the gross payment in each band.
 # Capping of the Farm Sustainability Payment (FSP). Each rate applies to the
-# part of the gross payment in its band, as DAERA's worked example confirms:
-# £86,000 gross gives £82,800 in 2026 and £79,600 from 2027. The 2026 rates
+# part of the gross payment in its band. A DAERA worked example (£86,000
+# gross gives £82,800 in 2026 and £79,600 from 2027) supports the marginal
+# reading, but it is not on the cited page; the second reader confirmed the
+# figures by arithmetic only. The 2026 rates
 # are half the final rates; the full rates apply from 2027. Scheme years are
 # calendar years, dated 1 January; the 2026 scheme year was paid from
 # 1 September 2026. The FSP starts with the 2026 scheme year. Earlier years

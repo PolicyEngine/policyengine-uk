@@ -34,8 +34,17 @@
   output:
     firm_scottish_upland_sheep_receipt: [6_480]
 
-- name: Case 5, 2023, before the verified rates.
+- name: Case 5, 2023 scheme year at the 2023 rate.
   period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [100]
+  output:
+    # 100 x 61.38 = 6,138.
+    firm_scottish_upland_sheep_receipt: [6_138]
+
+- name: Case 5b, 2022, before the verified rates.
+  period: 2022
   absolute_error_margin: 0.01
   input:
     firm_susss_ewe_hoggs: [100]

@@ -37,8 +37,17 @@
     # 50 x 127.20 = 6,360.
     firm_scottish_suckler_beef_receipt: [6_360]
 
-- name: Case 5, 2023, before the verified rates.
+- name: Case 5, 2023 scheme year at the 2023 rate.
   period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [50]
+  output:
+    # 50 x 105.10 = 5,255.
+    firm_scottish_suckler_beef_receipt: [5_255]
+
+- name: Case 5b, 2022, before the verified rates.
+  period: 2022
   absolute_error_margin: 0.01
   input:
     firm_ssbss_mainland_calves: [50]

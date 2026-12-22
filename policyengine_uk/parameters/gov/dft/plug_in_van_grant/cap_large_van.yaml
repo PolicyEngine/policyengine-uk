@@ -16,5 +16,7 @@ metadata:
   period: year
   label: Plug-in van grant cap, Large van
   reference:
+    - title: "GOV.UK, Plug-in vehicle grant portal guidance, change history (dates of the 15 December 2021 and 6 January 2026 changes)"
+      href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance
     - title: "Zero emission vehicles eligible for a grant: Vans"
       href: https://www.gov.uk/plug-in-vehicle-grants/vans

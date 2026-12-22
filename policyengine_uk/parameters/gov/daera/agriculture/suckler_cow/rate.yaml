@@ -26,5 +26,7 @@ metadata:
   period: year
   label: Suckler Cow Scheme payment per eligible calving event
   reference:
+    - title: "DAERA, Sustainable Agriculture Programme payment schemes (scheme start and end dates)"
+      href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
     - title: DAERA, SC Scheme payments
       href: https://www.daera-ni.gov.uk/articles/sc-scheme-payments
