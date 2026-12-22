@@ -1,0 +1,20 @@
+description: The single activity fee per NHS item dispensed.
+# The 2025-26 value is as stated on the 2026-27 page. Earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 1.46
+    metadata:
+      reference:
+        - title: "Community Pharmacy Contractual Framework: financial year 2026 to 2027 (DHSC, published 29 May 2026)"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-financial-year-2026-to-2027/community-pharmacy-contractual-framework-financial-year-2026-to-2027
+  2026-04-01:
+    value: 1.52
+    metadata:
+      reference:
+        - title: "Community Pharmacy Contractual Framework: financial year 2026 to 2027 (DHSC, published 29 May 2026)"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-financial-year-2026-to-2027/community-pharmacy-contractual-framework-financial-year-2026-to-2027
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Single activity fee

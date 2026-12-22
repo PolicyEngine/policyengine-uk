@@ -1,0 +1,15 @@
+description: The fee per emergency hormonal contraception consultation.
+# Read on the 2026-27 page; whether it was paid before is not checked, so earlier years are 0.
+# No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 20
+    metadata:
+      reference:
+        - title: "Community Pharmacy Contractual Framework: financial year 2026 to 2027 (DHSC, published 29 May 2026)"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-financial-year-2026-to-2027/community-pharmacy-contractual-framework-financial-year-2026-to-2027
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Emergency hormonal contraception fee

@@ -21,6 +21,7 @@ class firm_levy_funded_support_received(Variable):
     unit = GBP
     adds = [
         "firm_capacity_market_receipt",
+        "firm_citb_grant_receipt",
         "firm_contracts_for_difference_receipt",
         "firm_feed_in_tariff_receipt",
         "firm_green_gas_support_scheme_receipt",

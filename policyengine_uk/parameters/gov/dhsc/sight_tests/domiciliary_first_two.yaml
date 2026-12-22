@@ -1,0 +1,14 @@
+description: The domiciliary visit fee for each of the first two patients seen at one address.
+# Earlier years are not checked and are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 40.8
+    metadata:
+      reference:
+        - title: "Letter setting out general ophthalmic services fees and payments from 1 April 2025 (DHSC, published 8 December 2025)"
+          href: https://www.gov.uk/government/publications/nhs-general-ophthalmic-service-fees-and-payments-from-april-2025/letter-setting-out-general-ophthalmic-services-fees-and-payments-from-1-april-2025
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Domiciliary fee, first and second patient

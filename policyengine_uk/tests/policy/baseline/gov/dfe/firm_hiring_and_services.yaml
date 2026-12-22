@@ -1,0 +1,135 @@
+# Hiring support and payments for services sold to the state.
+
+- name: Case 1, Youth Jobs Grant and apprenticeship payments in 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_youth_jobs_grant_first_instalments: [2]
+    firm_youth_jobs_grant_second_instalments: [1]
+    firm_apprenticeship_hiring_payments: [1.5]
+    firm_young_apprentice_payments: [1]
+    firm_foundation_apprentice_day_90_payments: [1]
+    firm_foundation_apprentice_day_242_payments: [1]
+    firm_foundation_apprentice_progressions: [1]
+  output:
+    # 2 x 1,800 + 1,200 = 4,800.
+    firm_youth_jobs_grant_receipt: [4_800]
+    # 1.5 x 2,000 + 1,000 + 667 + 667 + 666 = 6,000.
+    firm_apprenticeship_incentive_receipt: [6_000]
+    firm_exchequer_support_received: [10_800]
+    firm_support_received: [10_800]
+
+- name: Case 2, before 30 June 2026 the Youth Jobs Grant gives 0; the hiring payment starts in October 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_youth_jobs_grant_first_instalments: [2]
+    firm_apprenticeship_hiring_payments: [1]
+    firm_young_apprentice_payments: [1]
+  output:
+    firm_youth_jobs_grant_receipt: [0]
+    firm_apprenticeship_incentive_receipt: [1_000]
+
+- name: Case 3, the Welsh disabled apprentice incentive is limited to 10 and ends in July 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_disabled_apprentices_recruited: [12]
+  output:
+    firm_wales_disabled_apprentice_incentive_receipt: [20_000]
+
+- name: Case 4, the Welsh incentive gives 0 after the offer ends.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_disabled_apprentices_recruited: [3]
+  output:
+    firm_wales_disabled_apprentice_incentive_receipt: [0]
+
+- name: Case 5, CITB grants are levy-funded support.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_apprentice_attendance_years: [2]
+    firm_citb_apprentice_achievements: [1]
+    firm_citb_short_apprentice_achievements: [1]
+    firm_citb_interior_systems_apprentices: [1]
+    firm_citb_short_qualifications: [2]
+    firm_citb_other_grants_receipt: [300]
+  output:
+    # 5,000 + 3,500 + 600 + 2,000 + 1,200 + 300 = 12,600.
+    firm_citb_grant_receipt: [12_600]
+    firm_levy_funded_support_received: [12_600]
+    firm_exchequer_support_received: [0]
+
+- name: Case 6, early years supplements, Childcare Offer for Wales and NI pre-school in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_eypp_hours: [1_500]
+    firm_eypp_children: [2]
+    firm_daf_children: [1]
+    firm_wales_childcare_offer_hours: [1_000]
+    firm_ni_pre_school_part_time_pupils: [10]
+  output:
+    # min(1,500, 2 x 570) x 1.15 + 975 = 1,311 + 975 = 2,286.
+    firm_early_years_supplement_income: [2_286]
+    firm_wales_childcare_offer_income: [6_670]
+    firm_ni_pre_school_income: [25_500]
+    firm_public_service_income: [34_456]
+    firm_support_received: [0]
+
+- name: Case 7, pharmacy, nursing care and sight tests in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_pharmacy_items_dispensed: [10_000]
+    firm_pharmacy_first_consultations: [100]
+    firm_pharmacy_first_months_20_to_29: [2]
+    firm_pharmacy_first_months_30_plus: [1]
+    firm_pharmacy_contraception_consultations: [10]
+    firm_pharmacy_emergency_contraception_consultations: [5]
+    firm_pharmacy_other_nhs_income: [1_000]
+    firm_nursing_care_resident_weeks: [52]
+    firm_nursing_care_resident_weeks_higher: [10]
+    firm_nhs_sight_tests: [100]
+    firm_domiciliary_patients_first_two: [2]
+    firm_domiciliary_patients_further: [1]
+  output:
+    # 15,200 + 1,700 + 1,000 + 1,000 + 250 + 100 + 1,000 = 20,250.
+    firm_community_pharmacy_income: [20_250]
+    # 52 x 267.68 + 10 x 368.24 = 13,919.36 + 3,682.40 = 17,601.76.
+    firm_nhs_nursing_care_income: [17_601.76]
+    # 2,413 + 81.60 + 10.21 = 2,504.81.
+    firm_nhs_sight_test_income: [2_504.81]
+
+- name: Case 8, 2025-26 values and the emergency contraception fee before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_pharmacy_items_dispensed: [1_000]
+    firm_pharmacy_emergency_contraception_consultations: [5]
+    firm_nursing_care_resident_weeks: [1]
+    firm_eypp_hours: [100]
+    firm_eypp_children: [1]
+  output:
+    firm_community_pharmacy_income: [1_460]
+    firm_nhs_nursing_care_income: [254.06]
+    firm_early_years_supplement_income: [100]
+
+- name: Case 9, amounts supplied go to the right total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_jobs_guarantee_receipt: [1_000]
+    firm_access_to_work_receipt: [2_000]
+    firm_scotland_employer_recruitment_incentive_receipt: [3_000]
+    firm_early_years_degree_apprenticeship_grant_receipt: [8_000]
+    firm_england_early_years_entitlement_income: [100]
+    firm_gp_practice_nhs_income: [200]
+    firm_adult_social_care_council_fee_income: [300]
+    firm_scotland_early_learning_childcare_income: [400]
+    firm_nhs_dental_contract_income: [500]
+  output:
+    firm_exchequer_support_received: [14_000]
+    firm_public_service_income: [1_500]

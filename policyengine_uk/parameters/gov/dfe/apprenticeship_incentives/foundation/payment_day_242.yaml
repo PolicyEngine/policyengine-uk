@@ -1,0 +1,14 @@
+description: The foundation apprenticeship payment at day 242.
+# The earliest funding guide read is August 2025, so earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-08-01:
+    value: 667
+    metadata:
+      reference:
+        - title: "Apprenticeship technical funding guide from August 2026 (DfE, updated 29 July 2026)"
+          href: https://www.gov.uk/government/publications/apprenticeship-technical-funding-guide/apprenticeship-technical-funding-guide-from-august-2026
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Foundation apprenticeship payment at day 242

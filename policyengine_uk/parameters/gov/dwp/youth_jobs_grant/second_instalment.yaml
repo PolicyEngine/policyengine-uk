@@ -1,0 +1,14 @@
+description: The second Youth Jobs Grant instalment for each funded hire still in work at the second check.
+# Open to vacancies from 30 June 2026. Earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-06-30:
+    value: 1200
+    metadata:
+      reference:
+        - title: "Youth Jobs Grant: grant guidance (DWP, updated 24 November 2026)"
+          href: https://www.gov.uk/government/publications/youth-jobs-grant/youth-jobs-grant-grant-guidance
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Youth Jobs Grant second instalment
