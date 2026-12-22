@@ -23,11 +23,13 @@ dataset has no firm table yet, so no weighted firm total is computed here: the
 small table in ``test_gap_arithmetic_on_an_illustrative_table`` only checks the
 arithmetic of ``firm_receipts_gap``. When a real firm table exists, a gap from
 that function mixes three things: timing (cash receipts against liabilities for
-an April to March year), coverage (OBR lines include public sector payers and,
-for some lines, households) and model error.
+an April to March year), coverage (some lines include households) and model
+error. Public bodies are rows in the Microcosm firm table, so every line is
+compared with the sum over every firm row, public bodies included.
 
 Basis of each line:
-- ``target``: the firm variables should sum to the published total.
+- ``target``: the firm variables, summed over every firm row (public bodies
+  included), should match the published total.
 - ``ceiling``: the published total also covers households, so the firm total
   should be at or below it.
 - ``check``: the published total does not match what the model computes, so it
@@ -359,8 +361,8 @@ def test_domestic_top_up_tax_is_a_target_from_2027():
 
 def test_pillar_two_lines_are_outside_the_onshore_line():
     # The four parts add up to the corporation tax line, so the onshore target
-    # holds no top-up tax, and the multinational top-up tax, which the model does
-    # not cover, is in no target.
+    # holds no top-up tax, and the multinational top-up tax, a separate line, is
+    # in no target here yet.
     multinational = "Pillar 2: Multinational top-up tax"
     parts = ("Onshore", "Pillar 2: Domestic top-up tax", multinational, "Offshore")
     for column in range(7):

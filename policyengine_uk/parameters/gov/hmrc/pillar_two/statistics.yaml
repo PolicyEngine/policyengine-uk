@@ -16,9 +16,9 @@ forecast:
   description: OBR forecast of Pillar 2 receipts, cash, October 2026 EFO.
   domestic_top_up_tax:
     description: OBR forecast of domestic top-up tax receipts, cash, October 2026 EFO.
-    # Compared with firm_domestic_top_up_tax. The multinational top-up tax, which
-    # the model does not cover, is a separate OBR line (£368 million in 2027-28),
-    # and neither is in the "Onshore" corporation tax line.
+    # Compared with firm_domestic_top_up_tax. The multinational top-up tax is a
+    # separate OBR line (£368 million in 2027-28), with no target here yet, and
+    # neither is in the "Onshore" corporation tax line.
     # Cash receipts lag liability by about a year. 2026-27 is the first year of
     # payment and holds about two years' liability (Table 4.6 of the same workbook
     # shows £148 million for 2026-27), so it is a sense check, not a target; from
