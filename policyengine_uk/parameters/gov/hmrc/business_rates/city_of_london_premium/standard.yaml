@@ -1,12 +1,14 @@
 description: The City of London's business rate premium added to the standard, standard RHL and high-value multipliers for property in the City, in pounds per pound of rateable value.
 # 2023-24 is 1.4p: 1.2p in 2022-23 plus the 0.2p rise agreed for 2023-24.
-# The 2024-25 and 2025-26 premiums are published only in City papers (PDFs)
-# that were not read. Until they are, the model holds 2023-24's 1.4p for
-# those years; search snippets of the papers suggest higher figures. A separate small business premium is
-# held from 2026-27. 2027-28 carries 2026-27 forward; the Court of Common
+# 2024-25 (1.8p) and 2025-26 (2.2p) are from the Court of Common Council's
+# draft public minutes of 6 March 2025, which raise the premium "from 1.8p to
+# 2.2p"; the draft minutes of 7 March 2024 approve only an increase of up to
+# 0.4p, which agrees with 1.4p + 0.4p = 1.8p. 2027-28 carries 2026-27 forward; the Court of Common
 # Council sets the premium each year in late February or early March.
 values:
   2023-04-01: 0.014
+  2024-04-01: 0.018
+  2025-04-01: 0.022
   2026-04-01: 0.032
 metadata:
   label: City of London business rate premium, standard
@@ -17,5 +19,9 @@ metadata:
       href: https://news.cityoflondon.gov.uk/city-corporation-focuses-on-safe-and-secure-square-mile-recovery-as-202223-budget-agreed/
     - title: City of London news release, 2023-24 budget (premium up 0.2p)
       href: https://news.cityoflondon.gov.uk/city-corporation-prosper-with-prudence-and-partnerships-as-202324-budget-agreed/
+    - title: City of London, Court of Common Council, draft public minutes of 7 March 2024, resolution 3.1 (an increase of up to 0.4p for 2024-25)
+      href: https://democracy.cityoflondon.gov.uk/documents/s201378/240307%20CoCo%20draft%20public%20minutes%20FINAL.pdf
+    - title: City of London, Court of Common Council, draft public minutes of 6 March 2025, resolution 4.1 (standard premium from 1.8p in 2024-25 to 2.2p in 2025-26)
+      href: https://democracy.cityoflondon.gov.uk/documents/s217511/250306+CoCo+Draft+Public+Minutes+FINAL.pdf
     - title: City of London, How your bill is calculated (0.032 for other businesses, 2026-27)
       href: https://www.cityoflondon.gov.uk/services/business-rates/how-your-bill-is-calculated

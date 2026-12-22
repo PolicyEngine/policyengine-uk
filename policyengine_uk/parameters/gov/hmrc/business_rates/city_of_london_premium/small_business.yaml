@@ -1,12 +1,15 @@
 description: The City of London's business rate premium added to the small business and small business RHL multipliers for property in the City, in pounds per pound of rateable value.
-# 2023-24 is 1.4p: 1.2p in 2022-23 plus the 0.2p rise agreed for 2023-24.
-# The 2024-25 and 2025-26 premiums are published only in City papers (PDFs)
-# that were not read. Until they are, the model holds 2023-24's 1.4p for
-# those years; search snippets of the papers suggest higher figures. A separate small business premium is
-# held from 2026-27. 2027-28 carries 2026-27 forward; the Court of Common
+# 2023-24 is 1.4p: 1.2p in 2022-23 plus the 0.2p rise agreed for 2023-24;
+# the sources read give one premium for that year, so the small business
+# premium is taken to be the same. 2024-25 (1.6p) and 2025-26 (2p) are from the Court of Common
+# Council's draft public minutes of 6 March 2025, which raise the small
+# business premium "from 1.6p to 2p"; the 1.6p rests on those minutes alone.
+# A separate small business premium applies from 2024-25. 2027-28 carries 2026-27 forward; the Court of Common
 # Council sets the premium each year in late February or early March.
 values:
   2023-04-01: 0.014
+  2024-04-01: 0.016
+  2025-04-01: 0.020
   2026-04-01: 0.029
 metadata:
   label: City of London business rate premium, small business
@@ -17,5 +20,7 @@ metadata:
       href: https://news.cityoflondon.gov.uk/city-corporation-focuses-on-safe-and-secure-square-mile-recovery-as-202223-budget-agreed/
     - title: City of London news release, 2023-24 budget (premium up 0.2p)
       href: https://news.cityoflondon.gov.uk/city-corporation-prosper-with-prudence-and-partnerships-as-202324-budget-agreed/
+    - title: City of London, Court of Common Council, draft public minutes of 6 March 2025, resolution 4.2 (small business premium from 1.6p in 2024-25 to 2p in 2025-26)
+      href: https://democracy.cityoflondon.gov.uk/documents/s217511/250306+CoCo+Draft+Public+Minutes+FINAL.pdf
     - title: City of London, How your bill is calculated (0.029 for small businesses, 2026-27)
       href: https://www.cityoflondon.gov.uk/services/business-rates/how-your-bill-is-calculated
