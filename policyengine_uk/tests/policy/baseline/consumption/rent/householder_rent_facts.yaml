@@ -749,9 +749,11 @@
     uc_non_dep_deductions:
     - 1158.6
     - 0
+    # Sch 2 para 5(1)(c)(i) bars person2's rent, so person1's claim alone
+    # counts person3 (Sch 4 para 9(2)(f)). Rooms under para 10(1): 1 + 1, and 1.
     LHA_allowed_bedrooms:
     - 2
-    - 2
+    - 1
     uc_housing_costs_element:
     - 9241.4
     - 0
@@ -1464,7 +1466,7 @@
     housing_benefit_eligible_rent: [0, 0]
     # HB reg 3(3) restores the payer. UC and CTR keep the commercial exclusion.
     is_non_dependant_of_household_head: [false, true, true]
-    is_uc_non_dependant_of_household_head: [false, false, false]
+    uc_non_dependant_claim: [0, 0, 0]
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, false]
     housing_benefit_home_letting_income: [0, 0]
     council_tax_reduction_home_letting_income: [4160, 0]
@@ -1604,7 +1606,7 @@
       head_family:
         uc_housing_costs_element: 9241.40
         uc_non_dep_deductions: 1158.60
-    is_uc_non_dependant_of_household_head: [false, true]
+    uc_non_dependant_claim: [0, 1]
     uc_individual_non_dep_deduction_eligible: [false, true]
 
 - name: Case 26, paying half the rent owed to a resident close relative bars the whole liability.

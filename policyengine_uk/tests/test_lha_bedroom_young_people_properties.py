@@ -25,9 +25,9 @@ Invariants, for any generated population of households:
    - a family they are placed with as a foster child gains the foster
      parent's (UC, para 12) or qualifying parent or carer's (HB,
      13D(3A)(b)) bedroom if it did not already have it;
-   - if they join a non-dependant's family, the claim that counts the
-     household's non-dependants (uc_non_dependants_counted) gains one
-     Universal Credit bedroom unless no one is responsible for them;
+   - if they join a non-dependant's family, the claim that counts that
+     family (uc_non_dependant_claim) gains one Universal Credit bedroom
+     unless no one is responsible for them;
    - the first eligible tenant's claim gains the bedroom of an in-unit
      non-dependant, unless a lodger's or boarder's claim keeps them
      (para 9(2)(f)). For a foster child outside the qualifying young
@@ -60,9 +60,10 @@ Invariants, for any generated population of households:
    status comes from the test's own predicates on the inputs (UC reg 5
    qualifying young person, the Child Benefit qualifying young person for
    HB reg 19, looked after and under 18 for a foster child, claimant and
-   family roles for rent liability). Which claim counts the non-dependants
-   and which families make a claim of their own are read from the model and
-   tested elsewhere. Children's rooms come from a
+   family roles for rent liability). The claim that counts the
+   non-dependants comes from default_uc_claim. Which families make a claim
+   of their own is read from the model and tested elsewhere. Children's
+   rooms come from a
    brute-force pairing. The count applies the same legal readings as the
    model, so it checks the implementation of those readings, not the
    readings themselves:
@@ -155,6 +156,7 @@ from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.uc_claims import default_uc_claim
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -419,7 +421,7 @@ def claim_roles(sim, situation):
     """Per benefit unit: whether it counts the household's non-dependants
     for Universal Credit, and whether it is liable for the household's
     rent."""
-    counted = np.asarray(sim.calculate("uc_non_dependants_counted", YEAR))
+    counted = default_uc_claim(sim, YEAR)
     payers = household_rent_payers(situation)
     liable = np.array(
         [
@@ -427,7 +429,7 @@ def claim_roles(sim, situation):
             for unit in situation["benunits"].values()
         ]
     )
-    return counted.astype(bool), liable
+    return counted, liable
 
 
 def own_claims(sim):
@@ -1275,9 +1277,9 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     after = with_claim_flags(after, would_claim)
     sim_before, calc_before, own_claim_before = claim_and_contributions(before)
     sim, calc, own_claim = claim_and_contributions(after)
-    counted = calc("uc_non_dependants_counted")
+    counted = default_uc_claim(sim, YEAR)
     assert np.array_equal(own_claim, own_claim_before)
-    assert np.array_equal(counted, calc_before("uc_non_dependants_counted"))
+    assert np.array_equal(counted, default_uc_claim(sim_before, YEAR))
     # 8. Nobody owes a contribution without being a non-dependant (Sch 4
     # para 9(2) and para 13).
     owes = calc("uc_individual_non_dep_deduction") > 0
@@ -1352,13 +1354,13 @@ def test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim(ca
     inside, keys = build(population, (target, person))
     inside = with_claim_flags(inside, would_claim)
     outside, _ = in_own_benefit_unit(population, target, person, would_claim)
-    _, calc_in, own_claim_in = claim_and_contributions(inside)
-    _, calc_out, own_claim_out = claim_and_contributions(outside)
+    sim_in, calc_in, own_claim_in = claim_and_contributions(inside)
+    sim_out, calc_out, own_claim_out = claim_and_contributions(outside)
     n = len(keys)
     # The household head's family keeps its claim either way.
     assert np.array_equal(own_claim_in, own_claim_out[:n])
-    counted = calc_in("uc_non_dependants_counted").astype(bool)
-    assert np.array_equal(counted, calc_out("uc_non_dependants_counted")[:n] > 0)
+    counted = default_uc_claim(sim_in, YEAR)
+    assert np.array_equal(counted, default_uc_claim(sim_out, YEAR)[:n])
     # 9. Only moving out of a boarder's or lodger's separate accommodation
     # can switch which claim counts the adult (para 9(2)(e)-(f)).
     t = keys.index(target)

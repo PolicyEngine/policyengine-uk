@@ -746,28 +746,38 @@ and gross personal/family rent expenses recorded.
 
 For shared homes, `uc_non_dependant_first_treated_by` records which UC claim
 first counted a person. Choose `HOUSEHOLD_HEAD_FAMILY` or `OTHER_JOINT_OCCUPIERS`
-(first eligible other renter). With `NOT_KNOWN` (default) or an ineligible
-claim, the model tries the head's family first, then other renters in benefit
-unit order. This order is a modelling assumption.
+(the first eligible joint tenant outside the household head's family; never a
+lodger or a family with its own separate rent). With `NOT_KNOWN` (default) or a
+claim that cannot count the person, a claiming lodger or separate-rent family
+keeps the adults recorded in its own family. For anyone else the model tries the
+head's family first, then other joint tenants in benefit unit order. This order
+is a modelling assumption. A family counts as claiming even if its earnings
+reduce the award to nil, so set `would_claim_uc` to `false` for a head who
+doesn't claim.
 [Schedule 4 paragraph 9(2)(f)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
 requires a single claim but gives no priority when the history is missing.
 
 `uc_non_dependant_claim` gives the selected unit's position in the home,
 starting at one. Zero or a position past the last unit means no claim counts
 the person as a non-dependant. A renter's own child still counts as a dependant.
-If a child is temporarily away, the model uses the claimant's home to locate
-the family's claim.
+If a child is temporarily away in another adult's home, the model uses the
+claimant's home to locate the family's claim.
 
 Give explicit claimant roles and mark the non-dependant `is_parent` when
 recorded with their children in a renter's unit. If the householder is a
 claimant in that unit, set `householder_relationship: PARENT` on their own
 child to keep the child with them. A child marked `is_placed_for_adoption`
 stays with the adopter. Otherwise the model assumes the claimant and partner
-are responsible unless only other adults are marked as parents. A qualifying
-young person who is a dependant follows the responsible adult along with
-their own child. When parents count in different claims, the child follows
-the earliest of those claims that can count them. The same rules identify
-who qualifies for the
+are responsible unless only other adults are marked as parents. If a claimant
+is marked as a parent too, a child with no recorded relationship stays with the
+claimant. If that claimant is the householder or their partner, set
+`householder_relationship: NOT_CLOSE_RELATIVE` on the non-dependant's child to
+keep the child with the non-dependant. A qualifying young person who is a
+dependant follows the responsible adult along with their own child. When
+parents count in different claims, the child goes to the claim whose family
+comes first in the household, among those that can count the child. If none can,
+or no claim counts the responsible adult, no claim counts the child. The same
+rules identify who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
 
 When a renter owes rent to someone in the home,

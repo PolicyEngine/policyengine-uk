@@ -42,9 +42,9 @@ not):
    - its severe disability premium counts the other adults in the household
      (has_non_dependant_for_severe_disability_premium), so their ages and
      benefits can change a family's applicable amounts whatever its scheme;
-   - the household's non-dependants count in one Universal Credit claim
-     only (UC Regs 2013 Sch 4 para 9(2); uc_non_dependants_counted), which
-     the model makes the head family's where it claims, so a head's family
+   - each non-dependant counts in one Universal Credit claim only (UC Regs
+     2013 Sch 4 para 9(2); uc_non_dependant_claim), which the model makes
+     the head family's by default where it claims, so a head's family
      reaching pension age can move them into a sharer's claim and change the
      sharer's award, which the pensioner test follows;
    - Pension Credit's guarantee credit, which sets a family's CTR capital to
@@ -333,11 +333,9 @@ MEANS_TEST = [
     "council_tax_reduction_assessable_capital",
 ]
 # Household allocations through which other families' circumstances reach a
-# family's own awards, held fixed in property 4.
-HOUSEHOLD_ALLOCATIONS = [
-    "uc_non_dependants_counted",
-    "has_non_dependant_for_severe_disability_premium",
-]
+# family's own awards, held fixed in property 4 with each person's
+# uc_non_dependant_claim.
+HOUSEHOLD_ALLOCATIONS = ["has_non_dependant_for_severe_disability_premium"]
 FLAGS = [
     "council_tax_reduction_pensioner",
     "council_tax_reduction_applicant_has_non_dep_exemption",
@@ -576,6 +574,9 @@ def test_other_families_do_not_change_a_claim(population):
     before = Simulation(situation=situation)
     held = {name: calc(before, name) for name in MEANS_TEST + HOUSEHOLD_ALLOCATIONS}
     perturbed_situation, _ = build(population, perturb_others=True, awards=held)
+    claims = calc(before, "uc_non_dependant_claim")
+    for person_inputs, claim in zip(perturbed_situation["people"].values(), claims):
+        person_inputs["uc_non_dependant_claim"] = {YEAR: int(claim)}
     after = Simulation(situation=perturbed_situation)
     target = facts["target"]
     # 4. Others do not matter.

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
-    claim_target,
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    counts_in_own_family,
 )
 
 
@@ -28,9 +28,10 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     their education. Housing Benefit's young person follows Child Benefit,
     whose school-leaver rules (Child Benefit (General) Regulations 2006 regs 4,
     5 and 7) are not modelled, so a 16-year-old in the benefit unit who is not
-    a claimant or partner also counts here for the year. A child or young
-    person who follows a parent to another renter's claim under Sch 4
-    para 9(2)(g) no longer counts for the original renter.
+    a claimant or partner also counts here for the year. A renting family
+    that claims Universal Credit is not responsible for a child or young
+    person who follows a parent to another claim, or whose parent no claim
+    counts (UC Sch 4 para 9(2)(g)).
     """
 
     value_type = bool
@@ -47,26 +48,12 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
         person = benunit.members
         age = person("age", period)
         sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
-        responsible = (
-            benunit(
-                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-                period,
-            )
-            | benunit(
-                "is_responsible_for_child_or_young_person_for_legacy_benefits", period
-            )
-            | benunit.any(sixteen)
-        )
-        # Paras 9(2)(g) and 28(3). A child or young person who follows
-        # their parent to another claim no longer exempts this renter.
-        target = claim_target(benunit, period)
-        moved = (target >= 0) & (target != benunit.members_entity_id)
-        renter = benunit.any(person("is_liable_for_household_rent", period))
+        # UC reg 5(5). A claimant is not anyone's qualifying young person.
         young = (
             sixteen
             | person("is_child_or_qualifying_young_person_for_universal_credit", period)
             | person("is_child_or_young_person_for_legacy_benefits", period)
-        )
-        return responsible & (
-            ~renter | ~benunit.any(young & moved) | benunit.any(young & ~moved)
-        )
+        ) & ~person("is_uc_claimant", period)
+        # Paras 9(2)(g) and 28(3). A child or young person exempts only a
+        # renter whose own claim counts them.
+        return benunit.any(young & counts_in_own_family(benunit, period))

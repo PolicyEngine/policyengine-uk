@@ -211,7 +211,7 @@
         tenure_type: RENT_FROM_COUNCIL
         region: SCOTLAND
   output:
-    is_uc_non_dependant_of_household_head: [false, false, false]
+    uc_non_dependant_claim: [0, 0, 2]
     uc_individual_non_dep_deduction_eligible: [false, false, true]
     uc_non_dep_deductions: [0, 1_158.60]
     uc_housing_costs_element: [10_400, 4_041.40]
@@ -497,7 +497,7 @@
     is_qualifying_young_person_for_universal_credit: [false, false, true]
     # Housing Benefit and council tax reduction read their own flag.
     is_non_dependant_of_household_head: [false, false, true]
-    is_uc_non_dependant_of_household_head: [false, false, false]
+    uc_non_dependant_claim: [0, 0, 0]
     benunits:
       householder_unit:
         LHA_allowed_bedrooms: 1
@@ -505,14 +505,12 @@
         uc_housing_costs_element: 15_546
         universal_credit: 12_769.02
 
-- name: A lodger's non-paying adult son stays the householder's non-dependant for Universal Credit and Housing Benefit
+- name: A lodger's non-paying adult son stays the householder's non-dependant for Housing Benefit
   # The household of the first Housing Benefit case above: Scotland,
   # 2026-27, a household head (60) with an eligible rent of 10,400, an
   # unrelated lodger (50) paying 5,200 a year, and the lodger's son (30),
-  # who pays nothing and earns 15,600 over 20 hours a week. The formula
-  # applies para 9(2)(g) only to a child or qualifying young person. The
-  # son, at 30, is neither, and the lodger's family makes no claim of its
-  # own, so he stays the head's non-dependant for Universal Credit too. The
+  # who pays nothing and earns 15,600 over 20 hours a week. Neither family
+  # claims Universal Credit, so no Universal Credit claim counts him. The
   # council keeps his Housing Benefit deduction of 64.35 x 52 = 3,346.20 and
   # pays 10,400 - 3,346.20 = 7,053.80.
   period: 2026
@@ -550,7 +548,7 @@
         region: SCOTLAND
   output:
     is_non_dependant_of_household_head: [false, false, true]
-    is_uc_non_dependant_of_household_head: [false, false, true]
+    uc_non_dependant_claim: [0, 0, 0]
     housing_benefit_non_dep_deductions: [3_346.20, 0]
     housing_benefit: [7_053.80, 0]
 
@@ -601,7 +599,7 @@
   output:
     pays_rent_to_householder: [false, false, false]
     is_qualifying_young_person_for_universal_credit: [false, false, true]
-    is_uc_non_dependant_of_household_head: [false, true, true]
+    uc_non_dependant_claim: [0, 1, 1]
     benunits:
       householder_unit:
         LHA_allowed_bedrooms: 3
@@ -656,7 +654,7 @@
         tenure_type: RENT_PRIVATELY
         region: LONDON
   output:
-    is_uc_non_dependant_of_household_head: [false, false, true]
+    uc_non_dependant_claim: [0, 0, 1]
     benunits:
       householder_unit:
         lha_renter_has_non_dependant: true
@@ -709,7 +707,7 @@
         region: LONDON
   output:
     is_non_dependant_of_household_head: [false, false, true]
-    is_uc_non_dependant_of_household_head: [false, false, false]
+    uc_non_dependant_claim: [0, 0, 0]
     benunits:
       householder_unit:
         lha_renter_has_non_dependant: false

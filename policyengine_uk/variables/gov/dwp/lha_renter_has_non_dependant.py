@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
     sum_by_claim,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
@@ -12,10 +12,9 @@ class lha_renter_has_non_dependant(Variable):
     entity = BenUnit
     label = "LHA renter has a non-dependant (Universal Credit)"
     documentation = (
-        "Universal Credit: someone in this benefit unit who is neither a "
-        "claimant or partner nor a child or young person, or someone from "
-        "another family counted here under uc_non_dependant_claim. "
-        "A renter with any of them "
+        "Universal Credit: whether this family's claim counts a non-dependant "
+        "(uc_non_dependant_claim). A family that doesn't claim Universal "
+        "Credit reads its own members too. A renter with a non-dependant "
         "fails the third condition in UC Regs 2013 Sch 4 para 28(4), so para "
         "27's shared accommodation rate does not apply to them. Joint "
         "tenants and other "

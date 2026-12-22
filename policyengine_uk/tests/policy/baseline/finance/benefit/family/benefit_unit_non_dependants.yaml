@@ -5,8 +5,10 @@
 # for, such as an adult son or a 19-year-old who has left education. In law
 # that person is a non-dependant of the renter (UC Regs 2013 Sch 4 para
 # 9(1)(c) and (2); HB Regs 2006 and HB (SPC) Regs 2006 reg 3; CTR SI
-# 2012/2885 reg 9, WSI 2013/3029 reg 9, SSI 2021/249 reg 8), so their family's
-# claim bears a deduction for them, subject to each scheme's exemptions.
+# 2012/2885 reg 9, WSI 2013/3029 reg 9, SSI 2021/249 reg 8), so a claim bears
+# a deduction for them, subject to each scheme's exemptions. In Universal
+# Credit that is one claim (uc_non_dependant_claim). A joint tenant's adult
+# son counts in the household head's claim by default.
 #
 # Amounts for 2026-27:
 # - UC housing cost contribution £96.55 a month (Sch 4 para 14(1)), aged 21
@@ -274,7 +276,7 @@
 # A non-dependant family's own adult member is a non-dependant of the
 # household head, counted once, in the head's claim (Sch 4 para 9(2)(f)). The
 # head is below State Pension age, so has a Universal Credit claim to count
-# them in (uc_non_dependants_counted).
+# them in (uc_non_dependant_claim).
 - name: UC, an adult in a non-dependant family is the household head's non-dependant
   period: 2026
   absolute_error_margin: 0.01
@@ -1165,10 +1167,9 @@
     is_benefit_unit_non_dependant_for_council_tax_reduction: [false, true, true]
     council_tax_reduction_non_dep_deductions: [300]
 
-# Sch 4 para 9(2)(f): an in-unit non-dependant counts in his own family's
-# Universal Credit claim if it makes one. A pension-age head makes none, so the
-# claim that counts the household's non-dependants, the jointly liable
-# sharer's, counts him.
+# Sch 4 para 9(2)(f): the head's claim counts the son by default. A
+# pension-age head makes no Universal Credit claim, so the jointly liable
+# sharer's claim counts him.
 - name: UC, a non-claiming head's adult son counts in the sharer's claim
   period: 2026
   absolute_error_margin: 0.01
@@ -1195,7 +1196,7 @@
         members: [head, son, sharer]
         rent: 12_000
   output:
-    uc_non_dependants_counted: [false, true]
+    uc_non_dependant_claim: [0, 2, 0]
     uc_non_dep_deductions: [0, 1_158.60]
 
 # Sch 4 para 16(2)(b) exempts a non-dependant "in receipt of state pension
@@ -1298,7 +1299,7 @@
         members: [householder, lodger, lodger_son]
         rent: 9_000
   output:
-    uc_non_dependants_counted: [true, false]
+    uc_non_dependant_claim: [0, 0, 1]
     uc_non_dep_deductions: [1_158.60, 0]
 
 # A family bearing a share of the rent is a joint occupier, never a
@@ -1368,7 +1369,7 @@
         members: [head, son, sharer]
         rent: 12_000
   output:
-    uc_non_dependants_counted: [false, true]
+    uc_non_dependant_claim: [0, 2, 0]
     uc_non_dep_deductions: [0, 1_158.60]
 
 # SI 2012/2885 reg 9(2)(e) excludes someone liable to pay the applicant on a

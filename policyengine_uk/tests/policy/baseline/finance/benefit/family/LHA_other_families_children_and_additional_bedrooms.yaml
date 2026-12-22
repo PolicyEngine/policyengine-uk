@@ -211,7 +211,7 @@
     # out, as nobody in the householder's extended benefit unit is
     # responsible for them (UC Regs 2013 Sch 4 para 9(2)(g)).
     is_non_dependant_of_household_head: [false, false, true]
-    is_uc_non_dependant_of_household_head: [false, false, false]
+    uc_non_dependant_claim: [0, 0, 0]
     # UC: the lodger is liable to pay on a commercial basis (para 9(2)(d)),
     # so is not in the householder's extended benefit unit, and the lodger's
     # child is excluded by para 9(2)(g): the householder's bedroom only.
@@ -1593,7 +1593,7 @@
     # non-dependants, so the head's claim counts the foster child as a
     # non-dependant with a bedroom (renter 1 + 1 = 2; see
     # uc_non_dependant_claim).
-    uc_non_dependants_counted: [true, false]
+    uc_non_dependant_claim: [0, 0, 1]
     LHA_allowed_bedrooms: [2, 2]
     # The third condition in para 28(4) fails, so the head, single and
     # under 35, is not a specified renter (para 27): category C, not A.

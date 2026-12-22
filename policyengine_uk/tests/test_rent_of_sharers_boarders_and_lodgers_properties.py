@@ -57,6 +57,7 @@ from policyengine_core.periods import period as make_period
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.hb_oracles import shared_hb_deductions
+from policyengine_uk.tests.uc_claims import counting_family
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -285,7 +286,8 @@ def test_non_dependants(population):
     assert not np.any(non_dependant & person_liable)
     assert non_dependant.any()
     # Universal Credit: one claim per household counts the non-dependants.
-    counted = calc(sim, "uc_non_dependants_counted")
+    counting = counting_family(sim, YEAR)
+    counted = np.isin(np.arange(roles.size), counting)
     assert np.all(per_household(sim, counted) <= 1)
     household_liable = (
         sim.map_result(calc(sim, "is_liable_for_household_rent"), "person", "benunit")
@@ -435,11 +437,11 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
     assert np.allclose(per_household(sim, rent), calc(sim, "rent"), atol=0.01)
     # The previous formulas charged a family for everyone outside it, and
     # gave it a bedroom for everyone aged 16 or over outside it.
-    claims_uc = calc(sim, "uc_non_dependants_counted")
-    assert np.array_equal(
-        claims_uc,
-        head & calc(sim, "is_uc_eligible") & calc(sim, "claims_universal_credit"),
+    claims_uc = (
+        head & calc(sim, "is_uc_eligible") & calc(sim, "claims_universal_credit")
     )
+    counting = counting_family(sim, YEAR)
+    assert np.all(claims_uc[counting[counting >= 0]])
     person_head_family = sim.map_result(head, "benunit", "person") > 0
     individual = calc(sim, "uc_individual_non_dep_deduction")
     outside = sim.map_result(individual * ~person_head_family, "person", "household")

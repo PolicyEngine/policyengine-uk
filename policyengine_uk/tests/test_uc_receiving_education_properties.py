@@ -1027,8 +1027,8 @@ def test_student_head_moves_non_dependant_to_joint_tenant():
         situation={"people": people, "benunits": benunits, "households": households}
     )
     np.testing.assert_array_equal(
-        simulation.calculate("uc_non_dependants_counted", year),
-        [True, False, False, False, True, False],
+        simulation.calculate("uc_non_dependant_claim", year),
+        [0, 0, 1, 0, 0, 2],
     )
     universal_credit = simulation.calculate("universal_credit", year)
     assert np.isclose(universal_credit[1] - universal_credit[4], 12 * 96.55, atol=0.01)

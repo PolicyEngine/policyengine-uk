@@ -403,8 +403,8 @@
       kit: {age: 16, is_household_head: true, is_claimant_or_partner: false, is_lha_foster_child: true, is_qualifying_young_person_for_universal_credit: false}
       bea: {age: 29, is_claimant_or_partner: true, is_liable_for_household_rent: true}
     benunits:
-      first: {members: [alex, kit], uc_non_dependants_counted: false, lha_renter_meets_foster_parent_condition: true}
-      second: {members: [bea], uc_non_dependants_counted: true, lha_renter_meets_foster_parent_condition: false}
+      first: {members: [alex, kit], lha_renter_meets_foster_parent_condition: true}
+      second: {members: [bea], lha_renter_meets_foster_parent_condition: false}
     households:
       home: {<<: *two, members: [alex, kit, bea], rent: 12_000}
   output:

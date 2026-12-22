@@ -14,10 +14,13 @@ class uc_non_dependant_first_treated_by(Variable):
     entity = Person
     label = "Universal Credit claim that first treated this person as a non-dependant"
     documentation = (
-        "Other joint occupiers means the first eligible non-head family in input "
-        "order. If the history is unknown or unavailable, the model assumes the "
-        "head's family first, then the remaining families in input order. "
-        "The regulations do not prescribe that order."
+        "Other joint occupiers means the first eligible joint tenant outside "
+        "the household head's family, in input order. It never means a lodger "
+        "or a family with its own separate rent. If the history is unknown or "
+        "names a claim that cannot count the person, a lodger's or "
+        "separate-rent claim keeps the adults in its own family. Otherwise the "
+        "model assumes the head's family first, then the remaining tenants in "
+        "input order. The regulations do not prescribe that order."
     )
     definition_period = YEAR
     reference = (
