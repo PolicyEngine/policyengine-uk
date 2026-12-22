@@ -1,0 +1,13 @@
+description: 'Anticipated levy requirement (AL) the Bank determines for the levy year, which starts on 1 March (SI 2024/252 reg 3(3)(a)). Published total: dated at the start of its levy year.'
+values:
+  2025-03-01: 596_000_000
+  2026-03-01: 700_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'Bank of England levy anticipated levy requirement'
+  reference:
+    - title: 'Bank of England, Bank of England Levy (levy notification for 2026/27 and 2025/26)'
+      href: https://www.bankofengland.co.uk/about/governance-and-funding/levy
+    - title: 'The Bank of England Levy (Amount of Levy Payable) Regulations 2024 (SI 2024/252) reg 3'
+      href: https://www.legislation.gov.uk/uksi/2024/252/regulation/3

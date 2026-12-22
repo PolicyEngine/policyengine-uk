@@ -1,0 +1,29 @@
+description: 'FCA fee block CC1: fee per £ thousand or part £ thousand of annual income above £250 thousand, on top of the flat fee (FEES 4 Annex 2A Part 1).'
+metadata:
+  label: 'FCA CC1 periodic fee rate (per £ thousand of annual income)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 250
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0.5079
+      metadata:
+        unit: currency-GBP

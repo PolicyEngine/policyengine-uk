@@ -1,0 +1,10 @@
+description: 'Industry block 20 (credit-related regulated activities): flat levy, on top of the rate on income above £250,000. FEES 5 Annex 1R (2026/27).'
+values:
+  2026-04-01: 35
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FOS levy, block 20 flat fee'
+  reference:
+    - title: 'FCA Handbook FEES 5 Annex 1R, Annual general levy payable in relation to the compulsory jurisdiction for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees5/fees5s10

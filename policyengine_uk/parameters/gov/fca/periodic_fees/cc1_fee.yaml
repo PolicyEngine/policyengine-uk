@@ -1,0 +1,10 @@
+description: 'FCA fee block CC1 (credit-related regulated activities with limited permission): flat fee at every band of annual income (FEES 4 Annex 2A Part 1).'
+values:
+  2026-04-01: 1100
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FCA CC1 flat fee'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20

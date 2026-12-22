@@ -1,0 +1,49 @@
+description: 'PRA A1 deposit acceptors fee block: fee per £ million or part £ million of modified eligible liabilities, by tranche (Table IIIA). Nothing is due on the first £10 million.'
+metadata:
+  label: 'PRA A1 periodic fee rates (per £m of MELs)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'PRA Rulebook, Fees Part, Periodic Fees Schedule: fee rates for the period from 1 March 2026 to 28 February 2027 (Tables IA, IIA and IIIA)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees/periodic-fees-schedule-fee-rates-and-modifications-for-the-period-from-1-march-2023-to-29-february-2/13-07-2026?p=1
+brackets:
+  - threshold:
+      values:
+        2026-03-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-03-01: 10
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 32.358
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-03-01: 1580
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 40.448
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-03-01: 13400
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 53.391
+      metadata:
+        unit: currency-GBP

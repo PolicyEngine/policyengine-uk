@@ -1,0 +1,29 @@
+description: 'FCA periodic fee, fee block A.4 life insurers: fee per £ million of best estimate liabilities for fees purposes above £1 million (FEES 4 Annex 2A Part 1).'
+metadata:
+  label: 'FCA periodic fee rate, A4 LIABILITIES (per £m of BEL)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 1
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 13.682
+      metadata:
+        unit: currency-GBP

@@ -1,0 +1,10 @@
+description: 'FCA A.0 minimum fee payable by an FCA-authorised person (FEES 4 Annex 2A Part 2(a)), other than a community finance organisation with 50 or fewer home finance transactions. The model also uses it for a firm in fee block CC2 only, whose flat CC2 fee is the same amount.'
+values:
+  2026-04-01: 2200
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FCA minimum fee, FCA-authorised persons'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
