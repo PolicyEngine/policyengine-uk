@@ -71,6 +71,9 @@
 # https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA
 # https://www.gov.uk/guidance/corporation-tax-research-and-development-tax-relief-for-small-and-medium-sized-enterprises
 # https://www.gov.uk/guidance/research-and-development-rd-tax-relief-the-merged-scheme-and-enhanced-rd-intensive-support
+# 40% for periods beginning before 1 April 2024: Finance Act 2024 Sch 1 para 21(4), as
+# substituted by Finance Act 2025 s.30
+# https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/paragraph/21
 # V3a: 400,000 / 1,000,000 = 40%, at least 40%: met.
 - name: G-V3a intensity 40% in 2023-24, met
   period: 2023

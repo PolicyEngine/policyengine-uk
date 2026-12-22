@@ -423,6 +423,8 @@
 
 # 2027: 1,820 hours, 22,000 -> 24,042.20 - 22,000 = 2,042.20
 # Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+# £13.21 from April 2027: Budget 2026, paragraph 6.128 (announced 28 October 2026; the amending
+# S.I. is not yet made) https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html
 - name: "M6 NLW 13.21 x 1,820 - 22,000 = 2,042.20 (April 2027 rate, accepted Oct 2026)"
   period: 2027
   absolute_error_margin: 0.5

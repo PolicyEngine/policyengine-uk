@@ -192,6 +192,10 @@
     firm_sdil_annual_production_litres: [5_000_000, 500_000]
   output: {soft_drinks_industry_levy: [1_180_000, 0]}
 
+# SDIL from 1 April 2027: £3.01 and £2.25 per 10 litres, Budget 2026 OOTLAR Annex A
+# https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+# and Finance Bill 2026-27 (Bill 173, as introduced) clause 84, not yet enacted
+# https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
 - name: "S6 2027 0.301 x 2m + 0.225 x 3m (announced, Budget 2026 Annex A) (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1

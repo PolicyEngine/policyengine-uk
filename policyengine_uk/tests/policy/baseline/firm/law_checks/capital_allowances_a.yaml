@@ -7,6 +7,9 @@
 # follows a documented simplification, are left out: the audit lists them with their
 # outcomes. Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
+#
+# One expected value here was set after a model run, not before: A3: the verifier mis-set the AIA share, and wrote its expected value again after a model
+# run (its comment says CORRECTED).
 
 # A1: 130% super-deduction, FA 2021 s.9(2) https://www.legislation.gov.uk/ukpga/2021/26/section/9
 - name: A1
@@ -1146,6 +1149,8 @@
     firm_capital_allowances: 120.12
 
 # F2: 50% FYA (announced); 12% x200k [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+# FYA 40% to 50% from 1 January 2027 (clause 20) and main-rate WDA 14% to 12% from 1 April 2027
+# (clause 21): Finance Bill 2026-27 (Bill 173, as introduced), not yet enacted https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
 - name: "F2 (announced, not enacted)"
   period: 2027
   absolute_error_margin: 0.5
@@ -1167,6 +1172,8 @@
     firm_capital_allowances: 174000
 
 # F3: FE 5m; AIA 1m; FYAs 50%x2.6m; s.59A 250k; MW 12%x850k; SW 6%x600k; SBA 3%x10.75m [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+# FYA 50% and main-rate WDA 12%: Finance Bill 2026-27 (Bill 173, as introduced) clauses 20 and
+# 21, not yet enacted https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
 - name: F3
   period: 2027
   absolute_error_margin: 0.5

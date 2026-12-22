@@ -34,12 +34,16 @@ STEP_TOLERANCE = 0.05
 # CTA 2010 s.18A and s.18B, with the rates first set for the financial year
 # 2023 by Finance Act 2021 s.6(2)(b) (main rate 25%) and s.7(2) (small
 # profits rate 19%, standard fraction 3/200).
+# https://www.legislation.gov.uk/ukpga/2021/26/section/6
+# https://www.legislation.gov.uk/ukpga/2021/26/section/7
+# https://www.legislation.gov.uk/ukpga/2010/4/section/18B
 SMALL_PROFITS_RATE = 0.19
 MAIN_RATE = 0.25
 STANDARD_FRACTION = 3 / 200
 BAND_RATE = MAIN_RATE + STANDARD_FRACTION
 # CTA 2010 s.18D(2)-(3): the limits, each divided by one plus the number of
 # associated companies.
+# https://www.legislation.gov.uk/ukpga/2010/4/section/18D
 LOWER_LIMIT = 50_000
 UPPER_LIMIT = 250_000
 # Finance Act 2021 s.6(2)(a): 19% for the financial year 2022, with no small
