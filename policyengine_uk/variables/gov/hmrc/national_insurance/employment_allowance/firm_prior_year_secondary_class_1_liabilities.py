@@ -75,7 +75,9 @@ class firm_prior_year_secondary_class_1_liabilities(Variable):
         estimate = where(
             supplied_for_firms(firm, contributions, period) & ~earnings_supplied,
             firm(contributions, period),
-            secondary_class_1(firm, period, estimated_earnings, rules),
+            secondary_class_1(
+                firm, period, estimated_earnings, rules, last_year.start.year
+            ),
         )
         supplied = contributions_supplied(firm, last_year)
         if not supplied.any():

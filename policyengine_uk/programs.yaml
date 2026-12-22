@@ -325,7 +325,7 @@ programs:
     variable: firm_employer_ni
     parameter_prefix: gov.hmrc.national_insurance.class_1
     verified_start_year: 2024
-    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
+    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. Freeport and investment zone relief from the number and pay of eligible employees. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
 
   - id: employment_allowance
     name: Employment Allowance
@@ -350,7 +350,7 @@ programs:
     parameter_prefix: gov.hmrc.business_rates
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief) and Scotland (poundage, Small Business Bonus Scheme and charitable relief) from 2023-24; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
+    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief) and Scotland (poundage, Small Business Bonus Scheme and charitable relief) from 2023-24; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. Freeport and investment zone relief in England, Scotland and Wales on the share of the bill a council relieves. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
 
   - id: firm_vat
     name: VAT (firms)

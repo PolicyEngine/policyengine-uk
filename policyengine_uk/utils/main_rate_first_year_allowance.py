@@ -71,7 +71,9 @@ def annual_investment_allowance_on_new_plant(firm, period, parameters) -> dict:
     )
     to_december, from_january = main_rate_first_year_allowance_spend(firm, period)
     special_available = firm("firm_special_rate_first_year_allowance_available", period)
-    special_spend = firm("firm_capex_special_rate_new", period)
+    special_spend = firm(
+        "firm_special_rate_new_expenditure_outside_special_tax_site", period
+    )
 
     remaining = max_(
         firm("firm_annual_investment_allowance_limit", period)

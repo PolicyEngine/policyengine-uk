@@ -1,0 +1,39 @@
+# Part-year freeport and investment zone employer NIC relief (NICA 2022 ss.1,
+# 2, 8). NICA 2022 s.8(1) sets the upper secondary threshold per earnings
+# period (£2,083 a month, £25,000 only for a yearly period), and relief starts
+# with the employment and stops 36 months later, so it usually runs for part
+# of a year. firm_special_tax_site_employees counts employee-years of relief,
+# and firm_special_tax_site_paybill is pay for those months, so the model
+# zero-rates min(pay, n x 25,000) - n x secondary threshold with n the
+# employee-years.
+- name: Case N19, one employee on £5,000 a month relieved for 6 months, 2025-26.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [60_000]
+    firm_employees: [1]
+    firm_special_tax_site: [ENGLAND_FREEPORT]
+    firm_special_tax_site_employees: [0.5]
+    firm_special_tax_site_paybill: [30_000]
+  output:
+    # min(30,000, 0.5 x 25,000) - 0.5 x 5,000 = 10,000. The law gives
+    # 6 x (2,083 - 417) = 9,996: the 4 is the monthly rounding in s.8(1).
+    firm_special_tax_site_zero_rated_earnings: [10_000]
+    # 0.15 x (60,000 - 5,000 - 10,000) = 6,750.
+    firm_employer_ni_before_allowance: [6_750]
+
+- name: Case D07, 4 monthly pays of £3,000 after a Welsh freeport's designation, 2024-25.
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [12_000]
+    firm_employees: [1]
+    firm_special_tax_site: [WALES_FREEPORT]
+    firm_special_tax_site_employees: [0.33333333]
+    firm_special_tax_site_paybill: [12_000]
+  output:
+    # The first Welsh freeport was designated on 26 November 2024, so relief
+    # runs for 4 months: one third of an employee-year. min(12,000, 25,000 / 3)
+    # - 9,100 / 3 = 8,333.33 - 3,033.33 = 5,300. The law gives
+    # 4 x (2,083 - 758) = 5,300.
+    firm_special_tax_site_zero_rated_earnings: [5_300]
