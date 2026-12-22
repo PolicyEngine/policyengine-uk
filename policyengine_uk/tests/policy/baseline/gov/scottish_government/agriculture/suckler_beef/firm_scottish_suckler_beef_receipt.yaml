@@ -1,0 +1,46 @@
+# SSBSS: calves times the rate. 2024: 111.33 mainland, 155.03 islands.
+# 2025: 127.20 mainland, 175.90 islands; carried forward to 2026.
+- name: Case 1, no calves gives 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [0]
+  output:
+    firm_scottish_suckler_beef_receipt: [0]
+
+- name: Case 2, 2024 rates.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [50]
+    firm_ssbss_island_calves: [10]
+  output:
+    # 50 x 111.33 + 10 x 155.03 = 5,566.50 + 1,550.30 = 7,116.80.
+    firm_scottish_suckler_beef_receipt: [7_116.80]
+
+- name: Case 3, 2025 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [50]
+    firm_ssbss_island_calves: [10]
+  output:
+    # 50 x 127.20 + 10 x 175.90 = 6,360 + 1,759 = 8,119.
+    firm_scottish_suckler_beef_receipt: [8_119]
+
+- name: Case 4, 2026 carries the 2025 rates forward (not a forecast).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [50]
+  output:
+    # 50 x 127.20 = 6,360.
+    firm_scottish_suckler_beef_receipt: [6_360]
+
+- name: Case 5, 2023, before the verified rates.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_ssbss_mainland_calves: [50]
+  output:
+    firm_scottish_suckler_beef_receipt: [0]

@@ -1,0 +1,19 @@
+description: The government applies this UK ETS price per tonne of CO2 (Pt) under the EII indirect cost compensation program.
+# Pt: the mean of daily one-year-forward UK ETS prices in the year before.
+# The guidance gives only the 2026-27 value, so earlier years stay 0 (not
+# verified). Later years carry £53.19 forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 53.19
+    metadata:
+      reference:
+        - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+          href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants
+metadata:
+  unit: currency-GBP
+  period: year
+  label: EII compensation UK ETS price (Pt)
+  reference:
+    - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+      href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants

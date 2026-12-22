@@ -1,0 +1,26 @@
+description: Transport Scotland reimburses bus operators this share of the adult single fare for each journey by an eligible person aged 16 to 21 under the National Bus Travel Concession Scheme for Young Persons program.
+# Rates are set each year. Only 2025-26 and 2026-27 are coded: earlier years
+# are 0 (outside the years this rule covers). No 2027-28 order exists yet
+# (none on legislation.gov.uk at 22 December 2026), so the 2026-27 rate is
+# carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.724
+    metadata:
+      reference:
+        - title: National Bus Travel Concession Scheme for Young Persons (Scotland) Order 2021 art. 12(4D), inserted by SSI 2025/99
+          href: https://www.legislation.gov.uk/ssi/2021/175/article/12
+  2026-04-01:
+    value: 0.725
+    metadata:
+      reference:
+        - title: National Bus Travel Concession Scheme for Young Persons (Scotland) Order 2021 art. 12(4E), inserted by SSI 2026/159
+          href: https://www.legislation.gov.uk/ssi/2021/175/article/12
+metadata:
+  unit: /1
+  period: year
+  label: Scottish young persons concessionary reimbursement rate, age 16 to 21
+  reference:
+    - title: National Bus Travel Concession Scheme for Young Persons (Scotland) Order 2021 art. 12
+      href: https://www.legislation.gov.uk/ssi/2021/175/article/12

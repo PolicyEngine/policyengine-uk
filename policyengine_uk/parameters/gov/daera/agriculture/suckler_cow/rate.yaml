@@ -1,0 +1,30 @@
+description: DAERA pays this amount per eligible calving event under the Suckler Cow Scheme.
+# £100 per eligible calving event. Scheme years run from 1 April to 31 March,
+# from 2025-26 to 2028-29, and each is dated at its 1 April start, so model
+# year 2025 reads the 2025-26 scheme year. DAERA pays after the scheme year
+# ends (year 1 from 25 June 2026), so payment falls in the next fiscal year;
+# the model reads the scheme year. No scheme before 1 April 2025, so the rate
+# is 0; the scheme ends on 31 March 2029, so the rate is 0 from 1 April 2029.
+# Not modelled: the Northern Ireland-wide limit of 222,000 calving events a
+# year, with a linear reduction at farm level if it is exceeded.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 100
+    metadata:
+      reference:
+        - title: DAERA, SC Scheme payments
+          href: https://www.daera-ni.gov.uk/articles/sc-scheme-payments
+  2029-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: DAERA, SC Scheme payments (scheme years 1 April 2025 to 31 March 2029)
+          href: https://www.daera-ni.gov.uk/articles/sc-scheme-payments
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Suckler Cow Scheme payment per eligible calving event
+  reference:
+    - title: DAERA, SC Scheme payments
+      href: https://www.daera-ni.gov.uk/articles/sc-scheme-payments

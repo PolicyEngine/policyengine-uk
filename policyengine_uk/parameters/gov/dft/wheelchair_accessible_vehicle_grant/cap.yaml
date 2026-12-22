@@ -1,0 +1,19 @@
+description: The Office for Zero Emission Vehicles pays at most this amount per eligible new zero-emission wheelchair accessible vehicle under the Wheelchair Accessible Vehicle Grant program.
+# The page is undated and gives no start or end date. It is dated from
+# 1 April 2026, the first year the law check verifies, so earlier years are 0
+# (not verified). Later years are carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 2_500
+    metadata:
+      reference:
+        - title: "Zero emission vehicles eligible for a grant: Wheelchair accessible vehicles"
+          href: https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Wheelchair accessible vehicle grant cap
+  reference:
+    - title: "Zero emission vehicles eligible for a grant: Wheelchair accessible vehicles"
+      href: https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles

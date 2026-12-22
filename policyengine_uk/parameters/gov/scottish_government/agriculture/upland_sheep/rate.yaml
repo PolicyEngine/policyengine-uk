@@ -1,0 +1,29 @@
+description: The Scottish Government pays this Scottish Upland Sheep Support Scheme amount per eligible homebred ewe hogg.
+# A flat rate set once the eligible animals are known (around April of the
+# following year). Scheme years are calendar years, dated 1 January; the
+# 2025 year was paid from 26 May 2026, in the next fiscal year. Years before
+# 2024 stay 0: no earlier rate is coded from the law check. The 2026 rate is
+# not yet set, so the 2025 rate is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2024-01-01:
+    value: 63.49
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, SUSSS 2024 payments to commence"
+          href: https://www.ruralpayments.org/news-events/scottish-upland-sheep-support-scheme--susss--2024-payments-to-commence.html
+  2025-01-01:
+    value: 64.8
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, SUSSS 2025 payments"
+          href: https://www.ruralpayments.org/news-events/scottish-upland-sheep-support-scheme--susss--2025-payments.html
+metadata:
+  unit: currency-GBP
+  period: year
+  label: SUSSS payment per eligible ewe hogg
+  reference:
+    - title: "Rural Payments and Services, SUSSS 2025 payments"
+      href: https://www.ruralpayments.org/news-events/scottish-upland-sheep-support-scheme--susss--2025-payments.html
+    - title: "Rural Payments and Services, Scottish Upland Sheep Support Scheme"
+      href: https://www.ruralpayments.org/topics/all-schemes/scottish-upland-sheep-support-scheme/

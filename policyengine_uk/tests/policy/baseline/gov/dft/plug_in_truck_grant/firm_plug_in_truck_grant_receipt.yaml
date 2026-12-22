@@ -1,0 +1,74 @@
+# Plug-in truck grant: per truck, the lesser of the band's cost share times
+# cost and its cap. 20% to £15,000 (4.25 to 12t); 40% over 12t (30% for NI
+# large enterprises) to £37,000 (12 to 18t), £52,000 (18 to 26t) or £81,000
+# (over 26t). At most 100 trucks a year.
+- name: Case 1, no trucks gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_truck_grant_trucks_over_26t: [0]
+  output:
+    firm_plug_in_truck_grant_receipt: [0]
+
+- name: Case 2, every band in Great Britain.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_plug_in_truck_grant_trucks_from_4_25t_to_12t: [1]
+    firm_plug_in_truck_grant_price_from_4_25t_to_12t: [60_000]
+    firm_plug_in_truck_grant_trucks_from_12t_to_18t: [1]
+    firm_plug_in_truck_grant_price_from_12t_to_18t: [80_000]
+    firm_plug_in_truck_grant_trucks_from_18t_to_26t: [1]
+    firm_plug_in_truck_grant_price_from_18t_to_26t: [200_000]
+    firm_plug_in_truck_grant_trucks_over_26t: [2]
+    firm_plug_in_truck_grant_price_over_26t: [250_000]
+  output:
+    # 4.25-12t: min(0.2 x 60,000 = 12,000, 15,000) = 12,000.
+    # 12-18t: min(0.4 x 80,000 = 32,000, 37,000) = 32,000.
+    # 18-26t: min(0.4 x 200,000 = 80,000, 52,000) = 52,000.
+    # Over 26t: min(0.4 x 250,000 = 100,000, 81,000) = 81,000; x 2 = 162,000.
+    # 12,000 + 32,000 + 52,000 + 162,000 = 258,000.
+    firm_plug_in_truck_grant_receipt: [258_000]
+
+- name: Case 3, a large enterprise in Northern Ireland gets 30% over 12 tonnes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, SCOTLAND]
+    firm_plug_in_truck_grant_large_enterprise: [true, false, true]
+    firm_plug_in_truck_grant_trucks_from_12t_to_18t: [1, 1, 1]
+    firm_plug_in_truck_grant_price_from_12t_to_18t: [80_000, 80_000, 80_000]
+  output:
+    # NI large: min(0.3 x 80,000 = 24,000, 37,000) = 24,000.
+    # NI SME and a large firm in Scotland: 0.4 x 80,000 = 32,000.
+    firm_plug_in_truck_grant_receipt: [24_000, 32_000, 32_000]
+
+- name: Case 4, at most 100 trucks a year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_truck_grant_trucks_from_4_25t_to_12t: [200]
+    firm_plug_in_truck_grant_price_from_4_25t_to_12t: [100_000]
+  output:
+    # Scaled by 100 / 200 = 0.5: 0.5 x 200 x 15,000 = 1,500,000.
+    firm_plug_in_truck_grant_receipt: [1_500_000]
+
+- name: Case 5, year boundary, 2025-26 has no verified rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_truck_grant_trucks_from_4_25t_to_12t: [1]
+    firm_plug_in_truck_grant_price_from_4_25t_to_12t: [60_000]
+  output:
+    firm_plug_in_truck_grant_receipt: [0]
+
+- name: Case 6, 2027-28 carries the rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_truck_grant_trucks_from_4_25t_to_12t: [1]
+    firm_plug_in_truck_grant_price_from_4_25t_to_12t: [60_000]
+  output:
+    # min(0.2 x 60,000 = 12,000, 15,000) = 12,000.
+    firm_plug_in_truck_grant_receipt: [12_000]

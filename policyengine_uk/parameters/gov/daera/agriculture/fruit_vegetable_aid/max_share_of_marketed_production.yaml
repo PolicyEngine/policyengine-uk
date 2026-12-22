@@ -1,0 +1,23 @@
+description: DAERA limits Fruit and Vegetable Aid Scheme aid to this share of the producer organisation's value of marketed production.
+# Regulation (EU) No 1308/2013 art. 34(2), E+W+NI version: aid is capped at
+# 4.1% of the value of marketed production. Dated from the 2026 scheme year,
+# as max_share_of_expenditure.yaml is, with 0 before. Not modelled: the ceiling of 4.6% (4.7%
+# for associations of producer organisations) where the excess over 4.1% is
+# used only for crisis prevention and management measures.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 0.041
+    metadata:
+      reference:
+        - title: Regulation (EU) No 1308/2013 art. 34(2) (E+W+NI version)
+          href: https://www.legislation.gov.uk/eur/2013/1308/article/34
+        - title: DAERA, Fruit and Vegetable Aid Scheme
+          href: https://www.daera-ni.gov.uk/articles/fruit-and-vegetable-aid-scheme
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetable Aid Scheme (NI) maximum share of marketed production
+  reference:
+    - title: Regulation (EU) No 1308/2013 art. 34 (E+W+NI version)
+      href: https://www.legislation.gov.uk/eur/2013/1308/article/34

@@ -1,0 +1,59 @@
+# Farm Sustainability Payment: gross less marginal capping. 2026 rates
+# 0/10/20/30/40/100%, from 2027 0/20/40/60/80/100%, on bands starting at
+# £0, £60k, £80k, £100k, £150k and £190k.
+- name: Case 1, no payment gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [0]
+  output:
+    firm_ni_farm_sustainability_payment_receipt: [0]
+
+- name: Case 2, 2026, DAERA's worked example and a payment below the first band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [86_000, 40_000]
+  output:
+    # 86,000 - (0.1 x 20,000 + 0.2 x 6,000) = 86,000 - 3,200 = 82,800.
+    # 40,000 is below £60,000, so no reduction.
+    firm_ni_farm_sustainability_payment_receipt: [82_800, 40_000]
+
+- name: Case 3, 2027, DAERA's worked example at the full rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [86_000]
+  output:
+    # 86,000 - (0.2 x 20,000 + 0.4 x 6,000) = 86,000 - 6,400 = 79,600.
+    firm_ni_farm_sustainability_payment_receipt: [79_600]
+
+- name: Case 4, 2026, a payment above the £190,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [250_000]
+  output:
+    # Reduction: 0.1 x 20,000 + 0.2 x 20,000 + 0.3 x 50,000 + 0.4 x 40,000
+    # + 1.0 x 60,000 = 2,000 + 4,000 + 15,000 + 16,000 + 60,000 = 97,000.
+    # 250,000 - 97,000 = 153,000.
+    firm_ni_farm_sustainability_payment_receipt: [153_000]
+
+- name: Case 5, 2027, a payment above the £190,000 cap.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [250_000]
+  output:
+    # Reduction: 0.2 x 20,000 + 0.4 x 20,000 + 0.6 x 50,000 + 0.8 x 40,000
+    # + 1.0 x 60,000 = 4,000 + 8,000 + 30,000 + 32,000 + 60,000 = 134,000.
+    # 250,000 - 134,000 = 116,000.
+    firm_ni_farm_sustainability_payment_receipt: [116_000]
+
+- name: Case 6, 2025, before the scheme starts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [86_000]
+  output:
+    firm_ni_farm_sustainability_payment_receipt: [0]

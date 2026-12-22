@@ -1,0 +1,21 @@
+description: The Rural Payments Agency pays this amount per hectare of woodland above the flat-payment area up to the middle band top under the PA3 Woodland Management Plan program.
+# Rates in force from 5 December 2024, unchanged in the 2026 offer. The model
+# reads each parameter at 30 April of the model year, so model year 2025
+# (2025-26) is the first to read them. Rates before 5 December 2024 are not on
+# the page, so the model states 0 before then (not modelled). No end date is
+# given, so later years carry these rates forward, not a forecast.
+values:
+  0000-01-01: 0
+  2024-12-05:
+    value: 30
+    metadata:
+      reference:
+        - title: RPA, Applicant's guide - PA3 Woodland management plan 2026 (rates from 5 December 2024)
+          href: https://www.gov.uk/government/publications/pa3-woodland-management-plan-2026/applicants-guide-pa3-woodland-management-plan-2026
+metadata:
+  unit: currency-GBP
+  period: year
+  label: PA3 woodland management plan rate per hectare above 50 up to 100 hectares
+  reference:
+    - title: RPA, Applicant's guide - PA3 Woodland management plan 2026 (rates from 5 December 2024)
+      href: https://www.gov.uk/government/publications/pa3-woodland-management-plan-2026/applicants-guide-pa3-woodland-management-plan-2026

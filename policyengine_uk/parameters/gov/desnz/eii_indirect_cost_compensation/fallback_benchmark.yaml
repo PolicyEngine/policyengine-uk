@@ -1,0 +1,19 @@
+description: The government counts this share of baseline electricity consumption for products without a product benchmark under the EII indirect cost compensation program.
+# EF: the fall-back electricity consumption efficiency benchmark, 80%, for
+# the scheme period from April 2022. Before then the model states 0. No end
+# date is coded: the value is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2022-04-01:
+    value: 0.8
+    metadata:
+      reference:
+        - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+          href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants
+metadata:
+  unit: /1
+  period: year
+  label: EII compensation fall-back benchmark (EF)
+  reference:
+    - title: "DSIT, Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+      href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants

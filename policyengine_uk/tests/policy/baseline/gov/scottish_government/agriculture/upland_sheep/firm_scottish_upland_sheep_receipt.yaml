@@ -1,0 +1,43 @@
+# SUSSS: ewe hoggs times the rate. 2024: 63.49. 2025: 64.80, carried
+# forward to 2026.
+- name: Case 1, no hoggs gives 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [0]
+  output:
+    firm_scottish_upland_sheep_receipt: [0]
+
+- name: Case 2, 2024 rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [100]
+  output:
+    # 100 x 63.49 = 6,349.
+    firm_scottish_upland_sheep_receipt: [6_349]
+
+- name: Case 3, 2025 rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [100]
+  output:
+    # 100 x 64.80 = 6,480.
+    firm_scottish_upland_sheep_receipt: [6_480]
+
+- name: Case 4, 2026 carries the 2025 rate forward (not a forecast).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [100]
+  output:
+    firm_scottish_upland_sheep_receipt: [6_480]
+
+- name: Case 5, 2023, before the verified rates.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_susss_ewe_hoggs: [100]
+  output:
+    firm_scottish_upland_sheep_receipt: [0]

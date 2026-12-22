@@ -1,0 +1,21 @@
+description: The Department for Transport pays this amount per kilometre run by certified zero emission buses, in place of a fuel rate, under the Bus Service Operators Grant program.
+# The guidance gives no start date. It is dated from 1 April 2025, the
+# first year the law check covers, so earlier years are 0 (not verified). No
+# end date is published, so it is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.22
+    metadata:
+      reference:
+        - title: "Bus Service Operators Grant: guidance for commercial transport operators"
+          href: https://www.gov.uk/government/publications/bus-service-operators-grant-guidance-for-commercial-transport-operators/bus-service-operators-grant-guidance-for-commercial-transport-operators
+metadata:
+  unit: currency-GBP
+  period: year
+  label: BSOG zero emission bus rate per kilometre
+  reference:
+    - title: "Bus Service Operators Grant: guidance for commercial transport operators"
+      href: https://www.gov.uk/government/publications/bus-service-operators-grant-guidance-for-commercial-transport-operators/bus-service-operators-grant-guidance-for-commercial-transport-operators
+    - title: Transport Act 2000 s. 154
+      href: https://www.legislation.gov.uk/ukpga/2000/38/section/154

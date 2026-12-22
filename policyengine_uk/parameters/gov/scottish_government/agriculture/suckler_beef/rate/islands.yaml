@@ -1,0 +1,32 @@
+description: The Scottish Government pays this Scottish Suckler Beef Support Scheme amount per eligible calf on the islands.
+# The rate is the scheme's budget (£34m mainland, £6m islands) divided by
+# the eligible calves claimed, set after claims close in January of the
+# following year. Scheme years are calendar years, dated 1 January; the
+# 2024 year was paid from 28 March 2025 and the 2025 year from 8 April 2026,
+# so payment falls in the fiscal year after the scheme year. Years before
+# 2024 stay 0: no earlier rate is coded from the law check. The 2026 rate is
+# not yet set (claims January 2027), so the 2025 rate is carried forward,
+# not a forecast.
+values:
+  0000-01-01: 0
+  2024-01-01:
+    value: 155.03
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, SSBSS 2024 payments to commence"
+          href: https://www.ruralpayments.org/news-events/scottish-suckler-beef-support-scheme--ssbss--2024-payments-to-commence.html
+  2025-01-01:
+    value: 175.9
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, SSBSS 2025 payments"
+          href: https://www.ruralpayments.org/news-events/scottish-suckler-beef-support-scheme--ssbss--2025-payments.html
+metadata:
+  unit: currency-GBP
+  period: year
+  label: SSBSS payment per eligible calf, islands
+  reference:
+    - title: "Rural Payments and Services, SSBSS 2025 payments"
+      href: https://www.ruralpayments.org/news-events/scottish-suckler-beef-support-scheme--ssbss--2025-payments.html
+    - title: "Rural Payments and Services, Scottish Suckler Beef Support Scheme (Mainland and Islands)"
+      href: https://www.ruralpayments.org/topics/all-schemes/scottish-suckler-beef-support-scheme/

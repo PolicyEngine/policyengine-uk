@@ -1,0 +1,20 @@
+description: The Office for Zero Emission Vehicles pays at most this amount per eligible new zero-emission truck over 26 tonnes under the Plug-in Truck Grant program.
+# The trucks page is undated and gives no start or end date. It is dated
+# from 1 April 2026, the first year the law check verifies (it says the same
+# values apply through 2026-27), so earlier years are 0 (not verified).
+# Later years are carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 81_000
+    metadata:
+      reference:
+        - title: "Zero emission vehicles eligible for a grant: Trucks"
+          href: https://www.gov.uk/plug-in-vehicle-grants/trucks
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Plug-in truck grant cap, over 26 tonnes
+  reference:
+    - title: "Zero emission vehicles eligible for a grant: Trucks"
+      href: https://www.gov.uk/plug-in-vehicle-grants/trucks

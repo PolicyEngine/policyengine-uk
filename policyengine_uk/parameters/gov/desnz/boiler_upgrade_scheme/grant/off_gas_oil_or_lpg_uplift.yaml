@@ -1,0 +1,33 @@
+description: The Department for Energy Security and Net Zero pays this grant per air-to-water or ground source heat pump installed off the gas grid replacing oil or LPG, on top of the heat pump grant, under the Boiler Upgrade Scheme program.
+# Grant values in force from 21 July 2026 (SI 2022/565 Sch. 1A, as amended by
+# SI 2026/390). The values in force before then were removed from GOV.UK and
+# are not confirmed, so the value is 0 before 21 July 2026. Values are read at
+# 30 April, so model year 2027 (2027-28) is the first to read this one; 2026-27
+# reads 0.
+# The notice sets £9,000 for these installations: the £7,500 heat pump grant
+# plus this £1,500, which runs until 31 March 2027, so it is 0 from 1 April
+# 2027 by the notice's own end date. Because values are read at 30 April, no
+# model year reads the £1,500.
+values:
+  0000-01-01: 0
+  2026-07-21:
+    value: 1_500
+    metadata:
+      reference:
+        - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
+          href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
+          href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Boiler Upgrade Scheme grant, uplift for off-gas heat pumps replacing oil or LPG
+  reference:
+    - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
+      href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+    - title: Boiler Upgrade Scheme (England and Wales) Regulations 2022 reg. 13
+      href: https://www.legislation.gov.uk/uksi/2022/565

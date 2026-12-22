@@ -1,0 +1,27 @@
+description: The Office for Zero Emission Vehicles funds at most this many vans per business customer in a financial year under the Plug-in Van Grant program.
+# 1,000 orders per end customer from December 2021, then 1,500 vans per
+# financial year from the "new limits for plug in van and truck grants" of
+# 6 January 2026 (both from the portal guidance update log). Values are read
+# at 30 April, so model year 2025 reads 1,000 and 2026 on 1,500, carried
+# forward, not a forecast.
+values:
+  0000-01-01: 0
+  2021-12-15:
+    value: 1_000
+    metadata:
+      reference:
+        - title: Using the zero emission vehicle grant portal (update log, December 2021)
+          href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance/using-the-plug-in-vehicle-grant-portal
+  2026-01-06:
+    value: 1_500
+    metadata:
+      reference:
+        - title: Using the zero emission vehicle grant portal (update log, 6 January 2026)
+          href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance/using-the-plug-in-vehicle-grant-portal
+metadata:
+  unit: /1
+  period: year
+  label: Plug-in van grant maximum vans per customer a year
+  reference:
+    - title: Using the zero emission vehicle grant portal
+      href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance/using-the-plug-in-vehicle-grant-portal
