@@ -39,14 +39,15 @@
     # 10 x min(123.25, 0.8 x 150 = 120) = 1,200.
     firm_ssp_paid: [1_200]
 
-- name: Case 4, 2026 with no earnings supplied pays nothing.
-  period: 2026
+- name: Case 4, 2025 pays the flat rate without earnings, since there is no earnings cap.
+  # From 2026 weeks without earnings raise an error (test_firm_statutory_payments).
+  period: 2025
   absolute_error_margin: 0.01
   input:
     firm_ssp_weeks: [10]
   output:
-    # 10 x min(123.25, 0.8 x 0) = 0.
-    firm_ssp_paid: [0]
+    # 10 x 118.75 = 1,187.50.
+    firm_ssp_paid: [1_187.5]
 
 - name: Case 5, 2026 at the break pays the full weekly rate.
   period: 2026

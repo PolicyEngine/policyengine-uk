@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.statutory_payments import require_earnings
 
 
 class firm_ssp_paid(Variable):
@@ -18,8 +19,8 @@ class firm_ssp_paid(Variable):
         "average normal weekly earnings. The lower-of test is applied to "
         "that average: it is exact when everyone in the group is on the same "
         "side of the break (£154.06 a week in 2026-27), and overstates pay "
-        "where earnings straddle it. From 6 April 2026 statutory sick pay is "
-        "0 unless earnings are supplied, because 80% of zero is zero. The "
+        "where earnings straddle it. From 6 April 2026 the formula raises an "
+        "error where weeks are supplied without earnings. The "
         "waiting share of the main group is applied to the group below the "
         "lower earnings limit too; that matters only in a reform that keeps "
         "waiting days but drops the earnings test. The 28-week limit, the "
@@ -64,6 +65,23 @@ class firm_ssp_paid(Variable):
                 period,
             ),
             0,
+        )
+        # From 6 April 2026 the pay is capped at a share of earnings, so
+        # weeks without earnings would give nothing.
+        require_earnings(
+            weeks,
+            earnings,
+            "firm_ssp_weeks",
+            "firm_ssp_normal_weekly_earnings",
+            applies=p.earnings_cap.applies,
+        )
+        require_earnings(
+            low_weeks,
+            low_earnings,
+            "firm_ssp_weeks_below_lower_earnings_limit",
+            "firm_ssp_normal_weekly_earnings_below_lower_earnings_limit",
+            applies=bool(p.earnings_cap.applies)
+            and not bool(p.lower_earnings_limit_applies),
         )
         has_weeks = weeks > 0
         payable_share = where(

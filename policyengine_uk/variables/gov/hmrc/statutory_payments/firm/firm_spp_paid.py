@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.statutory_payments import lower_rate_pay
+from policyengine_uk.utils.statutory_payments import lower_rate_pay, require_earnings
 
 
 class firm_spp_paid(Variable):
@@ -38,9 +38,17 @@ class firm_spp_paid(Variable):
 
     def formula(firm, period, parameters):
         family = parameters(period).gov.hmrc.statutory_payments.family
+        weeks = firm("firm_spp_weeks", period)
+        earnings = firm("firm_spp_normal_weekly_earnings", period)
+        require_earnings(
+            weeks,
+            earnings,
+            "firm_spp_weeks",
+            "firm_spp_normal_weekly_earnings",
+        )
         pay = lower_rate_pay(
             family,
-            firm("firm_spp_weeks", period),
-            firm("firm_spp_normal_weekly_earnings", period),
+            weeks,
+            earnings,
         )
         return pay
