@@ -1,0 +1,21 @@
+description: Annual turnover a producer must exceed, with the tonnage threshold, to be a large producer liable for packaging extended producer responsibility disposal fees.
+# Reg 24(1)(a): turnover of more than £2 million in the last financial year
+# that ended before 7 April of the year before the relevant year, with
+# audited accounts available. For the disposal fee the relevant year is the
+# calendar year before the assessment year (reg 60(1)(b)), model year minus
+# 1, so the financial year ends before 7 April two years before the model
+# year. The regulations come into force on
+# 1 January 2025 and the disposal fee starts with the 2025 assessment
+# year; the engine extends this value backwards, but the fees are zero
+# before then.
+values:
+  2025-01-01: 2_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Packaging EPR large producer turnover threshold
+  reference:
+    - title: Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 reg. 24(1)
+      href: https://www.legislation.gov.uk/uksi/2024/1332/regulation/24
+    - title: Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 reg. 60(1)
+      href: https://www.legislation.gov.uk/uksi/2024/1332/regulation/60

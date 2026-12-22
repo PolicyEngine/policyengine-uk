@@ -60,7 +60,7 @@
     firm_ring_fence_corporation_tax: [11_400, 18_000]
     corporation_tax: [28_500, 291_600.19]
 
-- name: A loss outside the ring fence does not reduce ring fence profits, nor the reverse (s. 304).
+- name: A loss outside the ring fence does not reduce ring fence profits (s. 304); the model does not set a ring fence loss against other profits, which s. 37 allows.
   period: 2025
   absolute_error_margin: 0.1
   input:
