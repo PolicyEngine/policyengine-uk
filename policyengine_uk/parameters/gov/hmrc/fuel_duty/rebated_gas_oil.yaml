@@ -32,12 +32,15 @@ values:
           href: https://www.gov.uk/government/publications/amended-fuel-duty-rates-for-2026-to-2027/amended-fuel-duty-rates-2026-to-2027
   # HMRC's amended rates for 2026 to 2027 (22 May 2026) step red diesel to
   # 10.76p on 1 January 2027 and 11.14p on 1 March 2027. Budget 2026
-  # cancelled those steps and keeps 6.48p to 30 June 2027.
+  # cancelled those steps and keeps 6.48p to 30 June 2027; SI 2026/1299
+  # (made 9 December 2026) puts that into law.
   2027-01-01:
     value: 0.0648
     metadata:
-      note: Budget 2026 policy, not yet law. 6.48p runs to 30 June 2027 in place of the steps to 10.76p on 1 January 2027 and 11.14p on 1 March 2027 in HMRC's amended rates of 22 May 2026.
+      note: Law since SI 2026/1299 (made 9 December 2026), which continues the 2022 Order, as amended by SI 2026/555, to the end of 30 June 2027, so 6.48p runs to 30 June 2027 in place of the steps to 10.76p on 1 January 2027 and 11.14p on 1 March 2027 in HMRC's amended rates of 22 May 2026.
       reference:
+        - title: SI 2026/1299, articles 2 and 3 (made 9 December 2026; 2022 Order continued to the end of 30 June 2027, SI 2026/164's 1 January 2027 adjustments omitted)
+          href: https://www.legislation.gov.uk/uksi/2026/1299/made
         - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (marked gas oil, rates from 15 June 2026 to 30 June 2027)
           href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
         - title: HMRC, Amended Fuel Duty rates 2026 to 2027 (22 May 2026; the steps Budget 2026 replaces)

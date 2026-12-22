@@ -17,8 +17,13 @@ class carbon_price_support(Variable):
         "firm whose firm_region is Northern Ireland pays none. Charged from 1 "
         "April 2013. The government will remove the rates from 1 April 2028, "
         "as confirmed at Budget 2026; that is not yet law. Rates are read at 30 April, so the rates from 1 April "
-        "apply to the whole year. The 2013-15 carbon price support on oils, "
-        "charged as fuel duty, is not modelled. Negative inputs count as 0."
+        "apply to the whole year. Carbon price support on oils, charged "
+        "through fuel duty by keeping back a carbon price support amount "
+        "from the relief for oil used to generate electricity in Great "
+        "Britain (from 1 April 2013; HMRC Excise Notice 175), is not "
+        "modelled. The exclusions (combined heat and power stations, small "
+        "generating stations and stand-by generators) are left out of the "
+        "inputs. Negative inputs count as 0."
     )
     definition_period = YEAR
     unit = GBP
