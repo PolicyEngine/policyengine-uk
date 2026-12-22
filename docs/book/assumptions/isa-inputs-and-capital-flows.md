@@ -53,7 +53,10 @@ as ordinary `savings_interest_income`. An explicit observation for a later
 year takes priority and provides the starting amount for subsequent years.
 Dataset projections grow stored ISA dividends and non-cash ISA cash interest
 by nominal GDP per capita, matching the dataset rules for ordinary dividends
-and savings interest. This also applies before 2031. The non-cash interest
+and savings interest. This also applies before 2031. A dataset that declares
+the `obr_savings_income_2022_2025` rule is the exception: from 2022–23 to
+2025–26 both kinds of interest grow by the OBR's savings income forecast per
+person instead. The non-cash interest
 detail therefore follows the existing dataset interest rule, while direct
 household inputs use the ONS index above. Alignment of the interest indices
 is tracked separately in [#2638](https://github.com/PolicyEngine/policyengine-uk/pull/2638).
@@ -294,9 +297,9 @@ or under at the end of the tax year, but
 [SI 2026/1218 regulation 12](https://www.legislation.gov.uk/uksi/2026/1218/made)
 revokes it from the same day.
 [HMRC's policy note](https://www.gov.uk/government/publications/changes-to-individual-savings-account-reporting/individual-savings-account-changes-to-reporting)
-confirms that the cash limit stays at £20,000 for people under 65.
-Current law therefore has no cash limit, and the £12,000 is a reform
-setting. `gov.hmrc.isa.cash.full_limit_age` (65) is the age at which a cash
+confirms that people under 65 can still put the full £20,000 into cash.
+Current law therefore has no separate limit for cash within the annual limit,
+and the £12,000 is a reform setting. `gov.hmrc.isa.cash.full_limit_age` (65) is the age at which a cash
 limit stops applying. `cash_isa_subscription_limit` reads the age at the end
 of the year (5 April) from the date of birth, so a person aged 64 on
 6 October whose 65th birthday falls on or before 5 April has the annual limit

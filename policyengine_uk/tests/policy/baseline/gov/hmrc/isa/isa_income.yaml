@@ -66,6 +66,19 @@
     market_income: 100
     isa_cash_interest_flat_rate_charge: 0
 
+- name: Current law still has no charge on noncash ISA cash interest in fiscal2030
+  period: 2030
+  input:
+    age: 35
+    non_cash_isa_cash_interest: 100
+  output:
+    individual_savings_account_interest_income: 100
+    taxable_savings_interest_income: 0
+    income_tax: 0
+    capital_income: 100
+    market_income: 100
+    isa_cash_interest_flat_rate_charge: 0
+
 - name: A reform's manager charge applies despite unused income-tax allowances
   period: 2027
   input:
