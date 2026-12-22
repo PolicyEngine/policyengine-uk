@@ -1,0 +1,69 @@
+# Heavy goods vehicle road user levy: each count of vehicles times the yearly
+# rate for its band and Euro 6 class (HGV Road User Levy Act 2013 Sch 1 para 5),
+# read at 30 April. Yearly rates (Euro 6 A/B/C; not Euro 6 A/B/C):
+# 150/360/576 and 195/468/749 from 1 August 2023; 155/373/597 and 202/485/776
+# from 1 April 2025; 161/387/619 and 209/503/804 from 1 April 2026;
+# 168/405/647 and 219/526/841 from 1 April 2027 (announced, not yet law).
+- name: Case 1, 2026-27, 10 band C Euro 6 vehicles and 5 band A vehicles not Euro 6.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_c_euro_6: [10]
+    firm_hgv_levy_vehicles_band_a_not_euro_6: [5]
+  output:
+    # 10 x 619 + 5 x 209 = 6,190 + 1,045 = 7,235.
+    firm_hgv_road_user_levy: [7_235]
+
+- name: Case 2, 2027-28 at the announced rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_c_euro_6: [10]
+    firm_hgv_levy_vehicles_band_a_not_euro_6: [5]
+  output:
+    # 10 x 647 + 5 x 219 = 6,470 + 1,095 = 7,565.
+    firm_hgv_road_user_levy: [7_565]
+
+- name: Case 3, 2024-25, the first year modelled, at the rates from 1 August 2023.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_c_euro_6: [10]
+    firm_hgv_levy_vehicles_band_a_not_euro_6: [5]
+  output:
+    # 10 x 576 + 5 x 195 = 5,760 + 975 = 6,735.
+    firm_hgv_road_user_levy: [6_735]
+
+- name: Case 4, 2023-24 is not modelled.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_c_euro_6: [10]
+    firm_hgv_levy_vehicles_band_a_not_euro_6: [5]
+  output:
+    firm_hgv_road_user_levy: [0]
+
+- name: Case 5, 2025-26, a different count in every cell.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_a_euro_6: [1]
+    firm_hgv_levy_vehicles_band_b_euro_6: [2]
+    firm_hgv_levy_vehicles_band_c_euro_6: [3]
+    firm_hgv_levy_vehicles_band_a_not_euro_6: [4]
+    firm_hgv_levy_vehicles_band_b_not_euro_6: [5]
+    firm_hgv_levy_vehicles_band_c_not_euro_6: [6]
+  output:
+    # 1 x 155 + 2 x 373 + 3 x 597 + 4 x 202 + 5 x 485 + 6 x 776
+    # = 155 + 746 + 1,791 + 808 + 2,425 + 4,656 = 10,581.
+    firm_hgv_road_user_levy: [10_581]
+
+- name: Case 6, 2026-27, a vehicle kept half the year, no vehicles and negative counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hgv_levy_vehicles_band_b_euro_6: [1.5, 0, -10]
+    firm_hgv_levy_vehicles_band_b_not_euro_6: [0, 0, -3]
+  output:
+    # 1.5 x 387 = 580.50; 0; negative counts are 0.
+    firm_hgv_road_user_levy: [580.5, 0, 0]

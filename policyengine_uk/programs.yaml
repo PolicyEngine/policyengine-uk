@@ -160,7 +160,7 @@ programs:
     budget: tax
     parameter_prefix: gov.hmrc.fuel_duty
     verified_start_year: 2022
-    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed. Firms' fuel duty, including red diesel, is firm_fuel_duty_borne, a term of firm_borne_tax and not of household_tax or gov_tax.
+    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed. Firms' fuel duty, including red diesel, aviation gasoline and aqua methanol, less rural fuel duty relief on supplied relief-area litres, is firm_fuel_duty_borne, a term of firm_borne_tax and not of household_tax or gov_tax. The kerosene rebate and the horticultural and marine voyages reliefs on firms' fuel are memo lines in no total. The rates from 1 July 2027 are announced, not law.
 
   - id: alcohol_duty
     name: Alcohol duty
@@ -325,7 +325,7 @@ programs:
     variable: firm_employer_ni
     parameter_prefix: gov.hmrc.national_insurance.class_1
     verified_start_year: 2024
-    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. Freeport and investment zone relief from the number and pay of eligible employees. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
+    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. Freeport and investment zone relief from the number and pay of eligible employees. Supplied zero-rated earnings of employees under 21, apprentices and veterans come off the base, and from 2029-30 supplied salary sacrifice pension contributions above £2,000 per employee are charged on top (the Act is law, its regulations not yet made). The pension contribution and exempt benefits reliefs are memo lines in no total. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
 
   - id: employment_allowance
     name: Employment Allowance
@@ -350,7 +350,7 @@ programs:
     parameter_prefix: gov.hmrc.business_rates
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief, and retail, leisure and hospitality relief in 2025-26 and 2026-27) and Scotland (poundage, Small Business Bonus Scheme, charitable relief, and hospitality, retail, hospitality and leisure and islands relief) from 2023-24, with Scotland's 2027-28 poundage and reliefs as announced, not yet law; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. Freeport and investment zone relief in England, Scotland and Wales on the share of the bill a council relieves. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
+    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief, and retail, leisure and hospitality relief in 2025-26 and 2026-27) and Scotland (poundage, Small Business Bonus Scheme, charitable relief, and hospitality, retail, hospitality and leisure and islands relief) from 2023-24, with Scotland's 2027-28 poundage and reliefs as announced, not yet law; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. Freeport and investment zone relief in England, Scotland and Wales on the share of the bill a council relieves. Further reliefs, each 0 at its default inputs, are improvement relief (England, Wales, and the Scottish Business Growth Accelerator), partly occupied property, the small business rate relief grace period, heat networks, public lavatories, rural rate relief and electric vehicle charging points (England and Scotland), Welsh childcare and post office relief, Scottish Fresh Start, new-build, day nursery and district heating relief, and Northern Ireland Back in Business and hardship relief; Scottish Fresh Start and improvement relief in 2027-28 and 90% renewable district heating relief to 31 March 2035 are announced, not yet law. The green plant exemption is a memo line. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
 
   - id: firm_vat
     name: VAT (firms)
@@ -362,7 +362,7 @@ programs:
     variable: firm_vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2025
-    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration threshold and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
+    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration and deregistration thresholds and the flat rate scheme including the limited cost trader rate and supplied part-year leaving, the second-hand and tour operators' margin schemes, bad debt relief, the reverse charge, import VAT and the agricultural flat rate scheme. Registration is tested on annual turnover (firm_vat_registration_turnover, which adds margin scheme sales, the tour operators' margin and reverse-charge services); no cash or annual accounting. The farmers' 4% addition and the relief on donations of goods to charity are memo lines in no total. The household-side measure is the vat entry. Not in household_tax or gov_tax.
 
   - id: soft_drinks_industry_levy
     name: Soft drinks industry levy
@@ -375,7 +375,7 @@ programs:
     parameter_prefix: gov.hmrc.soft_drinks_industry_levy
     verified_start_year: 2018
     verified_end_year: 2026
-    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
+    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs, net of exempt drinks and of credited litres. The credit for drinks exported, lost or destroyed (firm_sdil_credit) is a memo line in no total. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
 
   - id: plastic_packaging_tax
     name: Plastic packaging tax
@@ -400,7 +400,7 @@ programs:
     variable: firm_property_transaction_tax
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Dwellings bought by firms other than sole traders pay the higher rates for additional dwellings, the Scottish supplement or the Welsh higher rates, with the SDLT company flat rate and non-resident surcharge, on supplied consideration averaged over the number of purchases, from 2016-17 (2018-19 in Wales). Not in household_tax or gov_tax.
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Group, reconstruction, charities, acquisition and other whole-transaction reliefs on supplied relieved amounts, with a supplied withdrawal charge; the conditions are not tested. Scottish lease reviews add the rent tax on the recalculated NPV less the tax already paid, at the year's rates. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Dwellings bought by firms other than sole traders pay the higher rates for additional dwellings, the Scottish supplement or the Welsh higher rates, with the SDLT company flat rate and non-resident surcharge, on supplied consideration averaged over the number of purchases, from 2016-17 (2018-19 in Wales). The SDLT relief from the company flat rate is a memo line in no total. Not in household_tax or gov_tax.
 
   - id: insurance_premium_tax
     name: Insurance premium tax
@@ -484,7 +484,7 @@ programs:
     variable: landfill_tax
     parameter_prefix: gov.hmrc.landfill_tax
     verified_start_year: 2015
-    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator. Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018, where the scottish_landfill_tax and landfill_disposals_tax entries apply. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator, less the Landfill Communities Fund credit from 2017-18 (90% of supplied contributions, capped at 5.3% of the tax, 8.3% from 1 April 2027 as announced, not yet law). Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018, where the scottish_landfill_tax and landfill_disposals_tax entries apply. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
 
   - id: aggregates_levy
     name: Aggregates levy
@@ -508,7 +508,7 @@ programs:
     variable: firm_climate_change_levy_borne
     parameter_prefix: gov.hmrc.climate_change_levy
     verified_start_year: 2015
-    notes: Firm-level levy borne on supplied kilowatt hours of electricity and gas and kilograms of LPG and other taxable commodities, at the main rates from 1 April each year or, with a climate change agreement, the reduced-rate percentages of them; a term of firm_borne_tax. The supplier is liable. The 1 April 2028 rates are announced, not yet law. Exemptions are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level levy borne on supplied kilowatt hours of electricity and gas and kilograms of LPG and other taxable commodities, at the main rates from 1 April each year or, with a climate change agreement, the reduced-rate percentages of them; a term of firm_borne_tax. The supplier is liable. Supplies to facilities in an agreement can be given separately at the reduced rate. The 1 April 2028 rates are announced, not yet law. Exempt supplies (transport, mineralogical and metallurgical processes, non-fuel use) are left out of the taxable inputs, and firm_ccl_exemption_relief is a memo line valuing them, in no total. Not in household_tax or gov_tax.
 
   - id: carbon_price_support
     name: Carbon price support
@@ -534,6 +534,108 @@ programs:
     verified_start_year: 2021
     notes: Firm-level cost of allowances surrendered for supplied emissions less free allocation, at the UK ETS Authority's carbon price for civil penalties, a lagged average of futures prices, not the price paid; a term of firm_borne_tax. Years after 2027 carry the 2027 price forward. Not in household_tax or gov_tax.
 
+  - id: renewables_obligation
+    name: Renewables Obligation
+    full_name: Renewables Obligation
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: UK
+    variable: firm_renewables_obligation_borne
+    parameter_prefix: gov.desnz.renewables_obligation
+    verified_start_year: 2019
+    notes: Firm-level levy borne in electricity bills on supplied kilowatt hours, less EII and (from 2027-28) BICS exempt shares, times the obligation level and buy-out price, with the Northern Ireland level in Northern Ireland; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_renewables_obligation is a memo line in no total. The 2027-28 buy-out price carries the 2026-27 price forward. Not in household_tax or gov_tax.
+
+  - id: contracts_for_difference
+    name: Contracts for Difference levies
+    full_name: Contracts for Difference supplier obligation and operational costs levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_cfd_operational_costs_levy_borne
+    parameter_prefix: gov.desnz.contracts_for_difference
+    verified_start_year: 2023
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2023-24, and the supplier obligation (firm_cfd_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. The supplier's operational costs levy is a memo line in no total. Not in household_tax or gov_tax.
+
+  - id: nuclear_rab
+    name: Nuclear RAB levies
+    full_name: Nuclear regulated asset base supplier obligation and operational costs levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_nuclear_rab_operational_costs_levy_borne
+    parameter_prefix: gov.desnz.nuclear_rab
+    verified_start_year: 2026
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2026-27, and the supplier obligation (firm_nuclear_rab_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: green_gas_levy
+    name: Green Gas Levy
+    full_name: Green Gas Levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_green_gas_levy_borne
+    parameter_prefix: gov.desnz.green_gas_levy
+    verified_start_year: 2023
+    notes: Firm-level levy borne in gas bills, per meter point per day; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_green_gas_levy is a memo line in no total. The 2027-28 rate carries the 2026-27 rate forward. Not in household_tax or gov_tax.
+
+  - id: capacity_market
+    name: Capacity Market supplier charge
+    full_name: Capacity Market supplier charge
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_capacity_market_charge_borne
+    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: feed_in_tariffs
+    name: Feed-in Tariffs levelisation
+    full_name: Feed-in Tariffs levelisation
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_fit_levelisation_borne
+    notes: Firm-level cost borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2019-20 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: eii_support_levy
+    name: EII Support Levy
+    full_name: Energy-intensive industries Support Levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_eii_support_levy_borne
+    notes: Firm-level levy borne in electricity bills at a rate the firm supplies, 0 by default, less EII excluded electricity; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: aahedc
+    name: AAHEDC charge
+    full_name: Assistance for Areas with High Electricity Distribution Costs charge
+    category: Taxes
+    agency: NESO
+    status: partial
+    coverage: Great Britain
+    variable: firm_aahedc_charge_borne
+    parameter_prefix: gov.desnz.aahedc
+    verified_start_year: 2023
+    notes: Firm-level charge borne in electricity bills at NESO's tariff on all electricity supplied, with no exemption applied; a term of firm_borne_tax through firm_energy_levies_borne. 2027-28 carries the 2026-27 tariff forward. Not in household_tax or gov_tax.
+
+  - id: ni_public_service_obligation
+    name: Northern Ireland public service obligation
+    full_name: Northern Ireland electricity public service obligation charge
+    category: Taxes
+    agency: Utility Regulator
+    status: partial
+    coverage: Northern Ireland
+    variable: firm_ni_public_service_obligation_borne
+    parameter_prefix: gov.uregni.public_service_obligation
+    verified_start_year: 2027
+    notes: Firm-level charge borne in electricity bills in Northern Ireland, averaged over the April to March year; it can be negative, a refund. Modelled from 2027-28 only, with October 2027 to March 2028 carried forward. A term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
   - id: domestic_top_up_tax
     name: Domestic top-up tax
     full_name: Domestic Top-up Tax (Pillar Two)
@@ -556,7 +658,7 @@ programs:
     variable: air_passenger_duty
     parameter_prefix: gov.hmrc.air_passenger_duty
     verified_start_year: 2015
-    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0), Scottish air departure tax (from 2027-28 passengers departing airports in Scotland are left out of the inputs, unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later) and the business-jet extension of the higher rate are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0) and the business-jet extension of the higher rate are not modelled. The child exemption is a memo line (air_passenger_duty_child_exemption) in no total. From 2027-28 passengers departing airports in Scotland pay Scottish air departure tax instead (the scottish_air_departure_tax entry), unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later. Not in household_tax or gov_tax.
 
   - id: diverted_profits_tax
     name: Diverted profits tax
@@ -671,7 +773,7 @@ programs:
     parameter_prefix: gov.dft.vehicle_excise_duty
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level duty on a supplied number of vans at the standard light goods vehicle rate. The 1 April 2027 rate is announced, not yet law. Business cars, heavy goods vehicles and the HGV levy are not modelled. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level duty on supplied numbers of vans at the standard light goods vehicle rate and at the reduced rate (£140). The 1 April 2027 rate is announced, not yet law. Business cars and heavy goods vehicle duty (including the £1 rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027) are not modelled. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_gambling_duty
     name: Gambling duties (firms)
@@ -684,7 +786,7 @@ programs:
     parameter_prefix: gov.hmrc.gambling_duty
     verified_start_year: 2024
     verified_end_year: 2027
-    notes: Firm-level general betting, pool betting, remote gaming, machine games, gaming and lottery duties on supplied profits, net takings, casino yield and ticket sales, at the rates the household side reads and the statutory casino bands. Bingo duty (abolished from 1 April 2026) is not modelled. The household-side measure is the gambling_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level general betting, pool betting, remote gaming, machine games, gaming, lottery and bingo duties on supplied profits, net takings, casino yield and ticket sales, at the rates the household side reads and the statutory casino bands. Bingo duty runs to its abolition on 1 April 2026, so 2025-26 charges 360 of 365 days. The statutory gambling levy and the horserace betting levy are separate entries. The household-side measure is the gambling_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_stamp_tax_on_shares
     name: Stamp taxes on shares (firms)
@@ -696,7 +798,131 @@ programs:
     variable: firm_stamp_tax_on_shares
     parameter_prefix: gov.hmrc.stamp_taxes_on_shares
     verified_start_year: 2015
-    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. The 1.5% charge is not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
+
+  - id: annual_tax_on_enveloped_dwellings
+    name: Annual tax on enveloped dwellings
+    full_name: Annual Tax on Enveloped Dwellings
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_annual_tax_on_enveloped_dwellings
+    parameter_prefix: gov.hmrc.annual_tax_on_enveloped_dwellings
+    verified_start_year: 2016
+    notes: Firm-level annual chargeable amount by value band (Finance Act 2013 s.99) times supplied chargeable dwelling-years in each of six bands, for companies, partnerships with a company member and collective investment schemes; sole traders pay 0. The 2027-28 amounts are set by s.101 from September 2026 CPI (order not yet made); later amounts are indexed by CPI, rounded down to £50. Valuation, re-banding at the 2027 revaluation, s.106 adjustments other than days and joint interests are not modelled. Not in household_tax or gov_tax.
+
+  - id: firm_vaping_products_duty
+    name: Vaping products duty
+    full_name: Vaping Products Duty
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_vaping_products_duty
+    parameter_prefix: gov.hmrc.vaping_products_duty
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: Firm-level duty of £2.20 per 10 ml (Finance Act 2026 s.115) on supplied millilitres of vaping liquid the firm releases for consumption in the UK, from 1 October 2026, day-weighted (2026-27 charges 187 of 365 days). Rounding per product and duty stamps are not modelled; the stamp fee paid to HMRC's appointed supplier is not a tax and is in no firm total. No household-side measure. Not in household_tax or gov_tax.
+
+  - id: firm_economic_crime_levy
+    name: Economic crime levy
+    full_name: Economic Crime (Anti-Money Laundering) Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_economic_crime_levy
+    parameter_prefix: gov.hmrc.economic_crime_levy
+    verified_start_year: 2022
+    verified_end_year: 2027
+    notes: Firm-level fixed amount by band of supplied UK revenue (Finance Act 2022 s.54), times the supplied share of the levy year in which the firm was a regulated business. A row is one legal person; the Act has no group rule. Not in household_tax or gov_tax.
+
+  - id: gambling_levy
+    name: Statutory gambling levy
+    full_name: Statutory Levy on Gambling Operators
+    category: Taxes
+    agency: DCMS
+    status: partial
+    coverage: Great Britain
+    variable: firm_gambling_levy
+    parameter_prefix: gov.dcms.gambling_levy
+    verified_start_year: 2025
+    notes: Firm-level levy paid to the Gambling Commission, at four rates (1.1%, 0.5%, 0.2% and 0.1%) on supplied leviable amounts by licence group (Gambling Levy Regulations 2025 reg 4), from the levy period beginning 1 April 2025. The first, irregular levy period (2024-25) and the £10 floor per licence are not modelled. Not in household_tax or gov_tax.
+
+  - id: horserace_betting_levy
+    name: Horserace betting levy
+    full_name: Horserace Betting Levy
+    category: Taxes
+    agency: DCMS
+    status: partial
+    coverage: Great Britain
+    variable: firm_horserace_betting_levy
+    parameter_prefix: gov.dcms.horserace_betting_levy
+    verified_start_year: 2018
+    notes: Firm-level levy paid to the Horserace Betting Levy Board, 10% of supplied profits on leviable bets on British racing above the firm's share of the £500,000 exempt amount (Betting, Gaming and Lotteries Act 1963 s.29B), from 2018-19. The short 2017-18 period and earlier Board schemes are not modelled. Not in household_tax or gov_tax.
+
+  - id: immigration_skills_charge
+    name: Immigration skills charge
+    full_name: Immigration Skills Charge
+    category: Taxes
+    agency: Home Office
+    status: partial
+    coverage: UK
+    variable: firm_immigration_skills_charge
+    parameter_prefix: gov.home_office.immigration_skills_charge
+    verified_start_year: 2017
+    notes: Firm-level charge on supplied liable certificates of sponsorship, for the first 12 months and each further 6 months, at the small or charitable sponsor amounts or the other amounts (Immigration Skills Charge Regulations 2017), day-weighted in 2025-26 when the amounts rose on 16 December 2025. A sponsor that supplies no headcount (firm_employees) is charged the small amounts. Refunds, the timing of the size test and a balance sheet test are not modelled. Not in household_tax or gov_tax.
+
+  - id: hgv_road_user_levy
+    name: HGV road user levy
+    full_name: Heavy Goods Vehicle Road User Levy
+    category: Taxes
+    agency: DfT
+    status: partial
+    coverage: UK
+    variable: firm_hgv_road_user_levy
+    parameter_prefix: gov.dft.hgv_road_user_levy
+    verified_start_year: 2024
+    verified_end_year: 2027
+    notes: Firm-level yearly levy on supplied counts of UK-registered heavy goods vehicles by weight band and Euro class (HGV Road User Levy Act 2013 Sch 1), from 2024-25. The 2027-28 rates are announced, not yet law. The £1 vehicle excise duty rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027 leaves the levy unchanged. Half-yearly licences, earlier years and vehicles registered to a lessor are not modelled. Not in household_tax or gov_tax.
+
+  - id: carbon_border_adjustment_mechanism
+    name: Carbon border adjustment mechanism
+    full_name: Carbon Border Adjustment Mechanism
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_carbon_border_adjustment_mechanism
+    parameter_prefix: gov.hmrc.carbon_border_adjustment_mechanism
+    verified_start_year: 2026
+    notes: Firm-level charge on supplied tonnes of CO2 equivalent embodied in imported aluminium, cement, fertiliser, hydrogen and iron and steel goods at the published quarterly rates (Finance Act 2026 Part 5), less carbon price relief, if the firm's imports are worth £50,000 or more. Charged on every day from 1 January 2027 (2026-27 charges 95 days); the January to March 2027 rates are carried forward to later quarters, not a forecast, until later rates are loaded. Not in household_tax or gov_tax.
+
+  - id: scottish_air_departure_tax
+    name: Scottish air departure tax
+    full_name: Air Departure Tax (Scotland)
+    category: Taxes
+    agency: Revenue Scotland
+    status: partial
+    coverage: Scotland
+    variable: scottish_air_departure_tax
+    parameter_prefix: gov.revenue_scotland.air_departure_tax
+    verified_start_year: 2027
+    verified_end_year: 2028
+    notes: Firm-level tax on supplied chargeable passengers departing airports in Scotland, by destination band and rate (Air Departure Tax (Scotland) Act 2017), from 1 April 2027, when it is announced to replace air passenger duty in Scotland. Every rate is announced by Revenue Scotland, not yet law. Air passenger duty stops applying in Scotland only from a day the Treasury appoint (Scotland Act 2016 s.17(7)); until then those passengers stay in the air passenger duty inputs. Not in household_tax or gov_tax.
+
+  - id: customs_duty
+    name: Customs duty
+    full_name: Import duty (customs duty)
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_customs_duty
+    parameter_prefix: gov.contrib.policyengine.firm.customs
+    verified_start_year: 2021
+    notes: Firm-level import duty the firm supplies from its own customs records as paid at standard tariff rates (Taxation (Cross-border Trade) Act 2018 s.8(8)), times a model scale, plus duty at other rates, from 2021-22. No tariff rates are held, so the only reform is a uniform proportional change to the standard rates. Import VAT, duty at the EU tariff on goods entering Northern Ireland at risk of moving into the EU, and the Duty Reimbursement Scheme are not modelled. Not in household_tax or gov_tax.
 
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
@@ -708,7 +934,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid adult, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax. The 21 to 24 and 21 and 22 rates (April 2016 to March 2024) have no block.
+    notes: Extra pay needed to bring a firm's low-paid adult, 23 and 24, 21 and 22, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution
@@ -720,7 +946,65 @@ programs:
     variable: firm_auto_enrolment_employer_contribution
     parameter_prefix: gov.dwp.auto_enrolment
     verified_start_year: 2025
-    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees.
+    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees. A term of firm_statutory_cost.
+
+  - id: firm_statutory_payments
+    name: Statutory payments (firms)
+    full_name: Employer net cost of statutory sick, maternity, adoption, paternity, shared parental, parental bereavement and neonatal care pay
+    category: Other
+    agency: HMRC
+    status: partial
+    coverage: Great Britain
+    variable: firm_statutory_payments_net_cost
+    parameter_prefix: gov.hmrc.statutory_payments
+    verified_start_year: 2020
+    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and has not been recoverable since 6 April 2014 (apart from the coronavirus rebate of 2020 to 2022, not modelled). The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_protective_award
+    name: Protective award (firms)
+    full_name: Protective award for failure to consult on collective redundancies
+    category: Other
+    agency: DBT
+    status: partial
+    coverage: Great Britain
+    variable: firm_protective_award_cost
+    parameter_prefix: gov.dbt.employment_rights
+    verified_start_year: 2015
+    notes: Supplied employees, protected days and week's pay, with the protected period capped at 90 days, or 180 days for dismissals from 6 April 2026 (Employment Rights Act 2025 s.30). The tribunal sets the period; the model only applies the maximum. Days not paid under s.190(4), death (s.190(6)), loss of entitlement (s.191) and the s.207A uplift are not modelled. A breach award, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: packaging_epr
+    name: Packaging EPR fees
+    full_name: Extended producer responsibility for packaging disposal and administration fees, as published
+    category: Other
+    agency: Defra
+    status: partial
+    coverage: UK
+    variable: firm_packaging_epr_fee
+    parameter_prefix: gov.defra.packaging_epr
+    verified_start_year: 2025
+    notes: Firm-level disposal and administration fees, as published per tonne, on supplied household packaging tonnes by material for large producers (turnover over £2 million and over 50 tonnes, rounded to the nearest tonne), at the 2025 base fees and the 2026 red, amber and green fees. With no rating shares supplied, all tonnes are charged the amber fee. Years after 2026 carry the 2026 fees forward. Registration charges and PRN costs are not modelled. A fee in law that the ONS classes as a tax; kept out of firm_tax. A term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_support_received
+    name: Support firms receive
+    full_name: Grants and support payments received by firms
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_support_received
+    verified_start_year: 2026
+    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
+
+  - id: firm_public_service_income
+    name: Public service income (firms, memo)
+    full_name: Payments from the state for services firms sell
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_public_service_income
+    verified_start_year: 2026
+    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements and the Air Discount Scheme. Sales, not support, so not in firm_support_received, and added to no total.
 
   - id: minimum_wage
     name: National Minimum Wage

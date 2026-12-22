@@ -1,0 +1,18 @@
+description: The Secretary of State applies the energy-intensive industries exemption to the Renewables Obligation in Great Britain under the Renewables Obligation program.
+# Renewables Obligation Order 2015 art. 7(5)(a)(i) takes EII excluded electricity
+# out of relevant electricity for obligation periods from 1 April 2019. The
+# 2017-18 and 2018-19 revisions applied for part of those periods only; the
+# model starts the Renewables Obligation in 2019-20. Northern Ireland has no
+# exemption.
+values:
+  0000-01-01: false
+  2019-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Energy-intensive industries exemption from the Renewables Obligation
+  reference:
+    - title: Renewables Obligation Order 2015 art. 7
+      href: https://www.legislation.gov.uk/uksi/2015/1947/article/7
+    - title: Renewables Obligation (Scotland) Order 2009 art. 2 (relevant electricity)
+      href: https://www.legislation.gov.uk/ssi/2009/140/article/2

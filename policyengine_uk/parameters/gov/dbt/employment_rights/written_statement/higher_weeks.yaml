@@ -1,0 +1,13 @@
+description: A tribunal may award up to this many weeks' pay where it considers it just and equitable (Employment Act 2002 s.38(3)(b)).
+values:
+  0000-01-01: 0
+  2004-10-01:
+    value: 4
+    metadata:
+      reference:
+        - title: Employment Act 2002 s.38(3)
+          href: https://www.legislation.gov.uk/ukpga/2002/22/section/38
+metadata:
+  unit: week
+  period: year
+  label: Written statement award, higher weeks

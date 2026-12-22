@@ -1,0 +1,34 @@
+# Feed-in Tariffs levelisation on 100,000 kWh (100 MWh) at a supplied £20 per MWh.
+- name: Case 1, no EII exemption before FIT year 10 (2019-20).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+    firm_fit_levelisation_rate: [20]
+  output:
+    firm_fit_levelisation_borne: [2_000]
+
+- name: Case 2, the EII exemption at 85% from 2019-20; none in Northern Ireland.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0]
+    firm_fit_levelisation_rate: [20, 20]
+  output:
+    # 0.425 excluded: 57.5 x 20 = 1,150.
+    firm_fit_levelisation_borne: [1_150, 0]
+
+- name: Case 3, BICS from FIT year 18 (2027-28), in Scotland too.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, LONDON]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_bics_relevant_electricity_share: [0.4, 0.25]
+    firm_fit_levelisation_rate: [20, 20]
+  output:
+    # Half tier, 50 x 20 = 1,000; at 25% no exemption, 2,000.
+    firm_fit_levelisation_borne: [1_000, 2_000]

@@ -1,0 +1,21 @@
+description: The Scottish Government limits cashback on energy efficiency measures to this amount per project under the SME Loan Scheme program.
+# The Business Energy Scotland pages give no start date for the scheme terms;
+# they were read on 22 December 2026 and the scheme is open. So the value is
+# dated 1 April 2026, the start of the fiscal year in which the pages were
+# read, and model years before 2026 (2026-27) keep 0: no earlier value was
+# verified. Later years carry the 2026-27 value forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 20_000
+    metadata:
+      reference:
+        - title: Business Energy Scotland, SME Loan Scheme
+          href: https://businessenergyscotland.org/smeloan/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: SME Loan Scheme cashback cap, energy efficiency
+  reference:
+    - title: Business Energy Scotland, SME Loan Scheme
+      href: https://businessenergyscotland.org/smeloan/

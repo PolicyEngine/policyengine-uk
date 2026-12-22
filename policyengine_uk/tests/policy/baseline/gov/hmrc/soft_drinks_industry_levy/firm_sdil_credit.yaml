@@ -1,0 +1,44 @@
+# Soft drinks industry levy credit for exported, lost or destroyed drinks
+# (Finance Act 2017 s.39; SDIL Regulations 2018 reg.15): credited litres times
+# the year's rates. It does not reduce soft_drinks_industry_levy.
+- name: Case 1, a producer with exported drinks, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_litres_higher_rate: 2_000_000
+    firm_sdil_litres_lower_rate: 3_000_000
+    firm_sdil_credit_litres_higher_rate: 100_000
+    firm_sdil_credit_litres_lower_rate: 100_000
+  output:
+    # 100,000 x 0.278 + 100,000 x 0.208 = 27,800 + 20,800 = 48,600.
+    firm_sdil_credit: 48_600
+    # Levy unchanged: 2,000,000 x 0.278 + 3,000,000 x 0.208 = 556,000 +
+    # 624,000 = 1,180,000.
+    soft_drinks_industry_levy: 1_180_000
+
+- name: Case 2, credit litres at their default give no credit and the old levy.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_litres_higher_rate: 2_000_000
+    firm_sdil_litres_lower_rate: 3_000_000
+  output:
+    firm_sdil_credit: 0
+    soft_drinks_industry_levy: 1_180_000
+
+- name: Case 3, boundary, before the levy started the rates and credit are 0.
+  period: 2017
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_credit_litres_higher_rate: 100_000
+  output:
+    firm_sdil_credit: 0
+
+- name: Case 4, 2027-28 announced rates; negative litres count as 0.
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_credit_litres_higher_rate: [100_000, -100_000]
+  output:
+    # 100,000 x 0.301 = 30,100.
+    firm_sdil_credit: [30_100, 0]

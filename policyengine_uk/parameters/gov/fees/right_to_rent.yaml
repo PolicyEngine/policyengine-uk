@@ -1,0 +1,217 @@
+description: "Civil penalties the Home Office charges landlords in England who let to people disqualified by immigration status."
+metadata:
+  label: "Home Office (right to rent civil penalties)"
+# Immigration Act 2014 s.23 and the right to rent code of practice, amounts from 13
+# February 2024 (unchanged by the October 2026 code). A first-breach penalty paid within
+# 21 days is reduced by 30%. Earlier amounts are not coded, so earlier years read 0. Rows
+# cover a landlord based anywhere in the UK letting in England.
+lodger_first_breach:
+  description: "The civil penalty for each disqualified lodger (lodger, first breach)."
+  metadata:
+    label: "Right to rent penalty, lodger, first breach"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified lodgers penalised (lodger, first breach)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, lodger, first breach in force"
+  amount:
+    description: "Right to rent penalty, lodger, first breach."
+    values:
+      2024-02-13:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, lodger, first breach"
+lodger_first_breach_fast_payment:
+  description: "The civil penalty for each disqualified lodger (lodger, first breach, paid within 21 days)."
+  metadata:
+    label: "Right to rent penalty, lodger, first breach, paid within 21 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified lodgers penalised (lodger, first breach, paid within 21 days)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, lodger, first breach, paid within 21 days in force"
+  amount:
+    description: "Right to rent penalty, lodger, first breach, paid within 21 days."
+    values:
+      2024-02-13:
+        value: 3500
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, lodger, first breach, paid within 21 days"
+lodger_repeat_breach:
+  description: "The civil penalty for each disqualified lodger (lodger, repeat breach)."
+  metadata:
+    label: "Right to rent penalty, lodger, repeat breach"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified lodgers penalised (lodger, repeat breach)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, lodger, repeat breach in force"
+  amount:
+    description: "Right to rent penalty, lodger, repeat breach."
+    values:
+      2024-02-13:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, lodger, repeat breach"
+occupier_first_breach:
+  description: "The civil penalty for each disqualified other occupier (other occupier, first breach)."
+  metadata:
+    label: "Right to rent penalty, other occupier, first breach"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified other occupiers penalised (other occupier, first breach)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, other occupier, first breach in force"
+  amount:
+    description: "Right to rent penalty, other occupier, first breach."
+    values:
+      2024-02-13:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, other occupier, first breach"
+occupier_first_breach_fast_payment:
+  description: "The civil penalty for each disqualified other occupier (other occupier, first breach, paid within 21 days)."
+  metadata:
+    label: "Right to rent penalty, other occupier, first breach, paid within 21 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified other occupiers penalised (other occupier, first breach, paid within 21 days)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, other occupier, first breach, paid within 21 days in force"
+  amount:
+    description: "Right to rent penalty, other occupier, first breach, paid within 21 days."
+    values:
+      2024-02-13:
+        value: 7000
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, other occupier, first breach, paid within 21 days"
+occupier_repeat_breach:
+  description: "The civil penalty for each disqualified other occupier (other occupier, repeat breach)."
+  metadata:
+    label: "Right to rent penalty, other occupier, repeat breach"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Home Office
+      nations: UK
+      units:
+        input:
+          label: "Disqualified other occupiers penalised (other occupier, repeat breach)"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-13: true
+    metadata:
+      unit: bool
+      label: "Right to rent penalty, other occupier, repeat breach in force"
+  amount:
+    description: "Right to rent penalty, other occupier, repeat breach."
+    values:
+      2024-02-13:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
+    metadata:
+      unit: currency-GBP
+      label: "Right to rent penalty, other occupier, repeat breach"

@@ -2,7 +2,8 @@ description: Retail properties in Wales with rateable value below this amount pa
 # Zero before 2026-27 (no property is below it), so a reform to the single
 # pre-2026 multiplier (the standard parameter) reaches every Welsh property.
 # From 1 April 2027 WSI 2026/133 renames this the lower multiplier and
-# widens it to about 37 descriptions; that change is not modelled.
+# widens it to 37 descriptions, which firm_is_wales_retail_property covers
+# from 2027-28. The £51,000 limit is unchanged.
 values:
   2023-04-01: 0
   2026-04-01: 51_000

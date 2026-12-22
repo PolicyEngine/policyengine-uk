@@ -29,6 +29,14 @@ NEW_INPUTS = (
     "firm_ccl_gas_kwh",
     "firm_ccl_lpg_kg",
     "firm_ccl_other_kg",
+    "firm_ccl_reduced_rate_electricity_kwh",
+    "firm_ccl_reduced_rate_gas_kwh",
+    "firm_ccl_reduced_rate_lpg_kg",
+    "firm_ccl_reduced_rate_other_kg",
+    "firm_ccl_exempt_electricity_kwh",
+    "firm_ccl_exempt_gas_kwh",
+    "firm_ccl_exempt_lpg_kg",
+    "firm_ccl_exempt_other_kg",
     "firm_cps_gas_kwh",
     "firm_cps_lpg_kg",
     "firm_cps_coal_gj",
@@ -200,7 +208,16 @@ def test_where_each_new_tax_lands():
     assert values(with_inputs, "firm_uk_ets_cost") == pytest.approx(
         [29_646, 0], abs=0.01
     )
-    assert values(with_inputs, "firm_borne_tax") == pytest.approx([30_447, 0], abs=0.01)
+    # firm_electricity_kwh defaults to firm_ccl_electricity_kwh, so the
+    # 100,000 kWh also bear the energy bill levies: 3,272.848 (Renewables
+    # Obligation) + 14.63 + 0.63 (operational costs levies) + 44.269 (AAHEDC)
+    # = 3,332.377.
+    assert values(with_inputs, "firm_energy_levies_borne") == pytest.approx(
+        [3_332.377, 0], abs=0.01
+    )
+    assert values(with_inputs, "firm_borne_tax") == pytest.approx(
+        [30_447 + 3_332.377, 0], abs=0.01
+    )
     for variable in TOTALS:
         assert values(with_inputs, variable) - values(
             without, variable

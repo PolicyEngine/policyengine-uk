@@ -1,0 +1,37 @@
+description: The Rural Payments Agency reduces delinked payments by this share of the reference amount up to the band threshold under the Delinked Payments program.
+# 76% in the 2025 scheme year (SI 2025/568), 98% in 2026 and 2027 (SI 2026/599).
+# Scheme years are calendar years, paid from 1 August, so the value dated 1
+# January is read for that fiscal year (2025 = 2025-26). No verified source
+# gives reductions for the 2024 scheme year, so before 2025 the model pays nothing:
+# a full reduction (threshold 0, both rates 1) keeps the receipt at 0. That
+# is not a finding that nothing was paid in 2024. Delinked payments end with
+# the 2027 scheme year, so from 2028 the same full reduction gives 0, as the
+# RPA page says.
+values:
+  # Before the first verified rate: see the comment above.
+  0000-01-01: 1
+  2025-01-01:
+    value: 0.76
+    metadata:
+      reference:
+        - title: "Agriculture (Delinked Payments) (Reductions) (England) Regulations 2025 reg. 3, table"
+          href: https://www.legislation.gov.uk/uksi/2025/568/made
+  2026-01-01:
+    value: 0.98
+    metadata:
+      reference:
+        - title: "Agriculture (Delinked Payments) (Reductions) (England) Regulations 2026 reg. 3, table"
+          href: https://www.legislation.gov.uk/uksi/2026/599/made
+  2028-01-01:
+    value: 1
+    metadata:
+      reference:
+        - title: "RPA, Delinked payments - replacing the Basic Payment Scheme (2027 is the last scheme year; nothing is paid from 2028)"
+          href: https://www.gov.uk/guidance/delinked-payments-replacing-the-basic-payment-scheme
+metadata:
+  unit: /1
+  period: year
+  label: Delinked payments reduction rate up to the band threshold
+  reference:
+    - title: "Agriculture (Delinked Payments) (Reductions) (England) Regulations 2026 reg. 3, table"
+      href: https://www.legislation.gov.uk/uksi/2026/599/made

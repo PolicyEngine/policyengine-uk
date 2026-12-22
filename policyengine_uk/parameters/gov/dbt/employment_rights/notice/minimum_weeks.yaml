@@ -1,0 +1,19 @@
+description: Great Britain and Northern Ireland provide this amount of weeks as the least statutory notice under employment rights law.
+# ERA 1996 s.86(1); the Employment Rights (Northern Ireland) Order 1996
+# Art. 118(1) has the same wording, so the model uses this value for Northern
+# Ireland too. The law file confirms the rule throughout 2022 to 2026 (and
+# s.86 is unchanged since enactment) but gives no start date; it is dated from
+# 6 April 2022, the start of the years checked, and backdating carries it to
+# earlier years.
+# s.86(1)(a): one week where service is less than two years.
+values:
+  2022-04-06: 1
+metadata:
+  unit: week
+  period: year
+  label: Statutory notice minimum weeks
+  reference:
+    - title: Employment Rights Act 1996 s.86(1)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/86
+    - title: Employment Rights (Northern Ireland) Order 1996 Art. 118(1)
+      href: https://www.legislation.gov.uk/nisi/1996/1919/article/118

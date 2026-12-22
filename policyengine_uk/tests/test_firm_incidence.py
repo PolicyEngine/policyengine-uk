@@ -225,6 +225,38 @@ def test_dataset_labour_incidence_sums_to_the_change_total():
     assert (incidence * HOUSEHOLD_WEIGHTS).sum() == pytest.approx(285_000)
 
 
+LABOUR_REFORM = {
+    **CT_REFORM,
+    "gov.contrib.policyengine.firm_incidence.capital": {"2020-01-01.2035-12-31": 0},
+    "gov.contrib.policyengine.firm_incidence.labour": {"2020-01-01.2035-12-31": 1},
+}
+
+
+def test_part_of_the_uk_carrying_uk_employment_income_keeps_its_labour_share():
+    """The second household alone, taken from data that carries the UK total
+    of employment income (14,000,000), still bears 3/700 of the 285,000
+    change; without the total it would take all of it: 285,000 / 200 =
+    1,425 per household."""
+    from policyengine_uk.utils.uk_totals import EMPLOYMENT_INCOME_TOTAL, add_uk_totals
+
+    carrying = add_uk_totals(dataset())
+    assert carrying.household[EMPLOYMENT_INCOME_TOTAL].tolist() == [14_000_000] * 2
+    part = carrying.copy()
+    part.household = part.household[part.household.household_id == 2]
+    part.person = part.person[part.person.person_household_id == 2]
+    part.benunit = part.benunit[part.benunit.benunit_id == 2]
+    incidence = Microsimulation(dataset=part, reform=LABOUR_REFORM).calculate(
+        "firm_tax_incidence", YEAR
+    )
+    assert np.asarray(incidence) == pytest.approx([3 * 285_000 / 700])
+    uncarried = part.copy()
+    uncarried.household = uncarried.household.drop(columns=EMPLOYMENT_INCOME_TOTAL)
+    incidence = Microsimulation(dataset=uncarried, reform=LABOUR_REFORM).calculate(
+        "firm_tax_incidence", YEAR
+    )
+    assert np.asarray(incidence) == pytest.approx([285_000 / 200])
+
+
 def test_dataset_without_a_reform_has_no_change():
     """A UK simulation built without a reform has a clone of itself as its
     baseline, so the change is 0."""
@@ -604,6 +636,60 @@ def test_vat_threshold_reform_reaches_firm_incidence():
     ]
     total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
     assert total == pytest.approx([-98_000, -98_000], abs=0.1)
+
+
+VAT_DEREGISTRATION_REFORM = {
+    "gov.hmrc.vat.registration.deregistration_threshold": {
+        "2020-01-01.2035-12-31": 80_000
+    }
+}
+
+
+def vat_dataset_with_liable_firm_2(supplies=95_000.0, liable=True):
+    """The VAT dataset with firm 2 at the given supplies and flagged as liable
+    to be registered last year."""
+    data = vat_dataset()
+    data.firm["firm_standard_rated_supplies"] = [2_000_000.0, supplies, 120_000.0]
+    data.firm["firm_liable_to_be_vat_registered_last_year"] = [False, liable, False]
+    return data
+
+
+def test_a_deregistration_threshold_cut_registers_a_firm_liable_last_year():
+    """Firm 2 at 85,000 is under both thresholds (88,000 and 90,000), so it is
+    not registered. Cut the deregistration threshold to 80,000 and, liable
+    last year, it stays registered: 7 x (17,000 - 5,000) = 84,000."""
+    data = vat_dataset_with_liable_firm_2(supplies=85_000.0)
+    baseline = Microsimulation(dataset=data)
+    assert not np.asarray(baseline.calculate("firm_vat_registered", YEAR))[1]
+    simulation = Microsimulation(dataset=data, reform=VAT_DEREGISTRATION_REFORM)
+    assert np.asarray(simulation.calculate("firm_vat_registered", YEAR))[1]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([84_000, 84_000], abs=0.1)
+
+
+def test_a_deregistration_threshold_cut_changes_nothing_without_the_flag():
+    """The same reform with firm 2 not flagged leaves it unregistered: 0."""
+    data = vat_dataset_with_liable_firm_2(supplies=85_000.0, liable=False)
+    simulation = Microsimulation(dataset=data, reform=VAT_DEREGISTRATION_REFORM)
+    assert not np.asarray(simulation.calculate("firm_vat_registered", YEAR))[1]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_firm_liable_last_year_stays_registered_when_the_threshold_rises():
+    """Raising the registration threshold to 100,000 deregisters an unflagged
+    firm at 95,000 (see test_vat_threshold_reform_reaches_firm_incidence), but
+    firm 2, liable last year, stays registered above the 88,000
+    deregistration threshold, so the change is 0."""
+    data = vat_dataset_with_liable_firm_2()
+    simulation = Microsimulation(dataset=data, reform=VAT_THRESHOLD_REFORM)
+    assert np.asarray(simulation.calculate("firm_vat_registered", YEAR)).tolist() == [
+        True,
+        True,
+        True,
+    ]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([0, 0], abs=0.1)
 
 
 def rebuild_with_firms(rows=None, ids=None):

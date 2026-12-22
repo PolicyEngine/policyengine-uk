@@ -1,0 +1,192 @@
+# Scottish air departure tax: chargeable passengers times the rate per
+# passenger for their destination band and rate (Air Departure Tax (Scotland)
+# Act 2017 s.16). Every rate is announced, not yet law (Revenue Scotland, rates
+# and bands, updated 3 December 2026). In Cases 1 to 8 each firm carries
+# passengers at one rate only, so all 24 rates are checked on their own.
+- name: Case 1, 2027-28 domestic band, each rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_domestic_standard: [1_000, 0, 0]
+    firm_adt_passengers_domestic_premium: [0, 1_000, 0]
+    firm_adt_passengers_domestic_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £8.26; 1,000 x £16.52; 1,000 x £146.63.
+    scottish_air_departure_tax: [8_260, 16_520, 146_630]
+
+- name: Case 2, 2027-28 band A, each rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_a_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_a_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £15.49; 1,000 x £33.04; 1,000 x £146.63.
+    scottish_air_departure_tax: [15_490, 33_040, 146_630]
+
+- name: Case 3, 2027-28 band B, each rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_b_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_b_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_b_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £105.33; 1,000 x £251.95; 1,000 x £1,132.76.
+    scottish_air_departure_tax: [105_330, 251_950, 1_132_760]
+
+- name: Case 4, 2027-28 band C, each rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_c_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_c_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_c_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £109.46; 1,000 x £261.25; 1,000 x £1,178.20.
+    scottish_air_departure_tax: [109_460, 261_250, 1_178_200]
+
+- name: Case 5, 2028-29 domestic band, each rate.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_domestic_standard: [1_000, 0, 0]
+    firm_adt_passengers_domestic_premium: [0, 1_000, 0]
+    firm_adt_passengers_domestic_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £8.52; 1,000 x £17.03; 1,000 x £737.70.
+    scottish_air_departure_tax: [8_520, 17_030, 737_700]
+
+- name: Case 6, 2028-29 band A, each rate.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_a_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_a_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £15.97; 1,000 x £34.07; 1,000 x £737.70.
+    scottish_air_departure_tax: [15_970, 34_070, 737_700]
+
+- name: Case 7, 2028-29 band B, each rate.
+  period: 2028
+  # Values are stored as float32: 1,000 x 259.77 comes out 0.016 low.
+  absolute_error_margin: 0.1
+  input:
+    firm_adt_passengers_band_b_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_b_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_b_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £108.60; 1,000 x £259.77; 1,000 x £5,698.97.
+    scottish_air_departure_tax: [108_600, 259_770, 5_698_970]
+
+- name: Case 8, 2028-29 band C, each rate.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_c_standard: [1_000, 0, 0]
+    firm_adt_passengers_band_c_premium: [0, 1_000, 0]
+    firm_adt_passengers_band_c_special: [0, 0, 1_000]
+  output:
+    # 1,000 x £112.86; 1,000 x £269.36; 1,000 x £5,927.58.
+    scottish_air_departure_tax: [112_860, 269_360, 5_927_580]
+
+- name: Case 9, 2027-28, ten band B passengers at the special rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_b_special: [10]
+  output:
+    # 10 x £1,132.76 = 11,327.60.
+    scottish_air_departure_tax: [11_327.6]
+
+- name: Case 10, 2027-28, passengers in all twelve cells add up.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_domestic_standard: [100]
+    firm_adt_passengers_domestic_premium: [200]
+    firm_adt_passengers_domestic_special: [300]
+    firm_adt_passengers_band_a_standard: [400]
+    firm_adt_passengers_band_a_premium: [500]
+    firm_adt_passengers_band_a_special: [600]
+    firm_adt_passengers_band_b_standard: [700]
+    firm_adt_passengers_band_b_premium: [800]
+    firm_adt_passengers_band_b_special: [900]
+    firm_adt_passengers_band_c_standard: [1_000]
+    firm_adt_passengers_band_c_premium: [1_100]
+    firm_adt_passengers_band_c_special: [1_200]
+  output:
+    # Domestic: 100 x 8.26 + 200 x 16.52 + 300 x 146.63
+    #   = 826 + 3,304 + 43,989 = 48,119.
+    # Band A: 400 x 15.49 + 500 x 33.04 + 600 x 146.63
+    #   = 6,196 + 16,520 + 87,978 = 110,694.
+    # Band B: 700 x 105.33 + 800 x 251.95 + 900 x 1,132.76
+    #   = 73,731 + 201,560 + 1,019,484 = 1,294,775.
+    # Band C: 1,000 x 109.46 + 1,100 x 261.25 + 1,200 x 1,178.20
+    #   = 109,460 + 287,375 + 1,413,840 = 1,810,675.
+    # Total: 48,119 + 110,694 + 1,294,775 + 1,810,675 = 3,264,263.
+    scottish_air_departure_tax: [3_264_263]
+
+- name: Case 11, 2026-27, before the tax starts, inputs supplied give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_domestic_standard: [1_000]
+    firm_adt_passengers_band_a_standard: [1_000]
+    firm_adt_passengers_band_b_special: [10]
+    firm_adt_passengers_band_c_premium: [1_000]
+  output:
+    scottish_air_departure_tax: [0]
+
+- name: Case 12, 2016-17, inputs supplied give 0.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [1_000]
+  output:
+    scottish_air_departure_tax: [0]
+
+- name: Case 13, negative passengers count as 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [-1_000, -1_000]
+    firm_adt_passengers_band_b_standard: [0, 1_000]
+  output:
+    # Firm 1: 0. Firm 2: 0 + 1,000 x £105.33 = 105,330.
+    scottish_air_departure_tax: [0, 105_330]
+
+- name: Case 14, no passengers give 0.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [0]
+  output:
+    scottish_air_departure_tax: [0]
+
+- name: Case 15, the two taxes read separate inputs.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_a_standard: [1_000, 0, 1_000]
+    firm_apd_passengers_band_a_reduced: [0, 1_000, 1_000]
+  output:
+    # Firm 1: air departure tax 1,000 x £15.49 = 15,490; air passenger duty 0.
+    # Firm 2: air passenger duty 1,000 x £15.49 (band A reduced) = 15,490.
+    # Firm 3: each tax on its own input, 15,490 each.
+    scottish_air_departure_tax: [15_490, 0, 15_490]
+    air_passenger_duty: [0, 15_490, 15_490]
+
+- name: Case 16, 2028-29, the special rates differ from air passenger duty.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_adt_passengers_band_c_special: [100]
+    firm_apd_passengers_band_c_higher: [100]
+  output:
+    # Air departure tax 100 x £5,927.58 = 592,758; air passenger duty
+    # 100 x £1,214.78 = 121,478.
+    scottish_air_departure_tax: [592_758]
+    air_passenger_duty: [121_478]

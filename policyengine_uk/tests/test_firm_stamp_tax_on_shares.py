@@ -116,7 +116,7 @@ def test_parameter_and_input(unset):
     # The share of receipts that firms in the table pay is unknown, so there
     # is no receipts series to compare the tax with.
     children = system.parameters.gov.hmrc.stamp_taxes_on_shares.children
-    assert set(children) == {"rate"}
+    assert set(children) == {"rate", "higher_rate"}
     variable = system.variables[INPUT]
     assert variable.entity.key == "firm"
     assert variable.hidden_input

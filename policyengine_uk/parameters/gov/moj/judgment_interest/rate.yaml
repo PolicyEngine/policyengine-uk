@@ -1,0 +1,26 @@
+description: Simple interest runs on an unpaid civil judgment debt at this yearly rate.
+# 8% in England and Wales (Judgments Act 1838 s.17, rate set by SI 1993/564
+# from 1 April 1993), in the Scottish sheriff court (SI 1993/769 from 1 April
+# 1993) and in Northern Ireland (Judgments Enforcement (NI) Order 1981 art 127;
+# nidirect gives 8% with no start date, so the Northern Ireland start is not
+# verified; the UK value is dated from 1 April 1993). Not modelled: in the County Court interest runs only on
+# judgments of £5,000 or more (SI 1991/1184), and in Northern Ireland only on
+# sums above £200; enter only the judgment debts that carry interest.
+values:
+  0000-01-01: 0
+  1993-04-01:
+    value: 0.08
+    metadata:
+      reference:
+        - title: Judgments Act 1838 s.17
+          href: https://www.legislation.gov.uk/ukpga/Vict/1-2/110/section/17
+        - title: Judgment Debts (Rate of Interest) Order 1993 (SI 1993/564)
+          href: https://www.legislation.gov.uk/uksi/1993/564/made
+        - title: Act of Sederunt (Interest in Sheriff Court Decrees or Extracts) 1993 (SI 1993/769)
+          href: https://www.legislation.gov.uk/uksi/1993/769/made
+        - title: nidirect, Enforcing a court order (8% interest)
+          href: https://www.nidirect.gov.uk/articles/enforcing-court-order
+metadata:
+  unit: /1
+  period: year
+  label: Judgment debt interest rate

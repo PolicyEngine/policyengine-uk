@@ -1,0 +1,88 @@
+# LFASS: tapered eligible hectares x grazing multiplier (A 0.167, B 0.333,
+# C 0.667, D 0.8) x enterprise mix (1.0 / 1.35 / 1.7) x rate (A/B or C/D by
+# fragility area), at least £385 if 3 ha or more.
+# Rates: A/B 52.16 / 62.10 / 71.35; C/D 34.12 / 54.51 / 63.00 (standard,
+# fragile mainland, very fragile island).
+- name: Case 1, no land gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [0]
+  output:
+    firm_lfass_receipt: [0]
+
+- name: Case 2, standard area, low cattle share, categories A and C.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [100]
+    firm_lfass_grazing_category_c_hectares: [50]
+    firm_lfass_cattle_livestock_unit_share: [0.05]
+  output:
+    # 150 ha, no taper; mix 1.0.
+    # A: 100 x 0.167 x 52.16 = 871.072. C: 50 x 0.667 x 34.12 = 1,137.902.
+    # Total 2,008.974.
+    firm_lfass_receipt: [2_008.974]
+
+- name: Case 3, the minimum payment and the minimum area.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [10, 2]
+  output:
+    # 10 ha: 10 x 0.167 x 52.16 = 87.11, raised to the £385 minimum.
+    # 2 ha is below the 3 ha minimum, so 0.
+    firm_lfass_receipt: [385, 0]
+
+- name: Case 4, very fragile island, high cattle share, taper above 4,000 ha.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_b_hectares: [5_000]
+    firm_lfass_cattle_livestock_unit_share: [0.6]
+    firm_lfass_fragility_area: [VERY_FRAGILE_ISLAND]
+  output:
+    # Counted: 4,000 + 0.9 x 1,000 = 4,900 ha. Mix 1.7.
+    # 4,900 x 0.333 x 71.35 x 1.7 = 1,631.7 x 71.35 x 1.7
+    # = 116,421.795 x 1.7 = 197,917.0515.
+    firm_lfass_receipt: [197_917.0515]
+
+- name: Case 5, fragile mainland, mid cattle share, taper above 10,000 ha.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_d_hectares: [12_000]
+    firm_lfass_cattle_livestock_unit_share: [0.3]
+    firm_lfass_fragility_area: [FRAGILE_MAINLAND]
+  output:
+    # Counted: 4,000 + 0.9 x 6,000 + 0.75 x 2,000 = 10,900 ha. Mix 1.35.
+    # 10,900 x 0.8 x 54.51 x 1.35 = 8,720 x 54.51 x 1.35
+    # = 475,327.2 x 1.35 = 641,691.72.
+    firm_lfass_receipt: [641_691.72]
+
+- name: Case 6, a cattle share of exactly 10% takes the middle multiplier.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [1_000]
+    firm_lfass_cattle_livestock_unit_share: [0.1]
+  output:
+    # 1,000 x 0.167 x 52.16 x 1.35 = 8,710.72 x 1.35 = 11,759.472.
+    firm_lfass_receipt: [11_759.472]
+
+- name: Case 7, 2027 carries the rates forward (not a forecast).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [1_000]
+  output:
+    # 1,000 x 0.167 x 52.16 = 8,710.72.
+    firm_lfass_receipt: [8_710.72]
+
+- name: Case 8, 2020, before the verified rates.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_lfass_grazing_category_a_hectares: [1_000]
+  output:
+    firm_lfass_receipt: [0]

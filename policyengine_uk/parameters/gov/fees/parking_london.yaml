@@ -1,0 +1,659 @@
+description: "Penalty charges in London for parking, bus lane and moving traffic contraventions."
+metadata:
+  label: "London councils and Transport for London (penalty charges)"
+# Borough levels approved by Mayoral decision MD3328 from 7 April 2025 (band A £160 or
+# £110, band B £140 or £90, bus lane and moving traffic £160); discounted and charge
+# certificate amounts read on council pages. Earlier borough levels are not coded, so
+# years before 2025-26 read 0. TfL red routes have been £160 since 17 January 2022.
+# No 2026 change was found, so the values carry forward, not a forecast. Enter each
+# notice once, at the stage it was paid. Rows cover a firm based anywhere in the UK.
+band_a_higher_full:
+  description: "A band A higher-level parking penalty charge notice, paid in full."
+  metadata:
+    label: "London borough parking, band A higher level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A higher-level parking notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A higher level, paid in full in force"
+  amount:
+    description: "London borough parking, band A higher level, paid in full."
+    values:
+      2025-04-07:
+        value: 160
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A higher level, paid in full"
+band_a_higher_discounted:
+  description: "A band A higher-level parking penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "London borough parking, band A higher level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A higher-level parking notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A higher level, paid at the discount in force"
+  amount:
+    description: "London borough parking, band A higher level, paid at the discount."
+    values:
+      2025-04-07:
+        value: 80
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A higher level, paid at the discount"
+band_a_higher_after_charge_certificate:
+  description: "A band A higher-level parking penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "London borough parking, band A higher level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A higher-level parking notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A higher level, paid after a charge certificate in force"
+  amount:
+    description: "London borough parking, band A higher level, paid after a charge certificate."
+    values:
+      2025-04-07:
+        value: 240
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A higher level, paid after a charge certificate"
+band_a_lower_full:
+  description: "A band A lower-level parking penalty charge notice, paid in full."
+  metadata:
+    label: "London borough parking, band A lower level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A lower-level parking notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A lower level, paid in full in force"
+  amount:
+    description: "London borough parking, band A lower level, paid in full."
+    values:
+      2025-04-07:
+        value: 110
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A lower level, paid in full"
+band_a_lower_discounted:
+  description: "A band A lower-level parking penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "London borough parking, band A lower level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A lower-level parking notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A lower level, paid at the discount in force"
+  amount:
+    description: "London borough parking, band A lower level, paid at the discount."
+    values:
+      2025-04-07:
+        value: 55
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A lower level, paid at the discount"
+band_a_lower_after_charge_certificate:
+  description: "A band A lower-level parking penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "London borough parking, band A lower level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band A lower-level parking notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band A lower level, paid after a charge certificate in force"
+  amount:
+    description: "London borough parking, band A lower level, paid after a charge certificate."
+    values:
+      2025-04-07:
+        value: 165
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band A lower level, paid after a charge certificate"
+band_b_higher_full:
+  description: "A band B higher-level parking penalty charge notice, paid in full."
+  metadata:
+    label: "London borough parking, band B higher level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B higher-level parking notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B higher level, paid in full in force"
+  amount:
+    description: "London borough parking, band B higher level, paid in full."
+    values:
+      2025-04-07:
+        value: 140
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B higher level, paid in full"
+band_b_higher_discounted:
+  description: "A band B higher-level parking penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "London borough parking, band B higher level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B higher-level parking notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B higher level, paid at the discount in force"
+  amount:
+    description: "London borough parking, band B higher level, paid at the discount."
+    values:
+      2025-04-07:
+        value: 70
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B higher level, paid at the discount"
+band_b_higher_after_charge_certificate:
+  description: "A band B higher-level parking penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "London borough parking, band B higher level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B higher-level parking notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B higher level, paid after a charge certificate in force"
+  amount:
+    description: "London borough parking, band B higher level, paid after a charge certificate."
+    values:
+      2025-04-07:
+        value: 210
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B higher level, paid after a charge certificate"
+band_b_lower_full:
+  description: "A band B lower-level parking penalty charge notice, paid in full."
+  metadata:
+    label: "London borough parking, band B lower level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B lower-level parking notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B lower level, paid in full in force"
+  amount:
+    description: "London borough parking, band B lower level, paid in full."
+    values:
+      2025-04-07:
+        value: 90
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B lower level, paid in full"
+band_b_lower_discounted:
+  description: "A band B lower-level parking penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "London borough parking, band B lower level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B lower-level parking notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B lower level, paid at the discount in force"
+  amount:
+    description: "London borough parking, band B lower level, paid at the discount."
+    values:
+      2025-04-07:
+        value: 45
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B lower level, paid at the discount"
+band_b_lower_after_charge_certificate:
+  description: "A band B lower-level parking penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "London borough parking, band B lower level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London band B lower-level parking notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough parking, band B lower level, paid after a charge certificate in force"
+  amount:
+    description: "London borough parking, band B lower level, paid after a charge certificate."
+    values:
+      2025-04-07:
+        value: 135
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough parking, band B lower level, paid after a charge certificate"
+bus_lane_and_moving_traffic_full:
+  description: "A bus lane and moving traffic penalty charge notice, paid in full."
+  metadata:
+    label: "London borough bus lane and moving traffic, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London bus lane and moving traffic notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough bus lane and moving traffic, paid in full in force"
+  amount:
+    description: "London borough bus lane and moving traffic, paid in full."
+    values:
+      2025-04-07:
+        value: 160
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London borough bus lane and moving traffic, paid in full"
+bus_lane_and_moving_traffic_discounted:
+  description: "A bus lane and moving traffic penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "London borough bus lane and moving traffic, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London bus lane and moving traffic notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough bus lane and moving traffic, paid at the discount in force"
+  amount:
+    description: "London borough bus lane and moving traffic, paid at the discount."
+    values:
+      2025-04-07:
+        value: 80
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough bus lane and moving traffic, paid at the discount"
+bus_lane_and_moving_traffic_after_charge_certificate:
+  description: "A bus lane and moving traffic penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "London borough bus lane and moving traffic, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London bus lane and moving traffic notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London borough bus lane and moving traffic, paid after a charge certificate in force"
+  amount:
+    description: "London borough bus lane and moving traffic, paid after a charge certificate."
+    values:
+      2025-04-07:
+        value: 240
+        metadata:
+          reference:
+            - title: "Wandsworth Council, PCN charges (updated 6 Oct 2025): 50% discount within 14 days, +50% on charge certificate"
+              href: https://www.wandsworth.gov.uk/parking/pcns-and-parking-fines/pcn-charges/
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+            - title: "Mayor of London decision MD3328 para 1.10: the 50% discount and the 50% rise after a charge certificate apply across London"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+    metadata:
+      unit: currency-GBP
+      label: "London borough bus lane and moving traffic, paid after a charge certificate"
+tfl_red_route_full:
+  description: "A TfL red route penalty charge notice, paid in full."
+  metadata:
+    label: "Transport for London red route, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Transport for London
+      nations: UK
+      units:
+        input:
+          label: "London TfL red route notices, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-01-17: true
+    metadata:
+      unit: bool
+      label: "Transport for London red route, paid in full in force"
+  amount:
+    description: "Transport for London red route, paid in full."
+    values:
+      2022-01-17:
+        value: 160
+        metadata:
+          reference:
+            - title: "TfL, Red routes (page read 22 Dec 2026); MD2913; TfL press release 10 Jan 2022"
+              href: https://tfl.gov.uk/modes/driving/red-routes
+            - title: "TfL press release, January 2022: red route penalty charges rise to £160 from 17 January 2022"
+              href: https://tfl.gov.uk/info-for/media/press-releases/2022/january/tfl-set-to-increase-fines-for-contraventions-on-london-s-red-routes
+    metadata:
+      unit: currency-GBP
+      label: "Transport for London red route, paid in full"
+tfl_red_route_discounted:
+  description: "A TfL red route penalty charge notice, paid at the 50% discount within 14 days."
+  metadata:
+    label: "Transport for London red route, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Transport for London
+      nations: UK
+      units:
+        input:
+          label: "London TfL red route notices, paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-01-17: true
+    metadata:
+      unit: bool
+      label: "Transport for London red route, paid at the discount in force"
+  amount:
+    description: "Transport for London red route, paid at the discount."
+    values:
+      2022-01-17:
+        value: 80
+        metadata:
+          reference:
+            - title: "TfL, Red routes"
+              href: https://tfl.gov.uk/modes/driving/red-routes
+            - title: "TfL press release, January 2022: red route penalty charges rise to £160 from 17 January 2022"
+              href: https://tfl.gov.uk/info-for/media/press-releases/2022/january/tfl-set-to-increase-fines-for-contraventions-on-london-s-red-routes
+    metadata:
+      unit: currency-GBP
+      label: "Transport for London red route, paid at the discount"
+tfl_red_route_after_charge_certificate:
+  description: "A TfL red route penalty charge notice, paid after a charge certificate (50% more)."
+  metadata:
+    label: "Transport for London red route, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Transport for London
+      nations: UK
+      units:
+        input:
+          label: "London TfL red route notices, paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-01-17: true
+    metadata:
+      unit: bool
+      label: "Transport for London red route, paid after a charge certificate in force"
+  amount:
+    description: "Transport for London red route, paid after a charge certificate."
+    values:
+      2022-01-17:
+        value: 240
+        metadata:
+          reference:
+            - title: "TfL, PCN enforcement process (bus lane, stage 5)"
+              href: https://tfl.gov.uk/modes/driving/red-routes/penalty-charge-notices/enforcement-process
+            - title: "TfL press release, January 2022: red route penalty charges rise to £160 from 17 January 2022"
+              href: https://tfl.gov.uk/info-for/media/press-releases/2022/january/tfl-set-to-increase-fines-for-contraventions-on-london-s-red-routes
+    metadata:
+      unit: currency-GBP
+      label: "Transport for London red route, paid after a charge certificate"

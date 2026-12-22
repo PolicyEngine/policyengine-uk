@@ -11,7 +11,12 @@ class firm_ccl_lpg_kg(Variable):
         "liquid state in taxable supplies to the firm in the year, for heating,"
         " lighting or power (Finance Act 2000 Sch. 6 para. 42). Road fuel LPG "
         "bears fuel duty instead and is firm_lpg_kg; LPG used to generate "
-        "electricity is firm_cps_lpg_kg. Defaults to 0."
+        "electricity is firm_cps_lpg_kg. Exempt and excluded supplies are left out; give those used in "
+        "transport, mineralogical or metallurgical processes or other "
+        "than as fuel in firm_ccl_exempt_lpg_kg (a memo line only), "
+        "and supplies to facilities in a climate change agreement, for "
+        "a firm without the flag, in firm_ccl_reduced_rate_lpg_kg. "
+        "Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

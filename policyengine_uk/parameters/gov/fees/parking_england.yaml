@@ -1,0 +1,405 @@
+description: "Penalty charges councils in England outside London set for parking and bus lane contraventions under civil enforcement."
+metadata:
+  label: "Councils in England outside London (parking penalty charges)"
+# Civil Enforcement of Road Traffic Contraventions (Approved Devices, Charging Guidelines
+# and General Provisions) (England) Regulations 2022 (SI 2022/71) Sch 3, from 31 May 2022:
+# the higher or lower level in band 1 or band 2, set by the council. The discount for
+# paying within 14 days is 50%, and the charge rises by 50% after a charge certificate.
+# Enter each notice once, at the stage it was paid. Rows cover a firm based anywhere in
+# the UK whose vehicle got the notice in England outside London.
+band_1_higher_full:
+  description: "A band 1 higher-level penalty charge notice paid in full."
+  metadata:
+    label: "England parking band 1, higher level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 higher-level penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, higher level, paid in full in force"
+  amount:
+    description: "England parking band 1, higher level, paid in full."
+    values:
+      2022-05-31:
+        value: 60
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, higher level, paid in full"
+band_1_higher_discounted:
+  description: "A band 1 higher-level penalty charge notice paid at the discount."
+  metadata:
+    label: "England parking band 1, higher level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 higher-level penalty charge notices paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, higher level, paid at the discount in force"
+  amount:
+    description: "England parking band 1, higher level, paid at the discount."
+    values:
+      2022-05-31:
+        value: 30
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, higher level, paid at the discount"
+band_1_higher_after_charge_certificate:
+  description: "A band 1 higher-level penalty charge notice paid after a charge certificate."
+  metadata:
+    label: "England parking band 1, higher level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 higher-level penalty charge notices paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, higher level, paid after a charge certificate in force"
+  amount:
+    description: "England parking band 1, higher level, paid after a charge certificate."
+    values:
+      2022-05-31:
+        value: 90
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, higher level, paid after a charge certificate"
+band_1_lower_full:
+  description: "A band 1 lower-level penalty charge notice paid in full."
+  metadata:
+    label: "England parking band 1, lower level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 lower-level penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, lower level, paid in full in force"
+  amount:
+    description: "England parking band 1, lower level, paid in full."
+    values:
+      2022-05-31:
+        value: 40
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, lower level, paid in full"
+band_1_lower_discounted:
+  description: "A band 1 lower-level penalty charge notice paid at the discount."
+  metadata:
+    label: "England parking band 1, lower level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 lower-level penalty charge notices paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, lower level, paid at the discount in force"
+  amount:
+    description: "England parking band 1, lower level, paid at the discount."
+    values:
+      2022-05-31:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, lower level, paid at the discount"
+band_1_lower_after_charge_certificate:
+  description: "A band 1 lower-level penalty charge notice paid after a charge certificate."
+  metadata:
+    label: "England parking band 1, lower level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 1 lower-level penalty charge notices paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 1, lower level, paid after a charge certificate in force"
+  amount:
+    description: "England parking band 1, lower level, paid after a charge certificate."
+    values:
+      2022-05-31:
+        value: 60
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 1, lower level, paid after a charge certificate"
+band_2_higher_full:
+  description: "A band 2 higher-level penalty charge notice paid in full."
+  metadata:
+    label: "England parking band 2, higher level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 higher-level penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, higher level, paid in full in force"
+  amount:
+    description: "England parking band 2, higher level, paid in full."
+    values:
+      2022-05-31:
+        value: 70
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, higher level, paid in full"
+band_2_higher_discounted:
+  description: "A band 2 higher-level penalty charge notice paid at the discount."
+  metadata:
+    label: "England parking band 2, higher level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 higher-level penalty charge notices paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, higher level, paid at the discount in force"
+  amount:
+    description: "England parking band 2, higher level, paid at the discount."
+    values:
+      2022-05-31:
+        value: 35
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, higher level, paid at the discount"
+band_2_higher_after_charge_certificate:
+  description: "A band 2 higher-level penalty charge notice paid after a charge certificate."
+  metadata:
+    label: "England parking band 2, higher level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 higher-level penalty charge notices paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, higher level, paid after a charge certificate in force"
+  amount:
+    description: "England parking band 2, higher level, paid after a charge certificate."
+    values:
+      2022-05-31:
+        value: 105
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, higher level, paid after a charge certificate"
+band_2_lower_full:
+  description: "A band 2 lower-level penalty charge notice paid in full."
+  metadata:
+    label: "England parking band 2, lower level, paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 lower-level penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, lower level, paid in full in force"
+  amount:
+    description: "England parking band 2, lower level, paid in full."
+    values:
+      2022-05-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, lower level, paid in full"
+band_2_lower_discounted:
+  description: "A band 2 lower-level penalty charge notice paid at the discount."
+  metadata:
+    label: "England parking band 2, lower level, paid at the discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 lower-level penalty charge notices paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, lower level, paid at the discount in force"
+  amount:
+    description: "England parking band 2, lower level, paid at the discount."
+    values:
+      2022-05-31:
+        value: 25
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, lower level, paid at the discount"
+band_2_lower_after_charge_certificate:
+  description: "A band 2 lower-level penalty charge notice paid after a charge certificate."
+  metadata:
+    label: "England parking band 2, lower level, paid after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Band 2 lower-level penalty charge notices paid after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "England parking band 2, lower level, paid after a charge certificate in force"
+  amount:
+    description: "England parking band 2, lower level, paid after a charge certificate."
+    values:
+      2022-05-31:
+        value: 75
+        metadata:
+          reference:
+            - title: "SI 2022/71 Sch 3 Part 1 Table 1"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "England parking band 2, lower level, paid after a charge certificate"

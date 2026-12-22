@@ -1,0 +1,132 @@
+# Home loss and basic loss payments, the artist's resale right, Northern
+# Ireland tenancy compensation, employment penalties, rail and broadband
+# compensation, and the receiving-side memos.
+
+- name: Case 1, home loss payments in England and Wales.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_loss_payments__england_other_occupier: [2]
+    firm_fee_units__home_loss_payments__england_owner_rate: [200_000]
+    firm_fee_units__home_loss_payments__wales_owner_maximum: [1]
+  output:
+    # 2 x 8,100 + 10% x 200,000 + 82,000 = 118,200.
+    firm_fee_body__home_loss_payments: [118_200]
+    firm_penalties_and_awards: [118_200]
+
+- name: Case 2, basic loss payments paid, both sets of figures, and the occupier's amount supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__loss_payments__basic_england: [400_000]
+    firm_fee_units__loss_payments__basic_england_cap: [1]
+    firm_fee_units__loss_payments__basic_earlier: [100_000]
+    firm_occupiers_loss_payments_paid: [3_000]
+  output:
+    # 2.5% x 400,000 + 25,000 + 7.5% x 100,000 + 3,000 = 45,500.
+    firm_fee_body__loss_payments: [45_500]
+
+- name: Case 3, the English 2.5% figures are not read before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__loss_payments__basic_england: [400_000]
+    firm_fee_units__loss_payments__basic_earlier: [100_000]
+  output:
+    firm_fee_body__loss_payments: [7_500]
+
+- name: Case 4, artist's resale right on price slices.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # One sale at £2,500,000: the slices up to £2,000,000 give the £12,500 cap.
+    firm_fee_units__artists_resale_right__band_up_to_50000: [50_000]
+    firm_fee_units__artists_resale_right__band_50000_to_200000: [150_000]
+    firm_fee_units__artists_resale_right__band_200000_to_350000: [150_000]
+    firm_fee_units__artists_resale_right__band_350000_to_500000: [150_000]
+    firm_fee_units__artists_resale_right__band_500000_to_2000000: [1_500_000]
+  output:
+    firm_fee_body__artists_resale_right: [12_500]
+
+- name: Case 5, NI business tenancy compensation uses one multiplier.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__business_tenancies_ni__compensation_over_15_years: [10_000]
+  output:
+    firm_fee_body__business_tenancies_ni: [12_600]
+
+- name: Case 6, minimum wage and unpaid award penalties.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_minimum_wage_penalty_arrears_paid_promptly: [1_000]
+    firm_minimum_wage_penalty_arrears_paid_later: [500]
+    firm_minimum_wage_penalty_minimum_notices_paid_later: [1]
+    firm_unpaid_award_sums_under_200_penalised_later: [1]
+    firm_unpaid_award_sums_200_to_10000_penalised_promptly: [4_000]
+    firm_unpaid_award_sums_over_10000_penalised_later: [1]
+  output:
+    # 2 x 500 + 100 + 0.5 x 2 x 1,000 = 2,100.
+    firm_minimum_wage_penalty: [2_100]
+    # 100 + 5,000 + 0.5 x 50% x 4,000 = 6,100.
+    firm_unpaid_tribunal_award_penalty: [6_100]
+    firm_fee_body__employment_penalties: [8_200]
+
+- name: Case 7, employment penalties are 0 before April 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_minimum_wage_penalty_arrears_paid_later: [500]
+    firm_minimum_wage_penalty_minimum_notices_paid_later: [1]
+    firm_unpaid_award_sums_under_200_penalised_later: [1]
+  output:
+    firm_minimum_wage_penalty: [0]
+    firm_unpaid_tribunal_award_penalty: [0]
+
+- name: Case 8, rail compensation, legal minimum and supplied Delay Repay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rail_passenger_compensation__international_120_minutes_plus: [1_000]
+    firm_rail_delay_compensation_paid: [2_000]
+  output:
+    firm_fee_body__rail_passenger_compensation: [2_500]
+
+- name: Case 9, broadband compensation applies only to signatories, from 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_automatic_compensation_signatory: [true, false]
+    firm_fee_units__broadband_automatic_compensation__loss_of_service: [10, 10]
+    firm_fee_units__broadband_automatic_compensation__missed_appointment: [1, 1]
+  output:
+    firm_fee_body__broadband_automatic_compensation: [135.71, 0]
+
+- name: Case 10, broadband compensation is 0 before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_automatic_compensation_signatory: [true]
+    firm_fee_units__broadband_automatic_compensation__loss_of_service: [10]
+  output:
+    firm_fee_body__broadband_automatic_compensation: [0]
+
+- name: Case 11, receiving-side memos are in no total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_basic_loss_interest_value_received_england: [400_000]
+    firm_basic_loss_large_interests_received_earlier: [1]
+    firm_occupiers_loss_payments_received: [1_000]
+    firm_business_tenancy_compensation_base_received_14_years: [10_000]
+    firm_ni_business_tenancy_compensation_base_received_up_to_5_years: [10_000]
+    firm_farm_disturbance_rent_received_additional: [5_000]
+  output:
+    firm_basic_loss_payment_received: [85_000]
+    firm_business_tenancy_compensation_received: [20_000]
+    firm_ni_business_tenancy_compensation_received: [3_100]
+    firm_farm_disturbance_compensation_received: [20_000]
+    firm_penalties_and_awards: [0]
+    firm_support_received: [0]
+    firm_public_service_income: [0]

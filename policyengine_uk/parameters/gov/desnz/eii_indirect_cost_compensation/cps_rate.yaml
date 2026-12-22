@@ -1,0 +1,23 @@
+description: The government applies this Carbon Price Support rate per tonne of CO2 (Rt) under the EII indirect cost compensation program.
+# Rt: the Carbon Price Support rate set by HM Treasury, which the guidance
+# says is 'currently set at £18/tCO2'. The guidance gives no dates for it, so
+# it is dated with Ct and Pt from 1 April 2026, the year the page covers;
+# earlier years stay 0 (not verified here). Later years carry £18 forward,
+# not a forecast. The model's per-fuel CPS rates under
+# gov.hmrc.climate_change_levy.carbon_price_support are charges in other
+# units, so they are not reused.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 18
+    metadata:
+      reference:
+        - title: "Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+          href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants
+metadata:
+  unit: currency-GBP
+  period: year
+  label: EII compensation Carbon Price Support rate (Rt)
+  reference:
+    - title: "Compensation for the indirect costs of the UK ETS and the CPS mechanism: guidance for applicants (updated 16 December 2026)"
+      href: https://www.gov.uk/government/publications/uk-emissions-trading-scheme-and-carbon-price-support-apply-for-compensation/compensation-for-the-indirect-costs-of-the-uk-ets-and-the-cps-mechanism-guidance-for-applicants

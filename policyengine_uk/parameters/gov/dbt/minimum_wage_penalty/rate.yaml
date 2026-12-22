@@ -1,0 +1,22 @@
+description: "The penalty as a share of the arrears in a notice of underpayment."
+# National Minimum Wage Act 1998 s.19A until 6 April 2026; Employment Rights Act 2025
+# ss.107 and 108 from 7 April 2026, with the same amounts.
+# The 200% rate is first read from 1 April 2016, so earlier years read 0.
+values:
+  0000-01-01: 0
+  2016-04-01:
+    value: 2.0
+    metadata:
+      reference:
+        - title: "National Minimum Wage Act 1998 s.19A (version before omission)"
+          href: https://www.legislation.gov.uk/ukpga/1998/39/section/19A/2026-04-06
+  2026-04-07:
+    value: 2.0
+    metadata:
+      reference:
+        - title: "Employment Rights Act 2025 s.107"
+          href: https://www.legislation.gov.uk/ukpga/2025/36/section/107
+metadata:
+  unit: /1
+  period: year
+  label: Minimum wage penalty rate

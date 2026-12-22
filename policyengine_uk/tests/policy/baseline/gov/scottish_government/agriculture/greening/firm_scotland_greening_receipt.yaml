@@ -1,0 +1,50 @@
+# Scotland greening: eligible hectares by payment region times the region's
+# rate. 2025: 75.79 / 12.82 / 4.30. 2026: 75.78 / 12.81 / 4.30.
+- name: Case 1, no land gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [0]
+  output:
+    firm_scotland_greening_receipt: [0]
+
+- name: Case 2, 2025 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+    firm_scotland_bps_region_2_hectares: [200]
+    firm_scotland_bps_region_3_hectares: [500]
+  output:
+    # 100 x 75.79 + 200 x 12.82 + 500 x 4.30 = 7,579 + 2,564 + 2,150
+    # = 12,293.
+    firm_scotland_greening_receipt: [12_293]
+
+- name: Case 3, 2026 rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+    firm_scotland_bps_region_2_hectares: [200]
+    firm_scotland_bps_region_3_hectares: [500]
+  output:
+    # 100 x 75.78 + 200 x 12.81 + 500 x 4.30 = 7,578 + 2,562 + 2,150
+    # = 12,290.
+    firm_scotland_greening_receipt: [12_290]
+
+- name: Case 4, 2027 carries the 2026 rates forward (not a forecast).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_2_hectares: [100]
+  output:
+    # 100 x 12.81 = 1,281.
+    firm_scotland_greening_receipt: [1_281]
+
+- name: Case 5, 2024, before the verified rates.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+  output:
+    firm_scotland_greening_receipt: [0]

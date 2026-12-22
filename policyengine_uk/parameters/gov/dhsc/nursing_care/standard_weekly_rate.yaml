@@ -1,0 +1,20 @@
+description: The standard weekly NHS-funded nursing care rate per resident.
+# The 2025-26 value is as stated on the 2026 announcement. Earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 254.06
+    metadata:
+      reference:
+        - title: "Better community care thanks to nursing funding boost (DHSC news, 9 March 2026)"
+          href: https://www.gov.uk/government/news/better-community-care-thanks-to-nursing-funding-boost
+  2026-04-01:
+    value: 267.68
+    metadata:
+      reference:
+        - title: "Better community care thanks to nursing funding boost (DHSC news, 9 March 2026)"
+          href: https://www.gov.uk/government/news/better-community-care-thanks-to-nursing-funding-boost
+metadata:
+  unit: currency-GBP
+  period: year
+  label: NHS-funded nursing care, standard rate

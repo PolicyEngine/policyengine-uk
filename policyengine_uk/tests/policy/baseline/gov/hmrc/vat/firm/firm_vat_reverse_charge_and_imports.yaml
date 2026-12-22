@@ -1,0 +1,121 @@
+# Reverse charge on services from abroad (VATA 1994 s.8; Notice 741A section
+# 5) and import VAT (s.1(1)(c), s.21). Both are input tax recovered under the
+# partial exemption rules; the reverse charge is also output tax and import
+# VAT is paid at the border or on the return. 2025: VAT 20% and 5%.
+
+- name: Case 1, the reverse charge costs a fully taxable firm nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 200_000
+    firm_input_vat: 10_000
+    firm_reverse_charge_services: 50_000
+  output:
+    # 50,000 * 0.2 = 10,000
+    firm_reverse_charge_vat: 10_000
+    # 10,000 + 10,000 = 20,000
+    firm_vat_input_tax: 20_000
+    firm_recoverable_input_vat: 20_000
+    # 40,000 + 10,000 - 20,000 = 30,000, as without the services
+    firm_vat: 30_000
+
+- name: Case 2, a partly exempt firm bears part of the reverse charge.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_exempt_supplies: 50_000
+    firm_input_vat: 20_000
+    firm_reverse_charge_services: 50_000
+    firm_applies_partial_exemption_de_minimis: false
+  output:
+    # The services stay out of the proportion: 150,000 / 200,000 = 0.75
+    firm_partial_exemption_recovery_share: 0.75
+    # (20,000 + 10,000) * 0.75 = 22,500
+    firm_recoverable_input_vat: 22_500
+    # 30,000 + 10,000 - 22,500 = 17,500 (15,000 without the services)
+    firm_vat: 17_500
+
+- name: Case 3, reverse charge services count towards registration.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_reverse_charge_services: 45_000
+  output:
+    # 50,000 + 45,000 = 95,000 > 90,000
+    firm_vat_registration_turnover: 95_000
+    firm_vat_registered: true
+    # 10,000 + 9,000 - 9,000 = 10,000
+    firm_vat: 10_000
+
+- name: Case 4, below the threshold with services, the firm is not registered.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_reverse_charge_services: 40_000
+  output:
+    # 50,000 + 40,000 = 90,000, not more than 90,000
+    firm_vat_registered: false
+    firm_vat: 0
+
+- name: Case 5, import VAT nets out for a fully taxable registered firm.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 200_000
+    firm_input_vat: 10_000
+    firm_imports_standard_rated: 100_000
+  output:
+    # 100,000 * 0.2 = 20,000
+    firm_import_vat: 20_000
+    # 40,000 - (10,000 + 20,000) = 10,000 on the return
+    firm_vat_normal_liability: 10_000
+    # 10,000 + 20,000 import VAT = 30,000, as without the imports
+    firm_vat_liability_if_registered: 30_000
+    firm_vat: 30_000
+
+- name: Case 6, an unregistered importer pays import VAT.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_imports_standard_rated: 20_000
+    firm_imports_reduced_rated: 10_000
+  output:
+    # 20,000 * 0.2 + 10,000 * 0.05 = 4,000 + 500 = 4,500
+    firm_import_vat: 4_500
+    firm_vat_registered: false
+    firm_vat: 4_500
+    # If registered: 10,000 - 4,500 recovered + 4,500 paid = 10,000
+    firm_vat_liability_if_registered: 10_000
+
+- name: Case 7, a flat rate member does not recover import VAT.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+    firm_imports_standard_rated: 10_000
+  output:
+    # 120,000 * 0.12 = 14,400
+    firm_vat_flat_rate_liability: 14_400
+    # 14,400 + 10,000 * 0.2 = 16,400
+    firm_vat_liability_if_registered: 16_400
+    firm_vat: 16_400
+
+- name: Case 8, a partly exempt importer recovers part of import VAT.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_exempt_supplies: 50_000
+    firm_input_vat: 20_000
+    firm_imports_standard_rated: 50_000
+    firm_applies_partial_exemption_de_minimis: false
+  output:
+    # (20,000 + 10,000) * 0.75 = 22,500
+    firm_recoverable_input_vat: 22_500
+    # 30,000 - 22,500 = 7,500; plus import VAT 10,000 = 17,500
+    firm_vat: 17_500

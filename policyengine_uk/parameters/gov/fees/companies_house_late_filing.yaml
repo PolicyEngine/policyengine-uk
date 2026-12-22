@@ -1,0 +1,270 @@
+description: "Penalties for filing company accounts late at Companies House."
+metadata:
+  label: "Companies House (late filing penalties)"
+# Companies Act 2006 s.453 and SI 2008/497 reg 4, unchanged since 1 February 2009. The
+# penalty doubles where the previous year's accounts were also late: count such a filing
+# twice. Rows cover companies anywhere in the UK.
+private_up_to_1_month:
+  description: "The late filing penalty for a private company filing its accounts up to 1 month late."
+  metadata:
+    label: "Late accounts, private company, up to 1 month late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed up to 1 month late by a private company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, private company, up to 1 month late in force"
+  amount:
+    description: "Late accounts, private company, up to 1 month late."
+    values:
+      2009-02-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, private company, up to 1 month late"
+private_1_to_3_months:
+  description: "The late filing penalty for a private company filing its accounts 1 to 3 months late."
+  metadata:
+    label: "Late accounts, private company, 1 to 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed 1 to 3 months late by a private company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, private company, 1 to 3 months late in force"
+  amount:
+    description: "Late accounts, private company, 1 to 3 months late."
+    values:
+      2009-02-01:
+        value: 375
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, private company, 1 to 3 months late"
+private_3_to_6_months:
+  description: "The late filing penalty for a private company filing its accounts 3 to 6 months late."
+  metadata:
+    label: "Late accounts, private company, 3 to 6 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed 3 to 6 months late by a private company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, private company, 3 to 6 months late in force"
+  amount:
+    description: "Late accounts, private company, 3 to 6 months late."
+    values:
+      2009-02-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, private company, 3 to 6 months late"
+private_over_6_months:
+  description: "The late filing penalty for a private company filing its accounts more than 6 months late."
+  metadata:
+    label: "Late accounts, private company, more than 6 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed more than 6 months late by a private company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, private company, more than 6 months late in force"
+  amount:
+    description: "Late accounts, private company, more than 6 months late."
+    values:
+      2009-02-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, private company, more than 6 months late"
+public_up_to_1_month:
+  description: "The late filing penalty for a public company filing its accounts up to 1 month late."
+  metadata:
+    label: "Late accounts, public company, up to 1 month late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed up to 1 month late by a public company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, public company, up to 1 month late in force"
+  amount:
+    description: "Late accounts, public company, up to 1 month late."
+    values:
+      2009-02-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, public company, up to 1 month late"
+public_1_to_3_months:
+  description: "The late filing penalty for a public company filing its accounts 1 to 3 months late."
+  metadata:
+    label: "Late accounts, public company, 1 to 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed 1 to 3 months late by a public company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, public company, 1 to 3 months late in force"
+  amount:
+    description: "Late accounts, public company, 1 to 3 months late."
+    values:
+      2009-02-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, public company, 1 to 3 months late"
+public_3_to_6_months:
+  description: "The late filing penalty for a public company filing its accounts 3 to 6 months late."
+  metadata:
+    label: "Late accounts, public company, 3 to 6 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed 3 to 6 months late by a public company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, public company, 3 to 6 months late in force"
+  amount:
+    description: "Late accounts, public company, 3 to 6 months late."
+    values:
+      2009-02-01:
+        value: 3000
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, public company, 3 to 6 months late"
+public_over_6_months:
+  description: "The late filing penalty for a public company filing its accounts more than 6 months late."
+  metadata:
+    label: "Late accounts, public company, more than 6 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The Registrar of Companies
+      nations: UK
+      units:
+        input:
+          label: "Accounts filed more than 6 months late by a public company (count a doubled penalty twice)"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-02-01: true
+    metadata:
+      unit: bool
+      label: "Late accounts, public company, more than 6 months late in force"
+  amount:
+    description: "Late accounts, public company, more than 6 months late."
+    values:
+      2009-02-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2008/497/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Late accounts, public company, more than 6 months late"

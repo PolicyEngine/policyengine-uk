@@ -1,0 +1,15 @@
+description: The most disabled apprentices a business can receive the incentive for.
+# A limit over the life of the offer; applied here as a limit on each year's count.
+# Coded from the day the page was read, 22 December 2026.
+values:
+  0000-01-01: 0
+  2026-12-22:
+    value: 10
+    metadata:
+      reference:
+        - title: "Recruit an apprentice: guidance for employers — Funding and eligibility (Welsh Government)"
+          href: https://www.gov.wales/recruit-apprentice-guidance-employers/funding-and-eligibility
+metadata:
+  unit: /1
+  period: year
+  label: Disabled apprentice incentive, learners per business

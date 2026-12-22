@@ -1,0 +1,86 @@
+# Leaving the flat rate scheme part-way through the year (regs 55M(1)(a) and
+# (b); Notice 733 section 12.2). A continuing member that ceases to be
+# eligible owes the share of the year before leaving at the flat rate and the
+# rest at normal accounting. Default rate 12%; VAT 20%.
+
+- name: Case 1, with the share at its default the member moves to normal accounting.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    # 180,000 + 50,001 = 230,001 > 230,000
+    firm_flat_rate_scheme_eligible: false
+    # 30,000 - 10,000 = 20,000, the old result
+    firm_vat: 20_000
+
+- name: Case 2, a member staying to the end of the year pays the flat rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_flat_rate_share_of_year_before_leaving: 1
+  output:
+    # 230,001 * 0.12 = 27,600.12
+    firm_vat: 27_600.12
+
+- name: Case 3, half the year on the scheme.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_flat_rate_share_of_year_before_leaving: 0.5
+  output:
+    # 0.5 * 27,600.12 + 0.5 * 20,000 = 23,800.06
+    firm_vat: 23_800.06
+
+- name: Case 4, the 30-day test makes a member leave.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_flat_rate_30_day_income_over_limit: true
+    firm_flat_rate_share_of_year_before_leaving: 0.25
+  output:
+    firm_flat_rate_scheme_eligible: false
+    # 0.25 * 14,400 + 0.75 * 20,000 = 3,600 + 15,000 = 18,600
+    firm_vat: 18_600
+
+- name: Case 5, the share does not apply to a firm that was never a member.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 200_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_share_of_year_before_leaving: 0.5
+  output:
+    # Joining test: 200,000 > 150,000
+    firm_flat_rate_scheme_eligible: false
+    firm_vat: 40_000
+
+- name: Case 6, the share is clipped to 1.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_flat_rate_share_of_year_before_leaving: 2
+  output:
+    firm_vat: 27_600.12

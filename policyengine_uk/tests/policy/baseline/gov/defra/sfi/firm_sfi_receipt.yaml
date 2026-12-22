@@ -1,0 +1,58 @@
+# SFI: the SFI26 agreement value capped at £100,000 a year, plus SFI23 and
+# SFI24 payments, which are not capped.
+- name: Case 1, no agreements gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [0]
+  output:
+    firm_sfi_receipt: [0]
+
+- name: Case 2, 2026-27 under and over the SFI26 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [60_000, 140_000]
+    firm_sfi23_and_sfi24_agreement_value: [10_000, 0]
+  output:
+    # min(60,000, 100,000) + 10,000 = 70,000.
+    # min(140,000, 100,000) + 0 = 100,000.
+    firm_sfi_receipt: [70_000, 100_000]
+
+- name: Case 3, SFI23 and SFI24 payments are not capped.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [140_000]
+    firm_sfi23_and_sfi24_agreement_value: [150_000]
+  output:
+    # 100,000 + 150,000 = 250,000.
+    firm_sfi_receipt: [250_000]
+
+- name: Case 4, 2025-26, before SFI26 existed.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [60_000]
+    firm_sfi23_and_sfi24_agreement_value: [10_000]
+  output:
+    # The SFI26 value counts as 0 before 2026: 0 + 10,000 = 10,000.
+    firm_sfi_receipt: [10_000]
+
+- name: Case 5, negative inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [-5_000]
+    firm_sfi23_and_sfi24_agreement_value: [-5_000]
+  output:
+    firm_sfi_receipt: [0]
+
+- name: Case 6, 2027-28 carries the 2026 cap forward, not a forecast.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_sfi26_agreement_value: [140_000]
+  output:
+    # min(140,000, 100,000) = 100,000.
+    firm_sfi_receipt: [100_000]

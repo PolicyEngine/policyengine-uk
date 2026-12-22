@@ -1,0 +1,60 @@
+# Scotland BPS: entitlements by payment region times the region's rate.
+# 2025: 147.22 / 32.45 / 9.42. 2026: 147.31 / 32.40 / 9.44. No reduction
+# (euro threshold, no sterling conversion).
+- name: Case 1, no land gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [0]
+  output:
+    firm_scotland_basic_payment_receipt: [0]
+
+- name: Case 2, 2025 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+    firm_scotland_bps_region_2_hectares: [200]
+    firm_scotland_bps_region_3_hectares: [500]
+  output:
+    # 100 x 147.22 + 200 x 32.45 + 500 x 9.42 = 14,722 + 6,490 + 4,710
+    # = 25,922.
+    firm_scotland_basic_payment_receipt: [25_922]
+
+- name: Case 3, 2026 rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+    firm_scotland_bps_region_2_hectares: [200]
+    firm_scotland_bps_region_3_hectares: [500]
+  output:
+    # 100 x 147.31 + 200 x 32.40 + 500 x 9.44 = 14,731 + 6,480 + 4,720
+    # = 25,931.
+    firm_scotland_basic_payment_receipt: [25_931]
+
+- name: Case 4, 2027 carries the 2026 rates forward (not a forecast).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+  output:
+    # 100 x 147.31 = 14,731.
+    firm_scotland_basic_payment_receipt: [14_731]
+
+- name: Case 5, 2024, before the verified rates.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [100]
+  output:
+    firm_scotland_basic_payment_receipt: [0]
+
+- name: Case 6, a large claim gets no reduction (euro threshold not converted).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_bps_region_1_hectares: [2_000]
+  output:
+    # 2,000 x 147.31 = 294,620, with no reduction above €150,000.
+    firm_scotland_basic_payment_receipt: [294_620]

@@ -1,0 +1,50 @@
+# Stamp duty reserve tax and stamp duty at 1.5% on UK securities transferred to
+# a depositary receipt issuer or a non-electing clearance service (Finance Act
+# 1986 ss.67, 70, 93(4), 96(2)), charged on the liable firm from 2024-25.
+- name: Case 1, a depositary bank receives existing shares to issue receipts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_higher_rate_share_transfers: [10_000_000]
+  output:
+    # 1.5% x 10,000,000 = 150,000 (s.93(4), (8)).
+    firm_stamp_tax_on_shares_higher_rate: [150_000]
+
+- name: Case 2, an issue of new shares into a programme is exempt and left out of the input.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    # £50 million of new shares issued in a capital raising: outside s.93 since
+    # 1 January 2024 (Finance Act 2024 Sch 11), so the input is 0.
+    firm_higher_rate_share_transfers: [0]
+  output:
+    firm_stamp_tax_on_shares_higher_rate: [0]
+
+- name: Case 3, 2023-24 is not modelled.
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    firm_higher_rate_share_transfers: [10_000_000]
+  output:
+    firm_stamp_tax_on_shares_higher_rate: [0]
+
+- name: Case 4, 2024-25, the first year modelled, and a negative input.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_higher_rate_share_transfers: [4_000_000, -1_000_000]
+  output:
+    # 1.5% x 4,000,000 = 60,000; a negative input counts as 0.
+    firm_stamp_tax_on_shares_higher_rate: [60_000, 0]
+
+- name: Case 5, the 0.5% charge on purchases is unaffected.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_higher_rate_share_transfers: [10_000_000, 0]
+    firm_chargeable_share_purchases: [20_000_000, 20_000_000]
+  output:
+    # 1.5% x 10,000,000 = 150,000; 0.
+    firm_stamp_tax_on_shares_higher_rate: [150_000, 0]
+    # 0.5% x 20,000,000 = 100,000 for both firms.
+    firm_stamp_tax_on_shares: [100_000, 100_000]

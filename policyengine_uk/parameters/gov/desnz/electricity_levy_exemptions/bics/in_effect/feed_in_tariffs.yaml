@@ -1,0 +1,18 @@
+description: The Secretary of State applies the British Industrial Competitiveness Scheme exemption to Feed-in Tariffs levelisation under the Feed-in Tariffs program.
+# Feed-in Tariffs (Amendment) (BICS Excluded Electricity) Order 2026, SI
+# 2026/1182, art. 2 deducts BICS excluded electricity from the relevant amount
+# of electricity from FIT year 18. The model takes that as the year from
+# 1 April 2027: Ofgem's reports date scheme year 16 as April 2025 to March 2026,
+# but the licence condition that defines FIT years was not read.
+values:
+  0000-01-01: false
+  2027-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: BICS exemption from Feed-in Tariffs levelisation
+  reference:
+    - title: Feed-in Tariffs (Amendment) (BICS Excluded Electricity) Order 2026, SI 2026/1182
+      href: https://www.legislation.gov.uk/uksi/2026/1182/contents/made
+    - title: Feed-in Tariffs Order 2012 art. 27
+      href: https://www.legislation.gov.uk/uksi/2012/2782/article/27

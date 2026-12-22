@@ -1,0 +1,43 @@
+# Pilot Protein Crop Scheme: £330 per hectare, minimum 0.3 ha, 2026 and
+# 2027 scheme years.
+- name: Case 1, no hectares gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_protein_crop_hectares: [0]
+  output:
+    firm_ni_protein_crop_receipt: [0]
+
+- name: Case 2, 2026, above and below the minimum area.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_protein_crop_hectares: [12.5, 0.3, 0.2]
+  output:
+    # 12.5 x 330 = 4,125; 0.3 x 330 = 99 (at the minimum); 0.2 < 0.3 gives 0.
+    firm_ni_protein_crop_receipt: [4_125, 99, 0]
+
+- name: Case 3, 2027, the last scheme year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_protein_crop_hectares: [10]
+  output:
+    # 10 x 330 = 3,300.
+    firm_ni_protein_crop_receipt: [3_300]
+
+- name: Case 4, 2028, after the pilot ends.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_protein_crop_hectares: [10]
+  output:
+    firm_ni_protein_crop_receipt: [0]
+
+- name: Case 5, 2025, before the rate's verified start.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_protein_crop_hectares: [10]
+  output:
+    firm_ni_protein_crop_receipt: [0]

@@ -1,0 +1,17 @@
+description: "The share of the penalty taken off when it is paid within 14 days."
+# National Minimum Wage Act 1998 s.19A until 6 April 2026; Employment Rights Act 2025
+# ss.107 and 108 from 7 April 2026, with the same amounts.
+values:
+  0000-01-01: 0
+  2009-04-06:
+    value: 0.5
+    metadata:
+      reference:
+        - title: "NMWA 1998 s.19A (to 6.4.2026); ERA 2025 ss.107-108 (from 7.4.2026)"
+          href: https://www.legislation.gov.uk/ukpga/2025/36/section/108
+        - title: "National Minimum Wage Act 1998 s.19A, version at 6 April 2009"
+          href: https://www.legislation.gov.uk/ukpga/1998/39/section/19A/2009-04-06
+metadata:
+  unit: /1
+  period: year
+  label: Minimum wage penalty reduction for prompt payment

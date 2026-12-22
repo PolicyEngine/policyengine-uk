@@ -1,0 +1,85 @@
+description: LFASS multiplies adjusted hectares by this factor according to the cattle share of the business's historic livestock units.
+# 1.0 below 10% cattle (implied by the guidance), 1.35 from 10% to under
+# 50%, and 1.7 at 50% or more.
+# The LFASS full guidance (published 4 February 2026) says rates are the same
+# as 2018 from 2021; rates are provisional and may be cut to fit the yearly
+# budget. Scheme years are calendar years, dated 1 January. Values are
+# verified from 2021, so earlier years stay 0 (not a finding that nothing was
+# paid). The same values apply to 2025 and 2026; nothing is published for
+# 2027, so they are carried forward, not a forecast.
+brackets:
+  - threshold:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    amount:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 1
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+  - threshold:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0.1
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    amount:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 1.35
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+  - threshold:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0.5
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    amount:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 1.7
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: /1
+  period: year
+  label: LFASS enterprise mix multiplier
+  reference:
+    - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+      href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/

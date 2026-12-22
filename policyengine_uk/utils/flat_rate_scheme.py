@@ -57,7 +57,10 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     who stays in above it if next year's income is expected to be at most the
     reg 55M(2) amount. The exception applies only where the expected income
     is supplied or a reform gives it another formula, and never where a
-    reform neutralises it. A firm excluded from the scheme never meets them.
+    reform neutralises it. A firm excluded from the scheme, one whose income
+    in the next 30 days alone was expected to pass the leaving limit (reg
+    55M(1)(b)), and one with sales under the second-hand or tour operators'
+    margin schemes never meet them.
     """
     p = parameters.gov.hmrc.vat.flat_rate
     name = "firm_flat_rate_expected_income_next_year"
@@ -72,7 +75,16 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
         stays,
         firm("firm_vat_taxable_turnover", period) <= p.join_threshold,
     )
-    return within_limits & ~firm("firm_excluded_from_flat_rate_scheme", period)
+    thirty_days = firm("firm_flat_rate_30_day_income_over_limit", period)
+    margin_schemes = (firm("firm_margin_scheme_sales", period) > 0) | (
+        firm("firm_tour_operators_margin_scheme_sales", period) > 0
+    )
+    return (
+        within_limits
+        & ~thirty_days
+        & ~margin_schemes
+        & ~firm("firm_excluded_from_flat_rate_scheme", period)
+    )
 
 
 def limited_cost_trader(firm, period, parameters, flat_rate_turnover):
