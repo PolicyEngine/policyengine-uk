@@ -41,16 +41,17 @@
     firm_region: [WALES, WALES, WALES, WALES, WALES, WALES]
     firm_rateable_value: [6_000, 6_001, 9_000, 11_999, 12_000, 12_001]
   output:
-    # 6,000 x 0.568 = 3,408; share clip((12,000 - 6,000) / 6,000) = 1 -> 0.
-    # 6,001 x 0.568 = 3,408.568; share 5,999 / 6,000
-    #   -> relief 3,407.999905, rates 0.568095.
-    # 9,000 x 0.568 = 5,112; share 0.5 -> relief 2,556.
-    # 11,999 x 0.568 = 6,815.432; share 1 / 6,000 -> relief 1.135905,
-    #   rates 6,814.296095.
+    # Rates payable = bill / E, E = 6,000 / (RV - 6,000) to three decimal
+    # places (WSI 2017/1229 art 11(3)).
+    # 6,000 x 0.568 = 3,408; full relief -> 0.
+    # 6,001 x 0.568 = 3,408.568; E = 6,000 -> rates 0.568095.
+    # 9,000 x 0.568 = 5,112; E = 2 -> relief 2,556.
+    # 11,999 x 0.568 = 6,815.432; E = 6,000 / 5,999 = 1.000167, which is
+    #   1.000 to three places -> no relief.
     # 12,000 x 0.568 = 6,816 and 12,001 x 0.568 = 6,816.568; no relief.
     firm_gross_business_rates: [3_408, 3_408.568, 5_112, 6_815.432, 6_816, 6_816.568]
-    firm_business_rates_reliefs: [3_408, 3_407.999905, 2_556, 1.135905, 0, 0]
-    firm_business_rates: [0, 0.568095, 2_556, 6_814.296095, 6_816, 6_816.568]
+    firm_business_rates_reliefs: [3_408, 3_407.999905, 2_556, 0, 0, 0]
+    firm_business_rates: [0, 0.568095, 2_556, 6_815.432, 6_816, 6_816.568]
 
 - name: Wales SBRR property limit and occupation
   period: 2025
@@ -62,8 +63,10 @@
     firm_property_occupied: [true, true, false]
   output:
     # Gross 9,000 x 0.568 = 5,112. Two properties: relief 50% = 2,556.
-    # Three properties: no SBRR. Unoccupied: no SBRR.
-    firm_business_rates_reliefs: [2_556, 0, 0]
+    # Three properties: no SBRR. Unoccupied: no SBRR, but the empty
+    # property exemption covers 3 of 12 months (WSI 2008/2499 reg 4(a)):
+    # 5,112 x 3/12 = 1,278.
+    firm_business_rates_reliefs: [2_556, 0, 1_278]
 
 - name: Wales 2026-27 standard and higher multipliers
   period: 2026
@@ -185,11 +188,12 @@
     # charity calculation is used: relief 3,408 x 0.8 = 2,726.4, rates 681.6.
     # 9,000 x 0.568 = 5,112. SBRR alone would be 50% (2,556); charity relief
     # 5,112 x 0.8 = 4,089.6, rates 1,022.4.
-    # Unoccupied: no charitable relief or SBRR; empty property relief in
-    # Wales is not modelled, so rates 3,408.
+    # Unoccupied: no charitable relief or SBRR; the empty property
+    # exemption covers 3 of 12 months (WSI 2008/2499 reg 4(a)): 3,408 x 3/12
+    # = 852, rates 2,556.
     firm_charitable_rate_relief: [2_726.4, 4_089.6, 0]
-    firm_business_rates_reliefs: [2_726.4, 4_089.6, 0]
-    firm_business_rates: [681.6, 1_022.4, 3_408]
+    firm_business_rates_reliefs: [2_726.4, 4_089.6, 852]
+    firm_business_rates: [681.6, 1_022.4, 2_556]
 
 - name: Wales small charity in 2023-24, under s.43(5) and (8B)
   period: 2023

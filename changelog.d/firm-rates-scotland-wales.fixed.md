@@ -1,0 +1,1 @@
+Firm business rates: Scotland's 2022-23 Small Business Bonus Scheme now uses its own bands with no taper (SSI 2022/48 reg 3), and its 2022-23 higher property rate starts above £95,000 (reg 5); Welsh small business rates relief now rounds E to three decimal places (WSI 2017/1229 art 11(3)).

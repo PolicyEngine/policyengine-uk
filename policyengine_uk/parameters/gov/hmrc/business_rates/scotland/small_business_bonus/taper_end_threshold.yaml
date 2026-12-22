@@ -1,11 +1,14 @@
-description: Small Business Bonus Scheme relief in Scotland tapers to 0% at this rateable value; single-entry properties must be below it.
+description: Small Business Bonus Scheme relief in Scotland tapers to 0% at this rateable value, and single-entry properties must be below it; in 2022-23, with no taper, properties at or below it got the middle relief rate.
 values:
+  2022-04-01: 18_000
   2023-04-01: 20_000
 metadata:
   label: Scotland SBBS taper end threshold
   unit: currency-GBP
   period: year
   reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2022 (SSI 2022/48), reg 3 (rateable value of £18,000 or less, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/3/made
     - title: SSI 2023/30 reg 3(1)(b) (rateable value of less than £20,000)
       href: https://www.legislation.gov.uk/ssi/2023/30/made
     - title: SSI 2026/68 reg 3(1) (rateable value of less than £20,000)

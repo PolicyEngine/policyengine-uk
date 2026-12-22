@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.firm_business_rates import (
     bills_before_other_reliefs,
     characteristics,
+    scotland_hospitality_reliefs,
     scotland_mandatory_reliefs,
     total_over_properties,
     transitional_bills,
@@ -100,6 +101,7 @@ class firm_special_tax_site_rates_relief(Variable):
         mandatory = scotland_mandatory_reliefs(firm, period, parameters)
         net_bills = max_(
             bills_before_other_reliefs(firm, period, parameters)
+            - scotland_hospitality_reliefs(firm, period, parameters)
             - transitional_bills(firm, period, parameters).small_business_relief,
             0,
         )

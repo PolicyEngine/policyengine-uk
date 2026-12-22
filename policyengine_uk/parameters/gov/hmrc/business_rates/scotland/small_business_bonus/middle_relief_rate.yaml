@@ -1,16 +1,19 @@
-description: Small Business Bonus Scheme relief rate in Scotland at the middle threshold, from which relief tapers to 0% at the taper end.
+description: Small Business Bonus Scheme relief rate in Scotland at the middle threshold, from which relief tapers to 0% at the taper end; in 2022-23, with no taper, the rate for property above the full relief threshold up to the taper end.
 # SSI 2025/38 and SSI 2026/68 reg 3(3) print the £12,001 to £15,000 formula as
 # 100 - 75 x ((15000 - RV) / 3000), without the "1 -" in SSI 2023/30 and SSI
 # 2024/4, an apparent drafting error: read literally, relief would rise with
 # rateable value. The Scottish Government's circular 7/2026 keeps the "1 -",
 # and the model follows it.
 values:
+  2022-04-01: 0.25
   2023-04-01: 0.25
 metadata:
   label: Scotland SBBS middle relief rate
   unit: /1
   period: year
   reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2022 (SSI 2022/48), reg 3 (25% from £15,001 to £18,000, and on each property of £18,000 or less up to a cumulative £35,000, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/3/made
     - title: Scottish Government, Local government finance circular 5/2023, Table 5 (relief 100 - 75 x ... between £12,001 and £15,000; 25 x (20000 - RV) / 5000 between £15,001 and £20,000)
       href: https://www.gov.scot/publications/local-government-finance-circular-5-2023-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme/
     - title: Scottish Government, Local government finance circular 7/2026, Table 3
