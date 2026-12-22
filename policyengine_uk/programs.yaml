@@ -897,7 +897,7 @@ programs:
     variable: firm_carbon_border_adjustment_mechanism
     parameter_prefix: gov.hmrc.carbon_border_adjustment_mechanism
     verified_start_year: 2026
-    notes: Firm-level charge on supplied tonnes of CO2 equivalent embodied in imported aluminium, cement, fertiliser, hydrogen and iron and steel goods at the published quarterly rates (Finance Act 2026 Part 5), less carbon price relief, if the firm's imports are worth £50,000 or more. Charged only on days with published rates, from 1 January 2027 (2026-27 charges 90 days); 2027-28 is 0 until later rates are published. Not in household_tax or gov_tax.
+    notes: Firm-level charge on supplied tonnes of CO2 equivalent embodied in imported aluminium, cement, fertiliser, hydrogen and iron and steel goods at the published quarterly rates (Finance Act 2026 Part 5), less carbon price relief, if the firm's imports are worth £50,000 or more. Charged on every day from 1 January 2027 (2026-27 charges 95 days); the January to March 2027 rates are carried forward to later quarters, not a forecast, until later rates are loaded. Not in household_tax or gov_tax.
 
   - id: scottish_air_departure_tax
     name: Scottish air departure tax
