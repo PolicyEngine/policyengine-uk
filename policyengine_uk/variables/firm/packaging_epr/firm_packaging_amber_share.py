@@ -11,7 +11,8 @@ class firm_packaging_amber_share(Variable):
         "not modelled. Defaults to 0. Packaging the firm has not rated green "
         "or amber is red (firm_packaging_red_share), because packaging it has "
         "not assessed is treated as the least sustainable in its category "
-        "(reg 64(8)). A negative share counts as 0."
+        "(reg 64(8)). A negative share counts as 0. Ignored where "
+        "firm_packaging_red_share is supplied."
     )
     entity = Firm
     definition_period = YEAR

@@ -88,3 +88,17 @@
   output:
     # The 2025-26 standard multiplier, 0.555, without a premium.
     firm_business_rates_multiplier: [0.555]
+
+- name: The supplement's relief share is taken on the bill before other reliefs, which includes the 1p supplement.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON]
+    firm_rateable_value: [100_000]
+    firm_rateable_value_march_2026: [100_000]
+    firm_is_charity: [true]
+  output:
+    # Bill before other reliefs 48,000 + the 1p supplement 1,000 = 49,000;
+    # charitable relief takes 80% of it, so the supplement is cut by 80%:
+    # 2,000 x 0.2 = 400.
+    firm_crossrail_business_rate_supplement: [400]

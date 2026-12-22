@@ -5,7 +5,9 @@ from policyengine_uk.entities import Firm
 class firm_deductible_costs(Variable):
     value_type = float
     entity = Firm
-    label = "Firm deductible modelled costs borne by capital"
+    label = (
+        "Firm deductible modelled costs other than employer National Insurance on pay"
+    )
     documentation = (
         "The modelled taxes and statutory costs a firm deducts in working out "
         "its trading profits (Corporation Tax Act 2009 s.54), other than "

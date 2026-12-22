@@ -16,7 +16,7 @@ class firm_packaging_epr_fee(Variable):
         "fee per tonne, with the red and green shares at the red and green "
         "fees and the rest at the amber (base) fee. Packaging not assessed "
         "belongs in the red share (reg 64(8)); with no shares supplied the "
-        "fee is the amber fee on all tonnes. The tonnes are those "
+        "fee is the red fee on all tonnes. The tonnes are those "
         "supplied in the calendar year before the model year. The red share "
         "is limited to 0 to 1 and the green share to what red leaves; the "
         "same shares apply to every material. Negative tonnes count as 0. "
