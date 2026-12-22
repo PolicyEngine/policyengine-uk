@@ -1,0 +1,144 @@
+description: The data protection fee that controllers pay to the Information Commission (the Information Commissioner before 30 September 2026).
+metadata:
+  label: Information Commission
+data_protection_fee:
+  description: The annual data protection fee under the Data Protection (Charges and Information) Regulations 2018 (SI 2018/480). A controller is in tier 1 if its turnover is at most £632,000 or it has at most 10 members of staff, otherwise in tier 2 if its turnover is at most £36 million or it has at most 250 members of staff, and otherwise in tier 3 (reg 3(2)). A firm is in the lowest tier that either test puts it in. Turnover and staff are those of the financial year (reg 3(4)); staff is a monthly average of persons, not full-time equivalents. Not modelled - the £5 direct debit discount (reg 3(5)), the tier 1 fee for charities and small occupational pension schemes whatever their size (reg 3(2)(a)(iii) and (iv)), and the staff-only test for public authorities (reg 3(3)). A controller whose processing is all exempt processing (the Schedule) pays nothing, which is why the count is an input.
+  metadata:
+    label: Data protection fee
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: Information Commission
+      nations: UK
+      units:
+        input:
+          label: Whether the firm must pay the data protection fee (1 if it must, 0 if not)
+          unit: /1
+      tiers:
+        measures:
+          turnover: firm_turnover
+          staff: firm_employees
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: Whether the model has a verified amount for the data protection fee.
+    values:
+      2000-01-01: false
+      2018-05-25: true
+    metadata:
+      unit: bool
+      label: Data protection fee in force
+  tier:
+    turnover:
+      description: The data protection fee tier by turnover. Tier 1 is turnover of at most £632,000 and tier 2 at most £36 million (SI 2018/480 reg 3(2)(a)(i) and (b)(i)).
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: Data protection fee tier by turnover
+        reference:
+          - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(2)
+            href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
+      brackets:
+        - threshold:
+            2018-05-25: -.inf
+          amount:
+            2018-05-25: 1
+        - threshold:
+            2018-05-25: 632_000
+          amount:
+            2018-05-25: 2
+        - threshold:
+            2018-05-25: 36_000_000
+          amount:
+            2018-05-25: 3
+    staff:
+      description: The data protection fee tier by members of staff. Tier 1 is at most 10 and tier 2 at most 250 (SI 2018/480 reg 3(2)(a)(ii) and (b)(ii)).
+      metadata:
+        type: single_amount
+        threshold_unit: person
+        amount_unit: /1
+        label: Data protection fee tier by staff
+        reference:
+          - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(2)
+            href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
+      brackets:
+        - threshold:
+            2018-05-25: -.inf
+          amount:
+            2018-05-25: 1
+        - threshold:
+            2018-05-25: 10
+          amount:
+            2018-05-25: 2
+        - threshold:
+            2018-05-25: 250
+          amount:
+            2018-05-25: 3
+  amount:
+    tier_1:
+      description: The data protection fee for a tier 1 (micro) organisation.
+      values:
+        2018-05-25:
+          value: 40
+          metadata:
+            reference:
+              - title: SI 2018/480 reg 3(1)(a), as at 1 January 2024
+                href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3/2024-01-01
+        2025-02-17:
+          value: 52
+          metadata:
+            reference:
+              - title: The Data Protection (Charges and Information) (Amendment) Regulations 2025 (SI 2025/63), reg 2(a)
+                href: https://www.legislation.gov.uk/uksi/2025/63/made
+      metadata:
+        unit: currency-GBP
+        period: year
+        label: Data protection fee, tier 1
+        reference:
+          - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(1)
+            href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
+    tier_2:
+      description: The data protection fee for a tier 2 (small and medium) organisation.
+      values:
+        2018-05-25:
+          value: 60
+          metadata:
+            reference:
+              - title: SI 2018/480 reg 3(1)(b), as at 1 January 2024
+                href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3/2024-01-01
+        2025-02-17:
+          value: 78
+          metadata:
+            reference:
+              - title: The Data Protection (Charges and Information) (Amendment) Regulations 2025 (SI 2025/63), reg 2(b)
+                href: https://www.legislation.gov.uk/uksi/2025/63/made
+      metadata:
+        unit: currency-GBP
+        period: year
+        label: Data protection fee, tier 2
+        reference:
+          - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(1)
+            href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
+    tier_3:
+      description: The data protection fee for a tier 3 (large) organisation.
+      values:
+        2018-05-25:
+          value: 2_900
+          metadata:
+            reference:
+              - title: SI 2018/480 reg 3(1)(c), as at 1 January 2024
+                href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3/2024-01-01
+        2025-02-17:
+          value: 3_763
+          metadata:
+            reference:
+              - title: The Data Protection (Charges and Information) (Amendment) Regulations 2025 (SI 2025/63), reg 2(c)
+                href: https://www.legislation.gov.uk/uksi/2025/63/made
+      metadata:
+        unit: currency-GBP
+        period: year
+        label: Data protection fee, tier 3
+        reference:
+          - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(1)
+            href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
