@@ -14,8 +14,13 @@ reach the firm totals through the fee table's `variable` rows, which the lead
 adds, so this file does not test the totals.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+import yaml
+
+import policyengine_uk
 
 from policyengine_uk import Simulation
 
@@ -467,14 +472,118 @@ def test_parameters_match_the_sources(year):
             assert parameter(f"{node}.{key}", instant) == pytest.approx(rate), key
 
 
-@pytest.mark.parametrize("year", range(2012, 2041))
-def test_coded_rates_never_exceed_the_maximum(year):
-    instant = f"{year}-04-30"
-    for max_node, rate_node, components in CAPPED.values():
+# First model year read at source: AHDB's page gives the rates it replaced in
+# April 2024 (coded from 1 April 2008); QMS and HCC rates were first read for
+# 2026-27, and earlier years back-fill them (Fable ruling, council and board
+# rates).
+FIRST_READ = {
+    "firm_ahdb_beef_and_lamb_levy": 2008,
+    "firm_ahdb_pork_levy": 2008,
+    "firm_ahdb_cereals_and_oilseeds_levy": 2008,
+    "firm_ahdb_milk_levy": 2008,
+    "firm_qms_levy": 2026,
+    "firm_hcc_levy": 2026,
+}
+
+
+@pytest.mark.parametrize("variable", sorted(CAPPED))
+def test_rates_within_the_maximum_from_the_first_read(variable):
+    max_node, rate_node, components = CAPPED[variable]
+    for year in range(FIRST_READ[variable], 2041):
+        instant = f"{year}-04-30"
         for key in components:
             assert parameter(f"{rate_node}.{key}", instant) <= parameter(
                 f"{max_node}.{key}", instant
             ), (rate_node, key, year)
+
+
+def _dated_values(relative_path, key):
+    path = Path(policyengine_uk.__file__).parent / "parameters" / relative_path
+    return {
+        str(date): value
+        for date, value in yaml.safe_load(path.read_text())[key]["values"].items()
+    }
+
+
+def test_earlier_legal_maxima():
+    # SSI 2008/77 Sch 3 paras 7 and 8 at 21 December 2023; SSI 2023/378 from
+    # 22 December 2023. Parameters are read at 30 April, so model year 2023
+    # reads the earlier figures and 2024 the current ones.
+    old_qms = {
+        "cattle_producer": 5.25,
+        "cattle_slaughterer": 1.75,
+        "calves_producer": 0.50,
+        "calves_slaughterer": 0.50,
+        "sheep_producer": 0.60,
+        "sheep_slaughterer": 0.20,
+        "pigs_producer": 1.075,
+        "pigs_slaughterer": 0.275,
+    }
+    _, _, qms = CAPPED["firm_qms_levy"]
+    for key, maximum in old_qms.items():
+        path = f"{QMS}.maximum_rate.{key}"
+        assert parameter(path, "2008-04-30") == pytest.approx(maximum), key
+        assert parameter(path, "2023-04-30") == pytest.approx(maximum), key
+        assert parameter(path, "2024-04-30") == pytest.approx(qms[key][1]), key
+        dated = _dated_values(
+            "gov/scottish_government/quality_meat_scotland/maximum_rate.yaml", key
+        )
+        if maximum != qms[key][1]:
+            assert dated == {
+                "2008-04-01": pytest.approx(maximum),
+                "2023-12-22": pytest.approx(qms[key][1]),
+            }, key
+    # SI 2008/576 Sch 3 para 3(8) sheep maxima before 14 October 2023; SI
+    # 2023/1055 art 7(2)(d) from then.
+    beef = f"{AHDB}.maximum_rate.beef_and_lamb"
+    for key, (old, new) in {
+        "sheep_producer": (0.60, 0.75),
+        "sheep_slaughterer": (0.20, 0.25),
+    }.items():
+        assert parameter(f"{beef}.{key}", "2023-04-30") == pytest.approx(old)
+        assert parameter(f"{beef}.{key}", "2024-04-30") == pytest.approx(new)
+        dated = _dated_values("gov/defra/ahdb/maximum_rate/beef_and_lamb.yaml", key)
+        assert dated == {
+            "2008-04-01": pytest.approx(old),
+            "2023-10-14": pytest.approx(new),
+        }, key
+
+
+@pytest.mark.parametrize("year", (2015, 2020, 2023, 2024, 2025))
+def test_levy_in_a_back_filled_year_is_the_capped_rate(year):
+    instant = f"{year}-04-30"
+    simulation = Simulation(situation={"firms": {"liable": all_inputs((year,))}})
+    for variable, (max_node, rate_node, components) in CAPPED.items():
+        want = sum(
+            QUANTITY
+            * min(
+                parameter(f"{rate_node}.{key}", instant),
+                parameter(f"{max_node}.{key}", instant),
+            )
+            for key in components
+        )
+        assert values(simulation, variable, year) == pytest.approx([want], rel=1e-6), (
+            variable
+        )
+
+
+def test_back_filled_qms_hand_cases():
+    # 2020: QMS's 2026-27 sheep rate £0.69 is back-filled, but the maximum
+    # then was £0.60, so 1,000 lambs pay £600; pigs slaughtered at £0.28 are
+    # capped at £0.275, so 1,000 pigs pay £275.
+    farm = one_firm(
+        2020, firm_qms_sheep_producer_head=1_000, firm_qms_pigs_slaughterer_head=1_000
+    )
+    assert values(farm, "firm_qms_levy", 2020) == pytest.approx([875])
+    # Cattle are under the old maximum (£5.25): 1,000 x £4.82 = £4,820.
+    cattle = one_firm(2020, firm_qms_cattle_producer_head=1_000)
+    assert values(cattle, "firm_qms_levy", 2020) == pytest.approx([4_820])
+    # From 2024 the higher maxima apply: 1,000 lambs x £0.69 = £690.
+    lambs = one_firm(2024, firm_qms_sheep_producer_head=1_000)
+    assert values(lambs, "firm_qms_levy", 2024) == pytest.approx([690])
+    # HCC back-filled to 2015 (within its 2012 maxima): 500 lambs x £0.77.
+    hcc = one_firm(2015, firm_hcc_sheep_producer_head=500)
+    assert values(hcc, "firm_hcc_levy", 2015) == pytest.approx([385])
 
 
 def test_rates_carry_forward_flat():

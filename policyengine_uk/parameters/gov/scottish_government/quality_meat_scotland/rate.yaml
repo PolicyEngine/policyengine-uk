@@ -1,7 +1,11 @@
 description: "Quality Meat Scotland levy rates per head as published by QMS for 1 April 2026 to 31 March 2027, carried forward."
 # QMS rates for 1 April 2026 to 31 March 2027, read on QMS's levy rates page.
-# Earlier rates were lower and were not read, so earlier years back-fill the
-# 2026-27 rates (overstated before April 2026). No 2027-28 rates published:
+# Earlier rates were lower and were not read; back-filled with the first rate
+# read (Fable ruling, council and board rates), so years before 2026 are
+# overstated. The formula caps each rate at the maximum in force: the
+# back-filled sheep (£0.69, £0.23) and pig (£1.17, £0.28) rates exceed the
+# maxima in force before 22 December 2023 (£0.60, £0.20, £1.075, £0.275), so
+# in those years the levy is charged at the maximum, the law's limit. No 2027-28 rates published:
 # the 2026-27 rates carry forward flat (carried forward, not a forecast); the
 # lack of a new annual approval is not an end.
 metadata:
@@ -50,6 +54,7 @@ calves_slaughterer:
     reference:
       - title: "Quality Meat Scotland, levy rates 1 April 2026 to 31 March 2027"
         href: https://qmscotland.co.uk/about-qms/levy-rates
+# Capped by the maximum in force before 22 Dec 2023 (£0.60).
 sheep_producer:
   description: "Quality Meat Scotland levy rate per head, sheep producer, published by Quality Meat Scotland."
   values:
@@ -61,6 +66,7 @@ sheep_producer:
     reference:
       - title: "Quality Meat Scotland, levy rates 1 April 2026 to 31 March 2027"
         href: https://qmscotland.co.uk/about-qms/levy-rates
+# Capped by the maximum in force before 22 Dec 2023 (£0.20).
 sheep_slaughterer:
   description: "Quality Meat Scotland levy rate per head, sheep slaughterer or exporter, published by Quality Meat Scotland."
   values:
@@ -72,6 +78,7 @@ sheep_slaughterer:
     reference:
       - title: "Quality Meat Scotland, levy rates 1 April 2026 to 31 March 2027"
         href: https://qmscotland.co.uk/about-qms/levy-rates
+# Capped by the maximum in force before 22 Dec 2023 (£1.075).
 pigs_producer:
   description: "Quality Meat Scotland levy rate per head, pigs producer, published by Quality Meat Scotland."
   values:
@@ -83,6 +90,7 @@ pigs_producer:
     reference:
       - title: "Quality Meat Scotland, levy rates 1 April 2026 to 31 March 2027"
         href: https://qmscotland.co.uk/about-qms/levy-rates
+# Capped by the maximum in force before 22 Dec 2023 (£0.275).
 pigs_slaughterer:
   description: "Quality Meat Scotland levy rate per head, pigs slaughterer or exporter, published by Quality Meat Scotland."
   values:
