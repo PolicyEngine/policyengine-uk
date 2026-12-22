@@ -508,12 +508,12 @@ NON_CONSUMER_REFORMS = {
         626,
         200,
     ),
-    # Rates published for 2027-28, at the January to March 2027 rates carried
-    # forward: 100 t x (10.43 + 9.36 + 1.55 + 9.85 + 10.33) - 100 of relief.
+    # The cement rate for 2027-28 raised from 9.36, the January to March 2027
+    # rate carried forward: 100 t x (20 - 9.36).
     "firm_carbon_border_adjustment_mechanism": (
-        "gov.hmrc.carbon_border_adjustment_mechanism.rate_published",
-        True,
-        4_052,
+        "gov.hmrc.carbon_border_adjustment_mechanism.rate.cement",
+        20,
+        1_064,
     ),
 }
 CONSUMER_REFORMS = {
@@ -527,7 +527,7 @@ CONSUMER_REFORMS = {
     ),
 }
 REFORM_PERIODS = {
-    "gov.hmrc.carbon_border_adjustment_mechanism.rate_published": (
+    "gov.hmrc.carbon_border_adjustment_mechanism.rate.cement": (
         "2027-04-06.2028-04-05"
     ),
 }
