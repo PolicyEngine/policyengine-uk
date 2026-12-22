@@ -1,0 +1,26 @@
+description: A firm with several properties in England, with the main one in London, keeps small business rate relief on it only if all its properties together have a rateable value at or below this amount.
+values:
+  2017-04-01:
+    value: 27_999
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Small Business Rate Relief) (England) Regulations 2023 (SI 2023/1250), reg 2(4)
+          href: https://www.legislation.gov.uk/uksi/2023/1250/regulation/2
+        - title: The Non-Domestic Rating (Reliefs, Thresholds and Amendment) (England) Order 2017 (SI 2017/102), art 3 (to 31 March 2024)
+          href: https://www.legislation.gov.uk/uksi/2017/102/article/3/made
+  2027-04-01:
+    value: 29_999
+    metadata:
+      reference:
+        - title: MHCLG, Business Rates Information Letter 8/2026, annex para 5(d) (announced, not yet law)
+          href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+  2029-04-01:
+    value: 27_999
+    metadata:
+      reference:
+        - title: MHCLG, Business Rates Information Letter 8/2026, annex para 5(d) (announced, not yet law)
+          href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+metadata:
+  label: Small business rate relief London aggregate threshold
+  unit: currency-GBP
+  period: year

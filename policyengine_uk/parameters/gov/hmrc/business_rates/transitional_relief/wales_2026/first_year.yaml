@@ -1,0 +1,12 @@
+description: Year in which the first rate year of the Wales transitional relief scheme for the 2026 revaluation begins. The base is the bill of the year before.
+values:
+  0000-01-01: 2026
+metadata:
+  label: Wales 2026 transitional relief first year
+  unit: year
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 1
+      href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/1/made
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 12
+      href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/12/made

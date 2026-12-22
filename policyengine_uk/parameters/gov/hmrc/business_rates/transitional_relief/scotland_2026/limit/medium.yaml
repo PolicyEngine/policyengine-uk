@@ -1,0 +1,24 @@
+description: Limit on the bill before reliefs, as a multiple of the 2025-26 bill, for properties with a rateable value above £20,000 up to £100,000 on 1 April 2026 in Scotland.
+values:
+  2026-04-01:
+    value: 1.3
+    metadata:
+      reference:
+        - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2026 (SSI 2026/70), reg 9
+          href: https://www.legislation.gov.uk/ssi/2026/70/regulation/9
+  2027-04-01:
+    value: 1.872
+    metadata:
+      reference:
+        - title: Scottish Government, Local Government Finance Circular 7/2026, table 6 (announced, not yet law)
+          href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+  2028-04-01:
+    value: 3.276
+    metadata:
+      reference:
+        - title: Scottish Government, Local Government Finance Circular 7/2026, table 6 (announced, not yet law)
+          href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+metadata:
+  label: Scotland 2026 transitional relief limit, medium properties
+  unit: /1
+  period: year
