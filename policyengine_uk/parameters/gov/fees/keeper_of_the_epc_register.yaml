@@ -1,0 +1,81 @@
+description: "Energy certificate lodgement fees in England and Wales."
+metadata:
+  label: "Keeper of the EPC register"
+domestic_epc_lodgement:
+  description: "Domestic EPC lodgement fee: £1.50. SI 2012/3118 reg 28 as amended by SI 2022/413, from 1 April 2022."
+  metadata:
+    label: "Domestic EPC lodgement fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Keeper of the EPC register (Secretary of State)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Domestic energy performance certificates lodged for the firm's buildings"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Domestic EPC lodgement fee in force"
+      reference:
+        - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+          href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+  amount:
+    description: "Domestic EPC lodgement fee."
+    values:
+      2022-04-01:
+        value: 1.5
+        metadata:
+          reference:
+            - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+              href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+    metadata:
+      unit: currency-GBP
+      label: "Domestic EPC lodgement fee"
+      reference:
+        - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+          href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+non_domestic_lodgement:
+  description: "Non-domestic EPC, DEC or air-conditioning report lodgement fee: £1.70. SI 2012/3118 reg 28 as amended by SI 2022/413, from 1 April 2022."
+  metadata:
+    label: "Non-domestic EPC, DEC or air-conditioning report lodgement fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Keeper of the EPC register (Secretary of State)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Non-domestic EPCs, display energy certificates and air-conditioning inspection reports lodged for the firm's buildings"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Non-domestic EPC, DEC or air-conditioning report lodgement fee in force"
+      reference:
+        - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+          href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+  amount:
+    description: "Non-domestic EPC, DEC or air-conditioning report lodgement fee."
+    values:
+      2022-04-01:
+        value: 1.7
+        metadata:
+          reference:
+            - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+              href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+    metadata:
+      unit: currency-GBP
+      label: "Non-domestic EPC, DEC or air-conditioning report lodgement fee"
+      reference:
+        - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
+          href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28

@@ -1,0 +1,578 @@
+# Worked cases for the Natural England rows of the fee table.
+
+- name: Case 1, Biodiversity gain site registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gain_site_registration: [3]
+  output:
+    # 3 x 639 = 1,917.
+    firm_fee__natural_england__gain_site_registration: [1917]
+
+- name: Case 2, Biodiversity gain site registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gain_site_registration: [3]
+  output:
+    firm_fee__natural_england__gain_site_registration: [0]
+
+- name: Case 3, Biodiversity gain site registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__gain_site_registration: [3]
+  output:
+    firm_fee__natural_england__gain_site_registration: [0]
+
+- name: Case 4, Record allocation of off-site gains to a development, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gain_allocation_record: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__natural_england__gain_allocation_record: [135]
+
+- name: Case 5, Record allocation of off-site gains to a development, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gain_allocation_record: [3]
+  output:
+    firm_fee__natural_england__gain_allocation_record: [0]
+
+- name: Case 6, Record allocation of off-site gains to a development, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__gain_allocation_record: [3]
+  output:
+    firm_fee__natural_england__gain_allocation_record: [0]
+
+- name: Case 7, Amend the register after a covenant or s106 change, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__register_amendment_covenant: [3]
+  output:
+    # 3 x 639 = 1,917.
+    firm_fee__natural_england__register_amendment_covenant: [1917]
+
+- name: Case 8, Amend the register after a covenant or s106 change, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__register_amendment_covenant: [3]
+  output:
+    firm_fee__natural_england__register_amendment_covenant: [0]
+
+- name: Case 9, Amend the register after a covenant or s106 change, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__register_amendment_covenant: [3]
+  output:
+    firm_fee__natural_england__register_amendment_covenant: [0]
+
+- name: Case 10, Amend the register because an allocation ceased, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__register_amendment_allocation_ceased: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__natural_england__register_amendment_allocation_ceased: [135]
+
+- name: Case 11, Amend the register because an allocation ceased, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__register_amendment_allocation_ceased: [3]
+  output:
+    firm_fee__natural_england__register_amendment_allocation_ceased: [0]
+
+- name: Case 12, Amend the register because an allocation ceased, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__register_amendment_allocation_ceased: [3]
+  output:
+    firm_fee__natural_england__register_amendment_allocation_ceased: [0]
+
+- name: Case 13, Wildlife development licence, simple application, great crested newts, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_gcn: [3]
+  output:
+    # 3 x 690 = 2,070.
+    firm_fee__natural_england__development_licence_simple_gcn: [2070]
+
+- name: Case 14, Wildlife development licence, simple application, great crested newts, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_gcn: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_gcn: [0]
+
+- name: Case 15, Wildlife development licence, simple application, great crested newts, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__development_licence_simple_gcn: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_gcn: [0]
+
+- name: Case 16, Wildlife development licence, simple application, bats, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_bats: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__natural_england__development_licence_simple_bats: [1500]
+
+- name: Case 17, Wildlife development licence, simple application, bats, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_bats: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_bats: [0]
+
+- name: Case 18, Wildlife development licence, simple application, bats, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__development_licence_simple_bats: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_bats: [0]
+
+- name: Case 19, Wildlife development licence, simple application, hazel dormice, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_dormice: [3]
+  output:
+    # 3 x 780 = 2,340.
+    firm_fee__natural_england__development_licence_simple_dormice: [2340]
+
+- name: Case 20, Wildlife development licence, simple application, hazel dormice, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_dormice: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_dormice: [0]
+
+- name: Case 21, Wildlife development licence, simple application, hazel dormice, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__development_licence_simple_dormice: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_dormice: [0]
+
+- name: Case 22, Wildlife development licence, simple application, other European protected species, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_other_eps: [3]
+  output:
+    # 3 x 780 = 2,340.
+    firm_fee__natural_england__development_licence_simple_other_eps: [2340]
+
+- name: Case 23, Wildlife development licence, simple application, other European protected species, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_simple_other_eps: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_other_eps: [0]
+
+- name: Case 24, Wildlife development licence, simple application, other European protected species, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__development_licence_simple_other_eps: [3]
+  output:
+    firm_fee__natural_england__development_licence_simple_other_eps: [0]
+
+- name: Case 25, Wildlife development licence, complex application, fixed part, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_complex_fixed: [3]
+  output:
+    # 3 x 219 = 657.
+    firm_fee__natural_england__development_licence_complex_fixed: [657]
+
+- name: Case 26, Wildlife development licence, complex application, fixed part, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__development_licence_complex_fixed: [3]
+  output:
+    firm_fee__natural_england__development_licence_complex_fixed: [0]
+
+- name: Case 27, Wildlife development licence, complex application, fixed part, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__development_licence_complex_fixed: [3]
+  output:
+    firm_fee__natural_england__development_licence_complex_fixed: [0]
+
+- name: Case 28, Wildlife licence variable charge, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__licence_variable_hour: [3]
+  output:
+    # 3 x 121 = 363.
+    firm_fee__natural_england__licence_variable_hour: [363]
+
+- name: Case 29, Wildlife licence variable charge, per hour, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__licence_variable_hour: [3]
+  output:
+    firm_fee__natural_england__licence_variable_hour: [0]
+
+- name: Case 30, Wildlife licence variable charge, per hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__licence_variable_hour: [3]
+  output:
+    firm_fee__natural_england__licence_variable_hour: [0]
+
+- name: Case 31, Bat mitigation class licence, consultant accreditation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_accreditation: [3]
+  output:
+    # 3 x 1,960 = 5,880.
+    firm_fee__natural_england__bat_consultant_accreditation: [5880]
+
+- name: Case 32, Bat mitigation class licence, consultant accreditation, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_accreditation: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_accreditation: [0]
+
+- name: Case 33, Bat mitigation class licence, consultant accreditation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__bat_consultant_accreditation: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_accreditation: [0]
+
+- name: Case 34, Bat mitigation class licence, consultant re-accreditation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_reaccreditation: [3]
+  output:
+    # 3 x 410 = 1,230.
+    firm_fee__natural_england__bat_consultant_reaccreditation: [1230]
+
+- name: Case 35, Bat mitigation class licence, consultant re-accreditation, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_reaccreditation: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_reaccreditation: [0]
+
+- name: Case 36, Bat mitigation class licence, consultant re-accreditation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__bat_consultant_reaccreditation: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_reaccreditation: [0]
+
+- name: Case 37, Bat mitigation class licence, accreditation upgrade, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_upgrade: [3]
+  output:
+    # 3 x 670 = 2,010.
+    firm_fee__natural_england__bat_consultant_upgrade: [2010]
+
+- name: Case 38, Bat mitigation class licence, accreditation upgrade, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_consultant_upgrade: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_upgrade: [0]
+
+- name: Case 39, Bat mitigation class licence, accreditation upgrade, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__bat_consultant_upgrade: [3]
+  output:
+    firm_fee__natural_england__bat_consultant_upgrade: [0]
+
+- name: Case 40, Bat class licence site notification, simple, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_site_notification_simple: [3]
+  output:
+    # 3 x 135 = 405.
+    firm_fee__natural_england__bat_site_notification_simple: [405]
+
+- name: Case 41, Bat class licence site notification, simple, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_site_notification_simple: [3]
+  output:
+    firm_fee__natural_england__bat_site_notification_simple: [0]
+
+- name: Case 42, Bat class licence site notification, simple, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__bat_site_notification_simple: [3]
+  output:
+    firm_fee__natural_england__bat_site_notification_simple: [0]
+
+- name: Case 43, Bat class licence site notification, complex, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_site_notification_complex: [3]
+  output:
+    # 3 x 410 = 1,230.
+    firm_fee__natural_england__bat_site_notification_complex: [1230]
+
+- name: Case 44, Bat class licence site notification, complex, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__bat_site_notification_complex: [3]
+  output:
+    firm_fee__natural_england__bat_site_notification_complex: [0]
+
+- name: Case 45, Bat class licence site notification, complex, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__bat_site_notification_complex: [3]
+  output:
+    firm_fee__natural_england__bat_site_notification_complex: [0]
+
+- name: Case 46, GCN class licence site notification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gcn_site_notification: [3]
+  output:
+    # 3 x 210 = 630.
+    firm_fee__natural_england__gcn_site_notification: [630]
+
+- name: Case 47, GCN class licence site notification, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__gcn_site_notification: [3]
+  output:
+    firm_fee__natural_england__gcn_site_notification: [0]
+
+- name: Case 48, GCN class licence site notification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__gcn_site_notification: [3]
+  output:
+    firm_fee__natural_england__gcn_site_notification: [0]
+
+- name: Case 49, Badger sett development class licence site notification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__badger_site_notification: [3]
+  output:
+    # 3 x 135 = 405.
+    firm_fee__natural_england__badger_site_notification: [405]
+
+- name: Case 50, Badger sett development class licence site notification, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__badger_site_notification: [3]
+  output:
+    firm_fee__natural_england__badger_site_notification: [0]
+
+- name: Case 51, Badger sett development class licence site notification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__badger_site_notification: [3]
+  output:
+    firm_fee__natural_england__badger_site_notification: [0]
+
+- name: Case 52, Survey and water vole class licence registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__survey_class_registration: [3]
+  output:
+    # 3 x 104 = 312.
+    firm_fee__natural_england__survey_class_registration: [312]
+
+- name: Case 53, Survey and water vole class licence registration, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__survey_class_registration: [3]
+  output:
+    firm_fee__natural_england__survey_class_registration: [0]
+
+- name: Case 54, Survey and water vole class licence registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__survey_class_registration: [3]
+  output:
+    firm_fee__natural_england__survey_class_registration: [0]
+
+- name: Case 55, Survey and water vole class licence renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__survey_class_renewal: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__natural_england__survey_class_renewal: [105]
+
+- name: Case 56, Survey and water vole class licence renewal, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__survey_class_renewal: [3]
+  output:
+    firm_fee__natural_england__survey_class_renewal: [0]
+
+- name: Case 57, Survey and water vole class licence renewal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__survey_class_renewal: [3]
+  output:
+    firm_fee__natural_england__survey_class_renewal: [0]
+
+- name: Case 58, Sale of dead specimens registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__dead_specimens_registration: [3]
+  output:
+    # 3 x 196 = 588.
+    firm_fee__natural_england__dead_specimens_registration: [588]
+
+- name: Case 59, Sale of dead specimens registration, nothing before 28 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__natural_england__dead_specimens_registration: [3]
+  output:
+    firm_fee__natural_england__dead_specimens_registration: [0]
+
+- name: Case 60, Sale of dead specimens registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_england__dead_specimens_registration: [3]
+  output:
+    firm_fee__natural_england__dead_specimens_registration: [0]
+
+- name: Case 61, the variable row puts firm_natural_england_licence_charges_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_natural_england_licence_charges_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 62, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_natural_england_licence_charges_other_paid: [1000]
+  output:
+    firm_fee_body__natural_england: [1000]

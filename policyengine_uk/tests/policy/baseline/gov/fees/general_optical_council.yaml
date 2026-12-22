@@ -1,0 +1,52 @@
+# Worked cases for the General Optical Council rows of the fee table.
+
+- name: Case 1, GOC business registration annual renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_renewal: [3]
+  output:
+    # 3 x 425 = 1,275.
+    firm_fee__general_optical_council__business_renewal: [1275]
+
+- name: Case 2, GOC business registration annual renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_renewal: [3]
+  output:
+    firm_fee__general_optical_council__business_renewal: [0]
+
+- name: Case 3, GOC business registration initial application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_application: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__general_optical_council__business_application: [240]
+
+- name: Case 4, GOC business registration initial application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_application: [3]
+  output:
+    firm_fee__general_optical_council__business_application: [0]
+
+- name: Case 5, GOC business registration joining in-year, per quarter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_in_year_quarter: [3]
+  output:
+    # 3 x 106.25 = 318.75.
+    firm_fee__general_optical_council__business_in_year_quarter: [318.75]
+
+- name: Case 6, GOC business registration joining in-year, per quarter, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_optical_council__business_in_year_quarter: [3]
+  output:
+    firm_fee__general_optical_council__business_in_year_quarter: [0]

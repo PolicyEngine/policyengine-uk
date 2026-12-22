@@ -1,0 +1,205 @@
+description: "Water abstraction and discharge consent fees and charges the Northern Ireland Environment Agency makes."
+metadata:
+  label: "Northern Ireland Environment Agency (DAERA)"
+# Application fees from the 2026 schemes (in force 1 April 2026). The yearly
+# abstraction and discharge charges are products of factors that no fee table
+# row can hold and no variable computes yet, so they are in the supplied amount.
+abstraction_application:
+  description: "NI water abstraction or impoundment licence application: £214. From 1 April 2026 (scheme sealed 18 August 2026). No later value is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "NI water abstraction or impoundment licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Abstraction or impoundment licence applications (not notified authorisations)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI water abstraction or impoundment licence application in force"
+      reference:
+        - title: "DAERA, water abstraction and impoundment licensing fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20AIL%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+  amount:
+    description: "NI water abstraction or impoundment licence application."
+    values:
+      2026-04-01:
+        value: 214
+        metadata:
+          reference:
+            - title: "DAERA, water abstraction and impoundment licensing fees and charges scheme from 1 April 2026"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20AIL%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+    metadata:
+      unit: currency-GBP
+      label: "NI water abstraction or impoundment licence application"
+      reference:
+        - title: "DAERA, water abstraction and impoundment licensing fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20AIL%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+discharge_consent_application:
+  description: "NI discharge consent application, standard: £1,396. From 1 April 2026 (scheme sealed 18 August 2026). No later value is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "NI discharge consent application, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Discharge consent applications or variations at the standard fee (each effluent)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI discharge consent application, standard in force"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+  amount:
+    description: "NI discharge consent application, standard."
+    values:
+      2026-04-01:
+        value: 1396
+        metadata:
+          reference:
+            - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+            - title: "DAERA, application fees for discharge consent 2026-27"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+    metadata:
+      unit: currency-GBP
+      label: "NI discharge consent application, standard"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+discharge_consent_small_sewage:
+  description: "NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less: £376. From 1 April 2026 (scheme sealed 18 August 2026). No later value is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for non-domestic sewage discharges of 1 m3/day or less"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less in force"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+  amount:
+    description: "NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less."
+    values:
+      2026-04-01:
+        value: 376
+        metadata:
+          reference:
+            - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+            - title: "DAERA, application fees for discharge consent 2026-27"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+    metadata:
+      unit: currency-GBP
+      label: "NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+discharge_consent_reduced:
+  description: "NI discharge consent application, site drainage, emergency overflow or review: £178. From 1 April 2026 (scheme sealed 18 August 2026). No later value is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "NI discharge consent application, site drainage, emergency overflow or review"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for site drainage, emergency sewage overflows, or reviews without significant change"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI discharge consent application, site drainage, emergency overflow or review in force"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+  amount:
+    description: "NI discharge consent application, site drainage, emergency overflow or review."
+    values:
+      2026-04-01:
+        value: 178
+        metadata:
+          reference:
+            - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+            - title: "DAERA, application fees for discharge consent 2026-27"
+              href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+    metadata:
+      unit: currency-GBP
+      label: "NI discharge consent application, site drainage, emergency overflow or review"
+      reference:
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+water_charges_other:
+  description: "Other NIEA water abstraction and discharge charges, supplied by the firm (firm_niea_water_charges_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Other NIEA water abstraction and discharge charges"
+    fee:
+      shape: variable
+      variable: firm_niea_water_charges_paid
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Other NIEA water abstraction and discharge charges in force"
+      reference:
+        - title: "DAERA, water abstraction and impoundment licensing fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20AIL%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, discharge of effluent fees and charges scheme from 1 April 2026"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
+        - title: "DAERA, application fees for discharge consent 2026-27"
+          href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf

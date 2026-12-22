@@ -1,0 +1,61 @@
+description: Discount on the time charge in Northern Ireland meat establishments, on cumulative yearly hours filled in the order official veterinarian, senior meat inspector, official auxiliary (Annex C and pages 18 to 20). Cutting plants get no discount.
+metadata:
+  label: NI meat controls discount
+poultry:
+  description: Discount on the time charge by cumulative yearly hours, poultry slaughterhouses (Annex C, 2026-27). Each band's rate applies to the hours within it; bands 4 to 6 give no discount.
+  metadata:
+    type: marginal_rate
+    threshold_unit: hour
+    rate_unit: /1
+    label: NI meat controls discount, poultry slaughterhouses
+    reference:
+      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+        href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
+      - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
+        href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises
+  brackets:
+    - threshold:
+        2026-03-29: 0
+      rate:
+        2026-03-29: 0.9
+    - threshold:
+        2026-03-29: 675
+      rate:
+        2026-03-29: 0.75
+    - threshold:
+        2026-03-29: 1947
+      rate:
+        2026-03-29: 0.31
+    - threshold:
+        2026-03-29: 4050
+      rate:
+        2026-03-29: 0
+red_meat_and_game:
+  description: Discount on the time charge by cumulative yearly hours, red meat slaughterhouses and game handling establishments (Annex C, 2026-27). Each band's rate applies to the hours within it; bands 4 to 6 give no discount.
+  metadata:
+    type: marginal_rate
+    threshold_unit: hour
+    rate_unit: /1
+    label: NI meat controls discount, red meat slaughterhouses and game handling establishments
+    reference:
+      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+        href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
+      - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
+        href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises
+  brackets:
+    - threshold:
+        2026-03-29: 0
+      rate:
+        2026-03-29: 0.9
+    - threshold:
+        2026-03-29: 240
+      rate:
+        2026-03-29: 0.75
+    - threshold:
+        2026-03-29: 792
+      rate:
+        2026-03-29: 0.31
+    - threshold:
+        2026-03-29: 3021
+      rate:
+        2026-03-29: 0

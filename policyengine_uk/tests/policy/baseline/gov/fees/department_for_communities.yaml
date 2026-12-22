@@ -1,0 +1,225 @@
+# Worked cases for the Department for Communities (Northern Ireland) rows of the fee table.
+
+- name: Case 1, NI bookmaker's licence grant charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_grant: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__department_for_communities__bookmaker_licence_grant: [300]
+
+- name: Case 2, NI bookmaker's licence grant charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_grant: [3]
+  output:
+    firm_fee__department_for_communities__bookmaker_licence_grant: [0]
+
+- name: Case 3, NI bookmaker's licence grant charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_grant: [3]
+  output:
+    firm_fee__department_for_communities__bookmaker_licence_grant: [0]
+
+- name: Case 4, NI bookmaker's licence renewal charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_renewal: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__department_for_communities__bookmaker_licence_renewal: [3]
+
+- name: Case 5, NI bookmaker's licence renewal charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_renewal: [3]
+  output:
+    firm_fee__department_for_communities__bookmaker_licence_renewal: [0]
+
+- name: Case 6, NI bookmaker's licence renewal charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bookmaker_licence_renewal: [3]
+  output:
+    firm_fee__department_for_communities__bookmaker_licence_renewal: [0]
+
+- name: Case 7, NI bookmaking office licence charge (grant, final declaration, renewal or transfer), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaking_office_licence: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__department_for_communities__bookmaking_office_licence: [3]
+
+- name: Case 8, NI bookmaking office licence charge (grant, final declaration, renewal or transfer), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bookmaking_office_licence: [3]
+  output:
+    firm_fee__department_for_communities__bookmaking_office_licence: [0]
+
+- name: Case 9, NI bookmaking office licence charge (grant, final declaration, renewal or transfer), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bookmaking_office_licence: [3]
+  output:
+    firm_fee__department_for_communities__bookmaking_office_licence: [0]
+
+- name: Case 10, NI bingo club licence grant charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_grant: [3]
+  output:
+    # 3 x 2,300 = 6,900.
+    firm_fee__department_for_communities__bingo_club_grant: [6900]
+
+- name: Case 11, NI bingo club licence grant charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_grant: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_grant: [0]
+
+- name: Case 12, NI bingo club licence grant charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bingo_club_grant: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_grant: [0]
+
+- name: Case 13, NI bingo club licence declared final charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_final: [3]
+  output:
+    # 3 x 2,300 = 6,900.
+    firm_fee__department_for_communities__bingo_club_final: [6900]
+
+- name: Case 14, NI bingo club licence declared final charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_final: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_final: [0]
+
+- name: Case 15, NI bingo club licence declared final charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bingo_club_final: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_final: [0]
+
+- name: Case 16, NI bingo club licence renewal charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_renewal: [3]
+  output:
+    # 3 x 820 = 2,460.
+    firm_fee__department_for_communities__bingo_club_renewal: [2460]
+
+- name: Case 17, NI bingo club licence renewal charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__bingo_club_renewal: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_renewal: [0]
+
+- name: Case 18, NI bingo club licence renewal charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__bingo_club_renewal: [3]
+  output:
+    firm_fee__department_for_communities__bingo_club_renewal: [0]
+
+- name: Case 19, NI gaming machine certificate grant charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__gaming_machine_grant: [3]
+  output:
+    # 3 x 1,840 = 5,520.
+    firm_fee__department_for_communities__gaming_machine_grant: [5520]
+
+- name: Case 20, NI gaming machine certificate grant charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__gaming_machine_grant: [3]
+  output:
+    firm_fee__department_for_communities__gaming_machine_grant: [0]
+
+- name: Case 21, NI gaming machine certificate grant charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__gaming_machine_grant: [3]
+  output:
+    firm_fee__department_for_communities__gaming_machine_grant: [0]
+
+- name: Case 22, NI gaming machine certificate renewal charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__gaming_machine_renewal: [3]
+  output:
+    # 3 x 690 = 2,070.
+    firm_fee__department_for_communities__gaming_machine_renewal: [2070]
+
+- name: Case 23, NI gaming machine certificate renewal charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__gaming_machine_renewal: [3]
+  output:
+    firm_fee__department_for_communities__gaming_machine_renewal: [0]
+
+- name: Case 24, NI gaming machine certificate renewal charge, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_for_communities__gaming_machine_renewal: [3]
+  output:
+    firm_fee__department_for_communities__gaming_machine_renewal: [0]

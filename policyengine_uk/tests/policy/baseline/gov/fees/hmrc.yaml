@@ -1,0 +1,171 @@
+# Worked cases for the HM Revenue and Customs rows of the fee table.
+
+- name: Case 1, Customs attendance flat rate charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_flat: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__hmrc__customs_attendance_flat: [180]
+
+- name: Case 2, Customs attendance flat rate charge, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_flat: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_flat: [0]
+
+- name: Case 3, Customs attendance, Senior Officer hour, Monday to Saturday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_senior_officer_weekday: [3]
+  output:
+    # 3 x 32 = 96.
+    firm_fee__hmrc__customs_attendance_senior_officer_weekday: [96]
+
+- name: Case 4, Customs attendance, Senior Officer hour, Monday to Saturday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_senior_officer_weekday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_senior_officer_weekday: [0]
+
+- name: Case 5, Customs attendance, Senior Officer hour, Sunday or public holiday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_senior_officer_sunday: [3]
+  output:
+    # 3 x 48 = 144.
+    firm_fee__hmrc__customs_attendance_senior_officer_sunday: [144]
+
+- name: Case 6, Customs attendance, Senior Officer hour, Sunday or public holiday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_senior_officer_sunday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_senior_officer_sunday: [0]
+
+- name: Case 7, Customs attendance, Higher Officer hour, Monday to Saturday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_higher_officer_weekday: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__hmrc__customs_attendance_higher_officer_weekday: [75]
+
+- name: Case 8, Customs attendance, Higher Officer hour, Monday to Saturday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_higher_officer_weekday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_higher_officer_weekday: [0]
+
+- name: Case 9, Customs attendance, Higher Officer hour, Sunday or public holiday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_higher_officer_sunday: [3]
+  output:
+    # 3 x 37.5 = 112.5.
+    firm_fee__hmrc__customs_attendance_higher_officer_sunday: [112.5]
+
+- name: Case 10, Customs attendance, Higher Officer hour, Sunday or public holiday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_higher_officer_sunday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_higher_officer_sunday: [0]
+
+- name: Case 11, Customs attendance, Officer hour, Monday to Saturday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_officer_weekday: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__hmrc__customs_attendance_officer_weekday: [60]
+
+- name: Case 12, Customs attendance, Officer hour, Monday to Saturday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_officer_weekday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_officer_weekday: [0]
+
+- name: Case 13, Customs attendance, Officer hour, Sunday or public holiday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_officer_sunday: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__hmrc__customs_attendance_officer_sunday: [90]
+
+- name: Case 14, Customs attendance, Officer hour, Sunday or public holiday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_officer_sunday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_officer_sunday: [0]
+
+- name: Case 15, Customs attendance, Assistant Officer hour, Monday to Saturday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_assistant_officer_weekday: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__hmrc__customs_attendance_assistant_officer_weekday: [45]
+
+- name: Case 16, Customs attendance, Assistant Officer hour, Monday to Saturday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_assistant_officer_weekday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_assistant_officer_weekday: [0]
+
+- name: Case 17, Customs attendance, Assistant Officer hour, Sunday or public holiday, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_assistant_officer_sunday: [3]
+  output:
+    # 3 x 22.5 = 67.5.
+    firm_fee__hmrc__customs_attendance_assistant_officer_sunday: [67.5]
+
+- name: Case 18, Customs attendance, Assistant Officer hour, Sunday or public holiday, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__customs_attendance_assistant_officer_sunday: [3]
+  output:
+    firm_fee__hmrc__customs_attendance_assistant_officer_sunday: [0]
+
+- name: Case 19, Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__transit_parking: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__hmrc__transit_parking: [150]
+
+- name: Case 20, Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours, nothing before 1 Jan 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc__transit_parking: [3]
+  output:
+    firm_fee__hmrc__transit_parking: [0]

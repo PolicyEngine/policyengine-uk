@@ -1,0 +1,139 @@
+description: "Accreditation fees for consumer ADR providers paid to CTSI."
+metadata:
+  label: "Chartered Trading Standards Institute"
+# Carried forward, not a forecast.
+adr_accreditation_application:
+  description: "ADR provider accreditation application: £6,151. From 6 April 2026; amounts unchanged by SI 2026/1373 from 4 January 2027, which limits the fees to CTSI-accredited providers. Carried forward, not a forecast."
+  metadata:
+    label: "ADR provider accreditation application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Chartered Trading Standards Institute"
+      nations: UK
+      units:
+        input:
+          label: "Applications for accreditation as a consumer ADR provider"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "ADR provider accreditation application in force"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made
+  amount:
+    description: "ADR provider accreditation application."
+    values:
+      2026-04-06:
+        value: 6151
+        metadata:
+          reference:
+            - title: "SI 2026/290"
+              href: https://www.legislation.gov.uk/uksi/2026/290
+            - title: "SI 2026/1373"
+              href: https://www.legislation.gov.uk/uksi/2026/1373/made
+    metadata:
+      unit: currency-GBP
+      label: "ADR provider accreditation application"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made
+adr_variation_application:
+  description: "ADR provider application to vary accreditation: £950. From 6 April 2026; amounts unchanged by SI 2026/1373 from 4 January 2027, which limits the fees to CTSI-accredited providers. Carried forward, not a forecast."
+  metadata:
+    label: "ADR provider application to vary accreditation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Chartered Trading Standards Institute"
+      nations: UK
+      units:
+        input:
+          label: "Applications to vary accreditation"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "ADR provider application to vary accreditation in force"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made
+  amount:
+    description: "ADR provider application to vary accreditation."
+    values:
+      2026-04-06:
+        value: 950
+        metadata:
+          reference:
+            - title: "SI 2026/290"
+              href: https://www.legislation.gov.uk/uksi/2026/290
+            - title: "SI 2026/1373"
+              href: https://www.legislation.gov.uk/uksi/2026/1373/made
+    metadata:
+      unit: currency-GBP
+      label: "ADR provider application to vary accreditation"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made
+adr_periodic_fee:
+  description: "ADR provider periodic fee, per six months: £1,318. From 6 April 2026; amounts unchanged by SI 2026/1373 from 4 January 2027, which limits the fees to CTSI-accredited providers. Carried forward, not a forecast."
+  metadata:
+    label: "ADR provider periodic fee, per six months"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Chartered Trading Standards Institute"
+      nations: UK
+      units:
+        input:
+          label: "Six-month periods of accreditation (two a year)"
+          unit: period
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "ADR provider periodic fee, per six months in force"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made
+  amount:
+    description: "ADR provider periodic fee, per six months."
+    values:
+      2026-04-06:
+        value: 1318
+        metadata:
+          reference:
+            - title: "SI 2026/290"
+              href: https://www.legislation.gov.uk/uksi/2026/290
+            - title: "SI 2026/1373"
+              href: https://www.legislation.gov.uk/uksi/2026/1373/made
+    metadata:
+      unit: currency-GBP
+      label: "ADR provider periodic fee, per six months"
+      reference:
+        - title: "SI 2026/290"
+          href: https://www.legislation.gov.uk/uksi/2026/290
+        - title: "SI 2026/1373"
+          href: https://www.legislation.gov.uk/uksi/2026/1373/made

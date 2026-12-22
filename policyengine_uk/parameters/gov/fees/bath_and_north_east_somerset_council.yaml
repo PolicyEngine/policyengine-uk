@@ -1,0 +1,26 @@
+description: "The Bath Clean Air Zone daily charge."
+metadata:
+  label: "Bath and North East Somerset Council"
+# Variable row: firm_bath_clean_air_zone_charge computes the charge (policyengine_uk/variables/firm/sector_levies/roads).
+# The row only puts it in firm_statutory_fees; it is not switched by in_force or nations.
+clean_air_zone:
+  description: "Bath Clean Air Zone charge, computed by firm_bath_clean_air_zone_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Bath Clean Air Zone charge"
+    fee:
+      shape: variable
+      variable: firm_bath_clean_air_zone_charge
+      total: firm_statutory_fees
+      payee: "Bath and North East Somerset Council"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2021-03-15: true
+    metadata:
+      unit: bool
+      label: "Bath Clean Air Zone charge in force"
+      reference:
+        - title: "Bath and North East Somerset Council, Bath Clean Air Zone charges"
+          href: https://www.bathnes.gov.uk/find-out-bath-clean-air-zone-charges

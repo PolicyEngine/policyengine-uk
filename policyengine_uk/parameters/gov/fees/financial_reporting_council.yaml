@@ -1,0 +1,767 @@
+description: "The levies and fees the Financial Reporting Council raises on companies, insurers, pension schemes and auditors."
+metadata:
+  label: "Financial Reporting Council"
+# 2026-27 rates, carried forward, not a forecast. The preparers, insurance and pension levies
+# are non-statutory; they sit in firm_statutory_levies as the closest total (flagged for the lead).
+# check_recheck b47: cannot_check the final band rates on the levy notice HTML (image); the fact sheet (file 51)
+# was read and check_files_c agrees on every rate, so the rates stand.
+preparers_levy_minimum:
+  description: "FRC preparers levy minimum of £2,048, covering market capitalisation up to £100m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy minimum"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Entities liable to the FRC preparers levy (0.5 for an entity with the 50% discount)"
+          unit: entity
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy minimum in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  amount:
+    description: "FRC preparers levy minimum."
+    values:
+      2026-04-01:
+        value: 2048
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy minimum"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_100m_to_250m:
+  description: "FRC preparers levy rate of £20.06 per £m of market capitalisation between £100m and £250m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy, market capitalisation £100m to £250m"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The part of the entity's market capitalisation (or turnover for a large private entity) between £100m and £250m, in £m"
+          unit: GBP million
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, market capitalisation £100m to £250m in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  rate:
+    description: "FRC preparers levy, market capitalisation £100m to £250m."
+    values:
+      2026-04-01:
+        value: 20.06
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, market capitalisation £100m to £250m rate"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_250m_to_1bn:
+  description: "FRC preparers levy rate of £15.3 per £m of market capitalisation between £250m and £1,000m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy, market capitalisation £250m to £1bn"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The part of the entity's market capitalisation (or turnover for a large private entity) between £250m and £1,000m, in £m"
+          unit: GBP million
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, market capitalisation £250m to £1bn in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  rate:
+    description: "FRC preparers levy, market capitalisation £250m to £1bn."
+    values:
+      2026-04-01:
+        value: 15.3
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, market capitalisation £250m to £1bn rate"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_1bn_to_5bn:
+  description: "FRC preparers levy rate of £14.8 per £m of market capitalisation between £1,000m and £5,000m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy, market capitalisation £1bn to £5bn"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The part of the entity's market capitalisation (or turnover for a large private entity) between £1,000m and £5,000m, in £m"
+          unit: GBP million
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, market capitalisation £1bn to £5bn in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  rate:
+    description: "FRC preparers levy, market capitalisation £1bn to £5bn."
+    values:
+      2026-04-01:
+        value: 14.8
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, market capitalisation £1bn to £5bn rate"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_5bn_to_25bn:
+  description: "FRC preparers levy rate of £0.24 per £m of market capitalisation between £5,000m and £25,000m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy, market capitalisation £5bn to £25bn"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The part of the entity's market capitalisation (or turnover for a large private entity) between £5,000m and £25,000m, in £m"
+          unit: GBP million
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, market capitalisation £5bn to £25bn in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  rate:
+    description: "FRC preparers levy, market capitalisation £5bn to £25bn."
+    values:
+      2026-04-01:
+        value: 0.24
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, market capitalisation £5bn to £25bn rate"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_over_25bn:
+  description: "FRC preparers levy rate of £0.0455 per £m of market capitalisation above £25,000m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Preparers levy 2026-27: £2,048 minimum covering market capitalisation up to £100m, then marginal rates per £m: £20.06 (£100m to £250m), £15.30 (£250m to £1bn), £14.80 (£1bn to £5bn), £0.24 (£5bn to £25bn), £0.0455 above £25bn, on capitalisation at 30 September 2025 (turnover for large private entities). An AIM, AQUIS or large private entity, which gets 50% off the whole levy, enters 0.5 minimum and half of each band. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast. Rates from the FRC Plan and Budget and the levy fact sheet (file 51, band table read from the page image)."
+  metadata:
+    label: "FRC preparers levy, market capitalisation above £25bn"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The part of the entity's market capitalisation (or turnover for a large private entity) above £25,000m, in £m"
+          unit: GBP million
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, market capitalisation above £25bn in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+  rate:
+    description: "FRC preparers levy, market capitalisation above £25bn."
+    values:
+      2026-04-01:
+        value: 0.0455
+        metadata:
+          reference:
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+            - title: "FRC, preparers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9918/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, market capitalisation above £25bn rate"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+        - title: "FRC, preparers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9918/html/
+preparers_levy_gdr_uk:
+  description: "FRC preparers levy, GDR issuer with the UK as home authority: £3,450. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC preparers levy, GDR issuer with the UK as home authority"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "GDR issuers with the UK as home competent authority"
+          unit: issuer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, GDR issuer with the UK as home authority in force"
+      reference:
+        - title: "FRC, GDR issuers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9917/html/
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+  amount:
+    description: "FRC preparers levy, GDR issuer with the UK as home authority."
+    values:
+      2026-04-01:
+        value: 3450
+        metadata:
+          reference:
+            - title: "FRC, GDR issuers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9917/html/
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, GDR issuer with the UK as home authority"
+      reference:
+        - title: "FRC, GDR issuers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9917/html/
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+preparers_levy_gdr_other:
+  description: "FRC preparers levy, other GDR issuer: £2,750. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC preparers levy, other GDR issuer"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Other GDR issuers"
+          unit: issuer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC preparers levy, other GDR issuer in force"
+      reference:
+        - title: "FRC, GDR issuers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9917/html/
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+  amount:
+    description: "FRC preparers levy, other GDR issuer."
+    values:
+      2026-04-01:
+        value: 2750
+        metadata:
+          reference:
+            - title: "FRC, GDR issuers levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9917/html/
+            - title: "FRC, Plan and Budget 2026-27"
+              href: https://www.frc.org.uk/docs/9173/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC preparers levy, other GDR issuer"
+      reference:
+        - title: "FRC, GDR issuers levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9917/html/
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/
+insurance_levy:
+  description: "FRC insurance levy of 0.96% of the FCA and PRA fees charged for fee blocks A3 and A4, set to raise £1.9m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC insurance levy"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "The insurer's FCA and PRA periodic fees for fee blocks A3 and A4"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC insurance levy in force"
+      reference:
+        - title: "FRC, funding"
+          href: https://www.frc.org.uk/about-us/funding/
+        - title: "FRC, insurance levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9919/html/
+  rate:
+    description: "FRC insurance levy."
+    values:
+      2026-04-01:
+        value: 0.0096
+        metadata:
+          reference:
+            - title: "FRC, funding"
+              href: https://www.frc.org.uk/about-us/funding/
+            - title: "FRC, insurance levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9919/html/
+    metadata:
+      unit: /1
+      label: "FRC insurance levy rate"
+      reference:
+        - title: "FRC, funding"
+          href: https://www.frc.org.uk/about-us/funding/
+        - title: "FRC, insurance levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9919/html/
+pension_levy:
+  description: "FRC pension levy of £3.40 per 100 members (£0.034 a member) on pension schemes with 5,000 or more members, set to raise £1.9m. The FRC's levies are non-statutory, put in place at Government request (fallback power under the Companies (Audit, Investigations and Community Enterprise) Act 2004 s17, not used); they are placed in firm_statutory_levies as the closest total. Levy year 2026-27; no 2027-28 rates are published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC pension levy"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Members of the scheme per its latest Pensions Regulator scheme return"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC pension levy in force"
+      reference:
+        - title: "FRC, funding"
+          href: https://www.frc.org.uk/about-us/funding/
+        - title: "FRC, pension levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9916/html/
+  rate:
+    description: "FRC pension levy."
+    values:
+      2026-04-01:
+        value: 0.034
+        metadata:
+          reference:
+            - title: "FRC, funding"
+              href: https://www.frc.org.uk/about-us/funding/
+            - title: "FRC, pension levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9916/html/
+    metadata:
+      unit: currency-GBP
+      label: "FRC pension levy rate"
+      reference:
+        - title: "FRC, funding"
+          href: https://www.frc.org.uk/about-us/funding/
+        - title: "FRC, pension levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9916/html/
+  exempt_below:
+    description: "Schemes with fewer members than this pay no FRC pension levy."
+    values:
+      2026-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "FRC, funding"
+              href: https://www.frc.org.uk/about-us/funding/
+            - title: "FRC, pension levy notice 2026-27"
+              href: https://www.frc.org.uk/docs/9916/html/
+    metadata:
+      unit: person
+      label: "FRC pension levy threshold"
+      reference:
+        - title: "FRC, funding"
+          href: https://www.frc.org.uk/about-us/funding/
+        - title: "FRC, pension levy notice 2026-27"
+          href: https://www.frc.org.uk/docs/9916/html/
+tca_equivalent_0_clients:
+  description: "FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients: £1,350. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Third country auditors with equivalent or transitional (Form A) registration and no UK-relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients."
+    values:
+      2026-04-01:
+        value: 1350
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+tca_equivalent_1_to_4_clients:
+  description: "FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients: £1,500. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Form A registrations with 1 to 4 relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients."
+    values:
+      2026-04-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+tca_equivalent_5_plus_clients:
+  description: "FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients: £2,150. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Form A registrations with 5 or more relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients."
+    values:
+      2026-04-01:
+        value: 2150
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+tca_full_0_clients:
+  description: "FRC third country auditor annual fee, full registration, no relevant audit clients: £1,450. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, full registration, no relevant audit clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Full (Form B) registrations with no relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, full registration, no relevant audit clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, full registration, no relevant audit clients."
+    values:
+      2026-04-01:
+        value: 1450
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, full registration, no relevant audit clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+tca_full_1_to_4_clients:
+  description: "FRC third country auditor annual fee, full registration, 1 to 4 clients: £2,600. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, full registration, 1 to 4 clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Form B registrations with 1 to 4 relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, full registration, 1 to 4 clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, full registration, 1 to 4 clients."
+    values:
+      2026-04-01:
+        value: 2600
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, full registration, 1 to 4 clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+tca_full_5_plus_clients:
+  description: "FRC third country auditor annual fee, full registration, 5 or more clients: £3,400. TCA2 fees published 1 April 2026; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "FRC third country auditor annual fee, full registration, 5 or more clients"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Reporting Council"
+      nations: UK
+      units:
+        input:
+          label: "Form B registrations with 5 or more relevant audit clients"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC third country auditor annual fee, full registration, 5 or more clients in force"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+  amount:
+    description: "FRC third country auditor annual fee, full registration, 5 or more clients."
+    values:
+      2026-04-01:
+        value: 3400
+        metadata:
+          reference:
+            - title: "FRC, Guidance Note TCA2 (third country auditors)"
+              href: https://www.frc.org.uk/docs/364/html/
+            - title: "FRC, TCA frequently asked questions and fee guidance"
+              href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+    metadata:
+      unit: currency-GBP
+      label: "FRC third country auditor annual fee, full registration, 5 or more clients"
+      reference:
+        - title: "FRC, Guidance Note TCA2 (third country auditors)"
+          href: https://www.frc.org.uk/docs/364/html/
+        - title: "FRC, TCA frequently asked questions and fee guidance"
+          href: https://www.frc.org.uk/library/supervision/professional-bodies-supervision/third-country-auditors/tca-frequently-asked-questions-and-fee-guidance/
+audit_regulation_costs:
+  description: "FRC audit regulation costs passed on by a recognised supervisory body, supplied by the firm (firm_frc_audit_regulation_costs_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "FRC audit regulation costs passed on by a recognised supervisory body"
+    fee:
+      shape: variable
+      variable: firm_frc_audit_regulation_costs_paid
+      total: firm_statutory_levies
+      payee: "Financial Reporting Council"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FRC audit regulation costs passed on by a recognised supervisory body in force"
+      reference:
+        - title: "FRC, Plan and Budget 2026-27"
+          href: https://www.frc.org.uk/docs/9173/html/

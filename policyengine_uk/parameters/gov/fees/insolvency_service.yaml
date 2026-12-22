@@ -1,0 +1,277 @@
+description: "Official receiver fees in compulsory liquidations and bankruptcies in England and Wales."
+metadata:
+  label: "Insolvency Service"
+# Fees from 9 January 2025, carried forward, not a forecast.
+or_administration_winding_up:
+  description: "Official receiver administration fee, compulsory winding up: £6,000. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver administration fee, compulsory winding up"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Compulsory winding-up orders (other than on a public interest petition)"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, compulsory winding up in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver administration fee, compulsory winding up."
+    values:
+      2025-01-09:
+        value: 6000
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, compulsory winding up"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_administration_public_interest:
+  description: "Official receiver administration fee, winding up on a public interest petition (s124A): £13,500. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver administration fee, winding up on a public interest petition (s124A)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Winding-up orders on a public interest petition"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, winding up on a public interest petition (s124A) in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver administration fee, winding up on a public interest petition (s124A)."
+    values:
+      2025-01-09:
+        value: 13_500
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, winding up on a public interest petition (s124A)"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_general_fee_winding_up:
+  description: "Official receiver general fee, compulsory winding up: £7,200. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver general fee, compulsory winding up"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Compulsory winding-up orders"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver general fee, compulsory winding up in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver general fee, compulsory winding up."
+    values:
+      2025-01-09:
+        value: 7200
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver general fee, compulsory winding up"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_administration_bankruptcy_debtor:
+  description: "Official receiver administration fee, bankruptcy on a debtor's application: £2,390. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver administration fee, bankruptcy on a debtor's application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Bankruptcies on a debtor's application"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, bankruptcy on a debtor's application in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver administration fee, bankruptcy on a debtor's application."
+    values:
+      2025-01-09:
+        value: 2390
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, bankruptcy on a debtor's application"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_administration_bankruptcy_creditor:
+  description: "Official receiver administration fee, bankruptcy on a creditor's petition: £3,300. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver administration fee, bankruptcy on a creditor's petition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Bankruptcies on a creditor's petition"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, bankruptcy on a creditor's petition in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver administration fee, bankruptcy on a creditor's petition."
+    values:
+      2025-01-09:
+        value: 3300
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, bankruptcy on a creditor's petition"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_general_fee_bankruptcy:
+  description: "Official receiver general fee, bankruptcy: £7,200. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver general fee, bankruptcy"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Bankruptcy orders"
+          unit: order
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver general fee, bankruptcy in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  amount:
+    description: "Official receiver general fee, bankruptcy."
+    values:
+      2025-01-09:
+        value: 7200
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver general fee, bankruptcy"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+or_realisation_fee:
+  description: "The official receiver's 15% fee on chargeable receipts realised as liquidator or trustee in bankruptcy. Fees from 9 January 2025 (SI 2024/963); no change published, so carried forward, not a forecast. Paid out of the estate, so borne by creditors."
+  metadata:
+    label: "Official receiver fee on chargeable receipts realised"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Insolvency Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Chargeable receipts the official receiver realises as liquidator or trustee"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-01-09: true
+    metadata:
+      unit: bool
+      label: "Official receiver fee on chargeable receipts realised in force"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+  rate:
+    description: "Official receiver fee on chargeable receipts realised."
+    values:
+      2025-01-09:
+        value: 0.15
+        metadata:
+          reference:
+            - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1
+    metadata:
+      unit: /1
+      label: "Official receiver fee on chargeable receipts realised rate"
+      reference:
+        - title: "The Insolvency Proceedings (Fees) Order 2016 (SI 2016/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2016/692/schedule/1

@@ -1,0 +1,42 @@
+description: Core hourly charge for official control time in Northern Ireland meat establishments, by grade (Annex A).
+metadata:
+  label: NI meat official controls core hourly rate
+official_veterinarian:
+  description: Core hourly charge for an official veterinarian.
+  values:
+    2000-01-01: 0  # no rate read before 29 March 2026; the fee row starts then (Annex A)
+    2026-03-29: 63.4659
+  metadata:
+    unit: currency-GBP
+    label: NI official veterinarian core hourly rate
+    reference:
+      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+        href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
+      - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
+        href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises
+senior_meat_inspector:
+  description: Core hourly charge for a senior meat inspector.
+  values:
+    2000-01-01: 0  # no rate read before 29 March 2026; the fee row starts then (Annex A)
+    2026-03-29: 42.2591
+  metadata:
+    unit: currency-GBP
+    label: NI senior meat inspector core hourly rate
+    reference:
+      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+        href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
+      - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
+        href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises
+official_auxiliary:
+  description: Core hourly charge for an official auxiliary (meat inspector or poultry meat inspector).
+  values:
+    2000-01-01: 0  # no rate read before 29 March 2026; the fee row starts then (Annex A)
+    2026-03-29: 40.1194
+  metadata:
+    unit: currency-GBP
+    label: NI official auxiliary core hourly rate
+    reference:
+      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+        href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
+      - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
+        href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises

@@ -1,0 +1,1160 @@
+description: "The Pensions Regulator general levy DWP sets on pension schemes and the mesothelioma levy on employers' liability insurers."
+metadata:
+  label: "Department for Work and Pensions"
+# 2026-27 general levy rates and the 2025-26 mesothelioma total, carried forward, not a forecast.
+general_levy_db_2_to_11:
+  description: "The general levy minimum of £77 for a defined benefit or hybrid scheme with 2 to 11 members (rate £0 a member). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Each defined benefit or hybrid scheme with 2 to 11 members (1 a scheme)"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  amount:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members."
+    values:
+      2026-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_12_to_99:
+  description: "The general levy of £7.66 a member on a defined benefit or hybrid scheme with 12 to 99 members (members at the end of the scheme year before last). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 12 to 99 members"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members."
+    values:
+      2026-04-01:
+        value: 7.66
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_100_to_999:
+  description: "The general levy of £5.53 a member on a defined benefit or hybrid scheme with 100 to 999 members (members at the end of the scheme year before last). A scheme pays at least £759: enter its members, or £759 / £5.53 = 137.25 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 100 to 999 members, counting a scheme at no fewer than £759 / £5.53 members so the £759 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members."
+    values:
+      2026-04-01:
+        value: 5.53
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_1000_to_4999:
+  description: "The general levy of £4.30 a member on a defined benefit or hybrid scheme with 1,000 to 4,999 members (members at the end of the scheme year before last). A scheme pays at least £5,525: enter its members, or £5,525 / £4.30 = 1,284.88 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 1,000 to 4,999 members, counting a scheme at no fewer than £5,525 / £4.30 members so the £5,525 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members."
+    values:
+      2026-04-01:
+        value: 4.3
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_5000_to_9999:
+  description: "The general levy of £3.27 a member on a defined benefit or hybrid scheme with 5,000 to 9,999 members (members at the end of the scheme year before last). A scheme pays at least £21,496: enter its members, or £21,496 / £3.27 = 6,573.70 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 5,000 to 9,999 members, counting a scheme at no fewer than £21,496 / £3.27 members so the £21,496 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members."
+    values:
+      2026-04-01:
+        value: 3.27
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_10000_to_499999:
+  description: "The general levy of £2.28 a member on a defined benefit or hybrid scheme with 10,000 to 499,999 members (members at the end of the scheme year before last). A scheme pays at least £32,697: enter its members, or £32,697 / £2.28 = 14,340.79 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 10,000 to 499,999 members, counting a scheme at no fewer than £32,697 / £2.28 members so the £32,697 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members."
+    values:
+      2026-04-01:
+        value: 2.28
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_db_500000_plus:
+  description: "The general levy of £1.73 a member on a defined benefit or hybrid scheme with 500,000 or more members (members at the end of the scheme year before last). A scheme pays at least £1,139,998: enter its members, or £1,139,998 / £1.73 = 658,958.38 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined benefit or hybrid scheme with 500,000 or more members, counting a scheme at no fewer than £1,139,998 / £1.73 members so the £1,139,998 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members."
+    values:
+      2026-04-01:
+        value: 1.73
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_2_to_11:
+  description: "The general levy minimum of £53 for a defined contribution scheme (not a master trust) with 2 to 11 members (rate £0 a member). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Each defined contribution scheme (not a master trust) with 2 to 11 members (1 a scheme)"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  amount:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members."
+    values:
+      2026-04-01:
+        value: 53
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_12_to_99:
+  description: "The general levy of £5.22 a member on a defined contribution scheme (not a master trust) with 12 to 99 members (members at the end of the scheme year before last). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 12 to 99 members"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members."
+    values:
+      2026-04-01:
+        value: 5.22
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_100_to_999:
+  description: "The general levy of £3.77 a member on a defined contribution scheme (not a master trust) with 100 to 999 members (members at the end of the scheme year before last). A scheme pays at least £517: enter its members, or £517 / £3.77 = 137.14 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 100 to 999 members, counting a scheme at no fewer than £517 / £3.77 members so the £517 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members."
+    values:
+      2026-04-01:
+        value: 3.77
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_1000_to_4999:
+  description: "The general levy of £2.94 a member on a defined contribution scheme (not a master trust) with 1,000 to 4,999 members (members at the end of the scheme year before last). A scheme pays at least £3,767: enter its members, or £3,767 / £2.94 = 1,281.29 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 1,000 to 4,999 members, counting a scheme at no fewer than £3,767 / £2.94 members so the £3,767 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members."
+    values:
+      2026-04-01:
+        value: 2.94
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_5000_to_9999:
+  description: "The general levy of £2.23 a member on a defined contribution scheme (not a master trust) with 5,000 to 9,999 members (members at the end of the scheme year before last). A scheme pays at least £14,698: enter its members, or £14,698 / £2.23 = 6,591.03 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 5,000 to 9,999 members, counting a scheme at no fewer than £14,698 / £2.23 members so the £14,698 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members."
+    values:
+      2026-04-01:
+        value: 2.23
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_10000_to_499999:
+  description: "The general levy of £1.56 a member on a defined contribution scheme (not a master trust) with 10,000 to 499,999 members (members at the end of the scheme year before last). A scheme pays at least £22,298: enter its members, or £22,298 / £1.56 = 14,293.59 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 10,000 to 499,999 members, counting a scheme at no fewer than £22,298 / £1.56 members so the £22,298 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members."
+    values:
+      2026-04-01:
+        value: 1.56
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_dc_500000_plus:
+  description: "The general levy of £1.18 a member on a defined contribution scheme (not a master trust) with 500,000 or more members (members at the end of the scheme year before last). A scheme pays at least £779,999: enter its members, or £779,999 / £1.18 = 661,016.10 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each defined contribution scheme (not a master trust) with 500,000 or more members, counting a scheme at no fewer than £779,999 / £1.18 members so the £779,999 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members."
+    values:
+      2026-04-01:
+        value: 1.18
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_2_to_11:
+  description: "The general levy minimum of £39 for a master trust with 2 to 11 members (rate £0 a member). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 2 to 11 members"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Each master trust with 2 to 11 members (1 a scheme)"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 2 to 11 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  amount:
+    description: "Pensions Regulator general levy, master trust, 2 to 11 members."
+    values:
+      2026-04-01:
+        value: 39
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 2 to 11 members"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_12_to_99:
+  description: "The general levy of £3.79 a member on a master trust with 12 to 99 members (members at the end of the scheme year before last). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 12 to 99 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 12 to 99 members"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 12 to 99 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 12 to 99 members."
+    values:
+      2026-04-01:
+        value: 3.79
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 12 to 99 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_100_to_999:
+  description: "The general levy of £2.74 a member on a master trust with 100 to 999 members (members at the end of the scheme year before last). A scheme pays at least £376: enter its members, or £376 / £2.74 = 137.23 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 100 to 999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 100 to 999 members, counting a scheme at no fewer than £376 / £2.74 members so the £376 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 100 to 999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 100 to 999 members."
+    values:
+      2026-04-01:
+        value: 2.74
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 100 to 999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_1000_to_4999:
+  description: "The general levy of £2.14 a member on a master trust with 1,000 to 4,999 members (members at the end of the scheme year before last). A scheme pays at least £2,738: enter its members, or £2,738 / £2.14 = 1,279.44 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 1,000 to 4,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 1,000 to 4,999 members, counting a scheme at no fewer than £2,738 / £2.14 members so the £2,738 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 1,000 to 4,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 1,000 to 4,999 members."
+    values:
+      2026-04-01:
+        value: 2.14
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 1,000 to 4,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_5000_to_9999:
+  description: "The general levy of £1.62 a member on a master trust with 5,000 to 9,999 members (members at the end of the scheme year before last). A scheme pays at least £10,698: enter its members, or £10,698 / £1.62 = 6,603.70 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 5,000 to 9,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 5,000 to 9,999 members, counting a scheme at no fewer than £10,698 / £1.62 members so the £10,698 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 5,000 to 9,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 5,000 to 9,999 members."
+    values:
+      2026-04-01:
+        value: 1.62
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 5,000 to 9,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_10000_to_499999:
+  description: "The general levy of £1.14 a member on a master trust with 10,000 to 499,999 members (members at the end of the scheme year before last). A scheme pays at least £16,199: enter its members, or £16,199 / £1.14 = 14,209.65 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 10,000 to 499,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 10,000 to 499,999 members, counting a scheme at no fewer than £16,199 / £1.14 members so the £16,199 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 10,000 to 499,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 10,000 to 499,999 members."
+    values:
+      2026-04-01:
+        value: 1.14
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 10,000 to 499,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_master_trust_500000_plus:
+  description: "The general levy of £0.86 a member on a master trust with 500,000 or more members (members at the end of the scheme year before last). A scheme pays at least £569,999: enter its members, or £569,999 / £0.86 = 662,789.53 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, master trust, 500,000 or more members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each master trust with 500,000 or more members, counting a scheme at no fewer than £569,999 / £0.86 members so the £569,999 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, master trust, 500,000 or more members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, master trust, 500,000 or more members."
+    values:
+      2026-04-01:
+        value: 0.86
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, master trust, 500,000 or more members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_2_to_11:
+  description: "The general levy minimum of £17 for a personal pension scheme with 2 to 11 members (rate £0 a member). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 2 to 11 members"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Each personal pension scheme with 2 to 11 members (1 a scheme)"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 2 to 11 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  amount:
+    description: "Pensions Regulator general levy, personal pension scheme, 2 to 11 members."
+    values:
+      2026-04-01:
+        value: 17
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 2 to 11 members"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_12_to_99:
+  description: "The general levy of £1.51 a member on a personal pension scheme with 12 to 99 members (members at the end of the scheme year before last). 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 12 to 99 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 12 to 99 members"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 12 to 99 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 12 to 99 members."
+    values:
+      2026-04-01:
+        value: 1.51
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 12 to 99 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_100_to_999:
+  description: "The general levy of £1.06 a member on a personal pension scheme with 100 to 999 members (members at the end of the scheme year before last). A scheme pays at least £150: enter its members, or £150 / £1.06 = 141.51 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 100 to 999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 100 to 999 members, counting a scheme at no fewer than £150 / £1.06 members so the £150 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 100 to 999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 100 to 999 members."
+    values:
+      2026-04-01:
+        value: 1.06
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 100 to 999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_1000_to_4999:
+  description: "The general levy of £0.91 a member on a personal pension scheme with 1,000 to 4,999 members (members at the end of the scheme year before last). A scheme pays at least £1,059: enter its members, or £1,059 / £0.91 = 1,163.74 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 1,000 to 4,999 members, counting a scheme at no fewer than £1,059 / £0.91 members so the £1,059 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members."
+    values:
+      2026-04-01:
+        value: 0.91
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_5000_to_9999:
+  description: "The general levy of £0.60 a member on a personal pension scheme with 5,000 to 9,999 members (members at the end of the scheme year before last). A scheme pays at least £4,550: enter its members, or £4,550 / £0.60 = 7,583.33 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 5,000 to 9,999 members, counting a scheme at no fewer than £4,550 / £0.60 members so the £4,550 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members."
+    values:
+      2026-04-01:
+        value: 0.6
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_10000_to_499999:
+  description: "The general levy of £0.46 a member on a personal pension scheme with 10,000 to 499,999 members (members at the end of the scheme year before last). A scheme pays at least £6,000: enter its members, or £6,000 / £0.46 = 13,043.48 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 10,000 to 499,999 members, counting a scheme at no fewer than £6,000 / £0.46 members so the £6,000 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members."
+    values:
+      2026-04-01:
+        value: 0.46
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+general_levy_personal_500000_plus:
+  description: "The general levy of £0.34 a member on a personal pension scheme with 500,000 or more members (members at the end of the scheme year before last). A scheme pays at least £230,000: enter its members, or £230,000 / £0.34 = 676,470.59 if more, so the rate times the entry gives the minimum. 2026-27 rates (SI 2005/626 as amended by SI 2024/274). DWP consulted in July 2026 on higher rates from April 2027, but no regulations are made, so carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator general levy, personal pension scheme, 500,000 or more members"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: GB
+      units:
+        input:
+          label: "Members of each personal pension scheme with 500,000 or more members, counting a scheme at no fewer than £230,000 / £0.34 members so the £230,000 minimum applies"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator general levy, personal pension scheme, 500,000 or more members in force"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+  rate:
+    description: "Pensions Regulator general levy, personal pension scheme, 500,000 or more members."
+    values:
+      2026-04-01:
+        value: 0.34
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator general levy, personal pension scheme, 500,000 or more members rate"
+      reference:
+        - title: "The Pensions Regulator, levy (2026 levy payment bands)"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+mesothelioma_levy:
+  description: "The Diffuse Mesothelioma Payment Scheme levy on active employers' liability insurers: the total levy times the insurer's relative market share (reg 4(3)-(4)). The 2025-26 total is £24m (scheme cost £22.6m plus a £1.4m deficit); no 2026-27 total is published (a higher one is likely after the 49% tariff rise), so £24m carries forward, not a forecast."
+  metadata:
+    label: "Diffuse Mesothelioma Payment Scheme levy"
+    fee:
+      shape: share
+      total: firm_statutory_levies
+      payee: "Department for Work and Pensions"
+      nations: UK
+      units:
+        input:
+          label: "The insurer's relative market share: its UK employers' liability gross written premium in the calendar year two years before, over that of all active insurers (a fraction)"
+          unit: /1
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Diffuse Mesothelioma Payment Scheme levy in force"
+      reference:
+        - title: "The Diffuse Mesothelioma Payment Scheme (Levy) Regulations 2014 (SI 2014/2904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
+        - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
+          href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026
+  total:
+    description: "The total levy: £24m for 2025-26."
+    values:
+      2025-04-01:
+        value: 24_000_000
+        metadata:
+          reference:
+            - title: "The Diffuse Mesothelioma Payment Scheme (Levy) Regulations 2014 (SI 2014/2904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
+            - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
+              href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026
+    metadata:
+      unit: currency-GBP
+      label: "Diffuse Mesothelioma Payment Scheme levy total"
+      reference:
+        - title: "The Diffuse Mesothelioma Payment Scheme (Levy) Regulations 2014 (SI 2014/2904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
+        - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
+          href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026
+  sector_base:
+    description: "The whole market, 1: the insurer enters its own market share, since total EL premium is not published."
+    values:
+      2025-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "The Diffuse Mesothelioma Payment Scheme (Levy) Regulations 2014 (SI 2014/2904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
+            - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
+              href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026
+    metadata:
+      unit: /1
+      label: "Diffuse Mesothelioma Payment Scheme levy sector base"
+      reference:
+        - title: "The Diffuse Mesothelioma Payment Scheme (Levy) Regulations 2014 (SI 2014/2904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
+        - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
+          href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026

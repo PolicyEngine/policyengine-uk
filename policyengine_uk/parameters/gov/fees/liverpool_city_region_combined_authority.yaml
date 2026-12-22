@@ -1,0 +1,25 @@
+description: "Tolls for the Mersey road tunnels, an amount the firm supplies."
+metadata:
+  label: "Liverpool City Region Combined Authority (Merseytravel)"
+# Variable row: computed by firm_mersey_tunnels_tolls (variables/firm/sector_levies/roads).
+mersey_tunnels_tolls:
+  description: "Mersey Tunnels tolls (Queensway and Kingsway), computed by firm_mersey_tunnels_tolls. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Mersey Tunnels tolls (Queensway and Kingsway)"
+    fee:
+      shape: variable
+      variable: firm_mersey_tunnels_tolls
+      total: firm_statutory_fees
+      payee: "Liverpool City Region Combined Authority (Merseytravel)"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Mersey Tunnels tolls (Queensway and Kingsway) in force"
+      reference:
+        - title: "Merseytravel, tunnel tolls, fees and charges"
+          href: https://merseytravel.gov.uk/tunnels/tolls-fees-and-charges/

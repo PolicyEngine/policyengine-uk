@@ -1,0 +1,181 @@
+# Worked cases for the Licensing authorities (England and Wales) rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (late_night_levy_band_a (from 2012-10-31), late_night_levy_band_b (from 2012-10-31),
+# late_night_levy_band_c (from 2012-10-31), late_night_levy_band_d (from 2012-10-31),
+# late_night_levy_band_e (from 2012-10-31), late_night_levy_band_d_on_trade (from
+# 2012-10-31), late_night_levy_band_e_on_trade (from 2012-10-31), temporary_event_notice
+# (from 2005-02-07), temporary_event_notice_replacement (from 2005-02-07)): the model
+# backdates parameters only to 2015, so before such a date the amount has no value and the
+# fee table formula, which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Late night levy, Band A (rateable value up to £4,300), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_a: [3]
+  output:
+    # 3 x 299 = 897.
+    firm_fee__licensing_authority__late_night_levy_band_a: [897]
+
+- name: Case 2, Late night levy, Band A (rateable value up to £4,300), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_a: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_a: [0]
+
+- name: Case 3, Late night levy, Band B (£4,301 to £33,000), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_b: [3]
+  output:
+    # 3 x 768 = 2,304.
+    firm_fee__licensing_authority__late_night_levy_band_b: [2304]
+
+- name: Case 4, Late night levy, Band B (£4,301 to £33,000), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_b: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_b: [0]
+
+- name: Case 5, Late night levy, Band C (£33,001 to £87,000), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_c: [3]
+  output:
+    # 3 x 1,259 = 3,777.
+    firm_fee__licensing_authority__late_night_levy_band_c: [3777]
+
+- name: Case 6, Late night levy, Band C (£33,001 to £87,000), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_c: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_c: [0]
+
+- name: Case 7, Late night levy, Band D (£87,001 to £125,000), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_d: [3]
+  output:
+    # 3 x 1,365 = 4,095.
+    firm_fee__licensing_authority__late_night_levy_band_d: [4095]
+
+- name: Case 8, Late night levy, Band D (£87,001 to £125,000), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_d: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_d: [0]
+
+- name: Case 9, Late night levy, Band E (£125,001 and above), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_e: [3]
+  output:
+    # 3 x 1,493 = 4,479.
+    firm_fee__licensing_authority__late_night_levy_band_e: [4479]
+
+- name: Case 10, Late night levy, Band E (£125,001 and above), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_e: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_e: [0]
+
+- name: Case 11, Late night levy, Band D, exclusively or primarily on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_d_on_trade: [3]
+  output:
+    # 3 x 2,730 = 8,190.
+    firm_fee__licensing_authority__late_night_levy_band_d_on_trade: [8190]
+
+- name: Case 12, Late night levy, Band D, exclusively or primarily on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_d_on_trade: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_d_on_trade: [0]
+
+- name: Case 13, Late night levy, Band E, exclusively or primarily on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__late_night_levy_band_e_on_trade: [3]
+  output:
+    # 3 x 4,440 = 13,320.
+    firm_fee__licensing_authority__late_night_levy_band_e_on_trade: [13_320]
+
+- name: Case 14, Late night levy, Band E, exclusively or primarily on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__late_night_levy_band_e_on_trade: [3]
+  output:
+    firm_fee__licensing_authority__late_night_levy_band_e_on_trade: [0]
+
+- name: Case 15, Temporary event notice fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__temporary_event_notice: [3]
+  output:
+    # 3 x 21 = 63.
+    firm_fee__licensing_authority__temporary_event_notice: [63]
+
+- name: Case 16, Temporary event notice fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__temporary_event_notice: [3]
+  output:
+    firm_fee__licensing_authority__temporary_event_notice: [0]
+
+- name: Case 17, Replacement of a lost or stolen temporary event notice, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authority__temporary_event_notice_replacement: [3]
+  output:
+    # 3 x 10.5 = 31.5.
+    firm_fee__licensing_authority__temporary_event_notice_replacement: [31.5]
+
+- name: Case 18, Replacement of a lost or stolen temporary event notice, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authority__temporary_event_notice_replacement: [3]
+  output:
+    firm_fee__licensing_authority__temporary_event_notice_replacement: [0]

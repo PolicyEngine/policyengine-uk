@@ -1,0 +1,1022 @@
+description: "Charges the Civil Aviation Authority makes under its schemes of charges."
+metadata:
+  label: "Civil Aviation Authority"
+# Five rate rows from the 2026/27 schemes (Fable rulings of 22 December, section 8 and batch 2
+# item 4), ATOL renewal fees and the orbital operator fee; everything else is one supplied
+# amount. Pence are converted to pounds per unit. Carried forward, not a forecast.
+air_operator_passenger_km:
+  description: "The CAA variable air operator licensing charge of 0.85 pence per 1,000 passenger-kilometres flown under the licence (£0.0000085 a passenger-kilometre), charged monthly to the licence holder (scheme 453 para 2.2, Table 2 column (1)). Flights exempted under para 2.3 are left out. Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."
+  metadata:
+    label: "CAA air operator licensing charge per passenger-kilometre"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Passenger-kilometres flown under the firm's Operating Licence or Air Transport Licence (excluding scheme 453 para 2.3 exemptions)"
+          unit: passenger-km
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA air operator licensing charge per passenger-kilometre in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27245
+  rate:
+    description: "CAA air operator licensing charge per passenger-kilometre."
+    values:
+      2026-04-01:
+        value: 8.5e-06
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+              href: https://www.caa.co.uk/publication/download/27245
+    metadata:
+      unit: currency-GBP
+      label: "CAA air operator licensing charge per passenger-kilometre rate"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27245
+air_operator_cargo_tonne_km:
+  description: "The CAA variable air operator licensing charge of 4.3 pence per 1,000 cargo tonne-kilometres (£0.000043 a tonne-kilometre), scheme 453 para 2.2, Table 2 column (2). Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."
+  metadata:
+    label: "CAA air operator licensing charge per cargo tonne-kilometre"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Cargo tonne-kilometres flown under the firm's Operating Licence or Air Transport Licence (excluding para 2.3 exemptions)"
+          unit: tonne-km
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA air operator licensing charge per cargo tonne-kilometre in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27245
+  rate:
+    description: "CAA air operator licensing charge per cargo tonne-kilometre."
+    values:
+      2026-04-01:
+        value: 4.3e-05
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+              href: https://www.caa.co.uk/publication/download/27245
+    metadata:
+      unit: currency-GBP
+      label: "CAA air operator licensing charge per cargo tonne-kilometre rate"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 453 (Air Operator Licensing), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27245
+aerodrome_work_load_unit:
+  description: "The CAA variable charge of 2.02 pence per Work Load Unit at a licensed or certificated aerodrome or vertiport, paid monthly by the holder (scheme 447 para 3.3.1). Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."
+  metadata:
+    label: "CAA aerodrome licence or certificate charge per Work Load Unit"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Work Load Units at the firm's licensed or certificated aerodrome (one per passenger arriving or departing, plus one per 200 kg of cargo, not in transit)"
+          unit: Work Load Unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA aerodrome licence or certificate charge per Work Load Unit in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27254
+  rate:
+    description: "CAA aerodrome licence or certificate charge per Work Load Unit."
+    values:
+      2026-04-01:
+        value: 0.0202
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+              href: https://www.caa.co.uk/publication/download/27254
+    metadata:
+      unit: currency-GBP
+      label: "CAA aerodrome licence or certificate charge per Work Load Unit rate"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27254
+air_traffic_control_work_load_unit:
+  description: "The CAA ANSP (ATS) variable charge of 1.90 pence per Work Load Unit at the aerodrome, paid monthly by the holder of an air traffic control approval (ANO art 180) or certification while it is in force or suspended (scheme 447 para 4.8.1). Para 4.8 has no exemption or minimum. Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."
+  metadata:
+    label: "CAA air traffic control (ANSP ATS) charge per Work Load Unit"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Work Load Units at aerodromes where the firm holds an air traffic control approval or certification (enter the same units again if it also holds the aerodrome licence)"
+          unit: Work Load Unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA air traffic control (ANSP ATS) charge per Work Load Unit in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27254
+  rate:
+    description: "CAA air traffic control (ANSP ATS) charge per Work Load Unit."
+    values:
+      2026-04-01:
+        value: 0.019
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+              href: https://www.caa.co.uk/publication/download/27254
+    metadata:
+      unit: currency-GBP
+      label: "CAA air traffic control (ANSP ATS) charge per Work Load Unit rate"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 447 (Aerodrome and Air Traffic Management Regulation), 16 March 2026"
+          href: https://www.caa.co.uk/publication/download/27254
+directed_aerodrome_security:
+  description: "The CAA aviation security charge of 7.59 pence per departing passenger in the previous financial year, for a directed aerodrome with 100,000 or more (scheme 456 para 3.2, Table 1), invoiced yearly. Below 100,000 the aerodrome pays a fixed £5,000, which is in the CAA amount. Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."
+  metadata:
+    label: "CAA directed aerodrome security charge per departing passenger"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Departing passengers at the firm's directed aerodrome in the previous financial year (April to March)"
+          unit: passenger
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA directed aerodrome security charge per departing passenger in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 456 (Aviation Security), version 1.1, 7 May 2026"
+          href: https://www.caa.co.uk/data-and-publications/publications/documents/content/ors5-no-456/
+        - title: "CAA Scheme of Charges ORS5 No 456, download"
+          href: https://www.caa.co.uk/publication/download/27249
+  rate:
+    description: "CAA directed aerodrome security charge per departing passenger."
+    values:
+      2026-04-01:
+        value: 0.0759
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 456 (Aviation Security), version 1.1, 7 May 2026"
+              href: https://www.caa.co.uk/data-and-publications/publications/documents/content/ors5-no-456/
+            - title: "CAA Scheme of Charges ORS5 No 456, download"
+              href: https://www.caa.co.uk/publication/download/27249
+    metadata:
+      unit: currency-GBP
+      label: "CAA directed aerodrome security charge per departing passenger rate"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 456 (Aviation Security), version 1.1, 7 May 2026"
+          href: https://www.caa.co.uk/data-and-publications/publications/documents/content/ors5-no-456/
+        - title: "CAA Scheme of Charges ORS5 No 456, download"
+          href: https://www.caa.co.uk/publication/download/27249
+  exempt_below:
+    description: "No per-passenger charge is due where the aerodrome had fewer than this many departing passengers in the previous financial year."
+    values:
+      2026-04-01:
+        value: 100_000
+        metadata:
+          reference:
+            - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+              href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+            - title: "CAA Scheme of Charges ORS5 No 456 (Aviation Security), version 1.1, 7 May 2026"
+              href: https://www.caa.co.uk/data-and-publications/publications/documents/content/ors5-no-456/
+            - title: "CAA Scheme of Charges ORS5 No 456, download"
+              href: https://www.caa.co.uk/publication/download/27249
+    metadata:
+      unit: passenger
+      label: "CAA directed aerodrome security charge per departing passenger threshold"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+        - title: "CAA Scheme of Charges ORS5 No 456 (Aviation Security), version 1.1, 7 May 2026"
+          href: https://www.caa.co.uk/data-and-publications/publications/documents/content/ors5-no-456/
+        - title: "CAA Scheme of Charges ORS5 No 456, download"
+          href: https://www.caa.co.uk/publication/download/27249
+charges_other:
+  description: "CAA charges not computed by a row, supplied by the firm (firm_caa_charges_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "CAA charges not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_caa_charges_other_paid
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA charges not computed by a row in force"
+      reference:
+        - title: "CAA, ORS5 Schemes of Charges (2026/27 schemes current)"
+          href: https://www.caa.co.uk/data-and-publications/publications/publication-series/ors-5-schemes-of-charges/
+atol_renewal_small_franchise_early:
+  description: "ATOL renewal fee, Small Franchise, submitted on or before 1 February: £630. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Franchise, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Franchise renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Franchise, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Franchise, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 630
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Franchise, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_franchise_february:
+  description: "ATOL renewal fee, Small Franchise, submitted 2 to 28 February: £750. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Franchise, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Franchise renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Franchise, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Franchise, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 750
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Franchise, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_franchise_late:
+  description: "ATOL renewal fee, Small Franchise, submitted from 1 March: £869. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Franchise, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Franchise renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Franchise, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Franchise, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 869
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Franchise, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_large_franchise_early:
+  description: "ATOL renewal fee, Large Franchise, submitted on or before 1 February: £1,373. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Large Franchise, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Large Franchise renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Large Franchise, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Large Franchise, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 1373
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Large Franchise, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_large_franchise_february:
+  description: "ATOL renewal fee, Large Franchise, submitted 2 to 28 February: £1,931. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Large Franchise, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Large Franchise renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Large Franchise, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Large Franchise, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 1931
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Large Franchise, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_large_franchise_late:
+  description: "ATOL renewal fee, Large Franchise, submitted from 1 March: £2,240. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Large Franchise, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Large Franchise renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Large Franchise, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Large Franchise, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 2240
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Large Franchise, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_dd_early:
+  description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February: £798. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL with both direct debits renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 798
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_dd_february:
+  description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February: £1,225. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL with both direct debits renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 1225
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_dd_late:
+  description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March: £1,421. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL with both direct debits renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 1421
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_early:
+  description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February: £962. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL without both direct debits renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 962
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_february:
+  description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February: £1,329. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL without both direct debits renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 1329
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_small_business_late:
+  description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March: £1,542. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Small Business ATOL without both direct debits renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 1542
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_dd_early:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February: £1,211. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL with both direct debits renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 1211
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_dd_february:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February: £1,690. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL with both direct debits renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 1690
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_dd_late:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March: £1,960. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL with both direct debits renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 1960
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_early:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February: £1,373. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL without both direct debits renewal applications submitted on or before 1 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February."
+    values:
+      2026-12-22:
+        value: 1373
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_february:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February: £1,931. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL without both direct debits renewal applications submitted 2 to 28 February"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February."
+    values:
+      2026-12-22:
+        value: 1931
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+atol_renewal_standard_late:
+  description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March: £2,240. 2027 ATOL renewal fees by submission date (on or before 1 February 2027, to 28 February 2027, from 1 March 2027), read on the CAA page 22 December 2026 and dated from then; carried forward, not a forecast. Per-passenger charges are in the CAA amount."
+  metadata:
+    label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Standard or Standard Trade ATOL without both direct debits renewal applications submitted from 1 March"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March in force"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+  amount:
+    description: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March."
+    values:
+      2026-12-22:
+        value: 2240
+        metadata:
+          reference:
+            - title: "CAA, ATOL renewal fees"
+              href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+    metadata:
+      unit: currency-GBP
+      label: "ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March"
+      reference:
+        - title: "CAA, ATOL renewal fees"
+          href: https://www.caa.co.uk/atol-protection/atol-requirements-for-the-travel-industry/how-to-renew-your-atol/atol-renewal-fees/
+orbital_operator_licence:
+  description: "The CAA fee of £6,500 for an orbital operator licence application, as on its page read for 2026-27 (spaceport and range control licences carry no charge; the launch operator fee was not read). Carried forward, not a forecast."
+  metadata:
+    label: "CAA orbital operator licence application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Civil Aviation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Orbital operator licence applications the firm makes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CAA orbital operator licence application fee in force"
+      reference:
+        - title: "CAA, orbital operator licence"
+          href: https://www.caa.co.uk/space/licences-and-permissions/orbital-operator/
+  amount:
+    description: "CAA orbital operator licence application fee."
+    values:
+      2026-04-01:
+        value: 6500
+        metadata:
+          reference:
+            - title: "CAA, orbital operator licence"
+              href: https://www.caa.co.uk/space/licences-and-permissions/orbital-operator/
+    metadata:
+      unit: currency-GBP
+      label: "CAA orbital operator licence application fee"
+      reference:
+        - title: "CAA, orbital operator licence"
+          href: https://www.caa.co.uk/space/licences-and-permissions/orbital-operator/

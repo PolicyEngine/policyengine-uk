@@ -1,0 +1,360 @@
+description: "Marine licence fees Natural Resources Wales charges."
+metadata:
+  label: "Natural Resources Wales"
+marine_band_1:
+  description: "Welsh marine licence application, Band 1 (minor listed activities): £600. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence application, Band 1 (minor listed activities)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Band 1 marine licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence application, Band 1 (minor listed activities) in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence application, Band 1 (minor listed activities)."
+    values:
+      2017-04-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence application, Band 1 (minor listed activities)"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_band_2:
+  description: "Welsh marine licence application, Band 2 (specified activity): £1,920. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence application, Band 2 (specified activity)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Band 2 marine licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence application, Band 2 (specified activity) in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence application, Band 2 (specified activity)."
+    values:
+      2017-04-01:
+        value: 1920
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence application, Band 2 (specified activity)"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_hours:
+  description: "Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation): £120. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Hours NRW charges for Band 3 applications, hourly monitoring and variations with consultation"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation) in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation)."
+    values:
+      2017-04-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation)"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_monitoring_fixed:
+  description: "Welsh marine licence monitoring or discharge of conditions, fixed: £480. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence monitoring or discharge of conditions, fixed"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Licences with the fixed monitoring fee"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence monitoring or discharge of conditions, fixed in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence monitoring or discharge of conditions, fixed."
+    values:
+      2017-04-01:
+        value: 480
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence monitoring or discharge of conditions, fixed"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_variation_administrative:
+  description: "Welsh marine licence administrative variation: £240. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence administrative variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Administrative variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence administrative variation in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence administrative variation."
+    values:
+      2017-04-01:
+        value: 240
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence administrative variation"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_variation_other:
+  description: "Welsh marine licence other variation: £480. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence other variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Other variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence other variation in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence other variation."
+    values:
+      2017-04-01:
+        value: 480
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence other variation"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+marine_transfer:
+  description: "Welsh marine licence transfer: £480. WSI 2017/280 as made, from 1 April 2017; no amending instrument was found, but NRW's own fee page was not read."
+  metadata:
+    label: "Welsh marine licence transfer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Licence transfers"
+          unit: transfer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Welsh marine licence transfer in force"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+  amount:
+    description: "Welsh marine licence transfer."
+    values:
+      2017-04-01:
+        value: 480
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+            - title: "WSI 2017/280, Schedule 2"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+            - title: "WSI 2017/280, Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Welsh marine licence transfer"
+      reference:
+        - title: "The Marine Licensing (Fees) (Wales) Regulations 2017 (WSI 2017/280), Schedule 1"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/1
+        - title: "WSI 2017/280, Schedule 2"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/2/made
+        - title: "WSI 2017/280, Schedule 3"
+          href: https://www.legislation.gov.uk/wsi/2017/280/schedule/3/made

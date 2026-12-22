@@ -1,0 +1,314 @@
+# Worked cases for the Department of Agriculture, Environment and Rural Affairs (Northern Ireland) rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (bookmaker_licence_charge (from 2015-01-01), bookmaking_office_charge (from
+# 2015-01-01)): the model backdates parameters only to 2015, so before such a date the
+# amount has no value and the fee table formula, which reads the amount before checking
+# in_force, raises an error.
+
+- name: Case 1, Horse Racing Fund charge on a bookmaker's licence grant or renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__bookmaker_licence_charge: [3]
+  output:
+    # 3 x 99 = 297.
+    firm_fee__department_of_agriculture_environment_an__bookmaker_licence_charge: [297]
+
+- name: Case 2, Horse Racing Fund charge on a bookmaker's licence grant or renewal, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__bookmaker_licence_charge: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__bookmaker_licence_charge: [0]
+
+- name: Case 3, Horse Racing Fund charge per bookmaking office licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__bookmaking_office_charge: [3]
+  output:
+    # 3 x 1,123 = 3,369.
+    firm_fee__department_of_agriculture_environment_an__bookmaking_office_charge: [3369]
+
+- name: Case 4, Horse Racing Fund charge per bookmaking office licence, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__bookmaking_office_charge: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__bookmaking_office_charge: [0]
+
+- name: Case 5, NI Poultry Health Assurance Scheme registration and first-year membership, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_registration: [3]
+  output:
+    # 3 x 250.51 = 751.53.
+    firm_fee__department_of_agriculture_environment_an__niphas_registration: [751.53]
+
+- name: Case 6, NI Poultry Health Assurance Scheme registration and first-year membership, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_registration: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__niphas_registration: [0]
+
+- name: Case 7, NI Poultry Health Assurance Scheme registration and first-year membership, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_registration: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__niphas_registration: [0]
+
+- name: Case 8, NI Poultry Health Assurance Scheme annual membership, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_annual: [3]
+  output:
+    # 3 x 28.84 = 86.52.
+    firm_fee__department_of_agriculture_environment_an__niphas_annual: [86.52]
+
+- name: Case 9, NI Poultry Health Assurance Scheme annual membership, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_annual: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__niphas_annual: [0]
+
+- name: Case 10, NI Poultry Health Assurance Scheme annual membership, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__niphas_annual: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__niphas_annual: [0]
+
+- name: Case 11, Scrapie flock trade status, initial flock inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_initial_inspection: [3]
+  output:
+    # 3 x 233.44 = 700.32.
+    firm_fee__department_of_agriculture_environment_an__scrapie_initial_inspection: [700.32]
+
+- name: Case 12, Scrapie flock trade status, initial flock inspection, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_initial_inspection: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__scrapie_initial_inspection: [0]
+
+- name: Case 13, Scrapie flock trade status, initial flock inspection, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_initial_inspection: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__scrapie_initial_inspection: [0]
+
+- name: Case 14, Scrapie flock trade status, subsequent annual inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_annual_inspection: [3]
+  output:
+    # 3 x 115.04 = 345.12.
+    firm_fee__department_of_agriculture_environment_an__scrapie_annual_inspection: [345.12]
+
+- name: Case 15, Scrapie flock trade status, subsequent annual inspection, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_annual_inspection: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__scrapie_annual_inspection: [0]
+
+- name: Case 16, Scrapie flock trade status, subsequent annual inspection, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__scrapie_annual_inspection: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__scrapie_annual_inspection: [0]
+
+- name: Case 17, Salmonella official control sampling visit, first half hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [3]
+  output:
+    # 3 x 63.23 = 189.69.
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [189.69]
+
+- name: Case 18, Salmonella official control sampling visit, first half hour, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [0]
+
+- name: Case 19, Salmonella official control sampling visit, first half hour, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_first_half_hour: [0]
+
+- name: Case 20, Salmonella official control sampling visit, each further half hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [3]
+  output:
+    # 3 x 14.37 = 43.11.
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [43.11]
+
+- name: Case 21, Salmonella official control sampling visit, each further half hour, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [0]
+
+- name: Case 22, Salmonella official control sampling visit, each further half hour, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_visit_further_half_hour: [0]
+
+- name: Case 23, Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_tests: [3]
+  output:
+    # 3 x 118.51 = 355.53.
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_tests: [355.53]
+
+- name: Case 24, Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust), nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_tests: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_tests: [0]
+
+- name: Case 25, Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_tests: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_tests: [0]
+
+- name: Case 26, Salmonella optional test, 300 birds, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_300_birds: [3]
+  output:
+    # 3 x 2,360 = 7,080.
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_300_birds: [7080]
+
+- name: Case 27, Salmonella optional test, 300 birds, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_300_birds: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_300_birds: [0]
+
+- name: Case 28, Salmonella optional test, 300 birds, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_300_birds: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_300_birds: [0]
+
+- name: Case 29, Salmonella optional test, 4,000 eggs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [3]
+  output:
+    # 3 x 4,579 = 13,737.
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [13_737]
+
+- name: Case 30, Salmonella optional test, 4,000 eggs, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [0]
+
+- name: Case 31, Salmonella optional test, 4,000 eggs, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [3]
+  output:
+    firm_fee__department_of_agriculture_environment_an__salmonella_optional_4000_eggs: [0]
+
+- name: Case 32, the variable row puts firm_ni_animal_health_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_animal_health_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 33, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_animal_health_fees_other_paid: [1000]
+  output:
+    firm_fee_body__department_of_agriculture_environment_an: [1000]

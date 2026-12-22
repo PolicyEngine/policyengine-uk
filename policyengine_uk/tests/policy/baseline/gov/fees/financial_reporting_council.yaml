@@ -1,0 +1,309 @@
+# Worked cases for the Financial Reporting Council rows of the fee table.
+
+- name: Case 1, FRC preparers levy minimum, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_minimum: [3]
+  output:
+    # 3 x 2,048 = 6,144.
+    firm_fee__financial_reporting_council__preparers_levy_minimum: [6144]
+
+- name: Case 2, FRC preparers levy minimum, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_minimum: [3]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_minimum: [0]
+
+- name: Case 3, FRC preparers levy, market capitalisation £100m to £250m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_100m_to_250m: [150]
+  output:
+    # 150 x 20.06 = 3,009.
+    firm_fee__financial_reporting_council__preparers_levy_100m_to_250m: [3009]
+
+- name: Case 4, FRC preparers levy, market capitalisation £100m to £250m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_100m_to_250m: [150]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_100m_to_250m: [0]
+
+- name: Case 5, FRC preparers levy, market capitalisation £250m to £1bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_250m_to_1bn: [150]
+  output:
+    # 150 x 15.3 = 2,295.
+    firm_fee__financial_reporting_council__preparers_levy_250m_to_1bn: [2295]
+
+- name: Case 6, FRC preparers levy, market capitalisation £250m to £1bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_250m_to_1bn: [150]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_250m_to_1bn: [0]
+
+- name: Case 7, FRC preparers levy, market capitalisation £1bn to £5bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_1bn_to_5bn: [150]
+  output:
+    # 150 x 14.8 = 2,220.
+    firm_fee__financial_reporting_council__preparers_levy_1bn_to_5bn: [2220]
+
+- name: Case 8, FRC preparers levy, market capitalisation £1bn to £5bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_1bn_to_5bn: [150]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_1bn_to_5bn: [0]
+
+- name: Case 9, FRC preparers levy, market capitalisation £5bn to £25bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_5bn_to_25bn: [150]
+  output:
+    # 150 x 0.24 = 36.
+    firm_fee__financial_reporting_council__preparers_levy_5bn_to_25bn: [36]
+
+- name: Case 10, FRC preparers levy, market capitalisation £5bn to £25bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_5bn_to_25bn: [150]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_5bn_to_25bn: [0]
+
+- name: Case 11, FRC preparers levy, market capitalisation above £25bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_over_25bn: [150]
+  output:
+    # 150 x 0.0455 = 6.83.
+    firm_fee__financial_reporting_council__preparers_levy_over_25bn: [6.83]
+
+- name: Case 12, FRC preparers levy, market capitalisation above £25bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_over_25bn: [150]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_over_25bn: [0]
+
+- name: Case 13, FRC preparers levy, GDR issuer with the UK as home authority, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_gdr_uk: [3]
+  output:
+    # 3 x 3,450 = 10,350.
+    firm_fee__financial_reporting_council__preparers_levy_gdr_uk: [10_350]
+
+- name: Case 14, FRC preparers levy, GDR issuer with the UK as home authority, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_gdr_uk: [3]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_gdr_uk: [0]
+
+- name: Case 15, FRC preparers levy, other GDR issuer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_gdr_other: [3]
+  output:
+    # 3 x 2,750 = 8,250.
+    firm_fee__financial_reporting_council__preparers_levy_gdr_other: [8250]
+
+- name: Case 16, FRC preparers levy, other GDR issuer, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_gdr_other: [3]
+  output:
+    firm_fee__financial_reporting_council__preparers_levy_gdr_other: [0]
+
+- name: Case 17, FRC insurance levy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__insurance_levy: [1_000_000]
+  output:
+    # 1,000,000 x 0.0096 = 9,600.
+    firm_fee__financial_reporting_council__insurance_levy: [9600]
+
+- name: Case 18, FRC insurance levy, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__insurance_levy: [1_000_000]
+  output:
+    firm_fee__financial_reporting_council__insurance_levy: [0]
+
+- name: Case 19, FRC pension levy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__pension_levy: [10_000]
+  output:
+    # 10,000 x 0.034 = 340.
+    firm_fee__financial_reporting_council__pension_levy: [340]
+
+- name: Case 20, FRC pension levy, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__pension_levy: [10_000]
+  output:
+    firm_fee__financial_reporting_council__pension_levy: [0]
+
+- name: Case 21, FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_0_clients: [3]
+  output:
+    # 3 x 1,350 = 4,050.
+    firm_fee__financial_reporting_council__tca_equivalent_0_clients: [4050]
+
+- name: Case 22, FRC third country auditor annual fee, equivalent or transitional registration, no relevant audit clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_0_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_equivalent_0_clients: [0]
+
+- name: Case 23, FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_1_to_4_clients: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__financial_reporting_council__tca_equivalent_1_to_4_clients: [4500]
+
+- name: Case 24, FRC third country auditor annual fee, equivalent or transitional registration, 1 to 4 clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_1_to_4_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_equivalent_1_to_4_clients: [0]
+
+- name: Case 25, FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_5_plus_clients: [3]
+  output:
+    # 3 x 2,150 = 6,450.
+    firm_fee__financial_reporting_council__tca_equivalent_5_plus_clients: [6450]
+
+- name: Case 26, FRC third country auditor annual fee, equivalent or transitional registration, 5 or more clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_equivalent_5_plus_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_equivalent_5_plus_clients: [0]
+
+- name: Case 27, FRC third country auditor annual fee, full registration, no relevant audit clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_0_clients: [3]
+  output:
+    # 3 x 1,450 = 4,350.
+    firm_fee__financial_reporting_council__tca_full_0_clients: [4350]
+
+- name: Case 28, FRC third country auditor annual fee, full registration, no relevant audit clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_0_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_full_0_clients: [0]
+
+- name: Case 29, FRC third country auditor annual fee, full registration, 1 to 4 clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_1_to_4_clients: [3]
+  output:
+    # 3 x 2,600 = 7,800.
+    firm_fee__financial_reporting_council__tca_full_1_to_4_clients: [7800]
+
+- name: Case 30, FRC third country auditor annual fee, full registration, 1 to 4 clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_1_to_4_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_full_1_to_4_clients: [0]
+
+- name: Case 31, FRC third country auditor annual fee, full registration, 5 or more clients, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_5_plus_clients: [3]
+  output:
+    # 3 x 3,400 = 10,200.
+    firm_fee__financial_reporting_council__tca_full_5_plus_clients: [10_200]
+
+- name: Case 32, FRC third country auditor annual fee, full registration, 5 or more clients, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__tca_full_5_plus_clients: [3]
+  output:
+    firm_fee__financial_reporting_council__tca_full_5_plus_clients: [0]
+
+- name: Case 33, the variable row puts firm_frc_audit_regulation_costs_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_frc_audit_regulation_costs_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 34, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_frc_audit_regulation_costs_paid: [1000]
+  output:
+    firm_fee_body__financial_reporting_council: [1000]
+
+- name: Case 35, the preparers levy on a £765m listed company, the fact sheet example.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__preparers_levy_minimum: [1]
+    firm_fee_units__financial_reporting_council__preparers_levy_100m_to_250m: [150]
+    firm_fee_units__financial_reporting_council__preparers_levy_250m_to_1bn: [515]
+  output:
+    # 2,048 + 150 x 20.06 + 515 x 15.30 = 2,048 + 3,009 + 7,879.50 = 12,936.50 (the fact sheet shows 12,937, rounded).
+    firm_fee_body__financial_reporting_council: [12936.5]
+
+- name: Case 36, the FRC pension levy is not due under 5,000 members.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_reporting_council__pension_levy: [4999, 5000]
+  output:
+    # 4,999 members: 0; 5,000 x 0.034 = 170.
+    firm_fee__financial_reporting_council__pension_levy: [0, 170]

@@ -1,0 +1,274 @@
+description: "Tachograph company card and trailer registration fees the DVLA charges."
+metadata:
+  label: "Driver and Vehicle Licensing Agency"
+# Carried forward, not a forecast.
+tachograph_company_card:
+  description: "The £32 fee for a company tachograph card from 31 October 2014 (SI 2014/2557). The revised Schedule 2 online still prints £38, an editorial omission (the amending SI and Schedule 1 show £32). Driver cards are the driver's and not in this row. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tachograph company card, first or additional"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: GB
+      units:
+        input:
+          label: "Company tachograph cards issued to the operator, first or additional"
+          unit: card
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-31: true
+    metadata:
+      unit: bool
+      label: "Tachograph company card, first or additional in force"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+  amount:
+    description: "Tachograph company card, first or additional."
+    values:
+      2014-10-31:
+        value: 32
+        metadata:
+          reference:
+            - title: "SI 2014/2557"
+              href: https://www.legislation.gov.uk/uksi/2014/2557
+            - title: "SI 2005/1140, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Tachograph company card, first or additional"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+tachograph_company_card_renewal:
+  description: "Tachograph company card renewal: £19. Since 1 June 2005; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tachograph company card renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: GB
+      units:
+        input:
+          label: "Time-expired company cards renewed"
+          unit: card
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-06-01: true
+    metadata:
+      unit: bool
+      label: "Tachograph company card renewal in force"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+  amount:
+    description: "Tachograph company card renewal."
+    values:
+      2005-06-01:
+        value: 19
+        metadata:
+          reference:
+            - title: "SI 2014/2557"
+              href: https://www.legislation.gov.uk/uksi/2014/2557
+            - title: "SI 2005/1140, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Tachograph company card renewal"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+tachograph_company_card_replacement:
+  description: "Tachograph company card replacement: £19. Since 1 June 2005; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tachograph company card replacement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: GB
+      units:
+        input:
+          label: "Damaged, lost or stolen company cards replaced"
+          unit: card
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-06-01: true
+    metadata:
+      unit: bool
+      label: "Tachograph company card replacement in force"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+  amount:
+    description: "Tachograph company card replacement."
+    values:
+      2005-06-01:
+        value: 19
+        metadata:
+          reference:
+            - title: "SI 2014/2557"
+              href: https://www.legislation.gov.uk/uksi/2014/2557
+            - title: "SI 2005/1140, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Tachograph company card replacement"
+      reference:
+        - title: "SI 2014/2557"
+          href: https://www.legislation.gov.uk/uksi/2014/2557
+        - title: "SI 2005/1140, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/1140/schedule/2
+trailer_first_registration:
+  description: "Commercial trailer first registration: £26. From 28 March 2019; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "Commercial trailer first registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Trailers registered for the first time"
+          unit: trailer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "Commercial trailer first registration in force"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+  amount:
+    description: "Commercial trailer first registration."
+    values:
+      2019-03-28:
+        value: 26
+        metadata:
+          reference:
+            - title: "GOV.UK, register a trailer to take abroad"
+              href: https://www.gov.uk/register-trailer-to-take-abroad
+            - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Commercial trailer first registration"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+trailer_new_keeper_document:
+  description: "Trailer registration document for a new keeper: £21. From 28 March 2019; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "Trailer registration document for a new keeper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "New keeper registration documents"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "Trailer registration document for a new keeper in force"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+  amount:
+    description: "Trailer registration document for a new keeper."
+    values:
+      2019-03-28:
+        value: 21
+        metadata:
+          reference:
+            - title: "GOV.UK, register a trailer to take abroad"
+              href: https://www.gov.uk/register-trailer-to-take-abroad
+            - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Trailer registration document for a new keeper"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+trailer_replacement_document:
+  description: "Trailer registration document replacement: £10. From 28 March 2019; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "Trailer registration document replacement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Lost, stolen, damaged or destroyed documents replaced"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "Trailer registration document replacement in force"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+  amount:
+    description: "Trailer registration document replacement."
+    values:
+      2019-03-28:
+        value: 10
+        metadata:
+          reference:
+            - title: "GOV.UK, register a trailer to take abroad"
+              href: https://www.gov.uk/register-trailer-to-take-abroad
+            - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Trailer registration document replacement"
+      reference:
+        - title: "GOV.UK, register a trailer to take abroad"
+          href: https://www.gov.uk/register-trailer-to-take-abroad
+        - title: "The Trailer Registration Regulations 2018 (SI 2018/1203), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2018/1203/regulation/4

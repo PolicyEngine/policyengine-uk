@@ -1,0 +1,1634 @@
+description: "Vehicle test and bus and taxi licence fees the Driver and Vehicle Agency charges in Northern Ireland."
+metadata:
+  label: "Driver and Vehicle Agency (Northern Ireland)"
+# Fees from 1 October 2023 (SR 2023/125, 126, 128 and 130). No later fee rule was
+# found, so the amounts carry forward (carried forward, not a forecast).
+class_1_2_test:
+  description: "MOT test, Class I or II (Northern Ireland): £34.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class I or II (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class I or IIs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class I or II (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class I or II (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class I or II (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_1_2_retest:
+  description: "MOT retest, Class I or II (Northern Ireland): £29.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class I or II (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class I or IIs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class I or II (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class I or II (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 29.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class I or II (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_3_4_test:
+  description: "MOT test, Class III or IV (cars and light vans) (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class III or IV (cars and light vans) (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class III or IV (cars and light vans)s of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class III or IV (cars and light vans) (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class III or IV (cars and light vans) (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class III or IV (cars and light vans) (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_3_4_retest:
+  description: "MOT retest, Class III or IV (Northern Ireland): £29.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class III or IV (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class III or IVs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class III or IV (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class III or IV (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 29.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class III or IV (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5_test:
+  description: "MOT test, Class V (Northern Ireland): £70.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class V (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class Vs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class V (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class V (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 70.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class V (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5_retest:
+  description: "MOT retest, Class V (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class V (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class Vs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class V (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class V (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class V (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5a_13_16_seats_test:
+  description: "MOT test, Class VA, 13 to 16 seats (Northern Ireland): £82.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class VA, 13 to 16 seats (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class VA, 13 to 16 seatss of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class VA, 13 to 16 seats (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class VA, 13 to 16 seats (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 82.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class VA, 13 to 16 seats (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5a_17_35_seats_test:
+  description: "MOT test, Class VA, 17 to 35 seats (Northern Ireland): £94.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class VA, 17 to 35 seats (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class VA, 17 to 35 seatss of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class VA, 17 to 35 seats (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class VA, 17 to 35 seats (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 94
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class VA, 17 to 35 seats (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5a_36_plus_seats_test:
+  description: "MOT test, Class VA, 36 or more seats (Northern Ireland): £110.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class VA, 36 or more seats (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class VA, 36 or more seatss of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class VA, 36 or more seats (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class VA, 36 or more seats (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 110
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class VA, 36 or more seats (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_5a_retest:
+  description: "MOT retest, Class VA (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class VA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class VAs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class VA (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class VA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class VA (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_6_test:
+  description: "MOT test, Class VI (Northern Ireland): £70.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class VI (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class VIs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class VI (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class VI (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 70.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class VI (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_6_retest:
+  description: "MOT retest, Class VI (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class VI (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class VIs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class VI (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class VI (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class VI (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_6a_test:
+  description: "MOT test, Class VIA (Northern Ireland): £82.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT test, Class VIA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT test, Class VIAs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT test, Class VIA (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT test, Class VIA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 82.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT test, Class VIA (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+class_6a_retest:
+  description: "MOT retest, Class VIA (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "MOT retest, Class VIA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "MOT retest, Class VIAs of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "MOT retest, Class VIA (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "MOT retest, Class VIA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "MOT retest, Class VIA (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+light_goods_test:
+  description: "Light goods vehicle test (up to 3,500 kg) (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light goods vehicle test (up to 3,500 kg) (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Light goods vehicle test (up to 3,500 kg)s of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Light goods vehicle test (up to 3,500 kg) (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Light goods vehicle test (up to 3,500 kg) (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Light goods vehicle test (up to 3,500 kg) (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+light_goods_retest:
+  description: "Light goods vehicle retest (Northern Ireland): £29.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light goods vehicle retest (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Light goods vehicle retests of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Light goods vehicle retest (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Light goods vehicle retest (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 29.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Light goods vehicle retest (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+hgv_2_axle_rigid_test:
+  description: "HGV test, 2-axle rigid (Northern Ireland): £101.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HGV test, 2-axle rigid (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "HGV test, 2-axle rigids of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "HGV test, 2-axle rigid (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "HGV test, 2-axle rigid (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 101
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "HGV test, 2-axle rigid (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+hgv_3_axle_rigid_test:
+  description: "HGV test, 3-axle rigid (Northern Ireland): £109.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HGV test, 3-axle rigid (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "HGV test, 3-axle rigids of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "HGV test, 3-axle rigid (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "HGV test, 3-axle rigid (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 109
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "HGV test, 3-axle rigid (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+hgv_4_axle_rigid_test:
+  description: "HGV test, 4-axle rigid (Northern Ireland): £117.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HGV test, 4-axle rigid (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "HGV test, 4-axle rigids of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "HGV test, 4-axle rigid (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "HGV test, 4-axle rigid (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 117.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "HGV test, 4-axle rigid (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+artic_2_axle_tractor_test:
+  description: "Articulated vehicle test, 2-axle tractor (Northern Ireland): £101.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Articulated vehicle test, 2-axle tractor (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Articulated vehicle test, 2-axle tractors of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Articulated vehicle test, 2-axle tractor (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Articulated vehicle test, 2-axle tractor (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 101
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Articulated vehicle test, 2-axle tractor (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+artic_3_axle_tractor_test:
+  description: "Articulated vehicle test, 3 or more axle tractor (Northern Ireland): £109.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Articulated vehicle test, 3 or more axle tractor (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Articulated vehicle test, 3 or more axle tractors of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Articulated vehicle test, 3 or more axle tractor (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Articulated vehicle test, 3 or more axle tractor (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 109
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Articulated vehicle test, 3 or more axle tractor (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+trailer_test:
+  description: "Trailer test, 1 to 3 axles (Northern Ireland): £86.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Trailer test, 1 to 3 axles (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Trailer test, 1 to 3 axless of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Trailer test, 1 to 3 axles (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Trailer test, 1 to 3 axles (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 86.5
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Trailer test, 1 to 3 axles (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+hgv_artic_trailer_retest:
+  description: "HGV, articulated vehicle or trailer retest (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HGV, articulated vehicle or trailer retest (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "HGV, articulated vehicle or trailer retests of the firm's vehicles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "HGV, articulated vehicle or trailer retest (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "HGV, articulated vehicle or trailer retest (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "HGV, articulated vehicle or trailer retest (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+duplicate_certificate:
+  description: "Duplicate test certificate (Northern Ireland): £10.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Duplicate test certificate (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Duplicate certificates"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Duplicate test certificate (Northern Ireland) in force"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+  amount:
+    description: "Duplicate test certificate (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+              href: https://www.legislation.gov.uk/nisr/2023/130
+            - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+              href: https://www.legislation.gov.uk/nisr/2023/126
+            - title: "nidirect, vehicle test fees"
+              href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+    metadata:
+      unit: currency-GBP
+      label: "Duplicate test certificate (Northern Ireland)"
+      reference:
+        - title: "The Motor Vehicle Testing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/130)"
+          href: https://www.legislation.gov.uk/nisr/2023/130
+        - title: "The Goods Vehicles (Testing) (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/126)"
+          href: https://www.legislation.gov.uk/nisr/2023/126
+        - title: "nidirect, vehicle test fees"
+          href: https://www.nidirect.gov.uk/articles/vehicle-test-fees
+psv_licence_class_1_2_3:
+  description: "PSV vehicle licence application, Class I, II or III (Northern Ireland): £102.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV vehicle licence application, Class I, II or III (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV licence applications, Class I, II or III"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV vehicle licence application, Class I, II or III (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV vehicle licence application, Class I, II or III (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 102.5
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV vehicle licence application, Class I, II or III (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+psv_licence_class_1a:
+  description: "PSV vehicle licence application, Class IA (Northern Ireland): £114.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV vehicle licence application, Class IA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV licence applications, Class IA"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV vehicle licence application, Class IA (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV vehicle licence application, Class IA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 114.5
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV vehicle licence application, Class IA (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+psv_licence_class_2a:
+  description: "PSV vehicle licence application, Class IIA (Northern Ireland): £127.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV vehicle licence application, Class IIA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV licence applications, Class IIA"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV vehicle licence application, Class IIA (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV vehicle licence application, Class IIA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 127
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV vehicle licence application, Class IIA (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+psv_licence_class_3a:
+  description: "PSV vehicle licence application, Class IIIA (Northern Ireland): £139.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV vehicle licence application, Class IIIA (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV licence applications, Class IIIA"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV vehicle licence application, Class IIIA (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV vehicle licence application, Class IIIA (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 139
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV vehicle licence application, Class IIIA (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+psv_reapplication_21_days:
+  description: "PSV vehicle licence re-application within 21 days of refusal (Northern Ireland): £38.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV vehicle licence re-application within 21 days of refusal (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV re-applications within 21 days"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV vehicle licence re-application within 21 days of refusal (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV vehicle licence re-application within 21 days of refusal (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV vehicle licence re-application within 21 days of refusal (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+psv_duplicate_licence:
+  description: "PSV duplicate licence (Northern Ireland): £10.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "PSV duplicate licence (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "PSV duplicate licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "PSV duplicate licence (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "PSV duplicate licence (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "PSV duplicate licence (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+taxi_licence:
+  description: "Taxi licence application (Northern Ireland): £147.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "Taxi licence application (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Taxi licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Taxi licence application (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "Taxi licence application (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 147
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "Taxi licence application (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+taxi_further_application_21_days:
+  description: "Taxi licence further application within 21 days (Northern Ireland): £29.50. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "Taxi licence further application within 21 days (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Taxi further applications within 21 days"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Taxi licence further application within 21 days (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "Taxi licence further application within 21 days (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 29.5
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "Taxi licence further application within 21 days (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+taxi_replacement:
+  description: "Taxi replacement licence, plate or sign (Northern Ireland): £10.00. From 1 October 2023; no later fee rule found, so it carries forward (carried forward, not a forecast). The licence fee includes the vehicle examination."
+  metadata:
+    label: "Taxi replacement licence, plate or sign (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Agency (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Taxi replacement licences, plates or signs"
+          unit: item
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Taxi replacement licence, plate or sign (Northern Ireland) in force"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128
+  amount:
+    description: "Taxi replacement licence, plate or sign (Northern Ireland)."
+    values:
+      2023-10-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+              href: https://www.legislation.gov.uk/nisr/2023/125
+            - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+              href: https://www.legislation.gov.uk/nisr/2023/128
+    metadata:
+      unit: currency-GBP
+      label: "Taxi replacement licence, plate or sign (Northern Ireland)"
+      reference:
+        - title: "The Public Service Vehicles (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/125)"
+          href: https://www.legislation.gov.uk/nisr/2023/125
+        - title: "The Taxi Licensing (Amendment) Regulations (Northern Ireland) 2023 (SR 2023/128)"
+          href: https://www.legislation.gov.uk/nisr/2023/128

@@ -1,0 +1,68 @@
+# Worked cases for the Pension Protection Fund rows of the fee table.
+
+- name: Case 1, PPF levy, conventional defined benefit schemes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__ppf_levy: [0.01]
+  output:
+    # 0 x 0.01 / 1 = 0.
+    firm_fee__pension_protection_fund__ppf_levy: [0]
+
+- name: Case 2, PPF levy, conventional defined benefit schemes, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__ppf_levy: [0.01]
+  output:
+    firm_fee__pension_protection_fund__ppf_levy: [0]
+
+- name: Case 3, Fraud compensation levy, occupational scheme (not a master trust), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__fraud_compensation_levy: [3]
+  output:
+    # 3 x 1.8 = 5.4.
+    firm_fee__pension_protection_fund__fraud_compensation_levy: [5.4]
+
+- name: Case 4, Fraud compensation levy, occupational scheme (not a master trust), nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__fraud_compensation_levy: [3]
+  output:
+    firm_fee__pension_protection_fund__fraud_compensation_levy: [0]
+
+- name: Case 5, Fraud compensation levy, authorised master trust, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__fraud_compensation_levy_master_trust: [3]
+  output:
+    # 3 x 0.65 = 1.95.
+    firm_fee__pension_protection_fund__fraud_compensation_levy_master_trust: [1.95]
+
+- name: Case 6, Fraud compensation levy, authorised master trust, nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pension_protection_fund__fraud_compensation_levy_master_trust: [3]
+  output:
+    firm_fee__pension_protection_fund__fraud_compensation_levy_master_trust: [0]
+
+- name: Case 7, the variable row puts firm_ppf_acs_levy_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ppf_acs_levy_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 8, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ppf_acs_levy_paid: [1000]
+  output:
+    firm_fee_body__pension_protection_fund: [1000]

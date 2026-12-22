@@ -1,0 +1,197 @@
+# Worked cases for the Food Standards Scotland rows of the fee table.
+
+- name: Case 1, FSS official veterinarian time, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_hours: [3]
+  output:
+    # 3 x 63.78 = 191.34.
+    firm_fee__food_standards_scotland__official_veterinarian_hours: [191.34]
+
+- name: Case 2, FSS official veterinarian time, standard, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_hours: [0]
+
+- name: Case 3, FSS official veterinarian time, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_hours: [0]
+
+- name: Case 4, FSS official veterinarian time, double time, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_double_time_hours: [3]
+  output:
+    # 3 x 127.56 = 382.68.
+    firm_fee__food_standards_scotland__official_veterinarian_double_time_hours: [382.68]
+
+- name: Case 5, FSS official veterinarian time, double time, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_double_time_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_double_time_hours: [0]
+
+- name: Case 6, FSS official veterinarian time, double time, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_double_time_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_double_time_hours: [0]
+
+- name: Case 7, FSS official veterinarian time, public holidays, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_public_holiday_hours: [3]
+  output:
+    # 3 x 191.34 = 574.02.
+    firm_fee__food_standards_scotland__official_veterinarian_public_holiday_hours: [574.02]
+
+- name: Case 8, FSS official veterinarian time, public holidays, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_public_holiday_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_public_holiday_hours: [0]
+
+- name: Case 9, FSS official veterinarian time, public holidays, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__official_veterinarian_public_holiday_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__official_veterinarian_public_holiday_hours: [0]
+
+- name: Case 10, FSS meat hygiene inspector time, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_hours: [3]
+  output:
+    # 3 x 49.14 = 147.42.
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_hours: [147.42]
+
+- name: Case 11, FSS meat hygiene inspector time, standard, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_hours: [0]
+
+- name: Case 12, FSS meat hygiene inspector time, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_hours: [0]
+
+- name: Case 13, FSS meat hygiene inspector time, double time, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [3]
+  output:
+    # 3 x 98.28 = 294.84.
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [294.84]
+
+- name: Case 14, FSS meat hygiene inspector time, double time, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [0]
+
+- name: Case 15, FSS meat hygiene inspector time, double time, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_double_time_hours: [0]
+
+- name: Case 16, FSS meat hygiene inspector time, public holidays, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [3]
+  output:
+    # 3 x 147.42 = 442.26.
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [442.26]
+
+- name: Case 17, FSS meat hygiene inspector time, public holidays, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [0]
+
+- name: Case 18, FSS meat hygiene inspector time, public holidays, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_hygiene_inspector_public_holiday_hours: [0]
+
+- name: Case 19, FSS approvals and audit time, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__approvals_and_audit_hours: [3]
+  output:
+    # 3 x 113.54 = 340.62.
+    firm_fee__food_standards_scotland__approvals_and_audit_hours: [340.62]
+
+- name: Case 20, FSS approvals and audit time, nothing before 30 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__approvals_and_audit_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__approvals_and_audit_hours: [0]
+
+- name: Case 21, FSS approvals and audit time, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_scotland__approvals_and_audit_hours: [3]
+  output:
+    firm_fee__food_standards_scotland__approvals_and_audit_hours: [0]

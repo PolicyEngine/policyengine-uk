@@ -1,0 +1,52 @@
+# Worked cases for the BBC rows of the fee table.
+
+- name: Case 1, TV licence, colour, per business premises, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_colour: [3]
+  output:
+    # 3 x 180 = 540.
+    firm_fee__bbc__tv_licence_colour: [540]
+
+- name: Case 2, TV licence, colour, per business premises, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_colour: [3]
+  output:
+    firm_fee__bbc__tv_licence_colour: [0]
+
+- name: Case 3, TV licence, black and white, per business premises, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_black_and_white: [3]
+  output:
+    # 3 x 60.5 = 181.5.
+    firm_fee__bbc__tv_licence_black_and_white: [181.5]
+
+- name: Case 4, TV licence, black and white, per business premises, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_black_and_white: [3]
+  output:
+    firm_fee__bbc__tv_licence_black_and_white: [0]
+
+- name: Case 5, TV licence, hotels and mobile units, each further 5 units, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_hotel_extra_units: [3]
+  output:
+    # 3 x 180 = 540.
+    firm_fee__bbc__tv_licence_hotel_extra_units: [540]
+
+- name: Case 6, TV licence, hotels and mobile units, each further 5 units, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bbc__tv_licence_hotel_extra_units: [3]
+  output:
+    firm_fee__bbc__tv_licence_hotel_extra_units: [0]

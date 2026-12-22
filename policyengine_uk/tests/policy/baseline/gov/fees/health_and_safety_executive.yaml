@@ -1,0 +1,785 @@
+# Worked cases for the Health and Safety Executive rows of the fee table.
+
+- name: Case 1, HSE fee for intervention, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__fee_for_intervention_hours: [3]
+  output:
+    # 3 x 188 = 564.
+    firm_fee__health_and_safety_executive__fee_for_intervention_hours: [564]
+
+- name: Case 2, HSE fee for intervention, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__fee_for_intervention_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__fee_for_intervention_hours: [0]
+
+- name: Case 3, HSE fee for intervention, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__fee_for_intervention_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__fee_for_intervention_hours: [0]
+
+- name: Case 4, COMAH charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__comah_hours: [3]
+  output:
+    # 3 x 218 = 654.
+    firm_fee__health_and_safety_executive__comah_hours: [654]
+
+- name: Case 5, COMAH charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__comah_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__comah_hours: [0]
+
+- name: Case 6, COMAH charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__comah_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__comah_hours: [0]
+
+- name: Case 7, HSE charge, offshore installations, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__offshore_installations_hours: [3]
+  output:
+    # 3 x 332 = 996.
+    firm_fee__health_and_safety_executive__offshore_installations_hours: [996]
+
+- name: Case 8, HSE charge, offshore installations, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__offshore_installations_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__offshore_installations_hours: [0]
+
+- name: Case 9, HSE charge, offshore installations, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__offshore_installations_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__offshore_installations_hours: [0]
+
+- name: Case 10, HSE charge, onshore wells and boreholes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__onshore_wells_hours: [3]
+  output:
+    # 3 x 210 = 630.
+    firm_fee__health_and_safety_executive__onshore_wells_hours: [630]
+
+- name: Case 11, HSE charge, onshore wells and boreholes, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__onshore_wells_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__onshore_wells_hours: [0]
+
+- name: Case 12, HSE charge, onshore wells and boreholes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__onshore_wells_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__onshore_wells_hours: [0]
+
+- name: Case 13, HSE charge, wind and marine energy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__wind_marine_energy_hours: [3]
+  output:
+    # 3 x 253 = 759.
+    firm_fee__health_and_safety_executive__wind_marine_energy_hours: [759]
+
+- name: Case 14, HSE charge, wind and marine energy, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__wind_marine_energy_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__wind_marine_energy_hours: [0]
+
+- name: Case 15, HSE charge, wind and marine energy, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__wind_marine_energy_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__wind_marine_energy_hours: [0]
+
+- name: Case 16, HSE charge, gas transportation and pipelines, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__gas_pipelines_hours: [3]
+  output:
+    # 3 x 178 = 534.
+    firm_fee__health_and_safety_executive__gas_pipelines_hours: [534]
+
+- name: Case 17, HSE charge, gas transportation and pipelines, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__gas_pipelines_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__gas_pipelines_hours: [0]
+
+- name: Case 18, HSE charge, gas transportation and pipelines, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__gas_pipelines_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__gas_pipelines_hours: [0]
+
+- name: Case 19, HSE charge, explosives and acetylene, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__explosives_hours: [3]
+  output:
+    # 3 x 149 = 447.
+    firm_fee__health_and_safety_executive__explosives_hours: [447]
+
+- name: Case 20, HSE charge, explosives and acetylene, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__explosives_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__explosives_hours: [0]
+
+- name: Case 21, HSE charge, explosives and acetylene, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__explosives_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__explosives_hours: [0]
+
+- name: Case 22, HSE charge, explosives classification for carriage, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__explosives_classification_hours: [3]
+  output:
+    # 3 x 77 = 231.
+    firm_fee__health_and_safety_executive__explosives_classification_hours: [231]
+
+- name: Case 23, HSE charge, explosives classification for carriage, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__explosives_classification_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__explosives_classification_hours: [0]
+
+- name: Case 24, HSE charge, explosives classification for carriage, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__explosives_classification_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__explosives_classification_hours: [0]
+
+- name: Case 25, HSE charge, ionising radiation consent assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_consent_hours: [3]
+  output:
+    # 3 x 234 = 702.
+    firm_fee__health_and_safety_executive__ionising_radiation_consent_hours: [702]
+
+- name: Case 26, HSE charge, ionising radiation consent assessment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_consent_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__ionising_radiation_consent_hours: [0]
+
+- name: Case 27, HSE charge, ionising radiation consent assessment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_consent_hours: [3]
+  output:
+    firm_fee__health_and_safety_executive__ionising_radiation_consent_hours: [0]
+
+- name: Case 28, HSE ionising radiation registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_registration: [3]
+  output:
+    # 3 x 27 = 81.
+    firm_fee__health_and_safety_executive__ionising_radiation_registration: [81]
+
+- name: Case 29, HSE ionising radiation registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_registration: [3]
+  output:
+    firm_fee__health_and_safety_executive__ionising_radiation_registration: [0]
+
+- name: Case 30, HSE ionising radiation registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__ionising_radiation_registration: [3]
+  output:
+    firm_fee__health_and_safety_executive__ionising_radiation_registration: [0]
+
+- name: Case 31, Adventure activities licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__adventure_activities_licence: [3]
+  output:
+    # 3 x 715 = 2,145.
+    firm_fee__health_and_safety_executive__adventure_activities_licence: [2145]
+
+- name: Case 32, Adventure activities licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__adventure_activities_licence: [3]
+  output:
+    firm_fee__health_and_safety_executive__adventure_activities_licence: [0]
+
+- name: Case 33, Adventure activities licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__adventure_activities_licence: [3]
+  output:
+    firm_fee__health_and_safety_executive__adventure_activities_licence: [0]
+
+- name: Case 34, UK REACH full registration, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_standard: [3]
+  output:
+    # 3 x 2,222 = 6,666.
+    firm_fee__health_and_safety_executive__reach_registration_standard: [6666]
+
+- name: Case 35, UK REACH full registration, standard, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_standard: [0]
+
+- name: Case 36, UK REACH full registration, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_registration_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_standard: [0]
+
+- name: Case 37, UK REACH authorisation application base fee, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_standard: [3]
+  output:
+    # 3 x 57,689 = 173,067.
+    firm_fee__health_and_safety_executive__reach_authorisation_standard: [173_067]
+
+- name: Case 38, UK REACH authorisation application base fee, standard, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_standard: [0]
+
+- name: Case 39, UK REACH authorisation application base fee, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_standard: [0]
+
+- name: Case 40, UK REACH authorisation, each extra substance, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_standard: [3]
+  output:
+    # 3 x 11,538 = 34,614.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_standard: [34_614]
+
+- name: Case 41, UK REACH authorisation, each extra substance, standard, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_standard: [0]
+
+- name: Case 42, UK REACH authorisation, each extra substance, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_standard: [0]
+
+- name: Case 43, UK REACH authorisation, each extra use, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_standard: [3]
+  output:
+    # 3 x 51,920 = 155,760.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_standard: [155_760]
+
+- name: Case 44, UK REACH authorisation, each extra use, standard, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_standard: [0]
+
+- name: Case 45, UK REACH authorisation, each extra use, standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_standard: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_standard: [0]
+
+- name: Case 46, UK REACH full registration, medium enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_medium: [3]
+  output:
+    # 3 x 740 = 2,220.
+    firm_fee__health_and_safety_executive__reach_registration_medium: [2220]
+
+- name: Case 47, UK REACH full registration, medium enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_medium: [0]
+
+- name: Case 48, UK REACH full registration, medium enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_registration_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_medium: [0]
+
+- name: Case 49, UK REACH authorisation application base fee, medium enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_medium: [3]
+  output:
+    # 3 x 43,267 = 129,801.
+    firm_fee__health_and_safety_executive__reach_authorisation_medium: [129_801]
+
+- name: Case 50, UK REACH authorisation application base fee, medium enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_medium: [0]
+
+- name: Case 51, UK REACH authorisation application base fee, medium enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_medium: [0]
+
+- name: Case 52, UK REACH authorisation, each extra substance, medium enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_medium: [3]
+  output:
+    # 3 x 8,653 = 25,959.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_medium: [25_959]
+
+- name: Case 53, UK REACH authorisation, each extra substance, medium enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_medium: [0]
+
+- name: Case 54, UK REACH authorisation, each extra substance, medium enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_medium: [0]
+
+- name: Case 55, UK REACH authorisation, each extra use, medium enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_medium: [3]
+  output:
+    # 3 x 38,940 = 116,820.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_medium: [116_820]
+
+- name: Case 56, UK REACH authorisation, each extra use, medium enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_medium: [0]
+
+- name: Case 57, UK REACH authorisation, each extra use, medium enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_medium: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_medium: [0]
+
+- name: Case 58, UK REACH full registration, small enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_small: [3]
+  output:
+    # 3 x 399 = 1,197.
+    firm_fee__health_and_safety_executive__reach_registration_small: [1197]
+
+- name: Case 59, UK REACH full registration, small enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_small: [0]
+
+- name: Case 60, UK REACH full registration, small enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_registration_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_small: [0]
+
+- name: Case 61, UK REACH authorisation application base fee, small enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_small: [3]
+  output:
+    # 3 x 25,960 = 77,880.
+    firm_fee__health_and_safety_executive__reach_authorisation_small: [77_880]
+
+- name: Case 62, UK REACH authorisation application base fee, small enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_small: [0]
+
+- name: Case 63, UK REACH authorisation application base fee, small enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_small: [0]
+
+- name: Case 64, UK REACH authorisation, each extra substance, small enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_small: [3]
+  output:
+    # 3 x 5,192 = 15,576.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_small: [15_576]
+
+- name: Case 65, UK REACH authorisation, each extra substance, small enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_small: [0]
+
+- name: Case 66, UK REACH authorisation, each extra substance, small enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_small: [0]
+
+- name: Case 67, UK REACH authorisation, each extra use, small enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_small: [3]
+  output:
+    # 3 x 23,364 = 70,092.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_small: [70_092]
+
+- name: Case 68, UK REACH authorisation, each extra use, small enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_small: [0]
+
+- name: Case 69, UK REACH authorisation, each extra use, small enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_small: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_small: [0]
+
+- name: Case 70, UK REACH full registration, micro enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_micro: [3]
+  output:
+    # 3 x 57 = 171.
+    firm_fee__health_and_safety_executive__reach_registration_micro: [171]
+
+- name: Case 71, UK REACH full registration, micro enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_registration_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_micro: [0]
+
+- name: Case 72, UK REACH full registration, micro enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_registration_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_registration_micro: [0]
+
+- name: Case 73, UK REACH authorisation application base fee, micro enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_micro: [3]
+  output:
+    # 3 x 5,769 = 17,307.
+    firm_fee__health_and_safety_executive__reach_authorisation_micro: [17_307]
+
+- name: Case 74, UK REACH authorisation application base fee, micro enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_micro: [0]
+
+- name: Case 75, UK REACH authorisation application base fee, micro enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_micro: [0]
+
+- name: Case 76, UK REACH authorisation, each extra substance, micro enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_micro: [3]
+  output:
+    # 3 x 1,154 = 3,462.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_micro: [3462]
+
+- name: Case 77, UK REACH authorisation, each extra substance, micro enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_micro: [0]
+
+- name: Case 78, UK REACH authorisation, each extra substance, micro enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_substance_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_substance_micro: [0]
+
+- name: Case 79, UK REACH authorisation, each extra use, micro enterprise, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_micro: [3]
+  output:
+    # 3 x 5,192 = 15,576.
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_micro: [15_576]
+
+- name: Case 80, UK REACH authorisation, each extra use, micro enterprise, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_micro: [0]
+
+- name: Case 81, UK REACH authorisation, each extra use, micro enterprise, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_authorisation_extra_use_micro: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_authorisation_extra_use_micro: [0]
+
+- name: Case 82, UK REACH PPORD notification or extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_ppord: [3]
+  output:
+    # 3 x 751 = 2,253.
+    firm_fee__health_and_safety_executive__reach_ppord: [2253]
+
+- name: Case 83, UK REACH PPORD notification or extension, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__health_and_safety_executive__reach_ppord: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_ppord: [0]
+
+- name: Case 84, UK REACH PPORD notification or extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__reach_ppord: [3]
+  output:
+    firm_fee__health_and_safety_executive__reach_ppord: [0]

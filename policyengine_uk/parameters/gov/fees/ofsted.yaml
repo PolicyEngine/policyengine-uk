@@ -1,0 +1,2621 @@
+description: "Registration, annual and inspection fees Ofsted charges childcare providers, children's social care providers and independent schools in England."
+metadata:
+  label: "Ofsted"
+# Childcare registration fees are read on GOV.UK (dated from 1 April 2026);
+# children's social care annual fees are from 1 April 2026; independent school
+# inspection fees follow SI 2026/1312 by the calendar year the inspection begins,
+# stepping up each 1 January from 2027 to 2031, after which the 2031 column
+# carries forward (carried forward, not a forecast).
+childminder_early_years:
+  description: "Ofsted registration fee, childminder (Early Years Register or both): £35. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, childminder (Early Years Register or both)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Childminders registered on the Early Years Register (or both registers)"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, childminder (Early Years Register or both) in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, childminder (Early Years Register or both)."
+    values:
+      2026-04-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, childminder (Early Years Register or both)"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+childminder_childcare_only:
+  description: "Ofsted registration fee, childminder (General Childcare Register only): £103. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, childminder (General Childcare Register only)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Childminders registered on the General Childcare Register only"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, childminder (General Childcare Register only) in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, childminder (General Childcare Register only)."
+    values:
+      2026-04-01:
+        value: 103
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, childminder (General Childcare Register only)"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+childcare_premises_early_years:
+  description: "Ofsted registration fee, childcare on premises (Early Years Register or both): £220. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, childcare on premises (Early Years Register or both)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Childcare premises registered on the Early Years Register (or both)"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, childcare on premises (Early Years Register or both) in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, childcare on premises (Early Years Register or both)."
+    values:
+      2026-04-01:
+        value: 220
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, childcare on premises (Early Years Register or both)"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+childcare_premises_childcare_only:
+  description: "Ofsted registration fee, childcare on premises (General Childcare Register only): £114. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, childcare on premises (General Childcare Register only)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Childcare premises registered on the General Childcare Register only"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, childcare on premises (General Childcare Register only) in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, childcare on premises (General Childcare Register only)."
+    values:
+      2026-04-01:
+        value: 114
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, childcare on premises (General Childcare Register only)"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+nanny:
+  description: "Ofsted registration fee, home childcarer or nanny: £103. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, home childcarer or nanny"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Home childcarers registered"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, home childcarer or nanny in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, home childcarer or nanny."
+    values:
+      2026-04-01:
+        value: 103
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, home childcarer or nanny"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+childcare_premises_reduced:
+  description: "Ofsted registration fee, childcare premises at the reduced rate: £35. Payable on application and each year on the anniversary of registration. The GOV.UK page (published 22 October 2026) gives no start date, so the amount is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Ofsted registration fee, childcare premises at the reduced rate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Childcare premises working under 3 hours a day, 5 days a week or 45 weeks a year"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, childcare premises at the reduced rate in force"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+  amount:
+    description: "Ofsted registration fee, childcare premises at the reduced rate."
+    values:
+      2026-04-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+              href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, childcare premises at the reduced rate"
+      reference:
+        - title: "GOV.UK, registration fees for childminders, nannies and other childcare providers"
+          href: https://www.gov.uk/guidance/registration-fees-for-childminders-nannies-and-other-childcare-providers
+childrens_home_up_to_8:
+  description: "Children's home annual fee, up to 8 places (base): £5,390. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Children's home annual fee, up to 8 places (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Children's homes with up to 8 places"
+          unit: home
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Children's home annual fee, up to 8 places (base) in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Children's home annual fee, up to 8 places (base)."
+    values:
+      2026-04-01:
+        value: 5390
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Children's home annual fee, up to 8 places (base)"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+childrens_home_places_4_to_8:
+  description: "Children's home annual fee, each place from the 4th to the 8th: £536. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Children's home annual fee, each place from the 4th to the 8th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Places from the 4th to the 8th in children's homes with 4 to 8 places"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Children's home annual fee, each place from the 4th to the 8th in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Children's home annual fee, each place from the 4th to the 8th."
+    values:
+      2026-04-01:
+        value: 536
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Children's home annual fee, each place from the 4th to the 8th"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+childrens_home_9_plus:
+  description: "Children's home annual fee, 9 or more places: £8,267. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Children's home annual fee, 9 or more places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Children's homes with 9 or more places"
+          unit: home
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Children's home annual fee, 9 or more places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Children's home annual fee, 9 or more places."
+    values:
+      2026-04-01:
+        value: 8267
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Children's home annual fee, 9 or more places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+multi_building_home_up_to_6:
+  description: "Multi-building children's home annual fee, up to 6 places (base): £8,085. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Multi-building children's home annual fee, up to 6 places (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Multi-building children's homes with up to 6 places"
+          unit: home
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Multi-building children's home annual fee, up to 6 places (base) in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Multi-building children's home annual fee, up to 6 places (base)."
+    values:
+      2026-04-01:
+        value: 8085
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Multi-building children's home annual fee, up to 6 places (base)"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+multi_building_home_places_4_to_6:
+  description: "Multi-building children's home annual fee, each place from the 4th to the 6th: £536. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Multi-building children's home annual fee, each place from the 4th to the 6th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Places from the 4th to the 6th in multi-building homes"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Multi-building children's home annual fee, each place from the 4th to the 6th in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Multi-building children's home annual fee, each place from the 4th to the 6th."
+    values:
+      2026-04-01:
+        value: 536
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Multi-building children's home annual fee, each place from the 4th to the 6th"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_family_centre_up_to_3:
+  description: "Residential family centre annual fee, up to 3 places: £2,078. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential family centre annual fee, up to 3 places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential family centres with up to 3 places"
+          unit: centre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential family centre annual fee, up to 3 places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential family centre annual fee, up to 3 places."
+    values:
+      2026-04-01:
+        value: 2078
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential family centre annual fee, up to 3 places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_family_centre_4_plus:
+  description: "Residential family centre annual fee, 4 or more places: £2,104. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential family centre annual fee, 4 or more places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential family centres with 4 or more places"
+          unit: centre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential family centre annual fee, 4 or more places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential family centre annual fee, 4 or more places."
+    values:
+      2026-04-01:
+        value: 2104
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential family centre annual fee, 4 or more places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+boarding_school_up_to_12:
+  description: "Boarding school annual fee, up to 12 places (base): £1,760. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Boarding school annual fee, up to 12 places (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Boarding schools with up to 12 boarding places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Boarding school annual fee, up to 12 places (base) in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Boarding school annual fee, up to 12 places (base)."
+    values:
+      2026-04-01:
+        value: 1760
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Boarding school annual fee, up to 12 places (base)"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+boarding_school_places_4_to_12:
+  description: "Boarding school annual fee, each place from the 4th to the 12th: £105. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Boarding school annual fee, each place from the 4th to the 12th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Boarding places from the 4th to the 12th in schools with 4 to 12 places"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Boarding school annual fee, each place from the 4th to the 12th in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Boarding school annual fee, each place from the 4th to the 12th."
+    values:
+      2026-04-01:
+        value: 105
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Boarding school annual fee, each place from the 4th to the 12th"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+boarding_school_13_to_50:
+  description: "Boarding school annual fee, 13 to 50 places: £2,766. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Boarding school annual fee, 13 to 50 places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Boarding schools with 13 to 50 places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Boarding school annual fee, 13 to 50 places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Boarding school annual fee, 13 to 50 places."
+    values:
+      2026-04-01:
+        value: 2766
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Boarding school annual fee, 13 to 50 places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+boarding_school_51_to_500:
+  description: "Boarding school annual fee, 51 to 500 places: £3,870. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Boarding school annual fee, 51 to 500 places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Boarding schools with 51 to 500 places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Boarding school annual fee, 51 to 500 places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Boarding school annual fee, 51 to 500 places."
+    values:
+      2026-04-01:
+        value: 3870
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Boarding school annual fee, 51 to 500 places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+boarding_school_over_500:
+  description: "Boarding school annual fee, over 500 places: £3,930. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Boarding school annual fee, over 500 places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Boarding schools with over 500 places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Boarding school annual fee, over 500 places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Boarding school annual fee, over 500 places."
+    values:
+      2026-04-01:
+        value: 3930
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Boarding school annual fee, over 500 places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_college_up_to_8:
+  description: "Residential college annual fee, up to 8 places (base): £2,342. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential college annual fee, up to 8 places (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential colleges with up to 8 places"
+          unit: college
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential college annual fee, up to 8 places (base) in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential college annual fee, up to 8 places (base)."
+    values:
+      2026-04-01:
+        value: 2342
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential college annual fee, up to 8 places (base)"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_college_places_4_to_8:
+  description: "Residential college annual fee, each place from the 4th to the 8th: £144. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential college annual fee, each place from the 4th to the 8th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Places from the 4th to the 8th in residential colleges with 4 to 8 places"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential college annual fee, each place from the 4th to the 8th in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential college annual fee, each place from the 4th to the 8th."
+    values:
+      2026-04-01:
+        value: 144
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential college annual fee, each place from the 4th to the 8th"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_college_9_plus:
+  description: "Residential college annual fee, 9 or more places: £3,123. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential college annual fee, 9 or more places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential colleges with 9 or more places"
+          unit: college
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential college annual fee, 9 or more places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential college annual fee, 9 or more places."
+    values:
+      2026-04-01:
+        value: 3123
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential college annual fee, 9 or more places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_special_school_up_to_6:
+  description: "Residential special school annual fee, up to 6 places (base): £4,309. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential special school annual fee, up to 6 places (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential special schools with up to 6 places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential special school annual fee, up to 6 places (base) in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential special school annual fee, up to 6 places (base)."
+    values:
+      2026-04-01:
+        value: 4309
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential special school annual fee, up to 6 places (base)"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_special_school_places_4_to_6:
+  description: "Residential special school annual fee, each place from the 4th to the 6th: £429. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential special school annual fee, each place from the 4th to the 6th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Places from the 4th to the 6th in residential special schools with 4 to 6 places"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential special school annual fee, each place from the 4th to the 6th in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential special school annual fee, each place from the 4th to the 6th."
+    values:
+      2026-04-01:
+        value: 429
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential special school annual fee, each place from the 4th to the 6th"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+residential_special_school_7_plus:
+  description: "Residential special school annual fee, 7 or more places: £5,995. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Residential special school annual fee, 7 or more places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Residential special schools with 7 or more places"
+          unit: school
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residential special school annual fee, 7 or more places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Residential special school annual fee, 7 or more places."
+    values:
+      2026-04-01:
+        value: 5995
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Residential special school annual fee, 7 or more places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+independent_fostering_agency:
+  description: "Independent fostering agency annual fee: £3,658. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Independent fostering agency annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Independent fostering agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Independent fostering agency annual fee in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Independent fostering agency annual fee."
+    values:
+      2026-04-01:
+        value: 3658
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Independent fostering agency annual fee"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+adoption_support_agency_large:
+  description: "Adoption support agency annual fee, large: £1,648. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Adoption support agency annual fee, large"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Large adoption support agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Adoption support agency annual fee, large in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Adoption support agency annual fee, large."
+    values:
+      2026-04-01:
+        value: 1648
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Adoption support agency annual fee, large"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+adoption_support_agency_small:
+  description: "Adoption support agency annual fee, small: £1,554. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Adoption support agency annual fee, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Small adoption support agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Adoption support agency annual fee, small in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Adoption support agency annual fee, small."
+    values:
+      2026-04-01:
+        value: 1554
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Adoption support agency annual fee, small"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+voluntary_adoption_agency_large:
+  description: "Voluntary adoption agency annual fee, large: £3,069. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Voluntary adoption agency annual fee, large"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Large voluntary adoption agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Voluntary adoption agency annual fee, large in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Voluntary adoption agency annual fee, large."
+    values:
+      2026-04-01:
+        value: 3069
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Voluntary adoption agency annual fee, large"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+voluntary_adoption_agency_small:
+  description: "Voluntary adoption agency annual fee, small: £1,873. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Voluntary adoption agency annual fee, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Small voluntary adoption agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Voluntary adoption agency annual fee, small in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Voluntary adoption agency annual fee, small."
+    values:
+      2026-04-01:
+        value: 1873
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Voluntary adoption agency annual fee, small"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+holiday_scheme_disabled_children:
+  description: "Holiday scheme for disabled children annual fee: £500. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Holiday scheme for disabled children annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Holiday schemes for disabled children"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Holiday scheme for disabled children annual fee in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Holiday scheme for disabled children annual fee."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Holiday scheme for disabled children annual fee"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+supported_accommodation_up_to_9:
+  description: "Supported accommodation annual fee, up to 9 places: £3,888. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Supported accommodation annual fee, up to 9 places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Supported accommodation undertakings with up to 9 places"
+          unit: undertaking
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supported accommodation annual fee, up to 9 places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Supported accommodation annual fee, up to 9 places."
+    values:
+      2026-04-01:
+        value: 3888
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Supported accommodation annual fee, up to 9 places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+supported_accommodation_10_plus:
+  description: "Supported accommodation annual fee, 10 or more places: £4,320. Ofsted's annual fee from 1 April 2026. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Supported accommodation annual fee, 10 or more places"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Supported accommodation undertakings with 10 or more places"
+          unit: undertaking
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supported accommodation annual fee, 10 or more places in force"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+  amount:
+    description: "Supported accommodation annual fee, 10 or more places."
+    values:
+      2026-04-01:
+        value: 4320
+        metadata:
+          reference:
+            - title: "GOV.UK, annual fees for children's social care services"
+              href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+    metadata:
+      unit: currency-GBP
+      label: "Supported accommodation annual fee, 10 or more places"
+      reference:
+        - title: "GOV.UK, annual fees for children's social care services"
+          href: https://www.gov.uk/government/publications/childrens-social-care-annual-fees-for-providers/annual-fees-for-childrens-social-care-services
+standard_under_100:
+  description: "Independent school standard inspection fee, fewer than 100 students (base): £1,215 (2027), £1,230 (2028), £1,245 (2029), £1,260 (2030), £1,260 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, fewer than 100 students (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with fewer than 100 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, fewer than 100 students (base) in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, fewer than 100 students (base)."
+    values:
+      2027-01-01:
+        value: 1215
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 1230
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 1245
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 1260
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 1260
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, fewer than 100 students (base)"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_under_100_per_student:
+  description: "Independent school standard inspection fee, fewer than 100 students, per student: £51 (2027), £54 (2028), £57 (2029), £60 (2030), £63 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, fewer than 100 students, per student"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Students aged 2 or over in schools with fewer than 100 students inspected"
+          unit: student
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, fewer than 100 students, per student in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, fewer than 100 students, per student."
+    values:
+      2027-01-01:
+        value: 51
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 54
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 57
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 63
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, fewer than 100 students, per student"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_100_to_120:
+  description: "Independent school standard inspection fee, 100 to 120 students: £7,260 (2027), £7,920 (2028), £8,580 (2029), £9,240 (2030), £9,900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 100 to 120 students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with 100 to 120 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 100 to 120 students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 100 to 120 students."
+    values:
+      2027-01-01:
+        value: 7260
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 7920
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 8580
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 9240
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 9900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 100 to 120 students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_121_to_149:
+  description: "Independent school standard inspection fee, 121 to 149 students (base): £7,260 (2027), £7,920 (2028), £8,580 (2029), £9,240 (2030), £9,900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 121 to 149 students (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with 121 to 149 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 121 to 149 students (base) in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 121 to 149 students (base)."
+    values:
+      2027-01-01:
+        value: 7260
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 7920
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 8580
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 9240
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 9900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 121 to 149 students (base)"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_121_to_149_per_student:
+  description: "Independent school standard inspection fee, 121 to 149 students, per student above 120: £24 (2027), £18 (2028), £12 (2029), £6 (2030), £0 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 121 to 149 students, per student above 120"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Students above 120 in schools with 121 to 149 students inspected"
+          unit: student
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 121 to 149 students, per student above 120 in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 121 to 149 students, per student above 120."
+    values:
+      2027-01-01:
+        value: 24
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 18
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 12
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 0
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 121 to 149 students, per student above 120"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_150_to_399:
+  description: "Independent school standard inspection fee, 150 to 399 students: £7,980 (2027), £8,460 (2028), £8,940 (2029), £9,420 (2030), £9,900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 150 to 399 students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with 150 to 399 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 150 to 399 students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 150 to 399 students."
+    values:
+      2027-01-01:
+        value: 7980
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 8460
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 8940
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 9420
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 9900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 150 to 399 students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_400_to_599:
+  description: "Independent school standard inspection fee, 400 to 599 students: £8,700 (2027), £9,150 (2028), £9,600 (2029), £10,050 (2030), £10,500 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 400 to 599 students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with 400 to 599 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 400 to 599 students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 400 to 599 students."
+    values:
+      2027-01-01:
+        value: 8700
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 9150
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 9600
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 10_050
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 10_500
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 400 to 599 students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+standard_600_plus:
+  description: "Independent school standard inspection fee, 600 or more students: £9,180 (2027), £10,110 (2028), £11,040 (2029), £11,970 (2030), £12,900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school standard inspection fee, 600 or more students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Standard inspections of schools with 600 or more students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school standard inspection fee, 600 or more students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school standard inspection fee, 600 or more students."
+    values:
+      2027-01-01:
+        value: 9180
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 10_110
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 11_040
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 11_970
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 12_900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school standard inspection fee, 600 or more students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pre_registration:
+  description: "Independent school pre-registration inspection fee: £6,000 (2027), £6,225 (2028), £6,450 (2029), £6,675 (2030), £6,900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school pre-registration inspection fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Pre-registration inspection applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school pre-registration inspection fee in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school pre-registration inspection fee."
+    values:
+      2027-01-01:
+        value: 6000
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 6225
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 6450
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 6675
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 6900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school pre-registration inspection fee"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_first_under_151:
+  description: "Independent school first progress monitoring inspection, fewer than 151 students (base): £376 (2027), £452 (2028), £528 (2029), £604 (2030), £680 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school first progress monitoring inspection, fewer than 151 students (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "First progress monitoring inspections of schools with fewer than 151 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school first progress monitoring inspection, fewer than 151 students (base) in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school first progress monitoring inspection, fewer than 151 students (base)."
+    values:
+      2027-01-01:
+        value: 376
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 452
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 528
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 604
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 680
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school first progress monitoring inspection, fewer than 151 students (base)"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_first_under_151_per_student:
+  description: "Independent school first progress monitoring inspection, fewer than 151 students, per student: £11 (2027), £13 (2028), £15 (2029), £17 (2030), £19 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school first progress monitoring inspection, fewer than 151 students, per student"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Students in schools with fewer than 151 students at a first progress monitoring inspection"
+          unit: student
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school first progress monitoring inspection, fewer than 151 students, per student in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school first progress monitoring inspection, fewer than 151 students, per student."
+    values:
+      2027-01-01:
+        value: 11
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 13
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 17
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 19
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school first progress monitoring inspection, fewer than 151 students, per student"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_first_151_plus:
+  description: "Independent school first progress monitoring inspection, 151 or more students: £2,440 (2027), £2,880 (2028), £3,320 (2029), £3,760 (2030), £4,200 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school first progress monitoring inspection, 151 or more students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "First progress monitoring inspections of schools with 151 or more students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school first progress monitoring inspection, 151 or more students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school first progress monitoring inspection, 151 or more students."
+    values:
+      2027-01-01:
+        value: 2440
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 2880
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 3320
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 3760
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 4200
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school first progress monitoring inspection, 151 or more students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_follow_up_under_151:
+  description: "Independent school follow-up progress monitoring inspection, fewer than 151 students (base): £500 (2027), £600 (2028), £700 (2029), £800 (2030), £900 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school follow-up progress monitoring inspection, fewer than 151 students (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Follow-up progress monitoring inspections of schools with fewer than 151 students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school follow-up progress monitoring inspection, fewer than 151 students (base) in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school follow-up progress monitoring inspection, fewer than 151 students (base)."
+    values:
+      2027-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 700
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 800
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 900
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school follow-up progress monitoring inspection, fewer than 151 students (base)"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_follow_up_under_151_per_student:
+  description: "Independent school follow-up progress monitoring inspection, fewer than 151 students, per student: £19 (2027), £23 (2028), £26 (2029), £30 (2030), £34 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school follow-up progress monitoring inspection, fewer than 151 students, per student"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Students in schools with fewer than 151 students at a follow-up progress monitoring inspection"
+          unit: student
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school follow-up progress monitoring inspection, fewer than 151 students, per student in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school follow-up progress monitoring inspection, fewer than 151 students, per student."
+    values:
+      2027-01-01:
+        value: 19
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 26
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school follow-up progress monitoring inspection, fewer than 151 students, per student"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+pmi_follow_up_151_plus:
+  description: "Independent school follow-up progress monitoring inspection, 151 or more students: £3,660 (2027), £4,320 (2028), £4,980 (2029), £5,640 (2030), £6,300 (2031 or later). Model year Y holds inspections beginning (or pre-registration applications made) in calendar year Y, under SI 2026/1312 Schedule 1 (columns 2 to 6, from 2027 to 2031 or later). Inspections that began before 2027 stay under SI 2019/995, which is not coded: its 'individual fee' is a third of the whole fee, and its start date was not read, so years before 2027 give 0. Only schools Ofsted inspects pay."
+  metadata:
+    label: "Independent school follow-up progress monitoring inspection, 151 or more students"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Follow-up progress monitoring inspections of schools with 151 or more students"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Independent school follow-up progress monitoring inspection, 151 or more students in force"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+  amount:
+    description: "Independent school follow-up progress monitoring inspection, 151 or more students."
+    values:
+      2027-01-01:
+        value: 3660
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2028-01-01:
+        value: 4320
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2029-01-01:
+        value: 4980
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2030-01-01:
+        value: 5640
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+      2031-01-01:
+        value: 6300
+        metadata:
+          reference:
+            - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+            - title: "SI 2026/1312, Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+            - title: "SI 2026/1312, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Independent school follow-up progress monitoring inspection, 151 or more students"
+      reference:
+        - title: "The Independent Educational Provision in England (Inspection Fees and Savings Provision) Regulations 2026 (SI 2026/1312), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/1/made
+        - title: "SI 2026/1312, Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
+        - title: "SI 2026/1312, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made

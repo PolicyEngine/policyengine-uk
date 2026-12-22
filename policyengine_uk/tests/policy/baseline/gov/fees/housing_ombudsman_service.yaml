@@ -1,0 +1,39 @@
+# Worked cases for the Housing Ombudsman Service rows of the fee table.
+
+- name: Case 1, Housing Ombudsman subscription per home, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__housing_ombudsman_service__subscription_per_home: [3]
+  output:
+    # 3 x 9.64 = 28.92.
+    firm_fee__housing_ombudsman_service__subscription_per_home: [28.92]
+
+- name: Case 2, Housing Ombudsman subscription per home, the amount read in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__housing_ombudsman_service__subscription_per_home: [3]
+  output:
+    # 3 x 8.03 = 24.09.
+    firm_fee__housing_ombudsman_service__subscription_per_home: [24.09]
+
+- name: Case 3, Housing Ombudsman subscription per home, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__housing_ombudsman_service__subscription_per_home: [3]
+  output:
+    firm_fee__housing_ombudsman_service__subscription_per_home: [0]
+
+- name: Case 4, Housing Ombudsman subscription per home, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__housing_ombudsman_service__subscription_per_home: [3]
+  output:
+    firm_fee__housing_ombudsman_service__subscription_per_home: [0]

@@ -1,0 +1,308 @@
+# Worked cases for the Department for Energy Security and Net Zero rows of the fee table.
+
+- name: Case 1, OPRED offshore environmental fee, specialist staff, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__opred_environmental_specialist_hours: [3]
+  output:
+    # 3 x 256 = 768.
+    firm_fee__desnz__opred_environmental_specialist_hours: [768]
+
+- name: Case 2, OPRED offshore environmental fee, specialist staff, per hour, nothing before 7 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__opred_environmental_specialist_hours: [3]
+  output:
+    firm_fee__desnz__opred_environmental_specialist_hours: [0]
+
+- name: Case 3, OPRED offshore environmental fee, non-specialist staff, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__opred_environmental_non_specialist_hours: [3]
+  output:
+    # 3 x 130 = 390.
+    firm_fee__desnz__opred_environmental_non_specialist_hours: [390]
+
+- name: Case 4, OPRED offshore environmental fee, non-specialist staff, per hour, nothing before 7 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__opred_environmental_non_specialist_hours: [3]
+  output:
+    firm_fee__desnz__opred_environmental_non_specialist_hours: [0]
+
+- name: Case 5, Offshore decommissioning charge, non-specialist administration officer, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_admin_officer_hours: [3]
+  output:
+    # 3 x 130 = 390.
+    firm_fee__desnz__decommissioning_admin_officer_hours: [390]
+
+- name: Case 6, Offshore decommissioning charge, non-specialist administration officer, per hour, nothing before 30 Sep 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_admin_officer_hours: [3]
+  output:
+    firm_fee__desnz__decommissioning_admin_officer_hours: [0]
+
+- name: Case 7, Offshore decommissioning charge, non-specialist decommissioning officer, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_officer_hours: [3]
+  output:
+    # 3 x 132 = 396.
+    firm_fee__desnz__decommissioning_officer_hours: [396]
+
+- name: Case 8, Offshore decommissioning charge, non-specialist decommissioning officer, per hour, nothing before 30 Sep 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_officer_hours: [3]
+  output:
+    firm_fee__desnz__decommissioning_officer_hours: [0]
+
+- name: Case 9, Offshore decommissioning charge, specialist environmental officer, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_environmental_officer_hours: [3]
+  output:
+    # 3 x 256 = 768.
+    firm_fee__desnz__decommissioning_environmental_officer_hours: [768]
+
+- name: Case 10, Offshore decommissioning charge, specialist environmental officer, per hour, nothing before 30 Sep 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__desnz__decommissioning_environmental_officer_hours: [3]
+  output:
+    firm_fee__desnz__decommissioning_environmental_officer_hours: [0]
+
+- name: Case 11, Overhead line consent (s37) fee, up to 132kV, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_consent_up_to_132kv: [3]
+  output:
+    # 3 x 402.5 = 1,207.5.
+    firm_fee__desnz__overhead_line_consent_up_to_132kv: [1207.5]
+
+- name: Case 12, Overhead line consent (s37) fee, up to 132kV, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_consent_up_to_132kv: [3]
+  output:
+    firm_fee__desnz__overhead_line_consent_up_to_132kv: [0]
+
+- name: Case 13, Overhead line consent (s37) fee, up to 132kV, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__overhead_line_consent_up_to_132kv: [3]
+  output:
+    firm_fee__desnz__overhead_line_consent_up_to_132kv: [0]
+
+- name: Case 14, Overhead line consent (s37) fee, above 132kV, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_consent_above_132kv: [3]
+  output:
+    # 3 x 902.5 = 2,707.5.
+    firm_fee__desnz__overhead_line_consent_above_132kv: [2707.5]
+
+- name: Case 15, Overhead line consent (s37) fee, above 132kV, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_consent_above_132kv: [3]
+  output:
+    firm_fee__desnz__overhead_line_consent_above_132kv: [0]
+
+- name: Case 16, Overhead line consent (s37) fee, above 132kV, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__overhead_line_consent_above_132kv: [3]
+  output:
+    firm_fee__desnz__overhead_line_consent_above_132kv: [0]
+
+- name: Case 17, Overhead line consent EIA screening fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_eia_screening: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__desnz__overhead_line_eia_screening: [180]
+
+- name: Case 18, Overhead line consent EIA screening fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_eia_screening: [3]
+  output:
+    firm_fee__desnz__overhead_line_eia_screening: [0]
+
+- name: Case 19, Overhead line consent EIA screening fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__overhead_line_eia_screening: [3]
+  output:
+    firm_fee__desnz__overhead_line_eia_screening: [0]
+
+- name: Case 20, Overhead line consent EIA report fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_eia_report: [3]
+  output:
+    # 3 x 375 = 1,125.
+    firm_fee__desnz__overhead_line_eia_report: [1125]
+
+- name: Case 21, Overhead line consent EIA report fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__overhead_line_eia_report: [3]
+  output:
+    firm_fee__desnz__overhead_line_eia_report: [0]
+
+- name: Case 22, Overhead line consent EIA report fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__overhead_line_eia_report: [3]
+  output:
+    firm_fee__desnz__overhead_line_eia_report: [0]
+
+- name: Case 23, Necessary wayleave or tree lopping order fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__necessary_wayleave: [3]
+  output:
+    # 3 x 236.5 = 709.5.
+    firm_fee__desnz__necessary_wayleave: [709.5]
+
+- name: Case 24, Necessary wayleave or tree lopping order fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__necessary_wayleave: [3]
+  output:
+    firm_fee__desnz__necessary_wayleave: [0]
+
+- name: Case 25, Necessary wayleave or tree lopping order fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__necessary_wayleave: [3]
+  output:
+    firm_fee__desnz__necessary_wayleave: [0]
+
+- name: Case 26, Safety zone application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__safety_zone: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__desnz__safety_zone: [6000]
+
+- name: Case 27, Safety zone application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__safety_zone: [3]
+  output:
+    firm_fee__desnz__safety_zone: [0]
+
+- name: Case 28, Safety zone application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__safety_zone: [3]
+  output:
+    firm_fee__desnz__safety_zone: [0]
+
+- name: Case 29, Non-material change application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__non_material_change: [3]
+  output:
+    # 3 x 6,891 = 20,673.
+    firm_fee__desnz__non_material_change: [20_673]
+
+- name: Case 30, Non-material change application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__desnz__non_material_change: [3]
+  output:
+    firm_fee__desnz__non_material_change: [0]
+
+- name: Case 31, Non-material change application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__desnz__non_material_change: [3]
+  output:
+    firm_fee__desnz__non_material_change: [0]
+
+- name: Case 32, the variable row puts firm_opred_decommissioning_expenses_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_opred_decommissioning_expenses_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 33, the variable row puts firm_eu_ets_allowance_cost_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_eu_ets_allowance_cost_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 34, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_opred_decommissioning_expenses_paid: [1000]
+    firm_eu_ets_allowance_cost_paid: [2000]
+  output:
+    firm_fee_body__desnz: [3000]

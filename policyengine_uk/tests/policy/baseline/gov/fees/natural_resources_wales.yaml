@@ -1,0 +1,197 @@
+# Worked cases for the Natural Resources Wales rows of the fee table.
+
+- name: Case 1, Welsh marine licence application, Band 1 (minor listed activities), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_band_1: [3]
+  output:
+    # 3 x 600 = 1,800.
+    firm_fee__natural_resources_wales__marine_band_1: [1800]
+
+- name: Case 2, Welsh marine licence application, Band 1 (minor listed activities), nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_band_1: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_band_1: [0]
+
+- name: Case 3, Welsh marine licence application, Band 1 (minor listed activities), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_band_1: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_band_1: [0]
+
+- name: Case 4, Welsh marine licence application, Band 2 (specified activity), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_band_2: [3]
+  output:
+    # 3 x 1,920 = 5,760.
+    firm_fee__natural_resources_wales__marine_band_2: [5760]
+
+- name: Case 5, Welsh marine licence application, Band 2 (specified activity), nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_band_2: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_band_2: [0]
+
+- name: Case 6, Welsh marine licence application, Band 2 (specified activity), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_band_2: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_band_2: [0]
+
+- name: Case 7, Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_hours: [3]
+  output:
+    # 3 x 120 = 360.
+    firm_fee__natural_resources_wales__marine_hours: [360]
+
+- name: Case 8, Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation), nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_hours: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_hours: [0]
+
+- name: Case 9, Welsh marine licensing work charged by the hour (Band 3, monitoring, variations with consultation), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_hours: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_hours: [0]
+
+- name: Case 10, Welsh marine licence monitoring or discharge of conditions, fixed, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_monitoring_fixed: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__natural_resources_wales__marine_monitoring_fixed: [1440]
+
+- name: Case 11, Welsh marine licence monitoring or discharge of conditions, fixed, nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_monitoring_fixed: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_monitoring_fixed: [0]
+
+- name: Case 12, Welsh marine licence monitoring or discharge of conditions, fixed, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_monitoring_fixed: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_monitoring_fixed: [0]
+
+- name: Case 13, Welsh marine licence administrative variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_variation_administrative: [3]
+  output:
+    # 3 x 240 = 720.
+    firm_fee__natural_resources_wales__marine_variation_administrative: [720]
+
+- name: Case 14, Welsh marine licence administrative variation, nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_variation_administrative: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_variation_administrative: [0]
+
+- name: Case 15, Welsh marine licence administrative variation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_variation_administrative: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_variation_administrative: [0]
+
+- name: Case 16, Welsh marine licence other variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_variation_other: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__natural_resources_wales__marine_variation_other: [1440]
+
+- name: Case 17, Welsh marine licence other variation, nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_variation_other: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_variation_other: [0]
+
+- name: Case 18, Welsh marine licence other variation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_variation_other: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_variation_other: [0]
+
+- name: Case 19, Welsh marine licence transfer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_transfer: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__natural_resources_wales__marine_transfer: [1440]
+
+- name: Case 20, Welsh marine licence transfer, nothing before 1 Apr 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_resources_wales__marine_transfer: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_transfer: [0]
+
+- name: Case 21, Welsh marine licence transfer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__natural_resources_wales__marine_transfer: [3]
+  output:
+    firm_fee__natural_resources_wales__marine_transfer: [0]

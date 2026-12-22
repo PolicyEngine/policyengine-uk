@@ -1,0 +1,1061 @@
+description: "Sponsorship, controlled drugs and animals in science fees firms pay the Home Office."
+metadata:
+  label: "Home Office"
+# Sponsor fees are the Home Office fees table effective 8 October 2026, first read
+# for model year 2027. Controlled drugs fees are on GOV.UK (updated 22 April 2024).
+# Animals in science fees are SI 2026/291 from 6 April 2026. No later amounts are
+# published, so these carry forward (carried forward, not a forecast). The
+# immigration skills charge is a separate row elsewhere.
+worker_licence_large:
+  description: "Sponsor licence, Worker, large sponsor: £1,682. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor licence, Worker, large sponsor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Worker sponsor licence applications as a large sponsor (alone or combined)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor licence, Worker, large sponsor in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor licence, Worker, large sponsor."
+    values:
+      2026-10-08:
+        value: 1682
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor licence, Worker, large sponsor"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+worker_licence_small:
+  description: "Sponsor licence, Worker, small sponsor: £611. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor licence, Worker, small sponsor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Worker sponsor licence applications as a small sponsor"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor licence, Worker, small sponsor in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor licence, Worker, small sponsor."
+    values:
+      2026-10-08:
+        value: 611
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor licence, Worker, small sponsor"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+student_or_temporary_worker_licence:
+  description: "Sponsor licence, Student, Temporary Worker or both: £611. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor licence, Student, Temporary Worker or both"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Student or Temporary Worker sponsor licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor licence, Student, Temporary Worker or both in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor licence, Student, Temporary Worker or both."
+    values:
+      2026-10-08:
+        value: 611
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor licence, Student, Temporary Worker or both"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+worker_licence_large_add_on:
+  description: "Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence: £1,071. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Worker licences added by large sponsors who already hold a Temporary Worker or Student licence"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence."
+    values:
+      2026-10-08:
+        value: 1071
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+sponsor_action_plan:
+  description: "Sponsor action plan: £1,579. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor action plan"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Sponsor action plans"
+          unit: plan
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor action plan in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor action plan."
+    values:
+      2026-10-08:
+        value: 1579
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor action plan"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+student_basic_compliance_assessment:
+  description: "Student sponsor basic compliance assessment: £574. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Student sponsor basic compliance assessment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Student sponsor basic compliance assessments"
+          unit: assessment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Student sponsor basic compliance assessment in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Student sponsor basic compliance assessment."
+    values:
+      2026-10-08:
+        value: 574
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Student sponsor basic compliance assessment"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+cos_skilled_worker:
+  description: "Certificate of sponsorship, Skilled Worker and similar routes: £525. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Certificate of sponsorship, Skilled Worker and similar routes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Certificates of sponsorship assigned for Skilled Worker, Minister of Religion, GBM Senior or Specialist Worker, or International Sportsperson over 12 months"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Certificate of sponsorship, Skilled Worker and similar routes in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Certificate of sponsorship, Skilled Worker and similar routes."
+    values:
+      2026-10-08:
+        value: 525
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Certificate of sponsorship, Skilled Worker and similar routes"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+cos_temporary_worker:
+  description: "Certificate of sponsorship, Temporary Worker and similar routes: £55. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Certificate of sponsorship, Temporary Worker and similar routes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Certificates of sponsorship assigned for Temporary Worker routes, GBM Graduate Trainee, UK Expansion Worker, Service Supplier, Secondment Worker, Scale-up or International Sportsperson up to 12 months"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Certificate of sponsorship, Temporary Worker and similar routes in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Certificate of sponsorship, Temporary Worker and similar routes."
+    values:
+      2026-10-08:
+        value: 55
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Certificate of sponsorship, Temporary Worker and similar routes"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+cas_student:
+  description: "Confirmation of acceptance for studies: £55. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Confirmation of acceptance for studies"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Confirmations of acceptance for studies assigned to students"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Confirmation of acceptance for studies in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Confirmation of acceptance for studies."
+    values:
+      2026-10-08:
+        value: 55
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Confirmation of acceptance for studies"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+priority_licence_application:
+  description: "Sponsor licence priority processing: £750. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsor licence priority processing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Sponsor licence applications with priority processing"
+          unit: request
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsor licence priority processing in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsor licence priority processing."
+    values:
+      2026-10-08:
+        value: 750
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsor licence priority processing"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+priority_sms_request:
+  description: "Sponsorship management request expedited processing: £350. In the Home Office fees table effective 8 October 2026 (unchanged from the previous table), under SI 2018/330. Earlier tables are not coded, so years before 2027 give 0."
+  metadata:
+    label: "Sponsorship management request expedited processing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Sponsorship management requests with expedited processing"
+          unit: request
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Sponsorship management request expedited processing in force"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+  amount:
+    description: "Sponsorship management request expedited processing."
+    values:
+      2026-10-08:
+        value: 350
+        metadata:
+          reference:
+            - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+              href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "Sponsorship management request expedited processing"
+      reference:
+        - title: "GOV.UK, Home Office immigration and nationality fees: 8 October 2026"
+          href: https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026
+cd_licence_possess:
+  description: "Controlled drug licence, possess: £3,133. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, possess"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New controlled drug licences to possess"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, possess in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, possess."
+    values:
+      2024-04-22:
+        value: 3133
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, possess"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_licence_supply:
+  description: "Controlled drug licence, supply: £3,655. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, supply"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New controlled drug licences to supply"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, supply in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, supply."
+    values:
+      2024-04-22:
+        value: 3655
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, supply"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_licence_produce_preparations:
+  description: "Controlled drug licence, produce preparations: £4,178. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, produce preparations"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New controlled drug licences to produce preparations"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, produce preparations in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, produce preparations."
+    values:
+      2024-04-22:
+        value: 4178
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, produce preparations"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_licence_produce:
+  description: "Controlled drug licence, produce: £4,700. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, produce"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New controlled drug licences to produce"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, produce in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, produce."
+    values:
+      2024-04-22:
+        value: 4700
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, produce"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_licence_low_thc_cannabis:
+  description: "Controlled drug licence, cultivate low-THC cannabis: £580. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, cultivate low-THC cannabis"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New licences to cultivate low-THC cannabis for fibre or seed"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, cultivate low-THC cannabis in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, cultivate low-THC cannabis."
+    values:
+      2024-04-22:
+        value: 580
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, cultivate low-THC cannabis"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_licence_other_cannabis:
+  description: "Controlled drug licence, other cannabis cultivation: £4,700. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence, other cannabis cultivation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New licences for other cannabis cultivation"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence, other cannabis cultivation in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence, other cannabis cultivation."
+    values:
+      2024-04-22:
+        value: 4700
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence, other cannabis cultivation"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_renewal_no_visit:
+  description: "Controlled drug licence renewal, no compliance visit: £326. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence renewal, no compliance visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Controlled drug or Category 1 precursor licence renewals with no visit"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence renewal, no compliance visit in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence renewal, no compliance visit."
+    values:
+      2024-04-22:
+        value: 326
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence renewal, no compliance visit"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_renewal_visit:
+  description: "Controlled drug licence renewal, with compliance visit: £1,371. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug licence renewal, with compliance visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Controlled drug or Category 1 precursor licence renewals with a visit"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug licence renewal, with compliance visit in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug licence renewal, with compliance visit."
+    values:
+      2024-04-22:
+        value: 1371
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug licence renewal, with compliance visit"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+precursor_category_1_licence:
+  description: "Precursor chemical licence, Category 1: £3,655. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Precursor chemical licence, Category 1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New Category 1 precursor licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Precursor chemical licence, Category 1 in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Precursor chemical licence, Category 1."
+    values:
+      2024-04-22:
+        value: 3655
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Precursor chemical licence, Category 1"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+precursor_category_2_3_registration:
+  description: "Precursor chemical registration, Category 2 or 3: £435. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Precursor chemical registration, Category 2 or 3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "New Category 2 or 3 precursor registrations"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Precursor chemical registration, Category 2 or 3 in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Precursor chemical registration, Category 2 or 3."
+    values:
+      2024-04-22:
+        value: 435
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Precursor chemical registration, Category 2 or 3"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+precursor_category_2_3_renewal_no_visit:
+  description: "Precursor chemical registration renewal, Category 2 or 3, no visit: £109. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Precursor chemical registration renewal, Category 2 or 3, no visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Category 2 or 3 precursor renewals with no visit"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Precursor chemical registration renewal, Category 2 or 3, no visit in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Precursor chemical registration renewal, Category 2 or 3, no visit."
+    values:
+      2024-04-22:
+        value: 109
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Precursor chemical registration renewal, Category 2 or 3, no visit"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+precursor_category_2_3_renewal_visit:
+  description: "Precursor chemical registration renewal, Category 2 or 3, with visit: £1,153. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Precursor chemical registration renewal, Category 2 or 3, with visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Category 2 or 3 precursor renewals with a visit"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Precursor chemical registration renewal, Category 2 or 3, with visit in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Precursor chemical registration renewal, Category 2 or 3, with visit."
+    values:
+      2024-04-22:
+        value: 1153
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Precursor chemical registration renewal, Category 2 or 3, with visit"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_import_export_consignment:
+  description: "Controlled drug or precursor import or export licence, single consignment: £24. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug or precursor import or export licence, single consignment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Import or export consignment licences"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug or precursor import or export licence, single consignment in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug or precursor import or export licence, single consignment."
+    values:
+      2024-04-22:
+        value: 24
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug or precursor import or export licence, single consignment"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+cd_replacement_licence:
+  description: "Controlled drug replacement licence: £45. On GOV.UK (last updated 22 April 2024), under the Misuse of Drugs (Licence Fees) Regulations 2010 as amended by SI 2018/1055. Northern Ireland has its own rules."
+  metadata:
+    label: "Controlled drug replacement licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Replacement licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drug replacement licence in force"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+  amount:
+    description: "Controlled drug replacement licence."
+    values:
+      2024-04-22:
+        value: 45
+        metadata:
+          reference:
+            - title: "GOV.UK, controlled drugs licence fees"
+              href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drug replacement licence"
+      reference:
+        - title: "GOV.UK, controlled drugs licence fees"
+          href: https://www.gov.uk/guidance/controlled-drugs-licence-fees
+aspa_establishment:
+  description: "Animals in science establishment licence fee: £1,168. The yearly fee from 6 April 2026 (SI 2026/291, which revoked SI 2024/362). The revoked 2024 amounts are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Animals in science establishment licence fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Establishment licences held at 6 April"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "Animals in science establishment licence fee in force"
+      reference:
+        - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+          href: https://www.legislation.gov.uk/uksi/2026/291/made
+  amount:
+    description: "Animals in science establishment licence fee."
+    values:
+      2026-04-06:
+        value: 1168
+        metadata:
+          reference:
+            - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+              href: https://www.legislation.gov.uk/uksi/2026/291/made
+    metadata:
+      unit: currency-GBP
+      label: "Animals in science establishment licence fee"
+      reference:
+        - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+          href: https://www.legislation.gov.uk/uksi/2026/291/made
+aspa_personal_licence_holder:
+  description: "Animals in science fee per personal licence holder: £382. The yearly fee from 6 April 2026 (SI 2026/291, which revoked SI 2024/362). The revoked 2024 amounts are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Animals in science fee per personal licence holder"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Home Office"
+      nations: GB
+      units:
+        input:
+          label: "Personal licence holders working at the firm's establishments"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "Animals in science fee per personal licence holder in force"
+      reference:
+        - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+          href: https://www.legislation.gov.uk/uksi/2026/291/made
+  amount:
+    description: "Animals in science fee per personal licence holder."
+    values:
+      2026-04-06:
+        value: 382
+        metadata:
+          reference:
+            - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+              href: https://www.legislation.gov.uk/uksi/2026/291/made
+    metadata:
+      unit: currency-GBP
+      label: "Animals in science fee per personal licence holder"
+      reference:
+        - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
+          href: https://www.legislation.gov.uk/uksi/2026/291/made

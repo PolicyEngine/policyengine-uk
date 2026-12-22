@@ -1,0 +1,951 @@
+description: "Biodiversity gain site register fees and wildlife licence charges of Natural England."
+metadata:
+  label: "Natural England"
+# Carried forward, not a forecast.
+gain_site_registration:
+  description: "Biodiversity gain site registration: £639. In force since early 2024 (SI 2024/46; the exact day was not read, so the row is dated from 2026-27); GOV.UK still shows these amounts in November 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Biodiversity gain site registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a biodiversity gain site"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Biodiversity gain site registration in force"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+  amount:
+    description: "Biodiversity gain site registration."
+    values:
+      2026-04-01:
+        value: 639
+        metadata:
+          reference:
+            - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+              href: https://www.legislation.gov.uk/uksi/2024/46/made
+            - title: "GOV.UK, register a biodiversity gain site"
+              href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+            - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+              href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+    metadata:
+      unit: currency-GBP
+      label: "Biodiversity gain site registration"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+gain_allocation_record:
+  description: "Record allocation of off-site gains to a development: £45. In force since early 2024 (SI 2024/46; the exact day was not read, so the row is dated from 2026-27); GOV.UK still shows these amounts in November 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Record allocation of off-site gains to a development"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to record an allocation of gains"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Record allocation of off-site gains to a development in force"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+  amount:
+    description: "Record allocation of off-site gains to a development."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+              href: https://www.legislation.gov.uk/uksi/2024/46/made
+            - title: "GOV.UK, register a biodiversity gain site"
+              href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+            - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+              href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+    metadata:
+      unit: currency-GBP
+      label: "Record allocation of off-site gains to a development"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+register_amendment_covenant:
+  description: "Amend the register after a covenant or s106 change: £639. In force since early 2024 (SI 2024/46; the exact day was not read, so the row is dated from 2026-27); GOV.UK still shows these amounts in November 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Amend the register after a covenant or s106 change"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Register amendments after a covenant or s106 change"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Amend the register after a covenant or s106 change in force"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+  amount:
+    description: "Amend the register after a covenant or s106 change."
+    values:
+      2026-04-01:
+        value: 639
+        metadata:
+          reference:
+            - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+              href: https://www.legislation.gov.uk/uksi/2024/46/made
+            - title: "GOV.UK, register a biodiversity gain site"
+              href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+            - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+              href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+    metadata:
+      unit: currency-GBP
+      label: "Amend the register after a covenant or s106 change"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+register_amendment_allocation_ceased:
+  description: "Amend the register because an allocation ceased: £45. In force since early 2024 (SI 2024/46; the exact day was not read, so the row is dated from 2026-27); GOV.UK still shows these amounts in November 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Amend the register because an allocation ceased"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Register amendments because an allocation ceased"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Amend the register because an allocation ceased in force"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+  amount:
+    description: "Amend the register because an allocation ceased."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+              href: https://www.legislation.gov.uk/uksi/2024/46/made
+            - title: "GOV.UK, register a biodiversity gain site"
+              href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+            - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+              href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+    metadata:
+      unit: currency-GBP
+      label: "Amend the register because an allocation ceased"
+      reference:
+        - title: "The Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46)"
+          href: https://www.legislation.gov.uk/uksi/2024/46/made
+        - title: "GOV.UK, register a biodiversity gain site"
+          href: https://www.gov.uk/guidance/register-a-biodiversity-gain-site
+        - title: "GOV.UK, record allocation of off-site biodiversity gains to a development"
+          href: https://www.gov.uk/guidance/record-allocation-of-off-site-biodiversity-gains-to-a-development
+development_licence_simple_gcn:
+  description: "Wildlife development licence, simple application, great crested newts: £690. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife development licence, simple application, great crested newts"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Simple (under 5 hours) GCN development licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife development licence, simple application, great crested newts in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife development licence, simple application, great crested newts."
+    values:
+      2025-03-28:
+        value: 690
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife development licence, simple application, great crested newts"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+development_licence_simple_bats:
+  description: "Wildlife development licence, simple application, bats: £500. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife development licence, simple application, bats"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Simple bat development licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife development licence, simple application, bats in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife development licence, simple application, bats."
+    values:
+      2025-03-28:
+        value: 500
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife development licence, simple application, bats"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+development_licence_simple_dormice:
+  description: "Wildlife development licence, simple application, hazel dormice: £780. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife development licence, simple application, hazel dormice"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Simple hazel dormouse development licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife development licence, simple application, hazel dormice in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife development licence, simple application, hazel dormice."
+    values:
+      2025-03-28:
+        value: 780
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife development licence, simple application, hazel dormice"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+development_licence_simple_other_eps:
+  description: "Wildlife development licence, simple application, other European protected species: £780. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife development licence, simple application, other European protected species"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Simple development licence applications for other EPS"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife development licence, simple application, other European protected species in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife development licence, simple application, other European protected species."
+    values:
+      2025-03-28:
+        value: 780
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife development licence, simple application, other European protected species"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+development_licence_complex_fixed:
+  description: "Wildlife development licence, complex application, fixed part: £219. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife development licence, complex application, fixed part"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Complex (5 hours or more) development licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife development licence, complex application, fixed part in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife development licence, complex application, fixed part."
+    values:
+      2025-03-28:
+        value: 219
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife development licence, complex application, fixed part"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+licence_variable_hour:
+  description: "Wildlife licence variable charge, per hour: £121. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Wildlife licence variable charge, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Hours of Natural England assessment charged at the variable rate (complex applications, further information, modifications, other individual licences)"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Wildlife licence variable charge, per hour in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Wildlife licence variable charge, per hour."
+    values:
+      2025-03-28:
+        value: 121
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Wildlife licence variable charge, per hour"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+bat_consultant_accreditation:
+  description: "Bat mitigation class licence, consultant accreditation: £1,960. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Bat mitigation class licence, consultant accreditation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Bat consultant accreditations"
+          unit: accreditation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Bat mitigation class licence, consultant accreditation in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Bat mitigation class licence, consultant accreditation."
+    values:
+      2025-03-28:
+        value: 1960
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Bat mitigation class licence, consultant accreditation"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+bat_consultant_reaccreditation:
+  description: "Bat mitigation class licence, consultant re-accreditation: £410. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Bat mitigation class licence, consultant re-accreditation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Bat consultant re-accreditations"
+          unit: accreditation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Bat mitigation class licence, consultant re-accreditation in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Bat mitigation class licence, consultant re-accreditation."
+    values:
+      2025-03-28:
+        value: 410
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Bat mitigation class licence, consultant re-accreditation"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+bat_consultant_upgrade:
+  description: "Bat mitigation class licence, accreditation upgrade: £670. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Bat mitigation class licence, accreditation upgrade"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Bat accreditation upgrades"
+          unit: accreditation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Bat mitigation class licence, accreditation upgrade in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Bat mitigation class licence, accreditation upgrade."
+    values:
+      2025-03-28:
+        value: 670
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Bat mitigation class licence, accreditation upgrade"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+bat_site_notification_simple:
+  description: "Bat class licence site notification, simple: £135. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Bat class licence site notification, simple"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Simple bat site notifications"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Bat class licence site notification, simple in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Bat class licence site notification, simple."
+    values:
+      2025-03-28:
+        value: 135
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Bat class licence site notification, simple"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+bat_site_notification_complex:
+  description: "Bat class licence site notification, complex: £410. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Bat class licence site notification, complex"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Complex bat site notifications"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Bat class licence site notification, complex in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Bat class licence site notification, complex."
+    values:
+      2025-03-28:
+        value: 410
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Bat class licence site notification, complex"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+gcn_site_notification:
+  description: "GCN class licence site notification: £210. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "GCN class licence site notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "GCN site notifications"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "GCN class licence site notification in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "GCN class licence site notification."
+    values:
+      2025-03-28:
+        value: 210
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "GCN class licence site notification"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+badger_site_notification:
+  description: "Badger sett development class licence site notification: £135. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Badger sett development class licence site notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Badger sett site notifications"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Badger sett development class licence site notification in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Badger sett development class licence site notification."
+    values:
+      2025-03-28:
+        value: 135
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Badger sett development class licence site notification"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+survey_class_registration:
+  description: "Survey and water vole class licence registration: £104. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Survey and water vole class licence registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Survey or water vole class licence registrations"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Survey and water vole class licence registration in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Survey and water vole class licence registration."
+    values:
+      2025-03-28:
+        value: 104
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Survey and water vole class licence registration"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+survey_class_renewal:
+  description: "Survey and water vole class licence renewal: £35. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Survey and water vole class licence renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Survey or water vole class licence renewals"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Survey and water vole class licence renewal in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Survey and water vole class licence renewal."
+    values:
+      2025-03-28:
+        value: 35
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Survey and water vole class licence renewal"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+dead_specimens_registration:
+  description: "Sale of dead specimens registration: £196. Charges from 28 March 2025 (replacing the 2018 Order); no later order, so carried forward, not a forecast."
+  metadata:
+    label: "Sale of dead specimens registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registrations to sell dead specimens"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Sale of dead specimens registration in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+  amount:
+    description: "Sale of dead specimens registration."
+    values:
+      2025-03-28:
+        value: 196
+        metadata:
+          reference:
+            - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+              href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+            - title: "SI 2025/236, article 3"
+              href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+    metadata:
+      unit: currency-GBP
+      label: "Sale of dead specimens registration"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+licence_charges_other:
+  description: "Natural England wildlife licence charges not computed by a row, supplied by the firm (firm_natural_england_licence_charges_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Natural England wildlife licence charges not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_natural_england_licence_charges_other_paid
+      total: firm_statutory_fees
+      payee: "Natural England"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-03-28: true
+    metadata:
+      unit: bool
+      label: "Natural England wildlife licence charges not computed by a row in force"
+      reference:
+        - title: "The Wildlife Licence Charges (England) Order 2025 (SI 2025/236), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
+        - title: "SI 2025/236, article 3"
+          href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made

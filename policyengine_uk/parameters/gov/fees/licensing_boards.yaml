@@ -1,0 +1,1704 @@
+description: "Alcohol and gambling premises licence fees Scottish licensing boards charge."
+metadata:
+  label: "Scottish licensing boards"
+# Alcohol premises licence fees are set by each board up to a cap, so the firm
+# supplies its amount. Gambling premises licence fees are prescribed in
+# SSI 2007/197, unamended.
+alcohol_premises_licence_fees:
+  description: "Scottish alcohol premises licence fees, supplied by the firm (firm_scottish_alcohol_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Scottish alcohol premises licence fees"
+    fee:
+      shape: variable
+      variable: firm_scottish_alcohol_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2009-09-01: true
+    metadata:
+      unit: bool
+      label: "Scottish alcohol premises licence fees in force"
+      reference:
+        - title: "The Licensing (Fees) (Scotland) Regulations 2007 (SSI 2007/553), regulation 8"
+          href: https://www.legislation.gov.uk/ssi/2007/553/regulation/8
+gambling_regional_casino_annual:
+  description: "Gambling premises licence, regional casino, annual fee (Scotland): £11,250. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, regional casino, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: regional casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, regional casino, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, regional casino, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 11_250
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, regional casino, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_large_casino_annual:
+  description: "Gambling premises licence, large casino, annual fee (Scotland): £7,500. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, large casino, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: large casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, large casino, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, large casino, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, large casino, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_small_casino_annual:
+  description: "Gambling premises licence, small casino, annual fee (Scotland): £3,750. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, small casino, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: small casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, small casino, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, small casino, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 3750
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, small casino, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_converted_casino_annual:
+  description: "Gambling premises licence, converted casino, annual fee (Scotland): £2,550. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, converted casino, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: converted casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, converted casino, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, converted casino, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 2550
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, converted casino, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_bingo_annual:
+  description: "Gambling premises licence, bingo, annual fee (Scotland): £700. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, bingo, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: bingo"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, bingo, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, bingo, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 700
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, bingo, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_adult_gaming_centre_annual:
+  description: "Gambling premises licence, adult gaming centre, annual fee (Scotland): £700. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, adult gaming centre, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: adult gaming centre"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, adult gaming centre, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, adult gaming centre, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 700
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, adult gaming centre, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_track_annual:
+  description: "Gambling premises licence, betting (track), annual fee (Scotland): £1,000. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (track), annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: betting (track)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (track), annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (track), annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (track), annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_family_entertainment_centre_annual:
+  description: "Gambling premises licence, family entertainment centre, annual fee (Scotland): £500. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, family entertainment centre, annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: family entertainment centre"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, family entertainment centre, annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, family entertainment centre, annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, family entertainment centre, annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_other_annual:
+  description: "Gambling premises licence, betting (other), annual fee (Scotland): £400. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (other), annual fee (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences held: betting (other)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (other), annual fee (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (other), annual fee (Scotland)."
+    values:
+      2007-01-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (other), annual fee (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_regional_casino_first_annual:
+  description: "Gambling premises licence, regional casino, first annual fee after a new grant (Scotland): £8,440. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, regional casino, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: regional casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, regional casino, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, regional casino, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 8440
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, regional casino, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_large_casino_first_annual:
+  description: "Gambling premises licence, large casino, first annual fee after a new grant (Scotland): £5,620. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, large casino, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: large casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, large casino, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, large casino, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 5620
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, large casino, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_small_casino_first_annual:
+  description: "Gambling premises licence, small casino, first annual fee after a new grant (Scotland): £2,810. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, small casino, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: small casino"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, small casino, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, small casino, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 2810
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, small casino, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_bingo_first_annual:
+  description: "Gambling premises licence, bingo, first annual fee after a new grant (Scotland): £525. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, bingo, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: bingo"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, bingo, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, bingo, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 525
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, bingo, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_adult_gaming_centre_first_annual:
+  description: "Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland): £525. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: adult gaming centre"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 525
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_track_first_annual:
+  description: "Gambling premises licence, betting (track), first annual fee after a new grant (Scotland): £750. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (track), first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: betting (track)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (track), first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (track), first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (track), first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_family_entertainment_centre_first_annual:
+  description: "Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland): £375. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: family entertainment centre"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 375
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_other_first_annual:
+  description: "Gambling premises licence, betting (other), first annual fee after a new grant (Scotland): £300. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (other), first annual fee after a new grant (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licences in their first year after a new (non-conversion) grant: betting (other)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (other), first annual fee after a new grant (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (other), first annual fee after a new grant (Scotland)."
+    values:
+      2007-01-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (other), first annual fee after a new grant (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_regional_casino_new_application:
+  description: "Gambling premises licence, regional casino, new application (Scotland): £11,250. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, regional casino, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: regional casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, regional casino, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, regional casino, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 11_250
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, regional casino, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_large_casino_new_application:
+  description: "Gambling premises licence, large casino, new application (Scotland): £7,500. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, large casino, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: large casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, large casino, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, large casino, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, large casino, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_small_casino_new_application:
+  description: "Gambling premises licence, small casino, new application (Scotland): £6,000. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, small casino, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: small casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, small casino, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, small casino, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 6000
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, small casino, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_bingo_new_application:
+  description: "Gambling premises licence, bingo, new application (Scotland): £2,450. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, bingo, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: bingo"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, bingo, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, bingo, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 2450
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, bingo, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_adult_gaming_centre_new_application:
+  description: "Gambling premises licence, adult gaming centre, new application (Scotland): £1,400. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, adult gaming centre, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: adult gaming centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, adult gaming centre, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, adult gaming centre, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 1400
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, adult gaming centre, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_track_new_application:
+  description: "Gambling premises licence, betting (track), new application (Scotland): £1,750. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (track), new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: betting (track)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (track), new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (track), new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 1750
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (track), new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_family_entertainment_centre_new_application:
+  description: "Gambling premises licence, family entertainment centre, new application (Scotland): £1,400. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, family entertainment centre, new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: family entertainment centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, family entertainment centre, new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, family entertainment centre, new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 1400
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, family entertainment centre, new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_other_new_application:
+  description: "Gambling premises licence, betting (other), new application (Scotland): £2,100. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (other), new application (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "New (non-conversion) premises licence applications: betting (other)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (other), new application (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (other), new application (Scotland)."
+    values:
+      2007-01-01:
+        value: 2100
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (other), new application (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_regional_casino_variation:
+  description: "Gambling premises licence, regional casino, variation (Scotland): £5,625. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, regional casino, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: regional casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, regional casino, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, regional casino, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 5625
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, regional casino, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_large_casino_variation:
+  description: "Gambling premises licence, large casino, variation (Scotland): £3,750. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, large casino, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: large casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, large casino, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, large casino, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 3750
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, large casino, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_small_casino_variation:
+  description: "Gambling premises licence, small casino, variation (Scotland): £3,000. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, small casino, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: small casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, small casino, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, small casino, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 3000
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, small casino, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_converted_casino_variation:
+  description: "Gambling premises licence, converted casino, variation (Scotland): £1,500. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, converted casino, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: converted casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, converted casino, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, converted casino, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, converted casino, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_bingo_variation:
+  description: "Gambling premises licence, bingo, variation (Scotland): £1,200. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, bingo, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: bingo"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, bingo, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, bingo, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 1200
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, bingo, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_adult_gaming_centre_variation:
+  description: "Gambling premises licence, adult gaming centre, variation (Scotland): £700. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, adult gaming centre, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: adult gaming centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, adult gaming centre, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, adult gaming centre, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 700
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, adult gaming centre, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_track_variation:
+  description: "Gambling premises licence, betting (track), variation (Scotland): £870. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (track), variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: betting (track)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (track), variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (track), variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 870
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (track), variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_family_entertainment_centre_variation:
+  description: "Gambling premises licence, family entertainment centre, variation (Scotland): £700. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, family entertainment centre, variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: family entertainment centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, family entertainment centre, variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, family entertainment centre, variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 700
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, family entertainment centre, variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_other_variation:
+  description: "Gambling premises licence, betting (other), variation (Scotland): £1,050. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (other), variation (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence variation applications: betting (other)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (other), variation (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (other), variation (Scotland)."
+    values:
+      2007-01-01:
+        value: 1050
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (other), variation (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_regional_casino_transfer:
+  description: "Gambling premises licence, regional casino, transfer or reinstatement (Scotland): £4,880. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, regional casino, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: regional casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, regional casino, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, regional casino, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 4880
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, regional casino, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_large_casino_transfer:
+  description: "Gambling premises licence, large casino, transfer or reinstatement (Scotland): £1,600. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, large casino, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: large casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, large casino, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, large casino, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 1600
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, large casino, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_small_casino_transfer:
+  description: "Gambling premises licence, small casino, transfer or reinstatement (Scotland): £1,350. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, small casino, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: small casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, small casino, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, small casino, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 1350
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, small casino, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_converted_casino_transfer:
+  description: "Gambling premises licence, converted casino, transfer or reinstatement (Scotland): £1,000. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, converted casino, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: converted casino"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, converted casino, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, converted casino, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, converted casino, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_bingo_transfer:
+  description: "Gambling premises licence, bingo, transfer or reinstatement (Scotland): £840. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, bingo, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: bingo"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, bingo, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, bingo, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 840
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, bingo, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_adult_gaming_centre_transfer:
+  description: "Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland): £840. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: adult gaming centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 840
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_track_transfer:
+  description: "Gambling premises licence, betting (track), transfer or reinstatement (Scotland): £660. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (track), transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: betting (track)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (track), transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (track), transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 660
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (track), transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_family_entertainment_centre_transfer:
+  description: "Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland): £660. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: family entertainment centre"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 660
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+gambling_betting_other_transfer:
+  description: "Gambling premises licence, betting (other), transfer or reinstatement (Scotland): £840. SSI 2007/197 Schedule 1, prescribed directly (not board maxima); no amendment is recorded."
+  metadata:
+    label: "Gambling premises licence, betting (other), transfer or reinstatement (Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Premises licence transfer or reinstatement applications: betting (other)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence, betting (other), transfer or reinstatement (Scotland) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+  amount:
+    description: "Gambling premises licence, betting (other), transfer or reinstatement (Scotland)."
+    values:
+      2007-01-01:
+        value: 840
+        metadata:
+          reference:
+            - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Gambling premises licence, betting (other), transfer or reinstatement (Scotland)"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1

@@ -1,0 +1,316 @@
+description: "Charges the Department for Communities makes on betting, bingo and gaming machine licence applications in Northern Ireland."
+metadata:
+  label: "Department for Communities (Northern Ireland)"
+# Carried forward, not a forecast.
+bookmaker_licence_grant:
+  description: "NI bookmaker's licence grant charge: £100. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bookmaker's licence grant charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaker's licence grant applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bookmaker's licence grant charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bookmaker's licence grant charge."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bookmaker's licence grant charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+bookmaker_licence_renewal:
+  description: "NI bookmaker's licence renewal charge: £1. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bookmaker's licence renewal charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaker's licence renewals"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bookmaker's licence renewal charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bookmaker's licence renewal charge."
+    values:
+      2026-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bookmaker's licence renewal charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+bookmaking_office_licence:
+  description: "NI bookmaking office licence charge (grant, final declaration, renewal or transfer): £1. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bookmaking office licence charge (grant, final declaration, renewal or transfer)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaking office licence grants, final declarations, renewals or transfers"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bookmaking office licence charge (grant, final declaration, renewal or transfer) in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bookmaking office licence charge (grant, final declaration, renewal or transfer)."
+    values:
+      2026-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bookmaking office licence charge (grant, final declaration, renewal or transfer)"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+bingo_club_grant:
+  description: "NI bingo club licence grant charge: £2,300. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bingo club licence grant charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bingo club licence grants"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bingo club licence grant charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bingo club licence grant charge."
+    values:
+      2026-04-01:
+        value: 2300
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bingo club licence grant charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+bingo_club_final:
+  description: "NI bingo club licence declared final charge: £2,300. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bingo club licence declared final charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bingo club licences declared final"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bingo club licence declared final charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bingo club licence declared final charge."
+    values:
+      2026-04-01:
+        value: 2300
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bingo club licence declared final charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+bingo_club_renewal:
+  description: "NI bingo club licence renewal charge: £820. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI bingo club licence renewal charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bingo club licence renewals"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI bingo club licence renewal charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI bingo club licence renewal charge."
+    values:
+      2026-04-01:
+        value: 820
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI bingo club licence renewal charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+gaming_machine_grant:
+  description: "NI gaming machine certificate grant charge: £1,840. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI gaming machine certificate grant charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Gaming machine certificate grants"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI gaming machine certificate grant charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI gaming machine certificate grant charge."
+    values:
+      2026-04-01:
+        value: 1840
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI gaming machine certificate grant charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+gaming_machine_renewal:
+  description: "NI gaming machine certificate renewal charge: £690. Long-standing charges (the 1985 Order, with bingo and gaming machine amounts from 1990 and 1992; dated here from 2026-27), up to date at 22 December 2026; refunded if the court refuses. Carried forward, not a forecast."
+  metadata:
+    label: "NI gaming machine certificate renewal charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Gaming machine certificate renewals"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI gaming machine certificate renewal charge in force"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+  amount:
+    description: "NI gaming machine certificate renewal charge."
+    values:
+      2026-04-01:
+        value: 690
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+    metadata:
+      unit: currency-GBP
+      label: "NI gaming machine certificate renewal charge"
+      reference:
+        - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
+          href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department

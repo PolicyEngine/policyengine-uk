@@ -1,0 +1,41 @@
+# Worked cases for the Department for Transport rows of the fee table.
+
+- name: Case 1, the variable rows put firm_zev_mandate_car_payment, firm_zev_mandate_van_payment, firm_non_zev_co2_car_payment, firm_non_zev_co2_van_payment, firm_rtfo_buy_out, firm_rtfo_development_fuel_buy_out, firm_saf_buy_out, firm_saf_ptl_buy_out into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_zev_mandate_car_payment: [1000]
+    firm_zev_mandate_van_payment: [2000]
+    firm_non_zev_co2_car_payment: [3000]
+    firm_non_zev_co2_van_payment: [4000]
+    firm_rtfo_buy_out: [5000]
+    firm_rtfo_development_fuel_buy_out: [6000]
+    firm_saf_buy_out: [7000]
+    firm_saf_ptl_buy_out: [8000]
+  output:
+    firm_statutory_levies: [36_000]
+
+- name: Case 2, the variable row puts firm_dart_charge into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_dart_charge: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 3, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_zev_mandate_car_payment: [1000]
+    firm_zev_mandate_van_payment: [2000]
+    firm_non_zev_co2_car_payment: [3000]
+    firm_non_zev_co2_van_payment: [4000]
+    firm_rtfo_buy_out: [5000]
+    firm_rtfo_development_fuel_buy_out: [6000]
+    firm_saf_buy_out: [7000]
+    firm_saf_ptl_buy_out: [8000]
+    firm_dart_charge: [9000]
+  output:
+    firm_fee_body__department_for_transport: [45_000]

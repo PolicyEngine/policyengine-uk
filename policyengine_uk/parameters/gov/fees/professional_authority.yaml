@@ -1,0 +1,42 @@
+description: "The fee for appointing a farm tenancy arbitrator."
+metadata:
+  label: "Professional authority (agricultural holdings)"
+arbitrator_appointment:
+  description: "Farm tenancy arbitrator or record-maker appointment fee: £195. SI 2022/1356, from 4 January 2023, unamended."
+  metadata:
+    label: "Farm tenancy arbitrator or record-maker appointment fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Professional authority (prescribed body appointing the arbitrator)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications for appointment of an arbitrator (s84(2)) or a person to make a record of the holding (s22(2))"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-01-04: true
+    metadata:
+      unit: bool
+      label: "Farm tenancy arbitrator or record-maker appointment fee in force"
+      reference:
+        - title: "The Agricultural Holdings (Fee) Regulations 2022 (SI 2022/1356)"
+          href: https://www.legislation.gov.uk/uksi/2022/1356
+  amount:
+    description: "Farm tenancy arbitrator or record-maker appointment fee."
+    values:
+      2023-01-04:
+        value: 195
+        metadata:
+          reference:
+            - title: "The Agricultural Holdings (Fee) Regulations 2022 (SI 2022/1356)"
+              href: https://www.legislation.gov.uk/uksi/2022/1356
+    metadata:
+      unit: currency-GBP
+      label: "Farm tenancy arbitrator or record-maker appointment fee"
+      reference:
+        - title: "The Agricultural Holdings (Fee) Regulations 2022 (SI 2022/1356)"
+          href: https://www.legislation.gov.uk/uksi/2022/1356

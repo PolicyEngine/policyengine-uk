@@ -1,0 +1,107 @@
+description: "Statutory levies the Agriculture and Horticulture Development Board raises on producers, slaughterers, buyers and processors (SI 2008/576)."
+metadata:
+  label: "Agriculture and Horticulture Development Board"
+# Variable rows: each levy is computed by its variable in
+# policyengine_uk/variables/firm/sector_levies/visitor_farm, at the Board's
+# published rates capped at the legal maxima. The rows only put the levies
+# in firm_statutory_levies; they are not switched by in_force or nations.
+beef_and_lamb:
+  description: "AHDB beef and lamb levy, computed by firm_ahdb_beef_and_lamb_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "AHDB beef and lamb levy"
+    fee:
+      shape: variable
+      variable: firm_ahdb_beef_and_lamb_levy
+      total: firm_statutory_levies
+      payee: "Agriculture and Horticulture Development Board"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "AHDB beef and lamb levy in force"
+      reference:
+        - title: "The Agriculture and Horticulture Development Board Order 2008 (SI 2008/576), Schedule 3, Part 2"
+          href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+        - title: "SI 2008/576, article 6"
+          href: https://www.legislation.gov.uk/uksi/2008/576/article/6
+        - title: "AHDB, levy"
+          href: https://ahdb.org.uk/levy
+pork:
+  description: "AHDB pork levy, computed by firm_ahdb_pork_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "AHDB pork levy"
+    fee:
+      shape: variable
+      variable: firm_ahdb_pork_levy
+      total: firm_statutory_levies
+      payee: "Agriculture and Horticulture Development Board"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "AHDB pork levy in force"
+      reference:
+        - title: "The Agriculture and Horticulture Development Board Order 2008 (SI 2008/576), Schedule 3, Part 2"
+          href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+        - title: "SI 2008/576, article 6"
+          href: https://www.legislation.gov.uk/uksi/2008/576/article/6
+        - title: "AHDB, levy"
+          href: https://ahdb.org.uk/levy
+cereals_and_oilseeds:
+  description: "AHDB cereals and oilseeds levy, computed by firm_ahdb_cereals_and_oilseeds_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "AHDB cereals and oilseeds levy"
+    fee:
+      shape: variable
+      variable: firm_ahdb_cereals_and_oilseeds_levy
+      total: firm_statutory_levies
+      payee: "Agriculture and Horticulture Development Board"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "AHDB cereals and oilseeds levy in force"
+      reference:
+        - title: "The Agriculture and Horticulture Development Board Order 2008 (SI 2008/576), Schedule 3, Part 3"
+          href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3
+        - title: "SI 2008/576, article 6"
+          href: https://www.legislation.gov.uk/uksi/2008/576/article/6
+        - title: "AHDB, levy"
+          href: https://ahdb.org.uk/levy
+milk:
+  description: "AHDB milk levy, computed by firm_ahdb_milk_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "AHDB milk levy"
+    fee:
+      shape: variable
+      variable: firm_ahdb_milk_levy
+      total: firm_statutory_levies
+      payee: "Agriculture and Horticulture Development Board"
+      nations: GB
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "AHDB milk levy in force"
+      reference:
+        - title: "The Agriculture and Horticulture Development Board Order 2008 (SI 2008/576), Schedule 3, Part 5"
+          href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/5
+        - title: "SI 2008/576, article 6"
+          href: https://www.legislation.gov.uk/uksi/2008/576/article/6
+        - title: "AHDB, levy"
+          href: https://ahdb.org.uk/levy

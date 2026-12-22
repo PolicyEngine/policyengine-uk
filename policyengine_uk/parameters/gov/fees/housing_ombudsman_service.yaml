@@ -1,0 +1,56 @@
+description: "The subscription member landlords pay to fund the Housing Ombudsman."
+metadata:
+  label: "Housing Ombudsman Service"
+subscription_per_home:
+  description: "The Housing Ombudsman subscription member landlords pay: £8.03 a home for 2025-26 and £9.64 for 2026-27. The £10.56 for 2027-28 is reported only in trade press and is not coded, so £9.64 carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Housing Ombudsman subscription per home"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Housing Ombudsman Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Homes the firm held at the previous 31 March (social rent, leasehold, shared ownership) per its RSH data return"
+          unit: home
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Housing Ombudsman subscription per home in force"
+      reference:
+        - title: "Housing Ombudsman, membership"
+          href: https://www.housing-ombudsman.org.uk/landlords-info/membership/
+        - title: "Housing Ombudsman publishes 2026-27 business plan"
+          href: https://www.housing-ombudsman.org.uk/2026/04/15/housing-ombudsman-publishes-26-27-business-plan/
+  amount:
+    description: "Housing Ombudsman subscription per home."
+    values:
+      2025-04-01:
+        value: 8.03
+        metadata:
+          reference:
+            - title: "Housing Ombudsman, membership"
+              href: https://www.housing-ombudsman.org.uk/landlords-info/membership/
+            - title: "Housing Ombudsman publishes 2026-27 business plan"
+              href: https://www.housing-ombudsman.org.uk/2026/04/15/housing-ombudsman-publishes-26-27-business-plan/
+      2026-04-01:
+        value: 9.64
+        metadata:
+          reference:
+            - title: "Housing Ombudsman, membership"
+              href: https://www.housing-ombudsman.org.uk/landlords-info/membership/
+            - title: "Housing Ombudsman publishes 2026-27 business plan"
+              href: https://www.housing-ombudsman.org.uk/2026/04/15/housing-ombudsman-publishes-26-27-business-plan/
+    metadata:
+      unit: currency-GBP
+      label: "Housing Ombudsman subscription per home"
+      reference:
+        - title: "Housing Ombudsman, membership"
+          href: https://www.housing-ombudsman.org.uk/landlords-info/membership/
+        - title: "Housing Ombudsman publishes 2026-27 business plan"
+          href: https://www.housing-ombudsman.org.uk/2026/04/15/housing-ombudsman-publishes-26-27-business-plan/

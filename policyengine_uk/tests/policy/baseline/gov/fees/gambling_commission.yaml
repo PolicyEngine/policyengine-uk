@@ -1,0 +1,139 @@
+# Worked cases for the Gambling Commission rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (national_lottery_s5_first_fee (from 2010-01-28), national_lottery_s5_anniversary_fee
+# (from 2010-01-28), national_lottery_s6_fee (from 2010-01-28),
+# national_lottery_s6_unrestricted_fee (from 2010-01-28),
+# national_lottery_s6_multi_country_fee (from 2010-01-28)): the model backdates parameters
+# only to 2015, so before such a date the amount has no value and the fee table formula,
+# which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Gambling Commission annual fee, remote casino, bingo or virtual event betting operating licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [100_000, 250_000, 50_000_000, 2_000_000_000]
+  output:
+    # tier 1: 1 x 7,000 = 7,000; tier 2: 1 x 12,375 = 12,375; tier 6: 1 x 112,556 = 112,556; tier 9: 1 x 1,453,949 = 1,453,949.
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [7000, 12_375, 112_556, 1_453_949]
+
+- name: Case 2, Gambling Commission annual fee, remote casino, bingo or virtual event betting operating licence, nothing before 1 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [100_000, 250_000, 50_000_000, 2_000_000_000]
+  output:
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [0, 0, 0, 0]
+
+- name: Case 3, Gambling Commission annual fee, remote casino, bingo or virtual event betting operating licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [100_000, 250_000, 50_000_000, 2_000_000_000]
+  output:
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_annual_fee: [0, 0, 0, 0]
+
+- name: Case 4, Gambling Commission annual fee, J1 extra per £200m of yield above £1.6bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [3]
+  output:
+    # 3 x 272,324 = 816,972.
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [816_972]
+
+- name: Case 5, Gambling Commission annual fee, J1 extra per £200m of yield above £1.6bn, nothing before 1 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [3]
+  output:
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [0]
+
+- name: Case 6, Gambling Commission annual fee, J1 extra per £200m of yield above £1.6bn, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [3]
+  output:
+    firm_fee__gambling_commission__remote_casino_bingo_virtual_betting_j1_extra: [0]
+
+- name: Case 7, National Lottery section 5 licence, first annual fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__gambling_commission__national_lottery_s5_first_fee: [3]
+  output:
+    # 3 x 35,000 = 105,000.
+    firm_fee__gambling_commission__national_lottery_s5_first_fee: [105_000]
+
+- name: Case 8, National Lottery section 5 licence, annual fee before each anniversary, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__gambling_commission__national_lottery_s5_anniversary_fee: [3]
+  output:
+    # 3 x 3,900 = 11,700.
+    firm_fee__gambling_commission__national_lottery_s5_anniversary_fee: [11_700]
+
+- name: Case 9, National Lottery section 6 licence to promote lotteries, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__gambling_commission__national_lottery_s6_fee: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__gambling_commission__national_lottery_s6_fee: [7500]
+
+- name: Case 10, National Lottery section 6 licence for an unrestricted number of lotteries of a description, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__gambling_commission__national_lottery_s6_unrestricted_fee: [3]
+  output:
+    # 3 x 8,000 = 24,000.
+    firm_fee__gambling_commission__national_lottery_s6_unrestricted_fee: [24_000]
+
+- name: Case 11, National Lottery section 6 licence for an EU multi-country common game, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__gambling_commission__national_lottery_s6_multi_country_fee: [3]
+  output:
+    # 3 x 16,000 = 48,000.
+    firm_fee__gambling_commission__national_lottery_s6_multi_country_fee: [48_000]
+
+- name: Case 12, the variable row puts firm_gambling_commission_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_gambling_commission_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 13, the variable row puts firm_national_lottery_good_causes_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_national_lottery_good_causes_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 14, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_gambling_commission_fees_other_paid: [1000]
+    firm_national_lottery_good_causes_paid: [2000]
+  output:
+    firm_fee_body__gambling_commission: [3000]

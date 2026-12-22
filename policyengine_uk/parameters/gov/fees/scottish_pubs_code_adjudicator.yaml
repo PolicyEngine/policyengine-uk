@@ -1,0 +1,42 @@
+description: "The referral fee tied-pub tenants pay the Scottish Pubs Code Adjudicator."
+metadata:
+  label: "Scottish Pubs Code Adjudicator"
+referral_fee:
+  description: "Scottish Pubs Code referral fee: £250. SSI 2024/187 reg 3, from 31 March 2025 (commencement moved by SSI 2024/245)."
+  metadata:
+    label: "Scottish Pubs Code referral fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Pubs Code Adjudicator"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Disputes the firm (a tied-pub tenant) submits to the Adjudicator for arbitration"
+          unit: dispute
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scottish Pubs Code referral fee in force"
+      reference:
+        - title: "The Tied Pubs (Fees and Financial Penalties) (Scotland) Regulations 2024 (SSI 2024/187)"
+          href: https://www.legislation.gov.uk/ssi/2024/187
+  amount:
+    description: "Scottish Pubs Code referral fee."
+    values:
+      2025-03-31:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Tied Pubs (Fees and Financial Penalties) (Scotland) Regulations 2024 (SSI 2024/187)"
+              href: https://www.legislation.gov.uk/ssi/2024/187
+    metadata:
+      unit: currency-GBP
+      label: "Scottish Pubs Code referral fee"
+      reference:
+        - title: "The Tied Pubs (Fees and Financial Penalties) (Scotland) Regulations 2024 (SSI 2024/187)"
+          href: https://www.legislation.gov.uk/ssi/2024/187

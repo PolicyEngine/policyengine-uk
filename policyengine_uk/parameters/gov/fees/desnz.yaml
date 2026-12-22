@@ -1,0 +1,569 @@
+description: "Offshore oil and gas fees, decommissioning charges and electricity consent fees DESNZ charges, and the EU ETS cost of Northern Ireland generators."
+metadata:
+  label: "Department for Energy Security and Net Zero"
+# Hourly offshore rates from 7 July and 30 September 2026; electricity consent fees current in 2026-27.
+# All carried forward, not a forecast.
+opred_environmental_specialist_hours:
+  description: "OPRED offshore environmental fee, specialist staff, per hour: £256. Hourly rates from 7 July 2026 (SI 2026/757); no next change published, so carried forward, not a forecast."
+  metadata:
+    label: "OPRED offshore environmental fee, specialist staff, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+      units:
+        input:
+          label: "Hours of OPRED environmental specialist time on the firm's applications, permits and inspections"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-07: true
+    metadata:
+      unit: bool
+      label: "OPRED offshore environmental fee, specialist staff, per hour in force"
+      reference:
+        - title: "SI 2026/757"
+          href: https://www.legislation.gov.uk/uksi/2026/757/made
+        - title: "GOV.UK, oil and gas fees and charges"
+          href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+  amount:
+    description: "OPRED offshore environmental fee, specialist staff, per hour."
+    values:
+      2026-07-07:
+        value: 256
+        metadata:
+          reference:
+            - title: "SI 2026/757"
+              href: https://www.legislation.gov.uk/uksi/2026/757/made
+            - title: "GOV.UK, oil and gas fees and charges"
+              href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "OPRED offshore environmental fee, specialist staff, per hour"
+      reference:
+        - title: "SI 2026/757"
+          href: https://www.legislation.gov.uk/uksi/2026/757/made
+        - title: "GOV.UK, oil and gas fees and charges"
+          href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+opred_environmental_non_specialist_hours:
+  description: "OPRED offshore environmental fee, non-specialist staff, per hour: £130. Hourly rates from 7 July 2026 (SI 2026/757); no next change published, so carried forward, not a forecast."
+  metadata:
+    label: "OPRED offshore environmental fee, non-specialist staff, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+      units:
+        input:
+          label: "Hours of OPRED non-specialist time on the firm's applications, permits and inspections"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-07: true
+    metadata:
+      unit: bool
+      label: "OPRED offshore environmental fee, non-specialist staff, per hour in force"
+      reference:
+        - title: "SI 2026/757"
+          href: https://www.legislation.gov.uk/uksi/2026/757/made
+        - title: "GOV.UK, oil and gas fees and charges"
+          href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+  amount:
+    description: "OPRED offshore environmental fee, non-specialist staff, per hour."
+    values:
+      2026-07-07:
+        value: 130
+        metadata:
+          reference:
+            - title: "SI 2026/757"
+              href: https://www.legislation.gov.uk/uksi/2026/757/made
+            - title: "GOV.UK, oil and gas fees and charges"
+              href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "OPRED offshore environmental fee, non-specialist staff, per hour"
+      reference:
+        - title: "SI 2026/757"
+          href: https://www.legislation.gov.uk/uksi/2026/757/made
+        - title: "GOV.UK, oil and gas fees and charges"
+          href: https://gov.uk/guidance/oil-and-gas-fees-and-charges
+decommissioning_admin_officer_hours:
+  description: "Offshore decommissioning charge, non-specialist administration officer, per hour: £130. Charges from 30 September 2026 (SI 2026/853 reg 6), charged quarterly; carried forward, not a forecast."
+  metadata:
+    label: "Offshore decommissioning charge, non-specialist administration officer, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+      units:
+        input:
+          label: "Hours of administration officer time on the firm's abandonment programmes"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-09-30: true
+    metadata:
+      unit: bool
+      label: "Offshore decommissioning charge, non-specialist administration officer, per hour in force"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+  amount:
+    description: "Offshore decommissioning charge, non-specialist administration officer, per hour."
+    values:
+      2026-09-30:
+        value: 130
+        metadata:
+          reference:
+            - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+              href: https://www.legislation.gov.uk/uksi/2026/853/made
+    metadata:
+      unit: currency-GBP
+      label: "Offshore decommissioning charge, non-specialist administration officer, per hour"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+decommissioning_officer_hours:
+  description: "Offshore decommissioning charge, non-specialist decommissioning officer, per hour: £132. Charges from 30 September 2026 (SI 2026/853 reg 6), charged quarterly; carried forward, not a forecast."
+  metadata:
+    label: "Offshore decommissioning charge, non-specialist decommissioning officer, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+      units:
+        input:
+          label: "Hours of decommissioning officer time on the firm's abandonment programmes"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-09-30: true
+    metadata:
+      unit: bool
+      label: "Offshore decommissioning charge, non-specialist decommissioning officer, per hour in force"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+  amount:
+    description: "Offshore decommissioning charge, non-specialist decommissioning officer, per hour."
+    values:
+      2026-09-30:
+        value: 132
+        metadata:
+          reference:
+            - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+              href: https://www.legislation.gov.uk/uksi/2026/853/made
+    metadata:
+      unit: currency-GBP
+      label: "Offshore decommissioning charge, non-specialist decommissioning officer, per hour"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+decommissioning_environmental_officer_hours:
+  description: "Offshore decommissioning charge, specialist environmental officer, per hour: £256. Charges from 30 September 2026 (SI 2026/853 reg 6), charged quarterly; carried forward, not a forecast."
+  metadata:
+    label: "Offshore decommissioning charge, specialist environmental officer, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+      units:
+        input:
+          label: "Hours of specialist environmental officer time on the firm's abandonment programmes"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-09-30: true
+    metadata:
+      unit: bool
+      label: "Offshore decommissioning charge, specialist environmental officer, per hour in force"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+  amount:
+    description: "Offshore decommissioning charge, specialist environmental officer, per hour."
+    values:
+      2026-09-30:
+        value: 256
+        metadata:
+          reference:
+            - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+              href: https://www.legislation.gov.uk/uksi/2026/853/made
+    metadata:
+      unit: currency-GBP
+      label: "Offshore decommissioning charge, specialist environmental officer, per hour"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+decommissioning_expenses:
+  description: "Offshore decommissioning commissioned-work expenses, supplied by the firm (firm_opred_decommissioning_expenses_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Offshore decommissioning commissioned-work expenses"
+    fee:
+      shape: variable
+      variable: firm_opred_decommissioning_expenses_paid
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-09-30: true
+    metadata:
+      unit: bool
+      label: "Offshore decommissioning commissioned-work expenses in force"
+      reference:
+        - title: "The Offshore (Oil and Gas) Installation and Pipeline Abandonment Charges (Revocation) Regulations 2026 (SI 2026/853)"
+          href: https://www.legislation.gov.uk/uksi/2026/853/made
+overhead_line_consent_up_to_132kv:
+  description: "Overhead line consent (s37) fee, up to 132kV: £402.50. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Overhead line consent (s37) fee, up to 132kV"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Section 37 overhead line consent applications up to 132kV"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Overhead line consent (s37) fee, up to 132kV in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Overhead line consent (s37) fee, up to 132kV."
+    values:
+      2026-04-01:
+        value: 402.5
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Overhead line consent (s37) fee, up to 132kV"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+overhead_line_consent_above_132kv:
+  description: "Overhead line consent (s37) fee, above 132kV: £902.50. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Overhead line consent (s37) fee, above 132kV"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Section 37 overhead line consent applications above 132kV"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Overhead line consent (s37) fee, above 132kV in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Overhead line consent (s37) fee, above 132kV."
+    values:
+      2026-04-01:
+        value: 902.5
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Overhead line consent (s37) fee, above 132kV"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+overhead_line_eia_screening:
+  description: "Overhead line consent EIA screening fee: £60.00. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Overhead line consent EIA screening fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Section 37 applications with EIA screening"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Overhead line consent EIA screening fee in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Overhead line consent EIA screening fee."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Overhead line consent EIA screening fee"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+overhead_line_eia_report:
+  description: "Overhead line consent EIA report fee: £375.00. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Overhead line consent EIA report fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Section 37 applications with an EIA report"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Overhead line consent EIA report fee in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Overhead line consent EIA report fee."
+    values:
+      2026-04-01:
+        value: 375
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Overhead line consent EIA report fee"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+necessary_wayleave:
+  description: "Necessary wayleave or tree lopping order fee: £236.50. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Necessary wayleave or tree lopping order fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Necessary wayleave or tree lopping order applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Necessary wayleave or tree lopping order fee in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Necessary wayleave or tree lopping order fee."
+    values:
+      2026-04-01:
+        value: 236.5
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Necessary wayleave or tree lopping order fee"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+safety_zone:
+  description: "Safety zone application fee: £2,000.00. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Safety zone application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Safety zone applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Safety zone application fee in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Safety zone application fee."
+    values:
+      2026-04-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Safety zone application fee"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+non_material_change:
+  description: "Non-material change application fee: £6,891.00. Current fees as listed by DESNZ in 2026 (the start date of each is not given, so the row is dated from 2026-27); the new fees planned for 2027-28 are not set, so these carry forward, not a forecast."
+  metadata:
+    label: "Non-material change application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Energy Security and Net Zero"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Non-material change applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Non-material change application fee in force"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+  amount:
+    description: "Non-material change application fee."
+    values:
+      2026-04-01:
+        value: 6891
+        metadata:
+          reference:
+            - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+            - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+              href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Non-material change application fee"
+      reference:
+        - title: "DESNZ, changes to energy infrastructure planning application fees: consultation document (current fee column)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
+        - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
+          href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
+eu_ets_allowances_ni:
+  description: "EU ETS allowance cost (Northern Ireland electricity generators), supplied by the firm (firm_eu_ets_allowance_cost_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "EU ETS allowance cost (Northern Ireland electricity generators)"
+    fee:
+      shape: variable
+      variable: firm_eu_ets_allowance_cost_paid
+      total: firm_statutory_levies
+      payee: "Department for Energy Security and Net Zero"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "EU ETS allowance cost (Northern Ireland electricity generators) in force"
+      reference:
+        - title: "DESNZ annual report and accounts 2025 to 2026, trust statement"
+          href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/trust-statement

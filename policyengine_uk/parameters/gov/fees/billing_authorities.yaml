@@ -1,0 +1,27 @@
+description: "Council tax premiums on long-term empty and second homes in England."
+metadata:
+  label: "Billing authorities (England)"
+# Set locally with no national amount, so the firm supplies the amount it paid.
+council_tax_premium:
+  description: "Council tax premium on empty and second homes (England), supplied by the firm (firm_england_council_tax_premium_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "Council tax premium on empty and second homes (England)"
+    fee:
+      shape: variable
+      variable: firm_england_council_tax_premium_paid
+      total: firm_statutory_levies
+      payee: "Billing authorities (England)"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Council tax premium on empty and second homes (England) in force"
+      reference:
+        - title: "GOV.UK, guidance on council tax premiums on long-term empty homes and second homes"
+          href: https://www.gov.uk/government/publications/long-term-empty-homes-and-second-homes-council-tax-premiums-and-exceptions/guidance-on-the-implementation-of-the-council-tax-premiums-on-long-term-empty-homes-and-second-homes
+        - title: "Local Government Finance Act 1992, section 11B"
+          href: https://www.legislation.gov.uk/ukpga/1992/14/section/11B

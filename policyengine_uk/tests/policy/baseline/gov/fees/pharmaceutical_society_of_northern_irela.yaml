@@ -1,0 +1,64 @@
+# Worked cases for the Pharmaceutical Society of Northern Ireland rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (premises_retention_fee (from 2011-01-01), premises_registration (from 2011-01-01),
+# late_payment_penalty (from 2011-01-01)): the model backdates parameters only to 2015, so
+# before such a date the amount has no value and the fee table formula, which reads the
+# amount before checking in_force, raises an error.
+
+- name: Case 1, Pharmacy premises annual retention fee (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_retention_fee: [3]
+  output:
+    # 3 x 155 = 465.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_retention_fee: [465]
+
+- name: Case 2, Pharmacy premises annual retention fee (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_retention_fee: [3]
+  output:
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_retention_fee: [0]
+
+- name: Case 3, Pharmacy premises registration (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_registration: [3]
+  output:
+    # 3 x 113 = 339.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_registration: [339]
+
+- name: Case 4, Pharmacy premises registration (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_registration: [3]
+  output:
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_registration: [0]
+
+- name: Case 5, Pharmacy premises late-payment penalty (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__late_payment_penalty: [3]
+  output:
+    # 3 x 317 = 951.
+    firm_fee__pharmaceutical_society_of_northern_irela__late_payment_penalty: [951]
+
+- name: Case 6, Pharmacy premises late-payment penalty (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__late_payment_penalty: [3]
+  output:
+    firm_fee__pharmaceutical_society_of_northern_irela__late_payment_penalty: [0]

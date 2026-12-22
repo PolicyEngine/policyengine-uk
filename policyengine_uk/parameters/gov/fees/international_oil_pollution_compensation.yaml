@@ -1,0 +1,353 @@
+description: "Contributions UK oil receivers pay to the international oil pollution compensation funds."
+metadata:
+  label: "International Oil Pollution Compensation Funds"
+# Levy year 2025 (payable by 1 March 2026). The General Fund rate carries forward; the Major Claims Fund
+# calls apply to that payment only (batch 2 ruling).
+general_fund:
+  description: "The 1992 Fund General Fund contribution: £8,000,000 over 1,445,223,684 tonnes = £0.0055355 per tonne of contributing oil received in 2024, payable by 1 March 2026. Nothing is due on 150,000 tonnes or less in the year (exactly 150,000 t is charged here, 1 tonne from the law's edge). The rate carries forward (batch 2 ruling), not a forecast."
+  metadata:
+    label: "IOPC 1992 Fund General Fund contribution"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "International Oil Pollution Compensation Funds"
+      nations: UK
+      units:
+        input:
+          label: "Tonnes of contributing oil the firm (with its group) received in the previous calendar year (2024 for the payment due 1 March 2026)"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "IOPC 1992 Fund General Fund contribution in force"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  rate:
+    description: "IOPC 1992 Fund General Fund contribution."
+    values:
+      2026-03-01:
+        value: 0.0055355
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: currency-GBP
+      label: "IOPC 1992 Fund General Fund contribution rate"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  exempt_below:
+    description: "No contribution is due from a receiver of 150,000 tonnes or less of contributing oil in the year."
+    values:
+      2026-03-01:
+        value: 150_000
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: tonne
+      label: "IOPC 1992 Fund General Fund contribution threshold"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+major_claims_bow_jubail:
+  description: "The Bow Jubail Major Claims Fund levy of £6.5m for payment by 1 March 2026: £0.0042006 per tonne of contributing oil received in 2017, if the firm received more than 150,000 tonnes in 2017. A one-off call, in force for model year 2026 only (batch 2 ruling); later calls go in firm_iopc_contributions_other_paid."
+  metadata:
+    label: "IOPC Major Claims Fund contribution, Bow Jubail"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "International Oil Pollution Compensation Funds"
+      nations: UK
+      units:
+        input:
+          label: "Tonnes of contributing oil the firm (with its group) received in 2017"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+      # A Major Claims Fund levy is a single call for one incident, decided by the Assembly for one payment date
+      # (1992 Fund Convention article 12; Contributions to the IOPC Funds 2025, page 2). This call is for the payment
+      # due by 1 March 2026 only, so the row is 0 from the next payment date until a later decision is read. Not a forecast of 0.
+      2027-03-01:
+        value: false
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+    metadata:
+      unit: bool
+      label: "IOPC Major Claims Fund contribution, Bow Jubail in force"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  rate:
+    description: "IOPC Major Claims Fund contribution, Bow Jubail."
+    values:
+      2026-03-01:
+        value: 0.0042006
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: currency-GBP
+      label: "IOPC Major Claims Fund contribution, Bow Jubail rate"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  exempt_below:
+    description: "No contribution is due from a receiver of 150,000 tonnes or less of contributing oil in the year."
+    values:
+      2026-03-01:
+        value: 150_000
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: tonne
+      label: "IOPC Major Claims Fund contribution, Bow Jubail threshold"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+major_claims_princess_empress:
+  description: "The Princess Empress Major Claims Fund levy of £5m for payment by 1 March 2026: £0.0034586 per tonne of contributing oil received in 2022, if the firm received more than 150,000 tonnes in 2022. A one-off call, in force for model year 2026 only (batch 2 ruling); later calls go in firm_iopc_contributions_other_paid."
+  metadata:
+    label: "IOPC Major Claims Fund contribution, Princess Empress"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "International Oil Pollution Compensation Funds"
+      nations: UK
+      units:
+        input:
+          label: "Tonnes of contributing oil the firm (with its group) received in 2022"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+      # A Major Claims Fund levy is a single call for one incident, decided by the Assembly for one payment date
+      # (1992 Fund Convention article 12; Contributions to the IOPC Funds 2025, page 2). This call is for the payment
+      # due by 1 March 2026 only, so the row is 0 from the next payment date until a later decision is read. Not a forecast of 0.
+      2027-03-01:
+        value: false
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+    metadata:
+      unit: bool
+      label: "IOPC Major Claims Fund contribution, Princess Empress in force"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  rate:
+    description: "IOPC Major Claims Fund contribution, Princess Empress."
+    values:
+      2026-03-01:
+        value: 0.0034586
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: currency-GBP
+      label: "IOPC Major Claims Fund contribution, Princess Empress rate"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  exempt_below:
+    description: "No contribution is due from a receiver of 150,000 tonnes or less of contributing oil in the year."
+    values:
+      2026-03-01:
+        value: 150_000
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: tonne
+      label: "IOPC Major Claims Fund contribution, Princess Empress threshold"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+major_claims_marine_honour:
+  description: "The Marine Honour Major Claims Fund levy of £15m for payment by 1 March 2026: £0.0104126 per tonne of contributing oil received in 2023, if the firm received more than 150,000 tonnes in 2023. A one-off call, in force for model year 2026 only (batch 2 ruling); later calls go in firm_iopc_contributions_other_paid."
+  metadata:
+    label: "IOPC Major Claims Fund contribution, Marine Honour"
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: "International Oil Pollution Compensation Funds"
+      nations: UK
+      units:
+        input:
+          label: "Tonnes of contributing oil the firm (with its group) received in 2023"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+      # A Major Claims Fund levy is a single call for one incident, decided by the Assembly for one payment date
+      # (1992 Fund Convention article 12; Contributions to the IOPC Funds 2025, page 2). This call is for the payment
+      # due by 1 March 2026 only, so the row is 0 from the next payment date until a later decision is read. Not a forecast of 0.
+      2027-03-01:
+        value: false
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+    metadata:
+      unit: bool
+      label: "IOPC Major Claims Fund contribution, Marine Honour in force"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  rate:
+    description: "IOPC Major Claims Fund contribution, Marine Honour."
+    values:
+      2026-03-01:
+        value: 0.0104126
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: currency-GBP
+      label: "IOPC Major Claims Fund contribution, Marine Honour rate"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+  exempt_below:
+    description: "No contribution is due from a receiver of 150,000 tonnes or less of contributing oil in the year."
+    values:
+      2026-03-01:
+        value: 150_000
+        metadata:
+          reference:
+            - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+              href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+            - title: "Merchant Shipping Act 1995, section 173"
+              href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+            - title: "IOPC Funds, oil reporting and contributions"
+              href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+    metadata:
+      unit: tonne
+      label: "IOPC Major Claims Fund contribution, Marine Honour threshold"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions
+contributions_other:
+  description: "IOPC contributions not computed by a row, supplied by the firm (firm_iopc_contributions_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "IOPC contributions not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_iopc_contributions_other_paid
+      total: firm_statutory_levies
+      payee: "International Oil Pollution Compensation Funds"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "IOPC contributions not computed by a row in force"
+      reference:
+        - title: "IOPC Funds, Contributions to the IOPC Funds 2025 (pages 2 to 3)"
+          href: https://iopcfunds.org/wp-content/uploads/2025/12/Contributions-to-the-IOPC-Funds-2025_e.pdf
+        - title: "Merchant Shipping Act 1995, section 173"
+          href: https://www.legislation.gov.uk/ukpga/1995/21/section/173
+        - title: "IOPC Funds, oil reporting and contributions"
+          href: https://iopcfunds.org/about-us/what-we-do/oil-reporting-contributions

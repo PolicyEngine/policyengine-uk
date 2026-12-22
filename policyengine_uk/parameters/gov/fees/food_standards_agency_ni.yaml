@@ -1,0 +1,27 @@
+description: "Charges for official controls in approved meat establishments in Northern Ireland, delivered by DAERA for the Food Standards Agency."
+metadata:
+  label: "Food Standards Agency in Northern Ireland"
+# The hourly rates and the Annex C discount ladder are parameters at
+# gov.fsa.northern_ireland.meat_controls; the formula is
+# firm_ni_meat_controls_charge (Fable ruling on file 10, section 6).
+meat_official_controls:
+  description: "Official controls charge in Northern Ireland meat establishments: core hours times the Annex A hourly rate, less the Annex C discount on yearly hours, plus any charge the firm supplies (firm_ni_meat_controls_charge). This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Northern Ireland meat official controls"
+    fee:
+      shape: variable
+      variable: firm_ni_meat_controls_charge
+      total: firm_statutory_fees
+      payee: "Food Standards Agency (controls delivered by DAERA)"
+      nations: [NORTHERN_IRELAND]
+  in_force:
+    description: "Whether this charge is modelled for the model year."
+    values:
+      2000-01-01: false
+      2026-03-29: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland meat official controls in force"
+      reference:
+        - title: "FSA, Charges guide for Northern Ireland 2026-27, Annexes A and C"
+          href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf

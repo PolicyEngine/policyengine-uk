@@ -1,0 +1,1136 @@
+description: "Building control profession, infrastructure consent and onshore petroleum fees firms pay the Welsh Ministers."
+metadata:
+  label: "Welsh Ministers"
+# Amounts as published by the Welsh Government or in WSI 2018/969. No later amounts
+# are published, so these carry forward (carried forward, not a forecast).
+inspector_registration:
+  description: "Building inspector registration (Wales): £336. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building inspector registration (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Building inspector registration applications (4-year registration)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building inspector registration (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building inspector registration (Wales)."
+    values:
+      2026-03-12:
+        value: 336
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building inspector registration (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+inspector_annual_maintenance:
+  description: "Building inspector annual maintenance charge (Wales): £216. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building inspector annual maintenance charge (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Registered building inspectors in their second or later year"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building inspector annual maintenance charge (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building inspector annual maintenance charge (Wales)."
+    values:
+      2026-03-12:
+        value: 216
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building inspector annual maintenance charge (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+approver_registration:
+  description: "Building control approver registration (Wales): £4,494. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building control approver registration (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Building control approver registration applications (5-year registration)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building control approver registration (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building control approver registration (Wales)."
+    values:
+      2026-03-12:
+        value: 4494
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building control approver registration (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+approver_assessment_hours:
+  description: "Building control approver assessment, per hour (Wales): £134. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building control approver assessment, per hour (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Hours of regulator assessment of approver applications"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building control approver assessment, per hour (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building control approver assessment, per hour (Wales)."
+    values:
+      2026-03-12:
+        value: 134
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building control approver assessment, per hour (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+approver_annual_maintenance:
+  description: "Building control approver annual maintenance charge (Wales): £3,439. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building control approver annual maintenance charge (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Registered approvers in their second or later year"
+          unit: approver
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building control approver annual maintenance charge (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building control approver annual maintenance charge (Wales)."
+    values:
+      2026-03-12:
+        value: 3439
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building control approver annual maintenance charge (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+oversight_hours:
+  description: "Building control oversight and compliance work, per hour (Wales): £134. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building control oversight and compliance work, per hour (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Hours of regulator oversight and compliance work charged"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building control oversight and compliance work, per hour (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building control oversight and compliance work, per hour (Wales)."
+    values:
+      2026-03-12:
+        value: 134
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building control oversight and compliance work, per hour (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+enforcement_hours:
+  description: "Building control enforcement action and unsuccessful appeals, per hour (Wales): £156. Welsh Government building control profession charging scheme, first published 12 March 2026."
+  metadata:
+    label: "Building control enforcement action and unsuccessful appeals, per hour (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Hours of regulator enforcement or unsuccessful appeal work charged"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-12: true
+    metadata:
+      unit: bool
+      label: "Building control enforcement action and unsuccessful appeals, per hour (Wales) in force"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+  amount:
+    description: "Building control enforcement action and unsuccessful appeals, per hour (Wales)."
+    values:
+      2026-03-12:
+        value: 156
+        metadata:
+          reference:
+            - title: "Welsh Government, building control profession charging scheme"
+              href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+    metadata:
+      unit: currency-GBP
+      label: "Building control enforcement action and unsuccessful appeals, per hour (Wales)"
+      reference:
+        - title: "Welsh Government, building control profession charging scheme"
+          href: https://www.gov.wales/welsh-government-building-control-profession-charging-scheme-html
+sip_notification:
+  description: "Significant infrastructure project notification fee: £696. Published 14 November 2025 under the Infrastructure Consent (Fees) (Wales) Regulations 2025."
+  metadata:
+    label: "Significant infrastructure project notification fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "SIP notifications"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-11-14: true
+    metadata:
+      unit: bool
+      label: "Significant infrastructure project notification fee in force"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+  amount:
+    description: "Significant infrastructure project notification fee."
+    values:
+      2025-11-14:
+        value: 696
+        metadata:
+          reference:
+            - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+              href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+    metadata:
+      unit: currency-GBP
+      label: "Significant infrastructure project notification fee"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+sip_eia_screening:
+  description: "Significant infrastructure project EIA screening fee: £1,872. Published 14 November 2025 under the Infrastructure Consent (Fees) (Wales) Regulations 2025."
+  metadata:
+    label: "Significant infrastructure project EIA screening fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "SIP EIA screening requests"
+          unit: request
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-11-14: true
+    metadata:
+      unit: bool
+      label: "Significant infrastructure project EIA screening fee in force"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+  amount:
+    description: "Significant infrastructure project EIA screening fee."
+    values:
+      2025-11-14:
+        value: 1872
+        metadata:
+          reference:
+            - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+              href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+    metadata:
+      unit: currency-GBP
+      label: "Significant infrastructure project EIA screening fee"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+sip_eia_scoping:
+  description: "Significant infrastructure project EIA scoping fee: £3,744. Published 14 November 2025 under the Infrastructure Consent (Fees) (Wales) Regulations 2025."
+  metadata:
+    label: "Significant infrastructure project EIA scoping fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "SIP EIA scoping requests"
+          unit: request
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-11-14: true
+    metadata:
+      unit: bool
+      label: "Significant infrastructure project EIA scoping fee in force"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+  amount:
+    description: "Significant infrastructure project EIA scoping fee."
+    values:
+      2025-11-14:
+        value: 3744
+        metadata:
+          reference:
+            - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+              href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+    metadata:
+      unit: currency-GBP
+      label: "Significant infrastructure project EIA scoping fee"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+sip_application:
+  description: "Significant infrastructure project application fee: £196,135. Published 14 November 2025 under the Infrastructure Consent (Fees) (Wales) Regulations 2025."
+  metadata:
+    label: "Significant infrastructure project application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "SIP applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-11-14: true
+    metadata:
+      unit: bool
+      label: "Significant infrastructure project application fee in force"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+  amount:
+    description: "Significant infrastructure project application fee."
+    values:
+      2025-11-14:
+        value: 196_135
+        metadata:
+          reference:
+            - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+              href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+    metadata:
+      unit: currency-GBP
+      label: "Significant infrastructure project application fee"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+sip_impact_report:
+  description: "Significant infrastructure project local or marine impact report fee: £13,440. Published 14 November 2025 under the Infrastructure Consent (Fees) (Wales) Regulations 2025."
+  metadata:
+    label: "Significant infrastructure project local or marine impact report fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "SIP local or marine impact reports"
+          unit: report
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-11-14: true
+    metadata:
+      unit: bool
+      label: "Significant infrastructure project local or marine impact report fee in force"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+  amount:
+    description: "Significant infrastructure project local or marine impact report fee."
+    values:
+      2025-11-14:
+        value: 13_440
+        metadata:
+          reference:
+            - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+              href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+    metadata:
+      unit: currency-GBP
+      label: "Significant infrastructure project local or marine impact report fee"
+      reference:
+        - title: "Welsh Government, fees for significant infrastructure project (SIP) applications"
+          href: https://www.gov.wales/fees-significant-infrastructure-project-sip-applications
+petroleum_landward_exploration_application:
+  description: "Petroleum licence application, landward exploration (Wales): £500. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum licence application, landward exploration (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Landward exploration licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum licence application, landward exploration (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum licence application, landward exploration (Wales)."
+    values:
+      2018-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum licence application, landward exploration (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_methane_drainage_application:
+  description: "Petroleum licence application, methane drainage (Wales): £50. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum licence application, methane drainage (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Methane drainage licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum licence application, methane drainage (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum licence application, methane drainage (Wales)."
+    values:
+      2018-10-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum licence application, methane drainage (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_exploration_development_application:
+  description: "Petroleum licence application, exploration and development (Wales): £1,400. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum licence application, exploration and development (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Exploration and development licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum licence application, exploration and development (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum licence application, exploration and development (Wales)."
+    values:
+      2018-10-01:
+        value: 1400
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum licence application, exploration and development (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_retention_area_consent:
+  description: "Petroleum retention or development area proposal consent (Wales): £1,068. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum retention or development area proposal consent (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Retention or development area proposals"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum retention or development area proposal consent (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum retention or development area proposal consent (Wales)."
+    values:
+      2018-10-01:
+        value: 1068
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum retention or development area proposal consent (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_primary_well:
+  description: "Petroleum consent, primary well (Wales): £729. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, primary well (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Primary well consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, primary well (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, primary well (Wales)."
+    values:
+      2018-10-01:
+        value: 729
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, primary well (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_sidetrack_well:
+  description: "Petroleum consent, sidetrack well (Wales): £596. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, sidetrack well (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Sidetrack well consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, sidetrack well (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, sidetrack well (Wales)."
+    values:
+      2018-10-01:
+        value: 596
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, sidetrack well (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_production_equipment:
+  description: "Petroleum consent, fit or refit production or injection equipment (Wales): £566. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, fit or refit production or injection equipment (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Equipment consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, fit or refit production or injection equipment (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, fit or refit production or injection equipment (Wales)."
+    values:
+      2018-10-01:
+        value: 566
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, fit or refit production or injection equipment (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_getting:
+  description: "Petroleum consent to get petroleum, or its variation (Wales): £1,052. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent to get petroleum, or its variation (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consents to get petroleum and their variations"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent to get petroleum, or its variation (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent to get petroleum, or its variation (Wales)."
+    values:
+      2018-10-01:
+        value: 1052
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent to get petroleum, or its variation (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_flaring_venting:
+  description: "Petroleum consent for flaring or venting, or its variation (Wales): £765. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent for flaring or venting, or its variation (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flaring or venting consents and their variations"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent for flaring or venting, or its variation (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent for flaring or venting, or its variation (Wales)."
+    values:
+      2018-10-01:
+        value: 765
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent for flaring or venting, or its variation (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_well_suspension:
+  description: "Petroleum consent, well suspension (Wales): £596. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, well suspension (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Well suspension consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, well suspension (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, well suspension (Wales)."
+    values:
+      2018-10-01:
+        value: 596
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, well suspension (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_suspended_well_reuse:
+  description: "Petroleum consent, reuse of a suspended well (Wales): £566. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, reuse of a suspended well (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Suspended well reuse consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, reuse of a suspended well (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, reuse of a suspended well (Wales)."
+    values:
+      2018-10-01:
+        value: 566
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, reuse of a suspended well (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_abandonment:
+  description: "Petroleum consent, permanent abandonment (Wales): £566. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, permanent abandonment (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Permanent abandonment consents"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, permanent abandonment (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, permanent abandonment (Wales)."
+    values:
+      2018-10-01:
+        value: 566
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, permanent abandonment (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_change_of_licensee:
+  description: "Petroleum consent, change of licensee or beneficiary (Wales): £401. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, change of licensee or beneficiary (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Changes of licensee or beneficiary (each)"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, change of licensee or beneficiary (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, change of licensee or beneficiary (Wales)."
+    values:
+      2018-10-01:
+        value: 401
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, change of licensee or beneficiary (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_appoint_operator:
+  description: "Petroleum consent, appointing an operator (Wales): £1,201. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, appointing an operator (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Operator appointments"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, appointing an operator (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, appointing an operator (Wales)."
+    values:
+      2018-10-01:
+        value: 1201
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, appointing an operator (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_extend_term:
+  description: "Petroleum consent, extending a licence term (Wales): £1,000. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, extending a licence term (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Licence term extensions"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, extending a licence term (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, extending a licence term (Wales)."
+    values:
+      2018-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, extending a licence term (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_amend_work_programme:
+  description: "Petroleum consent, amending a work programme (Wales): £1,000. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum consent, amending a work programme (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Work programme amendments"
+          unit: consent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum consent, amending a work programme (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum consent, amending a work programme (Wales)."
+    values:
+      2018-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum consent, amending a work programme (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+petroleum_oil_field_determination:
+  description: "Petroleum oil field determination (Wales): £1,124. WSI 2018/969, in force 1 October 2018, unamended."
+  metadata:
+    label: "Petroleum oil field determination (Wales)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Oil field determinations"
+          unit: determination
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum oil field determination (Wales) in force"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969
+  amount:
+    description: "Petroleum oil field determination (Wales)."
+    values:
+      2018-10-01:
+        value: 1124
+        metadata:
+          reference:
+            - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+              href: https://www.legislation.gov.uk/wsi/2018/969
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum oil field determination (Wales)"
+      reference:
+        - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
+          href: https://www.legislation.gov.uk/wsi/2018/969

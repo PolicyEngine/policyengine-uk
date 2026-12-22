@@ -1,0 +1,645 @@
+# Worked cases for the Explosives licensing authorities (councils) rows of the fee table.
+
+- name: Case 1, Explosives storage licence, new licence, separation distance over 0 m, 1 year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [3]
+  output:
+    # 3 x 202 = 606.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [606]
+
+- name: Case 2, Explosives storage licence, new licence, separation distance over 0 m, 1 year, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [0]
+
+- name: Case 3, Explosives storage licence, new licence, separation distance over 0 m, 1 year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_1_year: [0]
+
+- name: Case 4, Explosives storage licence, new licence, separation distance over 0 m, 2 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [3]
+  output:
+    # 3 x 266 = 798.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [798]
+
+- name: Case 5, Explosives storage licence, new licence, separation distance over 0 m, 2 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [0]
+
+- name: Case 6, Explosives storage licence, new licence, separation distance over 0 m, 2 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_2_year: [0]
+
+- name: Case 7, Explosives storage licence, new licence, separation distance over 0 m, 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [3]
+  output:
+    # 3 x 333 = 999.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [999]
+
+- name: Case 8, Explosives storage licence, new licence, separation distance over 0 m, 3 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [0]
+
+- name: Case 9, Explosives storage licence, new licence, separation distance over 0 m, 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_3_year: [0]
+
+- name: Case 10, Explosives storage licence, new licence, separation distance over 0 m, 4 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [3]
+  output:
+    # 3 x 409 = 1,227.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [1227]
+
+- name: Case 11, Explosives storage licence, new licence, separation distance over 0 m, 4 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [0]
+
+- name: Case 12, Explosives storage licence, new licence, separation distance over 0 m, 4 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_4_year: [0]
+
+- name: Case 13, Explosives storage licence, new licence, separation distance over 0 m, 5 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [3]
+  output:
+    # 3 x 463 = 1,389.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [1389]
+
+- name: Case 14, Explosives storage licence, new licence, separation distance over 0 m, 5 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [0]
+
+- name: Case 15, Explosives storage licence, new licence, separation distance over 0 m, 5 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_distance_5_year: [0]
+
+- name: Case 16, Explosives storage licence, new licence, no or 0 m separation distance, 1 year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [3]
+  output:
+    # 3 x 119 = 357.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [357]
+
+- name: Case 17, Explosives storage licence, new licence, no or 0 m separation distance, 1 year, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [0]
+
+- name: Case 18, Explosives storage licence, new licence, no or 0 m separation distance, 1 year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_1_year: [0]
+
+- name: Case 19, Explosives storage licence, new licence, no or 0 m separation distance, 2 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [3]
+  output:
+    # 3 x 154 = 462.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [462]
+
+- name: Case 20, Explosives storage licence, new licence, no or 0 m separation distance, 2 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [0]
+
+- name: Case 21, Explosives storage licence, new licence, no or 0 m separation distance, 2 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_2_year: [0]
+
+- name: Case 22, Explosives storage licence, new licence, no or 0 m separation distance, 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [3]
+  output:
+    # 3 x 190 = 570.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [570]
+
+- name: Case 23, Explosives storage licence, new licence, no or 0 m separation distance, 3 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [0]
+
+- name: Case 24, Explosives storage licence, new licence, no or 0 m separation distance, 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_3_year: [0]
+
+- name: Case 25, Explosives storage licence, new licence, no or 0 m separation distance, 4 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [3]
+  output:
+    # 3 x 226 = 678.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [678]
+
+- name: Case 26, Explosives storage licence, new licence, no or 0 m separation distance, 4 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [0]
+
+- name: Case 27, Explosives storage licence, new licence, no or 0 m separation distance, 4 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_4_year: [0]
+
+- name: Case 28, Explosives storage licence, new licence, no or 0 m separation distance, 5 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [3]
+  output:
+    # 3 x 260 = 780.
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [780]
+
+- name: Case 29, Explosives storage licence, new licence, no or 0 m separation distance, 5 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [0]
+
+- name: Case 30, Explosives storage licence, new licence, no or 0 m separation distance, 5 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__new_no_distance_5_year: [0]
+
+- name: Case 31, Explosives storage licence, renewal, separation distance over 0 m, 1 year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [3]
+  output:
+    # 3 x 94 = 282.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [282]
+
+- name: Case 32, Explosives storage licence, renewal, separation distance over 0 m, 1 year, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [0]
+
+- name: Case 33, Explosives storage licence, renewal, separation distance over 0 m, 1 year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_1_year: [0]
+
+- name: Case 34, Explosives storage licence, renewal, separation distance over 0 m, 2 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [3]
+  output:
+    # 3 x 161 = 483.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [483]
+
+- name: Case 35, Explosives storage licence, renewal, separation distance over 0 m, 2 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [0]
+
+- name: Case 36, Explosives storage licence, renewal, separation distance over 0 m, 2 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_2_year: [0]
+
+- name: Case 37, Explosives storage licence, renewal, separation distance over 0 m, 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [3]
+  output:
+    # 3 x 226 = 678.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [678]
+
+- name: Case 38, Explosives storage licence, renewal, separation distance over 0 m, 3 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [0]
+
+- name: Case 39, Explosives storage licence, renewal, separation distance over 0 m, 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_3_year: [0]
+
+- name: Case 40, Explosives storage licence, renewal, separation distance over 0 m, 4 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [3]
+  output:
+    # 3 x 291 = 873.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [873]
+
+- name: Case 41, Explosives storage licence, renewal, separation distance over 0 m, 4 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [0]
+
+- name: Case 42, Explosives storage licence, renewal, separation distance over 0 m, 4 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_4_year: [0]
+
+- name: Case 43, Explosives storage licence, renewal, separation distance over 0 m, 5 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [3]
+  output:
+    # 3 x 357 = 1,071.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [1071]
+
+- name: Case 44, Explosives storage licence, renewal, separation distance over 0 m, 5 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [0]
+
+- name: Case 45, Explosives storage licence, renewal, separation distance over 0 m, 5 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_distance_5_year: [0]
+
+- name: Case 46, Explosives storage licence, renewal, no or 0 m separation distance, 1 year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [3]
+  output:
+    # 3 x 59 = 177.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [177]
+
+- name: Case 47, Explosives storage licence, renewal, no or 0 m separation distance, 1 year, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [0]
+
+- name: Case 48, Explosives storage licence, renewal, no or 0 m separation distance, 1 year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_1_year: [0]
+
+- name: Case 49, Explosives storage licence, renewal, no or 0 m separation distance, 2 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [3]
+  output:
+    # 3 x 94 = 282.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [282]
+
+- name: Case 50, Explosives storage licence, renewal, no or 0 m separation distance, 2 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [0]
+
+- name: Case 51, Explosives storage licence, renewal, no or 0 m separation distance, 2 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_2_year: [0]
+
+- name: Case 52, Explosives storage licence, renewal, no or 0 m separation distance, 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [3]
+  output:
+    # 3 x 132 = 396.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [396]
+
+- name: Case 53, Explosives storage licence, renewal, no or 0 m separation distance, 3 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [0]
+
+- name: Case 54, Explosives storage licence, renewal, no or 0 m separation distance, 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_3_year: [0]
+
+- name: Case 55, Explosives storage licence, renewal, no or 0 m separation distance, 4 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [3]
+  output:
+    # 3 x 166 = 498.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [498]
+
+- name: Case 56, Explosives storage licence, renewal, no or 0 m separation distance, 4 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [0]
+
+- name: Case 57, Explosives storage licence, renewal, no or 0 m separation distance, 4 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_4_year: [0]
+
+- name: Case 58, Explosives storage licence, renewal, no or 0 m separation distance, 5 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [3]
+  output:
+    # 3 x 202 = 606.
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [606]
+
+- name: Case 59, Explosives storage licence, renewal, no or 0 m separation distance, 5 years, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [0]
+
+- name: Case 60, Explosives storage licence, renewal, no or 0 m separation distance, 5 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__renewal_no_distance_5_year: [0]
+
+- name: Case 61, Explosives storage licence, variation of name or address, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [120]
+
+- name: Case 62, Explosives storage licence, variation of name or address, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [0]
+
+- name: Case 63, Explosives storage licence, variation of name or address, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__variation_name_or_address: [0]
+
+- name: Case 64, Explosives storage licence transfer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__transfer: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__licensing_authorities_under_sch_1_para_1__transfer: [120]
+
+- name: Case 65, Explosives storage licence transfer, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__transfer: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__transfer: [0]
+
+- name: Case 66, Explosives storage licence transfer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__transfer: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__transfer: [0]
+
+- name: Case 67, Explosives storage licence replacement, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__replacement: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__licensing_authorities_under_sch_1_para_1__replacement: [120]
+
+- name: Case 68, Explosives storage licence replacement, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__replacement: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__replacement: [0]
+
+- name: Case 69, Explosives storage licence replacement, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__replacement: [3]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__replacement: [0]

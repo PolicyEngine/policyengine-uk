@@ -1,0 +1,82 @@
+description: "Per-cycle fees the HFEA charges licensed fertility clinics."
+metadata:
+  label: "Human Fertilisation and Embryology Authority"
+# Carried forward, not a forecast.
+ivf_cycle:
+  description: "HFEA fee per IVF cycle: £115. From 1 April 2026 (was £100 and £40). No 2027-28 amount published, so carried forward, not a forecast."
+  metadata:
+    label: "HFEA fee per IVF cycle"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Fertilisation and Embryology Authority"
+      nations: UK
+      units:
+        input:
+          label: "IVF treatment cycles the clinic performs"
+          unit: cycle
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HFEA fee per IVF cycle in force"
+      reference:
+        - title: "HFEA, costs and funding"
+          href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/
+  amount:
+    description: "HFEA fee per IVF cycle."
+    values:
+      2026-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "HFEA, costs and funding"
+              href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/
+    metadata:
+      unit: currency-GBP
+      label: "HFEA fee per IVF cycle"
+      reference:
+        - title: "HFEA, costs and funding"
+          href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/
+di_cycle:
+  description: "HFEA fee per donor insemination cycle: £45. From 1 April 2026 (was £100 and £40). No 2027-28 amount published, so carried forward, not a forecast."
+  metadata:
+    label: "HFEA fee per donor insemination cycle"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Fertilisation and Embryology Authority"
+      nations: UK
+      units:
+        input:
+          label: "Donor insemination cycles the clinic performs"
+          unit: cycle
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HFEA fee per donor insemination cycle in force"
+      reference:
+        - title: "HFEA, costs and funding"
+          href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/
+  amount:
+    description: "HFEA fee per donor insemination cycle."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "HFEA, costs and funding"
+              href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/
+    metadata:
+      unit: currency-GBP
+      label: "HFEA fee per donor insemination cycle"
+      reference:
+        - title: "HFEA, costs and funding"
+          href: https://www.hfea.gov.uk/treatments/explore-all-treatments/costs-and-funding/

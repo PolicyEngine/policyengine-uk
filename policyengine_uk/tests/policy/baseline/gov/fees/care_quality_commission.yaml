@@ -1,0 +1,578 @@
+# Worked cases for the Care Quality Commission rows of the fee table.
+
+- name: Case 1, CQC annual fee, care or nursing home, fewer than 4 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_under_4: [3]
+  output:
+    # 3 x 313 = 939.
+    firm_fee__care_quality_commission__care_home_under_4: [939]
+
+- name: Case 2, CQC annual fee, care or nursing home, fewer than 4 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_under_4: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_under_4: [0]
+
+- name: Case 3, CQC annual fee, care or nursing home, fewer than 4 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_under_4: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_under_4: [0]
+
+- name: Case 4, CQC annual fee, care or nursing home, 4 to 10 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_4_to_10: [3]
+  output:
+    # 3 x 816 = 2,448.
+    firm_fee__care_quality_commission__care_home_4_to_10: [2448]
+
+- name: Case 5, CQC annual fee, care or nursing home, 4 to 10 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_4_to_10: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_4_to_10: [0]
+
+- name: Case 6, CQC annual fee, care or nursing home, 4 to 10 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_4_to_10: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_4_to_10: [0]
+
+- name: Case 7, CQC annual fee, care or nursing home, 11 to 15 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_11_to_15: [3]
+  output:
+    # 3 x 1,643 = 4,929.
+    firm_fee__care_quality_commission__care_home_11_to_15: [4929]
+
+- name: Case 8, CQC annual fee, care or nursing home, 11 to 15 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_11_to_15: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_11_to_15: [0]
+
+- name: Case 9, CQC annual fee, care or nursing home, 11 to 15 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_11_to_15: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_11_to_15: [0]
+
+- name: Case 10, CQC annual fee, care or nursing home, 16 to 20 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_16_to_20: [3]
+  output:
+    # 3 x 2,388 = 7,164.
+    firm_fee__care_quality_commission__care_home_16_to_20: [7164]
+
+- name: Case 11, CQC annual fee, care or nursing home, 16 to 20 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_16_to_20: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_16_to_20: [0]
+
+- name: Case 12, CQC annual fee, care or nursing home, 16 to 20 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_16_to_20: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_16_to_20: [0]
+
+- name: Case 13, CQC annual fee, care or nursing home, 21 to 25 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_21_to_25: [3]
+  output:
+    # 3 x 3,268 = 9,804.
+    firm_fee__care_quality_commission__care_home_21_to_25: [9804]
+
+- name: Case 14, CQC annual fee, care or nursing home, 21 to 25 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_21_to_25: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_21_to_25: [0]
+
+- name: Case 15, CQC annual fee, care or nursing home, 21 to 25 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_21_to_25: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_21_to_25: [0]
+
+- name: Case 16, CQC annual fee, care or nursing home, 26 to 30 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_26_to_30: [3]
+  output:
+    # 3 x 4,270 = 12,810.
+    firm_fee__care_quality_commission__care_home_26_to_30: [12_810]
+
+- name: Case 17, CQC annual fee, care or nursing home, 26 to 30 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_26_to_30: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_26_to_30: [0]
+
+- name: Case 18, CQC annual fee, care or nursing home, 26 to 30 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_26_to_30: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_26_to_30: [0]
+
+- name: Case 19, CQC annual fee, care or nursing home, 31 to 35 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_31_to_35: [3]
+  output:
+    # 3 x 5,023 = 15,069.
+    firm_fee__care_quality_commission__care_home_31_to_35: [15_069]
+
+- name: Case 20, CQC annual fee, care or nursing home, 31 to 35 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_31_to_35: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_31_to_35: [0]
+
+- name: Case 21, CQC annual fee, care or nursing home, 31 to 35 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_31_to_35: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_31_to_35: [0]
+
+- name: Case 22, CQC annual fee, care or nursing home, 36 to 40 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_36_to_40: [3]
+  output:
+    # 3 x 5,779 = 17,337.
+    firm_fee__care_quality_commission__care_home_36_to_40: [17_337]
+
+- name: Case 23, CQC annual fee, care or nursing home, 36 to 40 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_36_to_40: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_36_to_40: [0]
+
+- name: Case 24, CQC annual fee, care or nursing home, 36 to 40 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_36_to_40: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_36_to_40: [0]
+
+- name: Case 25, CQC annual fee, care or nursing home, 41 to 45 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_41_to_45: [3]
+  output:
+    # 3 x 6,533 = 19,599.
+    firm_fee__care_quality_commission__care_home_41_to_45: [19_599]
+
+- name: Case 26, CQC annual fee, care or nursing home, 41 to 45 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_41_to_45: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_41_to_45: [0]
+
+- name: Case 27, CQC annual fee, care or nursing home, 41 to 45 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_41_to_45: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_41_to_45: [0]
+
+- name: Case 28, CQC annual fee, care or nursing home, 46 to 50 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_46_to_50: [3]
+  output:
+    # 3 x 7,289 = 21,867.
+    firm_fee__care_quality_commission__care_home_46_to_50: [21_867]
+
+- name: Case 29, CQC annual fee, care or nursing home, 46 to 50 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_46_to_50: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_46_to_50: [0]
+
+- name: Case 30, CQC annual fee, care or nursing home, 46 to 50 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_46_to_50: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_46_to_50: [0]
+
+- name: Case 31, CQC annual fee, care or nursing home, 51 to 55 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_51_to_55: [3]
+  output:
+    # 3 x 8,037 = 24,111.
+    firm_fee__care_quality_commission__care_home_51_to_55: [24_111]
+
+- name: Case 32, CQC annual fee, care or nursing home, 51 to 55 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_51_to_55: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_51_to_55: [0]
+
+- name: Case 33, CQC annual fee, care or nursing home, 51 to 55 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_51_to_55: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_51_to_55: [0]
+
+- name: Case 34, CQC annual fee, care or nursing home, 56 to 60 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_56_to_60: [3]
+  output:
+    # 3 x 8,792 = 26,376.
+    firm_fee__care_quality_commission__care_home_56_to_60: [26_376]
+
+- name: Case 35, CQC annual fee, care or nursing home, 56 to 60 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_56_to_60: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_56_to_60: [0]
+
+- name: Case 36, CQC annual fee, care or nursing home, 56 to 60 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_56_to_60: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_56_to_60: [0]
+
+- name: Case 37, CQC annual fee, care or nursing home, 61 to 65 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_61_to_65: [3]
+  output:
+    # 3 x 10,048 = 30,144.
+    firm_fee__care_quality_commission__care_home_61_to_65: [30_144]
+
+- name: Case 38, CQC annual fee, care or nursing home, 61 to 65 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_61_to_65: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_61_to_65: [0]
+
+- name: Case 39, CQC annual fee, care or nursing home, 61 to 65 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_61_to_65: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_61_to_65: [0]
+
+- name: Case 40, CQC annual fee, care or nursing home, 66 to 70 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_66_to_70: [3]
+  output:
+    # 3 x 11,050 = 33,150.
+    firm_fee__care_quality_commission__care_home_66_to_70: [33_150]
+
+- name: Case 41, CQC annual fee, care or nursing home, 66 to 70 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_66_to_70: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_66_to_70: [0]
+
+- name: Case 42, CQC annual fee, care or nursing home, 66 to 70 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_66_to_70: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_66_to_70: [0]
+
+- name: Case 43, CQC annual fee, care or nursing home, 71 to 75 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_71_to_75: [3]
+  output:
+    # 3 x 12,058 = 36,174.
+    firm_fee__care_quality_commission__care_home_71_to_75: [36_174]
+
+- name: Case 44, CQC annual fee, care or nursing home, 71 to 75 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_71_to_75: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_71_to_75: [0]
+
+- name: Case 45, CQC annual fee, care or nursing home, 71 to 75 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_71_to_75: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_71_to_75: [0]
+
+- name: Case 46, CQC annual fee, care or nursing home, 76 to 80 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_76_to_80: [3]
+  output:
+    # 3 x 13,062 = 39,186.
+    firm_fee__care_quality_commission__care_home_76_to_80: [39_186]
+
+- name: Case 47, CQC annual fee, care or nursing home, 76 to 80 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_76_to_80: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_76_to_80: [0]
+
+- name: Case 48, CQC annual fee, care or nursing home, 76 to 80 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_76_to_80: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_76_to_80: [0]
+
+- name: Case 49, CQC annual fee, care or nursing home, 81 to 90 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_81_to_90: [3]
+  output:
+    # 3 x 14,069 = 42,207.
+    firm_fee__care_quality_commission__care_home_81_to_90: [42_207]
+
+- name: Case 50, CQC annual fee, care or nursing home, 81 to 90 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_81_to_90: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_81_to_90: [0]
+
+- name: Case 51, CQC annual fee, care or nursing home, 81 to 90 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_81_to_90: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_81_to_90: [0]
+
+- name: Case 52, CQC annual fee, care or nursing home, more than 90 service users, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_over_90: [3]
+  output:
+    # 3 x 15,710 = 47,130.
+    firm_fee__care_quality_commission__care_home_over_90: [47_130]
+
+- name: Case 53, CQC annual fee, care or nursing home, more than 90 service users, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__care_home_over_90: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_over_90: [0]
+
+- name: Case 54, CQC annual fee, care or nursing home, more than 90 service users, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__care_home_over_90: [3]
+  output:
+    firm_fee__care_quality_commission__care_home_over_90: [0]
+
+- name: Case 55, CQC annual fee, community social care, per location, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__community_social_care_location: [3]
+  output:
+    # 3 x 239 = 717.
+    firm_fee__care_quality_commission__community_social_care_location: [717]
+
+- name: Case 56, CQC annual fee, community social care, per location, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__community_social_care_location: [3]
+  output:
+    firm_fee__care_quality_commission__community_social_care_location: [0]
+
+- name: Case 57, CQC annual fee, community social care, per location, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__community_social_care_location: [3]
+  output:
+    firm_fee__care_quality_commission__community_social_care_location: [0]
+
+- name: Case 58, CQC annual fee, community social care, per service user, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__community_social_care_users: [100]
+  output:
+    # 100 x 54.305 = 5,430.5.
+    firm_fee__care_quality_commission__community_social_care_users: [5430.5]
+
+- name: Case 59, CQC annual fee, community social care, per service user, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__care_quality_commission__community_social_care_users: [100]
+  output:
+    firm_fee__care_quality_commission__community_social_care_users: [0]
+
+- name: Case 60, CQC annual fee, community social care, per service user, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_quality_commission__community_social_care_users: [100]
+  output:
+    firm_fee__care_quality_commission__community_social_care_users: [0]
+
+- name: Case 61, the variable row puts firm_cqc_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cqc_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 62, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cqc_fees_other_paid: [1000]
+  output:
+    firm_fee_body__care_quality_commission: [1000]

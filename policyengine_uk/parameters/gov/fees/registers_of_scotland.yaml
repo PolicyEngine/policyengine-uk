@@ -1,0 +1,1353 @@
+description: "Land registration, assignation and statutory pledge fees firms pay Registers of Scotland."
+metadata:
+  label: "Registers of Scotland (Keeper of the Registers of Scotland)"
+# SSI 2014/188 as amended; no later change found, so the amounts carry forward
+# (carried forward, not a forecast). The digital column is applied as the Order
+# reads; it is marked doubtful in the build ledger.
+land_register_paper_to_50k:
+  description: "Land Register transfer, lease or assignation, paper, up to £50,000: £80. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, up to £50,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value up to £50,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, up to £50,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, up to £50,000."
+    values:
+      2021-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, up to £50,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_100k:
+  description: "Land Register transfer, lease or assignation, paper, £50,001 to £100,000: £140. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £50,001 to £100,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £50,001 to £100,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £50,001 to £100,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £50,001 to £100,000."
+    values:
+      2021-04-01:
+        value: 140
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £50,001 to £100,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_150k:
+  description: "Land Register transfer, lease or assignation, paper, £100,001 to £150,000: £260. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £100,001 to £150,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £100,001 to £150,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £100,001 to £150,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £100,001 to £150,000."
+    values:
+      2021-04-01:
+        value: 260
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £100,001 to £150,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_200k:
+  description: "Land Register transfer, lease or assignation, paper, £150,001 to £200,000: £400. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £150,001 to £200,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £150,001 to £200,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £150,001 to £200,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £150,001 to £200,000."
+    values:
+      2021-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £150,001 to £200,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_300k:
+  description: "Land Register transfer, lease or assignation, paper, £200,001 to £300,000: £530. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £200,001 to £300,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £200,001 to £300,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £200,001 to £300,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £200,001 to £300,000."
+    values:
+      2021-04-01:
+        value: 530
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £200,001 to £300,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_500k:
+  description: "Land Register transfer, lease or assignation, paper, £300,001 to £500,000: £660. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £300,001 to £500,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £300,001 to £500,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £300,001 to £500,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £300,001 to £500,000."
+    values:
+      2021-04-01:
+        value: 660
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £300,001 to £500,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_700k:
+  description: "Land Register transfer, lease or assignation, paper, £500,001 to £700,000: £800. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £500,001 to £700,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £500,001 to £700,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £500,001 to £700,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £500,001 to £700,000."
+    values:
+      2021-04-01:
+        value: 800
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £500,001 to £700,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_1m:
+  description: "Land Register transfer, lease or assignation, paper, £700,001 to £1m: £930. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £700,001 to £1m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £700,001 to £1m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £700,001 to £1m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £700,001 to £1m."
+    values:
+      2021-04-01:
+        value: 930
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £700,001 to £1m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_2m:
+  description: "Land Register transfer, lease or assignation, paper, £1m to £2m: £1,100. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £1m to £2m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £1m to £2m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £1m to £2m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £1m to £2m."
+    values:
+      2021-04-01:
+        value: 1100
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £1m to £2m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_3m:
+  description: "Land Register transfer, lease or assignation, paper, £2m to £3m: £3,300. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £2m to £3m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £2m to £3m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £2m to £3m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £2m to £3m."
+    values:
+      2021-04-01:
+        value: 3300
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £2m to £3m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_to_5m:
+  description: "Land Register transfer, lease or assignation, paper, £3m to £5m: £5,500. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, £3m to £5m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value £3m to £5m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, £3m to £5m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, £3m to £5m."
+    values:
+      2021-04-01:
+        value: 5500
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, £3m to £5m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_paper_over_5m:
+  description: "Land Register transfer, lease or assignation, paper, above £5m: £8,250. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value."
+  metadata:
+    label: "Land Register transfer, lease or assignation, paper, above £5m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Paper applications with consideration or value above £5m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, paper, above £5m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, paper, above £5m."
+    values:
+      2021-04-01:
+        value: 8250
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, paper, above £5m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_50k:
+  description: "Land Register transfer, lease or assignation, digital, up to £50,000: £60. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, up to £50,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value up to £50,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, up to £50,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, up to £50,000."
+    values:
+      2021-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, up to £50,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_100k:
+  description: "Land Register transfer, lease or assignation, digital, £50,001 to £100,000: £120. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £50,001 to £100,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £50,001 to £100,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £50,001 to £100,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £50,001 to £100,000."
+    values:
+      2021-04-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £50,001 to £100,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_150k:
+  description: "Land Register transfer, lease or assignation, digital, £100,001 to £150,000: £240. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £100,001 to £150,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £100,001 to £150,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £100,001 to £150,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £100,001 to £150,000."
+    values:
+      2021-04-01:
+        value: 240
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £100,001 to £150,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_200k:
+  description: "Land Register transfer, lease or assignation, digital, £150,001 to £200,000: £360. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £150,001 to £200,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £150,001 to £200,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £150,001 to £200,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £150,001 to £200,000."
+    values:
+      2021-04-01:
+        value: 360
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £150,001 to £200,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_300k:
+  description: "Land Register transfer, lease or assignation, digital, £200,001 to £300,000: £480. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £200,001 to £300,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £200,001 to £300,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £200,001 to £300,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £200,001 to £300,000."
+    values:
+      2021-04-01:
+        value: 480
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £200,001 to £300,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_500k:
+  description: "Land Register transfer, lease or assignation, digital, £300,001 to £500,000: £600. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £300,001 to £500,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £300,001 to £500,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £300,001 to £500,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £300,001 to £500,000."
+    values:
+      2021-04-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £300,001 to £500,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_700k:
+  description: "Land Register transfer, lease or assignation, digital, £500,001 to £700,000: £720. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £500,001 to £700,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £500,001 to £700,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £500,001 to £700,000 in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £500,001 to £700,000."
+    values:
+      2021-04-01:
+        value: 720
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £500,001 to £700,000"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_1m:
+  description: "Land Register transfer, lease or assignation, digital, £700,001 to £1m: £840. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £700,001 to £1m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £700,001 to £1m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £700,001 to £1m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £700,001 to £1m."
+    values:
+      2021-04-01:
+        value: 840
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £700,001 to £1m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_2m:
+  description: "Land Register transfer, lease or assignation, digital, £1m to £2m: £1,000. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £1m to £2m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £1m to £2m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £1m to £2m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £1m to £2m."
+    values:
+      2021-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £1m to £2m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_3m:
+  description: "Land Register transfer, lease or assignation, digital, £2m to £3m: £3,000. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £2m to £3m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £2m to £3m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £2m to £3m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £2m to £3m."
+    values:
+      2021-04-01:
+        value: 3000
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £2m to £3m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_to_5m:
+  description: "Land Register transfer, lease or assignation, digital, £3m to £5m: £5,000. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, £3m to £5m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value £3m to £5m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, £3m to £5m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, £3m to £5m."
+    values:
+      2021-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, £3m to £5m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+land_register_digital_over_5m:
+  description: "Land Register transfer, lease or assignation, digital, above £5m: £7,500. SSI 2014/188 Schedule 1 Part 1, as substituted by SSI 2021/139 from 1 April 2021; the band is the greater of the consideration and the value. Digital applications pay column 3 (para 1(3)(a)(ii)), which legislation.gov.uk heads 'Former Fee'."
+  metadata:
+    label: "Land Register transfer, lease or assignation, digital, above £5m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Digital applications with consideration or value above £5m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register transfer, lease or assignation, digital, above £5m in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register transfer, lease or assignation, digital, above £5m."
+    values:
+      2021-04-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register transfer, lease or assignation, digital, above £5m"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+extra_title_sheet:
+  description: "Land Register fee per extra title sheet: £60. SSI 2014/188 Schedule 1, as amended to 1 April 2025."
+  metadata:
+    label: "Land Register fee per extra title sheet"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra title sheets on the firm's applications"
+          unit: title sheet
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register fee per extra title sheet in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register fee per extra title sheet."
+    values:
+      2025-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register fee per extra title sheet"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+heritable_security_paper:
+  description: "Heritable security (mortgage), paper, per title sheet: £80. SSI 2014/188 Schedule 1, as amended to 1 April 2025."
+  metadata:
+    label: "Heritable security (mortgage), paper, per title sheet"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Title sheets in paper heritable security applications"
+          unit: title sheet
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Heritable security (mortgage), paper, per title sheet in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Heritable security (mortgage), paper, per title sheet."
+    values:
+      2025-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Heritable security (mortgage), paper, per title sheet"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+heritable_security_digital:
+  description: "Heritable security (mortgage), digital, per title sheet: £60. SSI 2014/188 Schedule 1, as amended to 1 April 2025."
+  metadata:
+    label: "Heritable security (mortgage), digital, per title sheet"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Title sheets in digital heritable security applications"
+          unit: title sheet
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Heritable security (mortgage), digital, per title sheet in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Heritable security (mortgage), digital, per title sheet."
+    values:
+      2025-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Heritable security (mortgage), digital, per title sheet"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+sasines_heritable_security:
+  description: "Register of Sasines heritable security: £60. SSI 2014/188 Schedule 1, as amended to 1 April 2025."
+  metadata:
+    label: "Register of Sasines heritable security"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sasines heritable security writs"
+          unit: writ
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Sasines heritable security in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Sasines heritable security."
+    values:
+      2025-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Sasines heritable security"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+other_deeds:
+  description: "Land Register, other deeds: £80. SSI 2014/188 Schedule 1, as amended to 1 April 2025."
+  metadata:
+    label: "Land Register, other deeds"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Other deeds registered"
+          unit: deed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Land Register, other deeds in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Land Register, other deeds."
+    values:
+      2025-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Land Register, other deeds"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+other_registration_fees:
+  description: "Other Registers of Scotland fees, supplied by the firm (firm_ros_other_registration_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Other Registers of Scotland fees"
+    fee:
+      shape: variable
+      variable: firm_ros_other_registration_fees_paid
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Other Registers of Scotland fees in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+assignation:
+  description: "Register of Assignations, per assignation document: £30. SSI 2014/188 Schedule 1 Parts 8 and 9, from 1 April 2025."
+  metadata:
+    label: "Register of Assignations, per assignation document"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Assignation documents registered"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Assignations, per assignation document in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Assignations, per assignation document."
+    values:
+      2025-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Assignations, per assignation document"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+statutory_pledge:
+  description: "Register of Statutory Pledges, per constitutive document: £30. SSI 2014/188 Schedule 1 Parts 8 and 9, from 1 April 2025."
+  metadata:
+    label: "Register of Statutory Pledges, per constitutive document"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Statutory pledge constitutive documents registered"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Statutory Pledges, per constitutive document in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Statutory Pledges, per constitutive document."
+    values:
+      2025-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Statutory Pledges, per constitutive document"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+statutory_pledge_additional:
+  description: "Register of Statutory Pledges, each additional pledge: £5. SSI 2014/188 Schedule 1 Parts 8 and 9, from 1 April 2025."
+  metadata:
+    label: "Register of Statutory Pledges, each additional pledge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Additional pledges in constitutive documents"
+          unit: pledge
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Statutory Pledges, each additional pledge in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Statutory Pledges, each additional pledge."
+    values:
+      2025-04-01:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Statutory Pledges, each additional pledge"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+statutory_pledge_amendment:
+  description: "Register of Statutory Pledges, amendment per entry: £30. SSI 2014/188 Schedule 1 Parts 8 and 9, from 1 April 2025."
+  metadata:
+    label: "Register of Statutory Pledges, amendment per entry"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Pledge entries amended"
+          unit: entry
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Statutory Pledges, amendment per entry in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Statutory Pledges, amendment per entry."
+    values:
+      2025-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Statutory Pledges, amendment per entry"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+statutory_pledge_correction:
+  description: "Register of Statutory Pledges, correction per entry: £10. SSI 2014/188 Schedule 1 Parts 8 and 9, from 1 April 2025."
+  metadata:
+    label: "Register of Statutory Pledges, correction per entry"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Entries corrected"
+          unit: entry
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Register of Statutory Pledges, correction per entry in force"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+  amount:
+    description: "Register of Statutory Pledges, correction per entry."
+    values:
+      2025-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Register of Statutory Pledges, correction per entry"
+      reference:
+        - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1

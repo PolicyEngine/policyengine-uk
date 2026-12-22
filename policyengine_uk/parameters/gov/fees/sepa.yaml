@@ -1,0 +1,2306 @@
+description: "Charges the Scottish Environment Protection Agency makes on firms."
+metadata:
+  label: "Scottish Environment Protection Agency"
+# 2026-27 charges from the SEPA workbook (from 1 April 2026), carried forward, not a forecast.
+# WEEE and batteries charges held at their 2019 and 2015 amounts. Everything else SEPA charges
+# is in the one supplied amount, which excludes every row coded here.
+ets_installation_subsistence:
+  description: "SEPA's yearly UK ETS subsistence charge for an installation with no free allocation, by the permit's estimated annual emissions (para 5.1; refs 14400, 14410, 14420). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast. A banded row picks one band for the firm: permits in other bands go in the SEPA amount."
+  metadata:
+    label: "SEPA UK ETS installation subsistence charge, no free allocation"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "UK ETS installation permits the firm holds in Scotland with no free allocation (in one emissions band)"
+          unit: permit
+      tiers:
+        measures:
+          emissions: firm_sepa_ets_permit_estimated_emissions
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA UK ETS installation subsistence charge, no free allocation in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+  tier:
+    emissions:
+      description: "The UK ETS subsistence band by estimated annual emissions in the permit: under 50,000 t, 50,000 to 500,000 t, over 500,000 t (scheme paras 5.1 and 5.2). A permit of exactly 500,000 t falls in the top band here, 1 tonne away from the law's band edge."
+      metadata:
+        type: single_amount
+        threshold_unit: tonne CO2e
+        amount_unit: /1
+        label: "SEPA UK ETS installation subsistence charge, no free allocation tier by emissions"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 50_000
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 500_000
+          amount:
+            2026-04-01: 3
+  amount:
+    tier_1:
+      description: "Band under 50,000 t."
+      values:
+        2026-04-01:
+          value: 4229.86
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, no free allocation, tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    tier_2:
+      description: "Band 50,000 to 500,000 t."
+      values:
+        2026-04-01:
+          value: 5498.16
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, no free allocation, tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    tier_3:
+      description: "Band over 500,000 t."
+      values:
+        2026-04-01:
+          value: 6772.92
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, no free allocation, tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+ets_installation_subsistence_free_allocation:
+  description: "SEPA's yearly UK ETS subsistence charge for an installation with free allocation, by the permit's estimated annual emissions (para 5.2; refs 14580, 14570, 14590). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA UK ETS installation subsistence charge, with free allocation"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "UK ETS installation permits the firm holds in Scotland with free allocation (in one emissions band)"
+          unit: permit
+      tiers:
+        measures:
+          emissions: firm_sepa_ets_permit_estimated_emissions
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA UK ETS installation subsistence charge, with free allocation in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+  tier:
+    emissions:
+      description: "The UK ETS subsistence band by estimated annual emissions in the permit: under 50,000 t, 50,000 to 500,000 t, over 500,000 t (scheme paras 5.1 and 5.2). A permit of exactly 500,000 t falls in the top band here, 1 tonne away from the law's band edge."
+      metadata:
+        type: single_amount
+        threshold_unit: tonne CO2e
+        amount_unit: /1
+        label: "SEPA UK ETS installation subsistence charge, with free allocation tier by emissions"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 50_000
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 500_000
+          amount:
+            2026-04-01: 3
+  amount:
+    tier_1:
+      description: "Band under 50,000 t."
+      values:
+        2026-04-01:
+          value: 5721.32
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, with free allocation, tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    tier_2:
+      description: "Band 50,000 to 500,000 t."
+      values:
+        2026-04-01:
+          value: 6989.85
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, with free allocation, tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    tier_3:
+      description: "Band over 500,000 t."
+      values:
+        2026-04-01:
+          value: 8264.83
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+                href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+      metadata:
+        unit: currency-GBP
+        label: "SEPA UK ETS installation subsistence charge, with free allocation, tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+            href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+ets_hospital_small_emitter_subsistence:
+  description: "SEPA's yearly UK ETS subsistence charge for a hospital or small emitter permit (ref 14430). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA UK ETS hospital or small emitter subsistence charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hospital or small emitter UK ETS permits held in Scotland"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA UK ETS hospital or small emitter subsistence charge in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+  amount:
+    description: "SEPA UK ETS hospital or small emitter subsistence charge."
+    values:
+      2026-04-01:
+        value: 1976.5
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+              href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    metadata:
+      unit: currency-GBP
+      label: "SEPA UK ETS hospital or small emitter subsistence charge"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+ets_maritime_subsistence:
+  description: "SEPA's yearly UK ETS subsistence charge for a maritime operator (para 10A.5), from the Amendment (No 1) 2026 implemented 1 July 2026. The workbook gives £4,493.50; the scheme text still prints the £4,300 base, and £4,300 x 1.045 = £4,493.50 (the check found every other 10A cell uplifted by 4.5%). Part-year pro rata (paras 10A.6-10A.7) is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "SEPA UK ETS maritime operator subsistence charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Maritime operators the firm is, administered by SEPA (1 if so)"
+          unit: operator
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SEPA UK ETS maritime operator subsistence charge in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+  amount:
+    description: "SEPA UK ETS maritime operator subsistence charge."
+    values:
+      2026-07-01:
+        value: 4493.5
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+              href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+    metadata:
+      unit: currency-GBP
+      label: "SEPA UK ETS maritime operator subsistence charge"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Greenhouse Gas Emissions Trading (Scotland) Charging Scheme 2025, as amended"
+          href: https://www.sepa.org.uk/media/aawjzp3n/greenhouse-gas-emissions-trading-scotland-charging-scheme-2025-as-amended.pdf
+reservoir_subsistence_high:
+  description: "SEPA reservoir subsistence charge, high-risk reservoir: £781.30. 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA reservoir subsistence charge, high-risk reservoir"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Controlled reservoirs the firm manages designated high risk"
+          unit: reservoir
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA reservoir subsistence charge, high-risk reservoir in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+  amount:
+    description: "SEPA reservoir subsistence charge, high-risk reservoir."
+    values:
+      2026-04-01:
+        value: 781.3
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Reservoirs (Scotland) Charging Scheme 2024"
+              href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA reservoir subsistence charge, high-risk reservoir"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+reservoir_subsistence_medium:
+  description: "SEPA reservoir subsistence charge, medium-risk reservoir: £523.74. 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA reservoir subsistence charge, medium-risk reservoir"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Controlled reservoirs designated medium risk"
+          unit: reservoir
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA reservoir subsistence charge, medium-risk reservoir in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+  amount:
+    description: "SEPA reservoir subsistence charge, medium-risk reservoir."
+    values:
+      2026-04-01:
+        value: 523.74
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Reservoirs (Scotland) Charging Scheme 2024"
+              href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA reservoir subsistence charge, medium-risk reservoir"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+reservoir_subsistence_low:
+  description: "SEPA reservoir subsistence charge, low-risk reservoir: £317.68. 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA reservoir subsistence charge, low-risk reservoir"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Controlled reservoirs designated low risk"
+          unit: reservoir
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA reservoir subsistence charge, low-risk reservoir in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+  amount:
+    description: "SEPA reservoir subsistence charge, low-risk reservoir."
+    values:
+      2026-04-01:
+        value: 317.68
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Reservoirs (Scotland) Charging Scheme 2024"
+              href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA reservoir subsistence charge, low-risk reservoir"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+reservoir_registration:
+  description: "SEPA reservoir registration fee: £859.87. 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA reservoir registration fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Reservoir registrations"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA reservoir registration fee in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+  amount:
+    description: "SEPA reservoir registration fee."
+    values:
+      2026-04-01:
+        value: 859.87
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Reservoirs (Scotland) Charging Scheme 2024"
+              href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA reservoir registration fee"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+reservoir_designation_review:
+  description: "SEPA reservoir risk designation review application fee: £547.94. 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "SEPA reservoir risk designation review application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Risk designation review applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA reservoir risk designation review application fee in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+  amount:
+    description: "SEPA reservoir risk designation review application fee."
+    values:
+      2026-04-01:
+        value: 547.94
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+              href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+            - title: "Reservoirs (Scotland) Charging Scheme 2024"
+              href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA reservoir risk designation review application fee"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Reservoirs (Scotland) Charging Scheme 2024"
+          href: https://www.sepa.org.uk/media/vftpn3b4/reservoirs-scotland-charging-scheme-2024.docx
+waste_shipment_recovery:
+  description: "SEPA waste shipment notification from Scotland for recovery (non-interim), by shipments in the notification (cl 4.1.1, Table 1). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast. A firm whose notifications fall in different bands enters the others in the SEPA amount."
+  metadata:
+    label: "SEPA waste shipment notification from Scotland for recovery (non-interim)"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notifications of this type the firm makes (in one shipment band)"
+          unit: notification
+      tiers:
+        measures:
+          shipments: firm_sepa_waste_shipments_per_notification
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA waste shipment notification from Scotland for recovery (non-interim) in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+          href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+  tier:
+    shipments:
+      description: "The waste shipment band by shipments in the notification: 1, 2 to 5, 6 to 20, 21 to 100, 101 to 500, more than 500 (scheme Table 1)."
+      metadata:
+        type: single_amount
+        threshold_unit: shipment
+        amount_unit: /1
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim) tier by shipments"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 1
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 5
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 20
+          amount:
+            2026-04-01: 4
+        - threshold:
+            2026-04-01: 100
+          amount:
+            2026-04-01: 5
+        - threshold:
+            2026-04-01: 500
+          amount:
+            2026-04-01: 6
+  amount:
+    tier_1:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), 1 shipment."
+      values:
+        2026-04-01:
+          value: 3037.58
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_2:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), 2 to 5 shipments."
+      values:
+        2026-04-01:
+          value: 3271.25
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_3:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), 6 to 20 shipments."
+      values:
+        2026-04-01:
+          value: 4322.72
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_4:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), 21 to 100 shipments."
+      values:
+        2026-04-01:
+          value: 5923.29
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 4"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_5:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), 101 to 500 shipments."
+      values:
+        2026-04-01:
+          value: 10421.25
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 5"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_6:
+      description: "SEPA waste shipment notification from Scotland for recovery (non-interim), more than 500 shipments."
+      values:
+        2026-04-01:
+          value: 17968.48
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (non-interim), tier 6"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+waste_shipment_recovery_interim:
+  description: "SEPA waste shipment notification from Scotland for recovery (interim), by shipments in the notification (cl 4.1.1, Table 1). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast. A firm whose notifications fall in different bands enters the others in the SEPA amount."
+  metadata:
+    label: "SEPA waste shipment notification from Scotland for recovery (interim)"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notifications of this type the firm makes (in one shipment band)"
+          unit: notification
+      tiers:
+        measures:
+          shipments: firm_sepa_waste_shipments_per_notification
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA waste shipment notification from Scotland for recovery (interim) in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+          href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+  tier:
+    shipments:
+      description: "The waste shipment band by shipments in the notification: 1, 2 to 5, 6 to 20, 21 to 100, 101 to 500, more than 500 (scheme Table 1)."
+      metadata:
+        type: single_amount
+        threshold_unit: shipment
+        amount_unit: /1
+        label: "SEPA waste shipment notification from Scotland for recovery (interim) tier by shipments"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 1
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 5
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 20
+          amount:
+            2026-04-01: 4
+        - threshold:
+            2026-04-01: 100
+          amount:
+            2026-04-01: 5
+        - threshold:
+            2026-04-01: 500
+          amount:
+            2026-04-01: 6
+  amount:
+    tier_1:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), 1 shipment."
+      values:
+        2026-04-01:
+          value: 3621.74
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_2:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), 2 to 5 shipments."
+      values:
+        2026-04-01:
+          value: 3855.4
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_3:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), 6 to 20 shipments."
+      values:
+        2026-04-01:
+          value: 5491.02
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_4:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), 21 to 100 shipments."
+      values:
+        2026-04-01:
+          value: 7091.59
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 4"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_5:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), 101 to 500 shipments."
+      values:
+        2026-04-01:
+          value: 11589.55
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 5"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_6:
+      description: "SEPA waste shipment notification from Scotland for recovery (interim), more than 500 shipments."
+      values:
+        2026-04-01:
+          value: 19136.78
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for recovery (interim), tier 6"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+waste_shipment_disposal:
+  description: "SEPA waste shipment notification from Scotland for non-interim disposal, by shipments in the notification (cl 4.1.1, Table 1). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast. A firm whose notifications fall in different bands enters the others in the SEPA amount."
+  metadata:
+    label: "SEPA waste shipment notification from Scotland for non-interim disposal"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notifications of this type the firm makes (in one shipment band)"
+          unit: notification
+      tiers:
+        measures:
+          shipments: firm_sepa_waste_shipments_per_notification
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA waste shipment notification from Scotland for non-interim disposal in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+          href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+  tier:
+    shipments:
+      description: "The waste shipment band by shipments in the notification: 1, 2 to 5, 6 to 20, 21 to 100, 101 to 500, more than 500 (scheme Table 1)."
+      metadata:
+        type: single_amount
+        threshold_unit: shipment
+        amount_unit: /1
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal tier by shipments"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 1
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 5
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 20
+          amount:
+            2026-04-01: 4
+        - threshold:
+            2026-04-01: 100
+          amount:
+            2026-04-01: 5
+        - threshold:
+            2026-04-01: 500
+          amount:
+            2026-04-01: 6
+  amount:
+    tier_1:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, 1 shipment."
+      values:
+        2026-04-01:
+          value: 3271.25
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_2:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, 2 to 5 shipments."
+      values:
+        2026-04-01:
+          value: 3504.91
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_3:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, 6 to 20 shipments."
+      values:
+        2026-04-01:
+          value: 5058.75
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_4:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, 21 to 100 shipments."
+      values:
+        2026-04-01:
+          value: 7593.96
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 4"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_5:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, 101 to 500 shipments."
+      values:
+        2026-04-01:
+          value: 13552.3
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 5"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_6:
+      description: "SEPA waste shipment notification from Scotland for non-interim disposal, more than 500 shipments."
+      values:
+        2026-04-01:
+          value: 23950.19
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland for non-interim disposal, tier 6"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+waste_shipment_disposal_interim:
+  description: "SEPA waste shipment notification from Scotland, including interim disposal, by shipments in the notification (cl 4.1.1, Table 1). 2026-27 charges from 1 April 2026 (SEPA workbook, after the 4.5% RPI increase); 2027-28 fees are not published, so carried forward, not a forecast. A firm whose notifications fall in different bands enters the others in the SEPA amount."
+  metadata:
+    label: "SEPA waste shipment notification from Scotland, including interim disposal"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notifications of this type the firm makes (in one shipment band)"
+          unit: notification
+      tiers:
+        measures:
+          shipments: firm_sepa_waste_shipments_per_notification
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA waste shipment notification from Scotland, including interim disposal in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+        - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+          href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+  tier:
+    shipments:
+      description: "The waste shipment band by shipments in the notification: 1, 2 to 5, 6 to 20, 21 to 100, 101 to 500, more than 500 (scheme Table 1)."
+      metadata:
+        type: single_amount
+        threshold_unit: shipment
+        amount_unit: /1
+        label: "SEPA waste shipment notification from Scotland, including interim disposal tier by shipments"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 1
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 5
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 20
+          amount:
+            2026-04-01: 4
+        - threshold:
+            2026-04-01: 100
+          amount:
+            2026-04-01: 5
+        - threshold:
+            2026-04-01: 500
+          amount:
+            2026-04-01: 6
+  amount:
+    tier_1:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, 1 shipment."
+      values:
+        2026-04-01:
+          value: 3504.91
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 1"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_2:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, 2 to 5 shipments."
+      values:
+        2026-04-01:
+          value: 3738.57
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 2"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_3:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, 6 to 20 shipments."
+      values:
+        2026-04-01:
+          value: 5058.75
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 3"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_4:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, 21 to 100 shipments."
+      values:
+        2026-04-01:
+          value: 8178.11
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 4"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_5:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, 101 to 500 shipments."
+      values:
+        2026-04-01:
+          value: 16239.4
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 5"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+    tier_6:
+      description: "SEPA waste shipment notification from Scotland, including interim disposal, more than 500 shipments."
+      values:
+        2026-04-01:
+          value: 29207.55
+          metadata:
+            reference:
+              - title: "SEPA, charging schemes"
+                href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+              - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+                href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+              - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+                href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+      metadata:
+        unit: currency-GBP
+        label: "SEPA waste shipment notification from Scotland, including interim disposal, tier 6"
+        reference:
+          - title: "SEPA, charging schemes"
+            href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+          - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+            href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+          - title: "Transfrontier Shipment of Waste Fees and Charges (Scotland) Scheme 2024"
+            href: https://www.sepa.org.uk/media/shajdkjx/the-transfrontier-shipment-legal-scheme.docx
+special_waste_consignment:
+  description: "Special waste consignment code fee (SA, Scotland): £15. Set in SI 1996/972 regulation 14 as it applies in Scotland (no outstanding effects); the start date was not read, so the row is dated from 2026-27. Carried forward, not a forecast."
+  metadata:
+    label: "Special waste consignment code fee (SA, Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SA special waste consignment codes (single movement or carrier's round) the firm requests in Scotland"
+          unit: code
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Special waste consignment code fee (SA, Scotland) in force"
+      reference:
+        - title: "SEPA, special waste"
+          href: https://www.sepa.org.uk/regulation/waste/special-waste/
+        - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+          href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+  amount:
+    description: "Special waste consignment code fee (SA, Scotland)."
+    values:
+      2026-04-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "SEPA, special waste"
+              href: https://www.sepa.org.uk/regulation/waste/special-waste/
+            - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+              href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+    metadata:
+      unit: currency-GBP
+      label: "Special waste consignment code fee (SA, Scotland)"
+      reference:
+        - title: "SEPA, special waste"
+          href: https://www.sepa.org.uk/regulation/waste/special-waste/
+        - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+          href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+special_waste_consignment_batteries:
+  description: "Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland): £10. Set in SI 1996/972 regulation 14 as it applies in Scotland (no outstanding effects); the start date was not read, so the row is dated from 2026-27. Carried forward, not a forecast."
+  metadata:
+    label: "Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SB consignment codes for lead acid motor vehicle batteries only"
+          unit: code
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland) in force"
+      reference:
+        - title: "SEPA, special waste"
+          href: https://www.sepa.org.uk/regulation/waste/special-waste/
+        - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+          href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+  amount:
+    description: "Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland)."
+    values:
+      2026-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "SEPA, special waste"
+              href: https://www.sepa.org.uk/regulation/waste/special-waste/
+            - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+              href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+    metadata:
+      unit: currency-GBP
+      label: "Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland)"
+      reference:
+        - title: "SEPA, special waste"
+          href: https://www.sepa.org.uk/regulation/waste/special-waste/
+        - title: "The Special Waste Regulations 1996 (SI 1996/972), regulation 14"
+          href: https://www.legislation.gov.uk/uksi/1996/972/regulation/14
+weee_member_small:
+  description: "SEPA WEEE producer charge, small or non-VAT-registered member: £30. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE producer charge, small or non-VAT-registered member"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Compliance scheme members in Scotland that are small producers or not VAT-registered"
+          unit: member
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE producer charge, small or non-VAT-registered member in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE producer charge, small or non-VAT-registered member."
+    values:
+      2019-12-09:
+        value: 30
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE producer charge, small or non-VAT-registered member"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_member_up_to_1m:
+  description: "SEPA WEEE producer charge, VAT-registered member with turnover up to £1m: £210. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE producer charge, VAT-registered member with turnover up to £1m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Members VAT-registered with turnover of £1m or less in the last financial year"
+          unit: member
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE producer charge, VAT-registered member with turnover up to £1m in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE producer charge, VAT-registered member with turnover up to £1m."
+    values:
+      2019-12-09:
+        value: 210
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE producer charge, VAT-registered member with turnover up to £1m"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_member_over_1m:
+  description: "SEPA WEEE producer charge, member with turnover above £1m: £445. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE producer charge, member with turnover above £1m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Members with turnover above £1m or without evidence for the lower charges"
+          unit: member
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE producer charge, member with turnover above £1m in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE producer charge, member with turnover above £1m."
+    values:
+      2019-12-09:
+        value: 445
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE producer charge, member with turnover above £1m"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_scheme_approval:
+  description: "SEPA WEEE compliance scheme approval application: £12,150. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE compliance scheme approval application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Compliance scheme approval applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE compliance scheme approval application in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE compliance scheme approval application."
+    values:
+      2019-12-09:
+        value: 12_150
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE compliance scheme approval application"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_atf_exporter_approval_undertaking:
+  description: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a): £500. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "ATF or exporter approval applications charged under reg 65(1)(a)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a) in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a)."
+    values:
+      2019-12-09:
+        value: 500
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a)"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_atf_exporter_approval:
+  description: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b): £2,570. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "ATF or exporter approval applications charged under reg 65(1)(b)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b) in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b)."
+    values:
+      2019-12-09:
+        value: 2570
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b)"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+weee_approval_extension:
+  description: "SEPA WEEE extension of approval: £110. WEEE (Scotland) Charging Scheme 2019 Part 2 from 9 December 2019; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA WEEE extension of approval"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extensions of approval"
+          unit: extension
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-12-09: true
+    metadata:
+      unit: bool
+      label: "SEPA WEEE extension of approval in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+  amount:
+    description: "SEPA WEEE extension of approval."
+    values:
+      2019-12-09:
+        value: 110
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+              href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA WEEE extension of approval"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Electrical and Electronic Equipment (Scotland) Charging Scheme 2019"
+          href: https://www.sepa.org.uk/media/4rnhtr0y/weee-charging-scheme-2019.docx
+batteries_small_producer:
+  description: "SEPA batteries small producer charge: £30. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA batteries small producer charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Small battery producer registrations with SEPA"
+          unit: producer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA batteries small producer charge in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA batteries small producer charge."
+    values:
+      2015-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA batteries small producer charge"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_scheme_application:
+  description: "SEPA battery compliance scheme application: £17,000. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery compliance scheme application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery compliance scheme applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery compliance scheme application in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery compliance scheme application."
+    values:
+      2015-04-01:
+        value: 17_000
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery compliance scheme application"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_scheme_subsistence:
+  description: "SEPA battery compliance scheme annual subsistence: £90,000. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery compliance scheme annual subsistence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery compliance schemes the firm operates"
+          unit: scheme
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery compliance scheme annual subsistence in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery compliance scheme annual subsistence."
+    values:
+      2015-04-01:
+        value: 90_000
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery compliance scheme annual subsistence"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_scheme_member:
+  description: "SEPA battery compliance scheme charge per member: £600. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery compliance scheme charge per member"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Members of the firm's battery compliance scheme"
+          unit: member
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery compliance scheme charge per member in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery compliance scheme charge per member."
+    values:
+      2015-04-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery compliance scheme charge per member"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_treatment_site_undertaking:
+  description: "SEPA battery treatment operator application per site, with undertaking: £500. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery treatment operator application per site, with undertaking"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery treatment sites applied for with the clause 4.5 undertaking"
+          unit: site
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery treatment operator application per site, with undertaking in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery treatment operator application per site, with undertaking."
+    values:
+      2015-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery treatment operator application per site, with undertaking"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_treatment_site:
+  description: "SEPA battery treatment operator application per site: £2,570. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery treatment operator application per site"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery treatment sites applied for without the undertaking"
+          unit: site
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery treatment operator application per site in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery treatment operator application per site."
+    values:
+      2015-04-01:
+        value: 2570
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery treatment operator application per site"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_exporter_undertaking:
+  description: "SEPA battery exporter application, with undertaking: £500. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery exporter application, with undertaking"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery exporter applications with the undertaking"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery exporter application, with undertaking in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery exporter application, with undertaking."
+    values:
+      2015-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery exporter application, with undertaking"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_exporter:
+  description: "SEPA battery exporter application: £2,570. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery exporter application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Battery exporter applications without the undertaking"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery exporter application in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery exporter application."
+    values:
+      2015-04-01:
+        value: 2570
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery exporter application"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+batteries_approval_extension:
+  description: "SEPA battery approval extension: £110. Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 from 1 April 2015; SEPA lists it under 'scheme fees held at the same level since implemented', so carried forward, not a forecast."
+  metadata:
+    label: "SEPA battery approval extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extensions of approval"
+          unit: extension
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "SEPA battery approval extension in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+  amount:
+    description: "SEPA battery approval extension."
+    values:
+      2015-04-01:
+        value: 110
+        metadata:
+          reference:
+            - title: "SEPA, charging schemes"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+            - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+              href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+    metadata:
+      unit: currency-GBP
+      label: "SEPA battery approval extension"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015"
+          href: https://www.sepa.org.uk/media/4rtl32ml/waste-batteries-and-accumulators-2015.docx
+charges_other:
+  description: "SEPA charges not computed by a row, supplied by the firm (firm_sepa_charges_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "SEPA charges not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_sepa_charges_other_paid
+      total: firm_statutory_fees
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-11-01: true
+    metadata:
+      unit: bool
+      label: "SEPA charges not computed by a row in force"
+      reference:
+        - title: "SEPA, charging schemes"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
+        - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
+          href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx

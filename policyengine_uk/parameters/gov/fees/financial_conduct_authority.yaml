@@ -1,0 +1,702 @@
+description: "Periodic, application, primary market and OPBAS fees firms pay the Financial Conduct Authority."
+metadata:
+  label: "Financial Conduct Authority"
+# Periodic fees are the existing firm_fca_periodic_fees variable. Primary market
+# and OPBAS fees are for the 2026/27 fee year; application fees are as on the FCA
+# page updated 19 November 2026, dated from 1 April 2026. All carry forward (carried forward, not a
+# forecast). The payment services and e-money blocks (G.3, G.4, G.10, G.11) are
+# not coded: which firms fall in each block was not read.
+periodic_fees:
+  description: "FCA periodic fees, computed by firm_fca_periodic_fees. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "FCA periodic fees"
+    fee:
+      shape: variable
+      variable: firm_fca_periodic_fees
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA periodic fees in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 2A, fee rates for 1 April 2026 to 31 March 2027"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+application_category_1:
+  description: "FCA application fee, pricing category 1: £280. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 1"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 1 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 1."
+    values:
+      2026-04-01:
+        value: 280
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 1"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_2:
+  description: "FCA application fee, pricing category 2: £560. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 2"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 2"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 2 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 2."
+    values:
+      2026-04-01:
+        value: 560
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 2"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_3:
+  description: "FCA application fee, pricing category 3: £1,130. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 3"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 3 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 3."
+    values:
+      2026-04-01:
+        value: 1130
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 3"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_4:
+  description: "FCA application fee, pricing category 4: £2,820. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 4"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 4"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 4 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 4."
+    values:
+      2026-04-01:
+        value: 2820
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 4"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_5:
+  description: "FCA application fee, pricing category 5: £5,640. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 5"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 5"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 5 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 5."
+    values:
+      2026-04-01:
+        value: 5640
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 5"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_6:
+  description: "FCA application fee, pricing category 6: £11,260. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 6"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 6"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 6 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 6."
+    values:
+      2026-04-01:
+        value: 11_260
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 6"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_7:
+  description: "FCA application fee, pricing category 7: £28,150. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 7"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 7"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 7 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 7."
+    values:
+      2026-04-01:
+        value: 28_150
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 7"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_8:
+  description: "FCA application fee, pricing category 8: £56,300. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 8"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 8"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 8 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 8."
+    values:
+      2026-04-01:
+        value: 56_300
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 8"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_9:
+  description: "FCA application fee, pricing category 9: £112,590. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 9"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 9"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 9 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 9."
+    values:
+      2026-04-01:
+        value: 112_590
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 9"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+application_category_10:
+  description: "FCA application fee, pricing category 10: £225,170. Amounts on the FCA page last updated 19 November 2026, which gives no fee year; they are dated from 1 April 2026, the first value year read, and carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA application fee, pricing category 10"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "FCA applications the firm makes in pricing category 10"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA application fee, pricing category 10 in force"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+  amount:
+    description: "FCA application fee, pricing category 10."
+    values:
+      2026-04-01:
+        value: 225_170
+        metadata:
+          reference:
+            - title: "FCA, authorisation application fees"
+              href: https://www.fca.org.uk/firms/authorisation/apply/fees
+    metadata:
+      unit: currency-GBP
+      label: "FCA application fee, pricing category 10"
+      reference:
+        - title: "FCA, authorisation application fees"
+          href: https://www.fca.org.uk/firms/authorisation/apply/fees
+e2_base_fee:
+  description: "FCA primary market fee, E.2 base fee (equity shares or closed-ended funds): £6,796. FEES 4 Annex 14R for the fee year from 1 April 2026 (FCA 2026/34). The 2027/28 fees are not made, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA primary market fee, E.2 base fee (equity shares or closed-ended funds)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Fee blocks E.2 the firm is in (listed equity shares of a commercial company, or a closed-ended fund)"
+          unit: issuer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA primary market fee, E.2 base fee (equity shares or closed-ended funds) in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+  amount:
+    description: "FCA primary market fee, E.2 base fee (equity shares or closed-ended funds)."
+    values:
+      2026-04-01:
+        value: 6796
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+              href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+            - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+              href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+    metadata:
+      unit: currency-GBP
+      label: "FCA primary market fee, E.2 base fee (equity shares or closed-ended funds)"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+e3_base_fee:
+  description: "FCA primary market fee, E.3 (other listed shares or certificates): £25,749. FEES 4 Annex 14R for the fee year from 1 April 2026 (FCA 2026/34). The 2027/28 fees are not made, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA primary market fee, E.3 (other listed shares or certificates)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Fee blocks E.3 the firm is in"
+          unit: issuer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA primary market fee, E.3 (other listed shares or certificates) in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+  amount:
+    description: "FCA primary market fee, E.3 (other listed shares or certificates)."
+    values:
+      2026-04-01:
+        value: 25_749
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+              href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+            - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+              href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+    metadata:
+      unit: currency-GBP
+      label: "FCA primary market fee, E.3 (other listed shares or certificates)"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+e7_primary_information_provider:
+  description: "FCA primary market fee, E.7 primary information provider: £21,489. FEES 4 Annex 14R for the fee year from 1 April 2026 (FCA 2026/34). The 2027/28 fees are not made, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA primary market fee, E.7 primary information provider"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Primary information provider approvals held"
+          unit: provider
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA primary market fee, E.7 primary information provider in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+  amount:
+    description: "FCA primary market fee, E.7 primary information provider."
+    values:
+      2026-04-01:
+        value: 21_489
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+              href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+            - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+              href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+    metadata:
+      unit: currency-GBP
+      label: "FCA primary market fee, E.7 primary information provider"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+es01_sponsor:
+  description: "FCA primary market fee, ES.01 sponsor: £35,794. FEES 4 Annex 14R for the fee year from 1 April 2026 (FCA 2026/34). The 2027/28 fees are not made, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "FCA primary market fee, ES.01 sponsor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Sponsor approvals held"
+          unit: sponsor
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA primary market fee, ES.01 sponsor in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+  amount:
+    description: "FCA primary market fee, ES.01 sponsor."
+    values:
+      2026-04-01:
+        value: 35_794
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+              href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+            - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+              href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+    metadata:
+      unit: currency-GBP
+      label: "FCA primary market fee, ES.01 sponsor"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+e2_variable_fee:
+  description: "FCA primary market fee, E.2 variable fee, supplied by the firm (firm_fca_e2_variable_fee_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "FCA primary market fee, E.2 variable fee"
+    fee:
+      shape: variable
+      variable: firm_fca_e2_variable_fee_paid
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA primary market fee, E.2 variable fee in force"
+      reference:
+        - title: "FCA Handbook, FEES 4 Annex 14, primary market fees 2026/27"
+          href: https://handbook.fca.org.uk/handbook/fees4/fees4s25
+        - title: "FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026"
+          href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+opbas_minimum_fee:
+  description: "OPBAS minimum fee: £5,978.00. FEES App 2 Annex 2 for 2026/27 (updated 2 July 2026). Paid by professional body supervisors. The 2027/28 fee is not made, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "OPBAS minimum fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a professional body anti-money laundering supervisor"
+          unit: supervisor
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "OPBAS minimum fee in force"
+      reference:
+        - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+          href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+  amount:
+    description: "OPBAS minimum fee."
+    values:
+      2026-04-01:
+        value: 5978
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+              href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+    metadata:
+      unit: currency-GBP
+      label: "OPBAS minimum fee"
+      reference:
+        - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+          href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+opbas_per_individual:
+  description: "OPBAS fee per supervised individual above 6,000: £39.89. FEES App 2 Annex 2 for 2026/27 (updated 2 July 2026). Paid by professional body supervisors. The 2027/28 fee is not made, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "OPBAS fee per supervised individual above 6,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Individuals the professional body supervised in the 12 months to 5 April before the fee year, above 6,000"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "OPBAS fee per supervised individual above 6,000 in force"
+      reference:
+        - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+          href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+  amount:
+    description: "OPBAS fee per supervised individual above 6,000."
+    values:
+      2026-04-01:
+        value: 39.89
+        metadata:
+          reference:
+            - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+              href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+    metadata:
+      unit: currency-GBP
+      label: "OPBAS fee per supervised individual above 6,000"
+      reference:
+        - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
+          href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5

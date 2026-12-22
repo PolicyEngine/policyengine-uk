@@ -1,0 +1,27 @@
+description: "Charges for driving a non-compliant vehicle in Birmingham's Clean Air Zone."
+metadata:
+  label: "Birmingham City Council"
+# Variable row: computed by firm_birmingham_clean_air_zone_charge (variables/firm/sector_levies/roads).
+clean_air_zone:
+  description: "Birmingham Clean Air Zone charge, computed by firm_birmingham_clean_air_zone_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Birmingham Clean Air Zone charge"
+    fee:
+      shape: variable
+      variable: firm_birmingham_clean_air_zone_charge
+      total: firm_statutory_fees
+      payee: "Birmingham City Council"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2021-06-14: true
+    metadata:
+      unit: bool
+      label: "Birmingham Clean Air Zone charge in force"
+      reference:
+        - title: "Brum Breathes, paying to drive in the Clean Air Zone"
+          href: https://www.brumbreathes.co.uk/info/32/charges-operation/34/paying-drive-clean-air-zone
+        - title: "GOV.UK, driving in a clean air zone"
+          href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone

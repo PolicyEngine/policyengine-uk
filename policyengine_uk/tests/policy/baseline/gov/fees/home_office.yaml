@@ -1,0 +1,636 @@
+# Worked cases for the Home Office rows of the fee table.
+
+- name: Case 1, Sponsor licence, Worker, large sponsor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_large: [3]
+  output:
+    # 3 x 1,682 = 5,046.
+    firm_fee__home_office__worker_licence_large: [5046]
+
+- name: Case 2, Sponsor licence, Worker, large sponsor, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_large: [3]
+  output:
+    firm_fee__home_office__worker_licence_large: [0]
+
+- name: Case 3, Sponsor licence, Worker, small sponsor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_small: [3]
+  output:
+    # 3 x 611 = 1,833.
+    firm_fee__home_office__worker_licence_small: [1833]
+
+- name: Case 4, Sponsor licence, Worker, small sponsor, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_small: [3]
+  output:
+    firm_fee__home_office__worker_licence_small: [0]
+
+- name: Case 5, Sponsor licence, Student, Temporary Worker or both, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__student_or_temporary_worker_licence: [3]
+  output:
+    # 3 x 611 = 1,833.
+    firm_fee__home_office__student_or_temporary_worker_licence: [1833]
+
+- name: Case 6, Sponsor licence, Student, Temporary Worker or both, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__student_or_temporary_worker_licence: [3]
+  output:
+    firm_fee__home_office__student_or_temporary_worker_licence: [0]
+
+- name: Case 7, Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_large_add_on: [3]
+  output:
+    # 3 x 1,071 = 3,213.
+    firm_fee__home_office__worker_licence_large_add_on: [3213]
+
+- name: Case 8, Sponsor licence, Worker (large sponsor) added to an existing Temporary Worker or Student licence, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__worker_licence_large_add_on: [3]
+  output:
+    firm_fee__home_office__worker_licence_large_add_on: [0]
+
+- name: Case 9, Sponsor action plan, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__sponsor_action_plan: [3]
+  output:
+    # 3 x 1,579 = 4,737.
+    firm_fee__home_office__sponsor_action_plan: [4737]
+
+- name: Case 10, Sponsor action plan, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__sponsor_action_plan: [3]
+  output:
+    firm_fee__home_office__sponsor_action_plan: [0]
+
+- name: Case 11, Student sponsor basic compliance assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__student_basic_compliance_assessment: [3]
+  output:
+    # 3 x 574 = 1,722.
+    firm_fee__home_office__student_basic_compliance_assessment: [1722]
+
+- name: Case 12, Student sponsor basic compliance assessment, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__student_basic_compliance_assessment: [3]
+  output:
+    firm_fee__home_office__student_basic_compliance_assessment: [0]
+
+- name: Case 13, Certificate of sponsorship, Skilled Worker and similar routes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cos_skilled_worker: [3]
+  output:
+    # 3 x 525 = 1,575.
+    firm_fee__home_office__cos_skilled_worker: [1575]
+
+- name: Case 14, Certificate of sponsorship, Skilled Worker and similar routes, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cos_skilled_worker: [3]
+  output:
+    firm_fee__home_office__cos_skilled_worker: [0]
+
+- name: Case 15, Certificate of sponsorship, Temporary Worker and similar routes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cos_temporary_worker: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__home_office__cos_temporary_worker: [165]
+
+- name: Case 16, Certificate of sponsorship, Temporary Worker and similar routes, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cos_temporary_worker: [3]
+  output:
+    firm_fee__home_office__cos_temporary_worker: [0]
+
+- name: Case 17, Confirmation of acceptance for studies, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cas_student: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__home_office__cas_student: [165]
+
+- name: Case 18, Confirmation of acceptance for studies, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__cas_student: [3]
+  output:
+    firm_fee__home_office__cas_student: [0]
+
+- name: Case 19, Sponsor licence priority processing, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__priority_licence_application: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__home_office__priority_licence_application: [2250]
+
+- name: Case 20, Sponsor licence priority processing, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__priority_licence_application: [3]
+  output:
+    firm_fee__home_office__priority_licence_application: [0]
+
+- name: Case 21, Sponsorship management request expedited processing, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__priority_sms_request: [3]
+  output:
+    # 3 x 350 = 1,050.
+    firm_fee__home_office__priority_sms_request: [1050]
+
+- name: Case 22, Sponsorship management request expedited processing, nothing before 8 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__priority_sms_request: [3]
+  output:
+    firm_fee__home_office__priority_sms_request: [0]
+
+- name: Case 23, Controlled drug licence, possess, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_possess: [3]
+  output:
+    # 3 x 3,133 = 9,399.
+    firm_fee__home_office__cd_licence_possess: [9399]
+
+- name: Case 24, Controlled drug licence, possess, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_possess: [3]
+  output:
+    firm_fee__home_office__cd_licence_possess: [0]
+
+- name: Case 25, Controlled drug licence, possess, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_possess: [3]
+  output:
+    firm_fee__home_office__cd_licence_possess: [0]
+
+- name: Case 26, Controlled drug licence, supply, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_supply: [3]
+  output:
+    # 3 x 3,655 = 10,965.
+    firm_fee__home_office__cd_licence_supply: [10_965]
+
+- name: Case 27, Controlled drug licence, supply, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_supply: [3]
+  output:
+    firm_fee__home_office__cd_licence_supply: [0]
+
+- name: Case 28, Controlled drug licence, supply, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_supply: [3]
+  output:
+    firm_fee__home_office__cd_licence_supply: [0]
+
+- name: Case 29, Controlled drug licence, produce preparations, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_produce_preparations: [3]
+  output:
+    # 3 x 4,178 = 12,534.
+    firm_fee__home_office__cd_licence_produce_preparations: [12_534]
+
+- name: Case 30, Controlled drug licence, produce preparations, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_produce_preparations: [3]
+  output:
+    firm_fee__home_office__cd_licence_produce_preparations: [0]
+
+- name: Case 31, Controlled drug licence, produce preparations, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_produce_preparations: [3]
+  output:
+    firm_fee__home_office__cd_licence_produce_preparations: [0]
+
+- name: Case 32, Controlled drug licence, produce, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_produce: [3]
+  output:
+    # 3 x 4,700 = 14,100.
+    firm_fee__home_office__cd_licence_produce: [14_100]
+
+- name: Case 33, Controlled drug licence, produce, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_produce: [3]
+  output:
+    firm_fee__home_office__cd_licence_produce: [0]
+
+- name: Case 34, Controlled drug licence, produce, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_produce: [3]
+  output:
+    firm_fee__home_office__cd_licence_produce: [0]
+
+- name: Case 35, Controlled drug licence, cultivate low-THC cannabis, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_low_thc_cannabis: [3]
+  output:
+    # 3 x 580 = 1,740.
+    firm_fee__home_office__cd_licence_low_thc_cannabis: [1740]
+
+- name: Case 36, Controlled drug licence, cultivate low-THC cannabis, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_low_thc_cannabis: [3]
+  output:
+    firm_fee__home_office__cd_licence_low_thc_cannabis: [0]
+
+- name: Case 37, Controlled drug licence, cultivate low-THC cannabis, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_low_thc_cannabis: [3]
+  output:
+    firm_fee__home_office__cd_licence_low_thc_cannabis: [0]
+
+- name: Case 38, Controlled drug licence, other cannabis cultivation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_other_cannabis: [3]
+  output:
+    # 3 x 4,700 = 14,100.
+    firm_fee__home_office__cd_licence_other_cannabis: [14_100]
+
+- name: Case 39, Controlled drug licence, other cannabis cultivation, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_licence_other_cannabis: [3]
+  output:
+    firm_fee__home_office__cd_licence_other_cannabis: [0]
+
+- name: Case 40, Controlled drug licence, other cannabis cultivation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_licence_other_cannabis: [3]
+  output:
+    firm_fee__home_office__cd_licence_other_cannabis: [0]
+
+- name: Case 41, Controlled drug licence renewal, no compliance visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_renewal_no_visit: [3]
+  output:
+    # 3 x 326 = 978.
+    firm_fee__home_office__cd_renewal_no_visit: [978]
+
+- name: Case 42, Controlled drug licence renewal, no compliance visit, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_renewal_no_visit: [3]
+  output:
+    firm_fee__home_office__cd_renewal_no_visit: [0]
+
+- name: Case 43, Controlled drug licence renewal, no compliance visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_renewal_no_visit: [3]
+  output:
+    firm_fee__home_office__cd_renewal_no_visit: [0]
+
+- name: Case 44, Controlled drug licence renewal, with compliance visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_renewal_visit: [3]
+  output:
+    # 3 x 1,371 = 4,113.
+    firm_fee__home_office__cd_renewal_visit: [4113]
+
+- name: Case 45, Controlled drug licence renewal, with compliance visit, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_renewal_visit: [3]
+  output:
+    firm_fee__home_office__cd_renewal_visit: [0]
+
+- name: Case 46, Controlled drug licence renewal, with compliance visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_renewal_visit: [3]
+  output:
+    firm_fee__home_office__cd_renewal_visit: [0]
+
+- name: Case 47, Precursor chemical licence, Category 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_1_licence: [3]
+  output:
+    # 3 x 3,655 = 10,965.
+    firm_fee__home_office__precursor_category_1_licence: [10_965]
+
+- name: Case 48, Precursor chemical licence, Category 1, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_1_licence: [3]
+  output:
+    firm_fee__home_office__precursor_category_1_licence: [0]
+
+- name: Case 49, Precursor chemical licence, Category 1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__precursor_category_1_licence: [3]
+  output:
+    firm_fee__home_office__precursor_category_1_licence: [0]
+
+- name: Case 50, Precursor chemical registration, Category 2 or 3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_registration: [3]
+  output:
+    # 3 x 435 = 1,305.
+    firm_fee__home_office__precursor_category_2_3_registration: [1305]
+
+- name: Case 51, Precursor chemical registration, Category 2 or 3, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_registration: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_registration: [0]
+
+- name: Case 52, Precursor chemical registration, Category 2 or 3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__precursor_category_2_3_registration: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_registration: [0]
+
+- name: Case 53, Precursor chemical registration renewal, Category 2 or 3, no visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_no_visit: [3]
+  output:
+    # 3 x 109 = 327.
+    firm_fee__home_office__precursor_category_2_3_renewal_no_visit: [327]
+
+- name: Case 54, Precursor chemical registration renewal, Category 2 or 3, no visit, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_no_visit: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_renewal_no_visit: [0]
+
+- name: Case 55, Precursor chemical registration renewal, Category 2 or 3, no visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_no_visit: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_renewal_no_visit: [0]
+
+- name: Case 56, Precursor chemical registration renewal, Category 2 or 3, with visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_visit: [3]
+  output:
+    # 3 x 1,153 = 3,459.
+    firm_fee__home_office__precursor_category_2_3_renewal_visit: [3459]
+
+- name: Case 57, Precursor chemical registration renewal, Category 2 or 3, with visit, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_visit: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_renewal_visit: [0]
+
+- name: Case 58, Precursor chemical registration renewal, Category 2 or 3, with visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__precursor_category_2_3_renewal_visit: [3]
+  output:
+    firm_fee__home_office__precursor_category_2_3_renewal_visit: [0]
+
+- name: Case 59, Controlled drug or precursor import or export licence, single consignment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_import_export_consignment: [3]
+  output:
+    # 3 x 24 = 72.
+    firm_fee__home_office__cd_import_export_consignment: [72]
+
+- name: Case 60, Controlled drug or precursor import or export licence, single consignment, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_import_export_consignment: [3]
+  output:
+    firm_fee__home_office__cd_import_export_consignment: [0]
+
+- name: Case 61, Controlled drug or precursor import or export licence, single consignment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_import_export_consignment: [3]
+  output:
+    firm_fee__home_office__cd_import_export_consignment: [0]
+
+- name: Case 62, Controlled drug replacement licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_replacement_licence: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__home_office__cd_replacement_licence: [135]
+
+- name: Case 63, Controlled drug replacement licence, nothing before 22 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__cd_replacement_licence: [3]
+  output:
+    firm_fee__home_office__cd_replacement_licence: [0]
+
+- name: Case 64, Controlled drug replacement licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__cd_replacement_licence: [3]
+  output:
+    firm_fee__home_office__cd_replacement_licence: [0]
+
+- name: Case 65, Animals in science establishment licence fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__aspa_establishment: [3]
+  output:
+    # 3 x 1,168 = 3,504.
+    firm_fee__home_office__aspa_establishment: [3504]
+
+- name: Case 66, Animals in science establishment licence fee, nothing before 6 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__aspa_establishment: [3]
+  output:
+    firm_fee__home_office__aspa_establishment: [0]
+
+- name: Case 67, Animals in science establishment licence fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__aspa_establishment: [3]
+  output:
+    firm_fee__home_office__aspa_establishment: [0]
+
+- name: Case 68, Animals in science fee per personal licence holder, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__aspa_personal_licence_holder: [3]
+  output:
+    # 3 x 382 = 1,146.
+    firm_fee__home_office__aspa_personal_licence_holder: [1146]
+
+- name: Case 69, Animals in science fee per personal licence holder, nothing before 6 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__home_office__aspa_personal_licence_holder: [3]
+  output:
+    firm_fee__home_office__aspa_personal_licence_holder: [0]
+
+- name: Case 70, Animals in science fee per personal licence holder, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__home_office__aspa_personal_licence_holder: [3]
+  output:
+    firm_fee__home_office__aspa_personal_licence_holder: [0]

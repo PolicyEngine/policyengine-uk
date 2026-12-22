@@ -1,0 +1,505 @@
+# Worked cases for the Scottish local authorities rows of the fee table.
+
+- name: Case 1, Building warrant, work up to £5,000 (and conversion or demolition only), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_up_to_5k: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__scottish_local_authorities__warrant_up_to_5k: [645]
+
+- name: Case 2, Building warrant, work up to £5,000 (and conversion or demolition only), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_up_to_5k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_up_to_5k: [0]
+
+- name: Case 3, Building warrant, work up to £5,000 (and conversion or demolition only), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_up_to_5k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_up_to_5k: [0]
+
+- name: Case 4, Building warrant, £5,000 to £10,000 (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k: [645]
+
+- name: Case 5, Building warrant, £5,000 to £10,000 (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k: [0]
+
+- name: Case 6, Building warrant, £5,000 to £10,000 (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k: [0]
+
+- name: Case 7, Building warrant, £5,000 to £10,000, each £500 or part above £5,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k_step: [3]
+  output:
+    # 3 x 22 = 66.
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k_step: [66]
+
+- name: Case 8, Building warrant, £5,000 to £10,000, each £500 or part above £5,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k_step: [0]
+
+- name: Case 9, Building warrant, £5,000 to £10,000, each £500 or part above £5,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_5k_to_10k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_5k_to_10k_step: [0]
+
+- name: Case 10, Building warrant, £10,000 to £20,000 (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k: [3]
+  output:
+    # 3 x 435 = 1,305.
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k: [1305]
+
+- name: Case 11, Building warrant, £10,000 to £20,000 (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k: [0]
+
+- name: Case 12, Building warrant, £10,000 to £20,000 (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k: [0]
+
+- name: Case 13, Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k_step: [3]
+  output:
+    # 3 x 26 = 78.
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k_step: [78]
+
+- name: Case 14, Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k_step: [0]
+
+- name: Case 15, Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_10k_to_20k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_10k_to_20k_step: [0]
+
+- name: Case 16, Building warrant, £20,000 to £100,000 (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k: [3]
+  output:
+    # 3 x 695 = 2,085.
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k: [2085]
+
+- name: Case 17, Building warrant, £20,000 to £100,000 (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k: [0]
+
+- name: Case 18, Building warrant, £20,000 to £100,000 (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k: [0]
+
+- name: Case 19, Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k_step: [3]
+  output:
+    # 3 x 85 = 255.
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k_step: [255]
+
+- name: Case 20, Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k_step: [0]
+
+- name: Case 21, Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_20k_to_100k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_20k_to_100k_step: [0]
+
+- name: Case 22, Building warrant, £100,000 to £500,000 (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k: [3]
+  output:
+    # 3 x 1,375 = 4,125.
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k: [4125]
+
+- name: Case 23, Building warrant, £100,000 to £500,000 (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k: [0]
+
+- name: Case 24, Building warrant, £100,000 to £500,000 (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k: [0]
+
+- name: Case 25, Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k_step: [3]
+  output:
+    # 3 x 138 = 414.
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k_step: [414]
+
+- name: Case 26, Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k_step: [0]
+
+- name: Case 27, Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_100k_to_500k_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_100k_to_500k_step: [0]
+
+- name: Case 28, Building warrant, £500,000 to £1m (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m: [3]
+  output:
+    # 3 x 4,135 = 12,405.
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m: [12_405]
+
+- name: Case 29, Building warrant, £500,000 to £1m (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m: [0]
+
+- name: Case 30, Building warrant, £500,000 to £1m (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m: [0]
+
+- name: Case 31, Building warrant, £500,000 to £1m, each £50,000 or part above £500,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m_step: [3]
+  output:
+    # 3 x 239 = 717.
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m_step: [717]
+
+- name: Case 32, Building warrant, £500,000 to £1m, each £50,000 or part above £500,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m_step: [0]
+
+- name: Case 33, Building warrant, £500,000 to £1m, each £50,000 or part above £500,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_500k_to_1m_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_500k_to_1m_step: [0]
+
+- name: Case 34, Building warrant, above £1m (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m: [3]
+  output:
+    # 3 x 6,525 = 19,575.
+    firm_fee__scottish_local_authorities__warrant_over_1m: [19_575]
+
+- name: Case 35, Building warrant, above £1m (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_over_1m: [0]
+
+- name: Case 36, Building warrant, above £1m (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_over_1m: [0]
+
+- name: Case 37, Building warrant, above £1m, each £100,000 or part above £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m_step: [3]
+  output:
+    # 3 x 339 = 1,017.
+    firm_fee__scottish_local_authorities__warrant_over_1m_step: [1017]
+
+- name: Case 38, Building warrant, above £1m, each £100,000 or part above £1m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_over_1m_step: [0]
+
+- name: Case 39, Building warrant, above £1m, each £100,000 or part above £1m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_over_1m_step: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_over_1m_step: [0]
+
+- name: Case 40, Building warrant amendment or extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_amendment: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__scottish_local_authorities__warrant_amendment: [450]
+
+- name: Case 41, Building warrant amendment or extension, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_amendment: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_amendment: [0]
+
+- name: Case 42, Building warrant amendment or extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__warrant_amendment: [3]
+  output:
+    firm_fee__scottish_local_authorities__warrant_amendment: [0]
+
+- name: Case 43, Landlord registration principal fee, one council, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee: [3]
+  output:
+    # 3 x 85 = 255.
+    firm_fee__scottish_local_authorities__landlord_principal_fee: [255]
+
+- name: Case 44, Landlord registration principal fee, one council, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_principal_fee: [0]
+
+- name: Case 45, Landlord registration principal fee, one council, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_principal_fee: [0]
+
+- name: Case 46, Landlord registration principal fee per council, online to two or more councils, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee_multi: [3]
+  output:
+    # 3 x 42.5 = 127.5.
+    firm_fee__scottish_local_authorities__landlord_principal_fee_multi: [127.5]
+
+- name: Case 47, Landlord registration principal fee per council, online to two or more councils, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee_multi: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_principal_fee_multi: [0]
+
+- name: Case 48, Landlord registration principal fee per council, online to two or more councils, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__landlord_principal_fee_multi: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_principal_fee_multi: [0]
+
+- name: Case 49, Landlord registration fee per property let, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_property_fee: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__scottish_local_authorities__landlord_property_fee: [60]
+
+- name: Case 50, Landlord registration fee per property let, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_property_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_property_fee: [0]
+
+- name: Case 51, Landlord registration fee per property let, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__landlord_property_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_property_fee: [0]
+
+- name: Case 52, Landlord registration late application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_late_fee: [3]
+  output:
+    # 3 x 170 = 510.
+    firm_fee__scottish_local_authorities__landlord_late_fee: [510]
+
+- name: Case 53, Landlord registration late application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__landlord_late_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_late_fee: [0]
+
+- name: Case 54, Landlord registration late application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_local_authorities__landlord_late_fee: [3]
+  output:
+    firm_fee__scottish_local_authorities__landlord_late_fee: [0]

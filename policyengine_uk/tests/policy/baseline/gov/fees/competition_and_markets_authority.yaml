@@ -1,0 +1,20 @@
+# Worked cases for the Competition and Markets Authority rows of the fee table.
+
+- name: Case 1, CMA merger fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__competition_and_markets_authority__merger_fee: [1, 1, 1]
+    firm_cma_merger_target_uk_turnover: [20_000_000, 50_000_000, 500_000_000]
+  output:
+    # tier 1: 1 x 40,000 = 40,000; tier 2: 1 x 80,000 = 80,000; tier 4: 1 x 160,000 = 160,000.
+    firm_fee__competition_and_markets_authority__merger_fee: [40_000, 80_000, 160_000]
+
+- name: Case 2, CMA merger fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__competition_and_markets_authority__merger_fee: [1, 1, 1]
+    firm_cma_merger_target_uk_turnover: [20_000_000, 50_000_000, 500_000_000]
+  output:
+    firm_fee__competition_and_markets_authority__merger_fee: [0, 0, 0]

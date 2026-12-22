@@ -1,0 +1,97 @@
+description: "The levy and arbitration referral fee of the Pubs Code Adjudicator."
+metadata:
+  label: "Pubs Code Adjudicator"
+# 2025-26 levy and the 2016 referral fee, carried forward, not a forecast.
+levy:
+  description: "The levy on the six pub-owning businesses with 500 or more tied pubs: £2,640,000 for 2025-26, half fixed costs shared by estate size (10%, 25% or 35% each) and half variable by the Adjudicator's regulatory and arbitration work, so each business enters its own share. No 2026-27 levy is published, so carried forward, not a forecast."
+  metadata:
+    label: "Pubs Code Adjudicator levy"
+    fee:
+      shape: share
+      total: firm_statutory_levies
+      payee: "Pubs Code Adjudicator"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "The pub-owning business's share of the levy as set by the Adjudicator (a fraction; 7.11% to 34.89% in 2025-26)"
+          unit: /1
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Pubs Code Adjudicator levy in force"
+      reference:
+        - title: "Pubs Code Adjudicator, levy methodology for 2025-26"
+          href: https://www.gov.uk/government/publications/levy-methodology-for-2025-26/pubs-code-adjudicator-pca-levy-methodology-for-2025-2026
+  total:
+    description: "The total levy: £2,640,000 for 2025-26."
+    values:
+      2025-04-01:
+        value: 2_640_000
+        metadata:
+          reference:
+            - title: "Pubs Code Adjudicator, levy methodology for 2025-26"
+              href: https://www.gov.uk/government/publications/levy-methodology-for-2025-26/pubs-code-adjudicator-pca-levy-methodology-for-2025-2026
+    metadata:
+      unit: currency-GBP
+      label: "Pubs Code Adjudicator levy total"
+      reference:
+        - title: "Pubs Code Adjudicator, levy methodology for 2025-26"
+          href: https://www.gov.uk/government/publications/levy-methodology-for-2025-26/pubs-code-adjudicator-pca-levy-methodology-for-2025-2026
+  sector_base:
+    description: "The whole levy, 1: the business enters its own share."
+    values:
+      2025-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "Pubs Code Adjudicator, levy methodology for 2025-26"
+              href: https://www.gov.uk/government/publications/levy-methodology-for-2025-26/pubs-code-adjudicator-pca-levy-methodology-for-2025-2026
+    metadata:
+      unit: /1
+      label: "Pubs Code Adjudicator levy sector base"
+      reference:
+        - title: "Pubs Code Adjudicator, levy methodology for 2025-26"
+          href: https://www.gov.uk/government/publications/levy-methodology-for-2025-26/pubs-code-adjudicator-pca-levy-methodology-for-2025-2026
+arbitration_referral_fee:
+  description: "The £200 fee for referring a dispute to the Pubs Code Adjudicator or giving an arbitration notice, paid by the tied pub tenant or, for MRO disputes, the pub-owning business. The arbitrator's own fees, at cost, and cost awards between the parties are not modelled. In force since 21 July 2016, unamended, so carried forward, not a forecast."
+  metadata:
+    label: "Pubs Code arbitration referral fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Pubs Code Adjudicator"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Disputes the firm refers to the Pubs Code Adjudicator, or arbitration notices it gives"
+          unit: referral
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-07-21: true
+    metadata:
+      unit: bool
+      label: "Pubs Code arbitration referral fee in force"
+      reference:
+        - title: "The Pubs Code (Fees, Costs and Financial Penalties) Regulations 2016 (SI 2016/802)"
+          href: https://www.legislation.gov.uk/uksi/2016/802
+  amount:
+    description: "Pubs Code arbitration referral fee."
+    values:
+      2016-07-21:
+        value: 200
+        metadata:
+          reference:
+            - title: "The Pubs Code (Fees, Costs and Financial Penalties) Regulations 2016 (SI 2016/802)"
+              href: https://www.legislation.gov.uk/uksi/2016/802
+    metadata:
+      unit: currency-GBP
+      label: "Pubs Code arbitration referral fee"
+      reference:
+        - title: "The Pubs Code (Fees, Costs and Financial Penalties) Regulations 2016 (SI 2016/802)"
+          href: https://www.legislation.gov.uk/uksi/2016/802

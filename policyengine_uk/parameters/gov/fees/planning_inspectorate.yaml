@@ -1,0 +1,510 @@
+description: "Fees the Planning Inspectorate charges applicants for nationally significant infrastructure projects."
+metadata:
+  label: "The Planning Inspectorate"
+nsip_pre_application_basic:
+  description: "NSIP pre-application service, basic tier, per year: £65,820. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-application service, basic tier, per year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Years of basic-tier pre-application service"
+          unit: year
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-application service, basic tier, per year in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-application service, basic tier, per year."
+    values:
+      2026-04-01:
+        value: 65_820
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-application service, basic tier, per year"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_application_standard:
+  description: "NSIP pre-application service, standard tier, per year: £133,064. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-application service, standard tier, per year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Years of standard-tier pre-application service"
+          unit: year
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-application service, standard tier, per year in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-application service, standard tier, per year."
+    values:
+      2026-04-01:
+        value: 133_064
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-application service, standard tier, per year"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_application_enhanced:
+  description: "NSIP pre-application service, enhanced tier, per year: £220,471. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-application service, enhanced tier, per year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Years of enhanced-tier pre-application service"
+          unit: year
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-application service, enhanced tier, per year in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-application service, enhanced tier, per year."
+    values:
+      2026-04-01:
+        value: 220_471
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-application service, enhanced tier, per year"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_s52_s53_authorisation:
+  description: "NSIP section 52 or 53 authorisation: £2,067. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP section 52 or 53 authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Section 52 or 53 authorisations"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP section 52 or 53 authorisation in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP section 52 or 53 authorisation."
+    values:
+      2026-04-01:
+        value: 2067
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP section 52 or 53 authorisation"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_acceptance:
+  description: "NSIP acceptance fee: £9,286. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP acceptance fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "NSIP applications submitted for acceptance"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP acceptance fee in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP acceptance fee."
+    values:
+      2026-04-01:
+        value: 9286
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP acceptance fee"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_examination_single:
+  description: "NSIP pre-examination fee, single inspector: £26,879. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-examination fee, single inspector"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications examined by a single inspector"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-examination fee, single inspector in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-examination fee, single inspector."
+    values:
+      2026-04-01:
+        value: 26_879
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-examination fee, single inspector"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_examination_two:
+  description: "NSIP pre-examination fee, panel of two: £44,451. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-examination fee, panel of two"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications examined by a panel of two"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-examination fee, panel of two in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-examination fee, panel of two."
+    values:
+      2026-04-01:
+        value: 44_451
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-examination fee, panel of two"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_examination_three:
+  description: "NSIP pre-examination fee, panel of three: £62,024. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-examination fee, panel of three"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications examined by a panel of three"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-examination fee, panel of three in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-examination fee, panel of three."
+    values:
+      2026-04-01:
+        value: 62_024
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-examination fee, panel of three"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_pre_examination_over_three:
+  description: "NSIP pre-examination fee, panel of more than three: £88,901. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP pre-examination fee, panel of more than three"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications examined by a panel of more than three"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP pre-examination fee, panel of more than three in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP pre-examination fee, panel of more than three."
+    values:
+      2026-04-01:
+        value: 88_901
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP pre-examination fee, panel of more than three"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_examination_day_single:
+  description: "NSIP examination fee per relevant day, single inspector: £2,543. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP examination fee per relevant day, single inspector"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Relevant examination days, single inspector"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP examination fee per relevant day, single inspector in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP examination fee per relevant day, single inspector."
+    values:
+      2026-04-01:
+        value: 2543
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP examination fee per relevant day, single inspector"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_examination_day_two:
+  description: "NSIP examination fee per relevant day, panel of two: £4,044. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP examination fee per relevant day, panel of two"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Relevant examination days, panel of two"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP examination fee per relevant day, panel of two in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP examination fee per relevant day, panel of two."
+    values:
+      2026-04-01:
+        value: 4044
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP examination fee per relevant day, panel of two"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_examination_day_three:
+  description: "NSIP examination fee per relevant day, panel of three: £5,541. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP examination fee per relevant day, panel of three"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Relevant examination days, panel of three"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP examination fee per relevant day, panel of three in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP examination fee per relevant day, panel of three."
+    values:
+      2026-04-01:
+        value: 5541
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP examination fee per relevant day, panel of three"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+nsip_examination_day_over_three:
+  description: "NSIP examination fee per relevant day, panel of more than three: £8,437. Planning Inspectorate charges from 1 April 2026, excluding VAT. They are uprated yearly; the 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "NSIP examination fee per relevant day, panel of more than three"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Planning Inspectorate"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Relevant examination days, panel of more than three"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSIP examination fee per relevant day, panel of more than three in force"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+  amount:
+    description: "NSIP examination fee per relevant day, panel of more than three."
+    values:
+      2026-04-01:
+        value: 8437
+        metadata:
+          reference:
+            - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+              href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627
+    metadata:
+      unit: currency-GBP
+      label: "NSIP examination fee per relevant day, panel of more than three"
+      reference:
+        - title: "GOV.UK, nationally significant infrastructure projects: application fees and charges from 1 April 2026"
+          href: https://www.gov.uk/government/publications/nationally-significant-infrastructure-projects-application-fees/nationally-significant-infrastructure-projects-application-fees-charges-from-1-april-202627

@@ -1,0 +1,57 @@
+# Worked cases for the Royal College of Veterinary Surgeons rows of the fee table.
+
+- name: Case 1, Veterinary practice premises registration or annual fee (Great Britain), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_gb: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_gb: [114]
+
+- name: Case 2, Veterinary practice premises registration or annual fee (Great Britain), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_gb: [3]
+  output:
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_gb: [0]
+
+- name: Case 3, Veterinary practice premises registration or annual fee (Great Britain), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_gb: [3]
+  output:
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_gb: [0]
+
+- name: Case 4, Veterinary practice premises registration or annual fee (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_ni: [3]
+  output:
+    # 3 x 34 = 102.
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_ni: [102]
+
+- name: Case 5, Veterinary practice premises registration or annual fee (Northern Ireland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_ni: [3]
+  output:
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_ni: [0]
+
+- name: Case 6, Veterinary practice premises registration or annual fee (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__royal_college_of_veterinary_surgeons__premises_fee_ni: [3]
+  output:
+    firm_fee__royal_college_of_veterinary_surgeons__premises_fee_ni: [0]

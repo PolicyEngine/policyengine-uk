@@ -1,0 +1,454 @@
+description: "Registration and annual fees the RQIA charges care providers in Northern Ireland."
+metadata:
+  label: "Regulation and Quality Improvement Authority"
+# Carried forward, not a forecast.
+annual_per_approved_place:
+  description: "RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital): £46. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Approved places (night beds) in residential care homes, nursing homes, children's homes and independent hospitals"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital) in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital)."
+    values:
+      2026-04-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital)"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+annual_small_home:
+  description: "RQIA annual fee, small care or nursing home: £34. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA annual fee, small care or nursing home"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small residential care or nursing homes"
+          unit: establishment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA annual fee, small care or nursing home in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA annual fee, small care or nursing home."
+    values:
+      2026-04-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA annual fee, small care or nursing home"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+annual_nursing_agency:
+  description: "RQIA annual fee, nursing agency: £15. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA annual fee, nursing agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Nursing agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA annual fee, nursing agency in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA annual fee, nursing agency."
+    values:
+      2026-04-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA annual fee, nursing agency"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+annual_independent_clinic:
+  description: "RQIA annual fee, independent clinic: £215. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA annual fee, independent clinic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Independent clinics"
+          unit: establishment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA annual fee, independent clinic in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA annual fee, independent clinic."
+    values:
+      2026-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA annual fee, independent clinic"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+annual_independent_medical_agency:
+  description: "RQIA annual fee, independent medical agency: £215. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA annual fee, independent medical agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Independent medical agencies"
+          unit: agency
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA annual fee, independent medical agency in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA annual fee, independent medical agency."
+    values:
+      2026-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA annual fee, independent medical agency"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+registration_application:
+  description: "RQIA registration application to carry on an establishment or agency: £952. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA registration application to carry on an establishment or agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to carry on an establishment or agency"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA registration application to carry on an establishment or agency in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA registration application to carry on an establishment or agency."
+    values:
+      2026-04-01:
+        value: 952
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA registration application to carry on an establishment or agency"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+registration_small:
+  description: "RQIA registration application, small establishment: £261. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA registration application, small establishment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Registration applications for small establishments"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA registration application, small establishment in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA registration application, small establishment."
+    values:
+      2026-04-01:
+        value: 261
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA registration application, small establishment"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+registration_nursing_agency:
+  description: "RQIA registration application, nursing agency: £30. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA registration application, nursing agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Registration applications for nursing agencies"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA registration application, nursing agency in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA registration application, nursing agency."
+    values:
+      2026-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA registration application, nursing agency"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+manager_registration:
+  description: "RQIA manager registration: £261. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA manager registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Manager registrations"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA manager registration in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA manager registration."
+    values:
+      2026-04-01:
+        value: 261
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA manager registration"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+manager_registration_nursing_agency:
+  description: "RQIA manager registration, nursing agency: £30. Unchanged since 2010 (the exact start of the current amounts was not read, so dated from 2026-27); domiciliary care, day care and some other services pay nothing. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "RQIA manager registration, nursing agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulation and Quality Improvement Authority"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Nursing agency manager registrations"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RQIA manager registration, nursing agency in force"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+  amount:
+    description: "RQIA manager registration, nursing agency."
+    values:
+      2026-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+            - title: "SR 2005/182, regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "RQIA manager registration, nursing agency"
+      reference:
+        - title: "The RQIA (Fees and Frequency of Inspections) Regulations (Northern Ireland) 2005 (SR 2005/182), regulation 5"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/5
+        - title: "SR 2005/182, regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2005/182/regulation/3

@@ -1,0 +1,77 @@
+# Worked cases for the Regulator of Social Housing rows of the fee table.
+
+- name: Case 1, RSH annual fee, large private registered provider, per unit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__large_provider_per_unit: [3]
+  output:
+    # 3 x 10.15 = 30.45.
+    firm_fee__regulator_of_social_housing__large_provider_per_unit: [30.45]
+
+- name: Case 2, RSH annual fee, large private registered provider, per unit, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__large_provider_per_unit: [3]
+  output:
+    # 3 x 9.98 = 29.94.
+    firm_fee__regulator_of_social_housing__large_provider_per_unit: [29.94]
+
+- name: Case 3, RSH annual fee, large private registered provider, per unit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__large_provider_per_unit: [3]
+  output:
+    firm_fee__regulator_of_social_housing__large_provider_per_unit: [0]
+
+- name: Case 4, RSH annual fee, large private registered provider, per unit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulator_of_social_housing__large_provider_per_unit: [3]
+  output:
+    firm_fee__regulator_of_social_housing__large_provider_per_unit: [0]
+
+- name: Case 5, RSH annual fee, small private registered provider, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__small_provider: [3]
+  output:
+    # 3 x 730 = 2,190.
+    firm_fee__regulator_of_social_housing__small_provider: [2190]
+
+- name: Case 6, RSH annual fee, small private registered provider, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__small_provider: [3]
+  output:
+    # 3 x 710 = 2,130.
+    firm_fee__regulator_of_social_housing__small_provider: [2130]
+
+- name: Case 7, RSH annual fee, small private registered provider, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__regulator_of_social_housing__small_provider: [3]
+  output:
+    firm_fee__regulator_of_social_housing__small_provider: [0]
+
+- name: Case 8, RSH annual fee, small private registered provider, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulator_of_social_housing__small_provider: [3]
+  output:
+    firm_fee__regulator_of_social_housing__small_provider: [0]

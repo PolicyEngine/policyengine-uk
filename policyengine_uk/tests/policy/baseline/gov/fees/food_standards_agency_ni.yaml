@@ -1,0 +1,49 @@
+# Worked cases for the Northern Ireland meat official controls row.
+
+- name: Case 1, red meat plant, 200 vet and 100 inspector core hours.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_ni_meat_establishment_type: RED_MEAT_OR_GAME
+    firm_ni_meat_controls_official_veterinarian_core_hours: [200]
+    firm_ni_meat_controls_senior_meat_inspector_core_hours: [100]
+  output:
+    # Vet: 200 h in band 1 at 90% off: 200 x 63.4659 x 0.1 = 1,269.318.
+    # Inspector: hours 200 to 300; 40 h in band 1 (90% off), 60 h in band 2
+    # (75% off): 42.2591 x (40 x 0.1 + 60 x 0.25) = 42.2591 x 19 = 802.9229.
+    firm_ni_meat_controls_charge: [2072.2409]
+    firm_fee_body__food_standards_agency_ni: [2072.2409]
+
+- name: Case 2, cutting plant gets no discount, plus a supplied amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_ni_meat_establishment_type: NO_DISCOUNT
+    firm_ni_meat_controls_official_auxiliary_core_hours: [10]
+    firm_ni_meat_controls_charge_supplied: [261.28]
+  output:
+    # 10 x 40.1194 + 261.28 = 662.474.
+    firm_ni_meat_controls_charge: [662.474]
+
+- name: Case 3, poultry plant above all discount bands.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_ni_meat_establishment_type: POULTRY
+    firm_ni_meat_controls_official_veterinarian_core_hours: [5000]
+  output:
+    # Discounted hours: 675 x 0.9 + 1,272 x 0.75 + 2,103 x 0.31 = 607.5 + 954 + 651.93 = 2,213.43.
+    # 63.4659 x (5,000 - 2,213.43) = 63.4659 x 2,786.57 = 176,852.21.
+    firm_ni_meat_controls_charge: [176852.17]
+
+- name: Case 4, nothing before 29 March 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_ni_meat_controls_official_veterinarian_core_hours: [100]
+  output:
+    firm_ni_meat_controls_charge: [0]

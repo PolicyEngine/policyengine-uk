@@ -1,0 +1,29 @@
+# Worked cases for the Professional authority (agricultural holdings) rows of the fee table.
+
+- name: Case 1, Farm tenancy arbitrator or record-maker appointment fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__professional_authority__arbitrator_appointment: [3]
+  output:
+    # 3 x 195 = 585.
+    firm_fee__professional_authority__arbitrator_appointment: [585]
+
+- name: Case 2, Farm tenancy arbitrator or record-maker appointment fee, nothing before 4 Jan 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__professional_authority__arbitrator_appointment: [3]
+  output:
+    firm_fee__professional_authority__arbitrator_appointment: [0]
+
+- name: Case 3, Farm tenancy arbitrator or record-maker appointment fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__professional_authority__arbitrator_appointment: [3]
+  output:
+    firm_fee__professional_authority__arbitrator_appointment: [0]

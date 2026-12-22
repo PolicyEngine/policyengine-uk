@@ -1,0 +1,18 @@
+# Worked cases for the District councils or a Northern Ireland department rows of the fee table.
+
+- name: Case 1, the variable row puts firm_ni_section_76_payments_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_section_76_payments_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_section_76_payments_paid: [1000]
+  output:
+    firm_fee_body__district_councils_or_a_northern_ireland: [1000]

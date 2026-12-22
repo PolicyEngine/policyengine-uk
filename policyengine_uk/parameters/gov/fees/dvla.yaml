@@ -1,0 +1,200 @@
+description: "Trade licence and first vehicle registration fees firms pay the DVLA."
+metadata:
+  label: "Driver and Vehicle Licensing Agency"
+# GOV.UK gives no date for these amounts, so they are dated from 1 April 2026, the
+# first value year read, and carry forward (carried forward, not a forecast).
+trade_licence_12_month:
+  description: "Trade licence, 12 months, all vehicles: £177.00. GOV.UK gives no date for the current amount, so it is dated from 1 April 2026, the first value year in the build ledger; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Trade licence, 12 months, all vehicles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "12-month trade licences for all vehicles"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade licence, 12 months, all vehicles in force"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+  amount:
+    description: "Trade licence, 12 months, all vehicles."
+    values:
+      2026-04-01:
+        value: 177
+        metadata:
+          reference:
+            - title: "GOV.UK, trade licence plates: apply"
+              href: https://www.gov.uk/trade-licence-plates/apply
+    metadata:
+      unit: currency-GBP
+      label: "Trade licence, 12 months, all vehicles"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+trade_licence_12_month_cycles:
+  description: "Trade licence, 12 months, bicycles and tricycles only: £125.00. GOV.UK gives no date for the current amount, so it is dated from 1 April 2026, the first value year in the build ledger; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Trade licence, 12 months, bicycles and tricycles only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "12-month trade licences for bicycles and tricycles only"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade licence, 12 months, bicycles and tricycles only in force"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+  amount:
+    description: "Trade licence, 12 months, bicycles and tricycles only."
+    values:
+      2026-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "GOV.UK, trade licence plates: apply"
+              href: https://www.gov.uk/trade-licence-plates/apply
+    metadata:
+      unit: currency-GBP
+      label: "Trade licence, 12 months, bicycles and tricycles only"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+trade_licence_6_month:
+  description: "Trade licence, 6 months, all vehicles: £97.35. GOV.UK gives no date for the current amount, so it is dated from 1 April 2026, the first value year in the build ledger; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Trade licence, 6 months, all vehicles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "6-month trade licences for all vehicles"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade licence, 6 months, all vehicles in force"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+  amount:
+    description: "Trade licence, 6 months, all vehicles."
+    values:
+      2026-04-01:
+        value: 97.35
+        metadata:
+          reference:
+            - title: "GOV.UK, trade licence plates: apply"
+              href: https://www.gov.uk/trade-licence-plates/apply
+    metadata:
+      unit: currency-GBP
+      label: "Trade licence, 6 months, all vehicles"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+trade_licence_6_month_cycles:
+  description: "Trade licence, 6 months, bicycles and tricycles only: £68.75. GOV.UK gives no date for the current amount, so it is dated from 1 April 2026, the first value year in the build ledger; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Trade licence, 6 months, bicycles and tricycles only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "6-month trade licences for bicycles and tricycles only"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade licence, 6 months, bicycles and tricycles only in force"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+  amount:
+    description: "Trade licence, 6 months, bicycles and tricycles only."
+    values:
+      2026-04-01:
+        value: 68.75
+        metadata:
+          reference:
+            - title: "GOV.UK, trade licence plates: apply"
+              href: https://www.gov.uk/trade-licence-plates/apply
+    metadata:
+      unit: currency-GBP
+      label: "Trade licence, 6 months, bicycles and tricycles only"
+      reference:
+        - title: "GOV.UK, trade licence plates: apply"
+          href: https://www.gov.uk/trade-licence-plates/apply
+first_registration:
+  description: "First vehicle registration fee: £55. GOV.UK gives no date for the current amount, so it is dated from 1 April 2026, the first value year in the build ledger; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "First vehicle registration fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles the firm registers and taxes for the first time"
+          unit: vehicle
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "First vehicle registration fee in force"
+      reference:
+        - title: "GOV.UK, vehicle registration: new registrations fee"
+          href: https://www.gov.uk/vehicle-registration/new-registrations-fee
+  amount:
+    description: "First vehicle registration fee."
+    values:
+      2026-04-01:
+        value: 55
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle registration: new registrations fee"
+              href: https://www.gov.uk/vehicle-registration/new-registrations-fee
+    metadata:
+      unit: currency-GBP
+      label: "First vehicle registration fee"
+      reference:
+        - title: "GOV.UK, vehicle registration: new registrations fee"
+          href: https://www.gov.uk/vehicle-registration/new-registrations-fee

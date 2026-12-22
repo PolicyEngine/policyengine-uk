@@ -1,0 +1,85 @@
+# Worked cases for the Disclosure Scotland rows of the fee table.
+
+- name: Case 1, PVG scheme disclosure or confirmation, joining the scheme, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__pvg_join: [3]
+  output:
+    # 3 x 59 = 177.
+    firm_fee__disclosure_scotland__pvg_join: [177]
+
+- name: Case 2, PVG scheme disclosure or confirmation, joining the scheme, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__pvg_join: [3]
+  output:
+    firm_fee__disclosure_scotland__pvg_join: [0]
+
+- name: Case 3, PVG scheme disclosure or confirmation, joining the scheme, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_scotland__pvg_join: [3]
+  output:
+    firm_fee__disclosure_scotland__pvg_join: [0]
+
+- name: Case 4, PVG scheme disclosure or confirmation, existing member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__pvg_existing_member: [3]
+  output:
+    # 3 x 18 = 54.
+    firm_fee__disclosure_scotland__pvg_existing_member: [54]
+
+- name: Case 5, PVG scheme disclosure or confirmation, existing member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__pvg_existing_member: [3]
+  output:
+    firm_fee__disclosure_scotland__pvg_existing_member: [0]
+
+- name: Case 6, PVG scheme disclosure or confirmation, existing member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_scotland__pvg_existing_member: [3]
+  output:
+    firm_fee__disclosure_scotland__pvg_existing_member: [0]
+
+- name: Case 7, Level 1 (basic) disclosure, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__level_1_disclosure: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__disclosure_scotland__level_1_disclosure: [75]
+
+- name: Case 8, Level 1 (basic) disclosure, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__level_1_disclosure: [3]
+  output:
+    firm_fee__disclosure_scotland__level_1_disclosure: [0]
+
+- name: Case 9, Level 1 (basic) disclosure, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_scotland__level_1_disclosure: [3]
+  output:
+    firm_fee__disclosure_scotland__level_1_disclosure: [0]

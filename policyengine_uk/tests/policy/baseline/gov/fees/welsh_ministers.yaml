@@ -1,0 +1,813 @@
+# Worked cases for the Welsh Ministers rows of the fee table.
+
+- name: Case 1, Building inspector registration (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__inspector_registration: [3]
+  output:
+    # 3 x 336 = 1,008.
+    firm_fee__welsh_ministers__inspector_registration: [1008]
+
+- name: Case 2, Building inspector registration (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__inspector_registration: [3]
+  output:
+    firm_fee__welsh_ministers__inspector_registration: [0]
+
+- name: Case 3, Building inspector registration (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__inspector_registration: [3]
+  output:
+    firm_fee__welsh_ministers__inspector_registration: [0]
+
+- name: Case 4, Building inspector annual maintenance charge (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__inspector_annual_maintenance: [3]
+  output:
+    # 3 x 216 = 648.
+    firm_fee__welsh_ministers__inspector_annual_maintenance: [648]
+
+- name: Case 5, Building inspector annual maintenance charge (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__inspector_annual_maintenance: [3]
+  output:
+    firm_fee__welsh_ministers__inspector_annual_maintenance: [0]
+
+- name: Case 6, Building inspector annual maintenance charge (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__inspector_annual_maintenance: [3]
+  output:
+    firm_fee__welsh_ministers__inspector_annual_maintenance: [0]
+
+- name: Case 7, Building control approver registration (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_registration: [3]
+  output:
+    # 3 x 4,494 = 13,482.
+    firm_fee__welsh_ministers__approver_registration: [13_482]
+
+- name: Case 8, Building control approver registration (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_registration: [3]
+  output:
+    firm_fee__welsh_ministers__approver_registration: [0]
+
+- name: Case 9, Building control approver registration (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__approver_registration: [3]
+  output:
+    firm_fee__welsh_ministers__approver_registration: [0]
+
+- name: Case 10, Building control approver assessment, per hour (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_assessment_hours: [3]
+  output:
+    # 3 x 134 = 402.
+    firm_fee__welsh_ministers__approver_assessment_hours: [402]
+
+- name: Case 11, Building control approver assessment, per hour (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_assessment_hours: [3]
+  output:
+    firm_fee__welsh_ministers__approver_assessment_hours: [0]
+
+- name: Case 12, Building control approver assessment, per hour (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__approver_assessment_hours: [3]
+  output:
+    firm_fee__welsh_ministers__approver_assessment_hours: [0]
+
+- name: Case 13, Building control approver annual maintenance charge (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_annual_maintenance: [3]
+  output:
+    # 3 x 3,439 = 10,317.
+    firm_fee__welsh_ministers__approver_annual_maintenance: [10_317]
+
+- name: Case 14, Building control approver annual maintenance charge (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__approver_annual_maintenance: [3]
+  output:
+    firm_fee__welsh_ministers__approver_annual_maintenance: [0]
+
+- name: Case 15, Building control approver annual maintenance charge (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__approver_annual_maintenance: [3]
+  output:
+    firm_fee__welsh_ministers__approver_annual_maintenance: [0]
+
+- name: Case 16, Building control oversight and compliance work, per hour (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__oversight_hours: [3]
+  output:
+    # 3 x 134 = 402.
+    firm_fee__welsh_ministers__oversight_hours: [402]
+
+- name: Case 17, Building control oversight and compliance work, per hour (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__oversight_hours: [3]
+  output:
+    firm_fee__welsh_ministers__oversight_hours: [0]
+
+- name: Case 18, Building control oversight and compliance work, per hour (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__oversight_hours: [3]
+  output:
+    firm_fee__welsh_ministers__oversight_hours: [0]
+
+- name: Case 19, Building control enforcement action and unsuccessful appeals, per hour (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__enforcement_hours: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__welsh_ministers__enforcement_hours: [468]
+
+- name: Case 20, Building control enforcement action and unsuccessful appeals, per hour (Wales), nothing before 12 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__enforcement_hours: [3]
+  output:
+    firm_fee__welsh_ministers__enforcement_hours: [0]
+
+- name: Case 21, Building control enforcement action and unsuccessful appeals, per hour (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__enforcement_hours: [3]
+  output:
+    firm_fee__welsh_ministers__enforcement_hours: [0]
+
+- name: Case 22, Significant infrastructure project notification fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_notification: [3]
+  output:
+    # 3 x 696 = 2,088.
+    firm_fee__welsh_ministers__sip_notification: [2088]
+
+- name: Case 23, Significant infrastructure project notification fee, nothing before 14 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_notification: [3]
+  output:
+    firm_fee__welsh_ministers__sip_notification: [0]
+
+- name: Case 24, Significant infrastructure project notification fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__sip_notification: [3]
+  output:
+    firm_fee__welsh_ministers__sip_notification: [0]
+
+- name: Case 25, Significant infrastructure project EIA screening fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_eia_screening: [3]
+  output:
+    # 3 x 1,872 = 5,616.
+    firm_fee__welsh_ministers__sip_eia_screening: [5616]
+
+- name: Case 26, Significant infrastructure project EIA screening fee, nothing before 14 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_eia_screening: [3]
+  output:
+    firm_fee__welsh_ministers__sip_eia_screening: [0]
+
+- name: Case 27, Significant infrastructure project EIA screening fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__sip_eia_screening: [3]
+  output:
+    firm_fee__welsh_ministers__sip_eia_screening: [0]
+
+- name: Case 28, Significant infrastructure project EIA scoping fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_eia_scoping: [3]
+  output:
+    # 3 x 3,744 = 11,232.
+    firm_fee__welsh_ministers__sip_eia_scoping: [11_232]
+
+- name: Case 29, Significant infrastructure project EIA scoping fee, nothing before 14 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_eia_scoping: [3]
+  output:
+    firm_fee__welsh_ministers__sip_eia_scoping: [0]
+
+- name: Case 30, Significant infrastructure project EIA scoping fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__sip_eia_scoping: [3]
+  output:
+    firm_fee__welsh_ministers__sip_eia_scoping: [0]
+
+- name: Case 31, Significant infrastructure project application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_application: [3]
+  output:
+    # 3 x 196,135 = 588,405.
+    firm_fee__welsh_ministers__sip_application: [588_405]
+
+- name: Case 32, Significant infrastructure project application fee, nothing before 14 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_application: [3]
+  output:
+    firm_fee__welsh_ministers__sip_application: [0]
+
+- name: Case 33, Significant infrastructure project application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__sip_application: [3]
+  output:
+    firm_fee__welsh_ministers__sip_application: [0]
+
+- name: Case 34, Significant infrastructure project local or marine impact report fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_impact_report: [3]
+  output:
+    # 3 x 13,440 = 40,320.
+    firm_fee__welsh_ministers__sip_impact_report: [40_320]
+
+- name: Case 35, Significant infrastructure project local or marine impact report fee, nothing before 14 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__sip_impact_report: [3]
+  output:
+    firm_fee__welsh_ministers__sip_impact_report: [0]
+
+- name: Case 36, Significant infrastructure project local or marine impact report fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__sip_impact_report: [3]
+  output:
+    firm_fee__welsh_ministers__sip_impact_report: [0]
+
+- name: Case 37, Petroleum licence application, landward exploration (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_landward_exploration_application: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__welsh_ministers__petroleum_landward_exploration_application: [1500]
+
+- name: Case 38, Petroleum licence application, landward exploration (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_landward_exploration_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_landward_exploration_application: [0]
+
+- name: Case 39, Petroleum licence application, landward exploration (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_landward_exploration_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_landward_exploration_application: [0]
+
+- name: Case 40, Petroleum licence application, methane drainage (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_methane_drainage_application: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__welsh_ministers__petroleum_methane_drainage_application: [150]
+
+- name: Case 41, Petroleum licence application, methane drainage (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_methane_drainage_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_methane_drainage_application: [0]
+
+- name: Case 42, Petroleum licence application, methane drainage (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_methane_drainage_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_methane_drainage_application: [0]
+
+- name: Case 43, Petroleum licence application, exploration and development (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_exploration_development_application: [3]
+  output:
+    # 3 x 1,400 = 4,200.
+    firm_fee__welsh_ministers__petroleum_exploration_development_application: [4200]
+
+- name: Case 44, Petroleum licence application, exploration and development (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_exploration_development_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_exploration_development_application: [0]
+
+- name: Case 45, Petroleum licence application, exploration and development (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_exploration_development_application: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_exploration_development_application: [0]
+
+- name: Case 46, Petroleum retention or development area proposal consent (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_retention_area_consent: [3]
+  output:
+    # 3 x 1,068 = 3,204.
+    firm_fee__welsh_ministers__petroleum_retention_area_consent: [3204]
+
+- name: Case 47, Petroleum retention or development area proposal consent (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_retention_area_consent: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_retention_area_consent: [0]
+
+- name: Case 48, Petroleum retention or development area proposal consent (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_retention_area_consent: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_retention_area_consent: [0]
+
+- name: Case 49, Petroleum consent, primary well (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_primary_well: [3]
+  output:
+    # 3 x 729 = 2,187.
+    firm_fee__welsh_ministers__petroleum_primary_well: [2187]
+
+- name: Case 50, Petroleum consent, primary well (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_primary_well: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_primary_well: [0]
+
+- name: Case 51, Petroleum consent, primary well (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_primary_well: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_primary_well: [0]
+
+- name: Case 52, Petroleum consent, sidetrack well (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_sidetrack_well: [3]
+  output:
+    # 3 x 596 = 1,788.
+    firm_fee__welsh_ministers__petroleum_sidetrack_well: [1788]
+
+- name: Case 53, Petroleum consent, sidetrack well (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_sidetrack_well: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_sidetrack_well: [0]
+
+- name: Case 54, Petroleum consent, sidetrack well (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_sidetrack_well: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_sidetrack_well: [0]
+
+- name: Case 55, Petroleum consent, fit or refit production or injection equipment (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_production_equipment: [3]
+  output:
+    # 3 x 566 = 1,698.
+    firm_fee__welsh_ministers__petroleum_production_equipment: [1698]
+
+- name: Case 56, Petroleum consent, fit or refit production or injection equipment (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_production_equipment: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_production_equipment: [0]
+
+- name: Case 57, Petroleum consent, fit or refit production or injection equipment (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_production_equipment: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_production_equipment: [0]
+
+- name: Case 58, Petroleum consent to get petroleum, or its variation (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_getting: [3]
+  output:
+    # 3 x 1,052 = 3,156.
+    firm_fee__welsh_ministers__petroleum_getting: [3156]
+
+- name: Case 59, Petroleum consent to get petroleum, or its variation (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_getting: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_getting: [0]
+
+- name: Case 60, Petroleum consent to get petroleum, or its variation (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_getting: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_getting: [0]
+
+- name: Case 61, Petroleum consent for flaring or venting, or its variation (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_flaring_venting: [3]
+  output:
+    # 3 x 765 = 2,295.
+    firm_fee__welsh_ministers__petroleum_flaring_venting: [2295]
+
+- name: Case 62, Petroleum consent for flaring or venting, or its variation (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_flaring_venting: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_flaring_venting: [0]
+
+- name: Case 63, Petroleum consent for flaring or venting, or its variation (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_flaring_venting: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_flaring_venting: [0]
+
+- name: Case 64, Petroleum consent, well suspension (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_well_suspension: [3]
+  output:
+    # 3 x 596 = 1,788.
+    firm_fee__welsh_ministers__petroleum_well_suspension: [1788]
+
+- name: Case 65, Petroleum consent, well suspension (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_well_suspension: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_well_suspension: [0]
+
+- name: Case 66, Petroleum consent, well suspension (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_well_suspension: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_well_suspension: [0]
+
+- name: Case 67, Petroleum consent, reuse of a suspended well (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_suspended_well_reuse: [3]
+  output:
+    # 3 x 566 = 1,698.
+    firm_fee__welsh_ministers__petroleum_suspended_well_reuse: [1698]
+
+- name: Case 68, Petroleum consent, reuse of a suspended well (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_suspended_well_reuse: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_suspended_well_reuse: [0]
+
+- name: Case 69, Petroleum consent, reuse of a suspended well (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_suspended_well_reuse: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_suspended_well_reuse: [0]
+
+- name: Case 70, Petroleum consent, permanent abandonment (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_abandonment: [3]
+  output:
+    # 3 x 566 = 1,698.
+    firm_fee__welsh_ministers__petroleum_abandonment: [1698]
+
+- name: Case 71, Petroleum consent, permanent abandonment (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_abandonment: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_abandonment: [0]
+
+- name: Case 72, Petroleum consent, permanent abandonment (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_abandonment: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_abandonment: [0]
+
+- name: Case 73, Petroleum consent, change of licensee or beneficiary (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_change_of_licensee: [3]
+  output:
+    # 3 x 401 = 1,203.
+    firm_fee__welsh_ministers__petroleum_change_of_licensee: [1203]
+
+- name: Case 74, Petroleum consent, change of licensee or beneficiary (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_change_of_licensee: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_change_of_licensee: [0]
+
+- name: Case 75, Petroleum consent, change of licensee or beneficiary (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_change_of_licensee: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_change_of_licensee: [0]
+
+- name: Case 76, Petroleum consent, appointing an operator (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_appoint_operator: [3]
+  output:
+    # 3 x 1,201 = 3,603.
+    firm_fee__welsh_ministers__petroleum_appoint_operator: [3603]
+
+- name: Case 77, Petroleum consent, appointing an operator (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_appoint_operator: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_appoint_operator: [0]
+
+- name: Case 78, Petroleum consent, appointing an operator (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_appoint_operator: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_appoint_operator: [0]
+
+- name: Case 79, Petroleum consent, extending a licence term (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_extend_term: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__welsh_ministers__petroleum_extend_term: [3000]
+
+- name: Case 80, Petroleum consent, extending a licence term (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_extend_term: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_extend_term: [0]
+
+- name: Case 81, Petroleum consent, extending a licence term (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_extend_term: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_extend_term: [0]
+
+- name: Case 82, Petroleum consent, amending a work programme (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_amend_work_programme: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__welsh_ministers__petroleum_amend_work_programme: [3000]
+
+- name: Case 83, Petroleum consent, amending a work programme (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_amend_work_programme: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_amend_work_programme: [0]
+
+- name: Case 84, Petroleum consent, amending a work programme (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_amend_work_programme: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_amend_work_programme: [0]
+
+- name: Case 85, Petroleum oil field determination (Wales), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_oil_field_determination: [3]
+  output:
+    # 3 x 1,124 = 3,372.
+    firm_fee__welsh_ministers__petroleum_oil_field_determination: [3372]
+
+- name: Case 86, Petroleum oil field determination (Wales), nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_ministers__petroleum_oil_field_determination: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_oil_field_determination: [0]
+
+- name: Case 87, Petroleum oil field determination (Wales), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__welsh_ministers__petroleum_oil_field_determination: [3]
+  output:
+    firm_fee__welsh_ministers__petroleum_oil_field_determination: [0]
