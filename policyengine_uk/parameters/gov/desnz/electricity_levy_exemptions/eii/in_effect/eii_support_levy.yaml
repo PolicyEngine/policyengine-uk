@@ -1,0 +1,13 @@
+description: The Secretary of State leaves energy-intensive industries' excluded electricity out of the EII Support Levy under the Network Charging Compensation program.
+# SI 2024/409 reg. 18 shares the levy by electricity supplied ignoring EII
+# excluded electricity, from the start of the scheme on 1 April 2024.
+values:
+  0000-01-01: false
+  2024-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Energy-intensive industries exemption from the EII Support Levy
+  reference:
+    - title: Energy-Intensive Industry Electricity Support Payments and Levy Regulations 2024 reg. 18
+      href: https://www.legislation.gov.uk/uksi/2024/409/regulation/18

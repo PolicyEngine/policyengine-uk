@@ -1,0 +1,99 @@
+# Annual tax on enveloped dwellings: the firm's chargeable dwelling-years in
+# each value band times the band's annual chargeable amount (Finance Act 2013
+# s.99(4)). Amounts are read at 30 April.
+- name: Case 1, 2026-27, a £1.5 million flat held all year with no relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_1m_to_2m: [1]
+  output:
+    # 1 x 9,450 (SI 2026/156).
+    firm_annual_tax_on_enveloped_dwellings: [9_450]
+
+- name: Case 2, 2026-27, a £3.2 million house within the charge for 90 of 365 days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Let until 31 December 2026 (relieved), then occupied by a shareholder from
+    # 1 January to 31 March 2027: 90 / 365 = 0.2465753424657534.
+    firm_ated_dwelling_years_2m_to_5m: [0.2465753424657534]
+  output:
+    # 90 / 365 x 32,200 = 7,939.726.
+    firm_annual_tax_on_enveloped_dwellings: [7_939.73]
+
+- name: Case 3, 2027-28, a £25 million house held all year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_over_20m: [1]
+  output:
+    # 1 x 314,050 (set by s.101 from September 2026 CPI; order not yet made).
+    firm_annual_tax_on_enveloped_dwellings: [314_050]
+
+- name: Case 4, 2015-16 is not modelled.
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    firm_ated_dwelling_years_1m_to_2m: [1]
+  output:
+    firm_annual_tax_on_enveloped_dwellings: [0]
+
+- name: Case 5, a sole trader pays nothing; a partnership is charged on what it supplies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, PARTNERSHIP]
+    firm_ated_dwelling_years_1m_to_2m: [1, 1]
+  output:
+    # Sole trader: 0. Partnership with a company member: 1 x 9,450.
+    firm_annual_tax_on_enveloped_dwellings: [0, 9_450]
+
+- name: Case 6, a negative input counts as 0 and does not offset another band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_500k_to_1m: [-1, 0]
+    firm_ated_dwelling_years_1m_to_2m: [1, 0]
+  output:
+    # max(-1, 0) x 4,600 + 1 x 9,450 = 9,450; nothing supplied gives 0.
+    firm_annual_tax_on_enveloped_dwellings: [9_450, 0]
+
+- name: Case 7, 2016-17, the first year modelled, one dwelling in each band.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_500k_to_1m: [1]
+    firm_ated_dwelling_years_1m_to_2m: [1]
+    firm_ated_dwelling_years_2m_to_5m: [1]
+    firm_ated_dwelling_years_5m_to_10m: [1]
+    firm_ated_dwelling_years_10m_to_20m: [1]
+    firm_ated_dwelling_years_over_20m: [1]
+  output:
+    # 3,500 + 7,000 + 23,350 + 54,450 + 109,050 + 218,200 = 415,550.
+    firm_annual_tax_on_enveloped_dwellings: [415_550]
+
+- name: Case 8, 2025-26, one dwelling in each band.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_500k_to_1m: [1]
+    firm_ated_dwelling_years_1m_to_2m: [1]
+    firm_ated_dwelling_years_2m_to_5m: [1]
+    firm_ated_dwelling_years_5m_to_10m: [1]
+    firm_ated_dwelling_years_10m_to_20m: [1]
+    firm_ated_dwelling_years_over_20m: [1]
+  output:
+    # SI 2025/364: 4,450 + 9,150 + 31,050 + 72,700 + 145,950 + 292,350 = 555,650.
+    firm_annual_tax_on_enveloped_dwellings: [555_650]
+
+- name: Case 9, 2026-27, part-years in three bands.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ated_dwelling_years_500k_to_1m: [0.5]
+    firm_ated_dwelling_years_1m_to_2m: [2]
+    firm_ated_dwelling_years_over_20m: [0.25]
+  output:
+    # 0.5 x 4,600 + 2 x 9,450 + 0.25 x 303,450 = 2,300 + 18,900 + 75,862.5
+    # = 97,062.5.
+    firm_annual_tax_on_enveloped_dwellings: [97_062.5]

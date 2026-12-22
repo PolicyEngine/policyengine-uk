@@ -1,0 +1,16 @@
+description: The Secretary of State applies the British Industrial Competitiveness Scheme exemption to the Renewables Obligation in England and Wales under the Renewables Obligation program.
+# Renewables Obligation Order 2015 art. 7(5)(aa), inserted by SI 2026/1171 reg.
+# 26, takes BICS excluded electricity out of relevant electricity for
+# obligation periods from 1 April 2027.
+values:
+  0000-01-01: false
+  2027-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: BICS exemption from the Renewables Obligation in England and Wales
+  reference:
+    - title: Renewables Obligation Order 2015 art. 7
+      href: https://www.legislation.gov.uk/uksi/2015/1947/article/7
+    - title: SI 2026/1171 reg. 26 (inserting art. 7(5)(aa))
+      href: https://www.legislation.gov.uk/uksi/2026/1171/regulation/26/made

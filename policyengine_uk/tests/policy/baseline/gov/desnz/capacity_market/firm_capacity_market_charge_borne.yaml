@@ -1,0 +1,43 @@
+# Capacity Market supplier charge on 100,000 kWh (100 MWh) at a supplied £5 per MWh.
+- name: Case 1, no EII exemption before 2024-25.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+    firm_capacity_market_charge_rate: [5]
+  output:
+    firm_capacity_market_charge_borne: [500]
+
+- name: Case 2, the EII exemption from 2024-25; none in Northern Ireland.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0.5]
+    firm_capacity_market_charge_rate: [5, 5]
+  output:
+    firm_capacity_market_charge_borne: [250, 0]
+
+- name: Case 3, no BICS exemption in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_bics_relevant_electricity_share: [0.6]
+    firm_capacity_market_charge_rate: [5]
+  output:
+    firm_capacity_market_charge_borne: [500]
+
+- name: Case 4, BICS in full from 2027-28 across Great Britain.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, LONDON]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_bics_relevant_electricity_share: [0.6, 0.4]
+    firm_capacity_market_charge_rate: [5, 5]
+  output:
+    # Full tier, 0; half tier, 50 x 5 = 250.
+    firm_capacity_market_charge_borne: [0, 250]

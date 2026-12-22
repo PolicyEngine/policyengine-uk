@@ -1,0 +1,14 @@
+description: Vaping products duty is charged at its rate on each volume unit of this many millilitres of vaping liquid.
+# Finance Act 2026 s.115(2) fixes the unit at 10 millilitres from 1 October
+# 2026. The model states it from year zero, not from that date: the rate is 0
+# before 1 October 2026, so the unit moves nothing then, and the unit is
+# a divisor, read at 30 April, so it must be 10 in 2026-27 too.
+values:
+  0000-01-01: 10
+metadata:
+  unit: /1
+  period: year
+  label: Vaping products duty volume unit (millilitres)
+  reference:
+    - title: Finance Act 2026 s.115(2) (£2.20 per 10 millilitres)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/115
