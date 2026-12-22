@@ -2,9 +2,9 @@ description: Fuel duty statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn for reconciliation only: no rule reads these values. Dates are the
-# first calendar year of each fiscal year (2025-01-01 = 2025-26). There is no
-# forecast or uprating, so the latest outturn carries forward,
+# receipts: outturn for reconciliation only: no rule reads these values. Dates are the
+# first calendar year of each fiscal year (2025-01-01 = 2025-26). receipts have
+# no uprating, so the latest outturn carries forward,
 # and also reads back to earlier years.
 receipts:
   description: HMRC receipts of hydrocarbon oil duties, from households and firms together.
@@ -24,3 +24,26 @@ receipts:
     reference:
       - title: HMRC, Hydrocarbon Oils Bulletin commentary (January to June 2026), section 4 "Monthly hydrocarbon oils receipts" (provisional 2025-26 receipts, £24,250 million)
         href: https://www.gov.uk/government/statistics/hydrocarbon-oils-bulletin/hydrocarbon-oils-bulletin-commentary-july-to-december-2025
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a ceiling for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of fuel duty receipts, cash, October 2026 EFO.
+  # All hydrocarbon oil duties, from households and firms: a firm total can be compared
+  # with it only as a ceiling.
+  # Compared with firm_fuel_duty_borne (a ceiling).
+  values:
+    2026-01-01: 23_949_875_613
+    2027-01-01: 25_712_857_535
+    2028-01-01: 26_580_918_075
+    2029-01-01: 26_267_202_338
+    2030-01-01: 25_550_678_682
+    2031-01-01: 24_431_511_978
+  metadata:
+    unit: currency-GBP
+    label: Fuel duty receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Fuel duties" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

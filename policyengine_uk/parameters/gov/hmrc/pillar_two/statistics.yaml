@@ -1,0 +1,62 @@
+description: Pillar 2 statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Read by no rule. Dates are the first calendar year of each fiscal year
+# (2027-01-01 = 2027-28).
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target from 2027-28, and a sense check in
+# 2026-27, for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value. No payment was due before June 2026:
+# Table 4.8 gives a 2025-26 outturn of 0. No later outturn was found, so there
+# is no receipts node.
+forecast:
+  description: OBR forecast of Pillar 2 receipts, cash, October 2026 EFO.
+  domestic_top_up_tax:
+    description: OBR forecast of domestic top-up tax receipts, cash, October 2026 EFO.
+    # Compared with firm_domestic_top_up_tax. The multinational top-up tax is a
+    # separate OBR line, below, and neither is in the "Onshore" corporation tax
+    # line.
+    # Cash receipts lag liability by about a year. 2026-27 is the first year of
+    # payment and holds about two years' liability (Table 4.6 of the same workbook
+    # shows £148 million for 2026-27), so it is a sense check, not a target; from
+    # 2027-28 the line is a target. That holds only if the supplied excess profit
+    # is net of the safe harbours and the side-by-side package, which the model
+    # does not apply.
+    values:
+      2026-01-01: 287_961_484
+      2027-01-01: 146_956_429
+      2028-01-01: 149_860_054
+      2029-01-01: 157_186_119
+      2030-01-01: 164_064_164
+      2031-01-01: 170_999_705
+    metadata:
+      unit: currency-GBP
+      label: Domestic top-up tax receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Pillar 2: Domestic top-up tax" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+  multinational_top_up_tax:
+    description: OBR forecast of multinational top-up tax receipts, cash, October 2026 EFO.
+    # Compared with firm_multinational_top_up_tax, including the undertaxed profits
+    # rule. Cash receipts lag liability: 2026-27 is the first year of payment and is
+    # about 3.3 times the Table 4.6 figure for that year (£352 million), so it is a
+    # sense check, not a target. From 2027-28 the line is a target: each year's cash
+    # is within 5% of the year before's Table 4.6 figure. The target holds only if
+    # the supplied excess profit is net of the safe harbours and the side-by-side
+    # package, which the model does not apply.
+    values:
+      2026-01-01: 1_162_328_182
+      2027-01-01: 367_608_824
+      2028-01-01: 358_148_610
+      2029-01-01: 375_004_921
+      2030-01-01: 392_681_618
+      2031-01-01: 410_932_811
+    metadata:
+      unit: currency-GBP
+      label: Multinational top-up tax receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Pillar 2: Multinational top-up tax" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

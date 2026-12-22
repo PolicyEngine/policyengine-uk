@@ -2,7 +2,7 @@ description: Landfill tax statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for landfill_tax
+# receipts: outturn, read by no rule: a reconciliation target for landfill_tax
 # summed over firms with firm_weight. Receipts are UK landfill tax, so England
 # and Northern Ireland. Dates are the first calendar year of each fiscal year
 # (2024-01-01 = 2024-25). 2024-25 is the latest full year: the March 2026
@@ -21,3 +21,26 @@ receipts:
         href: https://assets.publishing.service.gov.uk/media/69ca4948b66990e31f67e8e3/2026_March_env_tabs_test.ods
       - title: HMRC, Environmental Taxes Bulletin commentary (March 2026), provisional Landfill Tax receipts for 2024 to 2025
         href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-commentary-june-2022
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of landfill tax receipts, cash, October 2026 EFO.
+  # UK landfill tax, England and Northern Ireland. Scottish and Welsh landfill tax
+  # are separate lines in Table 4.2 and are not included.
+  # Compared with landfill_tax.
+  values:
+    2026-01-01: 437_314_997
+    2027-01-01: 371_636_829
+    2028-01-01: 472_720_118
+    2029-01-01: 451_320_200
+    2030-01-01: 477_089_543
+    2031-01-01: 507_570_144
+  metadata:
+    unit: currency-GBP
+    label: Landfill tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Landfill tax" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
