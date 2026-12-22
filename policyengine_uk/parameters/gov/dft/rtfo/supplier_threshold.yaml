@@ -1,0 +1,12 @@
+description: Litres of relevant fuel a supplier must supply in an obligation period to be an obligated supplier; below this the supplier is a non-obligated supplier. Documentation and reform lever only.
+# Art 4(2). Under art 4(6B) a supplier of less than 10 million litres also
+# deducts the first 450,000 litres from its obligated amount.
+values:
+  2018-04-15: 450_000
+metadata:
+  unit: /1
+  period: year
+  label: RTFO obligated supplier threshold (litres)
+  reference:
+    - title: The Renewable Transport Fuel Obligations Order 2007 (SI 2007/3072) article 4, latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2007/3072/article/4

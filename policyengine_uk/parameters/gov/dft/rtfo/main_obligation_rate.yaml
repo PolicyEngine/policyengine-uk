@@ -1,0 +1,23 @@
+description: Main obligation as a percentage of a supplier's obligated amount of relevant fuel, by obligation period (calendar year). Documentation and reform lever only; the buy-out uses the firm-supplied shortfall.
+# Art 4(6C) column 3, table substituted 1.1.2022 by SI 2021/1420 art 7(2).
+# The 2032 percentage applies to 2032 and subsequent obligation periods.
+values:
+  2021-01-01: 0.10679
+  2022-01-01: 0.12599
+  2023-01-01: 0.13078
+  2024-01-01: 0.13563
+  2025-01-01: 0.14054
+  2026-01-01: 0.14552
+  2027-01-01: 0.15056
+  2028-01-01: 0.15566
+  2029-01-01: 0.16083
+  2030-01-01: 0.16607
+  2031-01-01: 0.17138
+  2032-01-01: 0.17676
+metadata:
+  unit: /1
+  period: year
+  label: RTFO main obligation percentage
+  reference:
+    - title: The Renewable Transport Fuel Obligations Order 2007 (SI 2007/3072) article 4, latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2007/3072/article/4

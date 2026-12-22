@@ -1,0 +1,27 @@
+description: Main obligation as a percentage of the energy content of a supplier's obligated amount of relevant aviation turbine fuel, by obligation period (calendar year). Documentation and reform lever only; the buy-out uses the firm-supplied shortfall.
+# Art 3(7) table, column 2. The 2040 percentage applies to 2040 and
+# subsequent obligation periods.
+values:
+  2025-01-01: 0.02041
+  2026-01-01: 0.03734
+  2027-01-01: 0.05485
+  2028-01-01: 0.07082
+  2029-01-01: 0.08952
+  2030-01-01: 0.10556
+  2031-01-01: 0.11485
+  2032-01-01: 0.12465
+  2033-01-01: 0.13467
+  2034-01-01: 0.14493
+  2035-01-01: 0.15882
+  2036-01-01: 0.17344
+  2037-01-01: 0.18856
+  2038-01-01: 0.20421
+  2039-01-01: 0.2204
+  2040-01-01: 0.23718
+metadata:
+  unit: /1
+  period: year
+  label: SAF main obligation percentage
+  reference:
+    - title: The Renewable Transport Fuel Obligations (Sustainable Aviation Fuel) Order 2024 (SI 2024/1187), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2024/1187

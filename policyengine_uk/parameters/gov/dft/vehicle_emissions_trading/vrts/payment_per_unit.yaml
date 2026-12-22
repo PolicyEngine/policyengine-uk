@@ -1,0 +1,20 @@
+description: Payment per unit of van registration trading scheme (VRTS) activity, or car club credit or borrowing charge, that a manufacturer does not cover with VRTS allowances or credits, by scheme year.
+# Values are keyed by scheme year. Art 60(2) as substituted from 1 January 2026
+# by SI 2025/1101 art 30 sets £15,000 (previously £18,000), applying to every
+# scheme year except 2024 (art 60(3): £9,000), so the 2025 scheme year is read
+# at £15,000. The trading period ends on 31 December 2030 (art 3(1)).
+# No payment under the Order before it came into force on 3 January 2024.
+values:
+  2000-01-01: 0
+  2024-01-01: 9_000
+  2025-01-01: 15_000
+  2031-01-01: 0
+metadata:
+  unit: currency-GBP
+  period: year
+  label: ZEV mandate van payment per missing allowance
+  reference:
+    - title: The Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2023/1394
+    - title: SI 2023/1394 article 60 (payments, VRTS)
+      href: https://www.legislation.gov.uk/uksi/2023/1394/article/60
