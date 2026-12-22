@@ -1,0 +1,12 @@
+description: Lowest chargeable consideration, other than rent, at which Stamp Duty Land Tax adds the non-resident surcharge to the residential rates. Only the firm variable firm_residential_stamp_duty_land_tax reads it.
+values:
+  2021-04-01: 40_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Stamp Duty non-resident surcharge minimum consideration
+  reference:
+    - title: Finance Act 2003 schedule 9A paragraph 2(3)
+      href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/9A/paragraph/2
+    - title: Finance Act 2021 schedule 16 paragraph 6(1), (4)
+      href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/16/enacted

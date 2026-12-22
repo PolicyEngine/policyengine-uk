@@ -6,37 +6,37 @@ class firm_only_tax(Variable):
     documentation = (
         "The part of a firm's tax liability set by rules that only the firm "
         "side models, so that a reform to them reaches households through "
-        "firm_tax_incidence without counting a change twice: corporation "
-        "tax, the bank surcharge, the supplementary charge on ring fence "
-        "profits, the apprenticeship levy, business rates, "
-        "Class 1A on termination awards, Class 1B, the soft drinks industry "
-        "levy, the plastic packaging tax, the residential property developer "
-        "tax, the digital services tax, the energy profits levy, the bank "
-        "levy, the electricity generator levy, landfill tax, the aggregates "
-        "levy, carbon price support, the land transaction taxes on "
-        "non-residential land, the domestic top-up tax, air passenger duty, "
-        "diverted profits tax and the corporation tax charge on unassessed "
-        "transfer pricing profits, less "
-        "R&D and creative "
-        "industry tax credits paid out to the firm. Class 1A on termination awards and Class 1B have no "
-        "household-side counterpart, so they belong here. Off-payroll "
-        "secondary Class 1 and Class 1A on benefits in kind are left out "
-        "with the rest of employer National Insurance. Household ni_employer "
-        "has no off-payroll base, so a change to the off-payroll rules "
-        "currently reaches no household; a deemed worker's pay may already "
-        "be in survey employment income, so whether to add it here waits for "
-        "the firm dataset contract. Employer National Insurance rates and thresholds, and VAT "
-        "rates, reach households through ni_employer and vat on the "
-        "household side, so they are left out. Alcohol and tobacco duty are "
-        "left out for the same reason: household alcohol_duty and "
-        "tobacco_duty read the same rates on the same goods. A small "
-        "producer relief reform therefore reaches no household. The "
-        "Employment Allowance is "
-        "left out too: firm_tax_change_total subtracts its full change, "
-        "which with the gross change in ni_employer counts the change in "
-        "what firms pay. firm_tax_change_total also adds the change in firm "
-        "VAT from VAT rules other than the rates, with the rates held at "
-        "baseline."
+        "firm_tax_incidence without counting a change twice: corporation tax, "
+        "the bank surcharge, the supplementary charge on ring fence profits, "
+        "the apprenticeship levy, business rates, Class 1A on termination "
+        "awards, Class 1B, the soft drinks industry levy, the plastic packaging "
+        "tax, the residential property developer tax, the digital services tax, "
+        "the energy profits levy, the bank levy, the electricity generator "
+        "levy, landfill tax and the aggregates levy with their Scottish and "
+        "Welsh counterparts, carbon price support, the land transaction taxes "
+        "on non-residential land and dwellings, the domestic and multinational "
+        "top-up taxes, vehicle excise duty on vans, stamp taxes on shares, air "
+        "passenger duty, diverted profits tax and the corporation tax charge on "
+        "unassessed transfer pricing profits, less R&D and creative industry "
+        "tax credits paid out to the firm. Class 1A on termination awards and "
+        "Class 1B have no household-side counterpart, so they belong here. "
+        "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
+        "left out with the rest of employer National Insurance. Household "
+        "ni_employer has no off-payroll base, so a change to the off-payroll "
+        "rules currently reaches no household; a deemed worker's pay may "
+        "already be in survey employment income, so whether to add it here "
+        "waits for the firm dataset contract. Employer National Insurance rates "
+        "and thresholds, and VAT rates, reach households through ni_employer "
+        "and vat on the household side, so they are left out. Alcohol, tobacco "
+        "and gambling duties are left out for the same reason: household "
+        "alcohol_duty, tobacco_duty and gambling_duty read the same rates on "
+        "the same goods and bets. A small producer relief reform, or one to the "
+        "casino bands of gaming duty, therefore reaches no household. The "
+        "Employment Allowance is left out too: firm_tax_change_total subtracts "
+        "its full change, which with the gross change in ni_employer counts the "
+        "change in what firms pay. firm_tax_change_total also adds the change "
+        "in firm VAT from VAT rules other than the rates, with the rates held "
+        "at baseline."
     )
     entity = Firm
     definition_period = YEAR
@@ -65,6 +65,12 @@ class firm_only_tax(Variable):
         "air_passenger_duty",
         "diverted_profits_tax",
         "unassessed_transfer_pricing_profits_charge",
+        "scottish_landfill_tax",
+        "landfill_disposals_tax",
+        "scottish_aggregates_tax",
+        "firm_multinational_top_up_tax",
+        "firm_vehicle_excise_duty",
+        "firm_stamp_tax_on_shares",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

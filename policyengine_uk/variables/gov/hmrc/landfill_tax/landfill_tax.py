@@ -13,9 +13,10 @@ class landfill_tax(Variable):
         "qualifying fines (s.42). It is charged in England and Northern "
         "Ireland (s.40(1)): from firm_region, a firm in Scotland pays none "
         "from 1 April 2015 and one in Wales none from 1 April 2018. "
-        "Scottish landfill tax and Welsh landfill disposals tax replace it "
-        "there and are not modelled. Rates are read at 30 April, so the "
-        "rates from 1 April apply to the whole year. Not modelled: the "
+        "Scottish landfill tax (scottish_landfill_tax) and Welsh landfill "
+        "disposals tax (landfill_disposals_tax) replace it there. Rates are "
+        "read at 30 April, so the rates from 1 April apply to the whole "
+        "year. Not modelled: the "
         "exemptions, the landfill communities fund credit, bad debt relief "
         "and the tax on disposals outside a permitted site."
     )
