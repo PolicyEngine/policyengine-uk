@@ -21,7 +21,8 @@ def claim_home(benunit, period):
 
 def housing_claims(benunit, period):
     """Which families can claim for the common tenancy, which pay the
-    householder, and which can claim only for a separate bill."""
+    householder, which can claim only for a separate bill, and which are
+    tenants of the home whether or not they claim."""
     person = benunit.members
     head_family = benunit("benunit_contains_household_head", period)
     listed = person("is_uc_assessed_claimant", period) | person(
@@ -49,9 +50,10 @@ def housing_claims(benunit, period):
     home = claim_home(benunit, period)
     household = benunit.simulation.populations["household"]
     split = benunit.any(household.members_entity_id != benunit.project(home))
+    # A family without members has no home. Its place in this array is unused.
     renting = where(
         split,
-        household("is_renting", period)[home],
+        household("is_renting", period)[np.minimum(home, household.count - 1)],
         benunit("benunit_is_renting", period),
     )
     # Para 1(1)-(2). An owner is no renter, so cannot count a non-dependant.
@@ -68,7 +70,7 @@ def housing_claims(benunit, period):
     # claimants, or the children they are responsible for, owe the bill.
     owes = lodging | (benunit("uc_eligible_rent", period) > 0)
     separate = claims & ~direct & ~head_family & owes
-    return direct, lodging, separate
+    return direct, lodging, separate, liable
 
 
 def household_units(benunit, period):

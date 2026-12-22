@@ -51,7 +51,7 @@ class uc_non_dependant_claim(Variable):
     def formula(person, period, parameters):
         benunit = person.simulation.populations["benunit"]
         order, start, size = household_units(benunit, period)
-        direct, lodging, separate = housing_claims(benunit, period)
+        direct, lodging, separate, tenant = housing_claims(benunit, period)
         head = benunit("benunit_contains_household_head", period)
         history = person("uc_non_dependant_first_treated_by", period)
         head_first = history == history.possible_values.HOUSEHOLD_HEAD_FAMILY
@@ -76,9 +76,10 @@ class uc_non_dependant_claim(Variable):
         independent = ~young | (child & (claimant | ~person.benunit.any(claimant)))
         pool = (outside | local | (foster & ~payer)) & independent
         source = benunit.members_entity_id
-        # Sch 2 para 1(1)(a). A claimant with a separate bill is a renter,
-        # even if their qualifying young person pays it.
-        pool &= ~(claimant & separate[source])
+        # Sch 2 para 1(1)(a) and Sch 4 para 9(2)(d). A claimant with a separate
+        # bill is a renter, even if their qualifying young person pays it. So is
+        # a joint tenant known only by a share of the rent.
+        pool &= ~(claimant & (separate | tenant)[source])
         # Para 9(2)(e). Treat the head, their partner and resident close
         # relatives as the payee's household, however relatives are recorded.
         payee_household = (

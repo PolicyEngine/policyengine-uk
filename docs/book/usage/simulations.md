@@ -779,12 +779,15 @@ comes first in the household, among those that can count the child. If none can,
 or no claim counts the responsible adult, no claim counts the child. The same
 rules identify who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
+They cover housing costs only. The child element, work allowance and benefit cap
+still treat every child in a unit as the claimant's.
 
 When a renter owes rent to someone in the home,
 [Schedule 4 paragraph 9(2)(e)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
 excludes the payee and members of the payee's household. The model includes
 the householder, their partner and resident close relatives in that household.
-Use `householder_relationship` to record a relative even in a separate unit.
+Use `householder_relationship` to record a relative in any unit, including the
+householder's own.
 A payment to a resident parent does not create this liability under
 [Schedule 2 paragraph 5](https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5).
 

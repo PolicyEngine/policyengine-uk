@@ -1361,7 +1361,7 @@
     households:
       home: {<<: *home, members: [ava, yas], tenure_type: RENT_FROM_COUNCIL}
   output:
-    # Paras 9(1)(c), 10 and 13(3). Yas is under 21, so Ava keeps all £12,000.
+    # Paras 9(1)(c), 10 and 16(2)(a). Yas is under 21, so Ava keeps all £12,000.
     LHA_allowed_bedrooms: [2, 1]
     uc_non_dep_deductions: [0, 0]
     uc_housing_costs_element: [12_000, 0]
@@ -1509,8 +1509,42 @@
     households:
       home: {<<: *home, members: [ava, noor, kit], tenure_type: RENT_FROM_COUNCIL}
   output:
-    # Reg 4(6)(a) and paras 9(2)(c) and 16(2)(i). Nobody is responsible for a
+    # Reg 4(6)(a) and paras 9(2)(g) and 16(2)(i). Nobody is responsible for a
     # looked-after child. Ava counts Noor alone, £12,000 − £1,158.60.
     benunits:
       a: {LHA_allowed_bedrooms: 2, uc_non_dep_deductions: 1_158.60, uc_housing_costs_element: 10_841.40}
     uc_non_dependant_claim: [0, 1, 0]
+
+- name: Ben shares the rent, so Ava cannot count him when his son pays board
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &shares
+    people:
+      ava: *older
+      ben: {<<: *ben, age: 48}
+      sol: {age: 25, is_claimant_or_partner: false, rent_paid_as_boarder: 1_000}
+    benunits:
+      a: {<<: *a, share_of_household_rent: 0.5}
+      b: {<<: *a, members: [ben, sol], share_of_household_rent: 0.5}
+    households:
+      home: {<<: *home, members: [ava, ben, sol]}
+  output:
+    # Paras 1(2), 9(2)(d) and 10. Both tenants owe rent and Sol pays Ava. Ava
+    # has one room and £12,000 / 2.
+    benunits:
+      a: {LHA_allowed_bedrooms: 1, uc_non_dep_deductions: 0, uc_housing_costs_element: 6_000}
+    uc_non_dependant_claim: [0, 0, 0]
+
+- name: Ben shares the rent without claiming, and Ava still cannot count him
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shares
+    benunits:
+      a: {<<: *a, share_of_household_rent: 0.5}
+      b: {members: [ben, sol], share_of_household_rent: 0.5, is_uc_eligible: true, claims_universal_credit: false}
+  output:
+    # Para 9(2)(d). Ben owes half the rent whether or not he claims.
+    benunits:
+      a: {LHA_allowed_bedrooms: 1, uc_non_dep_deductions: 0, uc_housing_costs_element: 6_000}
+    uc_non_dependant_claim: [0, 0, 0]
