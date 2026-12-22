@@ -191,7 +191,12 @@ scotland_sections_5_and_7:
     values:
       2000-01-01: false
       2011-04-01: true
-      2026-10-29: false
+      2026-10-29:
+        value: false
+        metadata:
+          reference:
+            - title: "SSI 2011/23 reg 6, omitted from 29 October 2026 by SSI 2026/213; the offences then take the reg 7 penalty"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/6
     metadata:
       unit: bool
       label: "Tobacco fixed penalty, Scotland, sections 5 and 7 in force"

@@ -716,7 +716,12 @@ appointment:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), appointment in force"
@@ -750,7 +755,12 @@ supply_not_restored_each_further_24h_household:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), supply not restored each further 24h household in force"
@@ -784,7 +794,12 @@ supply_not_restored_each_further_24h_non_household:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), supply not restored each further 24h non household in force"
@@ -818,7 +833,12 @@ low_pressure:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), low pressure in force"
@@ -852,7 +872,12 @@ late_payment_appointment_complaint:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), late payment appointment complaint in force"
@@ -886,7 +911,12 @@ late_payment_supply_household:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), late payment supply household in force"
@@ -920,7 +950,12 @@ late_payment_supply_non_household:
     values:
       2000-01-01: false
       2008-04-01: true
-      2025-07-02: false
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
     metadata:
       unit: bool
       label: "Water standards payment (England), late payment supply non household in force"
