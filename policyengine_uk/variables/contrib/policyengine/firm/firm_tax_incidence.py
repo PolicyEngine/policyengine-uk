@@ -56,7 +56,8 @@ def _consumer_terms_changed(simulation, period) -> bool:
     it, the soft drinks industry levy, plastic packaging tax, air passenger
     duty, Scottish air departure tax or vaping products duty, or a tax
     firms bear through prices (firm_borne_tax: fuel duty, insurance premium
-    tax, climate change levy and the UK ETS allowance cost)."""
+    tax, climate change levy, energy bill levies and the UK ETS allowance
+    cost)."""
     firms = _firms(simulation)
     if firms is not None and _vat_rule_change(
         firms, _firms(simulation.baseline), period

@@ -1,0 +1,12 @@
+description: The Secretary of State applies the energy-intensive industries exemption to the nuclear regulated asset base supplier obligation and operational costs levy under the nuclear regulated asset base program.
+# The operational costs levy is charged on supply less EII excluded electricity
+# (SI 2023/254 reg. 23(2)) from the start of the scheme.
+values:
+  0000-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Energy-intensive industries exemption from nuclear regulated asset base levies
+  reference:
+    - title: Nuclear Regulated Asset Base Model (Revenue Collection) Regulations 2023 reg. 23
+      href: https://www.legislation.gov.uk/uksi/2023/254/regulation/23

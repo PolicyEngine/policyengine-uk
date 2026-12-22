@@ -1,0 +1,29 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.energy_levies import electricity_mwh, in_northern_ireland
+
+
+class firm_supplier_obligation_nuclear_rab_operational_costs_levy(Variable):
+    value_type = float
+    entity = Firm
+    label = "Nuclear regulated asset base operational costs levy owed by the firm as a licensed supplier (memo)"
+    documentation = (
+        "Memo only: the levy owed by a licensed electricity supplier in Great "
+        "Britain, its relevant electricity supplied "
+        "(firm_electricity_supplied_to_customers_kwh) in megawatt hours times "
+        "gov.desnz.nuclear_rab.operational_costs_levy.rate. The customers who "
+        "buy the electricity bear the same pounds "
+        "(firm_nuclear_rab_operational_costs_levy_borne for firms), so this is "
+        "never a term of firm_tax, firm_borne_tax or any other total: each "
+        "pound is counted once, where it is borne. 0 in Northern Ireland."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = "https://www.legislation.gov.uk/uksi/2023/254/regulation/23"
+
+    def formula(firm, period, parameters):
+        rate = parameters(period).gov.desnz.nuclear_rab.operational_costs_levy.rate
+        supplied = electricity_mwh(
+            firm, period, "firm_electricity_supplied_to_customers_kwh"
+        )
+        return where(in_northern_ireland(firm, period), 0, supplied * rate)

@@ -1,0 +1,20 @@
+# The BICS tier (SI 2026/1171 reg. 8): none at 25% or less, 50% above 25% and
+# below 50%, 100% at 50% or more, times 1 less the EII certificate share.
+- name: Case 1, the thresholds.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_bics_relevant_electricity_share: [0.25, 0.26, 0.49, 0.5, 1, 0]
+  output:
+    firm_bics_exempt_electricity_share: [0, 0.5, 0.5, 1, 1, 0]
+
+- name: Case 2, the EII certificate share comes off first; Northern Ireland has none; inputs are clipped.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, LONDON]
+    firm_bics_relevant_electricity_share: [0.6, 0.6, 1.5]
+    firm_eii_excluded_electricity_share: [0.3, 0, -1]
+  output:
+    firm_bics_exempt_electricity_share: [0.7, 0, 1]
+    firm_eii_exempt_electricity_share: [0.3, 0, 0]

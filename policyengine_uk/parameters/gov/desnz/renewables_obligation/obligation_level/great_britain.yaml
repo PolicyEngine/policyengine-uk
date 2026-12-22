@@ -1,0 +1,64 @@
+description: The Secretary of State sets this number of Renewables Obligation Certificates per megawatt hour of electricity supplied in Great Britain under the Renewables Obligation program.
+# The obligation period runs from 1 April to 31 March (Renewables Obligation
+# Order 2015 art. 2), and the level is read at 30 April, so each model year
+# takes the level for the period that starts on 1 April. The obligation is
+# older, but the model starts in 2019-20, the first period under the standing
+# rule that takes energy-intensive industries' excluded electricity out of the
+# base (art. 7(5)(a)(i)); 2017-18 and 2018-19 had revised levels for part of
+# the period whose months are in a PDF that was not read, so the model states
+# a zero before 2019-20. 2024-25 is the level revised for the 100% exemption
+# with effect from 1 April 2024 (the first note gave 0.487). 2027-28 is the
+# level published on 25 September 2026; a revised level of 0.394, which also
+# takes out BICS excluded electricity, applies only if the Secretary of State
+# publishes a revised note by 31 March 2027 (art. 13E). Later years carry the
+# 2027-28 level forward; that is not a forecast.
+values:
+  0000-01-01: 0
+  2019-04-01:
+    value: 0.484
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2019 to 2020
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2019-to-2020/calculating-the-level-of-the-renewables-obligation-for-2019-to-2020
+  2020-04-01: 0.471
+  2021-04-01: 0.492
+  2022-04-01: 0.491
+  2023-04-01:
+    value: 0.469
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2023 to 2024
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2023-to-2024/calculating-the-level-of-the-renewables-obligation-for-2023-to-2024
+  2024-04-01:
+    value: 0.491
+    metadata:
+      reference:
+        - title: DESNZ, Revising the level of the Renewables Obligation for Great Britain for 2024 to 2025 to implement an increased exemption for energy intensive industries
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2024-to-2025/revising-the-level-of-the-renewables-obligation-for-great-britain-for-2024-to-2025-to-implement-an-increased-exemption-for-energy-intensive-industries
+  2025-04-01:
+    value: 0.493
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2025 to 2026
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2025-to-2026/calculating-the-level-of-the-renewables-obligation-for-2025-to-2026
+  2026-04-01:
+    value: 0.472
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2026 to 2027
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2026-to-2027/calculating-the-level-of-the-renewables-obligation-for-2026-to-2027
+  2027-04-01:
+    value: 0.369
+    metadata:
+      reference:
+        - title: DESNZ, Calculating the level of the Renewables Obligation for 2027 to 2028
+          href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2027-to-2028/calculating-the-level-of-the-renewables-obligation-for-2027-to-2028
+metadata:
+  unit: /1
+  period: year
+  label: Renewables Obligation level in Great Britain
+  reference:
+    - title: Renewables Obligation Order 2015 art. 7
+      href: https://www.legislation.gov.uk/uksi/2015/1947/article/7
+    - title: Ofgem, Renewables Obligation buy-out price and mutualisation threshold and ceilings 2026-2027, Buy-out prices and obligation levels
+      href: https://www.ofgem.gov.uk/data/renewables-obligation-buy-out-price-and-mutualisation-threshold-and-ceilings-2026-2027
