@@ -437,8 +437,12 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
     assert np.allclose(per_household(sim, rent), calc(sim, "rent"), atol=0.01)
     # The previous formulas charged a family for everyone outside it, and
     # gave it a bedroom for everyone aged 16 or over outside it.
+    # An owner-occupier is no renter, so counts nobody (UC Sch 4 para 1).
     claims_uc = (
-        head & calc(sim, "is_uc_eligible") & calc(sim, "claims_universal_credit")
+        head
+        & calc(sim, "benunit_is_renting")
+        & calc(sim, "is_uc_eligible")
+        & calc(sim, "claims_universal_credit")
     )
     counting = counting_family(sim, YEAR)
     assert np.all(claims_uc[counting[counting >= 0]])
