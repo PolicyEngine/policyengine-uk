@@ -75,13 +75,13 @@ Generated inputs are hidden and are not in the data contract.
 
 Every row has an `in_force` switch that is `false` until the date of the first
 amount checked at source, and `true` from then. Years before it give 0, not a
-backdated amount. After the last value published, the last amounts carry
-forward, never 0: a fee that stands until it is amended stays in force, and a
-charge set by an order for named periods keeps the last order's rates in the
-years no order covers yet, which are carried forward, not a forecast (see the
-training levies below). A row turns `in_force` back to `false` only where the
-law ends the charge (an end date, a repeal, a closed scheme or a published
-zero rate), and that value must cite it.
+backdated amount. After the last published value, the last amounts carry
+forward, never 0. A fee that stands until it is amended stays in force. A
+charge set by an order for named periods keeps the last order's rates and
+thresholds in the years no order covers yet; these are carried forward, not a
+forecast (see the training levies below). A row turns `in_force` back to
+`false` only where the law ends the charge (an end date, a repeal, a closed
+scheme or a published zero rate), and that value must cite it.
 
 Like other firm rules, rows are read at 30 April of the model year. A change
 from 1 May therefore first shows in the next model year: the Companies House
@@ -104,10 +104,10 @@ from model year 2026.
 | `cic_regulator.incorporation` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
 | `cic_regulator.conversion` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
 | `cic_regulator.annual_report` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
-| `citb.levy` | Construction Industry Training Board | variable (`firm_citb_levy`) | `firm_citb_paye_payroll`, `firm_citb_cis_net_payments`, `firm_citb_in_scope` | GB | model year 2021 to 2028 | SI 2021/421, SI 2022/492, SI 2025/525, SI 2026/349 |
-| `ecitb.site_levy` | Engineering Construction Industry Training Board | rate | input: the site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
-| `ecitb.off_site_levy` | Engineering Construction Industry Training Board | rate | input: the off-site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
-| `citb_ni.levy` | Construction Industry Training Board Northern Ireland | rate | input: relevant earnings | Northern Ireland | model year 2021 to 2026 | SR 2021/210 to SR 2026/137 |
+| `citb.levy` | Construction Industry Training Board | variable (`firm_citb_levy`) | `firm_citb_paye_payroll`, `firm_citb_cis_net_payments`, `firm_citb_in_scope` | GB | model year 2021 | SI 2021/421, SI 2022/492, SI 2025/525, SI 2026/349 |
+| `ecitb.site_levy` | Engineering Construction Industry Training Board | rate | input: the site base | GB | model year 2022 | SI 2020/972, SI 2023/847, SI 2026/859 |
+| `ecitb.off_site_levy` | Engineering Construction Industry Training Board | rate | input: the off-site base | GB | model year 2022 | SI 2020/972, SI 2023/847, SI 2026/859 |
+| `citb_ni.levy` | Construction Industry Training Board Northern Ireland | rate | input: relevant earnings | Northern Ireland | model year 2021 | SR 2021/210 to SR 2026/137 |
 
 What the rows leave out:
 
