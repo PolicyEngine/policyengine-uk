@@ -1,0 +1,25 @@
+description: Whether HM Treasury has published carbon border adjustment mechanism rates for the quarter; the model charges the mechanism only on days for which this is true.
+# A publication marker, not law. The rates under rate are published quarter by
+# quarter (Finance Act 2026 s.149(3)); only those for 1 January to 31 March
+# 2027 are published (checked 22 December 2026). The marker keeps a rate from
+# being charged on a day it was not set for: from 1 April 2027 the model
+# charges nothing until the next rates are loaded, which is a missing rate,
+# not a forecast of no tax. Each quarter, add the new rates and move the last
+# date here.
+values:
+  0000-01-01: false
+  2027-01-01:
+    value: true
+    metadata:
+      reference:
+        - title: HM Treasury and HMRC, Rates for the Carbon Border Adjustment Mechanism (CBAM), quarter 1 2027
+          href: https://www.gov.uk/guidance/rates-for-the-carbon-border-adjustment-mechanism-cbam
+  2027-04-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Carbon border adjustment mechanism rates published
+  reference:
+    - title: HM Treasury and HMRC, Rates for the Carbon Border Adjustment Mechanism (CBAM)
+      href: https://www.gov.uk/guidance/rates-for-the-carbon-border-adjustment-mechanism-cbam
+  preserve_calendar_dates: true

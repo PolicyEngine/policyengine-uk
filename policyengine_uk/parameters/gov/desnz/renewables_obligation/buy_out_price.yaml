@@ -1,0 +1,27 @@
+description: Ofgem sets this buy-out price per Renewables Obligation Certificate a supplier does not present, under the Renewables Obligation program.
+# The price for each obligation period, 1 April to 31 March, read at 30 April.
+# It is the same in Great Britain and Northern Ireland. The model starts in
+# 2019-20, with the obligation levels, and states a zero before then. From
+# 2026-27 it is uprated by CPI, before by RPI (art. 67(4)). Ofgem had not
+# published the 2027-28 price on 22 December 2026 (it usually does so in
+# February), so 2027-28 and later years carry the 2026-27 price forward; that
+# is not a forecast.
+values:
+  0000-01-01: 0
+  2019-04-01: 48.78
+  2020-04-01: 50.05
+  2021-04-01: 50.80
+  2022-04-01: 52.88
+  2023-04-01: 59.01
+  2024-04-01: 64.73
+  2025-04-01: 67.06
+  2026-04-01: 69.34
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Renewables Obligation buy-out price per certificate
+  reference:
+    - title: Renewables Obligation Order 2015 art. 67
+      href: https://www.legislation.gov.uk/uksi/2015/1947/article/67
+    - title: Ofgem, Renewables Obligation buy-out price and mutualisation threshold and ceilings 2026-2027, Buy-out prices and obligation levels
+      href: https://www.ofgem.gov.uk/data/renewables-obligation-buy-out-price-and-mutualisation-threshold-and-ceilings-2026-2027

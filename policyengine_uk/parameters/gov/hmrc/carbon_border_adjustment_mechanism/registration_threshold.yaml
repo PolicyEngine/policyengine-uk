@@ -1,0 +1,17 @@
+description: An importer whose carbon border adjustment mechanism goods imported in the course of a business reach this value in the preceding 12 months must register, and an importer neither registered nor liable to register is not charged.
+# The charge applies to goods imported from 1 January 2027 (Finance Act 2026
+# s.158(1)) and every rate is 0 before then, so the threshold states a zero
+# before then; it has no effect on those days.
+values:
+  0000-01-01: 0
+  2027-01-01: 50_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Carbon border adjustment mechanism registration threshold
+  reference:
+    - title: Finance Act 2026 Schedule 17 para 2(2) and (3)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/17
+    - title: Finance Act 2026 s.147(1)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/147
+  preserve_calendar_dates: true

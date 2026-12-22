@@ -1,0 +1,11 @@
+# EII Support Levy on 100,000 kWh (100 MWh) at a supplied £1.40 per MWh.
+- name: Case 1, EII excluded electricity is left out; none in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0, 0.5, 0]
+    firm_eii_support_levy_rate: [1.4, 1.4, 1.4]
+  output:
+    firm_eii_support_levy_borne: [140, 70, 0]

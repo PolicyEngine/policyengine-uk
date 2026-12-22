@@ -178,6 +178,10 @@ SEGMENTED_VARIABLES = {
     "firm_machine_games_duty": ("firm", 2026),
     "firm_pool_betting_duty": ("firm", 2026),
     "firm_remote_gaming_duty": ("firm", 2025),
+    "firm_bingo_duty": ("firm", 2025),
+    "firm_vaping_products_duty": ("firm", 2026),
+    "firm_immigration_skills_charge": ("firm", 2025),
+    "firm_carbon_border_adjustment_mechanism": ("firm", 2026),
     "machine_games_duty": ("transactions", 2026),
     "bingo_duty": ("bingo", 2025),
     "general_betting_duty": ("transactions", 2026),
@@ -262,8 +266,11 @@ def traced_and_untraced(request):
             {"pension_credit": {2020: 0}},
             {},
         ),
-        # A firm releasing spirits and cigarettes at the excise duty point, and
-        # liable for each flat-rate gambling duty as operator.
+        # A firm releasing spirits, cigarettes and vaping liquid at the excise
+        # duty point, liable for each flat-rate gambling duty and bingo duty as
+        # operator, sponsoring a skilled worker in 2025-26, when the skills
+        # charge rose on 16 December, and importing cement under the carbon
+        # border adjustment mechanism.
         "firm": (
             {
                 "firm_alcohol_lpa_above_22": {2025: 100},
@@ -277,6 +284,11 @@ def traced_and_untraced(request):
                 },
                 "firm_pool_betting_profits": {2026: 1_000},
                 "firm_remote_gaming_profits": {2025: 1_000},
+                "firm_bingo_promotion_profits": {2025: 1_000},
+                "firm_vaping_liquid_ml": {2026: 1_000},
+                "firm_skills_charge_certificates": {2025: 1},
+                "firm_cbam_emissions_cement": {2026: 2_750},
+                "firm_cbam_goods_import_value": {2026: 100_000},
             },
             None,
             None,
