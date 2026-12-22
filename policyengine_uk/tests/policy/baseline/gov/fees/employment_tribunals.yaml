@@ -1,0 +1,80 @@
+# Employment tribunal awards in firm_penalties_and_awards.
+
+- name: Case 1, basic award with the week's pay cap, Great Britain, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_unfair_dismissal_service_years_22_to_40: [10]
+    firm_unfair_dismissal_service_years_41_and_over: [4]
+    firm_unfair_dismissal_weekly_pay: [900]
+    firm_unfair_dismissals_protected_reason: [1]
+  output:
+    # (10 x 1 + 4 x 1.5) x min(900, 751) + 9,157 = 16 x 751 + 9,157 = 21,173.
+    firm_unfair_dismissal_basic_award: [21_173]
+    firm_penalties_and_awards: [21_173]
+
+- name: Case 2, basic award in Northern Ireland uses its own cap and minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_unfair_dismissal_service_years_under_22: [2]
+    firm_unfair_dismissal_weekly_pay: [1_000]
+    firm_unfair_dismissals_protected_reason: [1]
+  output:
+    # 2 x 0.5 x 783 + 9,512 = 10,295.
+    firm_unfair_dismissal_basic_award: [10_295]
+
+- name: Case 3, redundancy inputs alone give no basic award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_redundancy_service_years_22_to_40: [10]
+    firm_redundancy_weekly_pay: [600]
+  output:
+    firm_unfair_dismissal_basic_award: [0]
+
+- name: Case 4, written statement and written reasons awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_written_statement_awards_minimum: [1]
+    firm_written_statement_awards_higher: [1]
+    firm_written_statement_award_weekly_pay: [800]
+    firm_fee_units__employment_tribunals__written_reasons: [1_000]
+  output:
+    # (2 + 4) x 751 = 4,506; written reasons 2 x 1,000 = 2,000 (uncapped).
+    firm_written_statement_award: [4_506]
+    firm_fee_body__employment_tribunals: [6_506]
+
+- name: Case 5, Acas Code uplift is limited to 25% in Great Britain and 10% to 50% in NI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_code_uplift_award_base: [10_000, 10_000, 10_000, 10_000]
+    firm_code_uplift_share: [0.2, 0.4, 0.05, 0.6]
+  output:
+    firm_code_uplift: [2_000, 2_500, 1_000, 5_000]
+
+- name: Case 6, union inducement awards and interest on a late award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__employment_tribunals__union_inducement: [2]
+    firm_fee_units__employment_tribunals__union_inducement_northern_ireland: [1]
+    firm_tribunal_award_pound_days_late: [365_000]
+  output:
+    # 2 x 5,993 + 6,290 (carried forward) + 365,000 x 8% / 365 = 18,356.
+    firm_fee_body__employment_tribunals: [18_356]
+
+- name: Case 7, before 2022-23 the capped awards give 0.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_unfair_dismissal_service_years_22_to_40: [10]
+    firm_unfair_dismissal_weekly_pay: [500]
+  output:
+    firm_unfair_dismissal_basic_award: [0]

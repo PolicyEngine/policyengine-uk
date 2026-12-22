@@ -151,6 +151,19 @@ from model year 2026.
 | `sheriff_officers.fee_units` | The sheriff officer or messenger-at-arms | flat | input: sheriff officer fee units charged to the firm, after any small claims reduction | UK | 2026-09-25 | Act of Sederunt (Fees of Messengers-at-Arms and Sheriff Officers) 2026 (SSI 2026/208) para 4(2) |
 | `payment_systems_regulator.app_fraud_reimbursement` | The customer who lost the money | variable (`firm_app_fraud_reimbursement_paid`) | see the variable | UK | 2024-10-07 | Payment Systems Regulator (APP fraud reimbursement) |
 | `ni_private_tenancies.deposit_not_protected` | The district council | rate | input: tenancy deposits in Northern Ireland the firm was given a fixed penalty for not protecting, in pounds | UK | 2011-06-30 | Private Tenancies (Northern Ireland) Order 2006 art 68A |
+| `business_tenancies.compensation` | The tenant | rate | input: rateable value of holdings where the firm paid compensation, tenant in occupation under 14 years | UK | 1990-04-01 | Landlord and Tenant Act 1954 (Appropriate Multiplier) Order 1990 (SI 1990/363) |
+| `business_tenancies.compensation_14_years` | The tenant | rate | input: rateable value of holdings where the firm paid compensation, tenant in occupation 14 years or more | UK | 1990-04-01 | Landlord and Tenant Act 1954 s.37 |
+| `agricultural_holdings.basic` | The tenant | rate | input: yearly rent of holdings in England and Wales where the firm paid basic disturbance compensation | UK | 1986-06-18 | Agricultural Holdings Act 1986 s.60 |
+| `agricultural_holdings.additional` | The tenant | rate | input: yearly rent of holdings in England and Wales where the firm paid additional disturbance compensation | UK | 1986-06-18 | Agricultural Holdings Act 1986 s.60 |
+| `agricultural_holdings.basic_scotland` | The tenant | rate | input: yearly rent of holdings in Scotland where the firm paid disturbance compensation | UK | 1991-09-25 | Agricultural Holdings (Scotland) Act 1991 s.43 |
+| `agricultural_holdings.additional_scotland` | The tenant | rate | input: yearly rent of holdings in Scotland where the firm paid the additional payment | UK | 1991-09-25 | Agricultural Holdings (Scotland) Act 1991 s.54 |
+| `employment_tribunals.basic_award` | The employee | variable (`firm_unfair_dismissal_basic_award`) | see the variable | UK | 2006-10-01 | Employment tribunals (awards) |
+| `employment_tribunals.written_statement` | The employee | variable (`firm_written_statement_award`) | see the variable | UK | 2004-10-01 | Employment tribunals (awards) |
+| `employment_tribunals.code_uplift` | The employee | variable (`firm_code_uplift`) | see the variable | UK | 2009-04-06 | Employment tribunals (awards) |
+| `employment_tribunals.award_interest` | The employee | variable (`firm_tribunal_award_interest`) | see the variable | UK | 2013-07-29 | Employment tribunals (awards) |
+| `employment_tribunals.written_reasons` | The employee | rate | input: total week's pay, uncapped, of employees awarded the written reasons award | UK | 1996-08-22 | Employment Rights Act 1996 s.93 |
+| `employment_tribunals.union_inducement` | The worker | flat | input: workers in Great Britain with an upheld union inducement complaint against the firm | UK | 2025-04-06 | The Employment Rights (Increase of Limits) Order 2026 (SI 2026/310) |
+| `employment_tribunals.union_inducement_northern_ireland` | The worker | flat | input: workers in Northern Ireland with an upheld union inducement complaint against the firm | UK | 2025-04-06 | The Employment Rights (Increase of Limits) Order (Northern Ireland) 2026 (SR 2026/57) |
 
 What the rows leave out:
 

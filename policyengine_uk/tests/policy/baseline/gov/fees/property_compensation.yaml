@@ -1,0 +1,24 @@
+# Compensation a landlord pays a tenant: business tenancies (1954 Act s.37)
+# and agricultural disturbance (1986 Act s.60; 1991 Act ss.43 and 54).
+
+- name: Case 1, business tenancy compensation, single and double.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__business_tenancies__compensation: [40_000]
+    firm_fee_units__business_tenancies__compensation_14_years: [10_000]
+  output:
+    # 40,000 x 1 + 10,000 x 2 = 60,000.
+    firm_fee_body__business_tenancies: [60_000]
+    firm_penalties_and_awards: [60_000]
+
+- name: Case 2, agricultural disturbance, England and Scotland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__agricultural_holdings__basic: [20_000]
+    firm_fee_units__agricultural_holdings__additional: [20_000]
+    firm_fee_units__agricultural_holdings__additional_scotland: [5_000]
+  output:
+    # 20,000 + 4 x 20,000 + 4 x 5,000 = 120,000.
+    firm_fee_body__agricultural_holdings: [120_000]

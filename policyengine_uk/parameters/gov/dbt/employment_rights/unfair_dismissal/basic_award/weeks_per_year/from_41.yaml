@@ -1,0 +1,15 @@
+description: The basic award gives this many weeks' pay for each year of service in which the employee was aged 41 and over.
+values:
+  0000-01-01: 0
+  2006-10-01:
+    value: 1.5
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.119(2)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/119
+        - title: Employment Rights (Northern Ireland) Order 1996 art 153
+          href: https://www.legislation.gov.uk/nisi/1996/1919/article/153
+metadata:
+  unit: week
+  period: year
+  label: Basic award weeks per year of service, aged 41 and over
