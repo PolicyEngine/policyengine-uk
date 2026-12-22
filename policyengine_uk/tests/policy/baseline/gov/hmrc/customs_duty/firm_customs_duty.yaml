@@ -1,0 +1,61 @@
+# Customs duty the firm supplies, at the baseline scale of 1 on duty at
+# standard tariff rates. The scale reform is in test_firm_customs_duty.py.
+- name: Case 1, standard-rate duty only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [120_000]
+  output:
+    # 120,000 x 1 + 0 = 120,000.
+    firm_customs_duty: [120_000]
+
+- name: Case 2, other-rate duty only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_other_rates: [35_000]
+  output:
+    # 0 x 1 + 35,000 = 35,000.
+    firm_customs_duty: [35_000]
+
+- name: Case 3, both kinds of duty.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [120_000]
+    firm_customs_duty_at_other_rates: [35_000]
+  output:
+    # 120,000 x 1 + 35,000 = 155,000.
+    firm_customs_duty: [155_000]
+
+- name: Case 4, negative amounts count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [-50_000, 120_000, -50_000]
+    firm_customs_duty_at_other_rates: [35_000, -20_000, -20_000]
+  output:
+    # max(-50,000, 0) x 1 + 35,000 = 35,000;
+    # 120,000 x 1 + max(-20,000, 0) = 120,000;
+    # max(-50,000, 0) x 1 + max(-20,000, 0) = 0.
+    firm_customs_duty: [35_000, 120_000, 0]
+
+- name: Case 5, no duty supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [0]
+    firm_customs_duty_at_other_rates: [0]
+  output:
+    # 0 x 1 + 0 = 0.
+    firm_customs_duty: [0]
+
+- name: Case 6, 2021-22, the first full fiscal year under the Act.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [80_000]
+    firm_customs_duty_at_other_rates: [5_000]
+  output:
+    # 80,000 x 1 + 5,000 = 85,000.
+    firm_customs_duty: [85_000]
