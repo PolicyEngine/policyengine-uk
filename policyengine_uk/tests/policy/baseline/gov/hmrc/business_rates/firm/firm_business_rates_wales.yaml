@@ -149,13 +149,15 @@
     firm_business_rates_multiplier: [0.502, 0.515]
     firm_business_rates: [100_400, 103_000]
 
-- name: Northern Ireland without a district is not modelled
+- name: Northern Ireland without a district takes the mean district rate
   period: 2026
+  absolute_error_margin: 0.1
   input:
     firm_region: NORTHERN_IRELAND
     firm_rateable_value: 30_000
   output:
-    firm_business_rates: 0
+    # 30,000 x (0.3079 + 0.322972) = 18,926.15.
+    firm_business_rates: 18_926.15
 
 # Mandatory charitable relief in Wales: the ratepayer pays one fifth
 # (LGFA 1988 Sch 4ZA para 2; s.43(5)-(6) before April 2024). Where charity
