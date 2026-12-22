@@ -1,0 +1,1024 @@
+description: "Payments water and sewerage companies in England must make customers for failing guaranteed standards."
+metadata:
+  label: "Water companies in England (guaranteed standards)"
+# Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI
+# 2008/594) as amended by SI 2025/662: higher amounts from 2 July 2025 and new standards
+# from 1 October 2025; earlier amounts end on 1 July 2025. Rows are read at 30 April, so
+# the 2025 amounts first apply in model year 2026. No uplift has been triggered under the
+# indexation rule, so amounts are carried forward, not a forecast. Sewer flooding
+# payments depend on each customer's charge: the firm supplies them in
+# firm_sewer_flooding_payments. Rows cover a company based anywhere in the UK.
+appointment_not_made_properly:
+  description: "The guaranteed standards payment: appointment not made properly."
+  metadata:
+    label: "Water standards payment (England), appointment not made properly"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, appointment not made properly"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), appointment not made properly in force"
+  amount:
+    description: "Water standards payment (England), appointment not made properly."
+    values:
+      2025-07-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), appointment not made properly"
+appointment_not_kept:
+  description: "The guaranteed standards payment: appointment not kept."
+  metadata:
+    label: "Water standards payment (England), appointment not kept"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, appointment not kept"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), appointment not kept in force"
+  amount:
+    description: "Water standards payment (England), appointment not kept."
+    values:
+      2025-07-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), appointment not kept"
+account_query_complaint_payment_arrangement:
+  description: "The guaranteed standards payment: account query complaint payment arrangement."
+  metadata:
+    label: "Water standards payment (England), account query complaint payment arrangement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, account query complaint payment arrangement"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), account query complaint payment arrangement in force"
+  amount:
+    description: "Water standards payment (England), account query complaint payment arrangement."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17D/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+      2025-07-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), account query complaint payment arrangement"
+planned_interruption_notice_household:
+  description: "The guaranteed standards payment: planned interruption notice household."
+  metadata:
+    label: "Water standards payment (England), planned interruption notice household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, planned interruption notice household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), planned interruption notice household in force"
+  amount:
+    description: "Water standards payment (England), planned interruption notice household."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17E/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+      2025-07-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), planned interruption notice household"
+planned_interruption_notice_non_household:
+  description: "The guaranteed standards payment: planned interruption notice non household."
+  metadata:
+    label: "Water standards payment (England), planned interruption notice non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, planned interruption notice non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), planned interruption notice non household in force"
+  amount:
+    description: "Water standards payment (England), planned interruption notice non household."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17E/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+      2025-07-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), planned interruption notice non household"
+supply_not_restored_initial_household:
+  description: "The guaranteed standards payment: supply not restored initial household."
+  metadata:
+    label: "Water standards payment (England), supply not restored initial household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored initial household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored initial household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored initial household."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+      2025-07-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored initial household"
+supply_not_restored_each_further_12h_household:
+  description: "The guaranteed standards payment: supply not restored each further 12h household."
+  metadata:
+    label: "Water standards payment (England), supply not restored each further 12h household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored each further 12h household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored each further 12h household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored each further 12h household."
+    values:
+      2025-07-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored each further 12h household"
+supply_not_restored_initial_non_household:
+  description: "The guaranteed standards payment: supply not restored initial non household."
+  metadata:
+    label: "Water standards payment (England), supply not restored initial non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored initial non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored initial non household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored initial non household."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+      2025-07-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored initial non household"
+supply_not_restored_each_further_12h_non_household:
+  description: "The guaranteed standards payment: supply not restored each further 12h non household."
+  metadata:
+    label: "Water standards payment (England), supply not restored each further 12h non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored each further 12h non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored each further 12h non household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored each further 12h non household."
+    values:
+      2025-07-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored each further 12h non household"
+low_pressure_per_occasion:
+  description: "The guaranteed standards payment: low pressure per occasion."
+  metadata:
+    label: "Water standards payment (England), low pressure per occasion"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, low pressure per occasion"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), low pressure per occasion in force"
+  amount:
+    description: "Water standards payment (England), low pressure per occasion."
+    values:
+      2025-07-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), low pressure per occasion"
+late_payment_household:
+  description: "The further £40 when any guaranteed standards payment to a household customer is made late (regs 17J(5)(b) and 17JA(2) as substituted or inserted by SI 2025/662)."
+  metadata:
+    label: "Water standards payment (England), late payment, household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Late guaranteed standards payments to household customers in England"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), late payment, household in force"
+  amount:
+    description: "Water standards payment (England), late payment, household."
+    values:
+      2025-07-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+            - title: "SI 2025/662 reg 14, substituting reg 17J and inserting reg 17JA: £40"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), late payment, household"
+late_supply_or_internal_flooding_payment_non_household:
+  description: "The further £100 when a payment to a non-household customer for a supply interruption (regs 17E and 17F) or internal sewer flooding (reg 17H) is made late (reg 17J(5)(a) as substituted by SI 2025/662)."
+  metadata:
+    label: "Water standards payment (England), late supply or internal flooding payment, non-household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Late supply interruption or internal sewer flooding payments to non-household customers in England"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), late supply or internal flooding payment, non-household in force"
+  amount:
+    description: "Water standards payment (England), late supply or internal flooding payment, non-household."
+    values:
+      2025-07-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "SI 2025/662 reg 14, substituting reg 17J: £100 for a late supply interruption or internal sewer flooding payment to a non-domestic customer"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), late supply or internal flooding payment, non-household"
+late_other_payment_non_household:
+  description: "The further £40 when any other payment to a non-household customer is made late: an appointment, complaint, low pressure or external sewer flooding payment (regs 17J(5)(b) and 17JA(2) as substituted or inserted by SI 2025/662)."
+  metadata:
+    label: "Water standards payment (England), other late payment, non-household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Other late guaranteed standards payments to non-household customers in England, including external sewer flooding"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), other late payment, non-household in force"
+  amount:
+    description: "Water standards payment (England), other late payment, non-household."
+    values:
+      2025-07-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "SI 2025/662 reg 14, substituting reg 17J and inserting reg 17JA: £40 in any other case, and for a late external flooding payment"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), other late payment, non-household"
+core_priority_services:
+  description: "The guaranteed standards payment: core priority services."
+  metadata:
+    label: "Water standards payment (England), core priority services"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, core priority services"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), core priority services in force"
+  amount:
+    description: "Water standards payment (England), core priority services."
+    values:
+      2025-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), core priority services"
+domestic_arrears_procedure:
+  description: "The guaranteed standards payment: domestic arrears procedure."
+  metadata:
+    label: "Water standards payment (England), domestic arrears procedure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, domestic arrears procedure"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), domestic arrears procedure in force"
+  amount:
+    description: "Water standards payment (England), domestic arrears procedure."
+    values:
+      2025-10-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), domestic arrears procedure"
+meter_not_read_first:
+  description: "The guaranteed standards payment: meter not read first."
+  metadata:
+    label: "Water standards payment (England), meter not read first"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, meter not read first"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), meter not read first in force"
+  amount:
+    description: "Water standards payment (England), meter not read first."
+    values:
+      2025-10-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), meter not read first"
+meter_not_read_subsequent:
+  description: "The guaranteed standards payment: meter not read subsequent."
+  metadata:
+    label: "Water standards payment (England), meter not read subsequent"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, meter not read subsequent"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), meter not read subsequent in force"
+  amount:
+    description: "Water standards payment (England), meter not read subsequent."
+    values:
+      2025-10-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), meter not read subsequent"
+water_quality_notice_initial_household:
+  description: "The guaranteed standards payment: water quality notice initial household."
+  metadata:
+    label: "Water standards payment (England), water quality notice initial household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, water quality notice initial household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), water quality notice initial household in force"
+  amount:
+    description: "Water standards payment (England), water quality notice initial household."
+    values:
+      2025-10-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), water quality notice initial household"
+water_quality_notice_initial_non_household:
+  description: "The guaranteed standards payment: water quality notice initial non household."
+  metadata:
+    label: "Water standards payment (England), water quality notice initial non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, water quality notice initial non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), water quality notice initial non household in force"
+  amount:
+    description: "Water standards payment (England), water quality notice initial non household."
+    values:
+      2025-10-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), water quality notice initial non household"
+water_quality_notice_each_further_24h_household:
+  description: "The guaranteed standards payment: water quality notice each further 24h household."
+  metadata:
+    label: "Water standards payment (England), water quality notice each further 24h household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, water quality notice each further 24h household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), water quality notice each further 24h household in force"
+  amount:
+    description: "Water standards payment (England), water quality notice each further 24h household."
+    values:
+      2025-10-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), water quality notice each further 24h household"
+water_quality_notice_each_further_24h_non_household:
+  description: "The guaranteed standards payment: water quality notice each further 24h non household."
+  metadata:
+    label: "Water standards payment (England), water quality notice each further 24h non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, water quality notice each further 24h non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), water quality notice each further 24h non household in force"
+  amount:
+    description: "Water standards payment (England), water quality notice each further 24h non household."
+    values:
+      2025-10-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
+              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), water quality notice each further 24h non household"
+appointment:
+  description: "The guaranteed standards payment: appointment."
+  metadata:
+    label: "Water standards payment (England), appointment"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, appointment"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), appointment in force"
+  amount:
+    description: "Water standards payment (England), appointment."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17C/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), appointment"
+supply_not_restored_each_further_24h_household:
+  description: "The guaranteed standards payment: supply not restored each further 24h household."
+  metadata:
+    label: "Water standards payment (England), supply not restored each further 24h household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored each further 24h household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored each further 24h household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored each further 24h household."
+    values:
+      2008-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored each further 24h household"
+supply_not_restored_each_further_24h_non_household:
+  description: "The guaranteed standards payment: supply not restored each further 24h non household."
+  metadata:
+    label: "Water standards payment (England), supply not restored each further 24h non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, supply not restored each further 24h non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), supply not restored each further 24h non household in force"
+  amount:
+    description: "Water standards payment (England), supply not restored each further 24h non household."
+    values:
+      2008-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), supply not restored each further 24h non household"
+low_pressure:
+  description: "The guaranteed standards payment: low pressure."
+  metadata:
+    label: "Water standards payment (England), low pressure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, low pressure"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), low pressure in force"
+  amount:
+    description: "Water standards payment (England), low pressure."
+    values:
+      2008-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17G/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), low pressure"
+late_payment_appointment_complaint:
+  description: "The guaranteed standards payment: late payment appointment complaint."
+  metadata:
+    label: "Water standards payment (England), late payment appointment complaint"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, late payment appointment complaint"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), late payment appointment complaint in force"
+  amount:
+    description: "Water standards payment (England), late payment appointment complaint."
+    values:
+      2008-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), late payment appointment complaint"
+late_payment_supply_household:
+  description: "The guaranteed standards payment: late payment supply household."
+  metadata:
+    label: "Water standards payment (England), late payment supply household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, late payment supply household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), late payment supply household in force"
+  amount:
+    description: "Water standards payment (England), late payment supply household."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), late payment supply household"
+late_payment_supply_non_household:
+  description: "The guaranteed standards payment: late payment supply non household."
+  metadata:
+    label: "Water standards payment (England), late payment supply non household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in England, late payment supply non household"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+      2025-07-02:
+        value: false
+        metadata:
+          reference:
+            - title: "SI 2025/662, which replaced this standard in the 2008 Regulations from 2 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/662/made
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), late payment supply non household in force"
+  amount:
+    description: "Water standards payment (England), late payment supply non household."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), late payment supply non household"

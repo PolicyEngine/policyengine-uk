@@ -1,0 +1,14 @@
+description: The most hours a year for which the early years pupil premium is paid for each child.
+# Earlier years are not checked and are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 570
+    metadata:
+      reference:
+        - title: "Early years entitlements: local authority funding operational guide 2026 to 2027 (DfE, updated 13 January 2026)"
+          href: https://www.gov.uk/government/publications/early-years-funding-2026-to-2027/early-years-entitlements-local-authority-funding-operational-guide-2026-to-2027
+metadata:
+  unit: hour
+  period: year
+  label: Early years pupil premium, hours per child

@@ -1,0 +1,15 @@
+description: The yearly rate the Department of Education pays a voluntary or private pre-school provider for each funded part-time pupil.
+# The earlier £2,200 has no start date on the page, so earlier years are 0. No later rate is
+# published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2024-09-01:
+    value: 2550
+    metadata:
+      reference:
+        - title: "Givan announces increase in funding for non-statutory pre-school providers (Department of Education NI, 4 December 2024)"
+          href: https://www.education-ni.gov.uk/news/givan-announces-increase-funding-non-statutory-pre-school-providers
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Pre-school rate per part-time pupil

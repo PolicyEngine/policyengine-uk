@@ -1,0 +1,175 @@
+description: "The resale royalty due to an artist on resales of their work through an art market professional."
+metadata:
+  label: "Artist's resale right"
+# Artist's Resale Right Regulations 2006 (SI 2006/346) Sch 1 and reg 12, in sterling from 1
+# April 2024. Marginal rates by band of the sale price; the £12,500 cap per sale is reached
+# at a price of exactly £2,000,000, so no part of a price above that is counted. Resales
+# under £1,000 are not covered. Each input is the total, over qualifying resales where the
+# firm bears the royalty, of the part of each price in the band. A reform that moves the
+# cap or a band does not move the inputs. A royalty set by law, paid through a collecting
+# society; not a penalty. Rows cover a firm based anywhere in the UK.
+band_up_to_50000:
+  description: "The royalty rate on the part of a sale price up to £50,000."
+  metadata:
+    label: "Resale royalty, price band up to £50,000"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The artist
+      nations: UK
+      units:
+        input:
+          label: "Parts of qualifying resale prices up to £50,000, summed over resales, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Resale royalty, price band up to £50,000 in force"
+  rate:
+    description: "Resale royalty, price band up to £50,000."
+    values:
+      2024-04-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Artist's Resale Right Regulations 2006 Sch.1 and reg.12 (as amended by SI 2023/1285)"
+              href: https://www.legislation.gov.uk/uksi/2006/346/schedule/1
+    metadata:
+      unit: /1
+      label: "Resale royalty, price band up to £50,000"
+band_50000_to_200000:
+  description: "The royalty rate on the part of a sale price £50,000 to £200,000."
+  metadata:
+    label: "Resale royalty, price band £50,000 to £200,000"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The artist
+      nations: UK
+      units:
+        input:
+          label: "Parts of qualifying resale prices £50,000 to £200,000, summed over resales, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Resale royalty, price band £50,000 to £200,000 in force"
+  rate:
+    description: "Resale royalty, price band £50,000 to £200,000."
+    values:
+      2024-04-01:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Artist's Resale Right Regulations 2006 Sch.1 and reg.12 (as amended by SI 2023/1285)"
+              href: https://www.legislation.gov.uk/uksi/2006/346/schedule/1
+    metadata:
+      unit: /1
+      label: "Resale royalty, price band £50,000 to £200,000"
+band_200000_to_350000:
+  description: "The royalty rate on the part of a sale price £200,000 to £350,000."
+  metadata:
+    label: "Resale royalty, price band £200,000 to £350,000"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The artist
+      nations: UK
+      units:
+        input:
+          label: "Parts of qualifying resale prices £200,000 to £350,000, summed over resales, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Resale royalty, price band £200,000 to £350,000 in force"
+  rate:
+    description: "Resale royalty, price band £200,000 to £350,000."
+    values:
+      2024-04-01:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "Artist's Resale Right Regulations 2006 Sch.1 and reg.12 (as amended by SI 2023/1285)"
+              href: https://www.legislation.gov.uk/uksi/2006/346/schedule/1
+    metadata:
+      unit: /1
+      label: "Resale royalty, price band £200,000 to £350,000"
+band_350000_to_500000:
+  description: "The royalty rate on the part of a sale price £350,000 to £500,000."
+  metadata:
+    label: "Resale royalty, price band £350,000 to £500,000"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The artist
+      nations: UK
+      units:
+        input:
+          label: "Parts of qualifying resale prices £350,000 to £500,000, summed over resales, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Resale royalty, price band £350,000 to £500,000 in force"
+  rate:
+    description: "Resale royalty, price band £350,000 to £500,000."
+    values:
+      2024-04-01:
+        value: 0.005
+        metadata:
+          reference:
+            - title: "Artist's Resale Right Regulations 2006 Sch.1 and reg.12 (as amended by SI 2023/1285)"
+              href: https://www.legislation.gov.uk/uksi/2006/346/schedule/1
+    metadata:
+      unit: /1
+      label: "Resale royalty, price band £350,000 to £500,000"
+band_500000_to_2000000:
+  description: "The royalty rate on the part of a sale price £500,000 to £2,000,000."
+  metadata:
+    label: "Resale royalty, price band £500,000 to £2,000,000"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The artist
+      nations: UK
+      units:
+        input:
+          label: "Parts of qualifying resale prices £500,000 to £2,000,000, summed over resales, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Resale royalty, price band £500,000 to £2,000,000 in force"
+  rate:
+    description: "Resale royalty, price band £500,000 to £2,000,000."
+    values:
+      2024-04-01:
+        value: 0.0025
+        metadata:
+          reference:
+            - title: "Artist's Resale Right Regulations 2006 Sch.1 and reg.12 (as amended by SI 2023/1285)"
+              href: https://www.legislation.gov.uk/uksi/2006/346/schedule/1
+    metadata:
+      unit: /1
+      label: "Resale royalty, price band £500,000 to £2,000,000"

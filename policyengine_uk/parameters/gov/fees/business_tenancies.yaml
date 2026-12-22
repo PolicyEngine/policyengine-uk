@@ -1,0 +1,75 @@
+description: Compensation a landlord must pay a business tenant in England and Wales when it refuses a new tenancy on certain grounds.
+metadata:
+  label: Business tenancies (England and Wales)
+# Landlord and Tenant Act 1954 s.37: the rateable value of the holding times
+# the appropriate multiplier (1 from 1 April 1990, SI 1990/363), doubled where
+# the tenant's business has occupied it for the last 14 years. Values carry
+# forward: no later multiplier order was found. The firm, as landlord,
+# supplies the rateable values of the holdings concerned. Rows cover a
+# landlord based anywhere in the UK.
+compensation:
+  description: "Compensation for refusing a new business tenancy where the tenant occupied the holding for less than 14 years: the rateable value times the appropriate multiplier (1)."
+  metadata:
+    label: "Business tenancy compensation, under 14 years' occupation"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Rateable value of holdings where the firm paid compensation, tenant in occupation under 14 years"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1990-04-01: true
+    metadata:
+      unit: bool
+      label: "Business tenancy compensation, under 14 years' occupation in force"
+  rate:
+    description: "Business tenancy compensation, under 14 years' occupation."
+    values:
+      1990-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "Landlord and Tenant Act 1954 (Appropriate Multiplier) Order 1990 (SI 1990/363)"
+              href: https://www.legislation.gov.uk/uksi/1990/363/made
+    metadata:
+      unit: /1
+      label: "Business tenancy compensation, under 14 years' occupation"
+compensation_14_years:
+  description: "Compensation for refusing a new business tenancy where the tenant's business occupied the holding for the last 14 years: twice the rateable value times the appropriate multiplier."
+  metadata:
+    label: "Business tenancy compensation, 14 years' occupation or more"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Rateable value of holdings where the firm paid compensation, tenant in occupation 14 years or more"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1990-04-01: true
+    metadata:
+      unit: bool
+      label: "Business tenancy compensation, 14 years' occupation or more in force"
+  rate:
+    description: "Business tenancy compensation, 14 years' occupation or more."
+    values:
+      1990-04-01:
+        value: 2
+        metadata:
+          reference:
+            - title: "Landlord and Tenant Act 1954 s.37"
+              href: https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/section/37
+    metadata:
+      unit: /1
+      label: "Business tenancy compensation, 14 years' occupation or more"

@@ -1,0 +1,1337 @@
+description: "Charges for removing, storing and disposing of vehicles that the police, councils or other authorities remove."
+metadata:
+  label: "Vehicle removal, storage and disposal charges"
+# Three regimes. Police and statutory removals in England and Wales: SI 2008/2095 regs 4
+# to 6, amounts from 6 April 2023, by weight, position and condition. Council removals in
+# civil enforcement areas in England outside London: SI 2022/71 Sch 3, from 31 May 2022.
+# London boroughs: London Councils levels approved by the Mayor (MD3328), from 7 April
+# 2025. The penalty charge itself is in the parking rows. These are charges for a
+# service, so they count in firm_statutory_fees. Rows cover a firm based anywhere in the UK.
+police_removal_on_road_upright_undamaged_le_3_5t:
+  description: "The charge for a police or statutory removal of a vehicle on road upright undamaged up to 3.5 tonnes."
+  metadata:
+    label: "Police removal, on road upright undamaged up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road upright undamaged up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road upright undamaged up to 3.5 tonnes in force"
+  amount:
+    description: "Police removal, on road upright undamaged up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 192
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road upright undamaged up to 3.5 tonnes"
+police_removal_on_road_upright_undamaged_3_5_to_7_5t:
+  description: "The charge for a police or statutory removal of a vehicle on road upright undamaged 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police removal, on road upright undamaged 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road upright undamaged 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road upright undamaged 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police removal, on road upright undamaged 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 256
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road upright undamaged 3.5 to 7.5 tonnes"
+police_removal_on_road_upright_undamaged_7_5_to_18t:
+  description: "The charge for a police or statutory removal of a vehicle on road upright undamaged 7.5 to 18 tonnes."
+  metadata:
+    label: "Police removal, on road upright undamaged 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road upright undamaged 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road upright undamaged 7.5 to 18 tonnes in force"
+  amount:
+    description: "Police removal, on road upright undamaged 7.5 to 18 tonnes."
+    values:
+      2023-04-06:
+        value: 448
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road upright undamaged 7.5 to 18 tonnes"
+police_removal_on_road_upright_undamaged_over_18t:
+  description: "The charge for a police or statutory removal of a vehicle on road upright undamaged over 18 tonnes."
+  metadata:
+    label: "Police removal, on road upright undamaged over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road upright undamaged over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road upright undamaged over 18 tonnes in force"
+  amount:
+    description: "Police removal, on road upright undamaged over 18 tonnes."
+    values:
+      2023-04-06:
+        value: 448
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road upright undamaged over 18 tonnes"
+police_removal_on_road_overturned_or_damaged_le_3_5t:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged up to 3.5 tonnes."
+  metadata:
+    label: "Police removal, on road overturned or damaged up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged up to 3.5 tonnes in force"
+  amount:
+    description: "Police removal, on road overturned or damaged up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 320
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged up to 3.5 tonnes"
+police_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police removal, on road overturned or damaged 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police removal, on road overturned or damaged 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 832
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged 3.5 to 7.5 tonnes"
+police_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged 7.5 to 18 tonnes unladen."
+  metadata:
+    label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged 7.5 to 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, on road overturned or damaged 7.5 to 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 2561
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes unladen"
+police_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged 7.5 to 18 tonnes laden."
+  metadata:
+    label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged 7.5 to 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes laden in force"
+  amount:
+    description: "Police removal, on road overturned or damaged 7.5 to 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged 7.5 to 18 tonnes laden"
+police_removal_on_road_overturned_or_damaged_over_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged over 18 tonnes unladen."
+  metadata:
+    label: "Police removal, on road overturned or damaged over 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged over 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged over 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, on road overturned or damaged over 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged over 18 tonnes unladen"
+police_removal_on_road_overturned_or_damaged_over_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle on road overturned or damaged over 18 tonnes laden."
+  metadata:
+    label: "Police removal, on road overturned or damaged over 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, on road overturned or damaged over 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, on road overturned or damaged over 18 tonnes laden in force"
+  amount:
+    description: "Police removal, on road overturned or damaged over 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, on road overturned or damaged over 18 tonnes laden"
+police_removal_off_road_upright_undamaged_le_3_5t:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged up to 3.5 tonnes."
+  metadata:
+    label: "Police removal, off road upright undamaged up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged up to 3.5 tonnes in force"
+  amount:
+    description: "Police removal, off road upright undamaged up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 256
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged up to 3.5 tonnes"
+police_removal_off_road_upright_undamaged_3_5_to_7_5t:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police removal, off road upright undamaged 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police removal, off road upright undamaged 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 512
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged 3.5 to 7.5 tonnes"
+police_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged 7.5 to 18 tonnes unladen."
+  metadata:
+    label: "Police removal, off road upright undamaged 7.5 to 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged 7.5 to 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged 7.5 to 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, off road upright undamaged 7.5 to 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 1281
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged 7.5 to 18 tonnes unladen"
+police_removal_off_road_upright_undamaged_7_5_to_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged 7.5 to 18 tonnes laden."
+  metadata:
+    label: "Police removal, off road upright undamaged 7.5 to 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged 7.5 to 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged 7.5 to 18 tonnes laden in force"
+  amount:
+    description: "Police removal, off road upright undamaged 7.5 to 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 1921
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged 7.5 to 18 tonnes laden"
+police_removal_off_road_upright_undamaged_over_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged over 18 tonnes unladen."
+  metadata:
+    label: "Police removal, off road upright undamaged over 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged over 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged over 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, off road upright undamaged over 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 1921
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged over 18 tonnes unladen"
+police_removal_off_road_upright_undamaged_over_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle off road upright undamaged over 18 tonnes laden."
+  metadata:
+    label: "Police removal, off road upright undamaged over 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road upright undamaged over 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road upright undamaged over 18 tonnes laden in force"
+  amount:
+    description: "Police removal, off road upright undamaged over 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 2561
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road upright undamaged over 18 tonnes laden"
+police_removal_off_road_overturned_or_damaged_le_3_5t:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged up to 3.5 tonnes."
+  metadata:
+    label: "Police removal, off road overturned or damaged up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged up to 3.5 tonnes in force"
+  amount:
+    description: "Police removal, off road overturned or damaged up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 384
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged up to 3.5 tonnes"
+police_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police removal, off road overturned or damaged 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police removal, off road overturned or damaged 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 1089
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged 3.5 to 7.5 tonnes"
+police_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged 7.5 to 18 tonnes unladen."
+  metadata:
+    label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged 7.5 to 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, off road overturned or damaged 7.5 to 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes unladen"
+police_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged 7.5 to 18 tonnes laden."
+  metadata:
+    label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged 7.5 to 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes laden in force"
+  amount:
+    description: "Police removal, off road overturned or damaged 7.5 to 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged 7.5 to 18 tonnes laden"
+police_removal_off_road_overturned_or_damaged_over_18t_unladen:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged over 18 tonnes unladen."
+  metadata:
+    label: "Police removal, off road overturned or damaged over 18 tonnes unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged over 18 tonnes unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged over 18 tonnes unladen in force"
+  amount:
+    description: "Police removal, off road overturned or damaged over 18 tonnes unladen."
+    values:
+      2023-04-06:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged over 18 tonnes unladen"
+police_removal_off_road_overturned_or_damaged_over_18t_laden:
+  description: "The charge for a police or statutory removal of a vehicle off road overturned or damaged over 18 tonnes laden."
+  metadata:
+    label: "Police removal, off road overturned or damaged over 18 tonnes laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the police, off road overturned or damaged over 18 tonnes laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police removal, off road overturned or damaged over 18 tonnes laden in force"
+  amount:
+    description: "Police removal, off road overturned or damaged over 18 tonnes laden."
+    values:
+      2023-04-06:
+        value: 7684
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Police removal, off road overturned or damaged over 18 tonnes laden"
+police_storage_per_day_two_wheeled:
+  description: "The daily storage charge for a removed vehicle, two-wheeled."
+  metadata:
+    label: "Police storage, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Days of storage of removed vehicles, two-wheeled"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police storage, two-wheeled in force"
+  amount:
+    description: "Police storage, two-wheeled."
+    values:
+      2023-04-06:
+        value: 13
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 5 Table 2"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Police storage, two-wheeled"
+police_storage_per_day_le_3_5t:
+  description: "The daily storage charge for a removed vehicle, up to 3.5 tonnes."
+  metadata:
+    label: "Police storage, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Days of storage of removed vehicles, up to 3.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police storage, up to 3.5 tonnes in force"
+  amount:
+    description: "Police storage, up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 26
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 5 Table 2"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Police storage, up to 3.5 tonnes"
+police_storage_per_day_3_5_to_7_5t:
+  description: "The daily storage charge for a removed vehicle, 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police storage, 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Days of storage of removed vehicles, 3.5 to 7.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police storage, 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police storage, 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 32
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 5 Table 2"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Police storage, 3.5 to 7.5 tonnes"
+police_storage_per_day_7_5_to_18t:
+  description: "The daily storage charge for a removed vehicle, 7.5 to 18 tonnes."
+  metadata:
+    label: "Police storage, 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Days of storage of removed vehicles, 7.5 to 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police storage, 7.5 to 18 tonnes in force"
+  amount:
+    description: "Police storage, 7.5 to 18 tonnes."
+    values:
+      2023-04-06:
+        value: 38
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 5 Table 2"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Police storage, 7.5 to 18 tonnes"
+police_storage_per_day_over_18t:
+  description: "The daily storage charge for a removed vehicle, over 18 tonnes."
+  metadata:
+    label: "Police storage, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Days of storage of removed vehicles, over 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police storage, over 18 tonnes in force"
+  amount:
+    description: "Police storage, over 18 tonnes."
+    values:
+      2023-04-06:
+        value: 45
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 5 Table 2"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Police storage, over 18 tonnes"
+police_disposal_two_wheeled:
+  description: "The charge for disposing of a removed vehicle, two-wheeled."
+  metadata:
+    label: "Police disposal, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Removed vehicles disposed of, two-wheeled"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police disposal, two-wheeled in force"
+  amount:
+    description: "Police disposal, two-wheeled."
+    values:
+      2023-04-06:
+        value: 64
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 6 Table 3"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Police disposal, two-wheeled"
+police_disposal_le_3_5t:
+  description: "The charge for disposing of a removed vehicle, up to 3.5 tonnes."
+  metadata:
+    label: "Police disposal, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Removed vehicles disposed of, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police disposal, up to 3.5 tonnes in force"
+  amount:
+    description: "Police disposal, up to 3.5 tonnes."
+    values:
+      2023-04-06:
+        value: 96
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 6 Table 3"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Police disposal, up to 3.5 tonnes"
+police_disposal_3_5_to_7_5t:
+  description: "The charge for disposing of a removed vehicle, 3.5 to 7.5 tonnes."
+  metadata:
+    label: "Police disposal, 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Removed vehicles disposed of, 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police disposal, 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Police disposal, 3.5 to 7.5 tonnes."
+    values:
+      2023-04-06:
+        value: 128
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 6 Table 3"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Police disposal, 3.5 to 7.5 tonnes"
+police_disposal_7_5_to_18t:
+  description: "The charge for disposing of a removed vehicle, 7.5 to 18 tonnes."
+  metadata:
+    label: "Police disposal, 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Removed vehicles disposed of, 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police disposal, 7.5 to 18 tonnes in force"
+  amount:
+    description: "Police disposal, 7.5 to 18 tonnes."
+    values:
+      2023-04-06:
+        value: 160
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 6 Table 3"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Police disposal, 7.5 to 18 tonnes"
+police_disposal_over_18t:
+  description: "The charge for disposing of a removed vehicle, over 18 tonnes."
+  metadata:
+    label: "Police disposal, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The police or removal authority
+      nations: UK
+      units:
+        input:
+          label: "Removed vehicles disposed of, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Police disposal, over 18 tonnes in force"
+  amount:
+    description: "Police disposal, over 18 tonnes."
+    values:
+      2023-04-06:
+        value: 192
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331, reg 6 Table 3"
+              href: https://www.legislation.gov.uk/uksi/2008/2095/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Police disposal, over 18 tonnes"
+cpe_removal_outside_london:
+  description: "Council removal outside London (SI 2022/71 Sch 3)."
+  metadata:
+    label: "Council removal outside London"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Council removal outside London (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "Council removal outside London in force"
+  amount:
+    description: "Council removal outside London."
+    values:
+      2022-05-31:
+        value: 105
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Approved Devices, Charging Guidelines and General Provisions) (England) Regulations 2022 (SI 2022/71), Sch 3 Part 2"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Council removal outside London"
+cpe_storage_per_day_outside_london:
+  description: "Council storage outside London, per day (SI 2022/71 Sch 3)."
+  metadata:
+    label: "Council storage outside London, per day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Council storage outside London, per day (days)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "Council storage outside London, per day in force"
+  amount:
+    description: "Council storage outside London, per day."
+    values:
+      2022-05-31:
+        value: 12
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Approved Devices, Charging Guidelines and General Provisions) (England) Regulations 2022 (SI 2022/71), Sch 3 Part 2"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Council storage outside London, per day"
+cpe_disposal_outside_london:
+  description: "Council disposal outside London (SI 2022/71 Sch 3)."
+  metadata:
+    label: "Council disposal outside London"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Council disposal outside London (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "Council disposal outside London in force"
+  amount:
+    description: "Council disposal outside London."
+    values:
+      2022-05-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Approved Devices, Charging Guidelines and General Provisions) (England) Regulations 2022 (SI 2022/71), Sch 3 Part 2"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Council disposal outside London"
+cpe_immobilisation_release_outside_london:
+  description: "Council clamp release outside London (SI 2022/71 Sch 3)."
+  metadata:
+    label: "Council clamp release outside London"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The council
+      nations: UK
+      units:
+        input:
+          label: "Council clamp release outside London (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-05-31: true
+    metadata:
+      unit: bool
+      label: "Council clamp release outside London in force"
+  amount:
+    description: "Council clamp release outside London."
+    values:
+      2022-05-31:
+        value: 40
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Approved Devices, Charging Guidelines and General Provisions) (England) Regulations 2022 (SI 2022/71), Sch 3 Part 2"
+              href: https://www.legislation.gov.uk/uksi/2022/71/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Council clamp release outside London"
+london_release_from_pound:
+  description: "London release from the pound, at the London levels from 7 April 2025."
+  metadata:
+    label: "London release from the pound"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London release from the pound (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London release from the pound in force"
+  amount:
+    description: "London release from the pound."
+    values:
+      2025-04-07:
+        value: 280
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London release from the pound"
+london_storage_per_day:
+  description: "London storage, per day, at the London levels from 7 April 2025."
+  metadata:
+    label: "London storage, per day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London storage, per day (days)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London storage, per day in force"
+  amount:
+    description: "London storage, per day."
+    values:
+      2025-04-07:
+        value: 55
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London storage, per day"
+london_disposal:
+  description: "London disposal, at the London levels from 7 April 2025."
+  metadata:
+    label: "London disposal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London disposal (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London disposal in force"
+  amount:
+    description: "London disposal."
+    values:
+      2025-04-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London disposal"
+london_clamp_release:
+  description: "London clamp release, at the London levels from 7 April 2025."
+  metadata:
+    label: "London clamp release"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: The London borough council
+      nations: UK
+      units:
+        input:
+          label: "London clamp release (vehicles)"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "London clamp release in force"
+  amount:
+    description: "London clamp release."
+    values:
+      2025-04-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
+              href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
+    metadata:
+      unit: currency-GBP
+      label: "London clamp release"
