@@ -1,0 +1,1786 @@
+# Law checks for business rates in England: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# 50,999 x 0.499 (below 51,000: small)
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A1
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 50999
+  output:
+    firm_business_rates: 25448.5
+
+# 51,000 x 0.512
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A2
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates: 26112.0
+
+# 51,000 x 0.546
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A3
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates: 27846.0
+
+# 100,000 x 0.555
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A4
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates: 55500.0
+
+# 499,999 x 0.480
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A5
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 499999
+  output:
+    firm_business_rates: 239999.52
+
+# 500,000 x 0.508 (high-value at 500,000 and above)
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A6
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 500000
+  output:
+    firm_business_rates: 254000.0
+
+# RHL multipliers only below 500,000: 500,000 x 0.508
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A7
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 500000
+  output:
+    firm_business_rates: 254000.0
+
+# 499,999 x 0.430
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A8
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 499999
+  output:
+    firm_business_rates: 214999.57
+
+# 50,999 x 0.382; RHL relief ended 31.3.26
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A9
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 50999
+  output:
+    firm_business_rates: 19481.62
+
+# 51,000 x 0.430
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A10
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 51000
+  output:
+    firm_business_rates: 21930.0
+
+# 60,000 x 0.497 (announced)
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: "A11 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 60000
+  output:
+    firm_business_rates: 29820.0
+
+# 600,000 x 0.525 (announced)
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: "A12 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 600000
+  output:
+    firm_business_rates: 315000.0
+
+# 30,000 x 0.395 (announced)
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: "A13 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 30000
+  output:
+    firm_business_rates: 11850.0
+
+# BL=60,000 x 0.555=33,300 > NCA=60,000 x 0.49=29,400, no cap; pays supplement: 60,000 x (0.48+0.01)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: A14
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 60000
+    firm_rateable_value_march_2026: 60000
+  output:
+    firm_business_rates: 29400.0
+    firm_transitional_relief_supplement: 600
+
+# no property
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: A15
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 0
+  output:
+    firm_business_rates: 0.0
+
+# E=5,000,000: nil
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B1
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 12000
+  output:
+    firm_business_rates: 0.0
+
+# E=3000/1=3000; 12,001 x 0.499 / 3000
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 12001
+  output:
+    firm_business_rates: 2.0
+
+# E=2; 6,736.50/2
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B3
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates: 3368.25
+
+# E=1: no relief
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B4
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 15000
+  output:
+    firm_business_rates: 7485.0
+
+# above 15,000
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B5
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 15001
+  output:
+    firm_business_rates: 7485.5
+
+# E=3000/2995=1.00167 -> 1.002 (rounded; 1.001 if truncated gives 7,475.03); 7,482.505/1.002
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B6
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14995
+  output:
+    firm_business_rates: 7467.57
+
+# E=2 (2022/23 RHL guidance example 4)
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: B7
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates: 3368.25
+
+# 14,000 x 0.432=6,048; E=1.5
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B9
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+  output:
+    firm_business_rates: 4032.0
+
+# RHL full relief to 18,000 (announced)
+# Ref: BRIL 8/2026 Annex (announced; regulations not made)
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "B10 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 18000
+  output:
+    firm_business_rates: 0.0
+
+# 19,500 x 0.395=7,702.50; even taper 18,000-21,000: half
+# Ref: BRIL 8/2026 Annex (announced)
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "B11 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 19500
+  output:
+    firm_business_rates: 3851.25
+
+# 21,000 x 0.395, taper ends
+# Ref: BRIL 8/2026 Annex (announced)
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "B12 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 21000
+  output:
+    firm_business_rates: 8295.0
+
+# 13,500 x 0.447=6,034.50; E=2 (non-RHL keeps 12,000/15,000)
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B13
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates: 3017.25
+
+# non-RHL: no relief; 18,000 x 0.447
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: B14
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 18000
+  output:
+    firm_business_rates: 8046.0
+
+# main 14,000: 6,986/1.5=4,657.33; other 2,899 x 0.499=1,446.60 (no relief on it)
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 14000
+    firm_rateable_value: 16899
+  output:
+    firm_business_rates: 6103.93
+
+# other is 2,900 > 2,899: no relief; 16,900 x 0.499
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 14000
+    firm_rateable_value: 16900
+  output:
+    firm_business_rates: 8433.1
+
+# main nil; 2 x 2,899 x 0.499
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C3
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 11000
+    firm_second_largest_property_rateable_value: 2899
+    firm_rateable_value: 16798
+  output:
+    firm_business_rates: 2893.2
+
+# aggregate 19,999: main nil; 4 x 2,749 x 0.499
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C4
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 5
+    firm_largest_property_rateable_value: 9003
+    firm_second_largest_property_rateable_value: 2749
+    firm_rateable_value: 19999
+  output:
+    firm_business_rates: 5487.0
+
+# aggregate 20,000 > 19,999 outside London: no relief
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C5
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 5
+    firm_largest_property_rateable_value: 9004
+    firm_second_largest_property_rateable_value: 2749
+    firm_rateable_value: 20000
+  output:
+    firm_business_rates: 9980.0
+
+# London limit 27,999: main nil; 10,996 x 0.499
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C6
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_n_properties: 5
+    firm_largest_property_rateable_value: 9004
+    firm_second_largest_property_rateable_value: 2749
+    firm_rateable_value: 20000
+  output:
+    firm_business_rates: 5487.0
+
+# main 6,736.50/2=3,368.25; others 14,499 x 0.499=7,235.00
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C7
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_n_properties: 7
+    firm_largest_property_rateable_value: 13500
+    firm_second_largest_property_rateable_value: 2899
+    firm_rateable_value: 27999
+  output:
+    firm_business_rates: 10603.25
+
+# aggregate 28,000 > 27,999: no relief
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: C8
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_n_properties: 7
+    firm_largest_property_rateable_value: 13500
+    firm_second_largest_property_rateable_value: 2899
+    firm_rateable_value: 28000
+  output:
+    firm_business_rates: 13972.0
+
+# single 29,999 limit (announced): 6,034.50/2 + 14,499 x 0.447
+# Ref: BRIL 8/2026 Annex (announced)
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "C9 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 7
+    firm_largest_property_rateable_value: 13500
+    firm_second_largest_property_rateable_value: 2899
+    firm_rateable_value: 27999
+  output:
+    firm_business_rates: 9498.3
+
+# each property its own multiplier: 500,000 x 0.508 + 400,000 x 0.480
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: C10
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 500000
+    firm_second_largest_property_rateable_value: 300000
+    firm_rateable_value: 900000
+  output:
+    firm_business_rates: 446000.0
+
+# 600,000 x 0.508 + 40,000 x 0.382
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: C11
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 600000
+    firm_rateable_value: 640000
+  output:
+    firm_business_rates: 320080.0
+
+# gross 400,000 x 0.546=218,400; 75%=163,800 capped at 110,000
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C12
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_n_properties: 4
+    firm_largest_property_rateable_value: 100000
+    firm_second_largest_property_rateable_value: 100000
+    firm_rateable_value: 400000
+  output:
+    firm_business_rates: 108400.0
+
+# cap share 0.5: relief 55,000
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C13
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_n_properties: 4
+    firm_largest_property_rateable_value: 100000
+    firm_second_largest_property_rateable_value: 100000
+    firm_rateable_value: 400000
+    firm_retail_hospitality_leisure_cap_share: 0.5
+  output:
+    firm_business_rates: 163400.0
+
+# 146,328 x 0.25 (relief 109,746 under cap)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C14
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 268000
+  output:
+    firm_business_rates: 36582.0
+
+# 147,420 - 110,000 (75% = 110,565 capped)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C15
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 270000
+  output:
+    firm_business_rates: 37420.0
+
+# 55,500 x 0.6 (2025/26 guidance example 2)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C16
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates: 33300.0
+
+# 333,000 - 110,000 (40% = 133,200 capped)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C17
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 600000
+  output:
+    firm_business_rates: 223000.0
+
+# 19,960 x 0.25
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C19
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+  output:
+    firm_business_rates: 4990.0
+
+# 19,960/5=3,992; less 40% (2025/26 guidance example 3)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C21
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 2395.2
+
+# standard multiplier before April 2024: 20,480/5
+# Ref: LGFA 1988 s.43(5)-(6),(8B) (standard multiplier / 5 before April 2024); Sch 4ZA para 2 from April 2024
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+- name: D1
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 4096.0
+
+# 19,960/5
+# Ref: LGFA 1988 s.43(5)-(6),(8B) (standard multiplier / 5 before April 2024); Sch 4ZA para 2 from April 2024
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+- name: D2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 3992.0
+
+# charity calculation, not SBRR: 4,320/5
+# Ref: LGFA 1988 s.43(5)-(6),(8B) (standard multiplier / 5 before April 2024); Sch 4ZA para 2 from April 2024
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+- name: D3
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 10000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 864.0
+
+# no cap (BL 333,000 > NCA); reg 16: 600,000 x (0.508+0.01)/5
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: D4
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 600000
+    firm_is_charity: true
+    firm_rateable_value_march_2026: 600000
+  output:
+    firm_business_rates: 62160.0
+
+# RV < 2,900 exempt
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E1
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 2899
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 0.0
+
+# 2,900 x 0.499, exemption used up
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 2900
+    firm_months_empty: 3
+  output:
+    firm_business_rates: 1447.1
+
+# unoccupied paid the standard multiplier before April 2024 (s.45(4))
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E3
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 40000
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 20480.0
+
+# 6 months used up
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E6
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 40000
+    firm_months_empty: 6
+    firm_is_industrial_property: true
+  output:
+    firm_business_rates: 19960.0
+
+# 3 months used up
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E7
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 40000
+    firm_months_empty: 3
+  output:
+    firm_business_rates: 19960.0
+
+# no SBRR for unoccupied property
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E8
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 10000
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 4990.0
+
+# RHL multiplier needs occupation (SI 2025/1093): 40,000 x 0.432
+# Ref: LGFA 1988 Sch 4ZA para 10 / s.43(4A) pre-2024; multipliers: BRIL 5/2025 (2026-27), BRIL 8/2026 (2027-28, announced), RHL guidance examples (0.499/0.512, 0.499/0.555), film studio guidance Annex A (0.546 in 2024-25)
+# URL: https://www.legislation.gov.uk/uksi/2025/1093/made
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+# URL: https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
+- name: E9
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 17280.0
+
+# 2,899 one exempt; 10,000 x 0.499
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: E10
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 10000
+    firm_rateable_value: 12899
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 4990.0
+
+# BL=9,980; x1.15 (medium); NCA 14,970
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F1
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates: 11477.0
+
+# BL=11,477 x 1.25; NCA 14,970
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F2
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates: 14346.25
+
+# BL=14,346.25 x 1.40=20,084.75 > NCA: no cap
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F3
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2023: 20000
+  output:
+    firm_business_rates: 14970.0
+
+# small band (<=20,000): 7,984 x 1.05
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F4
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2023: 16000
+  output:
+    firm_business_rates: 8383.2
+
+# medium band: 7,984 x 1.15 (NCA 9,980.50)
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F5
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20001
+    firm_rateable_value_march_2023: 16000
+  output:
+    firm_business_rates: 9181.6
+
+# London small band (<=28,000): 10,978 x 1.05
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F6
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_rateable_value: 28000
+    firm_rateable_value_march_2023: 22000
+  output:
+    firm_business_rates: 11526.9
+
+# London medium: 10,978 x 1.15
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F7
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_rateable_value: 28001
+    firm_rateable_value_march_2023: 22000
+  output:
+    firm_business_rates: 12624.7
+
+# 29,940 x 1.15=34,431 + U 0.013 x 100,000
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F8
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100000
+    firm_rateable_value_march_2023: 60000
+  output:
+    firm_business_rates: 35731.0
+
+# large band: 29,940 x 1.30=38,922 + 1,300.01
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F9
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100001
+    firm_rateable_value_march_2023: 60000
+  output:
+    firm_business_rates: 40222.01
+
+# 374,250 x 1.3 + 26,000 (film studio guidance example 2)
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F10
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 750000
+  output:
+    firm_business_rates: 512525.0
+
+# 486,525 x 1.4 + 0.047 x 2m (example 2)
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F11
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 750000
+  output:
+    firm_business_rates: 775135.0
+
+# capped at 60% of 1,092,000 (example 2)
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: F12
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 750000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 655200.0
+
+# 324,350 x 1.4 + 94,000 < 655,200: no film relief (example 1)
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: F13
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 500000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 548090.0
+
+# BL x AF=681,135 x 1.55=1,055,759 > NCA 998,000: reg 12 off; 2m x 0.555
+# Ref: SI 2022/1403 regs 7-12: NCA=A x D; BL=Y x 0.499; AF=X.Q/100, Q=1; bill=BL x AF + U, U=(B-D) x RV where standard multiplier applies; applies only if NCA > BL x AF
+# URL: https://www.legislation.gov.uk/uksi/2022/1403/made
+- name: F14
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 750000
+  output:
+    firm_business_rates: 1110000.0
+
+# 60% of 1,110,000
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: F15
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2023: 750000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 666000.0
+
+# film relief starts 2024-25
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: F16
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 1024000.0
+
+# 2023 SSB guidance para 14 example: 6,986 -> TR 1,572 -> SBRR 1,048 -> SSB 600
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F17
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_business_rates: 600.0
+
+# SSB 1,200 not below non-scheme bill 1,497 x 1.05 x 1.10 / 1.5 = 1,152.69: leaves scheme
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F18
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_business_rates: 1152.69
+
+# out of SSB for good; 1,729.035 x 1.25 / 1.5
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F19
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_business_rates: 1440.86
+
+# 600 less 75% RHL relief (RHL after SSB)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: F20
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_business_rates: 150.0
+
+# 2022-23 bill 6,487/3=2,162.33; +600 (non-scheme: 6,811.35/1.5=4,540.90)
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F21
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 13000
+  output:
+    firm_business_rates: 2762.33
+
+# 2,162.33 + 1,800 (non-scheme 6,986/1.5=4,657.33)
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F22
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2023: 13000
+  output:
+    firm_business_rates: 3962.33
+
+# lost 100% SBRR: 0 + 2 x 600 (non-scheme 6,916.14)
+# Ref: 2023 SSB guidance paras 9, 14, 27, 32: bill = 2022-23 bill after SBRR + 600 per year; ends for good when not below the non-scheme bill
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2023-supporting-small-business-relief-local-authority-guidance
+- name: F23
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2023: 12000
+  output:
+    firm_business_rates: 1200.0
+
+# BL=20,000 x 0.499=9,980; x1.15; NCA=30,000 x 0.442=13,260
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G1
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates: 11477.0
+
+# small band: 7,984 x 1.05 (NCA 8,840)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2026: 16000
+  output:
+    firm_business_rates: 8383.2
+
+# medium band: 7,984 x 1.15=9,181.60 > NCA 8,840.44: no cap, pays 20,001 x 0.442
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G3
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20001
+    firm_rateable_value_march_2026: 16000
+  output:
+    firm_business_rates: 8840.44
+
+# London small: 10,978 x 1.05
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G4
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_rateable_value: 28000
+    firm_rateable_value_march_2026: 22000
+  output:
+    firm_business_rates: 11526.9
+
+# London medium: 12,624.70 > NCA: 28,001 x 0.442
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G5
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_rateable_value: 28001
+    firm_rateable_value_march_2026: 22000
+  output:
+    firm_business_rates: 12376.44
+
+# BL=60,000 x 0.555=33,300 x 1.15
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G6
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100000
+    firm_rateable_value_march_2026: 60000
+  output:
+    firm_business_rates: 38295.0
+
+# large: 33,300 x 1.30 (NCA 49,000.49)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G7
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100001
+    firm_rateable_value_march_2026: 60000
+  output:
+    firm_business_rates: 43290.0
+
+# BL=111,000 x 1.30; NCA=600,000 x 0.518
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G8
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 600000
+    firm_rateable_value_march_2026: 200000
+  output:
+    firm_business_rates: 144300.0
+
+# BL=144,300; AF=1.25 x Q, Q=0.447/0.432=1.035; NCA about 321,000
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS); BRIL 8/2026 for 2027-28 multipliers
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: G9
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 600000
+    firm_rateable_value_march_2026: 200000
+  output:
+    firm_business_rates: 186688.13
+
+# BL x AF=11,477 x 1.29375=14,848 > NCA (13,260 x P): cap over; 30,000 x (0.447+0.01 supplement, announced)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS); BRIL 8/2026 (supplement extended, announced)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "G10 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 30000
+    firm_rateable_value_march_2026: 20000
+  output:
+    firm_business_rates: 13710.0
+
+# BL26=7,534.90; x1.05=7,911.645; x(1.10 x 1.035)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: G11
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2026: 15100
+  output:
+    firm_business_rates: 9007.41
+
+# 2026 SSB guidance para 15 example: 6,188 -> 1,572 -> 1,048 -> 800
+# Ref: 2026 SSB guidance paras 8, 10, 15, 32-43: bill = greater of BL x AF and BL + 800, BL = 2025-26 bill after SBRR / 40% RHL relief; no supplement
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+- name: G12
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2026: 3000
+  output:
+    firm_business_rates: 800.0
+
+# 2025-26 bill after 40% RHL relief 11,976; greater of x1.15 and +800 (non-scheme 40,000 x 0.392=15,680)
+# Ref: 2026 SSB guidance paras 8, 10, 15, 32-43: bill = greater of BL x AF and BL + 800, BL = 2025-26 bill after SBRR / 40% RHL relief; no supplement
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+- name: G13
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_rateable_value_march_2026: 40000
+  output:
+    firm_business_rates: 13772.4
+
+# 13,772.40 less 15% pubs relief
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: G14
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 40000
+    firm_rateable_value_march_2026: 40000
+  output:
+    firm_business_rates: 11706.54
+
+# SSB BL=24,950 x 0.6=14,970; x1.15 (TR alone 28,692.50)
+# Ref: 2026 SSB guidance paras 8, 10, 15, 32-43: bill = greater of BL x AF and BL + 800, BL = 2025-26 bill after SBRR / 40% RHL relief; no supplement
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+- name: G15
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 80000
+    firm_rateable_value_march_2026: 50000
+  output:
+    firm_business_rates: 17215.5
+
+# RHL in SSB 2027-28: BL x AF, X=100, Q=1.035: 13,772.40 x 1.035 (announced)
+# Ref: BRIL 8/2026 Annex (announced)
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+- name: "G16 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_rateable_value_march_2026: 40000
+  output:
+    firm_business_rates: 14254.43
+
+# 60,000 x 0.430=25,800 less 15%
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: H1
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 60000
+  output:
+    firm_business_rates: 21930.0
+
+# SSB: BL=33,300 x 0.6=19,980; x1.15=22,977; less 15%
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: H2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 60000
+    firm_rateable_value_march_2026: 60000
+  output:
+    firm_business_rates: 19530.45
+
+# 60,000 x 0.445=26,700 less 35% (announced)
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: "H3 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 60000
+  output:
+    firm_business_rates: 17355.0
+
+# LMV at 1m keeps 15%: 525,000 x 0.85
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: "H4 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_is_live_music_venue: true
+    firm_rateable_value: 1000000
+  output:
+    firm_business_rates: 446250.0
+
+# below 1m: 524,999.48 x 0.65
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: "H5 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_is_live_music_venue: true
+    firm_rateable_value: 999999
+  output:
+    firm_business_rates: 341249.66
+
+# pub of any size 35%
+# Ref: Pubs and live music venues relief guidance paras 4, 17, 22-23 (15% of bill after other reliefs, 2026-27); BRIL 8/2026 (35% in 2027-28 and 2028-29; LMV RV >= 1m stays 15%) announced
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/guidance/business-rates-pubs-and-live-music-venues-relief-local-authority-guidance
+- name: "H6 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 1000000
+  output:
+    firm_business_rates: 341250.0
+
+# no pubs relief before 2026-27; 33,300 less 40% RHL
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: H7
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_is_pub_or_live_music_venue: true
+    firm_rateable_value: 60000
+  output:
+    firm_business_rates: 19980.0
+
+# 60% of reg 16 amount 2m x 0.518
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: I1
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_rateable_value_march_2026: 2000000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 621600.0
+
+# new studio, no supplement: 60% of 2m x 0.508
+# Ref: Film studio relief guidance paras 8, 12-14 and Annex A: bill capped at 60% of para 1 amount (reg 16 amount in 2026-27), 2024-25 to 2033-34
+# URL: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance
+- name: I2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 2000000
+    firm_is_film_studio: true
+  output:
+    firm_business_rates: 609600.0
+
+# (300,000 x 0.555 + 30,000 x 0.499)/5
+# Ref: LGFA 1988 s.43(5)-(6),(8B) (standard multiplier / 5 before April 2024); Sch 4ZA para 2 from April 2024
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+# URL: https://www.legislation.gov.uk/ukpga/1988/41/section/43/2023-04-01
+- name: J2
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: LONDON
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 300000
+    firm_rateable_value: 330000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 36294.0
+
+# 100% SBRR whatever the 2028-29 multiplier (not yet set)
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: J3
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 9000
+  output:
+    firm_business_rates: 0.0
+
+# no cap (BL 138,750 > NCA); 250,000 x 0.49
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: J4
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 250000
+    firm_rateable_value_march_2026: 250000
+    firm_months_empty: 6
+    firm_is_industrial_property: true
+  output:
+    firm_business_rates: 122500.0
+
+# 60,000 x 0.546 + 40,000 x 0.499=52,720; no SBRR; less 75%
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: J5
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 60000
+    firm_second_largest_property_rateable_value: 30000
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates: 13180.0
+
+# NCA=BL: no cap; 22,455 x 0.25
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: J6
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 45000
+    firm_rateable_value_march_2023: 45000
+  output:
+    firm_business_rates: 5613.75
+
+# each property capped on its own (old values 80,000 and 20,000): 44,400 x 1.30=57,720 (NCA 58,800) + 9,980 x 1.15=11,477 (NCA 13,260)
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: K1
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 120000
+    firm_rateable_value: 150000
+    firm_rateable_value_march_2026: 100000
+  output:
+    firm_business_rates: 69197.0
+
+# reg 12(4): (24,950 x 1.15)/5
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: K2
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 100000
+    firm_rateable_value_march_2026: 50000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 5738.5
+
+# cap applies to unoccupied property too (reg 12(8), SSB guidance example 2): 24,950 x 1.15
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: K3
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 100000
+    firm_rateable_value_march_2026: 50000
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 28692.5
+
+# was in 2023 SSB (2025-26 bill 1,800): greater of 1,800 x 1.05 and 1,800 + 800; non-scheme 8,840
+# Ref: 2026 SSB guidance paras 8, 10, 15, 32-43: bill = greater of BL x AF and BL + 800, BL = 2025-26 bill after SBRR / 40% RHL relief; no supplement
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+- name: K4
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2026: 20000
+    firm_rateable_value_march_2023: 12000
+  output:
+    firm_business_rates: 2600.0
+
+# 2023 SSB entrants get a further year (BRIL 8/2026, announced): greater of 2,600 x 1.10 x 1.035 and 2,600 + 800
+# Ref: 2026 SSB guidance paras 8, 10, 15, 32-43: bill = greater of BL x AF and BL + 800, BL = 2025-26 bill after SBRR / 40% RHL relief; no supplement
+# URL: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+# URL: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+- name: "K5 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2026: 20000
+    firm_rateable_value_march_2023: 12000
+  output:
+    firm_business_rates: 3400.0
+
+# 2023 SSB bill 1,800 less 40% RHL relief
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: K6
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 20000
+    firm_rateable_value_march_2023: 12000
+  output:
+    firm_business_rates: 1080.0
+
+# exempt below 2,900; nothing for the supplement to bite on
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+- name: K7
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 2899
+    firm_rateable_value_march_2026: 2899
+    firm_months_empty: 12
+  output:
+    firm_business_rates: 0.0
+
+# 100% SBRR (E=5,000,000)
+# Ref: SI 2023/1250 regs 2-3 (E=5,000,000 to 12,000; E=3000/(A-12000) to 15,000, 3 d.p.); SI 2017/102 before April 2024
+# URL: https://www.legislation.gov.uk/uksi/2023/1250/made
+- name: K8
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 10000
+    firm_rateable_value_march_2026: 10000
+  output:
+    firm_business_rates: 0.0
+
+# no cap (BL 6,986 > NCA 6,188); reg 16 then SBRR: 14,000 x 0.442 / 1.5; bill fell so no SSB
+# Ref: SI 2026/81 regs 7-12, 16: NCA=A x (M+0.01); BL=Y x M(31.3.26); AF=X.Q/100; bill=BL x AF if NCA > BL x AF, else A x (M+RS)
+# URL: https://www.legislation.gov.uk/uksi/2026/81/made
+- name: K9
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_rateable_value: 14000
+    firm_rateable_value_march_2026: 14000
+  output:
+    firm_business_rates: 4125.33
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 3,368.25 less 50% RHL relief (guidance example 4)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: B8
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates: 1684.13
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 51,200 x 0.5 (2022/23 guidance example 2)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C18
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates: 25600.0
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 40,000 x 0.512 / 5 = 4,096; 50% RHL on the rest (guidance example 3)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C20
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 2048.0
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 38,400 x 0.5; relief 19,200 under 27,500
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: J1
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 75000
+    firm_retail_hospitality_leisure_cap_share: 0.25
+  output:
+    firm_business_rates: 19200.0

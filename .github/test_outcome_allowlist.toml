@@ -108,3 +108,99 @@ nodeid = "policyengine_uk/tests/test_state_pension_dataset_years.py::test_earlie
 outcome = "xfailed"
 reason = "^E15: loading an earlier whole-year input moves the frame's data year"
 why = "An earlier whole-year input moves the data year and changes the pension on frame reload (#3078)."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F1-*]"
+outcome = "xfailed"
+reason = '^F1: '
+why = "Audit finding F1, ruled a close call and accepted: the model follows HMRC's manual; docs/book/usage/firms.md (Patent Box) gives both readings. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F2-*]"
+outcome = "xfailed"
+reason = '^F2: '
+why = "Audit finding F2, accepted: firm NI follows household NI, which has the same departure (issue #1807)."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F3-*]"
+outcome = "xfailed"
+reason = '^F3: '
+why = "Audit finding F3, accepted and documented in firms.md; no effect at the default inputs. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F6-*]"
+outcome = "xfailed"
+reason = '^F6: '
+why = "Audit finding F6, documented in the firm_vat_voluntarily_registered docstring; the verifier also allows a reading (para 9(b), para 10) under which the model is right. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F9-*]"
+outcome = "xfailed"
+reason = '^F9: '
+why = "Audit finding F9, accepted: the early years of the creative reliefs are outside the decided scope. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]CA-FYA-*]"
+outcome = "xfailed"
+reason = '^CA\-FYA: '
+why = "Simplification on the audit's interface sheet; not yet stated in the model's docs. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]CA-AIA-*]"
+outcome = "xfailed"
+reason = '^CA\-AIA: '
+why = "Documented simplification in firm_aia_main_pool_new and firm_aia_special_rate_new (\"This is a fixed order\"). No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]NI-TERM-*]"
+outcome = "xfailed"
+reason = '^NI\-TERM: '
+why = "Documented aggregate input: firm_termination_award_class_1a_ni nets the threshold. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]NI-OFFPAYROLL-*]"
+outcome = "xfailed"
+reason = '^NI\-OFFPAYROLL: '
+why = "Documented aggregate input: firm_off_payroll_employer_ni nets the threshold. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]NI-AE-*]"
+outcome = "xfailed"
+reason = '^NI\-AE: '
+why = "Documented: firm_auto_enrolment_qualifying_earnings applies the trigger only with a pay split. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]FP-MIXED-*]"
+outcome = "xfailed"
+reason = '^FP\-MIXED: '
+why = "Documented simplification in the special tax site variables. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]FP-MONTHLY-*]"
+outcome = "xfailed"
+reason = '^FP\-MONTHLY: '
+why = "Residual of the F4 fix, up to 8 pounds of zero-rated earnings per employee-year (documented in firm_special_tax_site_zero_rated_earnings); not ruled on. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]FP-ANNUAL-*]"
+outcome = "xfailed"
+reason = '^FP\-ANNUAL: '
+why = "Documented annual-threshold simplification (firm_class_1_earnings_above_secondary_threshold). No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]RATES-EMPTY-*]"
+outcome = "xfailed"
+reason = '^RATES\-EMPTY: '
+why = "Documented simplification (firm_empty_property_rates_exemption counts months over 12); under 0.2% of the bill in the two cases. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]RATES-WALES-RHL-*]"
+outcome = "xfailed"
+reason = '^RATES\-WALES\-RHL: '
+why = "Documented as not modelled in Wales. No issue open."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]VAT-FRS-*]"
+outcome = "xfailed"
+reason = '^VAT\-FRS: '
+why = "Documented proxy in firms.md (VAT flat rate scheme membership). No issue open."

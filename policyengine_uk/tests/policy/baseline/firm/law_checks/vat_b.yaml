@@ -1,0 +1,1081 @@
+# Law checks for VAT: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# taxable 90,000 > 85,000 registered; output 60,000x20% + 20,000x5% = 13,000; less input 5,000 = 8,000
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1; VATA 1994 s.2(1) 20% https://www.legislation.gov.uk/ukpga/1994/23/section/2 , s.29A(1) 5% https://www.legislation.gov.uk/ukpga/1994/23/section/29A , s.30 zero
+- name: "R1 mixed rates just over 85k"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 90000
+    firm_standard_rated_supplies: 60_000
+    firm_reduced_rated_supplies: 20_000
+    firm_zero_rated_supplies: 10_000
+    firm_input_vat: 5_000
+  output:
+    firm_output_vat: 13_000
+    firm_vat: 8_000
+
+- name: "R1 mixed rates just over 85k, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_turnover: 90000
+    firm_standard_rated_supplies: 60_000
+    firm_reduced_rated_supplies: 20_000
+    firm_zero_rated_supplies: 10_000
+    firm_input_vat: 5_000
+  output:
+    firm_vat_registered: true
+
+# 85,000 has not exceeded 85,000: not registered, 0
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R2 zero-rated at 85,000"
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 85000
+    firm_zero_rated_supplies: 85_000
+    firm_input_vat: 3_000
+  output:
+    firm_vat: 0
+
+- name: "R2 zero-rated at 85,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_turnover: 85000
+    firm_zero_rated_supplies: 85_000
+    firm_input_vat: 3_000
+  output:
+    firm_vat_registered: false
+
+# registered; output 0; repayment of input 3,000
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R3 zero-rated at 85,001"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 85001
+    firm_zero_rated_supplies: 85_001
+    firm_input_vat: 3_000
+  output:
+    firm_output_vat: 0
+    firm_vat: -3_000
+
+- name: "R3 zero-rated at 85,001, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_turnover: 85001
+    firm_zero_rated_supplies: 85_001
+    firm_input_vat: 3_000
+  output:
+    firm_vat_registered: true
+
+# limit is 90,000 from 1 Apr 2024: not registered
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R4 85,001 in 2024-25"
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 85001
+    firm_standard_rated_supplies: 85_001
+  output:
+    firm_vat: 0
+
+- name: "R4 85,001 in 2024-25, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 85001
+    firm_standard_rated_supplies: 85_001
+  output:
+    firm_vat_registered: false
+
+# 90,000 has not exceeded 90,000
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R5 90,000 in 2024-25"
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 90000
+    firm_standard_rated_supplies: 90_000
+  output:
+    firm_vat: 0
+
+- name: "R5 90,000 in 2024-25, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 90000
+    firm_standard_rated_supplies: 90_000
+  output:
+    firm_vat_registered: false
+
+# 90,001 x 20% = 18,000.20
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R6 90,001 in 2024-25"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 90001
+    firm_standard_rated_supplies: 90_001
+  output:
+    firm_vat: 18000.2
+
+- name: "R6 90,001 in 2024-25, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 90001
+    firm_standard_rated_supplies: 90_001
+  output:
+    firm_vat_registered: true
+
+# only taxable supplies count to the limit: 50,000 <= 90,000, not registered
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R7 mostly exempt, taxable 50,000"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 550000
+    firm_standard_rated_supplies: 50_000
+    firm_exempt_supplies: 500_000
+    firm_input_vat: 20_000
+  output:
+    firm_vat: 0
+
+- name: "R7 mostly exempt, taxable 50,000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_turnover: 550000
+    firm_standard_rated_supplies: 50_000
+    firm_exempt_supplies: 500_000
+    firm_input_vat: 20_000
+  output:
+    firm_vat_registered: false
+
+# 6,000 + 500 - 9,000 = -2,500
+# ref: VATA 1994 s.2(1) 20% https://www.legislation.gov.uk/ukpga/1994/23/section/2 , s.29A(1) 5% https://www.legislation.gov.uk/ukpga/1994/23/section/29A , s.30 zero; Sch 1 para 9
+- name: "R8 voluntary, repayment"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 40000
+    firm_standard_rated_supplies: 30_000
+    firm_reduced_rated_supplies: 10_000
+    firm_input_vat: 9_000
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_output_vat: 6_500
+    firm_vat: -2_500
+
+- name: "R8 voluntary, repayment, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_turnover: 40000
+    firm_standard_rated_supplies: 30_000
+    firm_reduced_rated_supplies: 10_000
+    firm_input_vat: 9_000
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat_registered: true
+
+# 200,000 x 5% = 10,000; - 25,000 = -15,000 (limit 90,000: no change enacted or announced for 2028-29)
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1; VATA 1994 s.2(1) 20% https://www.legislation.gov.uk/ukpga/1994/23/section/2 , s.29A(1) 5% https://www.legislation.gov.uk/ukpga/1994/23/section/29A , s.30 zero
+- name: "R9 reduced-rated only (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 200000
+    firm_reduced_rated_supplies: 200_000
+    firm_input_vat: 25_000
+  output:
+    firm_output_vat: 10_000
+    firm_vat: -15_000
+
+- name: "R9 reduced-rated only (announced, not enacted), flags and rates, no margin"
+  period: 2028
+  input:
+    firm_turnover: 200000
+    firm_reduced_rated_supplies: 200_000
+    firm_input_vat: 25_000
+  output:
+    firm_vat_registered: true
+
+# not exceeded
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R10 85,000 in 2022-23"
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 85000
+    firm_standard_rated_supplies: 85_000
+  output:
+    firm_vat: 0
+
+- name: "R10 85,000 in 2022-23, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_turnover: 85000
+    firm_standard_rated_supplies: 85_000
+  output:
+    firm_vat_registered: false
+
+# 17,000.20 - 1,000
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R11 85,001 in 2023-24"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 85001
+    firm_standard_rated_supplies: 85_001
+    firm_input_vat: 1_000
+  output:
+    firm_vat: 16000.2
+
+- name: "R11 85,001 in 2023-24, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_turnover: 85001
+    firm_standard_rated_supplies: 85_001
+    firm_input_vat: 1_000
+  output:
+    firm_vat_registered: true
+
+# taxable 90,001 > 90,000; 40,001 x 5% = 2,000.05 - 500
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "R12 90,001 zero+reduced 2027"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 90001
+    firm_reduced_rated_supplies: 40_001
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 500
+  output:
+    firm_vat: 1500.05
+
+- name: "R12 90,001 zero+reduced 2027, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_turnover: 90001
+    firm_reduced_rated_supplies: 40_001
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 500
+  output:
+    firm_vat_registered: true
+
+# taxable 100,000 <= 150,000 eligible; turnover incl VAT 120,000 x 12% (any other activity) = 14,400; input VAT not deducted
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F1 FRS default sector 12%"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 100000
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 8_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_turnover: 120_000
+    firm_vat: 14_400
+
+- name: "F1 FRS default sector 12%, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_turnover: 100000
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 8_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat_registered: true
+    firm_flat_rate_scheme_eligible: true
+
+# 120,000 x 16.5% = 19,800
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F2 FRS limited cost trader"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 100000
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 8_000
+    firm_uses_flat_rate_scheme: true
+    firm_is_limited_cost_trader: true
+  output:
+    firm_vat: 19_800
+
+# taxable 130,000 eligible; 96,000 + 21,000 + 30,000 + 10,000 = 157,000; x 4% = 6,280
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F3 FRS mix of all four supply types, food retail 4%"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 140000
+    firm_standard_rated_supplies: 80_000
+    firm_reduced_rated_supplies: 20_000
+    firm_zero_rated_supplies: 30_000
+    firm_exempt_supplies: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_sector_percentage: 0.04
+  output:
+    firm_flat_rate_turnover: 157_000
+    firm_vat: 6_280
+
+- name: "F3 FRS mix of all four supply types, food retail 4%, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_turnover: 140000
+    firm_standard_rated_supplies: 80_000
+    firm_reduced_rated_supplies: 20_000
+    firm_zero_rated_supplies: 30_000
+    firm_exempt_supplies: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_sector_percentage: 0.04
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# 157,000 x 16.5% = 25,905 (reg 55KA reads the table figure as 16.5)
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F3b same, limited cost trader overrides 4%"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 140000
+    firm_standard_rated_supplies: 80_000
+    firm_reduced_rated_supplies: 20_000
+    firm_zero_rated_supplies: 30_000
+    firm_exempt_supplies: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_sector_percentage: 0.04
+    firm_is_limited_cost_trader: true
+  output:
+    firm_vat: 25_905
+
+# 150,000 does not exceed 150,000; 180,000 x 12% = 21,600
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F4 joining at 150,000"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 150000
+    firm_standard_rated_supplies: 150_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat: 21_600
+
+- name: "F4 joining at 150,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 150000
+    firm_standard_rated_supplies: 150_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# not eligible: normal accounting 30,000.20 - 10,000
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F5 joining at 150,001"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 150001
+    firm_standard_rated_supplies: 150_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat: 20000.2
+
+- name: "F5 joining at 150,001, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 150001
+    firm_standard_rated_supplies: 150_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false
+
+# taxable 150,001 > 150,000; normal 20,000 - 4,000
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F6 joining, zero-rated counts: 150,001"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 150001
+    firm_standard_rated_supplies: 100_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 4_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat: 16_000
+
+- name: "F6 joining, zero-rated counts: 150,001, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_turnover: 150001
+    firm_standard_rated_supplies: 100_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 4_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false
+
+# joining test is on taxable supplies only (100,000); the old total-income limb 55L(1)(a)(ii) is omitted. 120,000 + 200,000 = 320,000 x 12% = 38,400
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F7 joiner with large exempt income"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 200_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_turnover: 320_000
+    firm_vat: 38_400
+
+- name: "F7 joiner with large exempt income, flags and rates, no margin"
+  period: 2027
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 200_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# 168,000 + 50,000 = 218,000 x 12%
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F7b joiner taxable 140,000 + exempt 50,000"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 190000
+    firm_standard_rated_supplies: 140_000
+    firm_exempt_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_turnover: 218_000
+    firm_vat: 26_160
+
+- name: "F7b joiner taxable 140,000 + exempt 50,000, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_turnover: 190000
+    firm_standard_rated_supplies: 140_000
+    firm_exempt_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# income incl VAT 180,000 + 50,000 = 230,000, not more than 230,000: stays; x 12% = 27,600
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F8 continuing member at 230,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 200000
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_flat_rate_turnover: 230_000
+    firm_vat: 27_600
+
+- name: "F8 continuing member at 230,000, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_turnover: 200000
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# 229,999 x 12%
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F10 continuing member at 229,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 199999
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 49_999
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_vat: 27599.88
+
+- name: "F10 continuing member at 229,999, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_turnover: 199999
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 49_999
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# taxable 200,000 > 150,000: cannot join; 30,000 - 10,000
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F11 same as F8 but joining"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 200000
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat: 20_000
+
+- name: "F11 same as F8 but joining, flags and rates, no margin"
+  period: 2026
+  input:
+    firm_turnover: 200000
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_000
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false
+
+# 50,000 <= 85,000 and not voluntary: no VAT
+# ref: VATA 1994 Sch 1 para 1(1)(a) (taxable supplies 'has exceeded' the limit: 85,000 to 31 Mar 2024; 90,000 from 1 Apr 2024, SI 2024/307) https://www.legislation.gov.uk/ukpga/1994/23/schedule/1/paragraph/1
+- name: "F13 FRS elected but not registered"
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 50000
+    firm_standard_rated_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat: 0
+
+- name: "F13 FRS elected but not registered, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_turnover: 50000
+    firm_standard_rated_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_vat_registered: false
+
+# 60,000 x 12%
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F14 FRS, voluntary registration"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 50000
+    firm_standard_rated_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat: 7_200
+
+- name: "F14 FRS, voluntary registration, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_turnover: 50000
+    firm_standard_rated_supplies: 50_000
+    firm_uses_flat_rate_scheme: true
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat_registered: true
+
+# 144,000 x 12.5% (temporary 8.5% ended 31 Mar 2022)
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA; https://www.gov.uk/vat-flat-rate-scheme/how-much-you-pay
+- name: "F15 catering 12.5% from 1 Apr 2022 (supplied)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 120000
+    firm_standard_rated_supplies: 120_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_sector_percentage: 0.125
+  output:
+    firm_vat: 18_000
+
+# model default sector = 12%: 14,400
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+# note: documented default: the sheet says the sector percentage defaults to 12% and must be supplied
+# strict law for an accountant: 14.5% x 120,000 = 17,400
+- name: "F16 accountant (SIC M), sector not supplied"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 100000
+    firm_standard_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+    firm_sic_section: M
+  output:
+    firm_vat: 14_400
+
+# reg 55JB: table percentage less 1 in the first year of registration: 72,000 x 11% = 7,920. No input for the first year exists, so the percentage is supplied.
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+# note: first-year discount documented as not modelled; without the override the model would give 12% = 8,640
+- name: "F17 first-year discount via override 11%"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 60000
+    firm_standard_rated_supplies: 60_000
+    firm_uses_flat_rate_scheme: true
+    firm_vat_voluntarily_registered: true
+    firm_flat_rate_percentage: 0.11
+  output:
+    firm_vat: 7_920
+
+# 105,000 x 12% = 12,600
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F18 FRS reduced-rated only"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 100000
+    firm_reduced_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_turnover: 105_000
+    firm_vat: 12_600
+
+# 192,000 <= 230,000 stays; x 12%
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "F19 continuing member, taxable 160,000, income 192,000"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 160000
+    firm_standard_rated_supplies: 160_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_input_vat: 5_000
+  output:
+    firm_vat: 23_040
+
+- name: "F19 continuing member, taxable 160,000, income 192,000, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_turnover: 160000
+    firm_standard_rated_supplies: 160_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+    firm_input_vat: 5_000
+  output:
+    firm_flat_rate_scheme_eligible: true
+
+# normal accounting. 100,000/160,000 = 62.5% -> 63%; exempt input 3,330 <= 7,500 and <= 4,500: de minimis, recover 9,000; 19,000 - 9,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "F20 limited cost flag without electing FRS"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 160000
+    firm_standard_rated_supplies: 95_000
+    firm_zero_rated_supplies: 5_000
+    firm_exempt_supplies: 60_000
+    firm_input_vat: 9_000
+    firm_is_limited_cost_trader: true
+  output:
+    firm_recoverable_input_vat: 9_000
+    firm_vat: 10_000
+
+# exempt input 10,000 > 7,500; 105A 40,000 > 7,500; 60,000 - 30,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P1 75% recovery"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 40_000
+  output:
+    firm_recoverable_input_vat: 30_000
+    firm_vat: 30_000
+
+# exempt input 9,900 > 7,500; 40,000 - 20,100
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P2 66.67% rounds up to 67%"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 30_000
+  output:
+    firm_recoverable_input_vat: 20_100
+    firm_vat: 19_900
+
+# exempt input 22,600 x 33% = 7,458 <= 7,500 and <= 11,300: all recoverable; 40,000 - 22,600
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P3 rounding makes it de minimis"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 22_600
+  output:
+    firm_recoverable_input_vat: 22_600
+    firm_vat: 17_400
+
+# 22,727 x 33% = 7,499.91
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P3a just under cliff"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 22_727
+  output:
+    firm_recoverable_input_vat: 22_727
+    firm_vat: 17_273
+
+# 22,728 x 33% = 7,500.24 > 7,500; recover 67% = 15,227.76
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P3b just over cliff"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 22_728
+  output:
+    firm_recoverable_input_vat: 15227.76
+    firm_vat: 24772.24
+
+# 30,000 x 25% = 7,500, 'not more than': de minimis; 60,000 - 30,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P4 exempt input exactly 7,500"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 30_000
+  output:
+    firm_recoverable_input_vat: 30_000
+    firm_vat: 30_000
+
+# 30,004 x 25% = 7,501; recover 22,503
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P4b exempt input 7,501"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 30_004
+  output:
+    firm_recoverable_input_vat: 22_503
+    firm_vat: 37_497
+
+# exempt input 6,000 > 4,000 (half); 105A: exempt supplies 75%; recover 2,000; 20,000 - 2,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P5 small exempt input but over half"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 300_000
+    firm_input_vat: 8_000
+  output:
+    firm_recoverable_input_vat: 2_000
+    firm_vat: 18_000
+
+# exempt input 5,000 + 2,000x25% = 5,500 > 3,500; 105A: 7,000 <= 7,500 and exempt supplies 25%: all recoverable; 60,000 - 7,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P6 fails reg 106 half test, passes 105A"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 7_000
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 7_000
+    firm_vat: 53_000
+
+# 7,501 > 7,500; exempt input 5,625.25 > 3,750.50; recover 2,501 x 75%
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P6b 105A just failed"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 7_501
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 1875.75
+    firm_vat: 58124.25
+
+# 9,000 - 1,500 = 7,500 <= 7,500: all recoverable (reg 106 alone fails: 5,625 > 4,500)
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P6c 105A at 7,500 after taking off direct taxable"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 300_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 9_000
+    firm_input_vat_attributable_to_taxable_supplies: 1_500
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 9_000
+    firm_vat: 51_000
+
+# exempt = one half, 'does not exceed': pass; 40,000 - 7,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P7 105A exempt supplies exactly half"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 200_000
+    firm_input_vat: 7_000
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 7_000
+    firm_vat: 33_000
+
+# 49.99988% -> 50%; 105A fails; exempt input 6,000 > 3,500; recover 1,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P7b exempt supplies just over half"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 400001
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 200_001
+    firm_input_vat: 7_000
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 1_000
+    firm_vat: 39_000
+
+# exempt supplies 60%: 105A fails; exempt input 1,000 + 3,000x60% = 2,800 <= 7,500 and <= 5,000: all recoverable; 20,000 - 10,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P8 fails 105A, passes reg 106"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 250000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 150_000
+    firm_input_vat: 10_000
+    firm_input_vat_attributable_to_taxable_supplies: 6_000
+    firm_input_vat_attributable_to_exempt_supplies: 1_000
+  output:
+    firm_recoverable_input_vat: 10_000
+    firm_vat: 10_000
+
+# 22,600 x 67% = 15,142
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P9 de minimis switched off"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 300000
+    firm_standard_rated_supplies: 200_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 22_600
+    firm_applies_partial_exemption_de_minimis: false
+  output:
+    firm_recoverable_input_vat: 15_142
+    firm_vat: 24_858
+
+# residual input 6m > 4.8m a year: 66.67%; 1,600,000 - 4,000,200
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P10 large trader, 2 decimal places"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 12000000
+    firm_standard_rated_supplies: 8_000_000
+    firm_exempt_supplies: 4_000_000
+    firm_input_vat: 6_000_000
+  output:
+    firm_recoverable_input_vat: 4_000_200
+    firm_vat: -2_400_200
+
+# 'not more than 400,000': whole number 67%
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P10a residual input exactly 400,000 a month"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 12000000
+    firm_standard_rated_supplies: 8_000_000
+    firm_exempt_supplies: 4_000_000
+    firm_input_vat: 4_800_000
+  output:
+    firm_recoverable_input_vat: 3_216_000
+    firm_vat: -1_616_000
+
+# 66.67% x 4,800,012 = 3,200,168.00
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P10b residual input 4,800,012"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 12000000
+    firm_standard_rated_supplies: 8_000_000
+    firm_exempt_supplies: 4_000_000
+    firm_input_vat: 4_800_012
+  output:
+    firm_recoverable_input_vat: 3_200_168
+    firm_vat: -1_600_168
+
+# no taxable supplies: no output tax and no recovery (and cannot register, Sch 1 para 9): 0
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P11 exempt only, voluntary flag"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: 200000
+    firm_exempt_supplies: 200_000
+    firm_input_vat: 5_000
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat: 0
+
+# 30,000 + 8,000x50% = 34,000; exempt input 16,000; 20,000 - 34,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "P12 direct attribution both ways"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 200000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 100_000
+    firm_input_vat: 50_000
+    firm_input_vat_attributable_to_taxable_supplies: 30_000
+    firm_input_vat_attributable_to_exempt_supplies: 12_000
+  output:
+    firm_recoverable_input_vat: 34_000
+    firm_vat: -14_000
+
+# 105A fails (exempt supplies 60%); exempt input 5,000 does not exceed half of 10,000: all recoverable; 20,000 - 10,000 (the verifier notes Appendix V)
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "V1 reg 106: exempt input exactly half"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 250000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 150_000
+    firm_input_vat: 10_000
+    firm_input_vat_attributable_to_taxable_supplies: 5_000
+    firm_input_vat_attributable_to_exempt_supplies: 5_000
+  output:
+    firm_recoverable_input_vat: 10_000
+    firm_vat: 10_000
+
+# 5,001 exceeds half: recover 4,999; 20,000 - 4,999 (the verifier notes Appendix V)
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "V2 reg 106: exempt input just over half"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 250000
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 150_000
+    firm_input_vat: 10_000
+    firm_input_vat_attributable_to_taxable_supplies: 4_999
+    firm_input_vat_attributable_to_exempt_supplies: 5_001
+  output:
+    firm_recoverable_input_vat: 4_999
+    firm_vat: 15_001
+
+# 570,000/600,000 = 95%; exempt input 3,500: de minimis; 80,000 + 2,500 - 70,000
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "X1 mixed, de minimis"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 600000
+    firm_standard_rated_supplies: 400_000
+    firm_reduced_rated_supplies: 50_000
+    firm_zero_rated_supplies: 120_000
+    firm_exempt_supplies: 30_000
+    firm_input_vat: 70_000
+  output:
+    firm_recoverable_input_vat: 70_000
+    firm_vat: 12_500
+
+# 1.5m/2.4m = 62.5% -> 63%; 60,000 + 50,000x63% = 91,500; 240,000 - 91,500
+# ref: SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+- name: "X2 mixed with attribution"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 2400000
+    firm_standard_rated_supplies: 1_200_000
+    firm_zero_rated_supplies: 300_000
+    firm_exempt_supplies: 900_000
+    firm_input_vat: 150_000
+    firm_input_vat_attributable_to_taxable_supplies: 60_000
+    firm_input_vat_attributable_to_exempt_supplies: 40_000
+  output:
+    firm_recoverable_input_vat: 91_500
+    firm_vat: 148_500
+
+# 84,000 + 31,500 + 20,000 + 5,000 = 140,500 x 9.5%
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+- name: "X3 FRS mix, 9.5% supplied"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 125000
+    firm_standard_rated_supplies: 70_000
+    firm_reduced_rated_supplies: 30_000
+    firm_zero_rated_supplies: 20_000
+    firm_exempt_supplies: 5_000
+    firm_input_vat: 12_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_sector_percentage: 0.095
+  output:
+    firm_flat_rate_turnover: 140_500
+    firm_vat: 13347.5
+
+# 100,000 - 120,000
+# ref: VATA 1994 s.2(1) 20% https://www.legislation.gov.uk/ukpga/1994/23/section/2 , s.29A(1) 5% https://www.legislation.gov.uk/ukpga/1994/23/section/29A , s.30 zero
+- name: "X5 fully taxable repayment trader"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 500000
+    firm_standard_rated_supplies: 500_000
+    firm_input_vat: 120_000
+  output:
+    firm_vat: -20_000

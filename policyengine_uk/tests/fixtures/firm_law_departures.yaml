@@ -1,0 +1,955 @@
+# Law checks where the model departs from the law, on purpose or not yet fixed.
+#
+# The firm audit's two blind verifiers per area (PR #3083) wrote these cases
+# from the law before running the model. Each case here gives at least one
+# output that differs from the model's. Each case is the verifier's, with
+# its comments, plus:
+#   id        finding-file-case; used in the pytest ids
+#   finding   the audit finding or documented simplification it shows
+#   source    the verifier file the case came from
+#   departs   the outputs where the model differs from the law today
+#
+# policyengine_uk/tests/test_firm_law_departures.py runs every departing
+# output as a strict expected failure, and the case's other outputs as an
+# ordinary test. So a fix, even one that fixes a single output, turns the
+# test red until the case moves to law_checks/.
+#
+# Margins follow the law checks' rule: flags and rates are checked to 0.001,
+# and amounts no bigger than the case's margin to 0.01.
+#
+# Not here:
+#   - the 7 English retail, hospitality and leisure cases (now passing, in
+#     law_checks/rates_england_a and _b);
+#   - Case 62, Case 47, D01, Case N6, Case 32 and T7, which now pass and are
+#     in law_checks/;
+#   - D07 and D11, recast in employee-years and in law_checks/freeports_a;
+#   - N19's NI output, which agrees and is also in law_checks/freeports_a;
+#   - 20 Scottish and Welsh rates cases that pass with the fixes in #3080,
+#     which this PR is not stacked on.
+#
+# N19, N20 and D09 are recast: see the note above each.
+
+# Case 61: statute: AR = SPR where CT is charged at SPR on TTP; TTP after deduction is under 50,000 on either rate, so AR 19%: 10,000 x 9/19; 47,263.16 x 19% = 8,980. HMRC CIRD201020 reading (test on profits before the deduction): AR 25%, deduction 6,000, TTP 46,000, tax 8,740
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+# Note: law ambiguous between statute wording and CIRD201020: a difference of this size is (d)
+# DISAGREES: model corporation_tax 8,740 (applicable rate 0.25, deduction 6,000, TTP 46,000 taxed at 19%); law 8,980. Class (a)/(d): the statute's AR test is on the rate actually charged on taxable total profits (after the deduction); the sheet says the model tests profits before the deduction, citing CIRD201020, which does not clearly say that.
+- id: F1-ct_marginal_relief_a-case_61
+  finding: F1
+  source: ct_marginal_relief_a.yaml
+  name: "Case 61"
+  departs: [corporation_tax, firm_patent_box_deduction, firm_taxable_profit, firm_patent_box_applicable_rate]
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 52000
+    firm_relevant_ip_profits: 10000
+  output:
+    corporation_tax: 8980
+    firm_patent_box_deduction: 4736.84
+    firm_taxable_profit: 47263.16
+    firm_patent_box_applicable_rate: 0.19
+
+- id: F1-ct_marginal_relief_b-case_46
+  finding: F1
+  source: ct_marginal_relief_b.yaml
+  name: "Case 46, PB - over lower limit before deduction, under after"
+  departs: [corporation_tax, firm_taxable_profit, firm_augmented_profits, firm_patent_box_deduction, firm_patent_box_applicable_rate]
+  # DISAGREES: model corporation_tax 7,030 (AR = main rate, deduction 18,000, TTP 37,000 then charged at 19%). Law 7,750: CTA 2010 s.357A(3) AR = small profits rate where CT 'is charged at the standard small profits rate' on taxable total profits; the company IS so charged. Class (a).
+  # PB deduction 30,000x(0.19-0.10)/0.19=14,210.53; profits before losses 40,789.47; Part 5 GR 0; relevant max 40,789.47; c/f losses used 0.00; Part 5A 0.00; TTP 40,789.47; augmented 40,789.47; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 55000
+    firm_relevant_ip_profits: 30000
+  output:
+    corporation_tax: 7750.0
+    firm_taxable_profit: 40789.4737
+    firm_marginal_relief: 0
+    firm_augmented_profits: 40789.4737
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 14210.5263
+    firm_liable_to_corporation_tax: true
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+    firm_patent_box_applicable_rate: 0.19
+
+# employer_ni verifier A. Expected values are law-based (see expected.md). Cases marked DISAGREES fail by design.
+# 2022-23 secondary Class 1 uses 14.529167% = (7 x 15.05% + 5 x 13.8%)/12, level monthly pay.
+# B=300000-10*9100=209000; x(7*15.05%+5*13.8%)/12=14.529167% (HMRC rates 2022-23, gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023); EA 5000 (NICA 2014 s.1)
+# DISAGREES: firm_employer_ni_before_allowance: law 30365.96, model 31454.5
+# DISAGREES: firm_employer_ni: law 25365.96, model 26454.5
+- id: F2-employer_ni_a-case_1
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case 1 2022 basic"
+  departs: [firm_employer_ni_before_allowance, firm_employer_ni]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_employees: 10
+    firm_paybill: 300000
+    firm_prior_year_secondary_class_1_liabilities: 30000
+  output:
+    firm_employer_ni_before_allowance: 30365.96
+    employment_allowance: 5000
+    firm_employer_ni: 25365.96
+
+# limit in force 2022-23; NI at 14.529167%
+# DISAGREES: firm_employer_ni_before_allowance: law 30365.96, model 31454.5
+# DISAGREES: firm_employer_ni: law 30365.96, model 31454.5
+- id: F2-employer_ni_a-case_22
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case 22 2022 prior=100000"
+  departs: [firm_employer_ni_before_allowance, firm_employer_ni]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_employees: 10
+    firm_paybill: 300000
+    firm_prior_year_secondary_class_1_liabilities: 100000
+  output:
+    firm_employer_ni_before_allowance: 30365.96
+    employment_allowance: 0
+    firm_employer_ni: 30365.96
+
+# 2022-23 liabilities on level monthly pay: 670000 x 14.529167% = 97345 < 100000 so eligible; 2023: 670000 x 13.8% = 92460 less EA 5000
+# DISAGREES: employment_allowance: law 5000, model 0.0
+# DISAGREES: firm_employer_ni: law 87460, model 92460.0
+- id: F2-employer_ni_a-case_24
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case 24 2023 prior from 2022 payroll"
+  departs: [employment_allowance, firm_employer_ni]
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_employees:
+      2022: 20
+      2023: 20
+    firm_paybill:
+      2022: 852000
+      2023: 852000
+  output:
+    firm_employer_ni_before_allowance: 92460
+    employment_allowance: 5000
+    firm_employer_ni: 87460
+
+# 34000 x 14.529167% = 4939.92 < 5000 so EA covers it all
+# DISAGREES: firm_employer_ni_before_allowance: law 4939.92, model 5117.0
+# DISAGREES: employment_allowance: law 4939.92, model 5000.0
+# DISAGREES: firm_employer_ni: law 0, model 117.0
+- id: F2-employer_ni_a-case_26
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case 26 2022 liab near EA"
+  departs: [firm_employer_ni_before_allowance, employment_allowance, firm_employer_ni]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_employees: 2
+    firm_paybill: 52200
+    firm_prior_year_secondary_class_1_liabilities: 0
+  output:
+    firm_employer_ni_before_allowance: 4939.92
+    employment_allowance: 4939.92
+    firm_employer_ni: 0
+
+# 81800 x 14.529167% (even payments through 2022-23)
+# DISAGREES: firm_off_payroll_employer_ni: law 11884.86, model 12310.9
+- id: F2-employer_ni_a-case_36
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case 36 2022 off-payroll"
+  departs: [firm_off_payroll_employer_ni]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_off_payroll_deemed_payments: 100000
+    firm_off_payroll_deemed_workers: 2
+  output:
+    firm_off_payroll_employer_ni: 11884.86
+
+# 1143300 x 14.529167%; prior >= 100000 so no EA; 1A 85000 x 14.53%; 1B 18500 x 14.53%
+# DISAGREES: firm_employer_ni_before_allowance: law 166111.96, model 172066.66
+# DISAGREES: firm_employer_ni: law 166111.96, model 172066.66
+- id: F2-employer_ni_a-case_r1
+  finding: F2
+  source: employer_ni_a.yaml
+  name: "Case R1 2022"
+  departs: [firm_employer_ni_before_allowance, firm_employer_ni]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_employees: 37
+    firm_paybill: 1480000
+    firm_class_1a_benefits: 85000
+    firm_psa_chargeable_earnings: 12000
+    firm_psa_income_tax: 6500
+    firm_prior_year_secondary_class_1_liabilities: 150000
+  output:
+    firm_employer_ni_before_allowance: 166111.96
+    employment_allowance: 0
+    firm_employer_ni: 166111.96
+    firm_class_1a_ni: 12350.5
+    firm_class_1b_ni: 2688.05
+
+# FAILS, NOT A DISAGREEMENT: settled 30 April rate convention. Model 15,320.90 = 101,800 x 15.05% (rate at 30 April 2022). Law 14,791.85 for even monthly pay.
+# 2022: 120,000, 2 workers, paid evenly monthly (5,000 a month each) -> 7 months at 15.05% and 5 at 13.8% on (5,000-758): 4,242 x (7 x 0.1505 + 5 x 0.138) x 2 = 4,242 x 1.7435 x 2 = 14,791.85. (Model reads the 30 April rate, 15.05%: (120,000-18,200) x 15.05% = 15,320.90; the settled period convention.)
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- id: F2-employer_ni_b-o6
+  finding: F2
+  source: employer_ni_b.yaml
+  name: "O6 2022-23 even monthly pay, 2 workers at 5,000 a month: 4,242 x (7 x 15.05% + 5 x 13.8%) x 2 = 14,791.85"
+  departs: [firm_off_payroll_employer_ni]
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 120000
+    firm_off_payroll_deemed_workers: 2
+  output:
+    firm_off_payroll_employer_ni: 14791.85
+
+# FAILS, NOT A DISAGREEMENT: settled 30 April rate convention. Model 46,504.50 = 309,000 x 15.05%. Law 44,900.94 for even monthly pay (13.8% from 6 Nov 2022).
+# 2022: 10 employees at 40,000 paid evenly monthly (3,333.33 a month) -> (3,333.33-758) x 1.7435 x 10 = 44,900.94 before allowance. (Model at the 30 April rate: 309,000 x 15.05% = 46,504.50; settled convention / sheet.)
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- id: F2-employer_ni_b-s12
+  finding: F2
+  source: employer_ni_b.yaml
+  name: "S12 2022-23 ten employees at 40,000 paid monthly: (3,333.33-758) x (7 x 15.05% + 5 x 13.8%) x 10 = 44,900.94"
+  departs: [firm_employer_ni_before_allowance]
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 400000
+    firm_employees: 10
+    firm_prior_year_secondary_class_1_liabilities: 40000
+  output:
+    firm_employer_ni_before_allowance: 44900.94
+
+# FAILS, NOT A DISAGREEMENT: settled 30 April rate convention (also on the sheet). Model 15,050 (15.05% at 30 April for all of 2022-23; sheet says awards from 6 Nov 2022 at 13.8% are not separated). Law 13,800.
+# 2022: 130,000, 1 recipient, paid January 2023 -> 100,000 x 13.8% = 13,800 (sheet: model cannot separate, uses 15.05%: documented)
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- id: F2-employer_ni_b-t8
+  finding: F2
+  source: employer_ni_b.yaml
+  name: "T8 130,000 paid January 2023 -> 100,000 x 13.8% (rate at time of payment)"
+  departs: [firm_termination_award_class_1a_ni]
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 130000
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 13800
+
+# DISAGREES: (b) documented convention, not counted. Model 752.50: it takes 15.05% (the rate at 30 April 2022) for the whole of 2022-23; law on level pay gives 726.46.
+# 5,000 above UST; level pay: 7/12 at 15.05% + 5/12 at 13.8% (rate changed 6 Nov 2022) = 438.96+287.50
+# ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
+- id: F2-freeports_a-n13
+  finding: F2
+  source: freeports_a.yaml
+  name: "N13"
+  departs: [firm_employer_ni_before_allowance]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 30000
+    firm_special_tax_site_employees: 1
+    firm_special_tax_site_paybill: 30000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 15900
+    firm_employer_ni_before_allowance: 726.46
+
+# LAW: pay bill is earnings actually paid (s.100(2)): 15,500 - 15,000 = 500. PREDICTED MODEL (documented simplification: adds NLW shortfall (11.44-10.00)x100,000 = 144,000): 0.5% x 3,244,000 - 15,000 = 1,220
+# DISAGREES: model gives 1,220 (class b: documented simplification - firm_paybill_after_minimum_wage adds the NLW shortfall to the pay bill). Law value kept.
+- id: F3-apprenticeship_levy_a-case_20
+  finding: F3
+  source: apprenticeship_levy_a.yaml
+  name: "Case 20"
+  departs: [apprenticeship_levy]
+  period: 2024
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3100000
+    firm_low_paid_hours: 100000
+    firm_low_paid_paybill: 1000000
+  output:
+    apprenticeship_levy: 500
+
+# DISAGREES: (b) documented simplification - model gives 1,605, law on pay actually paid gives 500.
+- id: F3-apprenticeship_levy_b-38
+  finding: F3
+  source: apprenticeship_levy_b.yaml
+  name: "38 pay below the minimum wage, 2025-26 (pre-labelled b)"
+  departs: [apprenticeship_levy]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [3_100_000]
+    firm_employees: [100]
+    firm_low_paid_hours: [100_000]
+    firm_low_paid_paybill: [1_000_000]
+  output:
+    # Law: pay bill is earnings paid (s.100(2)): 15,500-15,000 = 500. The sheet says the model adds
+    # the pay needed to reach the minimum wage (100,000 x 12.21 - 1,000,000 = 221,000) -> 1,605.
+    apprenticeship_levy: [500]
+
+# para 9 needs taxable supplies made or intended; none here. VAT 0 either way (no output tax, input tax all exempt, 10,000 > de minimis)
+# Ref: VATA 1994 Sch 1 para 9 (voluntary registration; https://www.legislation.gov.uk/ukpga/1994/23/schedule/1)
+# DISAGREES: model gives firm_vat_registered true (firm_vat 0 on both readings here). Classified (d):
+# my expected value was a judgement; para 9(b) (intending trader) and para 10 allow registration with no taxable supplies.
+- id: F6-vat_a-a18
+  finding: F6
+  source: vat_a.yaml
+  name: "A18 exempt-only firm cannot register voluntarily"
+  departs: [firm_vat_registered]
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_exempt_supplies: 1000000
+    firm_input_vat: 10000
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat_registered: false
+    firm_vat: 0
+
+# POST-RUN ADDITION (not in expected.md; found by probe.py after A18 failed).
+# An exempt-only business has no entitlement to register (VATA 1994 Sch 1 para 9: must make or intend
+# taxable supplies; https://www.legislation.gov.uk/ukpga/1994/23/schedule/1), so it cannot be in the flat rate scheme and owes no VAT.
+# DISAGREES: model gives firm_vat_registered true and firm_vat 12,000 (12% x 100,000 exempt income). Classified (d):
+# if the firm is in fact registered (para 9(b)), Notice 733 para 6.2 puts exempt income in flat rate turnover and 12,000 is right.
+- id: F6-vat_a-a19
+  finding: F6
+  source: vat_a.yaml
+  name: "A19 exempt-only firm flagged voluntary and flat rate"
+  departs: [firm_vat_registered, firm_vat]
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_exempt_supplies: 100000
+    firm_uses_flat_rate_scheme: true
+    firm_vat_voluntarily_registered: true
+  output:
+    firm_vat_registered: false
+    firm_vat: 0
+
+# E1: 50% (FA 2022 s.17 as amended); sheet: model nil before 2025-26. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+# DISAGREES: firm_cultural_additional_deduction law 320,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_surrenderable_loss law 320,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_payable_credit law 160,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e1
+  finding: F9
+  source: creative_a.yaml
+  name: "E1 50% (FA 2022 s.17 as amended); sheet - model nil before 2025-26"
+  departs: [firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    firm_cultural_surrenderable_loss: [320000]
+    firm_cultural_payable_credit: [160000]
+    corporation_tax: [0]
+
+# E2: 50% (FA 2022 s.19); sheet: model nil before 2025-26. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+# DISAGREES: firm_cultural_additional_deduction law 160,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_surrenderable_loss law 160,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_payable_credit law 80,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e2
+  finding: F9
+  source: creative_a.yaml
+  name: "E2 50% (FA 2022 s.19); sheet - model nil before 2025-26"
+  departs: [firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit]
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [200000]
+    firm_creative_uk_core_expenditure: [200000]
+    firm_taxable_trading_profit: [-200000]
+  output:
+    firm_cultural_additional_deduction: [160000]
+    firm_cultural_surrenderable_loss: [160000]
+    firm_cultural_payable_credit: [80000]
+    corporation_tax: [0]
+
+# E3: 45% (FA 2022 s.21); sheet: model nil before 2025-26. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+# DISAGREES: firm_cultural_additional_deduction law 80,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_surrenderable_loss law 80,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_cultural_payable_credit law 36,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e3
+  finding: F9
+  source: creative_a.yaml
+  name: "E3 45% (FA 2022 s.21); sheet - model nil before 2025-26"
+  departs: [firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit]
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_NON_TOURING]
+    firm_creative_core_expenditure: [100000]
+    firm_creative_uk_core_expenditure: [100000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_cultural_additional_deduction: [80000]
+    firm_cultural_surrenderable_loss: [80000]
+    firm_cultural_payable_credit: [36000]
+    corporation_tax: [0]
+
+# E4: new production from 1 Apr 2025: AVEC is the only regime; sheet: model nil before 2027-28. Ref: FA 2024 Sch 2 paras 16-19
+# DISAGREES: firm_creative_qualifying_expenditure law 700,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit law 238,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit_payable law 178,500.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e4
+  finding: F9
+  source: creative_a.yaml
+  name: "E4 new production from 1 Apr 2025 - AVEC is the only regime; sheet - model"
+  departs: [firm_creative_qualifying_expenditure, firm_creative_expenditure_credit, firm_creative_expenditure_credit_payable]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [700000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_creative_qualifying_expenditure: [700000]
+    firm_creative_expenditure_credit: [238000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [178500]
+
+# E5: new game: VGEC only; sheet: model nil before 2027-28. Ref: FA 2024 Sch 2 paras 16-19
+# DISAGREES: firm_creative_qualifying_expenditure law 700,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit law 238,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit_payable law 178,500.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e5
+  finding: F9
+  source: creative_a.yaml
+  name: "E5 new game - VGEC only; sheet - model nil before 2027-28"
+  departs: [firm_creative_qualifying_expenditure, firm_creative_expenditure_credit, firm_creative_expenditure_credit_payable]
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [VIDEO_GAME]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [700000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_creative_qualifying_expenditure: [700000]
+    firm_creative_expenditure_credit: [238000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [178500]
+
+# E6: elected into AVEC; sheet: model nil before 2027-28. Ref: FA 2024 Sch 2 paras 16-19
+# DISAGREES: firm_creative_qualifying_expenditure law 700,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit law 273,000.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+# DISAGREES: firm_creative_expenditure_credit_payable law 204,750.00 model 0.00 -- (b) documented: the sheet says the relief is not modelled in this year
+- id: F9-creative_a-e6
+  finding: F9
+  source: creative_a.yaml
+  name: "E6 elected into AVEC; sheet - model nil before 2027-28"
+  departs: [firm_creative_qualifying_expenditure, firm_creative_expenditure_credit, firm_creative_expenditure_credit_payable]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ANIMATION_OR_CHILDRENS_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [700000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_creative_qualifying_expenditure: [700000]
+    firm_creative_expenditure_credit: [273000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [204750]
+
+# DISAGREES: model gives nil for cultural reliefs before 2025-26 (documented on the interface sheet; class (b))
+- id: F9-creative_b-case_23
+  finding: F9
+  source: creative_b.yaml
+  name: "Case 23, THEATRE_TOURING 2022"
+  departs: [firm_creative_qualifying_expenditure, firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit, firm_only_tax]
+  # 50% touring, FA 2022 s.17(2) as amended by F(No.2)A 2023 s.14
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB ; temporary rates https://www.legislation.gov.uk/ukpga/2022/3/section/17
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: -100000
+    firm_creative_core_expenditure: 200000
+    firm_creative_uk_core_expenditure: 200000
+    firm_n_associated_companies: 0
+  output:
+    firm_creative_qualifying_expenditure: 160000
+    firm_cultural_additional_deduction: 160000
+    firm_cultural_surrenderable_loss: 160000
+    firm_cultural_payable_credit: 80000
+    firm_taxable_profit: 0
+    corporation_tax: 0
+    firm_only_tax: -80000
+
+# DISAGREES: model gives nil for cultural reliefs before 2025-26 (documented on the interface sheet; class (b))
+- id: F9-creative_b-case_24
+  finding: F9
+  source: creative_b.yaml
+  name: "Case 24, ORCHESTRA 2023"
+  departs: [firm_creative_qualifying_expenditure, firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit, firm_only_tax]
+  # 50%, FA 2022 s.19(2)
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217RE https://www.legislation.gov.uk/ukpga/2009/4/section/1217RH https://www.legislation.gov.uk/ukpga/2009/4/section/1217RG https://www.legislation.gov.uk/ukpga/2009/4/section/1217RB ; temporary rates https://www.legislation.gov.uk/ukpga/2022/3/section/19
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: ORCHESTRA
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: -50000
+    firm_creative_core_expenditure: 100000
+    firm_creative_uk_core_expenditure: 100000
+    firm_n_associated_companies: 0
+  output:
+    firm_creative_qualifying_expenditure: 80000
+    firm_cultural_additional_deduction: 80000
+    firm_cultural_surrenderable_loss: 80000
+    firm_cultural_payable_credit: 40000
+    firm_taxable_profit: 0
+    corporation_tax: 0
+    firm_only_tax: -40000
+
+# DISAGREES: model gives nil for cultural reliefs before 2025-26 (documented on the interface sheet; class (b))
+- id: F9-creative_b-case_25
+  finding: F9
+  source: creative_b.yaml
+  name: "Case 25, MUSEUM_NON_TOURING 2024"
+  departs: [firm_creative_qualifying_expenditure, firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit, firm_only_tax]
+  # 45% non-touring, FA 2022 s.21(2); period ends 31 March 2025
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCF https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCI https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCH https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCK https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCC ; temporary rates https://www.legislation.gov.uk/ukpga/2022/3/section/21
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: MUSEUM_NON_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 0
+    firm_creative_core_expenditure: 150000
+    firm_creative_uk_core_expenditure: 150000
+    firm_n_associated_companies: 0
+  output:
+    firm_creative_qualifying_expenditure: 120000
+    firm_cultural_additional_deduction: 120000
+    firm_cultural_surrenderable_loss: 120000
+    firm_cultural_payable_credit: 54000
+    firm_taxable_profit: 0
+    corporation_tax: 0
+    firm_only_tax: -54000
+
+# DISAGREES: model gives nil for cultural reliefs before 2025-26 (documented on the interface sheet; class (b))
+- id: F9-creative_b-case_26
+  finding: F9
+  source: creative_b.yaml
+  name: "Case 26, THEATRE_NON_TOURING 2022"
+  departs: [firm_creative_qualifying_expenditure, firm_cultural_additional_deduction, firm_taxable_profit, corporation_tax, firm_only_tax]
+  # deduction 200k; 19% x 300k
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB ; temporary rates https://www.legislation.gov.uk/ukpga/2022/3/section/17
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 500000
+    firm_creative_core_expenditure: 250000
+    firm_creative_uk_core_expenditure: 250000
+    firm_n_associated_companies: 0
+  output:
+    firm_creative_qualifying_expenditure: 200000
+    firm_cultural_additional_deduction: 200000
+    firm_cultural_surrenderable_loss: 0
+    firm_cultural_payable_credit: 0
+    firm_taxable_profit: 300000
+    corporation_tax: 57000
+    firm_only_tax: 57000
+
+# DISAGREES: model gives nil for cultural reliefs before 2025-26 (documented on the interface sheet; class (b))
+- id: F9-creative_b-case_35
+  finding: F9
+  source: creative_b.yaml
+  name: "Case 35, THEATRE_NON_TOURING 2024"
+  departs: [firm_creative_qualifying_expenditure, firm_cultural_additional_deduction, firm_cultural_surrenderable_loss, firm_cultural_payable_credit, firm_only_tax]
+  # 45% non-touring, FA 2022 s.17(2)
+  # ref: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J https://www.legislation.gov.uk/ukpga/2009/4/section/1217KA https://www.legislation.gov.uk/ukpga/2009/4/section/1217K https://www.legislation.gov.uk/ukpga/2009/4/section/1217GB ; temporary rates https://www.legislation.gov.uk/ukpga/2022/3/section/17
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: -300000
+    firm_creative_core_expenditure: 400000
+    firm_creative_uk_core_expenditure: 400000
+    firm_n_associated_companies: 0
+  output:
+    firm_creative_qualifying_expenditure: 320000
+    firm_cultural_additional_deduction: 320000
+    firm_cultural_surrenderable_loss: 320000
+    firm_cultural_payable_credit: 144000
+    firm_taxable_profit: 0
+    corporation_tax: 0
+    firm_only_tax: -144000
+
+# DISAGREES: model claims the 40% FYA (MF 360, Mcf 540, CA 360); the law lets the firm forgo the FYA for more relief in the year. Class (b): the sheet documents that the FYA is always taken.
+# H1: taxpayer choice: forgo FYA (s.52(4)) and pool: 900 small pool s.56A (FYA route gives 360) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/56A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- id: CA-FYA-capital_allowances_a-h1
+  finding: CA-FYA
+  source: capital_allowances_a.yaml
+  name: "H1"
+  departs: [firm_main_rate_first_year_allowance, firm_main_pool_writing_down_allowance, firm_main_pool_carried_forward, firm_capital_allowances]
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 900
+    firm_aia_share: 0
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 900
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 900
+
+# DISAGREES: model claims the 40% FYA (MF 40,000, MBC 100,000, Mcf 60,000, CA -60,000); the law lets the firm forgo the FYA for more relief in the year. Class (b): the sheet documents that the FYA is always taken.
+# H3: taxpayer choice: forgo FYA (s.52(4)); spend pooled, AQE = TDR, no charge s.55 (FYA route: 40,000 - charge 100,000 = -60,000) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/55
+- id: CA-FYA-capital_allowances_a-h3
+  finding: CA-FYA
+  source: capital_allowances_a.yaml
+  name: "H3"
+  departs: [firm_main_rate_first_year_allowance, firm_main_pool_balancing_charge, firm_main_pool_carried_forward, firm_capital_allowances]
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_disposal_proceeds_main_pool: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 0
+
+# DISAGREES: model claims the 50% FYA (SRF 450, SRcf 450, CA 450); the law lets the firm forgo the FYA for more relief in the year. Class (b): the sheet documents that the FYA is always taken.
+# H4: taxpayer choice: forgo 50% FYA; SR pool 900 small s.56A (FYA route gives 450) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- id: CA-FYA-capital_allowances_a-h4
+  finding: CA-FYA
+  source: capital_allowances_a.yaml
+  name: "H4"
+  departs: [firm_special_rate_first_year_allowance, firm_special_rate_pool_writing_down_allowance, firm_special_rate_pool_carried_forward, firm_capital_allowances]
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_special_rate_new: 900
+    firm_aia_share: 0
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 900
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 0
+    firm_capital_allowances: 900
+
+# DISAGREES: model follows its documented AIA order and misses two small-pool write-offs.
+# DISAGREES (documented allocation order; see report). AIA is the claimant's choice (s.51A(7)): all 1m on main-rate leaves main pool 500 and SR pool 800, both written off under s.56A: 1,000,000 + 500 + 800 = 1,001,300. Model: 1,000,234.
+- id: CA-AIA-capital_allowances_b-case_h
+  finding: CA-AIA
+  source: capital_allowances_b.yaml
+  name: "Case H"
+  departs: [firm_capital_allowances, firm_main_pool_carried_forward]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_special_rate_used: 800
+    firm_capex_main_pool_used: 1000500
+  output:
+    firm_capital_allowances: 1001300
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 0
+
+# DISAGREES: model follows its documented AIA order, which is not the year's best claim when the main pool is in balancing charge.
+# DISAGREES (documented allocation order; see report). Pool is in balancing charge, so AIA on second-hand main-rate spend only raises the charge (s.55(3)); best claim is all 1m on new special-rate (s.51A(7)): 1,000,000 - (500,000 - 400,000) = 900,000. Model: 700,000.
+- id: CA-AIA-capital_allowances_b-case_p
+  finding: CA-AIA
+  source: capital_allowances_b.yaml
+  name: "Case P"
+  departs: [firm_capital_allowances, firm_special_rate_first_year_allowance, firm_main_pool_balancing_charge, firm_special_rate_pool_carried_forward, firm_aia_special_rate_new, firm_aia_main_pool_used]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_used: 400000
+    firm_capex_special_rate_new: 1000000
+    firm_disposal_proceeds_main_pool: 500000
+  output:
+    firm_capital_allowances: 900000
+    firm_annual_investment_allowance: 1000000
+    firm_special_rate_first_year_allowance: 0
+    firm_main_pool_balancing_charge: 100000
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 0
+    firm_aia_special_rate_new: 1000000
+    firm_aia_main_pool_used: 0
+
+# DISAGREES: (b) documented. Model 1,500 = (70,000 - 2 x 30,000) x 15%: threshold netted across recipients (sheet, firm_termination_award_class_1a_ni). Law 3,000.
+# 2026: two recipients, 20,000 and 50,000 (total 70,000, recipients 2) -> law: only the 50,000 one exceeds: 20,000 x 15% = 3,000. (Sheet says the model nets the threshold across recipients: would give (70,000-60,000) x 15% = 1,500; if so, documented simplification.)
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- id: NI-TERM-employer_ni_b-t5
+  finding: NI-TERM
+  source: employer_ni_b.yaml
+  name: "T5 two recipients 20,000 and 50,000 -> law 20,000 x 15% = 3,000 (s.403 threshold is per employee)"
+  departs: [firm_termination_award_class_1a_ni]
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 70000
+    firm_termination_award_recipients: 2
+  output:
+    firm_termination_award_class_1a_ni: 3000
+
+# DISAGREES: (b) documented. Model 7,950 = (63,000 - 2 x 5,000) x 15%: threshold netted across workers (sheet, firm_off_payroll_employer_ni). Law 8,250.
+# 2026: two workers, 3,000 and 60,000 (63,000, 2) -> law (60,000-5,000) x 15% = 8,250 (model nets per sheet: (63,000-10,000) x 15% = 7,950; documented)
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- id: NI-OFFPAYROLL-employer_ni_b-o5
+  finding: NI-OFFPAYROLL
+  source: employer_ni_b.yaml
+  name: "O5 two workers 3,000 and 60,000 -> law 55,000 x 15% = 8,250"
+  departs: [firm_off_payroll_employer_ni]
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 63000
+    firm_off_payroll_deemed_workers: 2
+  output:
+    firm_off_payroll_employer_ni: 8250
+
+# DISAGREES: (b) documented. Model QE 3,760 / contribution 112.80: with no split the earnings trigger is not applied (sheet, firm_auto_enrolment_qualifying_earnings). Law 0.
+# 2023: same employee, no split supplied -> law still 0 (sheet: model without split ignores trigger, would give 3,760 / 112.80; documented)
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- id: NI-AE-employer_ni_b-a1b
+  finding: NI-AE
+  source: employer_ni_b.yaml
+  name: "A1b same employee, no split supplied -> law still 0"
+  departs: [firm_auto_enrolment_qualifying_earnings, firm_auto_enrolment_employer_contribution]
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 10000
+    firm_employees: 1
+  output:
+    firm_auto_enrolment_qualifying_earnings: 0
+    firm_auto_enrolment_employer_contribution: 0
+
+# DISAGREES: (b) documented simplification, not counted. Model zero-rates 40,000 and charges 0; law zero-rates 25,000 and charges 2,250.
+# mixed pay 10,000 and 40,000: 5,000+20,000 zero-rated; 15,000 x 15%. Sheet documents that the model overstates this
+# ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
+- id: FP-MIXED-freeports_a-n18
+  finding: FP-MIXED
+  source: freeports_a.yaml
+  name: "N18"
+  departs: [firm_special_tax_site_zero_rated_earnings, firm_employer_ni_before_allowance]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 2
+    firm_paybill: 50000
+    firm_special_tax_site_employees: 2
+    firm_special_tax_site_paybill: 50000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 25000
+    firm_employer_ni_before_allowance: 2250
+
+# Recast: firm_special_tax_site_employees is now in employee-years (one employee relieved for 6 of 12 months),
+# as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now zero-rates 10,000 and charges 6,750.
+# DISAGREES: (a) part-year relief. Model zero-rates 20,000 and charges 5,250; law zero-rates 9,996 and charges 6,750. The model gives a full year's 25,000 band to 6 months of relieved pay.
+# 36 months end after 6 months; 5,000 a month. Monthly thresholds s.8(1): months 1-6 (5,000-2,083)x15%=437.55 each; months 7-12 (5,000-417)x15%=687.45 each; total 6,750.00. Zero-rated 6x(2,083-417)
+# ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
+- id: FP-MONTHLY-freeports_a-n19
+  finding: FP-MONTHLY
+  source: freeports_a.yaml
+  name: "N19"
+  departs: [firm_special_tax_site_zero_rated_earnings]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 60000
+    firm_special_tax_site_employees: 0.5
+    firm_special_tax_site_paybill: 30000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 9996
+    firm_employer_ni_before_allowance: 6750
+
+# Recast: firm_special_tax_site_employees is now in employee-years (site designated in November: 4 monthly pays relieved),
+# as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now gives 6,666.67.
+# DISAGREES: (a) part-year relief (designation year). Model 7,000; law 6,664.
+# site from 21 Nov 2025: 4 monthly pays relieved: 4x(2,083-417)
+# ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
+- id: FP-MONTHLY-freeports_a-d09
+  finding: FP-MONTHLY
+  source: freeports_a.yaml
+  name: "D09"
+  departs: [firm_special_tax_site_zero_rated_earnings]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_INVESTMENT_ZONE
+    firm_employees: 1
+    firm_paybill: 36000
+    firm_special_tax_site_employees: 0.3333333
+    firm_special_tax_site_paybill: 12000
+    firm_region: WALES
+  output:
+    firm_special_tax_site_zero_rated_earnings: 6664
+
+# Recast: firm_special_tax_site_employees is now in employee-years (a starter relieved for the last 6 months),
+# as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now zero-rates 10,000 and charges 450.
+# DISAGREES: (a) part-year relief. Model zero-rates 13,000 and charges 0; law zero-rates 9,996 and charges 825.30.
+# starter 6 Oct 2025, 3,000 a month for 6 months: 6x(2,083-417) zero-rated; 6x(3,000-2,083)x15%
+# ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
+- id: FP-ANNUAL-freeports_a-n20
+  finding: FP-ANNUAL
+  source: freeports_a.yaml
+  name: "N20"
+  departs: [firm_special_tax_site_zero_rated_earnings, firm_employer_ni_before_allowance]
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 18000
+    firm_special_tax_site_employees: 0.5
+    firm_special_tax_site_paybill: 18000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 9996
+    firm_employer_ni_before_allowance: 825.3
+
+# 19,960 x 274/365 (1 Apr-30 Jun exempt = 91 days); month-based would be 14,970.00
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+# DISAGREES: model 14,970.00 (3/12 of the year, not 91/365 days) - documented simplification
+- id: RATES-EMPTY-rates_england_b-e4
+  finding: RATES-EMPTY
+  source: rates_england_b.yaml
+  name: "E4"
+  departs: [firm_business_rates]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 40000
+    firm_months_empty: 0
+  output:
+    firm_business_rates: 14983.67
+
+# 4 months left (122 days): 19,960 x 243/365; month-based 13,306.67
+# Ref: SI 2008/386 reg 4(a),(b),(g) (3 months; 6 months industrial; RV < 2,900 exempt); LGFA 1988 s.45 / Sch 4ZB
+# URL: https://www.legislation.gov.uk/uksi/2008/386/regulation/4
+# DISAGREES: model 13,306.67 (4/12 of the year, not 122/365 days) - documented simplification
+- id: RATES-EMPTY-rates_england_b-e5
+  finding: RATES-EMPTY
+  source: rates_england_b.yaml
+  name: "E5"
+  departs: [firm_business_rates]
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_property_occupied: false
+    firm_rateable_value: 40000
+    firm_months_empty: 2
+    firm_is_industrial_property: true
+  output:
+    firm_business_rates: 13288.44
+
+# W37: Welsh Retail, Leisure and Hospitality Rates Relief 2023-24: 75% off, cap 110,000 across Wales (WG guidance; s.47 discretionary, fully funded): 21,400 x 0.25. Interface sheet says not modelled in Wales -> expected class (b)
+# DISAGREES: model 21,400 (no Welsh retail, leisure and hospitality relief). Class (b): documented as not modelled; not in the verdict count.
+- id: RATES-WALES-RHL-rates_devolved_b-w37
+  finding: RATES-WALES-RHL
+  source: rates_devolved_b.yaml
+  name: "W37"
+  departs: [firm_business_rates]
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 40000
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 5350.0
+
+# 230,001 is more than 230,000: out; normal 30,000 - 10,000 = 20,000
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA
+# note: documented proxy (same-year test, no 191,500 exception)
+# strict law: withdrawal follows the anniversary, so the year itself is still FRS: 230,001 x 12% = 27,600.12
+# DISAGREES: (b) documented simplification. Law value asserted: reg 55M(1)(a) with reg 55Q(1)(a)(ii): the trader stays in the scheme to the end of the VAT period in which the anniversary falls, so this year is flat rate: 230,001 x 12% = 27,600.12. Model applies the limit to the same year and gives normal accounting. https://www.legislation.gov.uk/uksi/1995/2518/regulation/55Q
+- id: VAT-FRS-vat_b-f9
+  finding: VAT-FRS
+  source: vat_b.yaml
+  name: "F9 continuing member at 230,001"
+  departs: [firm_vat]
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 200001
+    firm_standard_rated_supplies: 150_000
+    firm_zero_rated_supplies: 50_001
+    firm_input_vat: 10_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_vat: 27600.12
+
+# income 120,000 + 110,001 = 230,001: out. Normal: 100,000/210,001 = 47.62% -> 48%; exempt input 3,120 > half (3,000) so reg 106 fails; exempt supplies > half so 105A fails; recover 2,880; 20,000 - 2,880 = 17,120
+# ref: SI 1995/2518 regs 55D (output tax = appropriate % of relevant turnover), 55K table, 55KA (16.5%), 55L(1)(a)(i) (taxable supplies not over 150,000), 55M(1)(a) (income more than 230,000); VAT Notice 733 paras 3.1-3.5, 6.2 (turnover VAT-inclusive, includes zero-rated and exempt) https://www.legislation.gov.uk/uksi/1995/2518/part/VIIA; SI 1995/2518 reg 101(2),(4),(5) (round up to whole %; 2dp if residual input tax over 400,000 a month), reg 105A (input tax less exclusively-taxable <= 625 a month and exempt supplies <= half of all supplies), reg 106 (exempt input tax <= 625 a month and <= half of all input tax) https://www.legislation.gov.uk/uksi/1995/2518/regulation/101
+# note: documented proxy
+# strict law, year itself still FRS: 230,001 x 12% = 27,600.12
+# DISAGREES: (b) documented simplification. Law value asserted: reg 55M(1)(a) with reg 55Q(1)(a)(ii): the trader stays in the scheme to the end of the VAT period in which the anniversary falls, so this year is flat rate: 230,001 x 12% = 27,600.12. Model applies the limit to the same year and gives normal accounting. https://www.legislation.gov.uk/uksi/1995/2518/regulation/55Q
+- id: VAT-FRS-vat_b-f12
+  finding: VAT-FRS
+  source: vat_b.yaml
+  name: "F12 continuing member, exempt income takes it over 230,000"
+  departs: [firm_vat]
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_turnover: 210001
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 110_001
+    firm_input_vat: 6_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_vat: 27600.12

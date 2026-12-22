@@ -1,0 +1,1214 @@
+# Law checks for business rates in England: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# 50,999 x 0.499
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M1 small multiplier just below 51,000"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 50999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 25448.5
+    firm_business_rates: 25448.5
+
+# 51,000 x 0.512
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M2 standard multiplier at 51,000"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 51000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 26112
+    firm_business_rates: 26112
+
+# 51,000 x 0.546
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M3 standard 2024-25"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 51000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 27846
+    firm_business_rates: 27846
+
+# 100,000 x 0.555
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M4 standard 2025-26"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 100000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 55500
+    firm_business_rates: 55500
+
+# 50,999 x 0.432 (new hereditament: no 31.3.2026 value, so no supplement, SI 2026/81 reg 5,16)
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M5 2026-27 small, 50,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 50999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 22031.57
+    firm_business_rates: 22031.57
+
+# 51,000 x 0.48
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M6 2026-27 standard, 51,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 51000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 24480
+    firm_business_rates: 24480
+
+# 499,999 x 0.48
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M7 2026-27 standard, 499,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 499999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 239999.52
+    firm_business_rates: 239999.52
+
+# 500,000 x 0.508
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M8 2026-27 high-value, 500,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 500000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 254000
+    firm_business_rates: 254000
+
+# 50,999 x 0.382
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M9 2026-27 small RHL, 50,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 50999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 19481.62
+    firm_business_rates: 19481.62
+
+# 51,000 x 0.43
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M10 2026-27 standard RHL, 51,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 51000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 21930
+    firm_business_rates: 21930
+
+# 499,999 x 0.43
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M11 2026-27 standard RHL, 499,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 499999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 214999.57
+    firm_business_rates: 214999.57
+
+# 500,000 x 0.508
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M12 2026-27 RHL at 500,000 pays high-value"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 500000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 254000
+    firm_business_rates: 254000
+
+# 50,999 x 0.447
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M13a 2027-28 small (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 50999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 22796.55
+    firm_business_rates: 22796.55
+
+# 51,000 x 0.497
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M13b 2027-28 standard (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 51000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 25347
+    firm_business_rates: 25347
+
+# 500,000 x 0.525
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M13c 2027-28 high-value (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 500000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 262500
+    firm_business_rates: 262500
+
+# 40,000 x 0.395
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M14a 2027-28 small RHL (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 15800
+    firm_business_rates: 15800
+
+# 60,000 x 0.445
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M14b 2027-28 standard RHL (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 60000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 26700
+    firm_business_rates: 26700
+
+# 499,999 x 0.445
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "M14c 2027-28 standard RHL 499,999 (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 499999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 222499.56
+    firm_business_rates: 222499.56
+
+# E=5,000,000: 5,988/5e6 = 0.00
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S1 SBRR full at 12,000"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 12000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_gross_business_rates: 5988
+    firm_business_rates: 0
+
+# gross 5,988.50; E=3000/1=3000; bill 2.00
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S2 SBRR 12,001"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 12001
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 5986.5
+    firm_business_rates: 2.0
+
+# gross 6,736.50; E=2
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S3 SBRR 13,500"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 3368.25
+    firm_business_rates: 3368.25
+
+# gross 6,986; E=1.5
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S4 SBRR 14,000"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 2328.67
+    firm_business_rates: 4657.33
+
+# 3000/2999=1.00033 -> 1.000 (3 d.p. only); gross 7,484.50
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S5 SBRR 14,999: E rounds to 1.000"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14999
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 7484.5
+
+# E=1
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S6 SBRR 15,000"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 15000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 7485
+
+# no relief above 15,000
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S7 SBRR 15,001"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 15001
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 7485.5
+
+# E=5,000,000
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before); gov.uk SBRR page
+- name: "S8a 2026-27 SBRR 12,000 (thresholds unchanged in 2026 list)"
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 12000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_business_rates: 0
+
+# 13,500 x 0.432 = 5,832; E=2
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S8b 2026-27 SBRR 13,500"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 2916
+    firm_business_rates: 2916
+
+# 14,400 x 0.432 = 6,220.80; E=1.25
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S9 2026-27 SBRR 14,400"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14400
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 1244.16
+    firm_business_rates: 4976.64
+
+# 13,500 x 0.447 = 6,034.50; E=2
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S10a 2027-28 non-RHL 13,500 (announced multiplier) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 3017.25
+    firm_business_rates: 3017.25
+
+# 18,000 x 0.447; standard thresholds stay 12,000/15,000 for non-RHL
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before); BRIL 8/2026
+- name: "S10b 2027-28 non-RHL 18,000: no SBRR"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 18000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 8046
+
+# RHL thresholds 18,000/21,000 from 1.4.2027
+# Ref: BRIL 8/2026
+- name: "S11a 2027-28 RHL 18,000 full relief (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 18000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 0
+
+# 18,001 x 0.395 = 7,110.40; E=3000
+# Ref: BRIL 8/2026
+- name: "S11b 2027-28 RHL 18,001 (announced; even taper) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 18001
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 2.37
+
+# 19,500 x 0.395 = 7,702.50; 50%
+# Ref: BRIL 8/2026
+- name: "S11c 2027-28 RHL 19,500 half relief (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 19500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_small_business_rate_relief: 3851.25
+    firm_business_rates: 3851.25
+
+# 21,000 x 0.395
+# Ref: BRIL 8/2026
+- name: "S11d 2027-28 RHL 21,000 no relief (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 21000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 8295
+
+# below 18,000
+# Ref: BRIL 8/2026
+- name: "S11e 2027-28 RHL 13,500 full relief (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 0
+
+# 13,500 x 0.382 = 5,157; E=2
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S12a 2026-27 RHL 13,500: old thresholds still"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_small_business_rate_relief: 2578.5
+    firm_business_rates: 2578.5
+
+# 18,000 x 0.382; RHL thresholds only from 1.4.2027
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before); BRIL 8/2026
+- name: "S12b 2026-27 RHL 18,000: no SBRR yet"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 18000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 6876
+
+# 100% relief
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S13a 2028-29 non-RHL 12,000 (multiplier not set; bill is 0 whatever it is)"
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 12000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_business_rates: 0
+
+# 100% relief
+# Ref: BRIL 8/2026
+- name: "S13b 2028-29 RHL 18,000 (announced to 31.3.2029) (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 18000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 0
+
+# 4,990 / 5 = 998 (Sch 4ZA para 9 table: para 2 with para 4 -> para 2)
+# Ref: LGFA 1988 Sch 4ZA paras 2, 9
+- name: "S14 charity at 10,000: charity relief wins over SBRR"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 10000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_charity: true
+  output:
+    firm_charitable_rate_relief: 3992
+    firm_small_business_rate_relief: 0
+    firm_business_rates: 998
+
+# legal form irrelevant
+# Ref: LGFA 1988 Sch 4ZA para 4 + SI 2023/1250 reg 3 (from 1.4.2024); SI 2017/102 art 3 (before)
+- name: "S16 sole trader, 10,000"
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 10000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_business_rates: 0
+
+# main 10,000 fully relieved; 2,800 x 0.499
+# Ref: SI 2017/102 art 3(6)-(8); SI 2023/1250; gov.uk SBRR page (2,899; 19,999 / 27,999 London)
+- name: "P1 second property 2,800: relief on main"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 12800
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 2
+    firm_region: NORTH_WEST
+    firm_largest_property_rateable_value: 10000
+  output:
+    firm_business_rates: 1397.2
+
+# 12,900 x 0.499
+# Ref: SI 2017/102 art 3(6)-(8); SI 2023/1250; gov.uk SBRR page (2,899; 19,999 / 27,999 London)
+- name: "P2 second property 2,900: no relief"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 12900
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 2
+    firm_region: NORTH_WEST
+    firm_largest_property_rateable_value: 10000
+  output:
+    firm_business_rates: 6437.1
+
+# 6 x 2,800 = 16,800 x 0.499
+# Ref: SI 2017/102 art 3(6)-(8); SI 2023/1250; gov.uk SBRR page (2,899; 19,999 / 27,999 London)
+- name: "P3 seven properties total 27,800 in London: relief on main"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 27800
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 7
+    firm_region: LONDON
+    firm_largest_property_rateable_value: 11000
+  output:
+    firm_business_rates: 8383.2
+
+# 27,800 x 0.499
+# Ref: SI 2017/102 art 3(6)-(8); SI 2023/1250; gov.uk SBRR page (2,899; 19,999 / 27,999 London)
+- name: "P4 same outside London: total over 19,999, none"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 27800
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 7
+    firm_region: NORTH_WEST
+    firm_largest_property_rateable_value: 11000
+  output:
+    firm_business_rates: 13872.2
+
+# 27,800 x 0.432
+# Ref: SI 2017/102 art 3(6)-(8); SI 2023/1250; gov.uk SBRR page (2,899; 19,999 / 27,999 London)
+- name: "P6 same outside London 2026-27: limit still 19,999"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 27800
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 7
+    firm_region: NORTH_WEST
+    firm_largest_property_rateable_value: 11000
+  output:
+    firm_business_rates: 12009.6
+
+# 16,800 x 0.447
+# Ref: BRIL 8/2026
+- name: "P5 same outside London 2027-28: single 29,999 limit (announced) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 27800
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 7
+    firm_region: NORTH_WEST
+    firm_largest_property_rateable_value: 11000
+  output:
+    firm_business_rates: 7509.6
+
+# 3,368.25 after SBRR; x 0.75
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R4 2023-24 RHL with SBRR, 13,500"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_small_business_rate_relief: 3368.25
+    firm_retail_hospitality_leisure_rate_relief: 2526.19
+    firm_business_rates: 842.06
+
+# 268,600 x 0.546 = 146,655.60; x0.75
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R5 2024-25 RHL just under cap, 268,600"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 268600
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 109991.7
+    firm_business_rates: 36663.9
+
+# 146,710.20; 75% = 110,032.65 -> cap 110,000
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R6 2024-25 RHL just over cap, 268,700"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 268700
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 110000
+    firm_business_rates: 36710.2
+
+# 218,400; cap 55,000
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R7 2024-25 RHL 400,000, half the cap (connected ratepayer)"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 400000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_retail_hospitality_leisure_cap_share: 0.5
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 55000
+    firm_business_rates: 163400
+
+# 19,960/5 = 3,992; x0.75 = 2,994
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000; Sch 4ZA para 10 (NDR Act 2023)
+- name: "R8 2024-25 charity shop 40,000: small multiplier by value from 1.4.2024"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_charity: true
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 19960
+    firm_charitable_rate_relief: 15968
+    firm_retail_hospitality_leisure_rate_relief: 2994
+    firm_business_rates: 998
+
+# 19,960 x 0.4
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R9 2025-26 RHL 40%, 40,000"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 7984
+    firm_business_rates: 11976
+
+# 333,000; 40% = 133,200 -> 110,000
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R10 2025-26 RHL 600,000 capped"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 600000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 110000
+    firm_business_rates: 223000
+
+# 40,000 x 0.382
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000; BRIL 5/2025
+- name: "R11 2026-27 no RHL relief (ended 31.3.2026)"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 0
+    firm_business_rates: 15280
+
+# guidance example 5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R12 2023-24 RHL 10,000: SBRR leaves nothing"
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 10000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 0
+    firm_business_rates: 0
+
+# 40,000 x 0.499
+# Ref: gov.uk/calculate-your-business-rates; BRIL 5/2025 (2026-27); BRIL 8/2026 (2027-28, announced)
+- name: "R13 2025-26 non-RHL 40,000"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 0
+    firm_business_rates: 19960
+
+# TR 1,497x1.05=1,571.85; /1.5 = 1,047.90; SSB cap 0+600
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B1 2023 SSB guidance example: 3,000 -> 14,000"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_gross_business_rates: 6986
+    firm_business_rates: 600
+
+# TR 1,571.85 x 1.10 (Q=0.499/0.499=1) = 1,729.04; /1.5 = 1,152.69 < SSB 1,200, so SSB ceases (para 27a)
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B2 same in 2024-25: SSB ends, transitional + SBRR bill"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 3000
+  output:
+    firm_business_rates: 1152.69
+
+# TR 5,489 x 1.05 = 5,763.45 (< 7,984); SSB cap 0+600
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B3a 2023 SSB: 11,000 -> 16,000"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 16000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 11000
+  output:
+    firm_business_rates: 600
+
+# 600 x 0.25
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12; RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "B3b same, RHL: 75% after SSB"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 16000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 11000
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 450
+    firm_business_rates: 150
+
+# SSB 600+600; TR bill 6,339.80 is higher
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B4a same non-RHL 2024-25"
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 16000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 11000
+  output:
+    firm_business_rates: 1200
+
+# SSB 1,200+600; TR bill 5,763.45x1.10x1.25=7,924.74
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B4b same non-RHL 2025-26"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 16000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 11000
+  output:
+    firm_business_rates: 1800
+
+# 2022-23 bill 6,736.50/2 = 3,368.25; +600; TR bill 7,073.33 higher
+# Ref: 2023 SSBR guidance paras 9, 14, 27, 32; SI 2022/1403 regs 8-12
+- name: "B5 2023 SSB partial loss: 13,500 -> 16,000"
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 16000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2023: 13500
+  output:
+    firm_business_rates: 3968.25
+
+# before reliefs 14,000 x 0.442 = 6,188; TR 1,571.85; /1.5 = 1,047.90; SSB max(0x1.05, 0+800)
+# Ref: 2026 SSBR guidance paras 15, 24, 26, 32-43; SI 2026/81 regs 7-12, 16
+- name: "B6 2026 SSB guidance example: 3,000 -> 14,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 14000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 3000
+  output:
+    firm_gross_business_rates: 6048
+    firm_business_rates: 800
+
+# 31.3.2026 bill 19,960 x 0.6 = 11,976; max(x1.15 = 13,772.40, +800 = 12,776); uncapped 40,000 x 0.392 = 15,680
+# Ref: 2026 SSBR guidance paras 15, 24, 26, 32-43; SI 2026/81 regs 7-12, 16
+- name: "B7 2026 SSB after losing 40% RHL relief, 40,000 medium"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 40000
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 13772.4
+
+# BL 12,475 x 0.6 = 7,485; max(x1.05 = 7,859.25, +800 = 8,285); uncapped 9,800
+# Ref: 2026 SSBR guidance paras 15, 24, 26, 32-43; SI 2026/81 regs 7-12, 16
+- name: "B8a 2026 SSB RHL 25,000 London (small band)"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 25000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: LONDON
+    firm_rateable_value_march_2026: 25000
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 8285
+
+# 7,485 x 1.15 = 8,607.75 > 8,285; uncapped 9,800
+# Ref: 2026 SSBR guidance paras 15, 24, 26, 32-43; SI 2026/81 regs 7-12, 16
+- name: "B8b 2026 SSB RHL 25,000 outside London (medium band)"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 25000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 25000
+    firm_is_rhl_property: true
+  output:
+    firm_business_rates: 8607.75
+
+# NCA 49,000 < BL 55,500: no TR; 100,000 x (0.48+0.01)
+# Ref: SI 2026/81 regs 11, 16
+- name: "B9 2026 supplement, 100,000 unchanged value"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 100000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 100000
+  output:
+    firm_gross_business_rates: 48000
+    firm_transitional_relief_supplement: 1000
+    firm_business_rates: 49000
+
+# 13,500 x 0.442 / 2; SSB cap 3,368.25+800 is higher so no SSB
+# Ref: SI 2026/81 reg 16; Sch 4ZA para 4
+- name: "B10 2026 supplement with SBRR taper, 13,500"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 13500
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 13500
+  output:
+    firm_business_rates: 2983.5
+
+# (M+RS) x A / 5e6
+# Ref: SI 2026/81 reg 16
+- name: "B11 2026 supplement, 10,000: SBRR removes all"
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 10000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 10000
+  output:
+    firm_business_rates: 0
+
+# 600,000 x 0.518; BL 333,000 higher so no TR
+# Ref: SI 2026/81 reg 16
+- name: "B12 2026 supplement on high-value, 600,000"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 600000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 600000
+  output:
+    firm_transitional_relief_supplement: 6000
+    firm_business_rates: 310800
+
+# 100,000 x (0.497+0.01)
+# Ref: BRIL 8/2026 (RS 0.01 in 27/28, 28/29); not yet in regulations
+- name: "B13 2027 supplement extended (announced), 100,000 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 100000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_rateable_value_march_2026: 100000
+  output:
+    firm_transitional_relief_supplement: 1000
+    firm_business_rates: 50700
+
+# 60,000 x 0.43 = 25,800; x0.15
+# Ref: BRIL 1/2026 pubs and live music venues relief
+- name: "B14 2026 pub, 60,000, 15% relief"
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 60000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_pub_or_live_music_venue: true
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 25800
+    firm_pubs_and_live_music_venues_rate_relief: 3870
+    firm_business_rates: 21930
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 51,200 x 0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R1 2022-23 RHL relief 50%, 100,000 (guidance example 2)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 100000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 51200
+    firm_retail_hospitality_leisure_rate_relief: 25600
+    firm_business_rates: 25600
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 19,960 x 0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R2 2022-23 RHL relief 50%, 40,000 (guidance example 1)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 9980
+    firm_business_rates: 9980
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# charity pays standard multiplier before 1.4.2024: 40,000 x 0.512 = 20,480; /5 = 4,096; x0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000; LGFA 1988 s.43(4A)-(6) as then in force
+- name: "R3 2022-23 charity shop 40,000 (guidance example 3)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_charity: true
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 20480
+    firm_charitable_rate_relief: 16384
+    firm_retail_hospitality_leisure_rate_relief: 2048
+    firm_business_rates: 2048

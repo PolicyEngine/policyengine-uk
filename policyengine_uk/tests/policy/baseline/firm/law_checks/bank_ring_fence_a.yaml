@@ -1,0 +1,960 @@
+# Law checks for the bank surcharge, ring fence corporation tax, the supplementary charge, the energy profits levy and the residential property developer tax: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# 8% x max(25,000,000-25,000,000,0)=0
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B1 bank at 25m allowance'
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 25_000_000
+  output:
+    bank_surcharge: 0
+
+# below allowance
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B2 bank just below 25m'
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 24_990_000
+  output:
+    bank_surcharge: 0
+
+# 8% x 10,000
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B3 bank just above 25m'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 25_010_000
+  output:
+    bank_surcharge: 800
+
+# 8% x 35,000,000
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B4 bank 60m, 2022'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 60_000_000
+  output:
+    bank_surcharge: 2_800_000
+
+# 3% x 0
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B5 bank at 100m allowance'
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 100_000_000
+  output:
+    bank_surcharge: 0
+
+# 3% x 10,000
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B6 bank just above 100m'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 100_010_000
+  output:
+    bank_surcharge: 300
+
+# 60m < 100m
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B7 bank 60m, 2023 (under new allowance)'
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 60_000_000
+  output:
+    bank_surcharge: 0
+
+# below allowance
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B7b bank just below 100m'
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 99_990_000
+  output:
+    bank_surcharge: 0
+
+# 3% x (250m - 0.4 x 100m) = 3% x 210m
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; s.269DE-DI allocation
+- name: 'B8 bank 250m with 40% of group allowance'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 250_000_000
+    firm_bank_surcharge_allowance_share: 0.40
+  output:
+    bank_surcharge: 6_300_000
+
+# not a banking company
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B9 non-bank 500m'
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 500_000_000
+  output:
+    bank_surcharge: 0
+
+# TTP=150m-30m=120m; surcharge profits=120m+20m NBGR=140m; 3% x 40m
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; s.269DA(2), s.269DB
+- name: 'B10 bank with non-banking group relief added back'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 150_000_000
+    firm_group_relief_claimed: 30_000_000
+    firm_non_banking_group_relief_claimed: 20_000_000
+  output:
+    firm_taxable_profit: 120_000_000
+    bank_surcharge: 1_200_000
+
+# (300m-100m) x (3% x 275 + 6% x 90)/365 = 200m x 0.0373973
+# Ref: Budget 2026 policy paper 28 Oct 2026 (6% from 1 Jan 2027 to 31 Mar 2028, straddling periods split, allowance 100m; announced, Finance Bill 2026-27) https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
+- name: 'B11 bank 300m in 2026-27 (straddles 1 Jan 2027)'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 300_000_000
+  output:
+    bank_surcharge: 7479452.05
+
+# 6% x 200m
+# Ref: Budget 2026 policy paper 28 Oct 2026 (6% from 1 Jan 2027 to 31 Mar 2028, straddling periods split, allowance 100m; announced, Finance Bill 2026-27) https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
+- name: "B12 bank 300m in 2027-28 (all at 6%) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 300_000_000
+  output:
+    bank_surcharge: 12_000_000
+
+# 6% x 100,000
+# Ref: Budget 2026 policy paper 28 Oct 2026 (6% from 1 Jan 2027 to 31 Mar 2028, straddling periods split, allowance 100m; announced, Finance Bill 2026-27) https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
+- name: "B12b bank just above 100m in 2027-28 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 100_100_000
+  output:
+    bank_surcharge: 6_000
+
+# 3% x 200m
+# Ref: Budget 2026 policy paper 28 Oct 2026 (6% from 1 Jan 2027 to 31 Mar 2028, straddling periods split, allowance 100m; announced, Finance Bill 2026-27) https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
+- name: "B13 bank 300m in 2028-29 (back to 3%) (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 300_000_000
+  output:
+    bank_surcharge: 6_000_000
+
+# no surcharge profits
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'B14 bank with a loss'
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: -50_000_000
+  output:
+    bank_surcharge: 0
+
+# profits 125m; loss cap 5m+50% x 120m=65m so 10m used (banking-period losses, no s.269DC add-back); TTP 115m; 3% x 15m
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; CTA 2010 s.269ZD
+- name: 'B15 random bank: non-trading profits and losses b/f'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 80_000_000
+    firm_non_trading_profits: 45_000_000
+    firm_losses_brought_forward: 10_000_000
+  output:
+    firm_taxable_profit: 115_000_000
+    bank_surcharge: 450_000
+
+# 19% x 300,000
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R1 ring fence at 300k lower limit'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 300_000
+  output:
+    firm_ring_fence_corporation_tax: 57_000
+
+# 30% x 300,100 - 11/400 x (1,500,000-300,100) = 90,030 - 32,997.25
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R2 just above 300k'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 300_100
+  output:
+    firm_ring_fence_corporation_tax: 57032.75
+
+# 19% x 299,900
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R2b just below 300k'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 299_900
+  output:
+    firm_ring_fence_corporation_tax: 56_981
+
+# 30% x 1.5m - 11/400 x 0
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R3 at 1.5m upper limit'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_500_000
+  output:
+    firm_ring_fence_corporation_tax: 450_000
+
+# 30% x 1,500,100
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R4 just above 1.5m'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_500_100
+  output:
+    firm_ring_fence_corporation_tax: 450_030
+
+# 30% x 1,499,900 - 11/400 x 100
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R4b just below 1.5m'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_499_900
+  output:
+    firm_ring_fence_corporation_tax: 449967.25
+
+# 270,000 - 11/400 x 600,000 = 270,000 - 16,500
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R5 mid band 900k, 2022'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 900_000
+  output:
+    firm_ring_fence_corporation_tax: 253_500
+
+# 19% x 50,000
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R6 at 50k lower limit'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 50_000
+  output:
+    firm_ring_fence_corporation_tax: 9_500
+
+# 19% x 49,900
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R6b just below 50k'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 49_900
+  output:
+    firm_ring_fence_corporation_tax: 9_481
+
+# 15,030 - 11/400 x 199,900 = 15,030 - 5,497.25
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R7 just above 50k'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 50_100
+  output:
+    firm_ring_fence_corporation_tax: 9532.75
+
+# 30% x 250,000 - 0
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R8 at 250k upper limit'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 250_000
+  output:
+    firm_ring_fence_corporation_tax: 75_000
+
+# 30% x 250,100
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R8b just above 250k'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 250_100
+  output:
+    firm_ring_fence_corporation_tax: 75_030
+
+# 74,970 - 2.75
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R8c just below 250k'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 249_900
+  output:
+    firm_ring_fence_corporation_tax: 74967.25
+
+# limits 25k/125k; 150k > 125k; 30%
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R9 one associated company, above halved upper limit'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 150_000
+    firm_n_associated_companies: 1
+  output:
+    firm_ring_fence_corporation_tax: 45_000
+
+# 30,000 - 11/400 x (125,000-100,000) = 30,000 - 687.50
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R10 one associated company, in halved band'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 100_000
+    firm_n_associated_companies: 1
+  output:
+    firm_ring_fence_corporation_tax: 29312.50
+
+# limits 12.5k/62.5k; 19% x 12,500
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R10b three associated companies, at quartered lower limit'
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 12_500
+    firm_n_associated_companies: 3
+  output:
+    firm_ring_fence_corporation_tax: 2_375
+
+# limits 150k/750k; 150,000 - 11/400 x 250,000 = 150,000 - 6,875
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R11 one related 51% group company, 2022'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 500_000
+    firm_n_associated_companies: 1
+  output:
+    firm_ring_fence_corporation_tax: 143_125
+
+# A=180,000, U=250,000. RF: 30,000 - 11/400 x 70,000 x 100,000/180,000 = 30,000 - 1,069.44. Other: 15,000 - 3/200 x 70,000 x 60,000/180,000 = 15,000 - 350 (s.279C, 279D, 279DA)
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R12 mixed profits + exempt distributions, 2026'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 100_000
+    firm_taxable_trading_profit: 60_000
+    firm_exempt_distributions: 20_000
+  output:
+    firm_ring_fence_corporation_tax: 28930.56
+    firm_marginal_relief: 350
+    corporation_tax: 43580.56
+
+# A=600,000; RF: 120,000 - 11/400 x 900,000 x 400,000/600,000 = 120,000 - 16,500; other 19% x 200,000 = 38,000
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R13 mixed profits, 2022 (relief on ring fence amount only)'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 400_000
+    firm_taxable_trading_profit: 200_000
+  output:
+    firm_ring_fence_corporation_tax: 103_500
+    corporation_tax: 141_500
+
+# A=250,000 <= 300,000: 19% on both
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R13b mixed profits, 2022, augmented at/below 300k'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 100_000
+    firm_taxable_trading_profit: 150_000
+  output:
+    firm_ring_fence_corporation_tax: 19_000
+    corporation_tax: 47_500
+
+# 30% x 40,000 (s.279A(3)(a)-(b) not met)
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R14 excluded from small rate, 2027'
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 40_000
+    firm_small_profits_rate_excluded: true
+  output:
+    firm_ring_fence_corporation_tax: 12_000
+
+# 30% x 200,000
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R15 non-resident, 2022'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 200_000
+    firm_small_profits_rate_excluded: true
+  output:
+    firm_ring_fence_corporation_tax: 60_000
+
+# no profits
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R16 ring fence loss'
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ring_fence_profits: -100_000
+  output:
+    firm_ring_fence_corporation_tax: 0
+    supplementary_charge: 0
+    corporation_tax: 0
+
+# A=330,000 > 250,000: 30% x 30,000 + 25% x 300,000
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R17 small ring fence profits, other profits push above upper limit'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 30_000
+    firm_taxable_trading_profit: 300_000
+  output:
+    firm_ring_fence_corporation_tax: 9_000
+    corporation_tax: 84_000
+
+# A=40,000: 19% on both
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R18 mixed, augmented below lower limit'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 30_000
+    firm_taxable_trading_profit: 10_000
+  output:
+    firm_ring_fence_corporation_tax: 5_700
+    corporation_tax: 7_600
+
+# s.304: other loss cannot reduce ring fence profits; TTP=A=200,000; 60,000 - 11/400 x 50,000 = 58,625
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R19 ring fence profit with a loss in another trade'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 200_000
+    firm_taxable_trading_profit: -150_000
+  output:
+    firm_ring_fence_corporation_tax: 58_625
+    corporation_tax: 58_625
+
+# A=70,000; 30% x 40,000 - 11/400 x (250,000-70,000) x 40,000/70,000 = 12,000 - 2,828.57
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: 'R20 exempt distributions push ring fence firm into band'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 40_000
+    firm_exempt_distributions: 30_000
+  output:
+    firm_ring_fence_corporation_tax: 9171.43
+
+# 10% x 1,000,000
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S1 plain 1m'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_000_000
+  output:
+    supplementary_charge: 100_000
+
+# 10% x 1,200,000
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S2 financing costs added back'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_000_000
+    firm_ring_fence_financing_costs: 200_000
+  output:
+    supplementary_charge: 120_000
+    firm_ring_fence_corporation_tax: 286_250
+
+# adjusted = -100,000 + 250,000 = 150,000; 10%
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S3 loss turned positive by financing costs'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: -100_000
+    firm_ring_fence_financing_costs: 250_000
+  output:
+    supplementary_charge: 15_000
+    firm_ring_fence_corporation_tax: 0
+
+# adjusted -50,000 -> nil
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S3b loss not turned positive'
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ring_fence_profits: -300_000
+    firm_ring_fence_financing_costs: 250_000
+  output:
+    supplementary_charge: 0
+
+# allowance 625,000 held, none activated (relevant income 0); 10% x 2m
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S4 investment allowance, no relevant income'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 2_000_000
+    firm_ring_fence_investment_expenditure: 1_000_000
+  output:
+    supplementary_charge: 200_000
+
+# activated min(625,000, 400,000)=400,000; 10% x 1.6m
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S5 relevant income binding'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 2_000_000
+    firm_ring_fence_investment_expenditure: 1_000_000
+    firm_ring_fence_relevant_income: 400_000
+  output:
+    supplementary_charge: 160_000
+
+# activated 625,000; 10% x 1,375,000
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S6 relevant income not binding'
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 2_000_000
+    firm_ring_fence_investment_expenditure: 1_000_000
+    firm_ring_fence_relevant_income: 5_000_000
+  output:
+    supplementary_charge: 137_500
+
+# activated 625,000
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S6b relevant income exactly equals allowance'
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 2_000_000
+    firm_ring_fence_investment_expenditure: 1_000_000
+    firm_ring_fence_relevant_income: 625_000
+  output:
+    supplementary_charge: 137_500
+
+# activated 1,000,000 > 500,000: nil (s.332E(1)); excess carried forward
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S7 allowance above adjusted profits'
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ring_fence_profits: 500_000
+    firm_ring_fence_investment_expenditure: 1_600_000
+    firm_ring_fence_relevant_income: 3_000_000
+  output:
+    supplementary_charge: 0
+
+# unactivated 200,000+62.5% x 160,000=300,000; activated min(300,000,250,000)=250,000; +300,000 b/f = 550,000; 10% x (800,000-550,000)
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S8 random: brought-forward balances'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 800_000
+    firm_ring_fence_activated_allowance_brought_forward: 300_000
+    firm_ring_fence_unactivated_allowance_brought_forward: 200_000
+    firm_ring_fence_investment_expenditure: 160_000
+    firm_ring_fence_relevant_income: 250_000
+  output:
+    supplementary_charge: 25_000
+    firm_ring_fence_activated_allowance: 550_000
+    firm_adjusted_ring_fence_profits: 800_000
+
+# adjusted 4,000,000 - 500,000 = 3,500,000; 10%
+# Ref: CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A
+- name: 'S9 random: financing costs + allowance'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 3_456_000
+    firm_ring_fence_financing_costs: 544_000
+    firm_ring_fence_investment_expenditure: 800_000
+    firm_ring_fence_relevant_income: 10_000_000
+  output:
+    supplementary_charge: 350_000
+    firm_ring_fence_corporation_tax: 1_036_800
+
+# 10m x (25% x 220 + 35% x 90)/365 = 10m x 0.2369863 (0 for 1 Apr-25 May 2022)
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E1 10m in 2022-23'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 10_000_000
+  output:
+    energy_profits_levy: 2369863.01
+
+# 35%
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E2 10m in 2023-24'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 10_000_000
+  output:
+    energy_profits_levy: 3_500_000
+
+# 10m x (35% x 214 + 38% x 151)/365 = 10m x 0.3624110
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E3 10m in 2024-25'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 10_000_000
+  output:
+    energy_profits_levy: 3624109.59
+
+# 38%
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E4 random 4,321,000 in 2025-26'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 4_321_000
+  output:
+    energy_profits_levy: 1_641_980
+
+# 38% (levy runs to 31 Mar 2030; ESIM not triggered/not modelled)
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E5 1m in 2028-29'
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 1_000_000
+  output:
+    energy_profits_levy: 380_000
+
+# no levy profits
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E6 levy loss'
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_epl_profits: -5_000_000
+  output:
+    energy_profits_levy: 0
+
+# 0
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E7 zero'
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_epl_profits: 0
+  output:
+    energy_profits_levy: 0
+
+# levy is charged on companies only (s.1(1))
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E8 not a company'
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_epl_profits: 1_000_000
+    firm_legal_form: SOLE_TRADER
+  output:
+    energy_profits_levy: 0
+
+# 38%
+# Ref: Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'E9 1 pound-scale: 100 in 2027'
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_epl_profits: 100
+  output:
+    energy_profits_levy: 38
+
+# 4% x 0
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P1 at 25m allowance'
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_rpd_profits: 25_000_000
+  output:
+    residential_property_developer_tax: 0
+
+# 4% x 10,000
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P2 just above'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 25_010_000
+  output:
+    residential_property_developer_tax: 400
+
+# below allowance
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P3 just below'
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_rpd_profits: 24_990_000
+  output:
+    residential_property_developer_tax: 0
+
+# 4% x 75m
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P4 100m'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 100_000_000
+  output:
+    residential_property_developer_tax: 3_000_000
+
+# 4% x (40m - 12.5m)
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P5 half the group allowance'
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 40_000_000
+    firm_rpdt_allowance_share: 0.50
+  output:
+    residential_property_developer_tax: 1_100_000
+
+# no charge
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P6 RPD loss'
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_rpd_profits: -10_000_000
+  output:
+    residential_property_developer_tax: 0
+
+# 4% x (31.25m - 6.25m)
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P7 quarter of the allowance'
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 31_250_000
+    firm_rpdt_allowance_share: 0.25
+  output:
+    residential_property_developer_tax: 1_000_000
+
+# 4% x 1,000,000
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P8 no allowance allocated'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 1_000_000
+    firm_rpdt_allowance_share: 0
+  output:
+    residential_property_developer_tax: 40_000
+
+# 4% x 38.7m
+# Ref: FA 2022 ss.32-33 (4% of RPD profits above allowance), s.43 (25m allowance, group allocation) https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'P9 random 63,700,000 in 2026'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_rpd_profits: 63_700_000
+  output:
+    residential_property_developer_tax: 1_548_000
+
+# 30% x 2m + 10% x 2m + 38% x 1.5m; no other firm tax inputs
+# Ref: CTA 2010 ss.279A-279E (30%, 19%, 11/400; limits 300k/1.5m to 31 Mar 2023, 50k/250k from 1 Apr 2023 by FA 2021 Sch 1; divided by 1+N) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A ; https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax ; CTA 2010 s.330 (10% of adjusted ring fence profits, financing costs left out), ss.332C (62.5%), 332E, 332EA, 332F (activation = smallest of unactivated balance and relevant income) https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6 ; .../chapter/6A ; Energy (Oil and Gas) Profits Levy Act 2022 s.1 (26 May 2022 to 31 Mar 2030), ss.15-17; FA 2023 s.1 (35% from 1 Jan 2023); FA 2025 s.15 (38% from 1 Nov 2024) https://www.legislation.gov.uk/ukpga/2022/40/section/1 ; time apportionment of whole-year profits is the interface sheet's documented convention (s.17 says just and reasonable)
+- name: 'T1 ring fence company totals'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 2_000_000
+    firm_epl_profits: 1_500_000
+  output:
+    corporation_tax: 600_000
+    supplementary_charge: 200_000
+    energy_profits_levy: 570_000
+    firm_only_tax: 1_370_000
+    firm_tax: 1_370_000
+
+# 25% x 400m + 3% x 300m
+# Ref: CTA 2010 s.269DA(1) (8% to 31 Mar 2023; 3% from 1 Apr 2023, FA 2022 s.6), allowance ss.269DE/269DJ (25m then 100m) https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'T2 bank totals 2025'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 400_000_000
+  output:
+    corporation_tax: 100_000_000
+    bank_surcharge: 9_000_000
+    firm_only_tax: 109_000_000
+
+# ---- Round 2
+# 8% x (40m - 12.5m)
+# Ref: CTA 2010 ss.269DA, 269DE https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'X1 bank 2022 with half the 25m allowance'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 40_000_000
+    firm_bank_surcharge_allowance_share: 0.5
+  output:
+    bank_surcharge: 2_200_000
+
+# relevant maximum 5m + 50% x 195m = 102.5m so 20m given; TTP 180m; surcharge profits 180m + 20m = 200m; 3% x 100m
+# Ref: CTA 2010 s.269DA(2) NBGRCF, s.269DBA, s.188DD https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'X2 bank with non-banking Part 5A relief added back'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 200_000_000
+    firm_group_relief_for_carried_forward_losses_claimed: 20_000_000
+    firm_non_banking_group_relief_claimed: 20_000_000
+  output:
+    firm_taxable_profit: 180_000_000
+    bank_surcharge: 3_000_000
+
+# only 30m relief given so at most 30m added back: 120m + 30m = 150m; 3% x 50m
+# Ref: CTA 2010 s.269DA(2), s.269DB https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4
+- name: 'X3 bank, non-banking relief input above relief given'
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 150_000_000
+    firm_group_relief_claimed: 30_000_000
+    firm_non_banking_group_relief_claimed: 50_000_000
+  output:
+    bank_surcharge: 1_500_000
+
+# A=120,000: 30,000 - 3/200 x 130,000 = 28,050. (With an optional s.37 claim the law would give 19% x 40,000 = 7,600; sheet documents no set-off.)
+# Ref: CTA 2010 ss.18B, 37, 304 https://www.legislation.gov.uk/ukpga/2010/4/section/304
+- name: 'X4 ring fence loss with other profit (no s.37 claim; sheet: loss not set off)'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: -80_000
+    firm_taxable_trading_profit: 120_000
+  output:
+    firm_ring_fence_corporation_tax: 0
+    corporation_tax: 28_050
+
+# A=350,000: 75,000 - 11/400 x (1,500,000-350,000) x 250,000/350,000 = 75,000 - 22,589.29
+# Ref: CTA 2010 s.279B (FY2022), s.279G https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/3A
+- name: 'X5 ring fence + exempt distributions, 2022'
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 250_000
+    firm_exempt_distributions: 100_000
+  output:
+    firm_ring_fence_corporation_tax: 52410.71
+
+# companies only
+# Ref: EPL Act 2022 s.1(1) https://www.legislation.gov.uk/ukpga/2022/40/section/1
+- name: 'X6 EPL partnership'
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_epl_profits: 1_000_000
+    firm_legal_form: PARTNERSHIP
+  output:
+    energy_profits_levy: 0
+
+# RPDT is charged on companies (RP developer = company)
+# Ref: FA 2022 ss.32, 34 https://www.legislation.gov.uk/ukpga/2022/3/part/2
+- name: 'X6b RPDT not a company'
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_rpd_profits: 30_000_000
+    firm_legal_form: SOLE_TRADER
+  output:
+    residential_property_developer_tax: 0
+
+# 10,000 x (3% x 275 + 6% x 90)/365
+# Ref: Budget 2026 policy paper https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
+- name: 'X9 bank just above 100m in 2026-27'
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 100_010_000
+  output:
+    bank_surcharge: 373.97
+
+# limits 10k/50k; 30%
+# Ref: CTA 2010 s.279E(3) https://www.legislation.gov.uk/ukpga/2010/4/section/279E
+- name: 'X11 four associated companies, above fifth of upper limit'
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 100_000
+    firm_n_associated_companies: 4
+  output:
+    firm_ring_fence_corporation_tax: 30_000
+
+# 10% x (1,000,000 - 400,000)
+# Ref: CTA 2010 ss.332E, 332EA https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/6A
+- name: 'X12 activated allowance b/f needs no income'
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_000_000
+    firm_ring_fence_activated_allowance_brought_forward: 400_000
+  output:
+    supplementary_charge: 60_000

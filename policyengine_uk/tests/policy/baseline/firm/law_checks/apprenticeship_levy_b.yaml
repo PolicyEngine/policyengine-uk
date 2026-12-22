@@ -1,0 +1,145 @@
+# Law checks for the apprenticeship levy: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# Apprenticeship levy, verifier B. Law: FA 2016 s.99 (0.5% of pay bill less allowance, nil if negative),
+# s.100 (pay bill; (3) below-threshold earnings count; (6) GBP 0 liabilities count), s.101 (shared allowance).
+# https://www.legislation.gov.uk/ukpga/2016/24/part/6
+- name: 1-3 threshold at 3m pay bill, 2022-23
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_paybill: [2_999_000, 3_000_000, 3_001_000]
+  output:
+    # 14,995-15,000<0 -> 0; 15,000-15,000 = 0; 15,005-15,000 = 5 (s.99(1),(2),(5),(6))
+    apprenticeship_levy: [0, 0, 5]
+
+- name: 4, 24, 36, 12 year 2023-24
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [3_100_000, 3_100_000, 1_850_000, 0]
+    firm_class_1a_benefits: [0, 2_000_000, 0, 0]
+    firm_off_payroll_deemed_payments: [0, 0, 75_000, 4_000_000]
+    firm_apprenticeship_levy_allowance_share: [1, 1, 0, 1]
+  output:
+    # 4: 15,500-15,000. 24: BIK are Class 1A, not in pay bill (s.100(1); ALM07000).
+    # 36: 0.005 x 1,925,000 - 0 (s.101(3) nil share; SI 2000/727 reg 18(2)(d)).
+    # 12: deemed payments only: 20,000 - 15,000.
+    apprenticeship_levy: [500, 500, 9_625, 5_000]
+
+- name: 5, 6, 8, 16, 27 year 2024-25
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [0, 1, 4_000_000, 100_000, 3_100_000]
+    firm_employees: [0, 1, 500, 5, 100]
+    firm_employees_below_secondary_threshold: [0, 1, 500, 0, 0]
+    firm_paybill_below_secondary_threshold: [0, 1, 4_000_000, 0, 0]
+    firm_apprenticeship_levy_allowance_share: [1, 1, 1, 0, 1]
+    firm_is_public_body: [false, false, false, false, true]
+  output:
+    # 5: no pay bill. 6: 0.005-15,000<0. 8: 500 staff at 8,000 (under ST 9,100) still count, s.100(3): 20,000-15,000.
+    # 16: nil share, 0.005 x 100,000. 27: public body liable (s.99 "a person"; ALM11100).
+    apprenticeship_levy: [0, 0, 5_000, 500, 500]
+
+- name: 33 large pay bill quarter share 2024-25
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [250_000_000]
+    firm_apprenticeship_levy_allowance_share: [0.25]
+  output:
+    # 1,250,000 - 3,750
+    apprenticeship_levy: [1_246_250]
+
+- name: 7, 13, 25, 31 year 2025-26
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [3_150_000, 2_900_000, 3_100_000, 3_100_000]
+    firm_employees: [700, 50, 60, 60]
+    firm_employees_below_secondary_threshold: [700, 0, 0, 0]
+    firm_paybill_below_secondary_threshold: [3_150_000, 0, 0, 0]
+    firm_off_payroll_deemed_payments: [0, 200_000, 0, 0]
+    firm_termination_awards: [0, 0, 1_000_000, 0]
+    firm_termination_award_recipients: [0, 0, 10, 0]
+    firm_n_associated_companies: [0, 0, 0, 3]
+    firm_claims_employment_allowance: [true, true, true, false]
+  output:
+    # 7: 700 staff at 4,500 (under ST 5,000): s.100(3) -> 15,750-15,000. 13: 0.005 x 3,100,000 - 15,000.
+    # 25: termination awards are Class 1A (SSCBA s.10(1A)), not pay bill. 31: allowance follows the share (1).
+    apprenticeship_levy: [750, 500, 500, 500]
+
+- name: 9, 10, 17-19, 29, 30, 34 year 2026-27
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_paybill: [5_000_000, 3_600_000, 1_199_000, 1_200_000, 1_201_000, 4_000_000, 4_000_000, 7_654_321]
+    firm_employees: [200, 150, 30, 30, 30, 90, 90, 180]
+    firm_zero_rated_class_1_earnings: [2_000_000, 0, 0, 0, 0, 0, 0, 600_000]
+    firm_special_tax_site: [NONE, ENGLAND_FREEPORT, NONE, NONE, NONE, NONE, NONE, NONE]
+    firm_special_tax_site_employees: [0, 100, 0, 0, 0, 0, 0, 0]
+    firm_special_tax_site_paybill: [0, 2_400_000, 0, 0, 0, 0, 0, 0]
+    firm_apprenticeship_levy_allowance_share: [1, 1, 0.4, 0.4, 0.4, 1, 1, 0.6]
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, COMPANY, SOLE_TRADER, PARTNERSHIP, COMPANY]
+    firm_weight: [1, 1, 1, 1, 1, 1, 50, 1]
+    firm_off_payroll_deemed_payments: [0, 0, 0, 0, 0, 0, 0, 432_100]
+    firm_class_1a_benefits: [0, 0, 0, 0, 0, 0, 0, 150_000]
+  output:
+    # 9: zero-rated earnings stay in, s.100(6): 25,000-15,000. 10: freeport 0% earnings stay in: 18,000-15,000.
+    # 17-19: share 0.4 = 6,000 (s.101): 5,995<6,000 -> 0; 6,000-6,000 = 0; 6,005-6,000 = 5.
+    # 29/30: unincorporated employers liable: 20,000-15,000. 34: 0.005 x (7,654,321+432,100) - 9,000 = 31,432.105.
+    apprenticeship_levy: [10_000, 3_000, 0, 0, 5, 5_000, 5_000, 31_432.11]
+
+- name: 11, 20-23, 37 year 2027-28
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [3_400_000, 2_000_000, 2_000_000, 2_000_000, 2_000_000, 45_000_000]
+    firm_employees: [100, 40, 40, 40, 40, 900]
+    firm_zero_rated_class_1_earnings: [1_500_000, 0, 0, 0, 0, 0]
+    firm_apprenticeship_levy_allowance_share: [1, 1, 0, 0.6666667, 0.3333333, 0.1]
+    firm_termination_awards: [0, 0, 0, 0, 0, 2_000_000]
+  output:
+    # 11: veterans 0% earnings stay in: 17,000-15,000. 20/21: unit split 1/0: 10,000<15,000 -> 0; 10,000-0.
+    # 22/23: split 2/3, 1/3: 10,000-10,000 = 0; 10,000-5,000. 37: 225,000-1,500.
+    apprenticeship_levy: [2_000, 0, 10_000, 0, 5_000, 223_500]
+
+- name: 14, 26, 35 year 2028-29
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [2_900_000, 3_100_000, 3_456_789]
+    firm_employees: [50, 60, 800]
+    firm_off_payroll_deemed_payments: [200_000, 0, 0]
+    firm_off_payroll_deemed_workers: [20, 0, 0]
+    firm_psa_chargeable_earnings: [0, 800_000, 0]
+    firm_psa_income_tax: [0, 300_000, 0]
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_employees_below_secondary_threshold: [0, 0, 800]
+    firm_paybill_below_secondary_threshold: [0, 0, 3_456_789]
+  output:
+    # 14: no threshold deducted from deemed payments for the levy (s.100(3)): 15,500-15,000.
+    # 26: PSA is Class 1B (SSCBA s.10A), not pay bill. 35: 17,283.945-15,000.
+    apprenticeship_levy: [500, 500, 2_283.95]
+
+- name: 15, 28, 32 year 2022-23
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [1_000_000, 6_000_000, 12_345_678]
+    firm_employees: [30, 200, 310]
+    firm_off_payroll_deemed_payments: [3_500_000, 0, 0]
+    firm_is_public_body: [true, false, false]
+    firm_is_charity: [false, true, false]
+  output:
+    # 15: 0.005 x 4,500,000 - 15,000. 28: charity liable: 30,000-15,000. 32: 61,728.39-15,000.
+    apprenticeship_levy: [7_500, 15_000, 46_728.39]

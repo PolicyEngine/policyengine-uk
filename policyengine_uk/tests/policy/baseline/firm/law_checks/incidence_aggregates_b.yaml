@@ -1,0 +1,260 @@
+# Law checks for firm tax aggregates, the digital services tax, the plastic packaging tax and the soft drinks industry levy: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# A1: definitional check of the sheet's adds/subtracts lists (no statute); each component a distinct power of two.
+- name: A1 composition of firm_tax and firm_only_tax (sheet adds/subtracts), powers of two
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    corporation_tax: [1]
+    bank_surcharge: [2]
+    supplementary_charge: [4]
+    apprenticeship_levy: [8]
+    firm_employer_ni: [16]
+    firm_class_1a_ni: [32]
+    firm_off_payroll_employer_ni: [64]
+    firm_termination_award_class_1a_ni: [128]
+    firm_class_1b_ni: [256]
+    firm_business_rates: [512]
+    soft_drinks_industry_levy: [1024]
+    plastic_packaging_tax: [2048]
+    residential_property_developer_tax: [4096]
+    digital_services_tax: [8192]
+    energy_profits_levy: [16384]
+    firm_vat: [32768]
+    firm_rdec_excess_payable: [65536]
+    firm_rd_payable_credit: [131072]
+    firm_creative_expenditure_credit_payable: [262144]
+    firm_cultural_payable_credit: [524288]
+  output:
+    firm_tax: [-917_505]       # 65,535 - 983,040
+    firm_only_tax: [-950_385]  # 32,655 - 983,040
+
+- name: A2 end to end 2027 company
+  # CT 25% x 300,000 = 75,000 (CTA 2010 s.3; above upper limit). NI (4m - 100 x 5,000) x 15% - EA 10,500 = 514,500.
+  # Levy 0.5% x 4m - 15,000 = 5,000 (FA 2016 ss.99-101). PPT 20 x 236.56 (Budget 2026 Annex A).
+  # Rates: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [300_000]
+    firm_paybill: [4_000_000]
+    firm_employees: [100]
+    firm_plastic_packaging_tonnes_chargeable: [20]
+  output:
+    firm_tax: [599_231.20]
+    firm_only_tax: [84_731.20]
+
+# DST: FA 2020 s.46 (exceed 500m and 25m), s.47 (2% of group UK revenues above 25m, shared by UK revenues)
+# https://www.legislation.gov.uk/ukpga/2020/14/part/2/crossheading/charge-to-tax
+- name: D1 UK revenues exactly 25m, not above
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {firm_uk_digital_services_revenues: [25_000_000], firm_group_digital_services_revenues: [600_000_000]}
+  output:
+    digital_services_tax: [0]
+
+- name: D2 UK revenues 25,000,100 -> 2% x 100
+  period: 2023
+  absolute_error_margin: 0.5
+  input: {firm_uk_digital_services_revenues: [25_000_100], firm_group_digital_services_revenues: [600_000_000]}
+  output: {digital_services_tax: [2]}
+
+- name: D3 worldwide exactly 500m, not above
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {firm_uk_digital_services_revenues: [100_000_000], firm_group_digital_services_revenues: [500_000_000]}
+  output:
+    digital_services_tax: [0]
+
+- name: D4 worldwide just above 500m -> 2% x 75m
+  period: 2025
+  absolute_error_margin: 1
+  input: {firm_uk_digital_services_revenues: [100_000_000], firm_group_digital_services_revenues: [500_000_100]}
+  output: {digital_services_tax: [1_500_000]}
+
+- name: D5 group member share 30/120 of 2% x 95m; D10 share 10/30 of 2% x 5m
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [30_000_000, 10_000_000]
+    firm_group_uk_digital_services_revenues: [120_000_000, 30_000_000]
+    firm_group_digital_services_revenues: [2_000_000_000, 600_000_000]
+  output: {digital_services_tax: [475_000, 33_333.33]}
+
+- name: D6 group UK revenues 20m below 25m
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_uk_digital_services_revenues: [10_000_000]
+    firm_group_uk_digital_services_revenues: [20_000_000]
+    firm_group_digital_services_revenues: [1_000_000_000]
+  output:
+    digital_services_tax: [0]
+
+- name: D7 D8 defaults (group = firm) 600m -> 2% x 575m; 400m -> 0
+  period: 2028
+  absolute_error_margin: 1
+  input: {firm_uk_digital_services_revenues: [600_000_000, 400_000_000]}
+  output: {digital_services_tax: [11_500_000, 0]}
+
+- name: D9 group UK default, 2% x 5m
+  period: 2022
+  absolute_error_margin: 1
+  input: {firm_uk_digital_services_revenues: [30_000_000], firm_group_digital_services_revenues: [800_000_000]}
+  output: {digital_services_tax: [100_000]}
+
+# PPT: FA 2021 s.45 rate, s.55(2) "equals or exceeds 10 metric tonnes"
+# https://www.legislation.gov.uk/ukpga/2021/26/section/55 ; rates https://www.gov.uk/guidance/check-if-you-need-to-register-for-plastic-packaging-tax
+- name: P1 P2 2022 9.99 t -> 0; 10 t -> 10 x 200
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {firm_plastic_packaging_tonnes_chargeable: [9.99, 10]}
+  output: {plastic_packaging_tax: [0, 2_000]}
+
+- name: P3 2023 10.5 x 210.82
+  period: 2023
+  absolute_error_margin: 0.01
+  input: {firm_plastic_packaging_tonnes_chargeable: [10.5]}
+  output: {plastic_packaging_tax: [2_213.61]}
+
+- name: P4 2024 1,000 x 217.85
+  period: 2024
+  absolute_error_margin: 0.1
+  input: {firm_plastic_packaging_tonnes_chargeable: [1_000]}
+  output: {plastic_packaging_tax: [217_850]}
+
+- name: P5 P9 2025 4 t chargeable of 12 -> 4 x 223.69; 0 chargeable of 500 -> 0
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [4, 0]
+    firm_plastic_packaging_tonnes_total: [12, 500]
+  output: {plastic_packaging_tax: [894.76, 0]}
+
+- name: P6 P8 2026 4 t of 9.9 total -> 0; 50 x 228.82
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [4, 50]
+    firm_plastic_packaging_tonnes_total: [9.9, 50]
+  output: {plastic_packaging_tax: [0, 11_441]}
+
+- name: "P7 2027 123.4 x 236.56 (announced, Budget 2026 OOTLAR Annex A) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.05
+  input: {firm_plastic_packaging_tonnes_chargeable: [123.4]}
+  output: {plastic_packaging_tax: [29_191.50]}
+
+# SDIL: FA 2017 s.36 rates, ss.37-38 small producer (does not exceed 1m litres)
+# https://www.legislation.gov.uk/ukpga/2017/10/section/36 ; https://www.legislation.gov.uk/ukpga/2017/10/part/2/crossheading/exemption-etc
+- name: S1 S2 2022 exactly 1m litres exempt; 1,000,001 -> 0.24 x 600,000 + 0.18 x 400,001
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_litres_higher_rate: [600_000, 600_000]
+    firm_sdil_litres_lower_rate: [400_000, 400_001]
+  output: {soft_drinks_industry_levy: [0, 216_000.18]}
+
+- name: S7 2023 small own output but group 5m litres -> 0.24 x 100,000
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_sdil_litres_higher_rate: [100_000]
+    firm_sdil_annual_production_litres: [5_000_000]
+  output: {soft_drinks_industry_levy: [24_000]}
+
+- name: S3 2024 0.24 x 2m + 0.18 x 3m
+  period: 2024
+  absolute_error_margin: 1
+  input: {firm_sdil_litres_higher_rate: [2_000_000], firm_sdil_litres_lower_rate: [3_000_000]}
+  output: {soft_drinks_industry_levy: [1_020_000]}
+
+- name: S4 S8 2025 0.259 x 2m + 0.194 x 3m; 999,999 l exempt
+  period: 2025
+  absolute_error_margin: 1
+  input: {firm_sdil_litres_higher_rate: [2_000_000, 0], firm_sdil_litres_lower_rate: [3_000_000, 999_999]}
+  output: {soft_drinks_industry_levy: [1_100_000, 0]}
+
+- name: S5 S9 2026 0.278 x 2m + 0.208 x 3m (FA 2026 s.108); importer of a small producer's drinks exempt (s.37(1))
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [2_000_000, 2_000_000]
+    firm_sdil_litres_lower_rate: [3_000_000, 0]
+    firm_sdil_annual_production_litres: [5_000_000, 500_000]
+  output: {soft_drinks_industry_levy: [1_180_000, 0]}
+
+# SDIL from 1 April 2027: £3.01 and £2.25 per 10 litres, Budget 2026 OOTLAR Annex A
+# https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+# and Finance Bill 2026-27 (Bill 173, as introduced) clause 84, not yet enacted
+# https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
+- name: "S6 2027 0.301 x 2m + 0.225 x 3m (announced, Budget 2026 Annex A) (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input: {firm_sdil_litres_higher_rate: [2_000_000], firm_sdil_litres_lower_rate: [3_000_000]}
+  output: {soft_drinks_industry_levy: [1_277_000]}
+
+# RPDT FA 2022 ss.33, 43 https://www.legislation.gov.uk/ukpga/2022/3/part/2 ; EPL Energy (Oil and Gas) Profits Levy Act 2022 s.1 https://www.legislation.gov.uk/ukpga/2022/40/section/1
+- name: R1 R3 2027 RPDT 4% x (30m - 25m); EPL 38% x 1m
+  period: 2027
+  absolute_error_margin: 1
+  input: {firm_rpd_profits: [30_000_000, 0], firm_epl_profits: [0, 1_000_000]}
+  output: {residential_property_developer_tax: [200_000, 0], energy_profits_levy: [0, 380_000]}
+
+- name: R2 2024 RPDT profits exactly 25m -> 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {firm_rpd_profits: [25_000_000]}
+  output:
+    residential_property_developer_tax: [0]
+
+- name: R4 2022 EPL day-weighted (220 d x 25% + 90 d x 35%)/365 x 1m (sheet convention)
+  period: 2022
+  absolute_error_margin: 1
+  input: {firm_epl_profits: [1_000_000]}
+  output: {energy_profits_levy: [236_986.30]}
+
+# Mixed random firms (the verifier notes section C). Paybill, turnover and rateable value 0, so firm_tax = firm_only_tax.
+- name: M1 2022 CT 19% x 500,000 + DST 2% x 15m + PPT 30 x 200 + SDIL 0.24 x 3m
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [500_000]
+    firm_uk_digital_services_revenues: [40_000_000]
+    firm_group_digital_services_revenues: [700_000_000]
+    firm_plastic_packaging_tonnes_chargeable: [30]
+    firm_sdil_litres_higher_rate: [3_000_000]
+  output: {firm_tax: [1_121_000], firm_only_tax: [1_121_000]}
+
+- name: M2 2024 CT 28,050 (CTA 2010 s.18B marginal relief) + PPT 15.5 x 217.85 + SDIL 390,000 + RPDT 600,000
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [120_000]
+    firm_plastic_packaging_tonnes_chargeable: [15.5]
+    firm_sdil_litres_higher_rate: [500_000]
+    firm_sdil_litres_lower_rate: [1_500_000]
+    firm_rpd_profits: [40_000_000]
+  output: {firm_tax: [1_021_426.68], firm_only_tax: [1_021_426.68]}
+
+- name: M3 2025 loss (CT 0) + EPL 38% x 2m + DST 2% x 1m; PPT 9 t and SDIL 900,000 l below thresholds
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [-200_000]
+    firm_epl_profits: [2_000_000]
+    firm_uk_digital_services_revenues: [26_000_000]
+    firm_group_digital_services_revenues: [501_000_000]
+    firm_plastic_packaging_tonnes_chargeable: [9]
+    firm_sdil_litres_higher_rate: [400_000]
+    firm_sdil_litres_lower_rate: [500_000]
+  output: {firm_tax: [780_000], firm_only_tax: [780_000]}

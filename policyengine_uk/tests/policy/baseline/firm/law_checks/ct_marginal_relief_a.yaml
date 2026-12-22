@@ -1,0 +1,997 @@
+# Law checks for corporation tax, marginal relief, losses, group relief and the patent box: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# Case 1: 40,000 x 19%
+# Ref: FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 1
+  period: 2022
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+  output:
+    corporation_tax: 7600
+    firm_marginal_relief: 0
+
+# Case 2: 150,000 x 19%
+# Ref: FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 2
+  period: 2022
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 150000
+  output:
+    corporation_tax: 28500
+    firm_marginal_relief: 0
+
+# Case 3: 1,000,000 x 19%
+# Ref: FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 3
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 1000000
+  output:
+    corporation_tax: 190000
+
+# Case 4: nil profits, nil tax (0/0 in N/A must not give NaN)
+# Ref: CTA 2010 s.18A (SPR where augmented profits <= lower limit) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 4
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 0
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+    firm_taxable_profit: 0
+
+# Case 5: trading loss: taxable total profits nil
+# Ref: CTA 2010 s.18A (SPR where augmented profits <= lower limit) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 5
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: -20000
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+    firm_taxable_profit: 0
+
+# Case 6: 49,999 x 19%
+# Ref: CTA 2010 s.18A (SPR where augmented profits <= lower limit) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 6
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 49999
+  output:
+    corporation_tax: 9499.81
+    firm_marginal_relief: 0
+
+# Case 7: A = lower limit, 'do not exceed' -> 19%: 9,500
+# Ref: CTA 2010 s.18A (SPR where augmented profits <= lower limit) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 7
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 50000
+  output:
+    corporation_tax: 9500
+    firm_marginal_relief: 0
+    firm_corporation_tax_lower_limit: 50000
+    firm_corporation_tax_upper_limit: 250000
+
+# Case 8: 25% x 50,001 = 12,500.25; relief 3/200 x (250,000-50,001) = 2,999.985
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 8
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 50001
+  output:
+    corporation_tax: 9500.265
+    firm_marginal_relief: 2999.985
+
+# Case 9: 12,750 - 3/200 x 199,000 (2,985)
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 9
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 51000
+  output:
+    corporation_tax: 9765
+    firm_marginal_relief: 2985
+
+# Case 10: 37,500 - 3/200 x 100,000 (1,500)
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 10
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 150000
+  output:
+    corporation_tax: 36000
+    firm_marginal_relief: 1500
+
+# Case 11: 62,250 - 3/200 x 1,000 (15)
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 11
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 249000
+  output:
+    corporation_tax: 62235
+    firm_marginal_relief: 15
+
+# Case 12: 62,499.75 - 3/200 x 1
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 12
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 249999
+  output:
+    corporation_tax: 62499.735
+
+- name: "Case 12, amounts under the margin, to the penny"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 249999
+  output:
+    firm_marginal_relief: 0.015
+
+# Case 13: A = upper limit: relief 3/200 x 0 = 0; 25% x 250,000
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 13
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 250000
+  output:
+    corporation_tax: 62500
+    firm_marginal_relief: 0
+
+# Case 14: above upper limit: 25%
+# Ref: CTA 2010 s.3; main rate 25% (FA 2021 s.6 FY2023, later annual Finance Acts; FA 2026 s.11 FY2027) https://www.legislation.gov.uk/ukpga/2026/11/part/1/crossheading/corporation-tax-charge-and-rates
+- name: Case 14
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 250001
+  output:
+    corporation_tax: 62500.25
+    firm_marginal_relief: 0
+
+# Case 15: 25% x 3m
+# Ref: CTA 2010 s.3; main rate 25% (FA 2021 s.6 FY2023, later annual Finance Acts; FA 2026 s.11 FY2027) https://www.legislation.gov.uk/ukpga/2026/11/part/1/crossheading/corporation-tax-charge-and-rates
+- name: Case 15
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 3000000
+  output:
+    corporation_tax: 750000
+    firm_marginal_relief: 0
+
+# Case 16: limits /2; A = LL -> 19% x 25,000
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 16
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 25000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 4750
+    firm_marginal_relief: 0
+    firm_corporation_tax_lower_limit: 25000
+    firm_corporation_tax_upper_limit: 125000
+
+# Case 17: 6,250.25 - 3/200 x (125,000-25,001)
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 17
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 25001
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 4750.265
+    firm_marginal_relief: 1499.985
+
+# Case 18: 25,000 - 3/200 x 25,000
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 18
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 24625
+    firm_marginal_relief: 375
+
+# Case 19: A = UL 125,000: 25%
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 19
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 125000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 31250
+    firm_marginal_relief: 0
+
+# Case 20: above UL
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 20
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 125001
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 31250.25
+    firm_marginal_relief: 0
+
+# Case 21: limits /3; 15,000 - 3/200 x (83,333.33-60,000) = 15,000 - 350
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 21
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 14650
+    firm_marginal_relief: 350
+    firm_corporation_tax_lower_limit: 16666.67
+    firm_corporation_tax_upper_limit: 83333.33
+
+# Case 22: limits /4; A = LL: 19% x 12,500
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 22
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 12500
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 2375
+    firm_marginal_relief: 0
+    firm_corporation_tax_lower_limit: 12500
+    firm_corporation_tax_upper_limit: 62500
+
+# Case 23: 3,125.25 - 3/200 x (62,500-12,501)
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 23
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 12501
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 2375.265
+    firm_marginal_relief: 749.985
+
+# Case 24: A = UL 62,500: 25%
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 24
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 62500
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 15625
+    firm_marginal_relief: 0
+
+# Case 25: LL 16,666.67; 16,666 x 19%
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 25
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 16666
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 3166.54
+    firm_marginal_relief: 0
+
+# Case 26: 4,166.75 - 3/200 x (83,333.333-16,667) = 4,166.75 - 999.995
+# Ref: CTA 2010 s.18D (limits 50,000/250,000 divided by N+1) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 26
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 16667
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 3166.755
+    firm_marginal_relief: 999.995
+
+# Case 27: A 60,000, N 40,000: 10,000 - 3/200 x 190,000 x 40/60 (1,900)
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 27
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_exempt_distributions: 20000
+  output:
+    corporation_tax: 8100
+    firm_marginal_relief: 1900
+    firm_augmented_profits: 60000
+    firm_taxable_profit: 40000
+
+# Case 28: A = 50,000 = LL: 19% x 45,000
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 28
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 45000
+    firm_exempt_distributions: 5000
+  output:
+    corporation_tax: 8550
+    firm_marginal_relief: 0
+
+# Case 29: A 50,001: 11,250 - 3/200 x 199,999 x 45,000/50,001 (2,699.9325)
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 29
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 45000
+    firm_exempt_distributions: 5001
+  output:
+    corporation_tax: 8550.0675
+    firm_marginal_relief: 2699.9325
+
+# Case 30: A 260,000 > UL: 25% x 200,000
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 30
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_exempt_distributions: 60000
+  output:
+    corporation_tax: 50000
+    firm_marginal_relief: 0
+
+# Case 31: A = UL: relief 0
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 31
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_exempt_distributions: 50000
+  output:
+    corporation_tax: 50000
+    firm_marginal_relief: 0
+
+# Case 32: N = 0: no tax, relief x 0/A = 0
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 32
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 0
+    firm_exempt_distributions: 100000
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+
+# Case 33: A 330,000 > UL: 25% x 30,000
+# Ref: CTA 2010 s.18L (augmented profits = TTP + exempt distributions) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 33
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_exempt_distributions: 300000
+  output:
+    corporation_tax: 7500
+    firm_marginal_relief: 0
+
+# Case 34: FY2022 single rate 19%
+# Ref: FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 34
+  period: 2022
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_exempt_distributions: 500000
+  output:
+    corporation_tax: 7600
+    firm_marginal_relief: 0
+
+# Case 35: CIHC: s.18A(b) fails -> main rate 25% x 40,000
+# Ref: CTA 2010 ss.18A(b), 18B(1)(b), 18N
+- name: Case 35
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_small_profits_rate_excluded: true
+  output:
+    corporation_tax: 10000
+    firm_marginal_relief: 0
+
+# Case 36: CIHC: 25% x 150,000, no relief
+# Ref: CTA 2010 ss.18A(b), 18B(1)(b), 18N
+- name: Case 36
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_small_profits_rate_excluded: true
+  output:
+    corporation_tax: 37500
+    firm_marginal_relief: 0
+
+# Case 37: FY2022: 19% regardless
+# Ref: FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 37
+  period: 2022
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_small_profits_rate_excluded: true
+  output:
+    corporation_tax: 7600
+    firm_marginal_relief: 0
+
+# Case 38: not a company: no corporation tax
+# Ref: CTA 2009 s.2 (charge on companies); ITTOIA 2005 s.5
+- name: Case 38
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_legal_form: SOLE_TRADER
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+
+# Case 39: partnership not chargeable as such
+# Ref: CTA 2009 s.1258; ITTOIA 2005 s.848
+- name: Case 39
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_legal_form: PARTNERSHIP
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+
+# Case 40: losses 60,000 < allowance: TTP 40,000 x 19%
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD ; CTA 2010 s.45A
+- name: Case 40
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+  output:
+    corporation_tax: 7600
+    firm_losses_used: 60000
+    firm_taxable_profit: 40000
+    firm_marginal_relief: 0
+
+# Case 41: TTP 200,000: 50,000 - 3/200 x 50,000
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 41
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_losses_brought_forward: 100000
+  output:
+    corporation_tax: 49250
+    firm_losses_used: 100000
+    firm_taxable_profit: 200000
+    firm_marginal_relief: 750
+
+# Case 42: max = 5m + 50% x 3m = 6.5m; TTP 1.5m x 25%
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 42
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+  output:
+    corporation_tax: 375000
+    firm_losses_used: 6500000
+    firm_taxable_profit: 1500000
+
+# Case 43: allowance 2.5m; max = 2.5m + 50% x 5.5m = 5.25m; TTP 2.75m x 25%
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 43
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_deductions_allowance_share: 0.5
+  output:
+    corporation_tax: 687500
+    firm_losses_used: 5250000
+    firm_taxable_profit: 2750000
+
+# Case 44: profits = allowance: all relieved
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 44
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 5000000
+    firm_losses_brought_forward: 6000000
+  output:
+    corporation_tax: 0
+    firm_losses_used: 5000000
+    firm_taxable_profit: 0
+
+# Case 45: max = 5m + 50% x 2 = 5,000,001; TTP 1 x 19%
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 45
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 5000002
+    firm_losses_brought_forward: 6000000
+  output:
+    firm_losses_used: 5000001
+    firm_taxable_profit: 1
+
+- name: "Case 45, amounts under the margin, to the penny"
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 5000002
+    firm_losses_brought_forward: 6000000
+  output:
+    corporation_tax: 0.19
+
+# Case 46: max 5.5m > losses 5.2m; TTP 800,000 x 25%
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 46
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 6000000
+    firm_losses_brought_forward: 5200000
+  output:
+    corporation_tax: 200000
+    firm_losses_used: 5200000
+    firm_taxable_profit: 800000
+
+# Case 47: allowance 0: max 50% x 200,000; TTP 100,000: 25,000 - 3/200 x 150,000
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 47
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_losses_brought_forward: 500000
+    firm_deductions_allowance_share: 0
+  output:
+    corporation_tax: 22750
+    firm_losses_used: 100000
+    firm_taxable_profit: 100000
+    firm_marginal_relief: 2250
+
+# Case 48: loss in year: no profits to relieve
+# Ref: CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 48
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: -50000
+    firm_losses_brought_forward: 100000
+  output:
+    corporation_tax: 0
+    firm_losses_used: 0
+    firm_taxable_profit: 0
+
+# Case 49: with a s.37 claim: TTP 70,000: 17,500 - 3/200 x 180,000 (2,700). Without the claim (it is elective) TTP 100,000, tax 22,750
+# Ref: CTA 2010 s.37(3)(a) https://www.legislation.gov.uk/ukpga/2010/4/section/37
+# Note: elective claim: a difference here is (d)/(b), expected value assumes the claim
+- name: Case 49
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: -30000
+    firm_non_trading_profits: 100000
+  output:
+    corporation_tax: 14800
+    firm_taxable_profit: 70000
+    firm_marginal_relief: 2700
+
+# Case 50: total profits 40,000 x 19%
+# Ref: CTA 2010 s.4
+- name: Case 50
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 20000
+    firm_non_trading_profits: 20000
+  output:
+    corporation_tax: 7600
+    firm_taxable_profit: 40000
+    firm_marginal_relief: 0
+
+# Case 51: TTP 180,000: 45,000 - 3/200 x 70,000
+# Ref: CTA 2010 s.137(1),(4),(5) and s.138 (group relief deducted from total profits, before carried-forward loss reliefs) https://www.legislation.gov.uk/ukpga/2010/4/section/137
+- name: Case 51
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_group_relief_claimed: 120000
+  output:
+    corporation_tax: 43950
+    firm_group_relief: 120000
+    firm_taxable_profit: 180000
+    firm_marginal_relief: 1050
+
+# Case 52: relief capped at total profits
+# Ref: CTA 2010 s.137(1),(4),(5) and s.138 (group relief deducted from total profits, before carried-forward loss reliefs) https://www.legislation.gov.uk/ukpga/2010/4/section/137
+- name: Case 52
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_group_relief_claimed: 150000
+  output:
+    corporation_tax: 0
+    firm_group_relief: 100000
+    firm_taxable_profit: 0
+
+# Case 53: qualifying profits 6m after group relief; max = 5m + 50% x 1m; TTP 0.5m x 25%
+# Ref: CTA 2010 s.137(1),(4),(5) and s.138 (group relief deducted from total profits, before carried-forward loss reliefs) https://www.legislation.gov.uk/ukpga/2010/4/section/137 ; CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 53
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_group_relief_claimed: 2000000
+    firm_losses_brought_forward: 10000000
+  output:
+    corporation_tax: 125000
+    firm_group_relief: 2000000
+    firm_losses_used: 5500000
+    firm_taxable_profit: 500000
+
+# Case 54: max 6.5m; own 3m; Part 5A room 3.5m; TTP 1.5m
+# Ref: CTA 2010 Part 5A ss.188CD, 188DB, 188DD; s.269ZD(3)(j) https://www.legislation.gov.uk/ukpga/2010/4/part/5A ; CTA 2010 ss.269ZD(4), 269ZFA, 269ZF, 269ZR/269ZW (relevant maximum = allowance + 50% x (qualifying profits - allowance); allowance 5m) https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+- name: Case 54
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 3000000
+    firm_group_relief_for_carried_forward_losses_claimed: 5000000
+  output:
+    corporation_tax: 375000
+    firm_losses_used: 3000000
+    firm_group_relief_for_carried_forward_losses: 3500000
+    firm_taxable_profit: 1500000
+
+# Case 55: own losses 7m > max 6.5m: unused own losses, so no Part 5A relief
+# Ref: CTA 2010 Part 5A ss.188CD, 188DB, 188DD; s.269ZD(3)(j) https://www.legislation.gov.uk/ukpga/2010/4/part/5A
+- name: Case 55
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 7000000
+    firm_group_relief_for_carried_forward_losses_claimed: 1000000
+  output:
+    corporation_tax: 375000
+    firm_losses_used: 6500000
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_taxable_profit: 1500000
+
+# Case 56: TTP 100,000: 25,000 - 2,250
+# Ref: CTA 2010 Part 5A ss.188CD, 188DB, 188DD; s.269ZD(3)(j) https://www.legislation.gov.uk/ukpga/2010/4/part/5A
+- name: Case 56
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_group_relief_for_carried_forward_losses_claimed: 100000
+  output:
+    corporation_tax: 22750
+    firm_group_relief_for_carried_forward_losses: 100000
+    firm_taxable_profit: 100000
+    firm_marginal_relief: 2250
+
+# Case 57: 400,000 x (19-10)/19 = 189,473.68; 810,526.32 x 19% = 154,000 (= 600,000 x 19% + 400,000 x 10%)
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+- name: Case 57
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    corporation_tax: 154000
+    firm_patent_box_deduction: 189473.68
+    firm_taxable_profit: 810526.32
+
+- name: "Case 57, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    firm_patent_box_applicable_rate: 0.19
+
+# Case 58: HMRC example: 10,000 x 9/19 = 4,736.84; 35,263.16 x 19%
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+- name: Case 58
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 10000
+  output:
+    corporation_tax: 6700
+    firm_patent_box_deduction: 4736.84
+    firm_taxable_profit: 35263.16
+
+- name: "Case 58, flags and rates, no margin"
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 10000
+  output:
+    firm_patent_box_applicable_rate: 0.19
+
+# Case 59: not charged at SPR -> AR = main rate: 50,000 x 15/25 = 30,000; TTP 120,000: 30,000 - 3/200 x 130,000
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+- name: Case 59
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_relevant_ip_profits: 50000
+  output:
+    corporation_tax: 28050
+    firm_patent_box_deduction: 30000
+    firm_taxable_profit: 120000
+    firm_marginal_relief: 1950
+
+- name: "Case 59, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_relevant_ip_profits: 50000
+  output:
+    firm_patent_box_applicable_rate: 0.25
+
+# Case 60: 400,000 x 15/25 = 240,000; 760,000 x 25%
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+- name: Case 60
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    corporation_tax: 190000
+    firm_patent_box_deduction: 240000
+    firm_taxable_profit: 760000
+
+- name: "Case 60, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    firm_patent_box_applicable_rate: 0.25
+
+# Case 63: random: limits 25k/125k; 22,500 - 3/200 x 25,000 x 90/100
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 63
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 90000
+    firm_exempt_distributions: 10000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 22162.5
+    firm_marginal_relief: 337.5
+    firm_augmented_profits: 100000
+
+# Case 64: random: N 110,000, A 125,000: 27,500 - 3/200 x 125,000 x 110/125
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 64
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 120000
+    firm_non_trading_profits: 30000
+    firm_losses_brought_forward: 40000
+    firm_exempt_distributions: 15000
+  output:
+    corporation_tax: 25850
+    firm_marginal_relief: 1650
+    firm_taxable_profit: 110000
+    firm_augmented_profits: 125000
+
+# Case 65: random: UL 83,333.33; 15,000 - 3/200 x 18,333.33 x 60/65 (253.846)
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 65
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 70000
+    firm_group_relief_claimed: 10000
+    firm_n_associated_companies: 2
+    firm_exempt_distributions: 5000
+  output:
+    corporation_tax: 14746.15
+    firm_marginal_relief: 253.85
+    firm_taxable_profit: 60000
+    firm_augmented_profits: 65000
+
+# Case 66: random: TTP 150,000 > UL 125,000: 25%
+# Ref: Budget 2026 OOTLAR para 1.38 and Annex A (FY2028 main 25%, SPR 19%, announced; Finance Bill 2026-27) https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+- name: "Case 66 (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 400000
+    firm_losses_brought_forward: 250000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 37500
+    firm_taxable_profit: 150000
+    firm_marginal_relief: 0
+
+# Case 67: random: limits 12.5k/62.5k; 11,250 - 3/200 x 13,500 x 45/49 (185.969)
+# Ref: CTA 2010 s.18B (relief = F x (U-A) x N/A) https://www.legislation.gov.uk/ukpga/2010/4/part/3A
+- name: Case 67
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 35000
+    firm_non_trading_profits: 10000
+    firm_exempt_distributions: 4000
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 11064.03
+    firm_marginal_relief: 185.97
+    firm_taxable_profit: 45000
+    firm_augmented_profits: 49000
+
+# Case 68: random: 100,000 x 9/19 = 47,368.42; 500,000 - 47,368.42 - 100,000 = 352,631.58 x 19%
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020 ; FA 2021 s.5: FY2022 main rate 19%, no small profits rate https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax
+- name: Case 68
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 500000
+    firm_losses_brought_forward: 100000
+    firm_relevant_ip_profits: 100000
+    firm_exempt_distributions: 50000
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 67000
+    firm_patent_box_deduction: 47368.42
+    firm_taxable_profit: 352631.58
+
+# Case 69: 30,000 x 19%
+# Ref: Budget 2026 OOTLAR para 1.38 and Annex A (FY2028 main 25%, SPR 19%, announced; Finance Bill 2026-27) https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+- name: "Case 69 (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 30000
+  output:
+    corporation_tax: 5700
+    firm_marginal_relief: 0
+
+# Case 70: 37,500 - 1,500, ASSUMING the fraction stays 3/200: OOTLAR gives the two rates for FY2028 but I found no statement of the fraction (3/200 is the only fraction that keeps the charge continuous at the limits, which s.18D fixes without a year). Not counted in the verdict
+# Ref: Budget 2026 OOTLAR para 1.38 and Annex A (FY2028 main 25%, SPR 19%, announced; Finance Bill 2026-27) https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+# Note: fraction for FY2028 not found in announcement; informative only
+- name: "Case 70 (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 150000
+  output:
+    corporation_tax: 36000
+    firm_marginal_relief: 1500
+
+# Case 71: main rate: 100,000 x 15/25; 240,000 x 25%
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+- name: Case 71
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_relevant_ip_profits: 100000
+    firm_n_associated_companies: 1
+  output:
+    corporation_tax: 60000
+    firm_patent_box_deduction: 60000
+    firm_taxable_profit: 240000
+    firm_marginal_relief: 0
+
+- name: "Case 71, flags and rates, no margin"
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_relevant_ip_profits: 100000
+    firm_n_associated_companies: 1
+  output:
+    firm_patent_box_applicable_rate: 0.25
+
+# Case 72: 40,000 x 19% (FA 2026 s.12)
+# Ref: CTA 2010 s.3; main rate 25% (FA 2021 s.6 FY2023, later annual Finance Acts; FA 2026 s.11 FY2027) https://www.legislation.gov.uk/ukpga/2026/11/part/1/crossheading/corporation-tax-charge-and-rates
+- name: Case 72
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 40000
+  output:
+    corporation_tax: 7600
+    firm_marginal_relief: 0
+
+# Case 73: 37,500 - 1,500 (FA 2026 ss.11-12); firm_tax = CT with all else default
+# Ref: CTA 2010 s.3; main rate 25% (FA 2021 s.6 FY2023, later annual Finance Acts; FA 2026 s.11 FY2027) https://www.legislation.gov.uk/ukpga/2026/11/part/1/crossheading/corporation-tax-charge-and-rates
+- name: Case 73
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 150000
+  output:
+    corporation_tax: 36000
+    firm_marginal_relief: 1500
+    firm_tax: 36000
+    firm_only_tax: 36000
+
+# Case 62: TTP after losses under 50,000 -> charged at SPR -> AR 19%: 20,000 x 9/19 = 9,473.68; 100,000 - 9,473.68 - 60,000 = 30,526.32 x 19% = 5,800
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+# Passes since 7d8fc2300 (17 December 2026), which reads the rate test's profits after
+# carried-forward losses and group relief; the verifier's values are unchanged.
+- name: Case 62
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 20000
+  output:
+    corporation_tax: 5800
+    firm_patent_box_deduction: 9473.68
+    firm_taxable_profit: 30526.32
+
+- name: Case 62, flags and rates, no margin
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 20000
+  output:
+    firm_patent_box_applicable_rate: 0.19

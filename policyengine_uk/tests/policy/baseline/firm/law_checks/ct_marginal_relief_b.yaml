@@ -1,0 +1,1539 @@
+# Law checks for corporation tax, marginal relief, losses, group relief and the patent box: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# ct_marginal_relief verifier B. Expected = law-based values (see the verifier notes).
+# Refs: CTA 2010 s.18A/18B/18D/18L/18N https://www.legislation.gov.uk/ukpga/2010/4/part/3A ; s.269ZD/269ZF https://www.legislation.gov.uk/ukpga/2010/4/part/7ZA ;
+# Part 5A https://www.legislation.gov.uk/ukpga/2010/4/part/5A ; s.357A https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CTM03925 ; CIRD201020
+- name: Case 1, FY2022 single rate
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; FY2022 19% x 100,000.00
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+  output:
+    corporation_tax: 19000.0
+    firm_taxable_profit: 100000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 100000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+
+- name: "Case 1, FY2022 single rate, flags and rates, no margin"
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; FY2022 19% x 100,000.00
+  period: 2022
+  input:
+    firm_taxable_trading_profit: 100000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 2, FY2022 - exclusion flag, distributions, associates irrelevant
+  # profits before losses 300,000.00; Part 5 GR 0; relevant max 300,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 300,000.00; augmented 350,000.00; FY2022 19% x 300,000.00
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_small_profits_rate_excluded: true
+    firm_exempt_distributions: 50000
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 57000.0
+    firm_taxable_profit: 300000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 350000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+
+- name: "Case 2, FY2022 - exclusion flag, distributions, associates irrelevant, flags and rates, no margin"
+  # profits before losses 300,000.00; Part 5 GR 0; relevant max 300,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 300,000.00; augmented 350,000.00; FY2022 19% x 300,000.00
+  period: 2022
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_small_profits_rate_excluded: true
+    firm_exempt_distributions: 50000
+    firm_n_associated_companies: 2
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 3, FY2022 patent box (MR-IPR)/MR = 9/19, s
+  # PB deduction 400,000x(0.19-0.10)/0.19=189,473.68; profits before losses 810,526.32; Part 5 GR 0; relevant max 810,526.32; c/f losses used 0.00; Part 5A 0.00; TTP 810,526.32; augmented 810,526.32; FY2022 19% x 810,526.32
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    corporation_tax: 154000.0
+    firm_taxable_profit: 810526.3158
+    firm_marginal_relief: 0
+    firm_augmented_profits: 810526.3158
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 189473.6842
+
+- name: "Case 3, FY2022 patent box (MR-IPR)/MR = 9/19, s, flags and rates, no margin"
+  # PB deduction 400,000x(0.19-0.10)/0.19=189,473.68; profits before losses 810,526.32; Part 5 GR 0; relevant max 810,526.32; c/f losses used 0.00; Part 5A 0.00; TTP 810,526.32; augmented 810,526.32; FY2022 19% x 810,526.32
+  period: 2022
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.19
+
+- name: Case 4, at lower limit - 'do not exceed' -> SPR, MR 0
+  # profits before losses 50,000.00; Part 5 GR 0; relevant max 50,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 50,000.00; augmented 50,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 50000
+  output:
+    corporation_tax: 9500.0
+    firm_taxable_profit: 50000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 50000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 4, at lower limit - 'do not exceed' -> SPR, MR 0, flags and rates, no margin"
+  # profits before losses 50,000.00; Part 5 GR 0; relevant max 50,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 50,000.00; augmented 50,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 50000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 5, below lower limit
+  # profits before losses 49,000.00; Part 5 GR 0; relevant max 49,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 49,000.00; augmented 49,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 49000
+  output:
+    corporation_tax: 9310.0
+    firm_taxable_profit: 49000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 49000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 5, below lower limit, flags and rates, no margin"
+  # profits before losses 49,000.00; Part 5 GR 0; relevant max 49,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 49,000.00; augmented 49,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 49000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 6, above lower limit
+  # profits before losses 51,000.00; Part 5 GR 0; relevant max 51,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 51,000.00; augmented 51,000.00; MR=3/200x(250,000.00-51,000.00)x51,000.00/51,000.00=2,985.00; CT=25%x51,000.00-MR (s.18B)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 51000
+  output:
+    corporation_tax: 9765.0
+    firm_taxable_profit: 51000
+    firm_marginal_relief: 2985.0
+    firm_augmented_profits: 51000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 6, above lower limit, flags and rates, no margin"
+  # profits before losses 51,000.00; Part 5 GR 0; relevant max 51,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 51,000.00; augmented 51,000.00; MR=3/200x(250,000.00-51,000.00)x51,000.00/51,000.00=2,985.00; CT=25%x51,000.00-MR (s.18B)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 51000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 7, 1 above lower limit
+  # profits before losses 50,001.00; Part 5 GR 0; relevant max 50,001.00; c/f losses used 0.00; Part 5A 0.00; TTP 50,001.00; augmented 50,001.00; MR=3/200x(250,000.00-50,001.00)x50,001.00/50,001.00=2,999.98; CT=25%x50,001.00-MR (s.18B)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 50001
+  output:
+    corporation_tax: 9500.265
+    firm_taxable_profit: 50001
+    firm_marginal_relief: 2999.985
+    firm_augmented_profits: 50001
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 7, 1 above lower limit, flags and rates, no margin"
+  # profits before losses 50,001.00; Part 5 GR 0; relevant max 50,001.00; c/f losses used 0.00; Part 5A 0.00; TTP 50,001.00; augmented 50,001.00; MR=3/200x(250,000.00-50,001.00)x50,001.00/50,001.00=2,999.98; CT=25%x50,001.00-MR (s.18B)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 50001
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 8, at upper limit - MR formula gives 0
+  # profits before losses 250,000.00; Part 5 GR 0; relevant max 250,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 250,000.00; augmented 250,000.00; MR=3/200x(250,000.00-250,000.00)x250,000.00/250,000.00=0.00; CT=25%x250,000.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 250000
+  output:
+    corporation_tax: 62500.0
+    firm_taxable_profit: 250000
+    firm_marginal_relief: 0.0
+    firm_augmented_profits: 250000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 8, at upper limit - MR formula gives 0, flags and rates, no margin"
+  # profits before losses 250,000.00; Part 5 GR 0; relevant max 250,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 250,000.00; augmented 250,000.00; MR=3/200x(250,000.00-250,000.00)x250,000.00/250,000.00=0.00; CT=25%x250,000.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 250000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 9, below upper limit
+  # profits before losses 249,000.00; Part 5 GR 0; relevant max 249,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 249,000.00; augmented 249,000.00; MR=3/200x(250,000.00-249,000.00)x249,000.00/249,000.00=15.00; CT=25%x249,000.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 249000
+  output:
+    corporation_tax: 62235.0
+    firm_taxable_profit: 249000
+    firm_marginal_relief: 15.0
+    firm_augmented_profits: 249000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 9, below upper limit, flags and rates, no margin"
+  # profits before losses 249,000.00; Part 5 GR 0; relevant max 249,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 249,000.00; augmented 249,000.00; MR=3/200x(250,000.00-249,000.00)x249,000.00/249,000.00=15.00; CT=25%x249,000.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 249000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 10, above upper limit
+  # profits before losses 251,000.00; Part 5 GR 0; relevant max 251,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 251,000.00; augmented 251,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 251000
+  output:
+    corporation_tax: 62750.0
+    firm_taxable_profit: 251000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 251000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 10, above upper limit, flags and rates, no margin"
+  # profits before losses 251,000.00; Part 5 GR 0; relevant max 251,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 251,000.00; augmented 251,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 251000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 11, 3 associates - limits 12,500/62,500 (s
+  # profits before losses 60,000.00; Part 5 GR 0; relevant max 60,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 60,000.00; augmented 60,000.00; MR=3/200x(62,500.00-60,000.00)x60,000.00/60,000.00=37.50; CT=25%x60,000.00-MR (s.18B)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 14962.5
+    firm_taxable_profit: 60000
+    firm_marginal_relief: 37.5
+    firm_augmented_profits: 60000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 12500.0
+    firm_corporation_tax_upper_limit: 62500.0
+
+- name: "Case 11, 3 associates - limits 12,500/62,500 (s, flags and rates, no margin"
+  # profits before losses 60,000.00; Part 5 GR 0; relevant max 60,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 60,000.00; augmented 60,000.00; MR=3/200x(62,500.00-60,000.00)x60,000.00/60,000.00=37.50; CT=25%x60,000.00-MR (s.18B)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_n_associated_companies: 3
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 12, 4 associates - limits 10,000/50,000 -> main rate
+  # profits before losses 60,000.00; Part 5 GR 0; relevant max 60,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 60,000.00; augmented 60,000.00; A>upper limit 50,000.00: 25%
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_n_associated_companies: 4
+  output:
+    corporation_tax: 15000.0
+    firm_taxable_profit: 60000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 60000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 10000.0
+    firm_corporation_tax_upper_limit: 50000.0
+
+- name: "Case 12, 4 associates - limits 10,000/50,000 -> main rate, flags and rates, no margin"
+  # profits before losses 60,000.00; Part 5 GR 0; relevant max 60,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 60,000.00; augmented 60,000.00; A>upper limit 50,000.00: 25%
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 60000
+    firm_n_associated_companies: 4
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 13, 2 associates - limits 16,666
+  # profits before losses 20,000.00; Part 5 GR 0; relevant max 20,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 20,000.00; augmented 20,000.00; MR=3/200x(83,333.33-20,000.00)x20,000.00/20,000.00=950.00; CT=25%x20,000.00-MR (s.18B)
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 20000
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 4050.0
+    firm_taxable_profit: 20000
+    firm_marginal_relief: 950.0
+    firm_augmented_profits: 20000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 16666.6667
+    firm_corporation_tax_upper_limit: 83333.3333
+
+- name: "Case 13, 2 associates - limits 16,666, flags and rates, no margin"
+  # profits before losses 20,000.00; Part 5 GR 0; relevant max 20,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 20,000.00; augmented 20,000.00; MR=3/200x(83,333.33-20,000.00)x20,000.00/20,000.00=950.00; CT=25%x20,000.00-MR (s.18B)
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 20000
+    firm_n_associated_companies: 2
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 14, 2 associates, below lower
+  # profits before losses 16,000.00; Part 5 GR 0; relevant max 16,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 16,000.00; augmented 16,000.00; A<=lower limit 16,666.67: 19% (s.18A)
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 16000
+    firm_n_associated_companies: 2
+  output:
+    corporation_tax: 3040.0
+    firm_taxable_profit: 16000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 16000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 16666.6667
+    firm_corporation_tax_upper_limit: 83333.3333
+
+- name: "Case 14, 2 associates, below lower, flags and rates, no margin"
+  # profits before losses 16,000.00; Part 5 GR 0; relevant max 16,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 16,000.00; augmented 16,000.00; A<=lower limit 16,666.67: 19% (s.18A)
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 16000
+    firm_n_associated_companies: 2
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 15, at divided lower limit
+  # profits before losses 12,500.00; Part 5 GR 0; relevant max 12,500.00; c/f losses used 0.00; Part 5A 0.00; TTP 12,500.00; augmented 12,500.00; A<=lower limit 12,500.00: 19% (s.18A)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 12500
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 2375.0
+    firm_taxable_profit: 12500
+    firm_marginal_relief: 0
+    firm_augmented_profits: 12500
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 12500.0
+    firm_corporation_tax_upper_limit: 62500.0
+
+- name: "Case 15, at divided lower limit, flags and rates, no margin"
+  # profits before losses 12,500.00; Part 5 GR 0; relevant max 12,500.00; c/f losses used 0.00; Part 5A 0.00; TTP 12,500.00; augmented 12,500.00; A<=lower limit 12,500.00: 19% (s.18A)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 12500
+    firm_n_associated_companies: 3
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 16, at divided upper limit
+  # profits before losses 62,500.00; Part 5 GR 0; relevant max 62,500.00; c/f losses used 0.00; Part 5A 0.00; TTP 62,500.00; augmented 62,500.00; MR=3/200x(62,500.00-62,500.00)x62,500.00/62,500.00=0.00; CT=25%x62,500.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 62500
+    firm_n_associated_companies: 3
+  output:
+    corporation_tax: 15625.0
+    firm_taxable_profit: 62500
+    firm_marginal_relief: 0.0
+    firm_augmented_profits: 62500
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 12500.0
+    firm_corporation_tax_upper_limit: 62500.0
+
+- name: "Case 16, at divided upper limit, flags and rates, no margin"
+  # profits before losses 62,500.00; Part 5 GR 0; relevant max 62,500.00; c/f losses used 0.00; Part 5A 0.00; TTP 62,500.00; augmented 62,500.00; MR=3/200x(62,500.00-62,500.00)x62,500.00/62,500.00=0.00; CT=25%x62,500.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 62500
+    firm_n_associated_companies: 3
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 17, HMRC CTM03925 example (20,406)
+  # profits before losses 90,000.00; Part 5 GR 0; relevant max 90,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 90,000.00; augmented 98,000.00; MR=3/200x(250,000.00-98,000.00)x90,000.00/98,000.00=2,093.88; CT=25%x90,000.00-MR (s.18B)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 90000
+    firm_exempt_distributions: 8000
+  output:
+    corporation_tax: 20406.1224
+    firm_taxable_profit: 90000
+    firm_marginal_relief: 2093.8776
+    firm_augmented_profits: 98000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 17, HMRC CTM03925 example (20,406), flags and rates, no margin"
+  # profits before losses 90,000.00; Part 5 GR 0; relevant max 90,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 90,000.00; augmented 98,000.00; MR=3/200x(250,000.00-98,000.00)x90,000.00/98,000.00=2,093.88; CT=25%x90,000.00-MR (s.18B)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 90000
+    firm_exempt_distributions: 8000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 18, distributions push A over upper limit
+  # profits before losses 200,000.00; Part 5 GR 0; relevant max 200,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 200,000.00; augmented 300,000.00; A>upper limit 250,000.00: 25%
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_exempt_distributions: 100000
+  output:
+    corporation_tax: 50000.0
+    firm_taxable_profit: 200000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 300000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 18, distributions push A over upper limit, flags and rates, no margin"
+  # profits before losses 200,000.00; Part 5 GR 0; relevant max 200,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 200,000.00; augmented 300,000.00; A>upper limit 250,000.00: 25%
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_exempt_distributions: 100000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 19, A exactly at lower limit via distributions
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 50,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_exempt_distributions: 20000
+  output:
+    corporation_tax: 5700.0
+    firm_taxable_profit: 30000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 50000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 19, A exactly at lower limit via distributions, flags and rates, no margin"
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 50,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2027
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_exempt_distributions: 20000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 20, A just over lower via distributions; N/A scaling
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 51,000.00; MR=3/200x(250,000.00-51,000.00)x30,000.00/51,000.00=1,755.88; CT=25%x30,000.00-MR (s.18B)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_exempt_distributions: 21000
+  output:
+    corporation_tax: 5744.1176
+    firm_taxable_profit: 30000
+    firm_marginal_relief: 1755.8824
+    firm_augmented_profits: 51000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 20, A just over lower via distributions; N/A scaling, flags and rates, no margin"
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 51,000.00; MR=3/200x(250,000.00-51,000.00)x30,000.00/51,000.00=1,755.88; CT=25%x30,000.00-MR (s.18B)
+  period: 2027
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_exempt_distributions: 21000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 21, N=0, A>0
+  # profits before losses 0.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x0.00/100,000.00=0.00; CT=25%x0.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 0
+    firm_exempt_distributions: 100000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0
+    firm_marginal_relief: 0.0
+    firm_augmented_profits: 100000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 21, N=0, A>0, flags and rates, no margin"
+  # profits before losses 0.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x0.00/100,000.00=0.00; CT=25%x0.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 0
+    firm_exempt_distributions: 100000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 22, trading loss
+  # profits before losses -50,000.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -50000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 22, trading loss, flags and rates, no margin"
+  # profits before losses -50,000.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: -50000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 23, close investment-holding co - main rate s
+  # profits before losses 40,000.00; Part 5 GR 0; relevant max 40,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 40,000.00; augmented 40,000.00; s.18A(1)/18B(1) excluded: main rate 25%
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_small_profits_rate_excluded: true
+  output:
+    corporation_tax: 10000.0
+    firm_taxable_profit: 40000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 40000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 23, close investment-holding co - main rate s, flags and rates, no margin"
+  # profits before losses 40,000.00; Part 5 GR 0; relevant max 40,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 40,000.00; augmented 40,000.00; s.18A(1)/18B(1) excluded: main rate 25%
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_small_profits_rate_excluded: true
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 24, sole trader
+  # not a company: no corporation tax (CTA 2009 s.2(1) charges companies; individuals/partners pay income tax, ITTOIA 2005 Part 2). Only CT, MR and liability asserted
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_legal_form: SOLE_TRADER
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+
+- name: "Case 24, sole trader, flags and rates, no margin"
+  # not a company: no corporation tax (CTA 2009 s.2(1) charges companies; individuals/partners pay income tax, ITTOIA 2005 Part 2). Only CT, MR and liability asserted
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_liable_to_corporation_tax: false
+
+- name: Case 25, partnership
+  # not a company: no corporation tax (CTA 2009 s.2(1) charges companies; individuals/partners pay income tax, ITTOIA 2005 Part 2). Only CT, MR and liability asserted
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_legal_form: PARTNERSHIP
+  output:
+    corporation_tax: 0
+    firm_marginal_relief: 0
+
+- name: "Case 25, partnership, flags and rates, no margin"
+  # not a company: no corporation tax (CTA 2009 s.2(1) charges companies; individuals/partners pay income tax, ITTOIA 2005 Part 2). Only CT, MR and liability asserted
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_legal_form: PARTNERSHIP
+  output:
+    firm_liable_to_corporation_tax: false
+
+- name: Case 26, s
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 6,500,000.00; Part 5A 0.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+  output:
+    corporation_tax: 375000.0
+    firm_taxable_profit: 1500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 1500000.0
+    firm_losses_used: 6500000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 26, s, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 6,500,000.00; Part 5A 0.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 27, allowance share 0
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 5,250,000.00; c/f losses used 5,250,000.00; Part 5A 0.00; TTP 2,750,000.00; augmented 2,750,000.00; A>upper limit 250,000.00: 25%
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_deductions_allowance_share: 0.5
+  output:
+    corporation_tax: 687500.0
+    firm_taxable_profit: 2750000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 2750000.0
+    firm_losses_used: 5250000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 27, allowance share 0, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 5,250,000.00; c/f losses used 5,250,000.00; Part 5A 0.00; TTP 2,750,000.00; augmented 2,750,000.00; A>upper limit 250,000.00: 25%
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_deductions_allowance_share: 0.5
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 28, no allowance - 50%
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 4,000,000.00; c/f losses used 4,000,000.00; Part 5A 0.00; TTP 4,000,000.00; augmented 4,000,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_deductions_allowance_share: 0.0
+  output:
+    corporation_tax: 1000000.0
+    firm_taxable_profit: 4000000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 4000000.0
+    firm_losses_used: 4000000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 28, no allowance - 50%, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 4,000,000.00; c/f losses used 4,000,000.00; Part 5A 0.00; TTP 4,000,000.00; augmented 4,000,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_deductions_allowance_share: 0.0
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 29, profits at allowance - fully relieved
+  # profits before losses 5,000,000.00; Part 5 GR 0; relevant max 5,000,000.00; c/f losses used 5,000,000.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 5000000
+    firm_losses_brought_forward: 6000000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 0.0
+    firm_losses_used: 5000000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 29, profits at allowance - fully relieved, flags and rates, no margin"
+  # profits before losses 5,000,000.00; Part 5 GR 0; relevant max 5,000,000.00; c/f losses used 5,000,000.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 5000000
+    firm_losses_brought_forward: 6000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 30, just over allowance - max 5
+  # profits before losses 5,200,000.00; Part 5 GR 0; relevant max 5,100,000.00; c/f losses used 5,100,000.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 5200000
+    firm_losses_brought_forward: 6000000
+  output:
+    corporation_tax: 22750.0
+    firm_taxable_profit: 100000.0
+    firm_marginal_relief: 2250.0
+    firm_augmented_profits: 100000.0
+    firm_losses_used: 5100000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 30, just over allowance - max 5, flags and rates, no margin"
+  # profits before losses 5,200,000.00; Part 5 GR 0; relevant max 5,100,000.00; c/f losses used 5,100,000.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 5200000
+    firm_losses_brought_forward: 6000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 31, just under allowance
+  # profits before losses 4,900,000.00; Part 5 GR 0; relevant max 4,900,000.00; c/f losses used 4,900,000.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 4900000
+    firm_losses_brought_forward: 6000000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 0.0
+    firm_losses_used: 4900000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 31, just under allowance, flags and rates, no margin"
+  # profits before losses 4,900,000.00; Part 5 GR 0; relevant max 4,900,000.00; c/f losses used 4,900,000.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 4900000
+    firm_losses_brought_forward: 6000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: "Case 32, small loss b/f; FY2028 announced rates (announced, not enacted)"
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 30,000.00; Part 5A 0.00; TTP 70,000.00; augmented 70,000.00; MR=3/200x(250,000.00-70,000.00)x70,000.00/70,000.00=2,700.00; CT=25%x70,000.00-MR (s.18B)
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 30000
+  output:
+    corporation_tax: 14800.0
+    firm_taxable_profit: 70000
+    firm_marginal_relief: 2700.0
+    firm_augmented_profits: 70000
+    firm_losses_used: 30000
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 32, small loss b/f; FY2028 announced rates (announced, not enacted), flags and rates, no margin"
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 30,000.00; Part 5A 0.00; TTP 70,000.00; augmented 70,000.00; MR=3/200x(250,000.00-70,000.00)x70,000.00/70,000.00=2,700.00; CT=25%x70,000.00-MR (s.18B)
+  period: 2028
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 30000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 33, Part 5 group relief
+  # profits before losses 300,000.00; Part 5 GR 100,000; relevant max 200,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 200,000.00; augmented 200,000.00; MR=3/200x(250,000.00-200,000.00)x200,000.00/200,000.00=750.00; CT=25%x200,000.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_group_relief_claimed: 100000
+  output:
+    corporation_tax: 49250.0
+    firm_taxable_profit: 200000
+    firm_marginal_relief: 750.0
+    firm_augmented_profits: 200000
+    firm_losses_used: 0
+    firm_group_relief: 100000
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 33, Part 5 group relief, flags and rates, no margin"
+  # profits before losses 300,000.00; Part 5 GR 100,000; relevant max 200,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 200,000.00; augmented 200,000.00; MR=3/200x(250,000.00-200,000.00)x200,000.00/200,000.00=750.00; CT=25%x200,000.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_group_relief_claimed: 100000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 34, group relief capped at total profits s
+  # profits before losses 300,000.00; Part 5 GR 300,000; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_group_relief_claimed: 500000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 0
+    firm_losses_used: 0
+    firm_group_relief: 300000
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 34, group relief capped at total profits s, flags and rates, no margin"
+  # profits before losses 300,000.00; Part 5 GR 300,000; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 300000
+    firm_group_relief_claimed: 500000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 35, GR before restriction (s
+  # profits before losses 8,000,000.00; Part 5 GR 2,000,000; relevant max 5,500,000.00; c/f losses used 5,500,000.00; Part 5A 0.00; TTP 500,000.00; augmented 500,000.00; A>upper limit 250,000.00: 25%
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_group_relief_claimed: 2000000
+    firm_losses_brought_forward: 10000000
+  output:
+    corporation_tax: 125000.0
+    firm_taxable_profit: 500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 500000.0
+    firm_losses_used: 5500000.0
+    firm_group_relief: 2000000
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 35, GR before restriction (s, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 2,000,000; relevant max 5,500,000.00; c/f losses used 5,500,000.00; Part 5A 0.00; TTP 500,000.00; augmented 500,000.00; A>upper limit 250,000.00: 25%
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_group_relief_claimed: 2000000
+    firm_losses_brought_forward: 10000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 36, loss year - nothing relieved
+  # profits before losses -100,000.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_group_relief_claimed: 50000
+    firm_losses_brought_forward: 20000
+    firm_group_relief_for_carried_forward_losses_claimed: 10000
+  output:
+    corporation_tax: 0.0
+    firm_taxable_profit: 0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 36, loss year - nothing relieved, flags and rates, no margin"
+  # profits before losses -100,000.00; Part 5 GR 0; relevant max 0.00; c/f losses used 0.00; Part 5A 0.00; TTP 0.00; augmented 0.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: -100000
+    firm_group_relief_claimed: 50000
+    firm_losses_brought_forward: 20000
+    firm_group_relief_for_carried_forward_losses_claimed: 10000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 37, Part 5A room = 6
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 2,000,000.00; Part 5A 4,500,000.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 2000000
+    firm_group_relief_for_carried_forward_losses_claimed: 6000000
+  output:
+    corporation_tax: 375000.0
+    firm_taxable_profit: 1500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 1500000.0
+    firm_losses_used: 2000000
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 4500000.0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 37, Part 5A room = 6, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 2,000,000.00; Part 5A 4,500,000.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 2000000
+    firm_group_relief_for_carried_forward_losses_claimed: 6000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 38, own c/f losses not all used - no Part 5A (s
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 6,500,000.00; Part 5A 0.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_group_relief_for_carried_forward_losses_claimed: 1000000
+  output:
+    corporation_tax: 375000.0
+    firm_taxable_profit: 1500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 1500000.0
+    firm_losses_used: 6500000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 38, own c/f losses not all used - no Part 5A (s, flags and rates, no margin"
+  # profits before losses 8,000,000.00; Part 5 GR 0; relevant max 6,500,000.00; c/f losses used 6,500,000.00; Part 5A 0.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 8000000
+    firm_losses_brought_forward: 10000000
+    firm_group_relief_for_carried_forward_losses_claimed: 1000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 39, Part 5A, profits below allowance
+  # profits before losses 200,000.00; Part 5 GR 0; relevant max 200,000.00; c/f losses used 0.00; Part 5A 100,000.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_group_relief_for_carried_forward_losses_claimed: 100000
+  output:
+    corporation_tax: 22750.0
+    firm_taxable_profit: 100000
+    firm_marginal_relief: 2250.0
+    firm_augmented_profits: 100000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 100000
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 39, Part 5A, profits below allowance, flags and rates, no margin"
+  # profits before losses 200,000.00; Part 5 GR 0; relevant max 200,000.00; c/f losses used 0.00; Part 5A 100,000.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2027
+  input:
+    firm_taxable_trading_profit: 200000
+    firm_group_relief_for_carried_forward_losses_claimed: 100000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 40, Part 5A capped at relevant max 8
+  # profits before losses 12,000,000.00; Part 5 GR 0; relevant max 8,500,000.00; c/f losses used 0.00; Part 5A 8,500,000.00; TTP 3,500,000.00; augmented 3,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 12000000
+    firm_group_relief_for_carried_forward_losses_claimed: 10000000
+  output:
+    corporation_tax: 875000.0
+    firm_taxable_profit: 3500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 3500000.0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 8500000.0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 40, Part 5A capped at relevant max 8, flags and rates, no margin"
+  # profits before losses 12,000,000.00; Part 5 GR 0; relevant max 8,500,000.00; c/f losses used 0.00; Part 5A 8,500,000.00; TTP 3,500,000.00; augmented 3,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2027
+  input:
+    firm_taxable_trading_profit: 12000000
+    firm_group_relief_for_carried_forward_losses_claimed: 10000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 41, non-trading profits add to total profits
+  # profits before losses 70,000.00; Part 5 GR 0; relevant max 70,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 70,000.00; augmented 70,000.00; MR=3/200x(250,000.00-70,000.00)x70,000.00/70,000.00=2,700.00; CT=25%x70,000.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_non_trading_profits: 40000
+  output:
+    corporation_tax: 14800.0
+    firm_taxable_profit: 70000
+    firm_marginal_relief: 2700.0
+    firm_augmented_profits: 70000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 41, non-trading profits add to total profits, flags and rates, no margin"
+  # profits before losses 70,000.00; Part 5 GR 0; relevant max 70,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 70,000.00; augmented 70,000.00; MR=3/200x(250,000.00-70,000.00)x70,000.00/70,000.00=2,700.00; CT=25%x70,000.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 30000
+    firm_non_trading_profits: 40000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 42, in-year trading loss against total profits (s
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 30,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: -50000
+    firm_non_trading_profits: 80000
+  output:
+    corporation_tax: 5700.0
+    firm_taxable_profit: 30000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 30000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 42, in-year trading loss against total profits (s, flags and rates, no margin"
+  # profits before losses 30,000.00; Part 5 GR 0; relevant max 30,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 30,000.00; augmented 30,000.00; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: -50000
+    firm_non_trading_profits: 80000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 43, patent box AR=main - 15/25
+  # PB deduction 400,000x(0.25-0.10)/0.25=240,000.00; profits before losses 760,000.00; Part 5 GR 0; relevant max 760,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 760,000.00; augmented 760,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    corporation_tax: 190000.0
+    firm_taxable_profit: 760000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 760000.0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 240000.0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 43, patent box AR=main - 15/25, flags and rates, no margin"
+  # PB deduction 400,000x(0.25-0.10)/0.25=240,000.00; profits before losses 760,000.00; Part 5 GR 0; relevant max 760,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 760,000.00; augmented 760,000.00; A>upper limit 250,000.00: 25%
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 1000000
+    firm_relevant_ip_profits: 400000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.25
+
+- name: Case 44, HMRC CIRD201020 example - AR=SPR 9/19
+  # PB deduction 10,000x(0.19-0.10)/0.19=4,736.84; profits before losses 35,263.16; Part 5 GR 0; relevant max 35,263.16; c/f losses used 0.00; Part 5A 0.00; TTP 35,263.16; augmented 35,263.16; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 10000
+  output:
+    corporation_tax: 6700.0
+    firm_taxable_profit: 35263.1579
+    firm_marginal_relief: 0
+    firm_augmented_profits: 35263.1579
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 4736.8421
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 44, HMRC CIRD201020 example - AR=SPR 9/19, flags and rates, no margin"
+  # PB deduction 10,000x(0.19-0.10)/0.19=4,736.84; profits before losses 35,263.16; Part 5 GR 0; relevant max 35,263.16; c/f losses used 0.00; Part 5A 0.00; TTP 35,263.16; augmented 35,263.16; A<=lower limit 50,000.00: 19% (s.18A)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 10000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.19
+
+- name: Case 45, patent box in MR band - AR=main (not charged at SPR)
+  # PB deduction 60,000x(0.25-0.10)/0.25=36,000.00; profits before losses 114,000.00; Part 5 GR 0; relevant max 114,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 114,000.00; augmented 114,000.00; MR=3/200x(250,000.00-114,000.00)x114,000.00/114,000.00=2,040.00; CT=25%x114,000.00-MR (s.18B)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_relevant_ip_profits: 60000
+  output:
+    corporation_tax: 26460.0
+    firm_taxable_profit: 114000.0
+    firm_marginal_relief: 2040.0
+    firm_augmented_profits: 114000.0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 36000.0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 45, patent box in MR band - AR=main (not charged at SPR), flags and rates, no margin"
+  # PB deduction 60,000x(0.25-0.10)/0.25=36,000.00; profits before losses 114,000.00; Part 5 GR 0; relevant max 114,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 114,000.00; augmented 114,000.00; MR=3/200x(250,000.00-114,000.00)x114,000.00/114,000.00=2,040.00; CT=25%x114,000.00-MR (s.18B)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 150000
+    firm_relevant_ip_profits: 60000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.25
+
+- name: Case 48, random mixed
+  # profits before losses 455,000.00; Part 5 GR 80,000; relevant max 375,000.00; c/f losses used 150,000.00; Part 5A 0.00; TTP 225,000.00; augmented 237,000.00; A>upper limit 125,000.00: 25%
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 420000
+    firm_non_trading_profits: 35000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 12000
+    firm_losses_brought_forward: 150000
+    firm_group_relief_claimed: 80000
+  output:
+    corporation_tax: 56250.0
+    firm_taxable_profit: 225000
+    firm_marginal_relief: 0
+    firm_augmented_profits: 237000
+    firm_losses_used: 150000
+    firm_group_relief: 80000
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 25000.0
+    firm_corporation_tax_upper_limit: 125000.0
+
+- name: "Case 48, random mixed, flags and rates, no margin"
+  # profits before losses 455,000.00; Part 5 GR 80,000; relevant max 375,000.00; c/f losses used 150,000.00; Part 5A 0.00; TTP 225,000.00; augmented 237,000.00; A>upper limit 125,000.00: 25%
+  period: 2023
+  input:
+    firm_taxable_trading_profit: 420000
+    firm_non_trading_profits: 35000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 12000
+    firm_losses_brought_forward: 150000
+    firm_group_relief_claimed: 80000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 49, random mixed
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 20,000.00; Part 5A 0.00; TTP 80,000.00; augmented 90,000.00; MR=3/200x(125,000.00-90,000.00)x80,000.00/90,000.00=466.67; CT=25%x80,000.00-MR (s.18B)
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 95000
+    firm_non_trading_profits: 5000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 10000
+    firm_losses_brought_forward: 20000
+  output:
+    corporation_tax: 19533.3333
+    firm_taxable_profit: 80000
+    firm_marginal_relief: 466.6667
+    firm_augmented_profits: 90000
+    firm_losses_used: 20000
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 25000.0
+    firm_corporation_tax_upper_limit: 125000.0
+
+- name: "Case 49, random mixed, flags and rates, no margin"
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 20,000.00; Part 5A 0.00; TTP 80,000.00; augmented 90,000.00; MR=3/200x(125,000.00-90,000.00)x80,000.00/90,000.00=466.67; CT=25%x80,000.00-MR (s.18B)
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 95000
+    firm_non_trading_profits: 5000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 10000
+    firm_losses_brought_forward: 20000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 50, random mixed large
+  # profits before losses 7,000,000.00; Part 5 GR 1,000,000; relevant max 4,500,000.00; c/f losses used 3,000,000.00; Part 5A 1,500,000.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 6400000
+    firm_non_trading_profits: 600000
+    firm_group_relief_claimed: 1000000
+    firm_losses_brought_forward: 3000000
+    firm_group_relief_for_carried_forward_losses_claimed: 2000000
+    firm_deductions_allowance_share: 0.6
+  output:
+    corporation_tax: 375000.0
+    firm_taxable_profit: 1500000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 1500000.0
+    firm_losses_used: 3000000
+    firm_group_relief: 1000000
+    firm_group_relief_for_carried_forward_losses: 1500000.0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 50, random mixed large, flags and rates, no margin"
+  # profits before losses 7,000,000.00; Part 5 GR 1,000,000; relevant max 4,500,000.00; c/f losses used 3,000,000.00; Part 5A 1,500,000.00; TTP 1,500,000.00; augmented 1,500,000.00; A>upper limit 250,000.00: 25%
+  period: 2028
+  input:
+    firm_taxable_trading_profit: 6400000
+    firm_non_trading_profits: 600000
+    firm_group_relief_claimed: 1000000
+    firm_losses_brought_forward: 3000000
+    firm_group_relief_for_carried_forward_losses_claimed: 2000000
+    firm_deductions_allowance_share: 0.6
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 51, FY2022 loss restriction
+  # profits before losses 7,000,000.00; Part 5 GR 0; relevant max 6,000,000.00; c/f losses used 6,000,000.00; Part 5A 0.00; TTP 1,000,000.00; augmented 1,000,000.00; FY2022 19% x 1,000,000.00
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 7000000
+    firm_losses_brought_forward: 9000000
+  output:
+    corporation_tax: 190000.0
+    firm_taxable_profit: 1000000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 1000000.0
+    firm_losses_used: 6000000.0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+
+- name: "Case 51, FY2022 loss restriction, flags and rates, no margin"
+  # profits before losses 7,000,000.00; Part 5 GR 0; relevant max 6,000,000.00; c/f losses used 6,000,000.00; Part 5A 0.00; TTP 1,000,000.00; augmented 1,000,000.00; FY2022 19% x 1,000,000.00
+  period: 2022
+  input:
+    firm_taxable_trading_profit: 7000000
+    firm_losses_brought_forward: 9000000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 52, random - PB + associate + distributions
+  # PB deduction 50,000x(0.25-0.10)/0.25=30,000.00; profits before losses 150,000.00; Part 5 GR 0; relevant max 150,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 150,000.00; augmented 155,000.00; A>upper limit 125,000.00: 25%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 180000
+    firm_relevant_ip_profits: 50000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 5000
+  output:
+    corporation_tax: 37500.0
+    firm_taxable_profit: 150000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 155000.0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 30000.0
+    firm_corporation_tax_lower_limit: 25000.0
+    firm_corporation_tax_upper_limit: 125000.0
+
+- name: "Case 52, random - PB + associate + distributions, flags and rates, no margin"
+  # PB deduction 50,000x(0.25-0.10)/0.25=30,000.00; profits before losses 150,000.00; Part 5 GR 0; relevant max 150,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 150,000.00; augmented 155,000.00; A>upper limit 125,000.00: 25%
+  period: 2027
+  input:
+    firm_taxable_trading_profit: 180000
+    firm_relevant_ip_profits: 50000
+    firm_n_associated_companies: 1
+    firm_exempt_distributions: 5000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.25
+
+- name: Case 53, negative claim ignored
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_group_relief_claimed: -10000
+  output:
+    corporation_tax: 22750.0
+    firm_taxable_profit: 100000
+    firm_marginal_relief: 2250.0
+    firm_augmented_profits: 100000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 53, negative claim ignored, flags and rates, no margin"
+  # profits before losses 100,000.00; Part 5 GR 0; relevant max 100,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 100,000.00; augmented 100,000.00; MR=3/200x(250,000.00-100,000.00)x100,000.00/100,000.00=2,250.00; CT=25%x100,000.00-MR (s.18B)
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_group_relief_claimed: -10000
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 54, excluded co with PB - not charged at SPR -> AR main
+  # PB deduction 20,000x(0.25-0.10)/0.25=12,000.00; profits before losses 28,000.00; Part 5 GR 0; relevant max 28,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 28,000.00; augmented 28,000.00; s.18A(1)/18B(1) excluded: main rate 25%
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 20000
+    firm_small_profits_rate_excluded: true
+  output:
+    corporation_tax: 7000.0
+    firm_taxable_profit: 28000.0
+    firm_marginal_relief: 0
+    firm_augmented_profits: 28000.0
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 12000.0
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: "Case 54, excluded co with PB - not charged at SPR -> AR main, flags and rates, no margin"
+  # PB deduction 20,000x(0.25-0.10)/0.25=12,000.00; profits before losses 28,000.00; Part 5 GR 0; relevant max 28,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 28,000.00; augmented 28,000.00; s.18A(1)/18B(1) excluded: main rate 25%
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 40000
+    firm_relevant_ip_profits: 20000
+    firm_small_profits_rate_excluded: true
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.25
+
+- name: Case 55, 49 associates - limits 1,000/5,000
+  # profits before losses 3,000.00; Part 5 GR 0; relevant max 3,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 3,000.00; augmented 3,000.00; MR=3/200x(5,000.00-3,000.00)x3,000.00/3,000.00=30.00; CT=25%x3,000.00-MR (s.18B)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 3000
+    firm_n_associated_companies: 49
+  output:
+    corporation_tax: 720.0
+    firm_taxable_profit: 3000
+    firm_marginal_relief: 30.0
+    firm_augmented_profits: 3000
+    firm_losses_used: 0
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 0
+    firm_corporation_tax_lower_limit: 1000.0
+    firm_corporation_tax_upper_limit: 5000.0
+
+- name: "Case 55, 49 associates - limits 1,000/5,000, flags and rates, no margin"
+  # profits before losses 3,000.00; Part 5 GR 0; relevant max 3,000.00; c/f losses used 0.00; Part 5A 0.00; TTP 3,000.00; augmented 3,000.00; MR=3/200x(5,000.00-3,000.00)x3,000.00/3,000.00=30.00; CT=25%x3,000.00-MR (s.18B)
+  period: 2025
+  input:
+    firm_taxable_trading_profit: 3000
+    firm_n_associated_companies: 49
+  output:
+    firm_liable_to_corporation_tax: true
+
+- name: Case 47, PB - under lower limit only through losses
+  # PB deduction 40,000x(0.19-0.10)/0.19=18,947.37; profits before losses 81,052.63; Part 5 GR 0; relevant max 81,052.63; c/f losses used 60,000.00; Part 5A 0.00; TTP 21,052.63; augmented 21,052.63; A<=lower limit 50,000.00: 19% (s.18A)
+  # Passes since 7d8fc2300 (17 December 2026), which reads the rate test's profits after
+  # carried-forward losses and group relief; the verifier's values are unchanged.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 40000
+  output:
+    corporation_tax: 4000.0
+    firm_taxable_profit: 21052.6316
+    firm_marginal_relief: 0
+    firm_augmented_profits: 21052.6316
+    firm_losses_used: 60000
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 18947.3684
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: Case 47, flags and rates, no margin
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 40000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.19

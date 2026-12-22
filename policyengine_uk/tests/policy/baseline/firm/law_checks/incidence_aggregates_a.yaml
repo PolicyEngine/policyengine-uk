@@ -1,0 +1,264 @@
+# Law checks for firm tax aggregates, the digital services tax, the plastic packaging tax and the soft drinks industry levy: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+#
+# One expected value here was set after a model run, not before. The 2027 SDIL case
+# was written after the model's 2027 rates had been seen, then checked against
+# Budget 2026 OOTLAR Annex A. Its comment says so.
+
+- name: DST 2022 - D1 (30m-25m)x2% = 100,000; D11 UK 24.9m below 25m = 0
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [30_000_000, 24_900_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+  output:
+    digital_services_tax: [100_000, 0]
+
+- name: DST 2023 - D2 UK exactly 25m = 0 (s.46(1)(b) exceeds); D3 25.1m -> 100,000 x 2% = 2,000
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [25_000_000, 25_100_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+  output:
+    digital_services_tax: [0, 2_000]
+
+- name: DST 2024 - D4 world exactly 500m = 0 (s.46(1)(a) exceeds); D5 world 500.1m -> 5m x 2% = 100,000
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [30_000_000, 30_000_000]
+    firm_group_digital_services_revenues: [500_000_000, 500_100_000]
+  output:
+    digital_services_tax: [0, 100_000]
+
+- name: DST 2025 - D6 world defaults to UK 30m = 0; D10 firm has no UK revenues in a 100m group = 0
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_uk_digital_services_revenues: [30_000_000, 0]
+    firm_group_uk_digital_services_revenues: [0, 100_000_000]
+    firm_group_digital_services_revenues: [0, 1_000_000_000]
+  output:
+    digital_services_tax: [0, 0]
+
+- name: DST 2026 - D7 group (100m-25m)x2% = 1.5m x 30/100 = 450,000 (s.47); D12 world 499.9m = 0
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [30_000_000, 10_000_000]
+    firm_group_uk_digital_services_revenues: [100_000_000, 40_000_000]
+    firm_group_digital_services_revenues: [2_000_000_000, 499_900_000]
+  output:
+    digital_services_tax: [450_000, 0]
+
+- name: DST 2027 - D8 single firm UK 600m, group inputs defaulted -> (600m-25m)x2% = 11.5m
+  period: 2027
+  absolute_error_margin: 4
+  input:
+    firm_uk_digital_services_revenues: [600_000_000]
+  output:
+    digital_services_tax: [11_500_000]
+
+- name: DST 2028 - D9 group UK 20m not above 25m = 0; D13 (400m-25m)x2% = 7.5m x 123.456/400 = 2,314,800
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: [10_000_000, 123_456_000]
+    firm_group_uk_digital_services_revenues: [20_000_000, 400_000_000]
+    firm_group_digital_services_revenues: [1_000_000_000, 5_000_000_000]
+  output:
+    digital_services_tax: [0, 2_314_800]
+
+- name: PPT 2022 (200/t) - P1 10 t = 2,000 (10 equals threshold, s.55(2)); P2 9.99 t = 0
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [10, 9.99]
+  output:
+    plastic_packaging_tax: [2_000, 0]
+
+- name: PPT 2023 (210.82/t) - P3 10.01 t = 2,110.31; P4 10.5 t = 2,213.61
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [10.01, 10.5]
+  output:
+    plastic_packaging_tax: [2_110.31, 2_213.61]
+
+- name: PPT 2024 (217.85/t) - P5 4 t of 15 total = 871.40; P6 4 t of 9.9 total = 0; P12 0.25 t of 40 = 54.46
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [4, 4, 0.25]
+    firm_plastic_packaging_tonnes_total: [15, 9.9, 40]
+  output:
+    plastic_packaging_tax: [871.40, 0, 54.46]
+
+- name: PPT 2025 (223.69/t) - P7 100 t = 22,369; P11 9.5 t of total exactly 10 = 2,125.06
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [100, 9.5]
+    firm_plastic_packaging_tonnes_total: [100, 10]
+  output:
+    plastic_packaging_tax: [22_369, 2_125.06]
+
+- name: PPT 2026 (228.82/t, FA 2026 s.104) - P8 1,234.5 t = 282,478.29; P10 0 chargeable of 500 = 0
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [1_234.5, 0]
+    firm_plastic_packaging_tonnes_total: [1_234.5, 500]
+  output:
+    plastic_packaging_tax: [282_478.29, 0]
+
+- name: "PPT 2027 (236.56/t, Budget 2026 announcement, secondary source only) - P9 50 t = 11,828 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_plastic_packaging_tonnes_chargeable: [50]
+  output:
+    plastic_packaging_tax: [11_828]
+
+- name: SDIL 2022 (0.24/0.18) - S1 2m x 0.24 + 3m x 0.18 = 1,020,000; S11 nothing = 0
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [2_000_000, 0]
+    firm_sdil_litres_lower_rate: [3_000_000, 0]
+  output:
+    soft_drinks_industry_levy: [1_020_000, 0]
+
+- name: SDIL 2023 - S6 700k litres small producer = 0; S7 same with group output 5m = 96,000 + 54,000 = 150,000
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [400_000, 400_000]
+    firm_sdil_litres_lower_rate: [300_000, 300_000]
+    firm_sdil_annual_production_litres: [0, 5_000_000]
+  output:
+    soft_drinks_industry_levy: [0, 150_000]
+
+- name: SDIL 2024 - S2 exactly 1m = 0 (s.38 does not exceed); S3 1,000,001 x 0.18 = 180,000.18; S13 400k x 0.24 with output 2m = 96,000
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [0, 0, 400_000]
+    firm_sdil_litres_lower_rate: [1_000_000, 1_000_001, 0]
+    firm_sdil_annual_production_litres: [0, 0, 2_000_000]
+  output:
+    soft_drinks_industry_levy: [0, 180_000.18, 96_000]
+
+- name: SDIL 2025 (0.259/0.194, FA 2025 s.79) - S4 155,400 + 97,000 = 252,400; S8 producer output 900k = 0; S12 1.5m x 0.259 = 388,500
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [600_000, 2_000_000, 1_500_000]
+    firm_sdil_litres_lower_rate: [500_000, 0, 0]
+    firm_sdil_annual_production_litres: [0, 900_000, 0]
+  output:
+    soft_drinks_industry_levy: [252_400, 0, 388_500]
+
+- name: SDIL 2026 (0.278/0.208, FA 2026 s.108) - S5 556,000 + 624,000 = 1,180,000; S9 exactly 1m = 0; S10 139,000 + 104,000.21 = 243,000.21
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [2_000_000, 1_000_000, 500_000]
+    firm_sdil_litres_lower_rate: [3_000_000, 0, 500_001]
+  output:
+    soft_drinks_industry_levy: [1_180_000, 0, 243_000.21]
+
+- name: Composition 2027 - A1 every component supplied; firm_only_tax = 4,095 - 61,440; firm_tax = 4,095 + 983,040 - 61,440 (interface sheet lists)
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    corporation_tax: [1]
+    bank_surcharge: [2]
+    supplementary_charge: [4]
+    apprenticeship_levy: [8]
+    firm_business_rates: [16]
+    firm_termination_award_class_1a_ni: [32]
+    firm_class_1b_ni: [64]
+    soft_drinks_industry_levy: [128]
+    plastic_packaging_tax: [256]
+    residential_property_developer_tax: [512]
+    digital_services_tax: [1024]
+    energy_profits_levy: [2048]
+    firm_rdec_excess_payable: [4096]
+    firm_rd_payable_credit: [8192]
+    firm_creative_expenditure_credit_payable: [16384]
+    firm_cultural_payable_credit: [32768]
+    firm_employer_ni: [65536]
+    firm_class_1a_ni: [131072]
+    firm_off_payroll_employer_ni: [262144]
+    firm_vat: [524288]
+  output:
+    firm_only_tax: [-57_345]
+    firm_tax: [925_695]
+
+- name: Composition 2026 - A2 CT 36,000 (CTA 2010 s.18B marginal relief) + PPT 20 t 4,576.40 + SDIL 556,000 + DST 100,000 = 696,576.40
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [150_000]
+    firm_plastic_packaging_tonnes_chargeable: [20]
+    firm_sdil_litres_higher_rate: [2_000_000]
+    firm_uk_digital_services_revenues: [30_000_000]
+    firm_group_digital_services_revenues: [600_000_000]
+  output:
+    corporation_tax: [36_000]
+    firm_only_tax: [696_576.40]
+    firm_tax: [696_576.40]
+
+- name: Composition 2023 - A3 loss-making company, PPT 10 t x 210.82 = 2,108.20
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: [-50_000]
+    firm_plastic_packaging_tonnes_chargeable: [10]
+  output:
+    firm_only_tax: [2_108.20]
+    firm_tax: [2_108.20]
+
+- name: Composition 2024 - A4 sole trader (no corporation tax), PPT 15 t x 217.85 = 3,267.75
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: [SOLE_TRADER]
+    firm_taxable_trading_profit: [100_000]
+    firm_plastic_packaging_tonnes_chargeable: [15]
+  output:
+    firm_only_tax: [3_267.75]
+
+- name: Composition 2025 - A5 empty firm = 0
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [0]
+  output:
+    firm_only_tax: [0]
+    firm_tax: [0]
+
+# Incidence cases (reform + households) cannot be written in this flat format; they are in
+# incidence.py (situation: documented 0) and incidence_ds.py (dataset-built: full check), output in incidence_ds.out.
+# Expected value set after a model run, not before: the case was written after the model's
+# 2027 rates had been seen, and the law value was then found in
+# Budget 2026 OOTLAR Annex A: SDIL from 1 April 2027 £2.25 / £3.01 per 10 litres.
+# https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+- name: "SDIL 2027 (0.301/0.225, Budget 2026 announcement) - S14 2m x 0.301 + 3m x 0.225 = 1,277,000; S15 exactly 1m = 0 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: [2_000_000, 400_000]
+    firm_sdil_litres_lower_rate: [3_000_000, 600_000]
+  output:
+    soft_drinks_industry_levy: [1_277_000, 0]
