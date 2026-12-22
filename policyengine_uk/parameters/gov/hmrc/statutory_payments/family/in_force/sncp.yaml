@@ -1,0 +1,16 @@
+description: Whether statutory neonatal care pay exists. It started on 6 April 2025.
+values:
+  0000-01-01: false
+  2025-04-06:
+    value: true
+    metadata:
+      reference:
+        - title: The Statutory Neonatal Care Pay (General) Regulations 2025 (SI 2025/376) reg 1
+          href: https://www.legislation.gov.uk/uksi/2025/376/regulation/1
+metadata:
+  unit: bool
+  period: year
+  label: Statutory neonatal care pay in force
+  reference:
+    - title: The Statutory Neonatal Care Pay (General) Regulations 2025 (SI 2025/376) reg 1
+      href: https://www.legislation.gov.uk/uksi/2025/376/regulation/1

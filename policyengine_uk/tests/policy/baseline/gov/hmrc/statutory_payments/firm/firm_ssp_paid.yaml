@@ -1,0 +1,119 @@
+# Statutory sick pay weekly rate: 2025-26 £118.75, 2026-27 £123.25, 2027-28
+# £127.55 (announced). Waiting days and the lower earnings limit test apply
+# to 2025-26; from 6 April 2026 neither applies and pay is the lower of the
+# rate and 80% of normal weekly earnings (break £123.25 / 0.8 = £154.0625).
+
+- name: Case 1, 2025 pays weeks less waiting weeks, and nothing below the lower earnings limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10, 10]
+    firm_ssp_waiting_weeks: [2, 2]
+    firm_ssp_weeks_below_lower_earnings_limit: [0, 5]
+    firm_ssp_normal_weekly_earnings_below_lower_earnings_limit: [0, 100]
+  output:
+    # (10 - 2) x 118.75 = 950; the 5 weeks below the limit change nothing.
+    firm_ssp_paid: [950, 950]
+
+- name: Case 2, 2026 pays every week, and pays employees below the lower earnings limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10]
+    firm_ssp_waiting_weeks: [2]
+    firm_ssp_normal_weekly_earnings: [500]
+    firm_ssp_weeks_below_lower_earnings_limit: [5]
+    firm_ssp_normal_weekly_earnings_below_lower_earnings_limit: [100]
+  output:
+    # 10 x min(123.25, 0.8 x 500 = 400) = 1,232.50, plus
+    # 5 x min(123.25, 0.8 x 100 = 80) = 400; total 1,632.50.
+    firm_ssp_paid: [1_632.5]
+
+- name: Case 3, 2026 low earnings cap the weekly amount at 80% of earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10]
+    firm_ssp_normal_weekly_earnings: [150]
+  output:
+    # 10 x min(123.25, 0.8 x 150 = 120) = 1,200.
+    firm_ssp_paid: [1_200]
+
+- name: Case 4, 2026 with no earnings supplied pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10]
+  output:
+    # 10 x min(123.25, 0.8 x 0) = 0.
+    firm_ssp_paid: [0]
+
+- name: Case 5, 2026 at the break pays the full weekly rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_normal_weekly_earnings: [154.0625]
+  output:
+    # 0.8 x 154.0625 = 123.25, equal to the rate.
+    firm_ssp_paid: [123.25]
+
+- name: Case 6, 2027 uses the announced rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_normal_weekly_earnings: [500]
+  output:
+    # min(127.55, 0.8 x 500 = 400) = 127.55.
+    firm_ssp_paid: [127.55]
+
+- name: Case 7, waiting weeks are capped at weeks, and negative weeks count as 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [2, -3]
+    firm_ssp_waiting_weeks: [5, 0]
+  output:
+    # Waiting min(5, 2) = 2, so (2 - 2) x 118.75 = 0; weeks max(-3, 0) = 0.
+    firm_ssp_paid: [0, 0]
+
+- name: Case 8, 2020 pays the 2020-21 weekly rate.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 95.85 = 95.85.
+    firm_ssp_paid: [95.85]
+
+- name: Case 9, 2021 pays the 2021-22 weekly rate.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 96.35 = 96.35.
+    firm_ssp_paid: [96.35]
+
+- name: Case 10, 2022 pays the 2022-23 weekly rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 99.35 = 99.35.
+    firm_ssp_paid: [99.35]
+
+- name: Case 11, 2023 pays the 2023-24 weekly rate.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1]
+    firm_ssp_waiting_weeks: [0]
+  output:
+    # 1 x 109.40 = 109.40.
+    firm_ssp_paid: [109.40]

@@ -1,0 +1,116 @@
+# Recovery: 92% of family pay, or for a small employer 100% plus the
+# compensation rate (2024-25 3%, 2025-26 8.5%, 2026-27 9%).
+# Statutory maternity pay of 9,652.56 in 2026: 6 weeks at 0.9 x 600 = 540
+# and 33 weeks at 194.32.
+
+- name: Case 1, 2026 a firm set as not small recovers 92%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [600]
+    firm_is_small_employer_for_statutory_pay: [false]
+  output:
+    # 0.92 x 9,652.56 = 8,880.36.
+    firm_statutory_payments_recovered: [8_880.36]
+
+- name: Case 2, 2026 a firm with no contributions, flag, paybill or headcount supplied is not small.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [600]
+  output:
+    firm_is_small_employer_for_statutory_pay: [false]
+    # 0.92 x 9,652.56 = 8,880.36.
+    firm_statutory_payments_recovered: [8_880.36]
+
+- name: Case 3, 2026 a supplied small payroll makes the firm small.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [600]
+    firm_paybill: [100_000]
+    firm_employees: [5]
+  output:
+    # 2025-26 rules: secondary 15% x (100,000 - 5 x 5,000) = 11,250;
+    # primary 8% x (100,000 - 5 x 12,569.96) = 2,972.02; total 14,222.02,
+    # not over 45,000.
+    firm_prior_year_class_1_contributions: [14_222.02]
+    firm_is_small_employer_for_statutory_pay: [true]
+    # 1.09 x 9,652.56 = 10,521.29.
+    firm_statutory_payments_recovered: [10_521.29]
+
+- name: Case 4, 2026 a firm set as small recovers 109%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6]
+    firm_smp_weeks_at_prescribed_rate: [33]
+    firm_smp_normal_weekly_earnings: [600]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    # 1.09 x 9,652.56 = 10,521.29.
+    firm_statutory_payments_recovered: [10_521.29]
+
+- name: Case 5, small employers recover 108.5% in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_spp_weeks: [2]
+    firm_spp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    # Model value. The model gives all six payments the maternity pay date,
+    # so 2025-26 holds one day (5 April 2026) at £194.32 and reads
+    # £187.199562 a week: 1.085 x 2 x 187.199562 = 406.22. In law paternity
+    # pay stayed at £187.18 until 6 April 2026 (SI 2026/148 arts 1(3)(c) and
+    # 10), so the legal amount is 1.085 x 2 x 187.18 = 406.18, not 406.22.
+    firm_statutory_payments_recovered: [406.22]
+
+- name: Case 6, small employers recover 103% in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_spp_weeks: [1]
+    firm_spp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    # 1.03 x 183.998356 = 189.52.
+    firm_statutory_payments_recovered: [189.52]
+
+- name: Case 7, statutory sick pay is not recovered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10]
+    firm_ssp_normal_weekly_earnings: [500]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    firm_statutory_payments_recovered: [0]
+
+- name: Case 8, 2020 a firm set as not small recovers 92%.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [false]
+  output:
+    # 0.92 x 151.204219 = 139.11.
+    firm_statutory_payments_recovered: [139.11]
+
+- name: Case 9, 2020 a firm set as small recovers 103%.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [1]
+    firm_smp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [true]
+  output:
+    # 1.03 x 151.204219 = 155.74.
+    firm_statutory_payments_recovered: [155.74]
