@@ -9,7 +9,9 @@
 # between 50,000 and 250,000; full expensing 100%; RDEC 20%; business rates
 # multipliers for England of 43.2p (small, rateable value under 51,000),
 # 48p (standard) and 50.8p (high value, 500,000 or more); small business rate
-# relief tapering from 12,000 to 15,000; VAT 20% standard rate.
+# relief tapering from 12,000 to 15,000; VAT 20% standard rate. No firm sets
+# firm_region, so each is in London, the default, and pays the Crossrail
+# business rate supplement of 2p on property above 92,000 of rateable value.
 
 - name: Case 1, mid-size and small company across every firm program.
   period: 2026
@@ -66,16 +68,19 @@
     firm_output_vat: [1_600_000, 60_000]
     firm_recoverable_input_vat: [900_000, 20_000]
     firm_vat: [700_000, 40_000]
+    # Crossrail supplement: 2% x 200,000 = 4,000; 13,500 is below 92,000.
+    firm_crossrail_business_rate_supplement: [4_000, 0]
     # Sum of the parts.
-    # Mid-size: 245,000 + 0 + 5,000 + 529,500 + 96,000 + 700,000 = 1,575,500.
-    # Small: 28,050 + 0 + 0 + 750 + 2,916 + 40,000 = 71,716.
-    firm_tax: [1_575_500, 71_716]
+    # Mid-size: 245,000 + 0 + 5,000 + 529,500 + 96,000 + 4,000 + 700,000
+    # = 1,579,500.
+    # Small: 28,050 + 0 + 0 + 750 + 2,916 + 0 + 40,000 = 71,716.
+    firm_tax: [1_579_500, 71_716]
     # Firm-only rules: corporation tax, bank surcharge, apprenticeship levy and
-    # business rates (the Employment Allowance moves with employer NI and is
-    # left out).
-    # Mid-size: 245,000 + 0 + 5,000 + 96,000 = 346,000.
-    # Small: 28,050 + 0 + 0 + 2,916 = 30,966.
-    firm_only_tax: [346_000, 30_966]
+    # business rates and the Crossrail supplement (the Employment Allowance
+    # moves with employer NI and is left out).
+    # Mid-size: 245,000 + 0 + 5,000 + 96,000 + 4,000 = 350,000.
+    # Small: 28,050 + 0 + 0 + 2,916 + 0 = 30,966.
+    firm_only_tax: [350_000, 30_966]
 
 - name: Case 2, bank with losses brought forward and the bank surcharge.
   period: 2026
@@ -108,12 +113,14 @@
     bank_surcharge: [1_869_863.01]
     # Business rates: 2,000,000 x 50.8p high-value multiplier = 1,016,000.
     firm_business_rates: [1_016_000]
+    # Crossrail supplement: 2% x 2,000,000 = 40,000.
+    firm_crossrail_business_rate_supplement: [40_000]
     # firm_tax: 37,500,000 + 1,869,863.01 + 485,000 + 14,239,500 + 1,016,000
-    # + 0 VAT = 55,110,363.01.
-    firm_tax: [55_110_363.01]
+    # + 40,000 + 0 VAT = 55,150,363.01.
+    firm_tax: [55_150_363.01]
     # firm_only_tax: 37,500,000 + 1,869,863.01 + 485,000 + 1,016,000
-    # = 40,870,863.01.
-    firm_only_tax: [40_870_863.01]
+    # + 40,000 = 40,910,863.01.
+    firm_only_tax: [40_910_863.01]
 
 - name: Case 3, R&D tax credits paid out reduce firm tax.
   period: 2026
