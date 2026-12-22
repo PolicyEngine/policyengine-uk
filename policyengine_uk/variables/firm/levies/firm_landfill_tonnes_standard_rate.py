@@ -14,7 +14,14 @@ class firm_landfill_tonnes_standard_rate(Variable):
         "(Scotland) Act 2014 s.13) or Welsh landfill disposals tax from 1 April "
         "2018 (Landfill Disposals Tax (Wales) Act 2017 s.14). Supply tonnes "
         "taxable under that nation's law, after its exemptions, reliefs and any "
-        "water discount. The site operator is liable. Defaults to 0."
+        "water discount. The site operator is liable. "
+        "For UK landfill tax this leaves out exempt disposals (Finance Act "
+        "1996 ss.43-45): material removed from water by dredging, "
+        "naturally occurring material from mining and quarrying, qualifying "
+        "material at qualifying quarries, and pet cemeteries. The announced "
+        "end of the exemption for stabilisers added to dredgings is not "
+        "modelled. The model has no memo line for these. "
+        "Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
@@ -22,4 +29,5 @@ class firm_landfill_tonnes_standard_rate(Variable):
         "https://www.legislation.gov.uk/ukpga/1996/8/section/42",
         "https://www.legislation.gov.uk/asp/2014/2/section/13",
         "https://www.legislation.gov.uk/anaw/2017/3/section/14",
+        "https://www.legislation.gov.uk/ukpga/1996/8/part/III/crossheading/exemptions",
     )

@@ -6,7 +6,10 @@ values:
   # Not yet in force on 22 December 2026. Section 149(3) requires HM Treasury
   # to calculate and publish each quarter's rate; this is the rate it published
   # for goods imported from 1 January to 31 March 2027. No Act or regulations
-  # state the amount. Not charged after 31 March 2027: see rate_published.
+  # state the amount. From 1 April 2027 the rate is carried forward, not a
+  # forecast: no later rate is published yet, and the rate follows the UK ETS
+  # auction price and will move each quarter (s.149(3)). Each quarter, add the
+  # new rate at the first day of its quarter.
   2027-01-01:
     value: 9.36
     metadata:

@@ -1,0 +1,19 @@
+description: Northern Ireland reduces the rates of a business that occupies a former retail property empty for 12 months or more by this share, for 24 months from the day it becomes occupied.
+# Applications ran in 2022-23 (to 31 March 2023), from May 2024, and were
+# extended for 2025-26 and 2026-27. The firm gives the months of the year in
+# its 24-month discount (firm_ni_back_in_business_months), so the rate is not
+# tied to the application windows.
+values:
+  2000-01-01: 0
+  2022-04-01: 0.5
+metadata:
+  label: Northern Ireland Back in Business discount rate
+  unit: /1
+  period: year
+  reference:
+    - title: Department of Finance, Back in Business scheme opens for applications (3 May 2022; 50% for 24 months from occupation)
+      href: https://www.finance-ni.gov.uk/news/back-business-scheme-opens-applications
+    - title: Department of Finance, Back in Business rate relief scheme extended (10 April 2025)
+      href: https://www.finance-ni.gov.uk/news/back-business-rate-relief-scheme-extended-applications
+    - title: Department of Finance, Finance Minister backs local businesses extending rate support schemes (11 March 2026; extended for 2026-27)
+      href: https://www.finance-ni.gov.uk/news/finance-minister-backs-local-businesses-extending-rate-support-schemes

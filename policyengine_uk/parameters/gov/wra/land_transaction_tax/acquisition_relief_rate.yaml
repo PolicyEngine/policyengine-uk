@@ -1,0 +1,20 @@
+description: Land Transaction Tax on a land transaction with acquisition relief is limited to this share of the chargeable consideration. Only the firm variable firm_land_transaction_tax reads it.
+values:
+  # Land Transaction Tax starts on 1 April 2018. Before then the rate is 1,
+  # so the limit never binds; a Welsh firm pays Stamp Duty Land Tax while
+  # gov.hmrc.stamp_duty.applies_in_wales holds.
+  2003-07-10: 1
+  2018-04-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 17 para 3(1)
+          href: https://www.legislation.gov.uk/anaw/2017/1/schedule/17
+metadata:
+  unit: /1
+  period: year
+  economy: false
+  label: LTT acquisition relief rate
+  reference:
+    - title: Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 17 para 3(1)
+      href: https://www.legislation.gov.uk/anaw/2017/1/schedule/17

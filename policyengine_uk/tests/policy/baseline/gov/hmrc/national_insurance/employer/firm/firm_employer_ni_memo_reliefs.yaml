@@ -1,0 +1,86 @@
+# Memo lines: employer NI not paid on pension contributions (HMRC relief
+# line 309) and on exempt staff benefits (the Class 1A group). Neither is in
+# any total, so firm_employer_ni_before_allowance does not move.
+# Secondary rate: 15% from 2025-26, 13.8% in 2024-25, 15.05% at 30 April
+# 2022. Class 1A percentage: the secondary rate, but 14.53% for 2022-23.
+
+- name: Case 1, the pension memo is the secondary rate on both contributions.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000, 300_000]
+    firm_employees: [10, 10]
+    firm_employer_pension_contributions: [20_000, 0]
+    firm_salary_sacrifice_pension_contributions: [10_000, 0]
+  output:
+    # 15% x (20,000 + 10,000) = 4,500; defaults give 0.
+    firm_employer_ni_pension_relief: [4_500, 0]
+    # Employer NI is unchanged: 250,000 x 15% = 37,500.
+    firm_employer_ni_before_allowance: [37_500, 37_500]
+
+- name: Case 2, from 2029-30 the charged excess comes out of the pension memo.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000]
+    firm_employees: [10]
+    firm_employer_pension_contributions: [20_000]
+    firm_salary_sacrifice_pension_contributions: [10_000]
+    firm_salary_sacrifice_pension_ni_excess: [4_000]
+  output:
+    # 15% x (20,000 + 10,000 - 4,000) = 3,900.
+    firm_employer_ni_pension_relief: [3_900]
+    # (250,000 + 4,000) x 15% = 38,100.
+    firm_employer_ni_before_allowance: [38_100]
+
+- name: Case 3, before 2029-30 the excess does not reduce the pension memo.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_employer_pension_contributions: [20_000]
+    firm_salary_sacrifice_pension_contributions: [10_000]
+    firm_salary_sacrifice_pension_ni_excess: [4_000]
+  output:
+    # 15% x 30,000 = 4,500.
+    firm_employer_ni_pension_relief: [4_500]
+
+- name: Case 4, negative inputs count as 0 and the memo is floored at 0.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_employer_pension_contributions: [-20_000, 0]
+    firm_salary_sacrifice_pension_contributions: [10_000, 1_000]
+    firm_salary_sacrifice_pension_ni_excess: [0, 5_000]
+  output:
+    # 15% x 10,000 = 1,500; 1,000 - 5,000 floored at 0.
+    firm_employer_ni_pension_relief: [1_500, 0]
+
+- name: Case 5, the exempt benefits memo is the Class 1A percentage on the input.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_exempt_benefits_in_kind: [10_000, 0, -5_000]
+    firm_class_1a_benefits: [20_000, 20_000, 20_000]
+  output:
+    # 15% x 10,000 = 1,500; default 0; negative counts as 0.
+    firm_exempt_benefits_employer_ni_relief: [1_500, 0, 0]
+    # Class 1A on taxable benefits is unchanged: 15% x 20,000 = 3,000.
+    firm_class_1a_ni: [3_000, 3_000, 3_000]
+
+- name: Case 6, the exempt benefits memo uses 14.53% in 2022-23 and 13.8% in 2024-25.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_exempt_benefits_in_kind: [10_000]
+  output:
+    # 14.53% x 10,000 = 1,453.
+    firm_exempt_benefits_employer_ni_relief: [1_453]
+
+- name: Case 7, the exempt benefits memo uses 13.8% in 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_exempt_benefits_in_kind: [10_000]
+  output:
+    # 13.8% x 10,000 = 1,380.
+    firm_exempt_benefits_employer_ni_relief: [1_380]

@@ -1,0 +1,13 @@
+description: Whether a business donation of goods to a charity, for the charity's own non-business use or for it to give away, is outside the deemed supply of business assets (a qualifying charitable donation), so no output VAT is due on it. It applies to donations made on or after 1 April 2026.
+values:
+  2000-01-01: false
+  2026-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: VAT relief on business donations of goods to charity in effect
+  reference:
+    - title: Finance Act 2026, section 83(4)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/83
+    - title: Value Added Tax Act 1994, Schedule 4, paragraphs 5(2)(c) and 5A
+      href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/4/paragraph/5A
