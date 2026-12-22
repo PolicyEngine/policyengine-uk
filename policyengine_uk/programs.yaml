@@ -722,6 +722,28 @@ programs:
     verified_start_year: 2025
     notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees.
 
+  - id: firm_support_received
+    name: Support firms receive
+    full_name: Grants and support payments received by firms
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_support_received
+    verified_start_year: 2026
+    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
+
+  - id: firm_public_service_income
+    name: Public service income (firms, memo)
+    full_name: Payments from the state for services firms sell
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_public_service_income
+    verified_start_year: 2026
+    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements and the Air Discount Scheme. Sales, not support, so not in firm_support_received, and added to no total.
+
   - id: minimum_wage
     name: National Minimum Wage
     full_name: National Minimum Wage / National Living Wage
