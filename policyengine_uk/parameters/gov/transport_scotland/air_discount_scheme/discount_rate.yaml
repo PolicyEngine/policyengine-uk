@@ -1,7 +1,7 @@
 description: Transport Scotland pays the airline this share of the core air fare on eligible trips under the Air Discount Scheme program.
 # A "50% discount on core air fares" (taxes and charges excluded). The
 # scheme page states it for the period to 31 March 2026 without a start date,
-# so it is dated from 1 April 2025, the first year the law check covers, and
+# so it is dated from 1 April 2025, the first year the check at source covers, and
 # years before are 0 (not verified). It was renewed from 1 April 2026 "until
 # at least 31 March 2027". Ministers intend to extend it, but no 2027-28 rate
 # is published, so the 2026-27 rate is carried forward, not a forecast.

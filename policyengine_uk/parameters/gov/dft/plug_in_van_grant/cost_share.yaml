@@ -2,7 +2,7 @@ description: The Office for Zero Emission Vehicles pays this share of the purcha
 # 35% of the price, from the rates set on 15 December 2021 (portal guidance
 # update log). The page gives no end date and no separate later rate, so the
 # value is carried forward, not a forecast. Before 15 December 2021 the
-# law check has no rate, so 0 (not modelled).
+# check at source has no rate, so 0 (not modelled).
 values:
   0000-01-01: 0
   2021-12-15:

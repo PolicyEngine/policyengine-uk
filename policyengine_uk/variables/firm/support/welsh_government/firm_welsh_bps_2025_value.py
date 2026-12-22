@@ -17,4 +17,6 @@ class firm_welsh_bps_2025_value(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html"
+    reference = (
+        "https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html"
+    )

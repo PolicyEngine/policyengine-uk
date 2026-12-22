@@ -20,7 +20,9 @@ class firm_scotland_concessionary_travel_income(Variable):
         "for ages 5 to 15 (firm_scotland_concessionary_young_5_to_15_fares) "
         "times 47.9% or 48.1%, plus the sum for ages 16 to 21 "
         "(firm_scotland_concessionary_young_16_to_21_fares) times 72.4% or "
-        "72.5%. Years before 2025-26 give 0; 2027-28 on carry the 2026-27 "
+        "72.5%. From 12 November 2021 to 2024-25 the young persons' rates are "
+        "43.6% and 81.2%; the older and disabled rate gives 0 before "
+        "2025-26 (not checked). 2027-28 on carry the 2026-27 "
         "rates forward, not a forecast, as no 2027-28 order exists yet. Not "
         "modelled: the national caps on funding (£248.2m older and disabled "
         "and £220.6m young persons in 2026-27), which apply to the scheme "
@@ -38,7 +40,9 @@ class firm_scotland_concessionary_travel_income(Variable):
     def formula(firm, period, parameters):
         p = parameters(period).gov.transport_scotland.concessionary_travel
         young = p.young_persons_reimbursement_rate
-        older = max_(firm("firm_scotland_concessionary_older_disabled_fares", period), 0)
+        older = max_(
+            firm("firm_scotland_concessionary_older_disabled_fares", period), 0
+        )
         age_5_to_15 = max_(
             firm("firm_scotland_concessionary_young_5_to_15_fares", period), 0
         )

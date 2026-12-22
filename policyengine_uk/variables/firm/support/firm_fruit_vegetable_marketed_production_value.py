@@ -5,7 +5,9 @@ from policyengine_uk.model_api import *
 class firm_fruit_vegetable_marketed_production_value(Variable):
     value_type = float
     entity = Firm
-    label = "Value of marketed production of a fruit and vegetable producer organisation"
+    label = (
+        "Value of marketed production of a fruit and vegetable producer organisation"
+    )
     documentation = (
         "The value of marketed production of a recognised fruit and "
         "vegetable producer organisation, the base of the aid ceiling in "

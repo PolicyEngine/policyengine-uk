@@ -1,6 +1,6 @@
 description: The Office for Zero Emission Vehicles pays this share of the cost of buying and installing chargepoint sockets under the Workplace Charging Scheme program.
 # 75% of purchase and installation cost, VAT included. The guidance gives no
-# start date; it is dated from 1 April 2025, the first year the law check
+# start date; it is dated from 1 April 2025, the first year the check at source
 # covers, and years before are 0 (not verified). The scheme was "extended for
 # a final year until 31 March 2027", so it is 0 from 1 April 2027.
 values:

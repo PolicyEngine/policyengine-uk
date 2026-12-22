@@ -1,7 +1,7 @@
 description: The Department for Transport pays this amount per litre of diesel or biofuel used on eligible commercial local bus services under the Bus Service Operators Grant program.
 # The table is headed "BSOG rate from 1 January 2014". No later change or
 # end date is published (the BSOG+ page of 27 May 2026 repeats the table),
-# so the rate is carried forward, not a forecast. Before 2014 the law check
+# so the rate is carried forward, not a forecast. Before 2014 the check at source
 # has no rate, so 0 (not modelled).
 values:
   0000-01-01: 0

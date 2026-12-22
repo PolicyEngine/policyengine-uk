@@ -1,6 +1,6 @@
 description: The Office for Zero Emission Vehicles pays at most this amount per chargepoint socket under the Landlord Chargepoint Grant program.
 # £350 per socket until 31 March 2026 (start date not on the page; dated
-# from 1 April 2025, the first year the law check covers, and 0 before as not
+# from 1 April 2025, the first year the check at source covers, and 0 before as not
 # verified), "increased from £350 to £500 per socket" on 1 April 2026. The
 # grant ends on 31 March 2027, so 0 from 1 April 2027.
 values:

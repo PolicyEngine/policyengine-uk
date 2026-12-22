@@ -22,7 +22,7 @@ class firm_scotland_fruit_vegetable_aid_receipt(Variable):
         "floored at 0. From 30 January 2026 the Scottish text has no 60% "
         "rate and no crisis top-up. The model year reads the scheme "
         "(calendar) year; later years carry the rates forward, not a forecast. "
-        "The rule gives 0 before 2026: the law check "
+        "The rule gives 0 before 2026: the check at source "
         "confirmed the rates only from 30 January 2026. Not modelled: the "
         "limit of the members' contributions actually paid. The aid is not "
         "netted off any tax."

@@ -10,4 +10,6 @@ class firm_workplace_charging_sockets_claimed_before(Variable):
     definition_period = YEAR
     hidden_input = True
 
-    reference = "https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers"
+    reference = (
+        "https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers"
+    )

@@ -5,7 +5,9 @@ from policyengine_uk.model_api import *
 class firm_ni_fruit_vegetable_aid_receipt(Variable):
     value_type = float
     entity = Firm
-    label = "Fruit and Vegetable Aid Scheme aid received by the firm in Northern Ireland"
+    label = (
+        "Fruit and Vegetable Aid Scheme aid received by the firm in Northern Ireland"
+    )
     documentation = (
         "Aid to a recognised fruit and vegetable producer organisation's "
         "operational fund in Northern Ireland. DAERA pays it from Exchequer "
@@ -19,7 +21,7 @@ class firm_ni_fruit_vegetable_aid_receipt(Variable):
         "under gov.daera.agriculture.fruit_vegetable_aid, inputs floored at "
         "0. The model year reads the scheme (calendar) year; later years "
         "carry the rates forward, not a forecast. The rule gives 0 before "
-        "2026: the law check confirmed the rates only for the "
+        "2026: the check at source confirmed the rates only for the "
         "DAERA-run scheme. Not modelled: the limit of the members' "
         "contributions actually paid, the 60% rate on request for some "
         "programmes (art. 34(3)) and the 4.6% ceiling for crisis measures. "

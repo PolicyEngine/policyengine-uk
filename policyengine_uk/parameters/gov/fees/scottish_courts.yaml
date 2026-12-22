@@ -1,6 +1,8 @@
 description: The victim surcharge courts in Scotland impose on an offender who is fined, paid to the Scottish Ministers for the Victim Surcharge Fund.
 metadata:
   label: Scottish courts (victim surcharge)
+# The rows cover a firm based anywhere in the UK: what matters is that a
+# Scottish court fined it, not where the firm is based.
 # Criminal Procedure (Scotland) Act 1995 ss.253F and 253G, and the Victim
 # Surcharge (Scotland) Regulations 2019 (SSI 2019/387), in force 25 November
 # 2019 for offences committed on or after that date. Only a fine is a
@@ -17,7 +19,7 @@ victim_surcharge_band:
       shape: banded
       total: firm_penalties_and_awards
       payee: Scottish Ministers (Victim Surcharge Fund)
-      nations: SCOTLAND
+      nations: UK
       units: firm_scottish_court_fined
       tiers:
         measures:
@@ -165,7 +167,7 @@ victim_surcharge_rate:
       shape: rate
       total: firm_penalties_and_awards
       payee: Scottish Ministers (Victim Surcharge Fund)
-      nations: SCOTLAND
+      nations: UK
       units: firm_scottish_court_fine
   in_force:
     description: Whether the model has a verified rate for the Scottish victim surcharge on fines above £10,000.

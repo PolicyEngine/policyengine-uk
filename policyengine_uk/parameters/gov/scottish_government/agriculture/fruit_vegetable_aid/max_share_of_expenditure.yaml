@@ -2,7 +2,7 @@ description: The Scottish Government limits Fruit and Vegetables Aid Scheme aid 
 # Regulation (EU) No 1308/2013 art. 34(1), Scotland version, as substituted by
 # S.S.I. 2026/41 from 30 January 2026: aid is limited to 50% of expenditure
 # actually incurred, and art. 34(3) (the 60% rate) is omitted. The Scottish
-# Government runs the scheme from the 2026 scheme year. The law check
+# Government runs the scheme from the 2026 scheme year. The check at source
 # confirmed the value only from that date, so earlier years stay 0 (not
 # verified, not a finding that no aid was paid).
 values:

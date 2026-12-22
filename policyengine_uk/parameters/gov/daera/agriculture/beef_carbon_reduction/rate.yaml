@@ -8,7 +8,7 @@ description: DAERA pays this amount per eligible animal under the Beef Carbon Re
 # Not modelled: the Northern Ireland-wide limit of 352,000 animals a year
 # (the Q&A does not say how payments are scaled if it is exceeded). DAERA's
 # outturn for year 1 (£19.8m on about 295,000 animals) implies about £67 an
-# animal; the law check could not resolve this, so £75 is used from 2024.
+# animal; the check at source could not resolve this, so £75 is used from 2024.
 values:
   0000-01-01: 0
   2024-01-01:

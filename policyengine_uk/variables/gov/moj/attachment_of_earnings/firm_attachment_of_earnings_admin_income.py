@@ -4,7 +4,9 @@ from policyengine_uk.model_api import *
 class firm_attachment_of_earnings_admin_income(Variable):
     value_type = float
     entity = Firm
-    label = "Administrative deductions the firm keeps from attachment of earnings (memo)"
+    label = (
+        "Administrative deductions the firm keeps from attachment of earnings (memo)"
+    )
     documentation = (
         "A memo, in no total: what the firm keeps from its employees' pay "
         "towards its costs of operating court attachment of earnings orders "

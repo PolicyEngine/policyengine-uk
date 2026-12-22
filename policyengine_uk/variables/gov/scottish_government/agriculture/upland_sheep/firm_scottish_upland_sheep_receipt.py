@@ -14,7 +14,7 @@ class firm_scottish_upland_sheep_receipt(Variable):
         "gov.scottish_government.agriculture.upland_sheep.rate (£64.80 for "
         "2025). The model year reads the scheme (calendar) year; each year "
         "is paid from about May of the next, so in the next fiscal year. "
-        "Rates are verified for 2024 and 2025; the rule gives 0 before 2024 "
+        "Rates are verified for 2023 to 2025; the rule gives 0 before 2023 "
         "(not a finding that nothing was paid). The 2026 rate is not yet "
         "set, so the 2025 rate is carried forward, not a forecast. Not "
         "modelled: the limit of one ewe hogg for every four hectares (the "

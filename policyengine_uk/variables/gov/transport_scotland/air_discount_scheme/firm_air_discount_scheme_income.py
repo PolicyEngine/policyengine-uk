@@ -32,5 +32,7 @@ class firm_air_discount_scheme_income(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(period).gov.transport_scotland.air_discount_scheme.discount_rate
+        rate = parameters(
+            period
+        ).gov.transport_scotland.air_discount_scheme.discount_rate
         return rate * max_(firm("firm_air_discount_scheme_core_fares", period), 0)

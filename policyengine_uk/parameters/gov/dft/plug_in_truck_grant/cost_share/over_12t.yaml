@@ -1,6 +1,6 @@
 description: The Office for Zero Emission Vehicles pays this share of the upfront cost of an eligible new zero-emission truck over 12 tonnes, for buyers in Great Britain and small and medium-sized buyers in Northern Ireland under the Plug-in Truck Grant program.
 # The trucks page is undated and gives no start or end date. It is dated
-# from 1 April 2026, the first year the law check verifies (it says the same
+# from 1 April 2026, the first year the check at source verifies (it says the same
 # values apply through 2026-27), so earlier years are 0 (not verified).
 # Later years are carried forward, not a forecast.
 values:

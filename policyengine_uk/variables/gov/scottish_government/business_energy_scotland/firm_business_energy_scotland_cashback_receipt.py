@@ -34,9 +34,7 @@ class firm_business_energy_scotland_cashback_receipt(Variable):
     )
 
     def formula(firm, period, parameters):
-        p = parameters(
-            period
-        ).gov.scottish_government.business_energy_scotland.cashback
+        p = parameters(period).gov.scottish_government.business_energy_scotland.cashback
         ee_cost = max_(firm("firm_bes_sme_loan_energy_efficiency_cost", period), 0)
         rh_cost = max_(firm("firm_bes_sme_loan_renewable_heat_cost", period), 0)
         cashback = min_(p.rate * ee_cost, p.cap.energy_efficiency) + min_(

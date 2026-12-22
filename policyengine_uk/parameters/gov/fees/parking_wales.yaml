@@ -1,6 +1,8 @@
 description: Penalty charges councils in Wales set for parking and bus lane contraventions under civil enforcement.
 metadata:
   label: Councils in Wales (civil parking penalties)
+# The rows cover a firm based anywhere in the UK: what matters is where the
+# notice was issued, not where the firm is based.
 # Traffic Management Act 2004 Sch 9 Pt 3 and the Civil Enforcement of Road
 # Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013
 # (WSI 2013/1969), from 2 November 2013. Each council picks band 1 or band 2;
@@ -17,7 +19,7 @@ band_1_higher_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 higher level, paid at the full charge (after the discount period, before a charge certificate)"
@@ -50,7 +52,7 @@ band_1_higher_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 higher level, paid at the 50% discount for early payment"
@@ -83,7 +85,7 @@ band_1_higher_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 higher level, paid after a charge certificate (full charge plus 50%)"
@@ -116,7 +118,7 @@ band_1_lower_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 lower level, paid at the full charge (after the discount period, before a charge certificate)"
@@ -149,7 +151,7 @@ band_1_lower_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 lower level, paid at the 50% discount for early payment"
@@ -182,7 +184,7 @@ band_1_lower_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 1 lower level, paid after a charge certificate (full charge plus 50%)"
@@ -215,7 +217,7 @@ band_2_higher_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 higher level, paid at the full charge (after the discount period, before a charge certificate)"
@@ -248,7 +250,7 @@ band_2_higher_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 higher level, paid at the 50% discount for early payment"
@@ -281,7 +283,7 @@ band_2_higher_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 higher level, paid after a charge certificate (full charge plus 50%)"
@@ -314,7 +316,7 @@ band_2_lower_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 lower level, paid at the full charge (after the discount period, before a charge certificate)"
@@ -347,7 +349,7 @@ band_2_lower_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 lower level, paid at the 50% discount for early payment"
@@ -380,7 +382,7 @@ band_2_lower_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: WALES
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Wales, band 2 lower level, paid after a charge certificate (full charge plus 50%)"

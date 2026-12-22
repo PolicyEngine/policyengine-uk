@@ -1,6 +1,8 @@
 description: Penalty charges councils in Scotland set for parking contraventions under decriminalised parking enforcement, and the fixed pavement, double and dropped-kerb parking charge.
 metadata:
   label: Councils in Scotland (civil parking penalties)
+# The rows cover a firm based anywhere in the UK: what matters is where the
+# notice was issued, not where the firm is based.
 # Decriminalised parking enforcement (Road Traffic Act 1991 s.74 as applied by
 # each council's designation order): Scottish Ministers' guidance sets maximum
 # charges of £100 (higher tier) and £80 (lower tier) from April 2023; each
@@ -19,7 +21,7 @@ dpe_higher_tier_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, higher tier, paid at the full charge (after the discount period, before a charge certificate)"
@@ -52,7 +54,7 @@ dpe_higher_tier_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, higher tier, paid at the 50% discount for early payment"
@@ -85,7 +87,7 @@ dpe_higher_tier_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, higher tier, paid after a charge certificate (full charge plus 50%)"
@@ -118,7 +120,7 @@ dpe_lower_tier_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, lower tier, paid at the full charge (after the discount period, before a charge certificate)"
@@ -151,7 +153,7 @@ dpe_lower_tier_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, lower tier, paid at the 50% discount for early payment"
@@ -184,7 +186,7 @@ dpe_lower_tier_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Penalty charge notices in Scotland, lower tier, paid after a charge certificate (full charge plus 50%)"
@@ -217,7 +219,7 @@ pavement_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Pavement, double or dropped-kerb parking notices in Scotland, paid at the full charge (after the discount period, before a charge certificate)"
@@ -250,7 +252,7 @@ pavement_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Pavement, double or dropped-kerb parking notices in Scotland, paid at the 50% discount for early payment"
@@ -283,7 +285,7 @@ pavement_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: The council that issued the notice
-      nations: SCOTLAND
+      nations: UK
       units:
         input:
           label: "Pavement, double or dropped-kerb parking notices in Scotland, paid after a charge certificate (full charge plus 50%)"

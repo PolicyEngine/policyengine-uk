@@ -9,4 +9,6 @@ class firm_wheelchair_accessible_vehicle_grant_vehicles(Variable):
     documentation = "Number of new converted M1 zero-emission wheelchair accessible vehicles, otherwise eligible for the plug-in grant, that the firm bought in the year. Read by firm_wheelchair_accessible_vehicle_grant_receipt. Defaults to 0."
     definition_period = YEAR
     hidden_input = True
-    reference = "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    reference = (
+        "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    )

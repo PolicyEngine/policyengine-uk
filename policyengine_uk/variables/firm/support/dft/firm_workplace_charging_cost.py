@@ -10,4 +10,6 @@ class firm_workplace_charging_cost(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers"
+    reference = (
+        "https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers"
+    )

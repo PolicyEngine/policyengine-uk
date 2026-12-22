@@ -49,13 +49,21 @@
     firm_fee_body__parking_ni: [405]
     firm_tax: [0]
 
-- name: Case 5, pavement parking before 11 December 2023 and a firm in the wrong nation.
+- name: Case 5, pavement parking before 11 December 2023 gives 0.
   period: 2022
   absolute_error_margin: 0.01
   input:
-    firm_region: [SCOTLAND, LONDON]
-    firm_fee_units__parking_scotland__pavement_full: [1, 0]
-    firm_fee_units__parking_wales__band_2_higher_full: [0, 5]
+    firm_region: [SCOTLAND]
+    firm_fee_units__parking_scotland__pavement_full: [1]
   output:
-    firm_fee_body__parking_scotland: [0, 0]
-    firm_fee_body__parking_wales: [0, 0]
+    firm_fee_body__parking_scotland: [0]
+
+- name: Case 6, a firm based in England pays the notices it gets in Wales.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__parking_wales__band_2_higher_full: [5]
+  output:
+    # 5 x 70 = 350.
+    firm_fee_body__parking_wales: [350]

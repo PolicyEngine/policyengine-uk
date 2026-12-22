@@ -6,7 +6,7 @@ metadata:
 # claims issued from 1 October 2023 (r 1(1)), with the amounts in Practice
 # Direction 45 Tables 1 to 15 and a 12.5% London weighting (r 45.3). The
 # tables are not coded: a claim needs its track, band, stage and damages, more
-# than the six firm inputs the build allows, and the page gives no in-force
+# than six firm inputs, and the page gives no in-force
 # date for its 2024 figures. The firm supplies what it paid; what it received
 # is the memo firm_fixed_recoverable_costs_received, in no total. As a
 # variable row, the amount goes into the total as supplied: the in-force date

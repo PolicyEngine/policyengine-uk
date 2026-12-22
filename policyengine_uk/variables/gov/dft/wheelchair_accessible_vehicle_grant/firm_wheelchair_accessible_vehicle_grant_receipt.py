@@ -28,7 +28,9 @@ class firm_wheelchair_accessible_vehicle_grant_receipt(Variable):
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    reference = (
+        "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    )
 
     def formula(firm, period, parameters):
         p = parameters(period).gov.dft.wheelchair_accessible_vehicle_grant

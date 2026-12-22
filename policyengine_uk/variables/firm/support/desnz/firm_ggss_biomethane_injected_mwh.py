@@ -15,4 +15,6 @@ class firm_ggss_biomethane_injected_mwh(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = "MWh"
-    reference = "https://www.gov.uk/government/publications/green-gas-support-scheme-ggss"
+    reference = (
+        "https://www.gov.uk/government/publications/green-gas-support-scheme-ggss"
+    )

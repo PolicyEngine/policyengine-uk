@@ -1,6 +1,6 @@
 description: The Bus Service Operators Grant program raises the fuel grant by this share for fuel used by vehicles with operational smartcard systems.
 # The guidance gives no start date. It is dated from 1 April 2025, the
-# first year the law check covers, so earlier years are 0 (not verified). No
+# first year the check at source covers, so earlier years are 0 (not verified). No
 # end date is published, so it is carried forward, not a forecast.
 values:
   0000-01-01: 0

@@ -15,4 +15,6 @@ class firm_sfs_universal_woodland_hectares(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = "ha"
-    reference = "https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html"
+    reference = (
+        "https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html"
+    )

@@ -9,4 +9,6 @@ class firm_nsg_live_km(Variable):
     documentation = "Live kilometres the firm operated in the year on local bus and section 19 or 22 community transport services eligible for the Network Support Grant in Scotland. Read by firm_network_support_grant_receipt. Defaults to 0."
     definition_period = YEAR
     hidden_input = True
-    reference = "https://www.transport.gov.scot/public-transport/buses/network-support-grant/"
+    reference = (
+        "https://www.transport.gov.scot/public-transport/buses/network-support-grant/"
+    )

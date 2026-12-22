@@ -14,14 +14,15 @@
     firm_fee__scottish_courts__victim_surcharge_rate: [0, 0, 0, 0, 0, 1_500]
     firm_penalties_and_awards: [0, 10, 20, 175, 350, 1_500]
 
-- name: Case 2, a firm outside Scotland pays nothing.
+- name: Case 2, a firm based in England fined by a Scottish court pays the surcharge.
   period: 2026
   absolute_error_margin: 0.01
   input:
     firm_region: [LONDON]
     firm_scottish_court_fine: [20_000]
   output:
-    firm_penalties_and_awards: [0]
+    # 20,000 x 7.5% = 1,500.
+    firm_penalties_and_awards: [1_500]
 
 - name: Case 3, before 25 November 2019 nothing is charged.
   period: 2018

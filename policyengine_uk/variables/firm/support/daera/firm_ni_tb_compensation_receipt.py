@@ -18,4 +18,6 @@ class firm_ni_tb_compensation_receipt(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.daera-ni.gov.uk/articles/bovine-tuberculosis-tb-control-programme"
+    reference = (
+        "https://www.daera-ni.gov.uk/articles/bovine-tuberculosis-tb-control-programme"
+    )

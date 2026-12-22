@@ -34,7 +34,7 @@ class firm_green_gas_support_scheme_receipt(Variable):
         "Later CPI-uprated tariffs are only in Ofgem files, so the last "
         "published tariffs are carried forward, not a forecast. Payments end "
         "by 31 March 2043, so the rule gives 0 from 2043-44. Cohorts before "
-        "October 2023 give 0: their tariffs are not in the law check, so not "
+        "October 2023 give 0: their tariffs are not in the check at source, so not "
         "modelled, not a finding that nothing was paid. Not modelled: the "
         "15-year tariff lifetime of each plant (the input should hold only "
         "eligible injection) and degression. The payment is not netted off "
@@ -62,8 +62,7 @@ class firm_green_gas_support_scheme_receipt(Variable):
             tariff = getattr(p.tariff, folder)
             rates = [tariff.tier_1, tariff.tier_2, tariff.tier_3]
             cohort_payment = sum(
-                quantity * rate * KWH_PER_MWH
-                for quantity, rate in zip(tier_mwh, rates)
+                quantity * rate * KWH_PER_MWH for quantity, rate in zip(tier_mwh, rates)
             )
             payment = where(cohort == cohort_value, cohort_payment, payment)
         return payment

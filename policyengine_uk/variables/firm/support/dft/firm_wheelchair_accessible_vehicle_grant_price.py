@@ -10,4 +10,6 @@ class firm_wheelchair_accessible_vehicle_grant_price(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    reference = (
+        "https://www.gov.uk/plug-in-vehicle-grants/wheelchair-accessible-vehicles"
+    )

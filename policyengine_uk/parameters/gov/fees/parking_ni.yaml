@@ -1,6 +1,8 @@
 description: Penalty charges for parking and bus lane contraventions in Northern Ireland.
 metadata:
   label: Northern Ireland (civil parking and bus lane penalties)
+# The rows cover a firm based anywhere in the UK: what matters is where the
+# notice was issued, not where the firm is based.
 # Traffic Management (Northern Ireland) Order 2005 art 4(4) and Sch 1, and
 # the Penalty Charges (Prescribed Amounts) Regulations (Northern Ireland) 2006
 # (SR 2006/338): one amount for every contravention, £60 from 30 October 2006
@@ -16,7 +18,7 @@ pcn_full:
       shape: flat
       total: firm_penalties_and_awards
       payee: Department for Infrastructure or the district council that issued the notice
-      nations: NORTHERN_IRELAND
+      nations: UK
       units:
         input:
           label: "Parking and bus lane penalty charge notices in Northern Ireland, paid at the full charge (after the discount period, before a charge certificate)"
@@ -55,7 +57,7 @@ pcn_discounted:
       shape: flat
       total: firm_penalties_and_awards
       payee: Department for Infrastructure or the district council that issued the notice
-      nations: NORTHERN_IRELAND
+      nations: UK
       units:
         input:
           label: "Parking and bus lane penalty charge notices in Northern Ireland, paid at the 50% discount for early payment"
@@ -94,7 +96,7 @@ pcn_after_charge_certificate:
       shape: flat
       total: firm_penalties_and_awards
       payee: Department for Infrastructure or the district council that issued the notice
-      nations: NORTHERN_IRELAND
+      nations: UK
       units:
         input:
           label: "Parking and bus lane penalty charge notices in Northern Ireland, paid after a charge certificate (full charge plus 50%)"

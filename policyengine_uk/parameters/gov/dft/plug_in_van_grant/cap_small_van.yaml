@@ -2,7 +2,7 @@ description: The Office for Zero Emission Vehicles pays at most this amount per 
 # Set from 15 December 2021 ("new rates of £2,500 for small vans and £5,000
 # for large vans", portal guidance update log). No end date or later rate is
 # published, so it is carried forward, not a forecast; 0 before (not in the
-# law check).
+# check at source).
 values:
   0000-01-01: 0
   2021-12-15:

@@ -43,9 +43,7 @@ class firm_eii_indirect_cost_compensation_receipt(Variable):
         p = parameters(period).gov.desnz.eii_indirect_cost_compensation
         eligible = firm("firm_eii_indirect_compensation_eligible", period)
         benchmarked = max_(firm("firm_eii_benchmarked_electricity_mwh", period), 0)
-        fallback = max_(
-            firm("firm_eii_fallback_baseline_electricity_mwh", period), 0
-        )
+        fallback = max_(firm("firm_eii_fallback_baseline_electricity_mwh", period), 0)
         g_ets = max_(firm("firm_eii_ets_liable_electricity_share", period), 0)
         g_cps = max_(firm("firm_eii_cps_liable_electricity_share", period), 0)
         gva = max_(firm("firm_eii_prior_year_gva", period), 0)

@@ -1,6 +1,6 @@
 description: The Office for Zero Emission Vehicles pays at most this amount per chargepoint socket under the Workplace Charging Scheme program.
 # £350 per socket for installations completed before 1 April 2026 (start
-# date not on the page; dated from 1 April 2025, the first year the law check
+# date not on the page; dated from 1 April 2025, the first year the check at source
 # covers, and 0 before as not verified), then £500 for installations
 # completed from 1 April 2026. The scheme ends on 31 March 2027, so 0 from
 # 1 April 2027.
