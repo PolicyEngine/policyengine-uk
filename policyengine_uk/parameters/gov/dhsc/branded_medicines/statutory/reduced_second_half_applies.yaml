@@ -1,0 +1,15 @@
+description: Whether reg 3(1AB) of SI 2018/345 sets a different newer presentation percentage for the second half of the year for suppliers that paid in the first half.
+# True only in the half years July to December 2025 and July to December 2026.
+values:
+  2025-01-01: false
+  2025-07-01: true
+  2026-01-01: false
+  2026-07-01: true
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Statutory scheme reduced second-half rate applies
+  reference:
+    - title: Branded Health Service Medicines (Costs) Regulations 2018 reg 3(1AB) and (1AC)
+      href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3

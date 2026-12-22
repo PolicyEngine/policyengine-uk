@@ -1,0 +1,24 @@
+description: VPAG Life Sciences Investment Programme premium payment rate on a scheme member's eligible sales of newer and older medicines.
+# From the November 2023 heads of agreement; the current scheme text (May 2026
+# update) is a PDF and was not read. DHSC's quarterly table 2A reports the
+# programme as an element of total scheme payments (Q1 2026: £31m, 1.0% of
+# £3,086m eligible sales, inside total payments of £391m = £266m newer +
+# £125m older), so the model reports it as a memo item and does not add it to
+# the VPAG payment. Not settled: the statutory older rates (11%, 10.9%) equal
+# 10% plus this premium, which suggests it is additional; the scheme PDF
+# would settle it.
+values:
+  2024-01-01: 0.0003
+  2025-01-01: 0.006
+  2026-01-01: 0.01
+  2027-01-01: 0.009
+  2028-01-01: 0.003
+metadata:
+  unit: /1
+  period: year
+  label: VPAG investment programme premium rate
+  reference:
+    - title: 2024 VPAG - summary of the heads of agreement (investment facility)
+      href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement
+    - title: Voluntary scheme aggregate net sales and payment information, November 2026 (table 2A)
+      href: https://www.gov.uk/government/publications/voluntary-scheme-aggregate-net-sales-and-payment-information-november-2026/aggregate-net-sales-and-payment-information-november-2026
