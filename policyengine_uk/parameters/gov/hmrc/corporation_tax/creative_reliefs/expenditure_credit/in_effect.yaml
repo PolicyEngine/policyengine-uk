@@ -1,0 +1,13 @@
+description: "Whether the Audio-Visual and Video Games Expenditure Credits are modelled. They began on 1 January 2024 and replaced the old film, television, animation, children's television and video games reliefs, which ended on 31 March 2027; the model starts them in 2027-28 so as not to model the years both ran."
+values:
+  2000-01-01: false
+  2027-04-01: true
+metadata:
+  label: "Creative expenditure credits modelled"
+  unit: bool
+  period: year
+  reference:
+    - title: "Finance Act 2024 Schedule 2 paragraphs 16 to 19 (commencement and transition)"
+      href: https://www.legislation.gov.uk/ukpga/2024/3/schedule/2
+    - title: "Corporation Tax Act 2009 s.1179CA (the expenditure credit)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1179CA

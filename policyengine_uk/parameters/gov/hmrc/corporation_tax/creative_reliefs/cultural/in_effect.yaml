@@ -1,0 +1,15 @@
+description: "Whether the theatre, orchestra and museums and galleries exhibition tax reliefs are modelled. The model starts them in 2025-26, when the permanent rates took effect."
+values:
+  2000-01-01: false
+  2025-04-01: true
+metadata:
+  label: "Cultural reliefs modelled"
+  unit: bool
+  period: year
+  reference:
+    - title: "Finance (No. 2) Act 2024 s.16 (theatre rates for accounting periods beginning on or after 1 April 2025)"
+      href: https://www.legislation.gov.uk/ukpga/2024/12/section/16
+    - title: "Finance (No. 2) Act 2024 s.17 (orchestra)"
+      href: https://www.legislation.gov.uk/ukpga/2024/12/section/17
+    - title: "Finance (No. 2) Act 2024 s.18 (museums and galleries)"
+      href: https://www.legislation.gov.uk/ukpga/2024/12/section/18

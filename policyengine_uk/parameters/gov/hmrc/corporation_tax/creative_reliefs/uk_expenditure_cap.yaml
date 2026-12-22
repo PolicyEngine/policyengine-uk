@@ -1,0 +1,16 @@
+description: "Qualifying expenditure for the creative expenditure credits and the cultural additional deduction is UK core expenditure, but no more than this share of all core expenditure."
+values:
+  2000-01-01: 0.8
+metadata:
+  label: "Creative reliefs UK expenditure cap"
+  unit: /1
+  period: year
+  reference:
+    - title: "Corporation Tax Act 2009 s.1179CA(1) step 3"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1179CA
+    - title: "Corporation Tax Act 2009 s.1217J (theatre additional deduction)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1217J
+    - title: "Corporation Tax Act 2009 s.1217RE (orchestra)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1217RE
+    - title: "Corporation Tax Act 2009 s.1218ZCF (museums and galleries)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCF
