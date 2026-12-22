@@ -12,7 +12,9 @@ metadata:
 # periods in 2022, January to March 2023 and January to March 2024); 2025:
 # the 2025 Order (SI 2025/525, one period from 29 April 2025); 2026 to 2028:
 # the 2026 Order (SI 2026/349, periods from 25 March 2026, January to March
-# 2027 and January to March 2028). No Order covers 2029 yet.
+# 2027 and January to March 2028). No Order covers 2029 yet, so from model
+# year 2029 the 2026 Order's rates and thresholds are carried forward, not a
+# forecast.
 levy:
   description: The CITB levy, computed by firm_citb_levy. This row puts it in firm_statutory_levies.
   metadata:
@@ -33,7 +35,6 @@ levy:
           reference:
             - title: The Industrial Training Levy (Construction Industry Training Board) Order 2021 (SI 2021/421), art 3
               href: https://www.legislation.gov.uk/uksi/2021/421/made
-      2029-04-06: false
     metadata:
       unit: bool
       label: CITB levy assessed in the model year

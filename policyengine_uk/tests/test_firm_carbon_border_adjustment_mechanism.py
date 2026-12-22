@@ -1,15 +1,14 @@
 """Gate for the carbon border adjustment mechanism, paid by the importer.
 
 firm_carbon_border_adjustment_mechanism charges embodied tonnes times the
-sector rate, less relief, only on days whose rates HM Treasury has published
-(rate_published). Only 1 January to 31 March 2027 is published, so 2026-27
-charges 90 of 365 days and 2027-28 gives 0. The seven inputs default to 0,
-so with them unset the charge is 0 in every year, even under a reform. A
-reform that marks 2027-28 published charges the stored rates for the whole
-year.
+sector rate, less relief, on every day from 1 January 2027. Only the January
+to March 2027 rates are published; they are carried forward to later days,
+not as a forecast. So 2026-27 charges 95 of 365 days and 2027-28 the whole
+year. The seven inputs default to 0, so with them unset the charge is 0 in
+every year, even under a reform. A reform to one quarter's rate moves only
+the days of that quarter.
 
-These tests do not read firm_tax or firm_only_tax: the coordinator adds the
-variable to them.
+The totals are tested in test_firm_small_levies_totals.py.
 """
 
 import numpy as np
@@ -58,17 +57,14 @@ IMPORTERS = {
     "large_importer": cement_importer(200_000),
 }
 
-# 1. Mark every day of 2027-28 published.
-# 2. Raise the cement rate to £20 for January to March 2027 only.
-# 3. Raise the threshold to £150,000 for 2027-28 only.
+# 1. Raise the cement rate to £20 for April to June 2027 only.
+# 2. Raise the threshold to £150,000 for 2027-28 only.
 REFORM = {
-    f"{NODE}.rate_published": {"2027-04-06.2028-04-05": True},
-    f"{NODE}.rate.cement": {"2027-01-01.2027-03-31": 20},
+    f"{NODE}.rate.cement": {"2027-04-01.2027-06-30": 20},
     f"{NODE}.registration_threshold": {"2027-04-06.2028-04-05": 150_000},
 }
 ALL_RATES_REFORM = {
     **{f"{NODE}.rate.{sector}": {"2016-01-01.2030-12-31": 100} for sector in SECTORS},
-    f"{NODE}.rate_published": {"2016-01-01.2030-12-31": True},
 }
 
 
@@ -110,23 +106,29 @@ def test_zero_with_inputs_unset_even_under_a_rate_reform(unset, year):
     assert values(unset.baseline, year).tolist() == [0, 0]
 
 
-def test_baseline_charges_only_the_published_quarter(reformed):
-    """2,750 x 9.36 = 25,740 a year; 90 of 365 days in 2026-27, none in
-    2027-28."""
+def test_baseline_carries_the_first_quarter_rate_forward(reformed):
+    """2,750 x 9.36 = 25,740 a year: 95 of 365 days in 2026-27 (1 January to
+    5 April 2027) and the whole of 2027-28, at the carried-forward rate."""
     baseline = reformed.baseline
-    expected = CEMENT_TONNES * CEMENT_RATE * 90 / 365
-    assert values(baseline, 2026) == pytest.approx([expected] * 2)
-    assert values(baseline, 2027).tolist() == [0, 0]
+    full_year = CEMENT_TONNES * CEMENT_RATE
+    assert values(baseline, 2026) == pytest.approx([full_year * 95 / 365] * 2)
+    assert values(baseline, 2027) == pytest.approx([full_year] * 2)
 
 
-def test_a_quarter_rate_reform_moves_only_that_quarter(reformed):
-    """2,750 x 20 x 90 / 365 = 13,561.64 in 2026-27."""
-    expected = CEMENT_TONNES * 20 * 90 / 365
+def test_a_quarter_rate_reform_moves_only_its_days_in_2026_27(reformed):
+    """90 days at 9.36 and 1 to 5 April 2027 at 20:
+    2,750 x (9.36 x 90 + 20 x 5) / 365 = 2,750 x 942.4 / 365 = 7,100.27."""
+    expected = CEMENT_TONNES * (CEMENT_RATE * 90 + 20 * 5) / 365
     assert values(reformed, 2026) == pytest.approx([expected] * 2)
 
 
-def test_marking_2027_28_published_charges_the_stored_rate(reformed):
-    """Every day of 2027-28 at the stored £9.36 (the £20 reform ended on 31
-    March 2027): 2,750 x 9.36 = 25,740. The £150,000 threshold leaves out
-    the £100,000 importer."""
-    assert values(reformed, 2027) == pytest.approx([0, CEMENT_TONNES * CEMENT_RATE])
+def test_a_quarter_rate_reform_moves_2027_28(reformed):
+    """2027-28 has 366 days; 6 April to 30 June 2027 is 86 of them at 20, the
+    rest at 9.36: 2,750 x 9.36 + 2,750 x (20 - 9.36) x 86 / 366 = 25,740 +
+    6,875.30 = 32,615.30. The £150,000 threshold leaves out the £100,000
+    importer."""
+    expected = CEMENT_TONNES * CEMENT_RATE + CEMENT_TONNES * (20 - CEMENT_RATE) * (
+        86 / 366
+    )
+    assert values(reformed, 2027) == pytest.approx([0, expected])
+    assert expected == pytest.approx(32_615.30, abs=0.01)

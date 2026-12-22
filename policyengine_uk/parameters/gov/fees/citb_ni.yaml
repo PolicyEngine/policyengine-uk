@@ -7,9 +7,9 @@ metadata:
 # assessment for the period from 1 September Y; both instalments fall in it.
 # in_force means an assessment is made for that model year. Values are dated
 # 6 April of the model year, since parameters are read at 30 April. The 2026
-# Order (SR 2026/137) is the latest; no Order covers 2027 yet, so the levy is
-# 0 from model year 2027 until one is made. The employer's election to use
-# the following base tax year is not modelled.
+# Order (SR 2026/137) is the latest; no Order covers 2027 yet, so from model
+# year 2027 its rate and threshold are carried forward, not a forecast. The
+# employer's election to use the following base tax year is not modelled.
 levy:
   description: The levy on the relevant earnings of an employer's construction establishments in Northern Ireland, aggregated across them (art 2(3)); relevant earnings include payments under contracts for services (art 2(7)). Nothing is due where they are under the exemption threshold (art 2(5)).
   metadata:
@@ -28,7 +28,6 @@ levy:
     values:
       2000-01-01: false
       2021-04-06: true
-      2027-04-06: false
     metadata:
       unit: bool
       label: CITB NI construction industry training levy assessed in the model year

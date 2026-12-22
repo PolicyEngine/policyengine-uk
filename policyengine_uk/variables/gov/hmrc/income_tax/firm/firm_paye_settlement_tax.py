@@ -31,7 +31,9 @@ class firm_paye_settlement_tax(Variable):
         "the rest of the UK's for England, Wales (whose rates have kept the "
         "same totals since 2019-20) and Northern Ireland, and Scotland's for "
         "Scottish taxpayers. Before 2024-25 Scotland had no advanced rate, so "
-        "items in that group give 0. Class 1B on the agreements is "
+        "items in that group give 0; before 2018-19 it had the rest of the "
+        "UK's three bands, so the starter, basic and intermediate groups take "
+        "the basic rate. Class 1B on the agreements is "
         "firm_class_1b_ni, whose base takes the tax from firm_psa_income_tax, "
         "not from this variable."
     )
@@ -56,9 +58,14 @@ class firm_paye_settlement_tax(Variable):
         for group, index in UK_GROUPS.items():
             value = firm(f"firm_psa_settled_value_{group}", period)
             total = total + _grossed_up(value, uk[index])
+        # Before 2018-19 Scotland had the rest of the UK's three bands, so the
+        # starter, basic and intermediate groups take the first and the higher
+        # group the second.
+        three_bands = len(scotland) < 5
         for group, index in SCOTTISH_GROUPS.items():
             value = firm(f"firm_psa_settled_value_{group}", period)
-            total = total + _grossed_up(value, scotland[index])
+            band = int(index == 3) if three_bands else index
+            total = total + _grossed_up(value, scotland[band])
         # From 2024-25 Scotland has six bands: the fifth is the advanced rate
         # and the last the top rate. Before, the fifth band was the top rate.
         advanced = firm("firm_psa_settled_value_scottish_advanced_rate", period)

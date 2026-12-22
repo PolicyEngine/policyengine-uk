@@ -31,11 +31,12 @@
   output:
     firm_fee__citb_ni__levy: [550]
 
-- name: Case 4, no Order covers the period from 1 September 2027 yet.
+- name: Case 4, no Order covers the period from 1 September 2027 yet, so the 2026 Order's rate carries forward.
   period: 2027
   absolute_error_margin: 0.01
   input:
     firm_region: [NORTHERN_IRELAND]
     firm_fee_units__citb_ni__levy: [100_000]
   output:
-    firm_fee__citb_ni__levy: [0]
+    # Carried forward, not a forecast: 0.55% x 100,000.
+    firm_fee__citb_ni__levy: [550]

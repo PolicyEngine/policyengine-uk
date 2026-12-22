@@ -13,7 +13,9 @@ metadata:
 # the 2026 Order (SI 2026/859, from 22 July 2026, then 2027 and 2028). The
 # part-year first periods are full assessments (art 7(6) pro-rates only on
 # ceasing to be engaged in the industry). The 2020 Order's first two periods
-# are left out: their dates were not read at source. No Order covers 2029.
+# are left out: their dates were not read at source. No Order covers 2029
+# yet, so from model year 2029 the 2026 Order's rates and thresholds are
+# carried forward, not a forecast.
 # The 2023 and 2026 Orders print the art 7 rate formulas as images; their
 # rates (1.2% site, 0.33% off site) are read from the ECITB's notices of
 # each Order, cited beside the Orders.
@@ -35,7 +37,6 @@ site_levy:
     values:
       2000-01-01: false
       2022-04-06: true
-      2029-04-06: false
     metadata:
       unit: bool
       label: ECITB levy on site workers assessed in the model year
@@ -115,7 +116,6 @@ off_site_levy:
     values:
       2000-01-01: false
       2022-04-06: true
-      2029-04-06: false
     metadata:
       unit: bool
       label: ECITB levy on off-site workers assessed in the model year
