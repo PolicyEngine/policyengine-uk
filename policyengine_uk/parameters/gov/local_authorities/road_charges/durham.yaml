@@ -1,0 +1,22 @@
+description: Durham City road user charge (Durham peninsula zone), set by Durham County Council under the Durham City Road User Charging Scheme Order, per vehicle per day.
+metadata:
+  label: Durham road user charge
+daily_charge:
+  description: Durham road user charge for a vehicle using the zone between 10:00 and 02:00 on a charging day.
+  # £5 a day read on the council page 22 December 2026, and the same in its
+  # archived copy of 15 July 2025, the earliest capture read showing £5; dated
+  # from that capture and earlier years read it (the earlier £2 charge and
+  # the date of the rise were not confirmed at source). Carried forward to
+  # 2027 (not a forecast). Exempt vehicles (taxis, buses, post and utility
+  # vehicles and others) are not modelled.
+  values:
+    2025-07-15: 5
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Durham road user charge per day
+    reference:
+      - title: Durham County Council, Durham Road User Charge Zone (read 22 December 2026), "a daily charge of £5 for using the zone between 10.00am and 2.00am"
+        href: https://www.durham.gov.uk/ruc
+      - title: Durham County Council, Durham Road User Charge Zone, archived 15 July 2025
+        href: https://web.archive.org/web/20250715155525/https://durham.gov.uk/ruc

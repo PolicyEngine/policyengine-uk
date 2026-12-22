@@ -1,0 +1,66 @@
+description: Tamar Bridge toll, cash or card, per one-way crossing from Saltash (Cornwall) to Plymouth, set by the Tamar Bridge and Torpoint Ferry (Revision of Tolls) Order 2025 (SI 2025/457) on the application of the joint committee of Cornwall Council and Plymouth City Council.
+metadata:
+  label: Tamar Bridge tolls
+# Amounts read on the Tamar Crossings page, 22 December 2026, and the same in
+# its archived copy of 30 May 2025, the earliest capture read that shows them;
+# they are dated from that capture and earlier years read them. SI 2025/457 is
+# the latest order (title search on legislation.gov.uk, 22 December 2026); its
+# text is in a PDF only and was not read. Carried forward to 2027 (not a
+# forecast). TamarTag users pay half (not modelled); motorcycles cross the
+# bridge free; a trailer doubles the toll (not modelled).
+car_or_van:
+  description: Tamar Bridge toll per crossing, vehicle under 3.5 tonnes maximum gross weight with 2 axles.
+  values:
+    2025-05-30: 3.00
+  metadata:
+    unit: currency-GBP
+    label: Tamar Bridge toll, vehicle under 3.5 tonnes maximum gross weight with 2 axles
+    reference:
+      - title: Tamar Crossings, Toll prices (read 22 December 2026)
+        href: https://www.tamarcrossings.org.uk/
+      - title: Tamar Crossings, Toll prices, archived 30 May 2025
+        href: https://web.archive.org/web/20250530052739/https://www.tamarcrossings.org.uk/
+      - title: legislation.gov.uk title search "Tamar Bridge" (SI 2025/457 is the latest toll order)
+        href: https://www.legislation.gov.uk/all?title=Tamar%20Bridge
+heavy_two_axles:
+  description: Tamar Bridge toll per crossing, vehicle over 3.5 tonnes with 2 axles.
+  values:
+    2025-05-30: 7.30
+  metadata:
+    unit: currency-GBP
+    label: Tamar Bridge toll, vehicle over 3.5 tonnes with 2 axles
+    reference:
+      - title: Tamar Crossings, Toll prices (read 22 December 2026)
+        href: https://www.tamarcrossings.org.uk/
+      - title: Tamar Crossings, Toll prices, archived 30 May 2025
+        href: https://web.archive.org/web/20250530052739/https://www.tamarcrossings.org.uk/
+      - title: legislation.gov.uk title search "Tamar Bridge" (SI 2025/457 is the latest toll order)
+        href: https://www.legislation.gov.uk/all?title=Tamar%20Bridge
+heavy_three_axles:
+  description: Tamar Bridge toll per crossing, vehicle over 3.5 tonnes with 3 axles.
+  values:
+    2025-05-30: 12.00
+  metadata:
+    unit: currency-GBP
+    label: Tamar Bridge toll, vehicle over 3.5 tonnes with 3 axles
+    reference:
+      - title: Tamar Crossings, Toll prices (read 22 December 2026)
+        href: https://www.tamarcrossings.org.uk/
+      - title: Tamar Crossings, Toll prices, archived 30 May 2025
+        href: https://web.archive.org/web/20250530052739/https://www.tamarcrossings.org.uk/
+      - title: legislation.gov.uk title search "Tamar Bridge" (SI 2025/457 is the latest toll order)
+        href: https://www.legislation.gov.uk/all?title=Tamar%20Bridge
+heavy_four_or_more_axles:
+  description: Tamar Bridge toll per crossing, vehicle over 3.5 tonnes with 4 or more axles.
+  values:
+    2025-05-30: 16.50
+  metadata:
+    unit: currency-GBP
+    label: Tamar Bridge toll, vehicle over 3.5 tonnes with 4 or more axles
+    reference:
+      - title: Tamar Crossings, Toll prices (read 22 December 2026)
+        href: https://www.tamarcrossings.org.uk/
+      - title: Tamar Crossings, Toll prices, archived 30 May 2025
+        href: https://web.archive.org/web/20250530052739/https://www.tamarcrossings.org.uk/
+      - title: legislation.gov.uk title search "Tamar Bridge" (SI 2025/457 is the latest toll order)
+        href: https://www.legislation.gov.uk/all?title=Tamar%20Bridge

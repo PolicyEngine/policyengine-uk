@@ -1,0 +1,56 @@
+description: Dart Charge per crossing by vehicle class, one-off payment or pay-as-you-go account. Motorcycles (class A) are free.
+metadata:
+  label: Dart Charge per crossing
+# SI 2025/853 art 2(2) substituted £3.50, £4.20 and £8.40 for £2.50, £3.00 and
+# £6.00 in column 4 of Sch 2 to SI 2013/2249 from 1 September 2025. The
+# earlier amounts date from 2014 (GOV.UK: charges "last increased" in 2014);
+# their exact start date was not read, so they are dated 1 January 2015 and
+# earlier years read them. No later order at 22 December 2026, so 2027 carries
+# the 2025 amounts forward (carried forward, not a forecast). The lower
+# pre-pay account amounts (£2.80, £3.60, £7.20) are a discount and are not
+# modelled.
+car:
+  description: "Dart Charge per crossing, Class B: cars (including with trailers), motorhomes and minibuses with 9 or fewer seats."
+  values:
+    2015-01-01: 2.50
+    2025-09-01: 3.50
+  metadata:
+    unit: currency-GBP
+    label: Dart Charge, Class B
+    reference:
+      - title: The A282 Trunk Road (Dartford-Thurrock Crossing Charging Scheme) (Variation) Order 2025 (SI 2025/853) art 2(2)
+        href: https://www.legislation.gov.uk/uksi/2025/853/made
+      - title: GOV.UK, Pay the Dartford Crossing charge, Charges (read 22 December 2026)
+        href: https://www.gov.uk/pay-dartford-crossing-charge/charges
+      - title: GOV.UK, Dartford Crossing charge update, written ministerial statement (new charges from 1 September 2025)
+        href: https://www.gov.uk/government/speeches/dartford-crossing-charge-update
+two_axle:
+  description: "Dart Charge per crossing, Class C: buses, coaches, vans and other goods vehicles with 2 axles."
+  values:
+    2015-01-01: 3.00
+    2025-09-01: 4.20
+  metadata:
+    unit: currency-GBP
+    label: Dart Charge, Class C
+    reference:
+      - title: The A282 Trunk Road (Dartford-Thurrock Crossing Charging Scheme) (Variation) Order 2025 (SI 2025/853) art 2(2)
+        href: https://www.legislation.gov.uk/uksi/2025/853/made
+      - title: GOV.UK, Pay the Dartford Crossing charge, Charges (read 22 December 2026)
+        href: https://www.gov.uk/pay-dartford-crossing-charge/charges
+      - title: GOV.UK, Dartford Crossing charge update, written ministerial statement (new charges from 1 September 2025)
+        href: https://www.gov.uk/government/speeches/dartford-crossing-charge-update
+multi_axle:
+  description: "Dart Charge per crossing, Class D: buses, coaches, vans and other goods vehicles with more than 2 axles."
+  values:
+    2015-01-01: 6.00
+    2025-09-01: 8.40
+  metadata:
+    unit: currency-GBP
+    label: Dart Charge, Class D
+    reference:
+      - title: The A282 Trunk Road (Dartford-Thurrock Crossing Charging Scheme) (Variation) Order 2025 (SI 2025/853) art 2(2)
+        href: https://www.legislation.gov.uk/uksi/2025/853/made
+      - title: GOV.UK, Pay the Dartford Crossing charge, Charges (read 22 December 2026)
+        href: https://www.gov.uk/pay-dartford-crossing-charge/charges
+      - title: GOV.UK, Dartford Crossing charge update, written ministerial statement (new charges from 1 September 2025)
+        href: https://www.gov.uk/government/speeches/dartford-crossing-charge-update

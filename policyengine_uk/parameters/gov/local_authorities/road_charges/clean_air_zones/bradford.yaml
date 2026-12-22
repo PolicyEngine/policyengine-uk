@@ -1,0 +1,50 @@
+description: Bradford Clean Air Zone daily charge for a vehicle that does not meet the zone's emission standards, set by City of Bradford Metropolitan District Council under its charging scheme order (Transport Act 2000 Part 3).
+metadata:
+  label: Bradford Clean Air Zone charges
+# Amounts as read on the council's page, 22 December 2026. No change to them
+# was found; amounts before that date were not read. Each is dated from the
+# zone's charging start (GOV.UK page history), with no charge before it.
+# Carried forward to 2027 (not a forecast). Discounts, exemptions and
+# sunset periods are not modelled.
+heavy:
+  description: Bradford Clean Air Zone daily charge for non-compliant heavy goods vehicles, buses and coaches.
+  values:
+    2000-01-01: 0
+    2022-09-26: 50
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bradford CAZ daily charge, heavy goods vehicles, buses and coaches
+    reference:
+      - title: "Bradford Council, Clean Air Zone list of daily charges (read 22 December 2026)"
+        href: https://www.bradford.gov.uk/clean-air-zone/payments-and-charges/list-of-daily-charges
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+light:
+  description: Bradford Clean Air Zone daily charge for non-compliant light goods vehicles and minibuses (private cars are not charged).
+  values:
+    2000-01-01: 0
+    2022-09-26: 9
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bradford CAZ daily charge, light goods vehicles and minibuses
+    reference:
+      - title: "Bradford Council, Clean Air Zone list of daily charges (read 22 December 2026)"
+        href: https://www.bradford.gov.uk/clean-air-zone/payments-and-charges/list-of-daily-charges
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+taxi:
+  description: Bradford Clean Air Zone daily charge for non-compliant hackney carriages and private hire vehicles.
+  values:
+    2000-01-01: 0
+    2022-09-26: 7
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bradford CAZ daily charge, hackney carriages and private hire vehicles
+    reference:
+      - title: "Bradford Council, Clean Air Zone list of daily charges (read 22 December 2026)"
+        href: https://www.bradford.gov.uk/clean-air-zone/payments-and-charges/list-of-daily-charges
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
