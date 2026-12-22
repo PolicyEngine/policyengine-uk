@@ -1,0 +1,26 @@
+# Memo lines for reliefs from stamp taxes on shares, at 0.5% (Finance Act 1986
+# s.87(6)). Both are already netted in firm_chargeable_share_purchases, so
+# firm_stamp_tax_on_shares does not change.
+- name: UK listing relief and other exemptions as memo lines; the tax is unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_chargeable_share_purchases: [1_000_000, 1_000_000]
+    firm_uk_listing_relief_share_purchases: [4_000_000, 0]
+    firm_exempt_share_purchases: [10_000_000, 0]
+  output:
+    # 0.5% x 4,000,000 = 20,000; 0.5% x 10,000,000 = 50,000.
+    firm_uk_listing_relief: [20_000, 0]
+    firm_stamp_tax_on_shares_exemptions: [50_000, 0]
+    # 0.5% x 1,000,000 with or without the memo inputs.
+    firm_stamp_tax_on_shares: [5_000, 5_000]
+
+- name: Negative memo inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_uk_listing_relief_share_purchases: [-100]
+    firm_exempt_share_purchases: [-100]
+  output:
+    firm_uk_listing_relief: [0]
+    firm_stamp_tax_on_shares_exemptions: [0]

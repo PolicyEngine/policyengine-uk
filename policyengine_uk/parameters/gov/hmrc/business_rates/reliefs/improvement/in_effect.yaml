@@ -1,0 +1,16 @@
+description: "Whether improvement relief applies in England and Wales: the rise in rateable value from qualifying works finished on or after 1 April 2024 is ignored for a year, on chargeable days before 1 April 2029."
+values:
+  2000-01-01: false
+  2024-04-01: true
+  2029-04-01: false
+metadata:
+  label: Improvement relief in effect, England and Wales
+  unit: bool
+  period: year
+  reference:
+    - title: LGFA 1988 Schedule 4ZA paragraph 3 (improvement rate relief, chargeable days before 1 April 2029) and paragraph 10 (A is rateable value less G)
+      href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+    - title: GOV.UK, Improvement relief (works completed on or after 1 April 2024, relief for one year)
+      href: https://www.gov.uk/apply-for-business-rate-relief/improvement-relief
+    - title: Business Wales, Non-domestic rates improvement relief (from 1 April 2024 up to and including 31 March 2029)
+      href: https://businesswales.gov.wales/non-domestic-rates-improvement-relief

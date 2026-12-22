@@ -52,3 +52,15 @@
     firm_turnover: [1_000_000]
   output:
     firm_paye_settlement_tax: [0]
+
+- name: Case 6, before 2018-19 Scotland had the rest of the UK's three bands.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_psa_settled_value_scottish_starter_rate: [1_000]
+    firm_psa_settled_value_scottish_higher_rate: [1_000]
+    firm_psa_settled_value_scottish_advanced_rate: [1_000]
+    firm_psa_settled_value_scottish_top_rate: [1_000]
+  output:
+    # 20/80 x 1,000 = 250; 40/60 = 666.67; no advanced rate: 0; 45/55 = 818.18.
+    firm_paye_settlement_tax: [1_734.85]

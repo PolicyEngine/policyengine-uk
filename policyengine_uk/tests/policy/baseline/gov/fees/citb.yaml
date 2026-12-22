@@ -63,14 +63,15 @@
   output:
     firm_citb_levy: [0, 0]
 
-- name: Case 6, no Order covers model year 2029.
+- name: Case 6, no Order covers model year 2029 yet, so the 2026 Order's rates carry forward.
   period: 2029
   absolute_error_margin: 0.01
   input:
     firm_citb_in_scope: [true]
     firm_citb_paye_payroll: [1_000_000]
   output:
-    firm_citb_levy: [0]
+    # Carried forward, not a forecast: 0.35% x 1,000,000.
+    firm_citb_levy: [3_500]
 
 - name: Case 7, the payroll defaults to the paybill after the minimum wage.
   period: 2026

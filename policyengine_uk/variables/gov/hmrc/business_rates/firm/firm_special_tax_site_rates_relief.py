@@ -43,8 +43,10 @@ class firm_special_tax_site_rates_relief(Variable):
         "site, so in Scotland the relief is at most the bill left on the "
         "properties with neither relief, and a firm treated as one property "
         "gets none where either relief applies. Enterprise "
-        "zone relief, which a property gets instead, and Scotland's Business "
-        "Growth Accelerator, applied first, are not modelled."
+        "zone relief, which a property gets instead, is not modelled. "
+        "Scotland's Business Growth Accelerator, which the circulars apply "
+        "first, is in firm_business_rates_reliefs_before_special_tax_site, "
+        "so site relief applies to the bill after it."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,0 +1,103 @@
+# Under-21 (SSCBA 1992 s.9A) and relevant apprentice (s.9B) zero-rated
+# earnings, supplied as their own inputs (HMRC relief lines 307 and 306).
+# 2025-26: secondary threshold 96.153846 x 52 = 5,000; rate 15%; EA 10,500.
+# 2015-16: secondary threshold 156 x 52 = 8,112; rate 13.8%; the apprentice
+# upper secondary threshold is 0, so s.9B gives no band yet.
+
+- name: Case 1, the new slices come off the base like the existing input.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000, 300_000, 300_000]
+    firm_employees: [10, 10, 10]
+    firm_under_21_zero_rated_earnings: [50_000, 0, 50_000]
+    firm_apprentice_zero_rated_earnings: [0, 20_000, 20_000]
+    firm_zero_rated_class_1_earnings: [0, 0, 10_000]
+  output:
+    # Base 300,000 - 10 x 5,000 = 250,000.
+    # (250,000 - 50,000) x 15% = 30,000;
+    # (250,000 - 20,000) x 15% = 34,500;
+    # (250,000 - 50,000 - 20,000 - 10,000) x 15% = 25,500.
+    firm_employer_ni_before_allowance: [30_000, 34_500, 25_500]
+    # Less the 10,500 Employment Allowance.
+    firm_employer_ni: [19_500, 24_000, 15_000]
+
+- name: Case 2, with the slices at their default of 0 the result is as before.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000, 300_000]
+    firm_employees: [10, 10]
+    firm_zero_rated_class_1_earnings: [0, 50_000]
+  output:
+    firm_under_21_zero_rated_earnings: [0, 0]
+    firm_apprentice_zero_rated_earnings: [0, 0]
+    # 250,000 x 15% = 37,500; (250,000 - 50,000) x 15% = 30,000, as in
+    # firm_employer_ni.yaml Cases 1 and 3.
+    firm_employer_ni_before_allowance: [37_500, 30_000]
+
+- name: Case 3, an under-21 age limit of 0 ends the under-21 slice but not the old input.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.national_insurance.class_1.secondary_zero_rate_age_limits.under_21_group: 0
+    firm_paybill: [300_000, 300_000]
+    firm_employees: [10, 10]
+    firm_under_21_zero_rated_earnings: [50_000, 50_000]
+    firm_apprentice_zero_rated_earnings: [0, 20_000]
+    firm_zero_rated_class_1_earnings: [0, 10_000]
+  output:
+    # The under-21 50,000 no longer counts: 250,000 x 15% = 37,500;
+    # (250,000 - 20,000 - 10,000) x 15% = 33,000.
+    firm_employer_ni_before_allowance: [37_500, 33_000]
+
+- name: Case 4, an apprentice age limit of 0 ends the apprentice slice.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.national_insurance.class_1.secondary_zero_rate_age_limits.relevant_apprentice: 0
+    firm_paybill: [300_000]
+    firm_employees: [10]
+    firm_under_21_zero_rated_earnings: [50_000]
+    firm_apprentice_zero_rated_earnings: [20_000]
+  output:
+    # (250,000 - 50,000) x 15% = 30,000.
+    firm_employer_ni_before_allowance: [30_000]
+
+- name: Case 5, an upper secondary threshold at or below the secondary threshold closes the band.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # 96 a week is below the 96.153846 secondary threshold.
+    gov.hmrc.national_insurance.class_1.thresholds.upper_secondary_threshold: 96
+    firm_paybill: [300_000]
+    firm_employees: [10]
+    firm_under_21_zero_rated_earnings: [50_000]
+  output:
+    firm_employer_ni_before_allowance: [37_500]
+
+- name: Case 6, no apprentice band in 2015-16, while the under-21 band applies.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000, 300_000]
+    firm_employees: [10, 10]
+    firm_under_21_zero_rated_earnings: [0, 20_000]
+    firm_apprentice_zero_rated_earnings: [20_000, 0]
+  output:
+    # 300,000 - 10 x 8,112 = 218,880.
+    # Apprentice slice ignored: 13.8% x 218,880 = 30,205.44;
+    # under-21 slice: 13.8% x (218,880 - 20,000) = 27,445.44.
+    firm_employer_ni_before_allowance: [30_205.44, 27_445.44]
+
+- name: Case 7, negative slices count as 0 and slices above the base give 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [300_000, 300_000]
+    firm_employees: [10, 10]
+    firm_under_21_zero_rated_earnings: [-50_000, 200_000]
+    firm_apprentice_zero_rated_earnings: [-1_000, 100_000]
+  output:
+    # 250,000 x 15% = 37,500; 250,000 - 300,000 floored at 0.
+    firm_employer_ni_before_allowance: [37_500, 0]

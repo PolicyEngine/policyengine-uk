@@ -1,0 +1,276 @@
+# W5 business rates reliefs in Wales, Scotland and Northern Ireland.
+# Wales 2026-27: standard multiplier 0.502, higher 0.515 above £100,000.
+# Scotland 2026-27: basic 0.481, plus 0.054 above £51,000 up to £100,000 and
+# 0.067 above £100,000; 2027-28: 0.481 plus 0.073 / 0.086 (announced).
+# Northern Ireland 2026-27, Belfast: 0.3079 + 0.342388 = 0.650288.
+# Margin 0.1 for float32 bills.
+
+- name: Wales childcare relief, 100% up to £100,000
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [50_000, 100_000, 100_001, 50_000]
+    firm_is_wales_childcare_property: [true, true, true, false]
+  output:
+    # 50,000 x 0.502 = 25,100, all relieved.
+    # 100,000 x 0.502 = 50,200, all relieved (limit included).
+    # 100,001 x 0.515 = 51,500.515: above the limit, none.
+    # Not childcare: no SBRR above £12,000, rates 25,100.
+    firm_business_rates: [0, 0, 51_500.515, 25_100]
+
+- name: Wales childcare is outside the two-property limit; a charity gets 80%
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [60_000, 60_000]
+    firm_n_properties: [3, 1]
+    firm_is_wales_childcare_property: [true, true]
+    firm_is_charity: [false, true]
+  output:
+    # 60,000 x 0.502 = 30,120.
+    # Three properties treated as one (no largest given): childcare is not
+    # limited to two properties, so all is relieved.
+    # Charity: the charity calculation applies (Sch 4ZA para 9): 80%
+    # relief, rates 30,120 x 0.2 = 6,024.
+    firm_business_rates: [0, 6_024]
+
+- name: Wales post office relief, 100% to £9,000 and 50% to £12,000
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [9_000, 10_000, 12_001, 10_000]
+    firm_is_wales_post_office: [true, true, true, false]
+  output:
+    # 9,000: 100% (the rateable value taper alone would give 50%); rates 0.
+    # 10,000 x 0.502 = 5,020: post office 50% beats the taper
+    # (E = 6,000 / 4,000 = 1.5, relief 1/3); rates 2,510.
+    # 12,001 x 0.502 = 6,024.502: none.
+    # Not a post office at 10,000: 5,020 / 1.5 = 3,346.6667.
+    firm_business_rates: [0, 2_510, 6_024.502, 3_346.6667]
+
+- name: Wales improvement relief
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES]
+    firm_rateable_value: [40_000]
+    firm_improvement_relief_rateable_value: [8_000]
+    firm_improvement_relief_months: [12]
+  output:
+    # 40,000 x 0.502 = 20,080; x 8,000 / 40,000 = 4,016; rates 16,064.
+    firm_improvement_rates_relief: [4_016]
+    firm_business_rates: [16_064]
+
+- name: Scotland Fresh Start relief, 2026-27
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 100_000, 100_001, 14_000, 40_000]
+    firm_scotland_fresh_start_months: [6, 12, 12, 6, 0]
+  output:
+    # 40,000 x 0.481 = 19,240; 6 months: 9,620.
+    # 100,000 x 0.535 = 53,500; 12 months: all of it (limit included).
+    # 100,001 x 0.548 = 54,800.548: above £100,000, none.
+    # 14,000 x 0.481 = 6,734; SBBS 1 - 0.75 x (1 - 1,000 / 3,000) = 50%:
+    # 3,367 left; 6 months: 1,683.5, the same as Fresh Start for half the
+    # year and SBBS for the other half (6,734 x 0.5 x 0.5).
+    # Months 0 (default): none.
+    firm_scotland_fresh_start_relief: [9_620, 53_500, 0, 1_683.5, 0]
+    firm_business_rates: [9_620, 0, 54_800.548, 1_683.5, 19_240]
+
+- name: Scotland Fresh Start is not encoded in 2025-26
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [40_000]
+    firm_scotland_fresh_start_months: [12]
+  output:
+    firm_scotland_fresh_start_relief: [0]
+
+- name: Scotland new-build relief, occupied or not, and improvement relief
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 40_000, 40_000]
+    firm_property_occupied: [false, true, false]
+    firm_scotland_new_build_relief_months: [12, 3, 0]
+    firm_improvement_relief_rateable_value: [0, 0, 10_000]
+    firm_improvement_relief_months: [0, 0, 12]
+  output:
+    # 19,240. Unoccupied new build, 12 months: all.
+    # Occupied, 3 months: 4,810.
+    # Unoccupied improved property: Scotland has no occupation condition:
+    # 19,240 x 10,000 / 40,000 = 4,810.
+    firm_scotland_new_build_rates_relief: [19_240, 4_810, 0]
+    firm_improvement_rates_relief: [0, 0, 4_810]
+    firm_business_rates: [0, 14_430, 14_430]
+
+- name: Scotland improvement relief and Fresh Start in 2027-28 (announced)
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 40_000, 40_000]
+    firm_improvement_relief_rateable_value: [10_000, 0, 0]
+    firm_improvement_relief_months: [12, 0, 0]
+    firm_scotland_fresh_start_months: [0, 12, 12]
+    firm_is_tobacco_or_vape_shop: [false, false, true]
+  output:
+    # 40,000 x 0.481 = 19,240.
+    # Improvement: 19,240 x 0.25 = 4,810.
+    # Fresh Start, 12 months: all 19,240. A vape shop is excluded from
+    # 2027-28 (announced): none.
+    firm_improvement_rates_relief: [4_810, 0, 0]
+    firm_scotland_fresh_start_relief: [0, 19_240, 0]
+
+- name: Scotland improvement relief and Fresh Start carried forward in 2028-29 (carried forward, not a forecast)
+  period: 2028
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 40_000]
+    firm_improvement_relief_rateable_value: [10_000, 0]
+    firm_improvement_relief_months: [12, 0]
+    firm_scotland_fresh_start_months: [0, 12]
+  output:
+    # As 2027-28: 40,000 x 0.481 = 19,240.
+    # Improvement: 19,240 x 0.25 = 4,810. Fresh Start: all 19,240.
+    firm_improvement_rates_relief: [4_810, 0]
+    firm_scotland_fresh_start_relief: [0, 19_240]
+
+- name: Scotland day nursery, rural and district heating relief
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 12_750, 12_751, 100_000, 100_000]
+    firm_is_day_nursery: [true, false, false, false, false]
+    firm_rural_rate_relief_use: [NONE, SMALL_HOTEL, SMALL_HOTEL, NONE, NONE]
+    firm_scotland_district_heating_class:
+      [NONE, NONE, NONE, RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # Day nursery: 19,240, all relieved.
+    # Small hotel at £12,750: 12,750 x 0.481 = 6,132.75; SBBS
+    # 1 - 0.75 x (1 - 2,250 / 3,000) = 81.25% = 4,982.859; rural relief
+    # takes the 1,149.891 left.
+    # At £12,751, above the limit: no rural relief.
+    # Renewable district heating: 100,000 x 0.535 = 53,500; 90% = 48,150.
+    # District heating: 50% = 26,750.
+    firm_scotland_day_nursery_rates_relief: [19_240, 0, 0, 0, 0]
+    firm_rural_rate_relief: [0, 1_149.8906, 0, 0, 0]
+    firm_scotland_district_heating_rates_relief: [0, 0, 0, 48_150, 26_750]
+    firm_business_rates: [0, 0, 1_151.5149, 5_350, 26_750]
+
+- name: Scotland renewable district heating stays at 90% in 2027-28 (announced, not yet law)
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # 100,000 x (0.481 + 0.073) = 55,400; 90% = 49,860; 50% = 27,700.
+    firm_scotland_district_heating_rates_relief: [49_860, 27_700]
+
+- name: Scotland district heating in 2032-33, 90% renewable to March 2035, 50% ended
+  period: 2032
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # Rates carried forward: 55,400 as in 2027-28; 90% = 49,860; 0.
+    firm_scotland_district_heating_rates_relief: [49_860, 0]
+
+- name: Scotland renewable district heating ends after 31 March 2035
+  period: 2035
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [100_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING]
+  output:
+    firm_scotland_district_heating_rates_relief: [0]
+
+- name: Scotland charging point relief, 2026-27 only
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [100_000]
+    firm_is_ev_charging_point: [true]
+  output:
+    firm_ev_charging_point_rates_relief: [53_500]
+    firm_business_rates: [0]
+
+- name: Scotland charging point relief carried forward in 2027-28 (carried forward, not a forecast)
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [100_000]
+    firm_is_ev_charging_point: [true]
+  output:
+    # 100,000 x (0.481 + 0.073) = 55,400, all relieved.
+    firm_ev_charging_point_rates_relief: [55_400]
+    firm_business_rates: [0]
+
+- name: Scotland charging point relief ends after 31 March 2036
+  period: 2036
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND]
+    firm_rateable_value: [100_000]
+    firm_is_ev_charging_point: [true]
+  output:
+    firm_ev_charging_point_rates_relief: [0]
+
+- name: Northern Ireland Back in Business and hardship relief
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region:
+      [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_northern_ireland_district: [BELFAST, BELFAST, BELFAST, BELFAST]
+    firm_rateable_value: [30_000, 30_000, 30_000, 30_000]
+    firm_ni_back_in_business_months: [12, 6, 12, 0]
+    firm_ni_hardship_rates_relief_share: [0, 0, 0.2, 0]
+  output:
+    # 30,000 x 0.650288 = 19,508.64.
+    # 12 months at 50%: 9,754.32. 6 months: 4,877.16.
+    # With 20% hardship on what is left: 9,754.32 x 0.2 = 1,950.864;
+    # rates 7,803.456.
+    # Default: 19,508.64.
+    firm_ni_back_in_business_rates_relief: [9_754.32, 4_877.16, 9_754.32, 0]
+    firm_ni_hardship_rates_relief: [0, 0, 1_950.864, 0]
+    firm_business_rates: [9_754.32, 14_631.48, 7_803.456, 19_508.64]
+
+- name: Scotland district heating relief is not encoded before 2024-25
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 40_000]
+    firm_scotland_district_heating_class: [RENEWABLE_DISTRICT_HEATING, DISTRICT_HEATING]
+  output:
+    # 40,000 x 0.498 = 19,920, no relief.
+    firm_scotland_district_heating_rates_relief: [0, 0]
+    firm_business_rates: [19_920, 19_920]
+
+- name: Wales post office relief is not encoded before 2018-19
+  period: 2017
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WALES]
+    firm_rateable_value: [9_000]
+    firm_is_wales_post_office: [true]
+  output:
+    # Only the rateable value taper: E = 6,000 / 3,000 = 2, relief 50%.
+    firm_business_rates_main_reliefs: [2_407.5]

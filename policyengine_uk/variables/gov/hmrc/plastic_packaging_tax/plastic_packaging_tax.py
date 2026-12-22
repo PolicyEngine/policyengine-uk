@@ -14,9 +14,12 @@ class plastic_packaging_tax(Variable):
         "register pays nothing (s.43(2A)); it is liable to register where "
         "its finished components, whatever their recycled content, reach "
         "10 tonnes (s.55), applied here to the year. The rate is read at 30 "
-        "April, so the rate from 1 April applies to the whole year. Not "
-        "modelled: the exemptions in s.52, the credits for exported or "
-        "converted packaging, and the mass balance approach."
+        "April, so the rate from 1 April applies to the whole year. "
+        "Components on which no charge arises (s.52) or whose liability is "
+        "deferred and cancelled on direct export (s.51) are not in the "
+        "chargeable tonnes. Not modelled: the credits for exported or "
+        "converted packaging (s.53), whose amount is set by regulations and "
+        "was not confirmed, and the mass balance approach."
     )
     definition_period = YEAR
     unit = GBP

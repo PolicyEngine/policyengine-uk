@@ -28,8 +28,9 @@ class firm_citb_levy(Variable):
         "the two together are under the exemption threshold, and the levy is "
         "halved where they are under the reduction threshold. Only for a "
         "firm in scope (firm_citb_in_scope) and in Great Britain; a firm "
-        "whose region is UNKNOWN is treated as in Great Britain. 0 in a model "
-        "year no Order covers. In firm_statutory_levies through the fee "
+        "whose region is UNKNOWN is treated as in Great Britain. In a model "
+        "year no Order covers yet, the last Order's rates and thresholds are "
+        "carried forward, not a forecast. In firm_statutory_levies through the fee "
         "table row gov.fees.citb.levy."
     )
     definition_period = YEAR
