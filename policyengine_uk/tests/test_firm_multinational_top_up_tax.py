@@ -310,7 +310,11 @@ def test_parameters_and_inputs(raised):
     assert not p.in_effect.multinational_top_up_tax("2023-01-01")
     for year in (2024, 2027, 2030):
         assert p.in_effect.multinational_top_up_tax(f"{year}-01-01")
-    assert "statistics" not in p.children
+    # No receipts forecast for this tax yet: #3176 adds one for the domestic
+    # tax only, and the multinational line waits for a restack on this PR.
+    statistics = p.children.get("statistics")
+    forecast = statistics.children.get("forecast") if statistics else None
+    assert forecast is None or "multinational_top_up_tax" not in forecast.children
     excess_profit = system.variables[EXCESS]
     assert excess_profit.entity.key == "firm"
     assert excess_profit.hidden_input
