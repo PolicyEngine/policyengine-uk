@@ -1,0 +1,83 @@
+# Bank levy (Finance Act 2011 Sch 19 paras 6 and 7): nil where the short-term
+# and long-term amounts together are not more than the £20bn allowance; above
+# it, the allowance is deducted pro rata from each amount, so both keep the
+# fraction (total - allowance) / total. Values are float32 and the inputs are
+# tens of billions, so allow a few pounds of rounding.
+- name: Case 1, below the allowance, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [8_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000]
+  output:
+    bank_levy: [0]
+
+- name: Case 2, exactly at the allowance, nil.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [16_000_000_000]
+    firm_bank_levy_long_term_liabilities: [4_000_000_000]
+  output:
+    bank_levy: [0]
+
+- name: Case 3, above the allowance, deducted pro rata, 2026.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true, false]
+    firm_bank_levy_short_term_liabilities: [32_000_000_000, 32_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000, 8_000_000_000]
+  output:
+    # Total 40bn; the allowance takes 20bn x 32/40 = 16bn from short-term and
+    # 20bn x 8/40 = 4bn from long-term, leaving 16bn and 4bn.
+    # 0.1% x 16bn + 0.05% x 4bn = 16m + 2m = 18m. A non-bank pays none.
+    bank_levy: [18_000_000, 0]
+
+- name: Case 4, half the allowance.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [32_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000]
+    firm_bank_levy_allowance_share: [0.5]
+  output:
+    # Allowance 10bn: 30/40 of each amount is left, 24bn and 6bn.
+    # 0.1% x 24bn + 0.05% x 6bn = 24m + 3m = 27m.
+    bank_levy: [27_000_000]
+
+- name: Case 5, 2020 rates of 0.14% and 0.07%.
+  period: 2020
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [32_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000]
+  output:
+    # 0.14% x 16bn + 0.07% x 4bn = 22.4m + 2.8m = 25.2m.
+    bank_levy: [25_200_000]
+
+- name: Case 6, 2021 rates of 0.1% and 0.05%.
+  period: 2021
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [32_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000]
+  output:
+    # 0.1% x 16bn + 0.05% x 4bn = 16m + 2m = 18m.
+    bank_levy: [18_000_000]
+
+- name: Case 7, 2016 rates of 0.18% and 0.09%.
+  period: 2016
+  absolute_error_margin: 10
+  input:
+    firm_is_bank: [true]
+    firm_bank_levy_short_term_liabilities: [32_000_000_000]
+    firm_bank_levy_long_term_liabilities: [8_000_000_000]
+  output:
+    # 0.18% x 16bn + 0.09% x 4bn = 28.8m + 3.6m = 32.4m.
+    bank_levy: [32_400_000]

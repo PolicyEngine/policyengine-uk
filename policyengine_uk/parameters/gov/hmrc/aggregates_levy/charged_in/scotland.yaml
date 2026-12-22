@@ -1,0 +1,15 @@
+description: UK aggregates levy is charged on aggregate commercially exploited in Scotland if this is true; it is disapplied there from 1 April 2026, when Scotland's own aggregates tax replaces it.
+values:
+  0000-01-01: true
+  2026-04-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Aggregates levy charged in Scotland
+  reference:
+    - title: Finance Act 2001 s.16(2) as amended by Scotland Act 2016 s.18
+      href: https://www.legislation.gov.uk/ukpga/2001/9/section/16
+    - title: The Scotland Act 2016, Section 18 (Disapplication of UK Aggregates Levy) (Appointed Day) Regulations 2026 reg.2
+      href: https://www.legislation.gov.uk/uksi/2026/355/regulation/2/made
+    - title: Budget 2026 OOTLAR Annex A ("Aggregates Levy was devolved to the Scottish Parliament on 1 April 2026")
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
