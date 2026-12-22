@@ -28,7 +28,8 @@ class firm_tax(Variable):
         "border adjustment mechanism, vaping products duty, the economic crime "
         "levy, the immigration skills charge, the statutory gambling levy and "
         "the horserace betting levy (paid to the Gambling Commission and the "
-        "Horserace Betting Levy Board), alcohol and tobacco duty on the "
+        "Horserace Betting Levy Board), from 2021-22 customs duty as supplied "
+        "by the firm, alcohol and tobacco duty on the "
         "products the firm releases at the excise duty point, and the gambling "
         "duties it pays as operator, bingo duty included, less R&D tax credits "
         "paid out to the firm (R&D expenditure "
@@ -98,6 +99,7 @@ class firm_tax(Variable):
         "firm_hgv_road_user_levy",
         "firm_carbon_border_adjustment_mechanism",
         "scottish_air_departure_tax",
+        "firm_customs_duty",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

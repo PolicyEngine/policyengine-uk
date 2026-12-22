@@ -4,7 +4,9 @@ Ten new taxes are terms of ``firm_tax`` and ``firm_only_tax``: the annual tax
 on enveloped dwellings, stamp taxes on shares at 1.5%, vaping products duty,
 the economic crime levy, the statutory gambling levy, the horserace betting
 levy, the immigration skills charge, the HGV road user levy, the carbon border
-adjustment mechanism and Scottish air departure tax. Bingo duty reaches
+adjustment mechanism and Scottish air departure tax. Customs duty, added
+after them, is a term of both too and is checked here the same way. Bingo
+duty reaches
 ``firm_tax`` only, through ``firm_gambling_duty``, since household
 ``bingo_duty`` reads the same rate.
 
@@ -45,6 +47,7 @@ NEW_TAXES = (
     "firm_hgv_road_user_levy",
     "firm_carbon_border_adjustment_mechanism",
     "scottish_air_departure_tax",
+    "firm_customs_duty",
 )
 CONSUMER_TAXES = ("firm_vaping_products_duty", "scottish_air_departure_tax")
 BINGO = "firm_bingo_duty"
@@ -343,6 +346,8 @@ NEW_INPUTS = {
     "firm_skills_charge_certificates": 2.0,
     "firm_skills_charge_further_six_month_periods": 3.0,
     "firm_vaping_liquid_ml": 100_000.0,
+    "firm_customs_duty_at_standard_rates": 1_000.0,
+    "firm_customs_duty_at_other_rates": 300.0,
 }
 
 # firm_tax and firm_only_tax of the OLD_INPUTS firm, computed at a3563d353.
