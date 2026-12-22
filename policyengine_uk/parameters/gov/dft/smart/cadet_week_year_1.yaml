@@ -1,0 +1,16 @@
+description: "The weekly payment for a first-year officer cadet."
+# Rates from 1 September 2022, so earlier years are 0. The notice covers April 2022 to March 2027
+# and says a new funding system is planned after that; it states no end to payments, so no end is
+# coded and 2027-28 carries these rates forward, not a forecast.
+values:
+  0000-01-01: 0
+  2022-09-01:
+    value: 170
+    metadata:
+      reference:
+        - title: "MCA, MIN 678 (M) Amendment 3: Enhancement to the current Support for Maritime Training (SMarT) fund"
+          href: https://www.gov.uk/government/publications/min-678-m-enhancement-to-the-current-support-for-maritime-training-smart-fund-and-additional-support-for-junior-officers/min-678-m-enhancement-to-the-current-support-for-maritime-training-smart-fund-and-additional-support-for-junior-officers
+metadata:
+  unit: currency-GBP
+  period: year
+  label: "SMarT cadet weekly payment, year 1"

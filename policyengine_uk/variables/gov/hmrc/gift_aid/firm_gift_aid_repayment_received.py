@@ -1,0 +1,31 @@
+from policyengine_uk.model_api import *
+
+
+class firm_gift_aid_repayment_received(Variable):
+    value_type = float
+    entity = Firm
+    label = "Gift Aid repayments received (memo)"
+    documentation = (
+        "The Gift Aid repayment the firm received in the year on its Gift "
+        "Aid donations: firm_gift_aid_donations_received times BR / (1 - "
+        "BR), where BR is the UK basic rate of income tax (25p per £1 at "
+        "20%). The rate is the UK basic rate even where the donor pays "
+        "Scottish income tax. In law the repayment is income tax treated as "
+        "paid by the charity, and HMRC reports it as a charity tax relief, "
+        "so it is a memo in no total: not support, not public service "
+        "income, not taken off household income tax and not added to "
+        "government spending. Donors' higher rate relief is in the "
+        "household model (gift_aid). The repayment follows the tax year of "
+        "the gift; the model uses the firm's year."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = [
+        "https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-6-claims-and-returns",
+        "https://www.legislation.gov.uk/ukpga/2007/3/section/520",
+    ]
+
+    def formula(firm, period, parameters):
+        basic_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+        donations = max_(firm("firm_gift_aid_donations_received", period), 0)
+        return donations * basic_rate / (1 - basic_rate)
