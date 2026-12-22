@@ -75,10 +75,13 @@ Generated inputs are hidden and are not in the data contract.
 
 Every row has an `in_force` switch that is `false` until the date of the first
 amount checked at source, and `true` from then. Years before it give 0, not a
-backdated amount. A fee that stands until it is amended stays in force. A
-charge set by an order for named periods holds one assessment a model year
-and is switched off from the first model year no order covers; see the
-training levies below.
+backdated amount. After the last value published, the last amounts carry
+forward, never 0: a fee that stands until it is amended stays in force, and a
+charge set by an order for named periods keeps the last order's rates in the
+years no order covers yet, which are carried forward, not a forecast (see the
+training levies below). A row turns `in_force` back to `false` only where the
+law ends the charge (an end date, a repeal, a closed scheme or a published
+zero rate), and that value must cite it.
 
 Like other firm rules, rows are read at 30 April of the model year. A change
 from 1 May therefore first shows in the next model year: the Companies House
@@ -133,8 +136,9 @@ What the rows leave out:
   from 1 September Y in Northern Ireland), whenever the cash is paid; ECITB
   levies are payable the following year. The model takes the model year's
   pay for the CITB base unless `firm_citb_paye_payroll` is supplied; the ECITB
-  and Northern Ireland inputs are the base-period amounts. A model year no
-  Order covers gives 0: CITB and ECITB from 2029, and the Northern Ireland
+  and Northern Ireland inputs are the base-period amounts. In a model year
+  no Order covers yet, the last Order's rates and thresholds are carried
+  forward, not a forecast: CITB and ECITB from 2029, and the Northern Ireland
   levy from 2027 until its next yearly Order is made. The 2020 ECITB Order's
   periods before 2022 are left out because their dates were not read at
   source. `firm_citb_in_scope` is false by default: SIC section F includes

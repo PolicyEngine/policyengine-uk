@@ -118,6 +118,29 @@ def _first_in_force_is_false(in_force: dict, where: str) -> None:
             "the first in_force value must be false, so the years before the "
             "first verified amount give 0 rather than a backdated amount",
         )
+    _in_force_ends_cite_the_law(values, where)
+
+
+def _in_force_ends_cite_the_law(values: dict, where: str) -> None:
+    """A charge stops only where the law ends it, so a false that follows a
+    true must cite the end date, repeal, closure or zero rate it rests on.
+    Without one, the last amounts carry forward."""
+    seen_true = False
+    for date in sorted(values, key=str):
+        entry = values[date]
+        value = entry.get("value") if isinstance(entry, dict) else entry
+        if value is True:
+            seen_true = True
+        elif value is False and seen_true:
+            metadata = entry.get("metadata") if isinstance(entry, dict) else None
+            reference = (metadata or {}).get("reference")
+            if not reference:
+                _fail(
+                    where,
+                    f"in_force turns false on {date} without a reference: cite "
+                    "the end date, repeal, closure or zero rate that ends the "
+                    "charge, or leave the last amounts to carry forward",
+                )
 
 
 def parse_row(body: str, fee: str, node: dict, prefix: str) -> Row:

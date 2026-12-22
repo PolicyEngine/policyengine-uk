@@ -34,10 +34,11 @@
   output:
     firm_fee__ecitb__site_levy: [0]
 
-- name: Case 4, no Order covers 2029.
+- name: Case 4, no Order covers 2029 yet, so the 2026 Order's rate carries forward.
   period: 2029
   absolute_error_margin: 0.01
   input:
     firm_fee_units__ecitb__site_levy: [1_000_000]
   output:
-    firm_fee__ecitb__site_levy: [0]
+    # Carried forward, not a forecast: 1.2% x 1,000,000.
+    firm_fee__ecitb__site_levy: [12_000]
