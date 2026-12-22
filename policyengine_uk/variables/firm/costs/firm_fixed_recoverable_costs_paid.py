@@ -9,7 +9,7 @@ class firm_fixed_recoverable_costs_paid(Variable):
         "Fixed recoverable costs the firm paid in the year as the paying "
         "party (usually the losing party) in civil claims in England and "
         "Wales under CPR Part 45: the amounts in Practice Direction 45 "
-        "Tables 1 to 15 for the claims, track, complexity band and stage "
+        "Tables 1 to 15, 15A and 17 for the claims, track, complexity band and stage "
         "reached, plus the 12.5% London weighting where it applies (r "
         "45.3), net of VAT. An amount supplied, not a computed rule: one "
         "claim needs its track, band, stage and damages, so the tables "

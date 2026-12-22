@@ -3,8 +3,10 @@ metadata:
   label: Civil litigation (England and Wales)
 # Fixed recoverable costs: CPR Part 45 as substituted by the Civil Procedure
 # (Amendment No. 2) Rules 2023 (SI 2023/572) r 15 and Sch 3, in force for
-# claims issued from 1 October 2023 (r 1(1)), with the amounts in Practice
-# Direction 45 Tables 1 to 15 and a 12.5% London weighting (r 45.3). The
+# claims issued from 1 October 2023 (r 2(1); r 2(2) keeps the old rules for
+# some personal injury and disease claims), with the amounts in Practice
+# Direction 45 Tables 1 to 15, 15A and 17 and a 12.5% London weighting
+# (r 45.3). The
 # tables are not coded: a claim needs its track, band, stage and damages, more
 # than six firm inputs, and the page gives no in-force
 # date for its 2024 figures. The firm supplies what it paid; what it received

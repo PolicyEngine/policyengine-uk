@@ -107,7 +107,7 @@ from model year 2026.
 | `citb_ni.levy` | Construction Industry Training Board Northern Ireland | rate | input: relevant earnings | Northern Ireland | model year 2021 to 2026 | SR 2021/210 to SR 2026/137 |
 | `scottish_courts.victim_surcharge_band` | Scottish Ministers (Victim Surcharge Fund) | banded | `firm_scottish_court_fined` (tier by `firm_scottish_court_fine`) | UK (fined by a Scottish court) | 25 Nov 2019 | SSI 2019/387 Schedule |
 | `scottish_courts.victim_surcharge_rate` | Scottish Ministers (Victim Surcharge Fund) | rate | `firm_scottish_court_fine`, above £10,000 | UK (fined by a Scottish court) | 25 Nov 2019 | SSI 2019/387 Schedule; 1995 Act s.225(8) |
-| `civil_litigation.fixed_recoverable_costs` | The receiving party in civil proceedings | variable (`firm_fixed_recoverable_costs_paid`) | amount supplied (proceedings in England and Wales) | UK | 1 Oct 2023 | SI 2023/572 r 1(1), Sch 3; PD 45 |
+| `civil_litigation.fixed_recoverable_costs` | The receiving party in civil proceedings | variable (`firm_fixed_recoverable_costs_paid`) | amount supplied (proceedings in England and Wales) | UK | 1 Oct 2023 | SI 2023/572 rr 1(1), 2(1), Sch 3; PD 45 |
 | `parking_wales.band_1_higher_full` | The council that issued the notice | flat | input: notices | UK (notices issued in Wales) | 2 Nov 2013 | WSI 2013/1969 Sch |
 | `parking_wales.band_1_higher_discounted` | The council that issued the notice | flat | input: notices | UK (notices issued in Wales) | 2 Nov 2013 | WSI 2013/1969 Sch |
 | `parking_wales.band_1_higher_after_charge_certificate` | The council that issued the notice | flat | input: notices | UK (notices issued in Wales) | 2 Nov 2013 | WSI 2013/1969 Sch |

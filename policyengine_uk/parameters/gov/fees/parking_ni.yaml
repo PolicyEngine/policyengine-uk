@@ -46,6 +46,8 @@ pcn_full:
           reference:
             - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
               href: https://www.legislation.gov.uk/nisr/2006/338/regulation/2
+            - title: "The Penalty Charges (Prescribed Amounts) (Amendment) Regulations (Northern Ireland) 2012 (SR 2012/203)"
+              href: https://www.legislation.gov.uk/nisr/2012/203/made
     metadata:
       unit: currency-GBP
       label: "Northern Ireland parking or bus lane penalty, paid full"
@@ -85,6 +87,8 @@ pcn_discounted:
           reference:
             - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
               href: https://www.legislation.gov.uk/nisr/2006/338/regulation/3
+            - title: "The Penalty Charges (Prescribed Amounts) (Amendment) Regulations (Northern Ireland) 2012 (SR 2012/203)"
+              href: https://www.legislation.gov.uk/nisr/2012/203/made
     metadata:
       unit: currency-GBP
       label: "Northern Ireland parking or bus lane penalty, paid discounted"
@@ -124,6 +128,8 @@ pcn_after_charge_certificate:
           reference:
             - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
               href: https://www.legislation.gov.uk/nisr/2006/338/regulation/3
+            - title: "The Penalty Charges (Prescribed Amounts) (Amendment) Regulations (Northern Ireland) 2012 (SR 2012/203)"
+              href: https://www.legislation.gov.uk/nisr/2012/203/made
     metadata:
       unit: currency-GBP
       label: "Northern Ireland parking or bus lane penalty, paid after charge certificate"
