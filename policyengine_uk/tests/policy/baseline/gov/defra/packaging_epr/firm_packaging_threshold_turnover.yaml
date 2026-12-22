@@ -1,0 +1,7 @@
+- name: Case 1, the default is the model year's turnover.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [2_500_000, 0]
+  output:
+    firm_packaging_threshold_turnover: [2_500_000, 0]
