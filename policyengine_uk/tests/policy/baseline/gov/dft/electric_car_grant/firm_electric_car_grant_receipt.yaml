@@ -1,0 +1,49 @@
+# Electric Car Grant for business buyers: £3,750 (band 1) or £1,500 (band 2)
+# per car, 16 July 2025 to 16 July 2026, day-weighted over the year from
+# 1 April.
+- name: Case 1, no cars gives 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_electric_car_grant_band_1_cars: [0]
+  output:
+    firm_electric_car_grant_receipt: [0]
+
+- name: Case 2, 2025-26, open from 16 July 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_electric_car_grant_band_1_cars: [2]
+    firm_electric_car_grant_band_2_cars: [1]
+  output:
+    # 16 July 2025 to 31 March 2026 is 259 of 365 days.
+    # 2 x 3,750 x 259/365 = 5,321.92; 1 x 1,500 x 259/365 = 1,064.38.
+    # 5,321.92 + 1,064.38 = 6,386.30.
+    firm_electric_car_grant_receipt: [6_386.30]
+
+- name: Case 3, year boundary, 2026-27 closes to business buyers on 17 July 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electric_car_grant_band_1_cars: [2]
+    firm_electric_car_grant_band_2_cars: [1]
+  output:
+    # 1 April to 16 July 2026 is 107 of 365 days.
+    # (2 x 3,750 + 1,500) x 107/365 = 9,000 x 107/365 = 2,638.36.
+    firm_electric_car_grant_receipt: [2_638.36]
+
+- name: Case 4, 2027-28, business buyers excluded.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electric_car_grant_band_1_cars: [2]
+  output:
+    firm_electric_car_grant_receipt: [0]
+
+- name: Case 5, 2024-25, before the grant opened.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_electric_car_grant_band_1_cars: [2]
+  output:
+    firm_electric_car_grant_receipt: [0]

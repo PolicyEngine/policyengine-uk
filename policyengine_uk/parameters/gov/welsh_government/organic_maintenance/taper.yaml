@@ -1,0 +1,91 @@
+description: The Welsh Government tapers organic maintenance payments by area under the Organic Maintenance Payment program.
+# Rates for the 2026 scheme year, read by model year 2026 (2026-27). No rate
+# for 2027 is published, so later years carry the 2026 values forward, not a
+# forecast. Earlier years have no verified rate, so the model states 0
+# before 2026 (not modelled).
+# The highest paying land is counted first towards the band thresholds.
+first_band_hectares:
+  description: The Welsh Government pays the first band share of the rate on organic land up to this many hectares under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 200
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: hectare
+    period: year
+    label: Welsh organic maintenance taper, top of the first band
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+first_band_share:
+  description: The Welsh Government pays this share of the rate on organic land in the first band under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: /1
+    period: year
+    label: Welsh organic maintenance taper, first band share
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+second_band_hectares:
+  description: The Welsh Government pays the second band share of the rate on organic land up to this many hectares under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 400
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: hectare
+    period: year
+    label: Welsh organic maintenance taper, top of the second band
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+second_band_share:
+  description: The Welsh Government pays this share of the rate on organic land in the second band under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 0.5
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: /1
+    period: year
+    label: Welsh organic maintenance taper, second band share
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+upper_share:
+  description: The Welsh Government pays this share of the rate on organic land above the second band under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 0.1
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: /1
+    period: year
+    label: Welsh organic maintenance taper, share above the second band
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html

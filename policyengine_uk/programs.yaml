@@ -984,6 +984,28 @@ programs:
     verified_start_year: 2025
     notes: Firm-level disposal and administration fees, as published per tonne, on supplied household packaging tonnes by material for large producers (turnover over £2 million and over 50 tonnes, rounded to the nearest tonne), at the 2025 base fees and the 2026 red, amber and green fees. With no rating shares supplied, all tonnes are charged the amber fee. Years after 2026 carry the 2026 fees forward. Registration charges and PRN costs are not modelled. A fee in law that the ONS classes as a tax; kept out of firm_tax. A term of firm_statutory_cost. Not in household_tax or gov_tax.
 
+  - id: firm_support_received
+    name: Support firms receive
+    full_name: Grants and support payments received by firms
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_support_received
+    verified_start_year: 2026
+    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
+
+  - id: firm_public_service_income
+    name: Public service income (firms, memo)
+    full_name: Payments from the state for services firms sell
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_public_service_income
+    verified_start_year: 2026
+    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements and the Air Discount Scheme. Sales, not support, so not in firm_support_received, and added to no total.
+
   - id: minimum_wage
     name: National Minimum Wage
     full_name: National Minimum Wage / National Living Wage

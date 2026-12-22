@@ -1,0 +1,19 @@
+description: The Office for Zero Emission Vehicles funds at most this many sockets per applicant, across all its sites, under the Workplace Charging Scheme program.
+# A lifetime limit of 40 sockets per applicant. No start date on the page;
+# dated from 1 April 2025, the first year the check at source covers (0 before, not
+# verified). The scheme's end is set by the cost share and cap.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 40
+    metadata:
+      reference:
+        - title: "Workplace Charging Scheme: guidance for installers"
+          href: https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers
+metadata:
+  unit: /1
+  period: year
+  label: Workplace Charging Scheme maximum sockets per applicant
+  reference:
+    - title: "Workplace Charging Scheme: guidance for installers"
+      href: https://www.gov.uk/guidance/workplace-charging-scheme-guidance-for-installers

@@ -1,0 +1,150 @@
+description: Defra pays these amounts for each endemic disease follow-up vet visit, by species, under the Animal Health and Welfare Pathway program.
+# Payments per vet visit (per species, not per animal). The model reads each
+# parameter at 30 April of the model year. The earlier rates apply to visits
+# from 26 June 2025 to 21 January 2026; they are dated 1 January 2025 so that
+# model year 2025 (2025-26) reads them. That assumes they also applied from 6
+# April to 25 June 2025, which the page does not show: its amounts before 26
+# June 2025 are not published there. The later rates apply to visits from 22
+# January 2026, so model year 2026 (2026-27) is the first to read them.
+# Reviews must be done by 19 June 2027, but no page ends follow-ups, which
+# can follow a review, so later years carry the January 2026 rates forward,
+# not a forecast. Before 2025 there is no verified rate, so the model states
+# 0 (not modelled).
+pigs:
+  description: Defra pays this amount for each follow-up vet visit for pigs under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 923
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 1087
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, pigs
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+sheep:
+  description: Defra pays this amount for each follow-up vet visit for sheep under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 639
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 658
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, sheep
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+beef_with_pi_hunt:
+  description: Defra pays this amount for each follow-up vet visit for beef with a PI hunt under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 837
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 954
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, beef with a PI hunt
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+beef_without_pi_hunt:
+  description: Defra pays this amount for each follow-up vet visit for beef without a PI hunt under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 215
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 258
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, beef without a PI hunt
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+dairy_with_pi_hunt:
+  description: Defra pays this amount for each follow-up vet visit for dairy with a PI hunt under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 1714
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 1844
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, dairy with a PI hunt
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+dairy_without_pi_hunt:
+  description: Defra pays this amount for each follow-up vet visit for dairy without a PI hunt under the Animal Health and Welfare Pathway program.
+  values:
+    0000-01-01: 0
+    2025-01-01:
+      value: 215
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 26 June 2025 to 21 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+    2026-01-22:
+      value: 258
+      metadata:
+        reference:
+          - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep (visits from 22 January 2026)
+            href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Animal Health and Welfare Pathway follow-up payment, dairy without a PI hunt
+    reference:
+      - title: Defra, How much you can claim to improve the health and welfare of cattle, pigs and sheep
+        href: https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare

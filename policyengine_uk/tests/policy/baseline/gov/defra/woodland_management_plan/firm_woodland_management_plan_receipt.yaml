@@ -1,0 +1,39 @@
+# PA3 woodland management plan: £1,500 up to 50 ha, £30 a hectare from 50 to
+# 100 ha, £15 a hectare above 100 ha, for at least 0.5 ha of woodland.
+- name: Case 1, no woodland gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_management_plan_hectares: [0]
+  output:
+    firm_woodland_management_plan_receipt: [0]
+
+- name: Case 2, each band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_management_plan_hectares: [0.4, 0.5, 50, 80, 100, 150]
+  output:
+    # 0.4 ha: below the minimum, 0.
+    # 0.5 ha and 50 ha: the flat 1,500.
+    # 80 ha: 1,500 + 30 x 30 = 2,400.
+    # 100 ha: 1,500 + 30 x 50 = 3,000.
+    # 150 ha: 3,000 + 15 x 50 = 3,750.
+    firm_woodland_management_plan_receipt: [0, 1_500, 1_500, 2_400, 3_000, 3_750]
+
+- name: Case 3, 2025-26, the first year the December 2024 rates are read.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_management_plan_hectares: [80]
+  output:
+    # 1,500 + 30 x 30 = 2,400.
+    firm_woodland_management_plan_receipt: [2_400]
+
+- name: Case 4, 2024-25 has no published rates, so not modelled.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_management_plan_hectares: [80]
+  output:
+    firm_woodland_management_plan_receipt: [0]

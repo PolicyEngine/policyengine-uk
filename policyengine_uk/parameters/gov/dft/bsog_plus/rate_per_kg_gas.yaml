@@ -1,0 +1,27 @@
+description: The Department for Transport pays this amount per kilogram of road fuel gas used on eligible commercial services under the Bus Service Operators Grant Plus program.
+# Rates for April 2024 to 31 March 2027. The scheme began on 1 July 2023 at
+# higher rates that are not on the page, so years before 2024-25 are 0 (not
+# verified). The page (updated 27 May 2026) says "The scheme will run until
+# 31 March 2027", so the rate is 0 from 1 April 2027. The terms and
+# conditions page still gives 31 March 2026; the later-updated page is used.
+values:
+  0000-01-01: 0
+  2024-04-01:
+    value: 0.0499
+    metadata:
+      reference:
+        - title: How the Bus Service Operators Grant Plus (BSOG+) works
+          href: https://www.gov.uk/government/publications/bus-service-operators-grant-plus/how-the-bus-service-operators-grant-plus-bsog-works
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: How the Bus Service Operators Grant Plus (BSOG+) works (scheme runs until 31 March 2027)
+          href: https://www.gov.uk/government/publications/bus-service-operators-grant-plus/how-the-bus-service-operators-grant-plus-bsog-works
+metadata:
+  unit: currency-GBP
+  period: year
+  label: BSOG+ rate per kilogram of road fuel gas
+  reference:
+    - title: How the Bus Service Operators Grant Plus (BSOG+) works
+      href: https://www.gov.uk/government/publications/bus-service-operators-grant-plus/how-the-bus-service-operators-grant-plus-bsog-works

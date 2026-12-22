@@ -1,0 +1,31 @@
+description: The Scottish Government pays this greening rate per eligible hectare in payment region 2.
+# Region 2: rough grazing in LFA grazing category B, C or D, or outside the
+# LFA. Paid on the same land as the Basic Payment Scheme.
+# Scheme years are calendar years, dated 1 January; the rate is set each
+# August and paid mostly from September, so the 2026 scheme year falls in
+# 2026-27. Years before 2025 stay 0: no earlier rate was verified (not a
+# finding that nothing was paid). No 2027 rate is published, so the 2026
+# rate is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-01-01:
+    value: 12.82
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, Payment rates set for Basic Payment Scheme and Greening 2025"
+          href: https://www.ruralpayments.org/news-events/payment-rates-set-for-basic-payment-scheme-and-greening-2025.html
+  2026-01-01:
+    value: 12.81
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, Payment rates set for Basic Payment Scheme and Greening 2026"
+          href: https://www.ruralpayments.org/news-events/payment-rates-set-for-basic-payment-scheme-and-greening-2026.html
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Scotland greening rate per hectare, payment region 2
+  reference:
+    - title: "Rural Payments and Services, Payment rates set for Basic Payment Scheme and Greening 2026"
+      href: https://www.ruralpayments.org/news-events/payment-rates-set-for-basic-payment-scheme-and-greening-2026.html
+    - title: "Rural Payments and Services, Payment rates set for Basic Payment Scheme and Greening 2025"
+      href: https://www.ruralpayments.org/news-events/payment-rates-set-for-basic-payment-scheme-and-greening-2025.html

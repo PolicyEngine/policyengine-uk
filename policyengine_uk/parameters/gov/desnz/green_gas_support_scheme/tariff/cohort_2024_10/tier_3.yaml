@@ -1,0 +1,34 @@
+description: The Department for Energy Security and Net Zero pays this tariff per kWh of tier 3 biomethane to plants whose tariff guarantee was applied for from 1 October 2024 under the Green Gas Support Scheme program.
+# Base tariff 3.88p per kWh from 1 October 2024 (0 before, when the cohort did
+# not exist), uprated by 2024 CPI to 3.98p on 1 April 2025; stored in £ per
+# kWh. The 2026-27 tariffs are only in an Ofgem file, so 3.98p is carried
+# forward, not a forecast. Values are read at 30 April, so model year 2024
+# reads 0 and 2025 on read 3.98p; the base tariff is not read in any model
+# year. Payments end by 31 March 2043, so it is 0 from 1 April 2043.
+values:
+  0000-01-01: 0
+  2024-10-01:
+    value: 0.0388
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): Tariff Change Notice, 1 September 2024"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-tariff-change-notice-1-september-2024
+  2025-04-01:
+    value: 0.0398
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): Annual Tariff Review 2025"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-annual-tariff-review-2025
+  2043-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): open to applications (payments end by 31 March 2043)"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss
+metadata:
+  unit: currency-GBP
+  period: year
+  label: GGSS tariff, October 2024 cohort, tier 3
+  reference:
+    - title: "DESNZ, Green Gas Support Scheme (GGSS): Annual Tariff Review 2025"
+      href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-annual-tariff-review-2025
