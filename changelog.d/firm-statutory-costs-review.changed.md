@@ -1,0 +1,1 @@
+Firm family pay, and statutory sick pay from 6 April 2026, now raise an error where weeks are supplied without normal weekly earnings, instead of paying £0; the SSP and family pay rates rise with CPI each 6 April after 2027-28; a Northern Irish firm's protective award keeps the 90-day maximum; and the docs say these rates reach firm costs only.

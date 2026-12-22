@@ -214,3 +214,119 @@ def test_sick_pay_is_not_recovered():
     assert values(simulation, "firm_statutory_payments_net_cost").tolist() == (
         paid.tolist()
     )
+
+
+# Weeks without earnings
+
+FAMILY_WEEKS = (
+    ("firm_smp_weeks_at_earnings_related_rate", "firm_smp_normal_weekly_earnings"),
+    ("firm_smp_weeks_at_prescribed_rate", "firm_smp_normal_weekly_earnings"),
+    ("firm_sap_weeks_at_earnings_related_rate", "firm_sap_normal_weekly_earnings"),
+    ("firm_sap_weeks_at_prescribed_rate", "firm_sap_normal_weekly_earnings"),
+    ("firm_spp_weeks", "firm_spp_normal_weekly_earnings"),
+    ("firm_shpp_weeks", "firm_shpp_normal_weekly_earnings"),
+    ("firm_spbp_weeks", "firm_spbp_normal_weekly_earnings"),
+    ("firm_sncp_weeks", "firm_sncp_normal_weekly_earnings"),
+)
+
+
+def paid_variable(weeks):
+    return "firm_" + weeks.split("_")[1] + "_paid"
+
+
+# Neonatal care pay starts on 6 April 2025, so it pays nothing in 2020 and
+# its check is off then.
+FAMILY_WEEKS_2020 = tuple(pair for pair in FAMILY_WEEKS if "sncp" not in pair[0])
+
+
+@pytest.mark.parametrize(
+    "weeks, earnings, year",
+    [(*pair, 2020) for pair in FAMILY_WEEKS_2020]
+    + [(*pair, 2026) for pair in FAMILY_WEEKS],
+)
+def test_family_weeks_without_earnings_raise(weeks, earnings, year):
+    """Family pay is at most 90% of normal weekly earnings in every year it
+    is in force, so weeks with earnings of 0 or less raise instead of paying
+    nothing. The second firm supplies earnings, so the first takes the
+    default of 0."""
+    simulation = firm_simulation(
+        {"a": {weeks: 2}, "b": {weeks: 2, earnings: 500}}, year=year
+    )
+    with pytest.raises(ValueError, match=f"{weeks} is above 0 for 1 firms"):
+        simulation.calculate(paid_variable(weeks), year)
+
+
+@pytest.mark.parametrize("weeks, earnings", FAMILY_WEEKS)
+def test_family_negative_earnings_with_weeks_raise(weeks, earnings):
+    simulation = firm_simulation({"a": {weeks: 2, earnings: -500}})
+    with pytest.raises(ValueError, match=earnings):
+        simulation.calculate(paid_variable(weeks), YEAR)
+
+
+def test_sick_pay_weeks_without_earnings_raise_from_2026():
+    """From 6 April 2026 sick pay is capped at 80% of earnings; before then
+    the flat rate needs no earnings."""
+    firms = {"a": {"firm_ssp_weeks": 10}}
+    with pytest.raises(ValueError, match="firm_ssp_normal_weekly_earnings"):
+        firm_simulation(firms).calculate("firm_ssp_paid", YEAR)
+    earlier = firm_simulation(firms, year=2025)
+    assert values(earlier, "firm_ssp_paid", 2025) == pytest.approx([1_187.5], abs=0.01)
+
+
+def test_below_limit_weeks_without_earnings_raise_only_when_they_count():
+    """From 2026 the weeks below the lower earnings limit are paid, so they
+    need earnings. Restoring the limit makes them pay nothing, and the
+    check is off."""
+    firms = {
+        "a": {
+            "firm_ssp_weeks": 1,
+            "firm_ssp_normal_weekly_earnings": 500,
+            "firm_ssp_weeks_below_lower_earnings_limit": 4,
+        }
+    }
+    with pytest.raises(
+        ValueError, match="firm_ssp_normal_weekly_earnings_below_lower_earnings_limit"
+    ):
+        firm_simulation(firms).calculate("firm_ssp_paid", YEAR)
+    restored = firm_simulation(
+        firms,
+        reform={
+            "gov.hmrc.statutory_payments.ssp.lower_earnings_limit_applies": {
+                ALWAYS: True
+            }
+        },
+    )
+    assert values(restored, "firm_ssp_paid") == pytest.approx([123.25], abs=0.01)
+
+
+def test_no_weeks_and_no_earnings_do_not_raise():
+    simulation = firm_simulation({"a": {"firm_paybill": 1_000_000}})
+    assert values(simulation, "firm_statutory_payments_net_cost") == pytest.approx([0])
+
+
+def test_neonatal_weeks_before_it_starts_do_not_raise():
+    """Before 6 April 2025 neonatal care pay is not in force: it pays nothing,
+    so weeks without earnings do not raise."""
+    simulation = firm_simulation({"a": {"firm_sncp_weeks": 2}}, year=2020)
+    assert values(simulation, "firm_sncp_paid", 2020) == pytest.approx([0])
+
+
+@pytest.mark.parametrize(
+    "parameter, year, rate",
+    [
+        ("ssp.weekly_rate", 2027, 127.55),
+        ("ssp.weekly_rate", 2028, 131.89),
+        ("family.prescribed_rate", 2027, 201.11),
+        ("family.prescribed_rate", 2028, 207.95),
+    ],
+)
+def test_rates_rise_with_cpi_each_6_april_after_2027_28(parameter, year, rate):
+    """After the last value each rate rises on 6 April with the DWP rates'
+    CPI growth, so the day-weighted 2027-28 prescribed rate stays at the
+    known 201.11 and 2028-29 is 201.11 x 1.034."""
+    simulation = firm_simulation({"a": {}}, year=year)
+    node = simulation.tax_benefit_system.parameters(f"{year}-01-01")
+    value = node.gov.hmrc.statutory_payments
+    for name in parameter.split("."):
+        value = getattr(value, name)
+    assert value == pytest.approx(rate, abs=0.01)

@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.statutory_payments import two_phase_pay
+from policyengine_uk.utils.statutory_payments import two_phase_pay, require_earnings
 
 
 class firm_sap_paid(Variable):
@@ -39,9 +39,14 @@ class firm_sap_paid(Variable):
 
     def formula(firm, period, parameters):
         family = parameters(period).gov.hmrc.statutory_payments.family
-        return two_phase_pay(
-            family,
-            firm("firm_sap_weeks_at_earnings_related_rate", period),
-            firm("firm_sap_weeks_at_prescribed_rate", period),
-            firm("firm_sap_normal_weekly_earnings", period),
-        )
+        earnings = firm("firm_sap_normal_weekly_earnings", period)
+        weeks = {
+            name: firm(name, period)
+            for name in (
+                "firm_sap_weeks_at_earnings_related_rate",
+                "firm_sap_weeks_at_prescribed_rate",
+            )
+        }
+        for name, value in weeks.items():
+            require_earnings(value, earnings, name, "firm_sap_normal_weekly_earnings")
+        return two_phase_pay(family, *weeks.values(), earnings)
