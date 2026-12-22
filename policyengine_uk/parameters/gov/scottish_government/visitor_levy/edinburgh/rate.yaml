@@ -1,0 +1,16 @@
+description: Percentage rate of the City of Edinburgh Council visitor levy on the cost of paid overnight accommodation, before VAT. Reference only; the model takes the rate from the firm (firm_visitor_levy_rate).
+# Set by the council under s6 of the Visitor Levy (Scotland) Act 2024, for
+# stays from 24 July 2026 (stays booked and paid in part or full before
+# 1 October 2025 are exempt). Zero before the scheme began.
+values:
+  2000-01-01: 0
+  2026-07-24: 0.05
+metadata:
+  unit: /1
+  period: year
+  label: Edinburgh visitor levy rate
+  reference:
+    - title: City of Edinburgh Council, Visitor Levy Edinburgh (business guidance)
+      href: https://www.edinburgh.gov.uk/business/visitor-levy-edinburgh
+    - title: Visitor Levy (Scotland) Act 2024 section 6, latest available revised text
+      href: https://www.legislation.gov.uk/asp/2024/8/section/6

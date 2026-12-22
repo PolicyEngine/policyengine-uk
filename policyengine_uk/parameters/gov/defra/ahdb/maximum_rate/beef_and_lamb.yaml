@@ -1,0 +1,73 @@
+description: "Maximum rates per head of the AHDB levy: beef and lamb (Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8)). The levy body sets the actual rate within these maxima; the model caps the firm-supplied rate at them."
+# Sch 3 para 3(8). Order in force 1 April 2008. Sheep maxima substituted
+# 14 October 2023 by SI 2023/1055 art 7(2)(d); the earlier sheep figures were
+# not read, so the current figures are carried back (years before 2024 rest on
+# the current text only). No amendment is noted to the cattle and calf maxima.
+metadata:
+  label: "AHDB levy: beef and lamb maximum rates"
+cattle_producer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, cattle producer."
+  values:
+    2008-04-01: 5.25
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, cattle producer"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+cattle_slaughterer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, cattle slaughterer or exporter."
+  values:
+    2008-04-01: 1.75
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, cattle slaughterer or exporter"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+calves_producer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, calves producer."
+  values:
+    2008-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, calves producer"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+calves_slaughterer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, calves slaughterer or exporter."
+  values:
+    2008-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, calves slaughterer or exporter"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+sheep_producer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, sheep producer."
+  values:
+    2008-04-01: 0.75
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, sheep producer"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2
+sheep_slaughterer:
+  description: "Maximum AHDB levy: beef and lamb rate per head, sheep slaughterer or exporter."
+  values:
+    2008-04-01: 0.25
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: beef and lamb maximum rate, sheep slaughterer or exporter"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 3(8), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2

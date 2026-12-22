@@ -1,0 +1,111 @@
+description: "Maximum rates per head of the Quality Meat Scotland levy (Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 paras 7 and 8). The levy body sets the actual rate within these maxima; the model caps the firm-supplied rate at them."
+# Sch 3 paras 7 and 8. Cattle, sheep and pig maxima substituted 22 December
+# 2023 by SSI 2023/378 arts 3 and 4; the earlier figures were not read, so the
+# current figures are carried back (years before 2024 rest on the current text
+# only). Calf maxima unamended since 1 April 2008.
+metadata:
+  label: "Quality Meat Scotland levy maximum rates"
+cattle_producer:
+  description: "Maximum Quality Meat Scotland levy rate per head, cattle producer."
+  values:
+    2008-04-01: 9
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, cattle producer"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+cattle_slaughterer:
+  description: "Maximum Quality Meat Scotland levy rate per head, cattle slaughterer or exporter."
+  values:
+    2008-04-01: 3
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, cattle slaughterer or exporter"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+calves_producer:
+  description: "Maximum Quality Meat Scotland levy rate per head, calves producer."
+  values:
+    2008-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, calves producer"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+calves_slaughterer:
+  description: "Maximum Quality Meat Scotland levy rate per head, calves slaughterer or exporter."
+  values:
+    2008-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, calves slaughterer or exporter"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+sheep_producer:
+  description: "Maximum Quality Meat Scotland levy rate per head, sheep producer."
+  values:
+    2008-04-01: 1.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, sheep producer"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+sheep_slaughterer:
+  description: "Maximum Quality Meat Scotland levy rate per head, sheep slaughterer or exporter."
+  values:
+    2008-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, sheep slaughterer or exporter"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+pigs_producer:
+  description: "Maximum Quality Meat Scotland levy rate per head, pigs producer."
+  values:
+    2008-04-01: 2.4
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, pigs producer"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8
+pigs_slaughterer:
+  description: "Maximum Quality Meat Scotland levy rate per head, pigs slaughterer or exporter."
+  values:
+    2008-04-01: 0.6
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Quality Meat Scotland levy maximum rate, pigs slaughterer or exporter"
+    reference:
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 7, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/7
+      - title: Quality Meat Scotland Order 2008 (SSI 2008/77) Sch 3 para 8, latest available revised text
+        href: https://www.legislation.gov.uk/ssi/2008/77/schedule/3/paragraph/8

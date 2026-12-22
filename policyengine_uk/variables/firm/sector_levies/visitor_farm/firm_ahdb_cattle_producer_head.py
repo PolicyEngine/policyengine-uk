@@ -1,0 +1,18 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+
+
+class firm_ahdb_cattle_producer_head(Variable):
+    value_type = float
+    entity = Firm
+    label = "AHDB levy: cattle producer head"
+    documentation = (
+        "Number of cattle (other than calves) the firm produced (as the person "
+        "keeping them before slaughter or live export) on which the AHDB "
+        "producer levy is charged, in the model year, in England. Defaults to "
+        "0."
+    )
+    definition_period = YEAR
+    default_value = 0
+    hidden_input = True
+    reference = ("https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/2",)

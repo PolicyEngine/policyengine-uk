@@ -1,0 +1,19 @@
+description: Welsh visitor levy per person per night for a pitch or area provided for camping, or a dormitory or other room normally shared with people under separate contracts (s33), where the principal council has introduced the levy.
+# Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 s32(1); in
+# force 19 September 2025 (s67(1)). The Welsh Ministers may change it by
+# regulations (s32(2)); none found. A council may add an amount only once
+# regulations under s34 are made (none found). Cardiff, the only council
+# listed on gov.wales, charges for stays from 1 April 2027. Zero before the
+# Act came into force.
+values:
+  2000-01-01: 0
+  2025-09-19: 0.75
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Welsh visitor levy lower rate
+  reference:
+    - title: Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 section 32, latest available revised text
+      href: https://www.legislation.gov.uk/asc/2025/5/section/32
+    - title: Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 section 33
+      href: https://www.legislation.gov.uk/asc/2025/5/section/33
