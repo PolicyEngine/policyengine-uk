@@ -12,8 +12,7 @@ class firm_illegal_money_lending_levy(Variable):
         "model year: a flat rate for a firm with limited consumer credit "
         "permission (fee block CC1), and for a fully authorised consumer "
         "credit firm (CC2) a flat amount plus a rate per £1,000 of consumer "
-        "credit income over £250,000 (FEES 13 Annex 1R). Coded for 2026/27 "
-        "only; other years give 0."
+        "credit income over £250,000 (FEES 13 Annex 1R). Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast)."
     )
     definition_period = YEAR
     unit = GBP

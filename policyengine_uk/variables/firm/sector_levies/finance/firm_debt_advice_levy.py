@@ -13,7 +13,7 @@ class firm_debt_advice_levy(Variable):
         "residential lending (A.2 home finance providers and administrators) "
         "and per £ million of consumer credit lending (CC.3). Coded as the "
         "Handbook tariff, not as a share of a published total. Bases are "
-        "used as exact amounts. Coded for 2026/27 only; other years give 0. "
+        "used as exact amounts. Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast). "
         "Not modelled: the exemption of credit unions and community finance "
         "organisations on their first £2 million of lending."
     )

@@ -14,8 +14,8 @@ class firm_devolved_debt_advice_levy(Variable):
         "it. A rate per £ million of secured residential lending (A.2) and "
         "per £ million of consumer credit lending (CC.3), from FEES 7B "
         "Annex 1R Part 4. Coded as the Handbook tariff, not as a share of a "
-        "published total. Bases are used as exact amounts. Coded for "
-        "2026/27 only; other years give 0. Not modelled: the exemption of "
+        "published total. Bases are used as exact amounts. Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast). "
+        "Not modelled: the exemption of "
         "credit unions and community finance organisations on their first "
         "£2 million of lending."
     )

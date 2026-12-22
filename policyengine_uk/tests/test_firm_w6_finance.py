@@ -51,6 +51,8 @@ INPUTS = (
     "firm_pra_periodic_fees_other_blocks",
     "firm_fos_levy_other_blocks",
     "firm_fscs_levy_amount",
+    "firm_is_credit_union",
+    "firm_is_small_friendly_society",
 )
 
 FIRMS_WITHOUT_INPUTS = {
@@ -144,10 +146,11 @@ EXPECTED = {
         1_100 + FCA_A1 + (10_000 - 50) * 3.805,
         1_100 + 199.5 * 321.042 + 299 * 20.607 + 49 * 194.3042 + 399 * 13.682,
         0,  # premiums at or below the A.3 and A.4 thresholds; no minimum fee
-        2_200 + 490 * 4.508 + 1_900 * 2.697 + 750 * 1.422,
-        1_100 + 150 * 0.5079,
+        # FCA-authorised: AP.0 is £0.10094 per £1 of A.7, A.13 and CC2 fees.
+        2_200 + (490 * 4.508 + 1_900 * 2.697 + 750 * 1.422) * 1.10094,
+        1_100 + 150 * 0.5079,  # CC1 is not an AP.0 block
         1_100 + FCA_A1_LARGE,
-        2_200 + 50 * 1.422,  # CC2 only: the £2,200 flat fee
+        2_200 + 50 * 1.422 * 1.10094,  # CC2 only: the £2,200 flat fee
     ],
     "firm_fscs_levy": [0, 250_000, 0, 0, 0, 0, 0],
     "firm_fos_levy": [
@@ -369,7 +372,9 @@ def test_unpublished_later_years_carry_the_last_rates_forward():
         later = Simulation(situation={"firms": firms_with_inputs(2027)})
         latest = Simulation(situation={"firms": firms_with_inputs(YEAR)})
         np.testing.assert_allclose(
-            values(later, variable, 2027), values(latest, variable, YEAR), err_msg=variable
+            values(later, variable, 2027),
+            values(latest, variable, YEAR),
+            err_msg=variable,
         )
 
 
@@ -441,3 +446,76 @@ def test_memo_totals_are_outside_the_economy(path, date, amount):
     assert parameter.metadata["economy"] is False
     assert parameter.metadata["reference"]
     assert parameter(date) == amount
+
+
+# FCA minimum fees for credit unions and small friendly societies, and AP.0
+
+
+@pytest.mark.parametrize(
+    "liabilities, expected",
+    [
+        (0, 109),
+        (500_000, 109),  # "£0 - £0.5m": the top of a band is in it
+        (500_001, 369),
+        (2_000_000, 369),
+        (3_000_000, 682),
+    ],
+)
+def test_credit_union_minimum_fee(liabilities, expected):
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "credit_union": {
+                    "firm_is_pra_authorised": {YEAR: True},
+                    "firm_is_credit_union": {YEAR: True},
+                    "firm_fees_modified_eligible_liabilities": {YEAR: liabilities},
+                }
+            }
+        }
+    )
+    assert values(simulation, "firm_fca_periodic_fees")[0] == pytest.approx(expected)
+
+
+def test_small_friendly_society_minimum_fee():
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "society": {
+                    "firm_is_pra_authorised": {YEAR: True},
+                    "firm_is_small_friendly_society": {YEAR: True},
+                }
+            }
+        }
+    )
+    assert values(simulation, "firm_fca_periodic_fees")[0] == pytest.approx(294)
+
+
+def test_ap0_is_not_charged_to_a_pra_authorised_firm():
+    firm = {
+        "firm_fees_funds_under_management": {YEAR: 110_000_000},
+    }
+    fca = Simulation(situation={"firms": {"firm": firm}})
+    pra = Simulation(
+        situation={"firms": {"firm": {**firm, "firm_is_pra_authorised": {YEAR: True}}}}
+    )
+    a7 = 100 * 4.508
+    assert values(fca, "firm_fca_periodic_fees")[0] == pytest.approx(a7 * 1.10094)
+    assert values(pra, "firm_fca_periodic_fees")[0] == pytest.approx(1_100 + a7)
+
+
+def test_supplied_discount_can_lower_but_not_below_zero():
+    def fee(other):
+        simulation = Simulation(
+            situation={
+                "firms": {
+                    "firm": {
+                        "firm_is_pra_authorised": {YEAR: True},
+                        "firm_fca_periodic_fees_other_blocks": {YEAR: other},
+                    }
+                }
+            }
+        )
+        return values(simulation, "firm_fca_periodic_fees")[0]
+
+    assert fee(-100) == pytest.approx(1_000)
+    assert fee(-5_000) == 0

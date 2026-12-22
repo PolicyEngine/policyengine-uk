@@ -19,7 +19,7 @@ class firm_pra_periodic_fees(Variable):
         "(90/10 and 60/40) are taken as already reflected in the Table IIIA "
         "rates, an interpretation the model could not confirm. Bases are "
         "used as exact amounts: the 'part £ million' rounding is not "
-        "modelled. Coded for 2026/27 only; other years give 0. Not "
+        "modelled. Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast). Not "
         "modelled, supply them in firm_pra_periodic_fees_other_blocks: the "
         "A5, A6 and A10 blocks, the model maintenance fee, the Gibraltar "
         "and non-directive modifications, and the nil minimum fee of small "

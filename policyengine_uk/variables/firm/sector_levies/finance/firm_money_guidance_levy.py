@@ -30,8 +30,8 @@ class firm_money_guidance_levy(Variable):
         "blocks CC.1 and CC.2 a £10 minimum plus a rate on consumer credit "
         "income above £250,000. The minimum is read as payable on top of "
         "the tariff, as with the FCA's A.0 minimum fee; a firm in both CC.1 "
-        "and CC.2 pays both. Bases are used as exact amounts. Coded for "
-        "2026/27 only; other years give 0. Not modelled: blocks A.9, A.10, "
+        "and CC.2 pays both. Bases are used as exact amounts. Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast). "
+        "Not modelled: blocks A.9, A.10, "
         "A.14, A.18, A.19, A.21, G.3, G.4, G.10 and G.11, the class 1(A) "
         "and 1(B) discounts and the professional firm discount."
     )

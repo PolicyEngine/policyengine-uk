@@ -14,8 +14,8 @@ class firm_pensions_guidance_levy(Variable):
         "written premium above £1 million), A.7 (funds under management "
         "above £10 million) and A.13 (annual income above £100,000). Coded "
         "as the Handbook tariff, not as a share of a published total. Bases "
-        "are used as exact amounts. Coded for 2026/27 only; other years "
-        "give 0. Not modelled: block A.9 (gross income) and the class 1(A) "
+        "are used as exact amounts. Rates read for 2026/27; earlier years give 0 and later years carry the 2026/27 rates forward (carried forward, not a forecast). "
+        "Not modelled: block A.9 (gross income) and the class 1(A) "
         "exclusion in A.7."
     )
     definition_period = YEAR
