@@ -9,7 +9,7 @@ class firm_only_tax(Variable):
         "firm_tax_incidence without counting a change twice: corporation tax, "
         "the bank surcharge, the supplementary charge on ring fence profits, "
         "the apprenticeship levy, business rates, Class 1A on termination "
-        "awards, Class 1B, the soft drinks industry levy, the plastic packaging "
+        "awards, Class 1B, income tax under PAYE settlement agreements, the soft drinks industry levy, the plastic packaging "
         "tax, the residential property developer tax, the digital services tax, "
         "the energy profits levy, the bank levy, the electricity generator "
         "levy, landfill tax and the aggregates levy with their Scottish and "
@@ -19,7 +19,8 @@ class firm_only_tax(Variable):
         "passenger duty, diverted profits tax and the corporation tax charge on "
         "unassessed transfer pricing profits, less R&D and creative industry "
         "tax credits paid out to the firm. Class 1A on termination awards and "
-        "Class 1B have no household-side counterpart, so they belong here. "
+        "Class 1B and the PAYE settlement tax have no household-side "
+        "counterpart, so they belong here. "
         "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
         "left out with the rest of employer National Insurance. Household "
         "ni_employer has no off-payroll base, so a change to the off-payroll "
@@ -50,6 +51,7 @@ class firm_only_tax(Variable):
         "firm_business_rates",
         "firm_termination_award_class_1a_ni",
         "firm_class_1b_ni",
+        "firm_paye_settlement_tax",
         "soft_drinks_industry_levy",
         "plastic_packaging_tax",
         "residential_property_developer_tax",

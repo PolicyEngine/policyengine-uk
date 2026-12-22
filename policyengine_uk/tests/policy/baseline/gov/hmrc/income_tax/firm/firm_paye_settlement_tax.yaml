@@ -1,0 +1,54 @@
+# Income tax under a PAYE settlement agreement (PAYE Regulations 2003
+# reg 108): value x rate / (1 - rate) for each rate group (HMRC PSA1170).
+
+- name: Case 1, HMRC's PSA1170 worked example at the rest of the UK's rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_psa_settled_value_basic_rate: [40_000]
+    firm_psa_settled_value_higher_rate: [10_000]
+    firm_psa_settled_value_additional_rate: [10_000]
+  output:
+    # 10,000 + 6,666.67 + 8,181.82 = 24,848.48 (PSA1170 rounds each part
+    # up and shows 24,848.49).
+    firm_paye_settlement_tax: [24_848.48]
+
+- name: Case 2, Scottish groups in 2026-27, with an advanced rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_psa_settled_value_scottish_starter_rate: [1_000]
+    firm_psa_settled_value_scottish_intermediate_rate: [1_000]
+    firm_psa_settled_value_scottish_advanced_rate: [1_000]
+    firm_psa_settled_value_scottish_top_rate: [1_000]
+  output:
+    # 19/81 x 1,000 = 234.57; 21/79 = 265.82; 45/55 = 818.18; 48/52 = 923.08.
+    firm_paye_settlement_tax: [2_241.65]
+
+- name: Case 3, Scotland before the advanced rate, 2023-24.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_psa_settled_value_scottish_advanced_rate: [1_000]
+    firm_psa_settled_value_scottish_top_rate: [1_000]
+  output:
+    # No advanced rate: 0; top rate 47%: 47/53 x 1,000 = 886.79.
+    firm_paye_settlement_tax: [886.79]
+
+- name: Case 4, the tax is in firm_tax and firm_only_tax but not in the Class 1B base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_psa_settled_value_basic_rate: [40_000]
+  output:
+    firm_paye_settlement_tax: [10_000]
+    firm_class_1b_ni: [0]
+    firm_tax: [10_000]
+    firm_only_tax: [10_000]
+
+- name: Case 5, nothing by default.
+  period: 2026
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_paye_settlement_tax: [0]

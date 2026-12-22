@@ -9,7 +9,8 @@ class firm_tax(Variable):
         "on ring fence profits, the apprenticeship levy, employer National "
         "Insurance (secondary Class 1 after the Employment Allowance, "
         "off-payroll secondary Class 1, Class 1A on benefits in kind and on "
-        "termination awards, and Class 1B), business rates, VAT, the soft "
+        "termination awards, and Class 1B), income tax under PAYE settlement "
+        "agreements, business rates, VAT, the soft "
         "drinks industry levy, the plastic packaging tax, the residential "
         "property developer tax, the digital services tax, the energy profits "
         "levy, the bank levy, the electricity generator levy, landfill tax and "
@@ -53,6 +54,7 @@ class firm_tax(Variable):
         "firm_off_payroll_employer_ni",
         "firm_termination_award_class_1a_ni",
         "firm_class_1b_ni",
+        "firm_paye_settlement_tax",
         "firm_business_rates",
         "soft_drinks_industry_levy",
         "plastic_packaging_tax",
