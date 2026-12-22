@@ -78,16 +78,27 @@
     # 0.02 x 600,000.
     firm_crossrail_business_rate_supplement: [2_000, 0, 0, 12_000, 0]
 
-- name: City of London premium is not modelled before 2026-27.
+- name: City of London premium before 2026-27 carries the 2023-24 premium.
   period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_in_city_of_london: [true, true]
+    firm_rateable_value: [100_000, 40_000]
+  output:
+    # 2023-24's 1.4p, carried forward, on every multiplier: standard
+    # 0.555 + 0.014 = 0.569; small 0.499 + 0.014 = 0.513.
+    firm_business_rates_multiplier: [0.569, 0.513]
+
+- name: City of London premium is not modelled before 2023-24.
+  period: 2022
   absolute_error_margin: 0.1
   input:
     firm_region: [LONDON]
     firm_in_city_of_london: [true]
     firm_rateable_value: [100_000]
   output:
-    # The 2025-26 standard multiplier, 0.555, without a premium.
-    firm_business_rates_multiplier: [0.555]
+    firm_crossrail_business_rate_supplement: [0]
 
 - name: The supplement's relief share is taken on the bill before other reliefs, which includes the 1p supplement.
   period: 2026

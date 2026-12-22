@@ -1,7 +1,7 @@
-description: Whether the City of London's business rate premium is modelled. The Common Council adds it to the national multipliers for property in the City; the model holds it from 2026-27, because the 2023-24 to 2025-26 premiums were not confirmed at source.
+description: Whether the City of London's business rate premium is modelled. The Common Council adds it to the national multipliers for property in the City; the model holds it from 2023-24, the first year of the England multipliers it holds.
 values:
   2010-04-01: false
-  2026-04-01: true
+  2023-04-01: true
 metadata:
   label: City of London business rate premium modelled
   unit: bool

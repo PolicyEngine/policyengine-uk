@@ -24,7 +24,7 @@ class firm_business_rates_multiplier(Variable):
         "and charity property paid the standard multiplier. The RHL "
         "multipliers apply to occupied property only. The 1p Transitional Relief "
         "Supplement is separate (firm_transitional_relief_supplement). "
-        "From 2026-27 a firm with firm_in_city_of_london has the City of "
+        "From 2023-24 a firm with firm_in_city_of_london has the City of "
         "London premium added to its multiplier. "
         "Wales: one multiplier to 2025-26. From 2026-27 the retail "
         "multiplier for shops, kiosks, pharmacies and post offices below "
