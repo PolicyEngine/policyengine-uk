@@ -190,6 +190,7 @@ tax_heads:
     payer: household
     totals: [gov_tax, household_tax]
     sign: nonnegative
+    zero_at_baseline: expected
   - id: lifetime_isa_withdrawal_charge
     label: Lifetime ISA withdrawal charge
     variable: lifetime_isa_withdrawal_charge
