@@ -9,8 +9,9 @@
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
-# One expected value here was set after a model run, not before: A3: the verifier mis-set the AIA share, and wrote its expected value again after a model
-# run (the note above the case says so).
+# One expected value here was set after a model run, not before. In A3 the verifier
+# mis-set the AIA share and wrote the value again after a model run. The note above
+# the case says so.
 
 # A1: 130% super-deduction, FA 2021 s.9(2) https://www.legislation.gov.uk/ukpga/2021/26/section/9
 - name: A1

@@ -23,6 +23,7 @@
 #   - Case 62, Case 47, D01, Case N6, Case 32 and T7, which now pass and are
 #     in law_checks/;
 #   - D07 and D11, recast in employee-years and in law_checks/freeports_a;
+#   - N19's NI output, which agrees and is also in law_checks/freeports_a;
 #   - 20 Scottish and Welsh rates cases that pass with the fixes in #3080,
 #     which this PR is not stacked on.
 #
@@ -787,6 +788,7 @@
 
 # Recast: firm_special_tax_site_employees is now in employee-years (one employee relieved for 6 of 12 months),
 # as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now zero-rates 10,000 and charges 6,750.
 # DISAGREES: (a) part-year relief. Model zero-rates 20,000 and charges 5,250; law zero-rates 9,996 and charges 6,750. The model gives a full year's 25,000 band to 6 months of relieved pay.
 # 36 months end after 6 months; 5,000 a month. Monthly thresholds s.8(1): months 1-6 (5,000-2,083)x15%=437.55 each; months 7-12 (5,000-417)x15%=687.45 each; total 6,750.00. Zero-rated 6x(2,083-417)
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
@@ -809,6 +811,7 @@
 
 # Recast: firm_special_tax_site_employees is now in employee-years (site designated in November: 4 monthly pays relieved),
 # as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now gives 6,666.67.
 # DISAGREES: (a) part-year relief (designation year). Model 7,000; law 6,664.
 # site from 21 Nov 2025: 4 monthly pays relieved: 4x(2,083-417)
 # ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
@@ -831,6 +834,7 @@
 
 # Recast: firm_special_tax_site_employees is now in employee-years (a starter relieved for the last 6 months),
 # as the model reads it since the F4 fix; the verifier's other values are unchanged.
+# The DISAGREES line gives the model's values before that fix; it now zero-rates 10,000 and charges 450.
 # DISAGREES: (a) part-year relief. Model zero-rates 13,000 and charges 0; law zero-rates 9,996 and charges 825.30.
 # starter 6 Oct 2025, 3,000 a month for 6 months: 6x(2,083-417) zero-rated; 6x(3,000-2,083)x15%
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1

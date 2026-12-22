@@ -9,8 +9,9 @@
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
-# One expected value here was set after a model run, not before: the SDIL 2027 case: written after the model's 2027 rates had been seen, then checked
-# against Budget 2026 OOTLAR Annex A (its comment says so).
+# One expected value here was set after a model run, not before. The 2027 SDIL case
+# was written after the model's 2027 rates had been seen, then checked against
+# Budget 2026 OOTLAR Annex A. Its comment says so.
 
 - name: DST 2022 - D1 (30m-25m)x2% = 100,000; D11 UK 24.9m below 25m = 0
   period: 2022

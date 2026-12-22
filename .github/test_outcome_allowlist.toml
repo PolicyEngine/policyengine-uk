@@ -131,7 +131,7 @@ why = "Audit finding F3, accepted and documented in firms.md; no effect at the d
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F6-*]"
 outcome = "xfailed"
 reason = '^F6: '
-why = "Audit finding F6, documented in firms.md; the verifier also allows a reading (para 9(b), para 10) under which the model is right. No issue open."
+why = "Audit finding F6, documented in the firm_vat_voluntarily_registered docstring; the verifier also allows a reading (para 9(b), para 10) under which the model is right. No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]F9-*]"
@@ -143,13 +143,13 @@ why = "Audit finding F9, accepted: the early years of the creative reliefs are o
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]CA-FYA-*]"
 outcome = "xfailed"
 reason = '^CA\-FYA: '
-why = "Documented simplification in the capital allowances docstrings and firms.md. No issue open."
+why = "Simplification on the audit's interface sheet; not yet stated in the model's docs. No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]CA-AIA-*]"
 outcome = "xfailed"
 reason = '^CA\-AIA: '
-why = "Documented simplification (audit F8a corrected its wording). No issue open."
+why = "Documented simplification in firm_aia_main_pool_new and firm_aia_special_rate_new (\"This is a fixed order\"). No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]NI-TERM-*]"
@@ -179,7 +179,7 @@ why = "Documented simplification in the special tax site variables. No issue ope
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]FP-MONTHLY-*]"
 outcome = "xfailed"
 reason = '^FP\-MONTHLY: '
-why = "Residual of the F4 fix, at most 4 pounds per employee-year; not ruled on. No issue open."
+why = "Residual of the F4 fix, up to 8 pounds of zero-rated earnings per employee-year (documented in firm_special_tax_site_zero_rated_earnings); not ruled on. No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]FP-ANNUAL-*]"
@@ -191,7 +191,7 @@ why = "Documented annual-threshold simplification (firm_class_1_earnings_above_s
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]RATES-EMPTY-*]"
 outcome = "xfailed"
 reason = '^RATES\-EMPTY: '
-why = "Documented simplification, under 0.1% of the bill. No issue open."
+why = "Documented simplification (firm_empty_property_rates_exemption counts months over 12); under 0.2% of the bill in the two cases. No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]RATES-WALES-RHL-*]"

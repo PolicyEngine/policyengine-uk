@@ -29,7 +29,7 @@ FINDINGS = {
         "(HMRC CIRD201020), not after it (CTA 2010 s.357A(3))"
     ),
     "F2": (
-        "F2: 2022-23 secondary Class 1 NI is 15.05% for the whole year, as in "
+        "F2: 2022-23 employer NI uses 15.05% for the whole year, as in "
         "household NI (issue #1807)"
     ),
     "F3": (
@@ -69,8 +69,8 @@ FINDINGS = {
         "mixed pay is over-relieved"
     ),
     "FP-MONTHLY": (
-        "FP-MONTHLY: part-year site relief uses the annual thresholds, not "
-        "whole-pound monthly ones (NICA 2022 s.8(1))"
+        "FP-MONTHLY: part-year site relief prorates the annual thresholds, where "
+        "the law uses whole-pound monthly ones (NICA 2022 s.8(1))"
     ),
     "FP-ANNUAL": (
         "FP-ANNUAL: a mid-year starter gets the full annual secondary "

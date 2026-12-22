@@ -9,8 +9,9 @@
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
-# One expected value here was set after a model run, not before: Case R8 2026 firm_tax: the verifier left out the apprenticeship levy, and wrote its
-# expected value again after a model run (its comment gives both values).
+# One expected value here was set after a model run, not before. In Case R8 (2026,
+# firm_tax) the verifier left out the apprenticeship levy and wrote the value again
+# after a model run. Its comment gives both values.
 
 # 209000 x 13.8% (SSCBA s.9; rates 2023-24); EA 5000
 - name: Case 2 2023 basic
