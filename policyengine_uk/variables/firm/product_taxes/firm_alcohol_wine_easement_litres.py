@@ -14,10 +14,11 @@ class firm_alcohol_wine_easement_litres(Variable):
         "gov.hmrc.alcohol_duty.rates.high rate. Supply "
         "firm_alcohol_wine_easement_lpa for the same wine. In 2024-25 "
         "supply both inputs: the litres are charged to 31 January 2025 and "
-        "the litres of alcohol after it. Only quantities the firm itself "
-        "releases for consumption at the excise duty point, as producer, "
-        "importer or warehousekeeper, count; wholesalers and retailers "
-        "supply 0. Defaults to 0."
+        "the litres of alcohol after it. Supplying one without the other "
+        "raises an error in a year that charges the missing one. Only "
+        "quantities the firm itself releases for consumption at the excise "
+        "duty point, as producer, importer or warehousekeeper, count; "
+        "wholesalers and retailers supply 0. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
