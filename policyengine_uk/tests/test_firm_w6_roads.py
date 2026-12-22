@@ -59,6 +59,10 @@ SCHEMES = {
             "heavy_four_or_more_axles",
         )
     ],
+    "firm_mersey_gateway_tolls": [
+        (f"firm_mersey_gateway_{k}_crossings", f"{LA}.mersey_gateway.{k}")
+        for k in ("class_2", "class_3", "class_4")
+    ],
     "firm_durham_road_user_charge": [
         ("firm_durham_road_user_charge_days", f"{LA}.durham.daily_charge"),
     ],
@@ -82,7 +86,6 @@ WPL_INPUT = "firm_nottingham_wpl_liable_places"
 WPL_RATE = f"{LA}.nottingham_workplace_parking_levy.charge_per_place"
 
 AMOUNTS = (
-    "firm_mersey_gateway_tolls",
     "firm_mersey_tunnels_tolls",
     "firm_humber_bridge_tolls",
     "firm_itchen_bridge_tolls",
@@ -225,6 +228,19 @@ def test_durham():
 def test_workplace_parking_levy(places, expected):
     for year in YEARS:  # 2027-28 carries the 2026-27 charge forward
         assert calc(WPL, year, **{WPL_INPUT: places}) == pytest.approx(expected)
+
+
+def test_mersey_gateway():
+    # Merseyflow, tolls from 1 April 2025, unregistered vehicles
+    inputs = dict(
+        firm_mersey_gateway_class_2_crossings=100,
+        firm_mersey_gateway_class_3_crossings=10,
+        firm_mersey_gateway_class_4_crossings=5,
+    )
+    for year in YEARS:
+        assert calc("firm_mersey_gateway_tolls", year, **inputs) == pytest.approx(
+            100 * 2.40 + 10 * 7.20 + 5 * 9.60
+        )
 
 
 def test_negative_counts_pay_nothing():

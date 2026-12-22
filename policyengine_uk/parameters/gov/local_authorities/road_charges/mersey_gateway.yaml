@@ -1,0 +1,46 @@
+description: Mersey Gateway and Silver Jubilee Bridge toll per crossing for an unregistered vehicle, set by Halton Borough Council and collected by Merseyflow, by vehicle class. Class 1 (motorcycles and local buses) crosses free.
+metadata:
+  label: Mersey Gateway and Silver Jubilee Bridge tolls
+# Read in Merseyflow's "Toll charge and scheme detail changed on 1 April 2025"
+# (downloaded with Vahid's yes, folder 48; the table is an image, read from a
+# rendered page), linked from https://www.merseyflow.co.uk/toll-charges. Tolls
+# rose 20% from 1 April 2025, the first change since the Mersey Gateway Bridge
+# opened in October 2017. Merseyflow reviews tolls once every three years, so
+# the 2025 tolls carry forward (not a forecast). Registered accounts pay less
+# (sticker £2.15, £6.50, £8.65; video £2.30, £6.85, £9.10): not modelled.
+class_2:
+  description: Mersey Gateway toll per crossing, unregistered Class 2 vehicle (car, van up to 3.5 tonnes, or minibus up to 8 seats).
+  values:
+    2025-04-01: 2.40
+  metadata:
+    unit: currency-GBP
+    label: Mersey Gateway toll, unregistered Class 2 vehicle
+    reference:
+      - title: Merseyflow, Toll charge and scheme detail changed on 1 April 2025, page 1, "Toll charges from 1st April 2025" (unregistered vehicles)
+        href: https://assets-eu-01.kc-usercontent.com/b8de78b4-ca83-013e-5a94-3f6e455b08ad/87803a1c-6386-4414-9200-51e438ca3cb8/25793%20Toll_Charge_Change_A4_post1April%20%281%29.pdf
+      - title: Merseyflow, Toll charges
+        href: https://www.merseyflow.co.uk/toll-charges
+class_3:
+  description: Mersey Gateway toll per crossing, unregistered Class 3 vehicle (goods vehicle 3.5 to 12 tonnes, or bus up to 5 tonnes).
+  values:
+    2025-04-01: 7.20
+  metadata:
+    unit: currency-GBP
+    label: Mersey Gateway toll, unregistered Class 3 vehicle
+    reference:
+      - title: Merseyflow, Toll charge and scheme detail changed on 1 April 2025, page 1, "Toll charges from 1st April 2025" (unregistered vehicles)
+        href: https://assets-eu-01.kc-usercontent.com/b8de78b4-ca83-013e-5a94-3f6e455b08ad/87803a1c-6386-4414-9200-51e438ca3cb8/25793%20Toll_Charge_Change_A4_post1April%20%281%29.pdf
+      - title: Merseyflow, Toll charges
+        href: https://www.merseyflow.co.uk/toll-charges
+class_4:
+  description: Mersey Gateway toll per crossing, unregistered Class 4 vehicle (goods vehicle over 12 tonnes, or bus over 5 tonnes).
+  values:
+    2025-04-01: 9.60
+  metadata:
+    unit: currency-GBP
+    label: Mersey Gateway toll, unregistered Class 4 vehicle
+    reference:
+      - title: Merseyflow, Toll charge and scheme detail changed on 1 April 2025, page 1, "Toll charges from 1st April 2025" (unregistered vehicles)
+        href: https://assets-eu-01.kc-usercontent.com/b8de78b4-ca83-013e-5a94-3f6e455b08ad/87803a1c-6386-4414-9200-51e438ca3cb8/25793%20Toll_Charge_Change_A4_post1April%20%281%29.pdf
+      - title: Merseyflow, Toll charges
+        href: https://www.merseyflow.co.uk/toll-charges
