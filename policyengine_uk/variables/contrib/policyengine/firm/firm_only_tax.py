@@ -57,6 +57,7 @@ class firm_only_tax(Variable):
         "supplementary_charge",
         "apprenticeship_levy",
         "firm_business_rates",
+        "firm_crossrail_business_rate_supplement",
         "firm_termination_award_class_1a_ni",
         "firm_class_1b_ni",
         "firm_paye_settlement_tax",

@@ -23,6 +23,7 @@ class Characteristics:
 
     england: ArrayLike
     london: ArrayLike
+    city_of_london: ArrayLike
     wales: ArrayLike
     scotland: ArrayLike
     northern_ireland: ArrayLike
@@ -37,6 +38,8 @@ class Characteristics:
     relief_class: ArrayLike
     scottish_island: ArrayLike
     tobacco_or_vape: ArrayLike
+    wales_childcare: ArrayLike
+    wales_post_office: ArrayLike
     n_properties: ArrayLike
     n_authorities: ArrayLike
     by_property: ArrayLike
@@ -70,6 +73,8 @@ def characteristics(firm, period) -> Characteristics:
     return Characteristics(
         england=firm("firm_rates_in_england", period),
         london=region == regions.LONDON,
+        city_of_london=firm("firm_in_city_of_london", period)
+        & (region == regions.LONDON),
         wales=region == regions.WALES,
         scotland=region == regions.SCOTLAND,
         northern_ireland=firm("firm_rates_in_northern_ireland", period),
@@ -86,6 +91,8 @@ def characteristics(firm, period) -> Characteristics:
         relief_class=firm("firm_rates_relief_property_class", period),
         scottish_island=firm("firm_rates_on_scottish_island", period),
         tobacco_or_vape=firm("firm_is_tobacco_or_vape_shop", period),
+        wales_childcare=firm("firm_is_wales_childcare_property", period),
+        wales_post_office=firm("firm_is_wales_post_office", period),
         n_properties=n_properties,
         n_authorities=firm("firm_n_local_authorities", period),
         by_property=(n_properties > 1)
@@ -157,6 +164,13 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     small = where(is_rhl, p.small_business_rhl, p.small_business)
     standard = where(is_rhl, p.standard_rhl, p.standard)
     england = where(is_high_value, p.high_value, where(is_small, small, standard))
+    # The City of London adds its premium to each national multiplier: the
+    # small business premium to the small business multipliers, the
+    # standard premium to the rest.
+    city = rates.city_of_london_premium
+    if city.modelled:
+        premium = where(is_small & ~is_high_value, city.small_business, city.standard)
+        england = england + where(facts.city_of_london, premium, 0)
 
     # Wales
     w = rates.wales.multipliers
@@ -177,10 +191,17 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     )
     scotland = s.basic + supplement
 
-    # Northern Ireland: regional rate plus the council's district rate.
+    # Northern Ireland: regional rate plus the council's district rate. A
+    # firm with no district takes the simple mean of the councils' rates.
     ni = rates.northern_ireland
     if ni.modelled:
-        northern_ireland = ni.regional_rate + ni.district_rate[facts.district]
+        unknown = facts.district.possible_values.UNKNOWN
+        district_rate = where(
+            facts.district == unknown,
+            mean_district_rate(ni.district_rate, unknown.name),
+            ni.district_rate[facts.district],
+        )
+        northern_ireland = ni.regional_rate + district_rate
     else:
         northern_ireland = 0
 
@@ -193,6 +214,15 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
             where(facts.northern_ireland, northern_ireland, england),
         ),
     )
+
+
+def mean_district_rate(district_rates, unknown: str) -> float:
+    """The simple mean of the Northern Ireland district councils' rates for
+    the year, leaving out the placeholder for an unknown district. It is not
+    weighted by net annual value, which the model does not hold by
+    council."""
+    councils = [name for name in district_rates if name != unknown]
+    return sum(float(district_rates[name]) for name in councils) / len(councils)
 
 
 def _divisor_taper_share(value, full_threshold, taper_end):
@@ -260,6 +290,22 @@ def _wales_relieved_properties(
     # calculated to three decimal places, rounding up or down (WSI 2017/1229
     # art 11(3)).
     share = _divisor_taper_share(values, w.full_relief_threshold, w.taper_end_threshold)
+    # Property meeting the child care or post office conditions takes the E of
+    # its own row of the art 11(2) table: 100% for child care up to £100,000;
+    # 100% for a post office up to £9,000 and 50% up to £12,000. Where it also
+    # meets the rateable value conditions the larger relief is taken. It does
+    # not count towards the two-property limit (Business Wales guidance).
+    childcare = facts.wales_childcare & (values <= w.childcare_rateable_value_limit)
+    post_office_share = where(
+        facts.wales_post_office,
+        w.post_office_relief_rate.calc(values.flatten(), right=True).reshape(
+            values.shape
+        ),
+        0,
+    )
+    special_share = max_(where(childcare, 1, 0), post_office_share)
+    has_special_share = special_share > 0
+    share = where(has_special_share, max_(share, special_share), share)
     share = where(facts.wales & facts.occupied & ~facts.charity, share, 0)
     counts = property_counts(facts)
     notional = values * share
@@ -277,6 +323,7 @@ def _wales_relieved_properties(
     relieved = where(
         facts.by_property, relieved, facts.n_properties <= w.max_properties
     )
+    relieved = where(has_special_share, counts, relieved)
     return share, relieved
 
 
@@ -1059,3 +1106,56 @@ def bills_after_small_business_reliefs(firm, period, parameters) -> ArrayLike:
     bills = bills_before_other_reliefs(firm, period, parameters) * (1 - share)
     schemes = transitional_bills(firm, period, parameters)
     return max_(bills - schemes.small_business_relief, 0)
+
+
+# Reliefs worked out on what is left of the bill after
+# firm_business_rates_main_reliefs, in this order. Each is a share of the bill
+# left after the reliefs before it. Where every relief is a share of the bill
+# (no cash cap and no threshold moved by the relief), the reliefs commute, so
+# the total is the same whichever is applied first; only the split between
+# reliefs depends on the order. A full relief takes all that is left.
+RESIDUAL_RELIEFS = (
+    "firm_improvement_rates_relief",
+    "firm_partly_occupied_rates_relief",
+    "firm_small_business_rate_relief_grace_period",
+    "firm_scotland_fresh_start_relief",
+    "firm_scotland_new_build_rates_relief",
+    "firm_heat_network_rates_relief",
+    "firm_public_lavatories_rates_relief",
+    "firm_rural_rate_relief",
+    "firm_scotland_day_nursery_rates_relief",
+    "firm_scotland_district_heating_rates_relief",
+    "firm_ni_back_in_business_rates_relief",
+    "firm_ni_hardship_rates_relief",
+)
+
+
+def bill_left_before(firm, period, name: str) -> ArrayLike:
+    """The firm's bill after firm_business_rates_main_reliefs and the reliefs
+    listed before ``name`` in RESIDUAL_RELIEFS, not below nil."""
+    bill = (
+        firm("firm_gross_business_rates", period)
+        + firm("firm_transitional_relief_supplement", period)
+        - firm("firm_business_rates_main_reliefs", period)
+    )
+    for earlier in RESIDUAL_RELIEFS[: RESIDUAL_RELIEFS.index(name)]:
+        bill = bill - firm(earlier, period)
+    return max_(bill, 0)
+
+
+def months_share(months: ArrayLike) -> ArrayLike:
+    """Share of the year in a number of months, between 0 and 1."""
+    return np.clip(months, 0, 12) / 12
+
+
+def england_main_property_small_business_share(
+    rates, facts: Characteristics, values: ArrayLike
+) -> ArrayLike:
+    """Small business rate relief share of the largest property on its own,
+    as if the firm had no other property."""
+    p = rates.reliefs.small_business
+    full_threshold = where(
+        facts.rhl, p.rhl_full_relief_threshold, p.full_relief_threshold
+    )
+    taper_end = where(facts.rhl, p.rhl_taper_end_threshold, p.taper_end_threshold)
+    return _divisor_taper_share(values[0], full_threshold, taper_end)

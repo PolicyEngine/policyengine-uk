@@ -1,0 +1,15 @@
+description: Wales gives 100% small business rates relief to property wholly used for registered child minding or day care with rateable value at or below this amount (from 1 April 2019; 0 before, as not encoded).
+values:
+  2000-01-01: 0
+  2019-04-01: 100_000
+metadata:
+  label: Wales childcare rates relief rateable value limit
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: WSI 2017/1229 art 8(d) (not more than £100,000) and art 11(2) (E = 5,000,000), as amended by WSI 2018/1192 with effect from 1 April 2019
+      href: https://www.legislation.gov.uk/wsi/2017/1229/article/8
+    - title: WSI 2018/1192 art 1 (has effect from 1 April 2019)
+      href: https://www.legislation.gov.uk/wsi/2018/1192/article/1/made
+    - title: Business Wales, Non-domestic rates small business rates relief (100% relief for registered childcare providers)
+      href: https://businesswales.gov.wales/non-domestic-rates-small-business-rates-relief

@@ -1,0 +1,19 @@
+description: Rateable value a London property must exceed to pay the Crossrail business rate supplement. The Act's floor is £50,000; the GLA relieves properties up to this higher figure.
+# 2027-28 carries 2026-27 forward: MD3465 expects £92,000 "until at least 31
+# March 2029", and any 2027-28 change to be no lower.
+values:
+  2023-04-01: 75_000
+  2026-04-01: 92_000
+metadata:
+  label: Crossrail business rate supplement threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Business Rate Supplements Act 2009 s.12 and s.15
+      href: https://www.legislation.gov.uk/ukpga/2009/7/section/15
+    - title: The Business Rate Supplements (Rateable Value Condition) (England) Regulations 2009 (SI 2009/2542) reg 2
+      href: https://www.legislation.gov.uk/uksi/2009/2542/regulation/2/made
+    - title: GLA, MD3333, Crossrail business rates supplement 2025-26 (£75,000)
+      href: https://www.london.gov.uk/who-we-are/governance-and-spending/promoting-good-governance/decision-making/mayoral-decisions/md3333-crossrail-business-rates-supplement-approval-policies-2025-26
+    - title: GLA, MD3465, Crossrail business rates supplement 2026-27 (£92,000)
+      href: https://www.london.gov.uk/md3465-crossrail-business-rates-supplement-approval-policies-2026-27

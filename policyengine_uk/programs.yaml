@@ -160,7 +160,7 @@ programs:
     budget: tax
     parameter_prefix: gov.hmrc.fuel_duty
     verified_start_year: 2022
-    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed. Firms' fuel duty, including red diesel, is firm_fuel_duty_borne, a term of firm_borne_tax and not of household_tax or gov_tax.
+    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed. Firms' fuel duty, including red diesel, aviation gasoline and aqua methanol, less rural fuel duty relief on supplied relief-area litres, is firm_fuel_duty_borne, a term of firm_borne_tax and not of household_tax or gov_tax. The kerosene rebate and the horticultural and marine voyages reliefs on firms' fuel are memo lines in no total. The rates from 1 July 2027 are announced, not law.
 
   - id: alcohol_duty
     name: Alcohol duty
@@ -325,7 +325,7 @@ programs:
     variable: firm_employer_ni
     parameter_prefix: gov.hmrc.national_insurance.class_1
     verified_start_year: 2024
-    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. Freeport and investment zone relief from the number and pay of eligible employees. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
+    notes: Firm-level employer National Insurance after the Employment Allowance, plus off-payroll Class 1 (firm_off_payroll_employer_ni), Class 1A on termination awards and Class 1B as separate variables. Earnings above the secondary threshold are approximated from paybill and employees unless given as an input. Freeport and investment zone relief from the number and pay of eligible employees. Supplied zero-rated earnings of employees under 21, apprentices and veterans come off the base, and from 2029-30 supplied salary sacrifice pension contributions above £2,000 per employee are charged on top (the Act is law, its regulations not yet made). The pension contribution and exempt benefits reliefs are memo lines in no total. The household-side measure is ni_employer under the national_insurance entry. Not in household_tax or gov_tax.
 
   - id: employment_allowance
     name: Employment Allowance
@@ -350,7 +350,7 @@ programs:
     parameter_prefix: gov.hmrc.business_rates
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief, and retail, leisure and hospitality relief in 2025-26 and 2026-27) and Scotland (poundage, Small Business Bonus Scheme, charitable relief, and hospitality, retail, hospitality and leisure and islands relief) from 2023-24, with Scotland's 2027-28 poundage and reliefs as announced, not yet law; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. Freeport and investment zone relief in England, Scotland and Wales on the share of the bill a council relieves. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
+    notes: Firm-level statutory liability, on one aggregate property per firm unless the value of its largest property is supplied. England with small business, charitable, retail hospitality and leisure, pubs and live music, and empty property reliefs; Wales (standard, retail and higher multipliers, SBRR and charitable relief, and retail, leisure and hospitality relief in 2025-26 and 2026-27) and Scotland (poundage, Small Business Bonus Scheme, charitable relief, and hospitality, retail, hospitality and leisure and islands relief) from 2023-24, with Scotland's 2027-28 poundage and reliefs as announced, not yet law; Northern Ireland (regional and district rates, small business rate relief, charity exemption, unoccupied property) from 2023-24 where a district is supplied, with 2027-28 Northern Ireland poundages carried forward, not verified. Transitional relief and the small business schemes after the 2023 and 2026 revaluations only where the rateable value before the revaluation is supplied; the 2027-28 rules are announced, not yet law. Freeport and investment zone relief in England, Scotland and Wales on the share of the bill a council relieves. Further reliefs, each 0 at its default inputs, are improvement relief (England, Wales, and the Scottish Business Growth Accelerator), partly occupied property, the small business rate relief grace period, heat networks, public lavatories, rural rate relief and electric vehicle charging points (England and Scotland), Welsh childcare and post office relief, Scottish Fresh Start, new-build, day nursery and district heating relief, and Northern Ireland Back in Business and hardship relief; Scottish Fresh Start and improvement relief in 2027-28 and 90% renewable district heating relief to 31 March 2035 are announced, not yet law. The green plant exemption is a memo line. The business_rates entry is the separate household allocation of UK receipts. Not in household_tax or gov_tax.
 
   - id: firm_vat
     name: VAT (firms)
@@ -362,7 +362,7 @@ programs:
     variable: firm_vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2025
-    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration and deregistration thresholds and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
+    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration and deregistration thresholds and the flat rate scheme including the limited cost trader rate and supplied part-year leaving, the second-hand and tour operators' margin schemes, bad debt relief, the reverse charge, import VAT and the agricultural flat rate scheme. Registration is tested on annual turnover (firm_vat_registration_turnover, which adds margin scheme sales, the tour operators' margin and reverse-charge services); no cash or annual accounting. The farmers' 4% addition and the relief on donations of goods to charity are memo lines in no total. The household-side measure is the vat entry. Not in household_tax or gov_tax.
 
   - id: soft_drinks_industry_levy
     name: Soft drinks industry levy
@@ -375,7 +375,7 @@ programs:
     parameter_prefix: gov.hmrc.soft_drinks_industry_levy
     verified_start_year: 2018
     verified_end_year: 2026
-    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
+    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs, net of exempt drinks and of credited litres. The credit for drinks exported, lost or destroyed (firm_sdil_credit) is a memo line in no total. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
 
   - id: plastic_packaging_tax
     name: Plastic packaging tax
@@ -400,7 +400,7 @@ programs:
     variable: firm_property_transaction_tax
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Dwellings bought by firms other than sole traders pay the higher rates for additional dwellings, the Scottish supplement or the Welsh higher rates, with the SDLT company flat rate and non-resident surcharge, on supplied consideration averaged over the number of purchases, from 2016-17 (2018-19 in Wales). Not in household_tax or gov_tax.
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. In Scotland and Wales a lease premium loses the nil rate band where the supplied relevant rent reaches the limit. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Group, reconstruction, charities, acquisition and other whole-transaction reliefs on supplied relieved amounts, with a supplied withdrawal charge; the conditions are not tested. Scottish lease reviews add the rent tax on the recalculated NPV less the tax already paid, at the year's rates. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Dwellings bought by firms other than sole traders pay the higher rates for additional dwellings, the Scottish supplement or the Welsh higher rates, with the SDLT company flat rate and non-resident surcharge, on supplied consideration averaged over the number of purchases, from 2016-17 (2018-19 in Wales). The SDLT relief from the company flat rate is a memo line in no total. Not in household_tax or gov_tax.
 
   - id: insurance_premium_tax
     name: Insurance premium tax
@@ -484,7 +484,7 @@ programs:
     variable: landfill_tax
     parameter_prefix: gov.hmrc.landfill_tax
     verified_start_year: 2015
-    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator. Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018, where the scottish_landfill_tax and landfill_disposals_tax entries apply. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator, less the Landfill Communities Fund credit from 2017-18 (90% of supplied contributions, capped at 5.3% of the tax, 8.3% from 1 April 2027 as announced, not yet law). Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018, where the scottish_landfill_tax and landfill_disposals_tax entries apply. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
 
   - id: aggregates_levy
     name: Aggregates levy
@@ -508,7 +508,7 @@ programs:
     variable: firm_climate_change_levy_borne
     parameter_prefix: gov.hmrc.climate_change_levy
     verified_start_year: 2015
-    notes: Firm-level levy borne on supplied kilowatt hours of electricity and gas and kilograms of LPG and other taxable commodities, at the main rates from 1 April each year or, with a climate change agreement, the reduced-rate percentages of them; a term of firm_borne_tax. The supplier is liable. The 1 April 2028 rates are announced, not yet law. Exemptions are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level levy borne on supplied kilowatt hours of electricity and gas and kilograms of LPG and other taxable commodities, at the main rates from 1 April each year or, with a climate change agreement, the reduced-rate percentages of them; a term of firm_borne_tax. The supplier is liable. Supplies to facilities in an agreement can be given separately at the reduced rate. The 1 April 2028 rates are announced, not yet law. Exempt supplies (transport, mineralogical and metallurgical processes, non-fuel use) are left out of the taxable inputs, and firm_ccl_exemption_relief is a memo line valuing them, in no total. Not in household_tax or gov_tax.
 
   - id: carbon_price_support
     name: Carbon price support
@@ -658,7 +658,7 @@ programs:
     variable: air_passenger_duty
     parameter_prefix: gov.hmrc.air_passenger_duty
     verified_start_year: 2015
-    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0) and the business-jet extension of the higher rate are not modelled. From 2027-28 passengers departing airports in Scotland pay Scottish air departure tax instead (the scottish_air_departure_tax entry), unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later. Not in household_tax or gov_tax.
+    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0) and the business-jet extension of the higher rate are not modelled. The child exemption is a memo line (air_passenger_duty_child_exemption) in no total. From 2027-28 passengers departing airports in Scotland pay Scottish air departure tax instead (the scottish_air_departure_tax entry), unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later. Not in household_tax or gov_tax.
 
   - id: diverted_profits_tax
     name: Diverted profits tax
@@ -773,7 +773,7 @@ programs:
     parameter_prefix: gov.dft.vehicle_excise_duty
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level duty on a supplied number of vans at the standard light goods vehicle rate. The 1 April 2027 rate is announced, not yet law. Business cars and heavy goods vehicle duty (including the £1 rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027) are not modelled. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level duty on supplied numbers of vans at the standard light goods vehicle rate and at the reduced rate (£140). The 1 April 2027 rate is announced, not yet law. Business cars and heavy goods vehicle duty (including the £1 rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027) are not modelled. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_gambling_duty
     name: Gambling duties (firms)
@@ -798,7 +798,7 @@ programs:
     variable: firm_stamp_tax_on_shares
     parameter_prefix: gov.hmrc.stamp_taxes_on_shares
     verified_start_year: 2015
-    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
 
   - id: annual_tax_on_enveloped_dwellings
     name: Annual tax on enveloped dwellings
@@ -934,7 +934,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid adult, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax. The 21 to 24 and 21 and 22 rates (April 2016 to March 2024) have no block.
+    notes: Extra pay needed to bring a firm's low-paid adult, 23 and 24, 21 and 22, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution

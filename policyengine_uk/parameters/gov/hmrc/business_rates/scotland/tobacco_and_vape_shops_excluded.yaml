@@ -1,4 +1,4 @@
-description: Scotland gives tobacco and vape shops no Small Business Bonus Scheme relief and no retail, hospitality and leisure relief if this is true; the announced removal of Fresh Start relief is not modelled.
+description: Scotland gives tobacco and vape shops no Small Business Bonus Scheme relief and no retail, hospitality and leisure relief, and no Fresh Start relief, if this is true.
 # Announced in the Scottish Budget 2027-28 from 1 April 2027, not yet law.
 values:
   2022-04-01: false
@@ -8,5 +8,5 @@ metadata:
   unit: bool
   period: year
   reference:
-    - title: Scottish Budget 2027-28, chapter 2 (tobacco and vape shops excluded from the Small Business Bonus Scheme, retail, hospitality and leisure relief and Fresh Start relief, which is not modelled; announced, not yet law)
+    - title: Scottish Budget 2027-28, chapter 2 (tobacco and vape shops excluded from the Small Business Bonus Scheme, retail, hospitality and leisure relief and Fresh Start relief; announced, not yet law)
       href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

@@ -1,14 +1,32 @@
 # Northern Ireland non-domestic rates: net annual value x (regional rate +
 # district rate) (Rates (NI) Order 1977 Art 6). Belfast 2026-27: 0.3079 +
 # 0.342388 = 0.650288.
-- name: Without a district a Northern Ireland firm's rates stay at 0.
+- name: Without a district a Northern Ireland firm takes the mean district rate, 2026-27.
   period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, WALES]
+    firm_northern_ireland_district: [UNKNOWN, BELFAST, UNKNOWN]
+    firm_rateable_value: [30_000, 30_000, 30_000]
+  output:
+    # The 11 councils' 2026-27 district rates sum to 3.552690, a mean of
+    # 0.322972; 0.3079 + 0.322972 = 0.630872, x 30,000 = 18,926.15. Belfast
+    # keeps its own rate. A Welsh firm is not flagged.
+    firm_northern_ireland_district_assumed: [true, false, false]
+    firm_business_rates_multiplier: [0.630872, 0.650288, 0.502]
+    firm_business_rates: [18_926.15, 19_508.64, 15_060]
+
+- name: Without a district, the mean district rate in 2023-24.
+  period: 2023
   absolute_error_margin: 0.1
   input:
     firm_region: [NORTHERN_IRELAND]
     firm_rateable_value: [30_000]
   output:
-    firm_business_rates: [0]
+    # The 2023-24 rates sum to 3.093689, a mean of 0.281244;
+    # 0.2790 + 0.281244 = 0.560244, x 30,000 = 16,807.33.
+    firm_northern_ireland_district_assumed: [true]
+    firm_business_rates: [16_807.33]
 
 - name: Belfast 2026-27, above the small business bands.
   period: 2026

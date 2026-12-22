@@ -1,0 +1,129 @@
+# Fuel duty reliefs and lower rates on the fuel firms buy (W5, ENERGY rows
+# s206, s189, s207, s193, s192 and s190). 2025-26 rates hold all year:
+# heavy oil 52.95p, red diesel 10.18p, aviation gasoline 36.29p, aqua
+# methanol 7.22p, rural relief 5p.
+- name: Heating kerosene and aviation turbine fuel bear no duty; the rebate is a memo line.
+  # 1,000 + 500 = 1,500 litres x 52.95p = 794.25.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_fuel_duty_heating_kerosene_litres: [1_000]
+    firm_fuel_duty_aviation_turbine_fuel_litres: [500]
+  output:
+    firm_fuel_duty_borne: [0]
+    firm_fuel_duty_kerosene_rebate: [794.25]
+
+- name: Aviation gasoline and aqua methanol at their own rates, 2025-26.
+  # 1,000 x 36.29p = 362.90; 1,000 x 7.22p = 72.20.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_fuel_duty_aviation_gasoline_litres: [1_000, 0]
+    firm_fuel_duty_aqua_methanol_litres: [0, 1_000]
+  output:
+    firm_fuel_duty_borne: [362.9, 72.2]
+
+- name: Aviation gasoline and aqua methanol in 2027-28, a blended year.
+  # 366 days: 86 to 30 June 2027 and 280 from 1 July 2027.
+  # Avgas (86 x 0.3629 + 280 x 0.3994) / 366 x 1,000 = 143.0414 / 366 x
+  # 1,000 = 390.82. Aqua methanol (86 x 0.0722 + 280 x 0.0826) / 366 x 1,000
+  # = 29.3372 / 366 x 1,000 = 80.16.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    firm_fuel_duty_aviation_gasoline_litres: [1_000, 0]
+    firm_fuel_duty_aqua_methanol_litres: [0, 1_000]
+  output:
+    firm_fuel_duty_borne: [390.82, 80.16]
+
+- name: Rural fuel duty relief on road fuel bought in a relief area.
+  # 1,000 x 52.95p = 529.50, less 400 x 5p = 20.00, gives 509.50.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000]
+    firm_fuel_duty_rural_relief_litres: [400]
+  output:
+    firm_fuel_duty_rural_relief: [20]
+    firm_fuel_duty_borne: [509.5]
+
+- name: Rural relief counts at most the road litres; none without road litres.
+  # Firm 1: min(1,500, 1,000) x 5p = 50.00; 529.50 - 50.00 = 479.50.
+  # Firm 2: 500 relief litres but no road litres, so no relief.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000, 0]
+    firm_fuel_duty_rural_relief_litres: [1_500, 500]
+  output:
+    firm_fuel_duty_rural_relief: [50, 0]
+    firm_fuel_duty_borne: [479.5, 0]
+
+- name: Horticultural and marine voyage red diesel bears no net duty; the reliefs are memo lines.
+  # 400 litres of red diesel bearing duty: 400 x 10.18p = 40.72. 600
+  # horticultural litres and 300 marine voyage litres are kept out of the red
+  # diesel input and bear nothing. Memos: 600 x 10.18p = 61.08 and
+  # 300 x 10.18p = 30.54.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_rebated_gas_oil_litres: [400]
+    firm_fuel_duty_horticultural_relief_litres: [600]
+    firm_fuel_duty_marine_voyage_litres: [300]
+  output:
+    firm_fuel_duty_borne: [40.72]
+    firm_fuel_duty_horticultural_relief: [61.08]
+    firm_fuel_duty_marine_voyages_relief: [30.54]
+
+- name: The red diesel memo lines need no red diesel input, and take nothing off it.
+  # Firm 1: no red diesel bearing duty; 500 marine litres, memo 500 x
+  # 10.18p = 50.90, duty 0. Firm 2: 1,000 red diesel litres, 101.80, and no
+  # relief litres, so both memos are 0.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_rebated_gas_oil_litres: [0, 1_000]
+    firm_fuel_duty_marine_voyage_litres: [500, 0]
+  output:
+    firm_fuel_duty_borne: [0, 101.8]
+    firm_fuel_duty_marine_voyages_relief: [50.9, 0]
+    firm_fuel_duty_horticultural_relief: [0, 0]
+
+- name: Horticultural memo at the blended 2026-27 rebated rate.
+  # Rebated rate (70 x 0.1018 + 295 x 0.0648) / 365 = 26.242 / 365 per
+  # litre; 500 x 26.242 / 365 = 35.95.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_fuel_duty_horticultural_relief_litres: [500]
+  output:
+    firm_fuel_duty_horticultural_relief: [35.95]
+    firm_fuel_duty_borne: [0]
+
+- name: With every new input at its default the duty is as before.
+  # 529.50 + 101.80 + 288.80 + 225.70 = 1,145.80, as in firm_fuel_duty_borne.yaml case 8.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000]
+    firm_rebated_gas_oil_litres: [1_000]
+    firm_lpg_kg: [1_000]
+    firm_natural_gas_kg: [1_000]
+  output:
+    firm_fuel_duty_borne: [1_145.8]
+    firm_fuel_duty_kerosene_rebate: [0]
+    firm_fuel_duty_rural_relief: [0]
+    firm_fuel_duty_horticultural_relief: [0]
+    firm_fuel_duty_marine_voyages_relief: [0]
+
+- name: Negative new inputs count as 0.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000]
+    firm_fuel_duty_rural_relief_litres: [-100]
+    firm_fuel_duty_aviation_gasoline_litres: [-100]
+    firm_fuel_duty_heating_kerosene_litres: [-100]
+  output:
+    firm_fuel_duty_borne: [529.5]
+    firm_fuel_duty_kerosene_rebate: [0]

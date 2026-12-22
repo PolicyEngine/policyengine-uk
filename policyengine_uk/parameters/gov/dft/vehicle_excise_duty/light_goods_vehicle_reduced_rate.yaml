@@ -1,0 +1,23 @@
+description: Vehicle excise duty annual rate for a light goods vehicle (up to 3,500kg) first registered on or after 1 March 2001 that is a pre-2007 or post-2008 lower-emission van or, for licences taken out from 1 April 2025, a pre-2011 electric van. Only firm_vehicle_excise_duty reads it.
+# Each rate applies to licences taken out from 1 April and is read at 30 April.
+# £140 for licences taken out from 1 April 2013 (Finance Act 2013 s.187); the
+# Budget 2026 OOTLAR Annex A shows £140 for 2025-26, 2026-27 and 2027-28.
+# firm_vehicle_excise_duty has no rule before 2023-24.
+values:
+  2013-04-01:
+    value: 140
+    metadata:
+      reference:
+        - title: Finance Act 2013 s.187(4)(b) and (6)
+          href: https://www.legislation.gov.uk/ukpga/2013/29/section/187
+        - title: Budget 2026 OOTLAR Annex A, Vehicle Excise Duty for vans, early Euro 4 and Euro 5 compliant vans and pre-2011 electric vans
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Vehicle excise duty reduced light goods vehicle rate
+  reference:
+    - title: Vehicle Excise and Registration Act 1994 Sch 1 para 1J(b)
+      href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/part/IB
+    - title: DVLA, Other vehicle tax rates, Euro 4 and Euro 5 light goods vehicles (TC36)
+      href: https://www.gov.uk/vehicle-tax-rate-tables/other-vehicle-tax-rates

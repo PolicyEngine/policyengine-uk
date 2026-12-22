@@ -1,0 +1,16 @@
+description: "Whether heat networks rate relief applies in England: 100% (a full relief) for property wholly or mainly used for a heat network supplied from a low-carbon source, from 1 April 2024, on chargeable days before 1 April 2035."
+# 2022-23 and 2023-24 relief was discretionary (section 47) under guidance and
+# is not encoded.
+values:
+  2000-01-01: false
+  2024-04-01: true
+  2035-04-01: false
+metadata:
+  label: Heat networks rate relief in effect, England
+  unit: bool
+  period: year
+  reference:
+    - title: LGFA 1988 Schedule 4ZA paragraphs 5 and 6 (full relief; days before 1 April 2035)
+      href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+    - title: The Non-Domestic Rating (Heat Networks Relief) (England) Regulations 2023 (SI 2023/1247), in force 1 April 2024; reg 2 low-carbon source
+      href: https://www.legislation.gov.uk/uksi/2023/1247/made
