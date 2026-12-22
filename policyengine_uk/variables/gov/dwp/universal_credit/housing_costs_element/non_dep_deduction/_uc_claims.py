@@ -19,6 +19,23 @@ def claim_home(benunit, period):
     return home
 
 
+def tenant_by_share(benunit, period):
+    """Families outside the head's that are tenants by a supplied share alone.
+
+    A positive share is part of the same bill, as in uc_eligible_rent, even if
+    nobody in the family is named on the tenancy. The tenancy lasts through a
+    rent-free period, when the family owes nothing.
+    """
+    person = benunit.members
+    rent_free = ~benunit.any(person.household("rent", period) > 0)
+    return (
+        ~benunit.any(person("is_liable_for_household_rent", period))
+        & ~benunit("benunit_contains_household_head", period)
+        & (benunit("share_of_household_rent", period) > 0)
+        & (benunit("benunit_is_rent_liable", period) | rent_free)
+    )
+
+
 def housing_claims(benunit, period):
     """Which families can claim for the common tenancy, which pay the
     householder, which can claim only for a separate bill, and which are
@@ -29,15 +46,7 @@ def housing_claims(benunit, period):
         "is_child_or_qualifying_young_person_for_universal_credit", period
     )
     named = person("is_liable_for_household_rent", period)
-    # A supplied positive share is part of the same bill, as in
-    # uc_eligible_rent, even if nobody is named on the tenancy.
-    unnamed = (
-        ~benunit.any(named)
-        & ~head_family
-        & (benunit("share_of_household_rent", period) > 0)
-        & benunit("benunit_is_rent_liable", period)
-    )
-    liable = benunit.any(listed & named) | unnamed
+    liable = benunit.any(listed & named) | tenant_by_share(benunit, period)
     claims = (
         benunit("uc_householder_rent_is_allowed", period)
         & benunit("is_uc_eligible", period)
@@ -140,6 +149,7 @@ def counts_in_own_family(benunit, period):
         (
             benunit.any(person("is_liable_for_household_rent", period))
             | benunit("benunit_is_rent_liable", period)
+            | tenant_by_share(benunit, period)
         )
         & benunit("claims_universal_credit", period)
         & benunit("is_uc_eligible", period)

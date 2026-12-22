@@ -1548,3 +1548,37 @@
     benunits:
       a: {LHA_allowed_bedrooms: 1, uc_non_dep_deductions: 0, uc_housing_costs_element: 6_000}
     uc_non_dependant_claim: [0, 0, 0]
+
+- name: Ben stays a joint tenant by his share during a rent-free period
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unflagged
+    households:
+      home: {<<: *home, rent: 0}
+  output:
+    # Paras 1(2), 7, 9(2)(d) and (f). Ben still shares the tenancy, so Ava counts
+    # Noor and not Ben. Ben needs one room.
+    uc_non_dependant_claim: [0, 0, 1]
+    LHA_allowed_bedrooms: [2, 1]
+    uc_non_dep_deductions: [1_158.60, 0]
+    uc_housing_costs_element: [0, 0]
+
+- name: Kit is not related to Ava, and no parent of Kit lives with them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *mother
+      kit: *kit
+    benunits:
+      a: {<<: *a, members: [ava, kit]}
+    households:
+      home: {<<: *home, members: [ava, kit]}
+  output:
+    # Reg 4(2). Kit normally lives with Ava alone, so Ava is responsible even
+    # though they are not related. Para 10 gives two rooms, £905 × 12 = £10,860.
+    LHA_allowed_bedrooms: [2]
+    uc_non_dependant_claim: [0, 0]
+    uc_non_dep_deductions: [0]
+    uc_housing_costs_element: [10_860]
