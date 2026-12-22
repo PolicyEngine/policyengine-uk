@@ -32,6 +32,6 @@ class firm_rd_trade_profit(Variable):
         )
         return where(
             firm("firm_rd_relief_in_ring_fence", period),
-            firm("firm_ring_fence_profits", period),
+            firm("firm_ring_fence_profits_after_reliefs", period),
             ordinary,
         )

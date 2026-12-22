@@ -1,0 +1,27 @@
+description: Multiple of the disposal value of plant and machinery whose whole cost had the super-deduction that a company is charged as a balancing charge, under section 12 of the Finance Act 2021. The factor is 1.3 in a chargeable period that ends before 1 April 2023, and 1 in a period that begins on or after that date.
+values:
+  2015-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Finance Act 2021 s 12(12) (applies only to plant with the super-deduction, for disposals on or after 1 April 2021)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/12
+  2021-04-01:
+    value: 1.3
+    metadata:
+      reference:
+        - title: Finance Act 2021 s 12(6) to (8) (relevant factor 1.3 where the chargeable period ends before 1 April 2023; disposals on or after 1 April 2021)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/12
+  2023-04-01:
+    value: 1
+    metadata:
+      reference:
+        - title: Finance Act 2021 s 12(3) and (6) (no relevant factor for a chargeable period beginning on or after 1 April 2023, so the charge is the relevant proportion of the disposal value)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/12
+metadata:
+  unit: /1
+  period: year
+  label: Super-deduction balancing charge factor
+  reference:
+    - title: Finance Act 2021 s 12
+      href: https://www.legislation.gov.uk/ukpga/2021/26/section/12

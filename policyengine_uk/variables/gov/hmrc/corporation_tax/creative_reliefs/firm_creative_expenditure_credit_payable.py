@@ -31,6 +31,8 @@ class firm_creative_expenditure_credit_payable(Variable):
         main_rate = parameters(period).gov.hmrc.corporation_tax.main_rate
         tax_left = max_(
             firm("corporation_tax_before_credits", period)
+            - firm("firm_community_investment_tax_relief", period)
+            - firm("firm_double_taxation_relief", period)
             - firm("firm_rd_expenditure_credit", period),
             0,
         )

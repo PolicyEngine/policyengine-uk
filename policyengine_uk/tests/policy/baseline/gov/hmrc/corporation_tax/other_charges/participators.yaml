@@ -1,0 +1,30 @@
+# Close company charges on loans and benefits to participators, CTA 2010
+# ss.455 and 464A, at the dividend upper rate for the tax year.
+- name: Case 1, section 455 and 464A charges at 33.75% in 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_loans_to_participators: [100_000, 100_000, 100_000]
+    firm_loans_to_participators_relief: [0, 40_000, 0]
+    firm_benefits_to_participators: [10_000, 0, 10_000]
+  output:
+    # 33.75% x 100,000 = 33,750.
+    # Relief for earlier loans repaid after the due date, supplied as tax:
+    #   33,750 - 40,000 = -6,250 (net repayment in the year).
+    # A sole trader is not liable to corporation tax: 0.
+    firm_loans_to_participators_charge: [33_750, -6_250, 0]
+    # 33.75% x 10,000 = 3,375.
+    firm_benefits_to_participators_charge: [3_375, 0, 0]
+
+- name: Case 2, dividend upper rate rises to 35.75% in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_loans_to_participators: [100_000]
+    firm_benefits_to_participators: [10_000]
+  output:
+    # 35.75% x 100,000 = 35,750; 35.75% x 10,000 = 3,575.
+    firm_loans_to_participators_charge: [35_750]
+    firm_benefits_to_participators_charge: [3_575]

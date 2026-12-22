@@ -13,8 +13,8 @@ class firm_ring_fence_activated_allowance(Variable):
         "fields, plus the activated balance brought forward. Any part above the "
         "adjusted ring fence profits is carried forward, which is not modelled. "
         "Not modelled either: limits field by field, transfers of a share in a "
-        "field, the older field allowances and the onshore and cluster area "
-        "allowances."
+        "field and the older field allowances. The onshore and cluster area "
+        "allowances are firm_ring_fence_onshore_and_cluster_area_allowances."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,0 +1,48 @@
+- name: The levy's decarbonisation allowance is 66% of the spend from 1 November 2024 (Finance Act 2025 s.16).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_epl_profits: [1_000_000, 1_000_000, 1_000_000]
+    firm_epl_decarbonisation_expenditure: [1_000_000, -1, 1_000_000]
+  output:
+    # 66% x 1,000,000; a negative input gives nothing; not a company.
+    firm_epl_decarbonisation_allowance: [660_000, 0, 0]
+
+- name: 80% before 1 November 2024, day-weighted over 2024-25, and 0 before the levy.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_epl_decarbonisation_expenditure: [1_000_000]
+  output:
+    # (214 days x 80% + 151 days x 66%) / 365 = 74.2082%.
+    firm_epl_decarbonisation_allowance: [742_082.19]
+
+- name: 80% for the whole of 2023-24.
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_epl_decarbonisation_expenditure: [1_000_000]
+  output:
+    firm_epl_decarbonisation_allowance: [800_000]
+
+- name: In 2022-23 the whole year's spend gets 80%, as the levy rate already apportions the year.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_epl_decarbonisation_expenditure: [1_000_000]
+  output:
+    # The whole year's spend at 80%: the levy rate does the apportionment.
+    firm_epl_decarbonisation_allowance: [800_000]
+
+- name: Nothing before the levy.
+  period: 2021
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_epl_decarbonisation_expenditure: [1_000_000]
+  output:
+    firm_epl_decarbonisation_allowance: [0]

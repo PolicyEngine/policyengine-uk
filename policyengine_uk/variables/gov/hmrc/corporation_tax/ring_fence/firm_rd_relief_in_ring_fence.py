@@ -25,6 +25,14 @@ class firm_rd_relief_in_ring_fence(Variable):
             "firm_ring_fence_relevant_income",
             "firm_ring_fence_unactivated_allowance_brought_forward",
             "firm_ring_fence_activated_allowance_brought_forward",
+            "firm_ring_fence_decommissioning_expenditure",
+            "firm_ring_fence_plant_expenditure",
+            "firm_ring_fence_onshore_expenditure",
+            "firm_ring_fence_onshore_relevant_income",
+            "firm_ring_fence_onshore_unactivated_allowance_brought_forward",
+            "firm_ring_fence_cluster_area_expenditure",
+            "firm_ring_fence_cluster_area_relevant_income",
+            "firm_ring_fence_cluster_area_unactivated_allowance_brought_forward",
         ]
         supplied = firm("firm_ring_fence_profits_supplied", period)
         for figure in figures:

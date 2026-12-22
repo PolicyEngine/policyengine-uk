@@ -9,7 +9,8 @@ class energy_profits_levy(Variable):
     documentation = (
         "Energy profits levy on a company's levy profits (Energy (Oil and "
         "Gas) Profits Levy Act 2022), supplied as firm_epl_profits after the "
-        "investment and decarbonisation allowances and levy loss relief: "
+        "investment allowance and levy loss relief, less the decarbonisation "
+        "allowance (firm_epl_decarbonisation_allowance): "
         "25% from 26 May 2022, 35% from 1 January 2023 and 38% from 1 "
         "November 2024, to 31 March 2030. The rate is day-weighted over "
         "each financial year from 1 April to 31 March, so a year that "
@@ -32,4 +33,8 @@ class energy_profits_levy(Variable):
 
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.energy_profits_levy
-        return p.rate * max_(firm("firm_epl_profits", period), 0)
+        return p.rate * max_(
+            firm("firm_epl_profits", period)
+            - firm("firm_epl_decarbonisation_allowance", period),
+            0,
+        )

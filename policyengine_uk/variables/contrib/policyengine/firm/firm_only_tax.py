@@ -22,8 +22,15 @@ class firm_only_tax(Variable):
         "unassessed transfer pricing profits, the carbon border adjustment "
         "mechanism, vaping products duty, the economic crime levy, the "
         "immigration skills charge, the statutory gambling levy, the "
-        "horserace betting levy and customs duty, less R&D and creative industry "
-        "tax credits paid out to the firm. Class 1A on termination awards and "
+        "horserace betting levy, customs duty, firm_corporation_tax_other_charges "
+        "and firm_other_hmrc_charges, less R&D, creative industry and land "
+        "remediation tax credits paid out to the firm and repayments from "
+        "carrying back a trading loss or a ring fence decommissioning loss. "
+        "The policyholders' rate tax in firm_corporation_tax_other_charges "
+        "reads the household savings basic rate, but it is charged on a life "
+        "company's policyholder profits, which no household variable holds, "
+        "so a reform to that rate is counted once. "
+        "Class 1A on termination awards and "
         "Class 1B and the PAYE settlement tax have no household-side "
         "counterpart, so they belong here. "
         "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
@@ -93,10 +100,15 @@ class firm_only_tax(Variable):
         "firm_carbon_border_adjustment_mechanism",
         "scottish_air_departure_tax",
         "firm_customs_duty",
+        "firm_corporation_tax_other_charges",
+        "firm_other_hmrc_charges",
     ]
     subtracts = [
         "firm_rdec_excess_payable",
         "firm_rd_payable_credit",
         "firm_creative_expenditure_credit_payable",
         "firm_cultural_payable_credit",
+        "firm_land_remediation_tax_credit",
+        "firm_trading_loss_carry_back_repayment",
+        "firm_ring_fence_decommissioning_repayment",
     ]

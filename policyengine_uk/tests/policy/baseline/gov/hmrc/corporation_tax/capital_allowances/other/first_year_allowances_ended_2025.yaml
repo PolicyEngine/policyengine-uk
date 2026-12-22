@@ -1,0 +1,46 @@
+# 100% first-year allowances on zero-emission goods vehicles (CAA 2001 s.45DA)
+# and gas refuelling station plant (s.45E), for spend to 31 March 2025.
+- name: Case 1, both allowances in 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_capex_zero_emission_goods_vehicles: [120_000, 60_000]
+    firm_capex_gas_refuelling_stations: [80_000, 0]
+  output:
+    # 100% x 120,000 and 100% x 80,000; a sole trader also gets 100%.
+    firm_zero_emission_goods_vehicle_first_year_allowance: [120_000, 60_000]
+    firm_gas_refuelling_station_first_year_allowance: [80_000, 0]
+
+- name: Case 2, both allowances in 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_capex_zero_emission_goods_vehicles: 50_000
+    firm_capex_gas_refuelling_stations: 30_000
+  output:
+    firm_zero_emission_goods_vehicle_first_year_allowance: 50_000
+    firm_gas_refuelling_station_first_year_allowance: 30_000
+
+- name: Case 3, no allowance from 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_capex_zero_emission_goods_vehicles: 120_000
+    firm_capex_gas_refuelling_stations: 80_000
+  output:
+    # Spend from 1 April 2025 gets no first-year allowance under either section.
+    firm_zero_emission_goods_vehicle_first_year_allowance: 0
+    firm_gas_refuelling_station_first_year_allowance: 0
+
+- name: Case 4, unset inputs give nothing.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+  output:
+    firm_zero_emission_goods_vehicle_first_year_allowance: 0
+    firm_gas_refuelling_station_first_year_allowance: 0
+    firm_capital_allowances: 0
