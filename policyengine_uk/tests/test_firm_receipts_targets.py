@@ -99,7 +99,7 @@ LINES = {
         (f"{HMRC}.pillar_two.statistics.forecast.multinational_top_up_tax",),
         ("firm_multinational_top_up_tax",),
         obr_lines=("Pillar 2: Multinational top-up tax",),
-        # First year of payment: about 3.3 years' liability in one year's cash.
+        # First year of payment: about 3.3 times that year's Table 4.6 figure.
         check_years=(2026,),
     ),
     "bank_surcharge": Line(
@@ -367,8 +367,9 @@ def test_domestic_top_up_tax_is_a_target_from_2027():
 
 
 # OBR October 2026 EFO, receipts Table 4.6, £ billion, 2026-27 to 2031-32: the
-# multinational top-up tax part of the onshore corporation tax forecast. Not in
-# the committed fixture, so pinned here by hand.
+# multinational top-up tax part of the onshore corporation tax forecast. The
+# table does not name its basis. Not in the committed fixture, so pinned here by
+# hand.
 MULTINATIONAL_TOP_UP_TAX_TABLE_46_BN = (
     0.3518011598715043,
     0.36396732191006786,
@@ -381,7 +382,7 @@ MULTINATIONAL_TOP_UP_TAX_TABLE_46_BN = (
 
 def test_multinational_top_up_tax_is_a_target_from_2027():
     # 2026-27 is the first year of payment, and its cash is about 3.3 times that
-    # year's liability; each later year's is close to the year before's.
+    # year's Table 4.6 figure; each later year's is close to the year before's.
     line = LINES["multinational_top_up_tax"]
     assert [line.basis_in(year) for year in FORECAST_YEARS] == ["check"] + [
         "target"

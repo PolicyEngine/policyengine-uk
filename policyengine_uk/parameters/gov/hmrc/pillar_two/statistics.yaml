@@ -40,13 +40,13 @@ forecast:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
   multinational_top_up_tax:
     description: OBR forecast of multinational top-up tax receipts, cash, October 2026 EFO.
-    # Compared with firm_multinational_top_up_tax, including the undertaxed
-    # profits rule. Cash receipts lag liability: 2026-27 is the first year of
-    # payment and holds about 3.3 years' liability (Table 4.6 of the same workbook
-    # shows £352 million for 2026-27), so it is a sense check, not a target; from
-    # 2027-28 the line is a target, within about 5% of the year before's Table 4.6
-    # liability. That holds only if the supplied excess profit is net of the safe
-    # harbours and the side-by-side package, which the model does not apply.
+    # Compared with firm_multinational_top_up_tax, including the undertaxed profits
+    # rule. Cash receipts lag liability: 2026-27 is the first year of payment and is
+    # about 3.3 times the Table 4.6 figure for that year (£352 million), so it is a
+    # sense check, not a target. From 2027-28 the line is a target: each year's cash
+    # is within 5% of the year before's Table 4.6 figure. The target holds only if
+    # the supplied excess profit is net of the safe harbours and the side-by-side
+    # package, which the model does not apply.
     values:
       2026-01-01: 1_162_328_182
       2027-01-01: 367_608_824
