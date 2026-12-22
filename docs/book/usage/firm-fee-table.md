@@ -108,6 +108,30 @@ from model year 2026.
 | `scottish_courts.victim_surcharge_band` | Scottish Ministers (Victim Surcharge Fund) | banded | `firm_scottish_court_fined` (tier by `firm_scottish_court_fine`) | Scotland | 25 Nov 2019 | SSI 2019/387 Schedule |
 | `scottish_courts.victim_surcharge_rate` | Scottish Ministers (Victim Surcharge Fund) | rate | `firm_scottish_court_fine`, above £10,000 | Scotland | 25 Nov 2019 | SSI 2019/387 Schedule; 1995 Act s.225(8) |
 | `civil_litigation.fixed_recoverable_costs` | The receiving party in civil proceedings | variable (`firm_fixed_recoverable_costs_paid`) | amount supplied (proceedings in England and Wales) | UK | 1 Oct 2023 | SI 2023/572 r 1(1), Sch 3; PD 45 |
+| `parking_wales.band_1_higher_full` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_1_higher_discounted` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_1_higher_after_charge_certificate` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_1_lower_full` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_1_lower_discounted` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_1_lower_after_charge_certificate` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_higher_full` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_higher_discounted` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_higher_after_charge_certificate` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_lower_full` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_lower_discounted` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_wales.band_2_lower_after_charge_certificate` | The council that issued the notice | flat | input: notices | Wales | 2 Nov 2013 | WSI 2013/1969 Sch |
+| `parking_scotland.dpe_higher_tier_full` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.dpe_higher_tier_discounted` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.dpe_higher_tier_after_charge_certificate` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.dpe_lower_tier_full` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.dpe_lower_tier_discounted` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.dpe_lower_tier_after_charge_certificate` | The council that issued the notice | flat | input: notices | Scotland | 1 Apr 2023 | Transport Scotland PCN maximum levels |
+| `parking_scotland.pavement_full` | The council that issued the notice | flat | input: notices | Scotland | 11 Dec 2023 | SSI 2023/373 reg 2 |
+| `parking_scotland.pavement_discounted` | The council that issued the notice | flat | input: notices | Scotland | 11 Dec 2023 | SSI 2023/373 reg 2 |
+| `parking_scotland.pavement_after_charge_certificate` | The council that issued the notice | flat | input: notices | Scotland | 11 Dec 2023 | SSI 2023/373 reg 2 |
+| `parking_ni.pcn_full` | Department for Infrastructure or the district council that issued the notice | flat | input: notices | Northern Ireland | 30 Oct 2006 | SR 2006/338 regs 2-3; SR 2012/203 |
+| `parking_ni.pcn_discounted` | Department for Infrastructure or the district council that issued the notice | flat | input: notices | Northern Ireland | 30 Oct 2006 | SR 2006/338 regs 2-3; SR 2012/203 |
+| `parking_ni.pcn_after_charge_certificate` | Department for Infrastructure or the district council that issued the notice | flat | input: notices | Northern Ireland | 30 Oct 2006 | SR 2006/338 regs 2-3; SR 2012/203 |
 
 What the rows leave out:
 

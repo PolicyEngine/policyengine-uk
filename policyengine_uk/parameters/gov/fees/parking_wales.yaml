@@ -1,0 +1,407 @@
+description: Penalty charges councils in Wales set for parking and bus lane contraventions under civil enforcement.
+metadata:
+  label: Councils in Wales (civil parking penalties)
+# Traffic Management Act 2004 Sch 9 Pt 3 and the Civil Enforcement of Road
+# Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013
+# (WSI 2013/1969), from 2 November 2013. Each council picks band 1 or band 2;
+# within it, each contravention is higher or lower level (bus lane is always
+# higher). The charge is halved if paid within 14 days (21 for camera
+# notices) and rises by 50% after a charge certificate. The firm supplies its
+# notices by band, level and the stage at which it paid. No later Welsh order
+# is recorded (checked 22 December 2026), so the amounts continue.
+band_1_higher_full:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 higher level, paid full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 higher level, paid at the full charge (after the discount period, before a charge certificate)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 higher level, paid full in force"
+  amount:
+    description: "Wales parking penalty, band 1 higher level, paid full."
+    values:
+      2013-11-02:
+        value: 60
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 higher level, paid full"
+band_1_higher_discounted:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 higher level, paid discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 higher level, paid at the 50% discount for early payment"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 higher level, paid discounted in force"
+  amount:
+    description: "Wales parking penalty, band 1 higher level, paid discounted."
+    values:
+      2013-11-02:
+        value: 30
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 higher level, paid discounted"
+band_1_higher_after_charge_certificate:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 1 (£60 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 higher level, paid after charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 higher level, paid after a charge certificate (full charge plus 50%)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 higher level, paid after charge certificate in force"
+  amount:
+    description: "Wales parking penalty, band 1 higher level, paid after charge certificate."
+    values:
+      2013-11-02:
+        value: 90
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 higher level, paid after charge certificate"
+band_1_lower_full:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 lower level, paid full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 lower level, paid at the full charge (after the discount period, before a charge certificate)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 lower level, paid full in force"
+  amount:
+    description: "Wales parking penalty, band 1 lower level, paid full."
+    values:
+      2013-11-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 lower level, paid full"
+band_1_lower_discounted:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 lower level, paid discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 lower level, paid at the 50% discount for early payment"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 lower level, paid discounted in force"
+  amount:
+    description: "Wales parking penalty, band 1 lower level, paid discounted."
+    values:
+      2013-11-02:
+        value: 20
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 lower level, paid discounted"
+band_1_lower_after_charge_certificate:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 1 (£40 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 1 lower level, paid after charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 1 lower level, paid after a charge certificate (full charge plus 50%)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 1 lower level, paid after charge certificate in force"
+  amount:
+    description: "Wales parking penalty, band 1 lower level, paid after charge certificate."
+    values:
+      2013-11-02:
+        value: 60
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 1 lower level, paid after charge certificate"
+band_2_higher_full:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 higher level, paid full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 higher level, paid at the full charge (after the discount period, before a charge certificate)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 higher level, paid full in force"
+  amount:
+    description: "Wales parking penalty, band 2 higher level, paid full."
+    values:
+      2013-11-02:
+        value: 70
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 higher level, paid full"
+band_2_higher_discounted:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 higher level, paid discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 higher level, paid at the 50% discount for early payment"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 higher level, paid discounted in force"
+  amount:
+    description: "Wales parking penalty, band 2 higher level, paid discounted."
+    values:
+      2013-11-02:
+        value: 35
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 higher level, paid discounted"
+band_2_higher_after_charge_certificate:
+  description: "A penalty charge notice for a higher-level contravention where the council uses band 2 (£70 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 higher level, paid after charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 higher level, paid after a charge certificate (full charge plus 50%)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 higher level, paid after charge certificate in force"
+  amount:
+    description: "Wales parking penalty, band 2 higher level, paid after charge certificate."
+    values:
+      2013-11-02:
+        value: 105
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 higher level, paid after charge certificate"
+band_2_lower_full:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 lower level, paid full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 lower level, paid at the full charge (after the discount period, before a charge certificate)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 lower level, paid full in force"
+  amount:
+    description: "Wales parking penalty, band 2 lower level, paid full."
+    values:
+      2013-11-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 lower level, paid full"
+band_2_lower_discounted:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 lower level, paid discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 lower level, paid at the 50% discount for early payment"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 lower level, paid discounted in force"
+  amount:
+    description: "Wales parking penalty, band 2 lower level, paid discounted."
+    values:
+      2013-11-02:
+        value: 25
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 lower level, paid discounted"
+band_2_lower_after_charge_certificate:
+  description: "A penalty charge notice for a lower-level contravention where the council uses band 2 (£50 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  metadata:
+    label: "Wales parking penalty, band 2 lower level, paid after charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The council that issued the notice
+      nations: WALES
+      units:
+        input:
+          label: "Penalty charge notices in Wales, band 2 lower level, paid after a charge certificate (full charge plus 50%)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Wales parking penalty, band 2 lower level, paid after charge certificate in force"
+  amount:
+    description: "Wales parking penalty, band 2 lower level, paid after charge certificate."
+    values:
+      2013-11-02:
+        value: 75
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969), Schedule"
+              href: https://www.legislation.gov.uk/wsi/2013/1969/made
+    metadata:
+      unit: currency-GBP
+      label: "Wales parking penalty, band 2 lower level, paid after charge certificate"

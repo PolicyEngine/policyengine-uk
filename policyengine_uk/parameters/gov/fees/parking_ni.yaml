@@ -1,0 +1,127 @@
+description: Penalty charges for parking and bus lane contraventions in Northern Ireland.
+metadata:
+  label: Northern Ireland (civil parking and bus lane penalties)
+# Traffic Management (Northern Ireland) Order 2005 art 4(4) and Sch 1, and
+# the Penalty Charges (Prescribed Amounts) Regulations (Northern Ireland) 2006
+# (SR 2006/338): one amount for every contravention, £60 from 30 October 2006
+# and £90 from 4 July 2012 (SR 2012/203); bus lane contraventions, added from
+# 14 January 2015, pay the same. Reg 3 halves it if paid within 14 days and
+# adds 50% after a charge certificate. A draft £300 coach charge (June 2026)
+# has no made instrument (checked 22 December 2026) and is not coded.
+pcn_full:
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the full charge (after the discount period, before a charge certificate). Not deductible for corporation tax."
+  metadata:
+    label: "Northern Ireland parking or bus lane penalty, paid full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Department for Infrastructure or the district council that issued the notice
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parking and bus lane penalty charge notices in Northern Ireland, paid at the full charge (after the discount period, before a charge certificate)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking or bus lane penalty, paid full in force"
+  amount:
+    description: "Northern Ireland parking or bus lane penalty, paid full."
+    values:
+      2006-10-30:
+        value: 60
+        metadata:
+          reference:
+            - title: "Penalty Charges (Prescribed Amounts) Regulations (Northern Ireland) 2006 (SR 2006/338) regs 2 and 3, as made"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/2/made
+      2012-07-04:
+        value: 90
+        metadata:
+          reference:
+            - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking or bus lane penalty, paid full"
+pcn_discounted:
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid at the 50% discount for early payment. Not deductible for corporation tax."
+  metadata:
+    label: "Northern Ireland parking or bus lane penalty, paid discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Department for Infrastructure or the district council that issued the notice
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parking and bus lane penalty charge notices in Northern Ireland, paid at the 50% discount for early payment"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking or bus lane penalty, paid discounted in force"
+  amount:
+    description: "Northern Ireland parking or bus lane penalty, paid discounted."
+    values:
+      2006-10-30:
+        value: 30
+        metadata:
+          reference:
+            - title: "Penalty Charges (Prescribed Amounts) Regulations (Northern Ireland) 2006 (SR 2006/338) regs 2 and 3, as made"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/2/made
+      2012-07-04:
+        value: 45
+        metadata:
+          reference:
+            - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking or bus lane penalty, paid discounted"
+pcn_after_charge_certificate:
+  description: "A penalty charge notice for a parking or bus lane contravention in Northern Ireland (£90 full charge), paid after a charge certificate (full charge plus 50%). Not deductible for corporation tax."
+  metadata:
+    label: "Northern Ireland parking or bus lane penalty, paid after charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: Department for Infrastructure or the district council that issued the notice
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parking and bus lane penalty charge notices in Northern Ireland, paid after a charge certificate (full charge plus 50%)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this penalty charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking or bus lane penalty, paid after charge certificate in force"
+  amount:
+    description: "Northern Ireland parking or bus lane penalty, paid after charge certificate."
+    values:
+      2006-10-30:
+        value: 90
+        metadata:
+          reference:
+            - title: "Penalty Charges (Prescribed Amounts) Regulations (Northern Ireland) 2006 (SR 2006/338) regs 2 and 3, as made"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/2/made
+      2012-07-04:
+        value: 135
+        metadata:
+          reference:
+            - title: "SR 2006/338 regs 2 and 3, as amended by SR 2012/203"
+              href: https://www.legislation.gov.uk/nisr/2006/338/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking or bus lane penalty, paid after charge certificate"
