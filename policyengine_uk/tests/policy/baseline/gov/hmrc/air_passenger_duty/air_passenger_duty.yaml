@@ -74,7 +74,8 @@
 
 # From 2027-28 (Cases 7 and 8) the inputs leave out passengers departing
 # airports in Scotland: Scottish air departure tax, not modelled, is
-# announced to replace air passenger duty there from 1 April 2027.
+# announced to replace air passenger duty there from 1 April 2027, if the
+# Treasury appoint 1 April 2027 (Scotland Act 2016 s.17(7)).
 - name: Case 7, 2027-28 enacted rates in pence.
   period: 2027
   absolute_error_margin: 0.01
