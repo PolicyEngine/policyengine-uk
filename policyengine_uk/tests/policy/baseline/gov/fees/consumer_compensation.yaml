@@ -1,0 +1,71 @@
+# Compensation firms must pay customers under service standards and passenger
+# rights, all in firm_penalties_and_awards with the customer as payee.
+
+- name: Case 1, flight and ferry compensation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__air_passenger_compensation__compensation_up_to_1500km: [10]
+    firm_fee_units__air_passenger_compensation__compensation_over_3500km: [0.5]
+    firm_fee_units__air_passenger_compensation__downgrade_refund_1500_to_3500km: [1_000]
+    firm_fee_units__ferry_passenger_compensation__double_delay: [200]
+  output:
+    # 2,200 + 260 + 500 = 2,960; ferry 50% x 200 = 100.
+    firm_fee_body__air_passenger_compensation: [2_960]
+    firm_fee_body__ferry_passenger_compensation: [100]
+    firm_penalties_and_awards: [3_060]
+
+- name: Case 2, power cut and supplier standards payments in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__electricity_network_standards__normal_restoration_initial_non_domestic: [2]
+    firm_fee_units__electricity_network_standards__normal_restoration_each_further_12h: [3]
+    firm_fee_units__energy_supplier_standards__standard_payment: [5]
+    firm_fee_units__energy_supplier_standards__late_payment: [1]
+  output:
+    # 2 x 195 + 3 x 45 = 525; 5 x 40 + 40 = 240.
+    firm_fee_body__electricity_network_standards: [525]
+    firm_fee_body__energy_supplier_standards: [240]
+
+- name: Case 3, power cut payments are not coded before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__electricity_network_standards__normal_restoration_initial_domestic: [2]
+  output:
+    firm_fee_body__electricity_network_standards: [0]
+
+- name: Case 4, water standards in England, old amounts in 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__water_standards_england__planned_interruption_notice_household: [1]
+    firm_fee_units__water_standards_england__late_payment_supply_household: [1]
+    firm_fee_units__water_standards_england__core_priority_services: [1]
+  output:
+    # 20 + 20 + 0 (new standard from October 2025).
+    firm_fee_body__water_standards_england: [40]
+
+- name: Case 5, water standards in England, new amounts from 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__water_standards_england__planned_interruption_notice_household: [1]
+    firm_fee_units__water_standards_england__late_payment_supply_household: [1]
+    firm_fee_units__water_standards_england__core_priority_services: [1]
+  output:
+    # 50 + 0 (ended July 2025) + 100.
+    firm_fee_body__water_standards_england: [150]
+
+- name: Case 6, Wales water, NIE Networks and amounts supplied.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__water_standards_wales__low_pressure: [2]
+    firm_fee_units__nie_networks_standards__supply_restoration_non_domestic: [1]
+    firm_sewer_flooding_payments: [1_000]
+    firm_motor_finance_redress_paid: [500]
+  output:
+    # 50 + 125 + 1,000 + 500.
+    firm_penalties_and_awards: [1_675]

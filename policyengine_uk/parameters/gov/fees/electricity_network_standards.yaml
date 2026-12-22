@@ -1,0 +1,207 @@
+description: "Payments electricity network operators in Great Britain must make customers when supply is interrupted."
+metadata:
+  label: "Electricity distribution network operators (guaranteed standards)"
+# Electricity (Standards of Performance) Regulations 2015 (SI 2015/699) Sch 2, indexed by
+# CPIH each April: the amounts in force from 1 April 2026 as shown by Ofgem. Earlier
+# indexed amounts are not coded, so earlier years read 0. The 2027 amounts are not yet
+# published, so the 2026 values are carried forward, not a forecast. Per-customer caps
+# (£400, or £2,235 in severe weather) need each customer's hours and are not modelled.
+# Rows cover an operator based anywhere in the UK.
+normal_restoration_initial_domestic:
+  description: "The guaranteed standards payment: normal restoration initial domestic."
+  metadata:
+    label: "Power cut payment, normal restoration initial domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, normal restoration initial domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, normal restoration initial domestic in force"
+  amount:
+    description: "Power cut payment, normal restoration initial domestic."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, normal restoration initial domestic"
+normal_restoration_initial_non_domestic:
+  description: "The guaranteed standards payment: normal restoration initial non domestic."
+  metadata:
+    label: "Power cut payment, normal restoration initial non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, normal restoration initial non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, normal restoration initial non domestic in force"
+  amount:
+    description: "Power cut payment, normal restoration initial non domestic."
+    values:
+      2026-04-01:
+        value: 195
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, normal restoration initial non domestic"
+normal_restoration_each_further_12h:
+  description: "The guaranteed standards payment: normal restoration each further 12h."
+  metadata:
+    label: "Power cut payment, normal restoration each further 12h"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, normal restoration each further 12h"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, normal restoration each further 12h in force"
+  amount:
+    description: "Power cut payment, normal restoration each further 12h."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, normal restoration each further 12h"
+severe_weather_initial:
+  description: "The guaranteed standards payment: severe weather initial."
+  metadata:
+    label: "Power cut payment, severe weather initial"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, severe weather initial"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, severe weather initial in force"
+  amount:
+    description: "Power cut payment, severe weather initial."
+    values:
+      2026-04-01:
+        value: 90
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, severe weather initial"
+severe_weather_each_further_6h:
+  description: "The guaranteed standards payment: severe weather each further 6h."
+  metadata:
+    label: "Power cut payment, severe weather each further 6h"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, severe weather each further 6h"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, severe weather each further 6h in force"
+  amount:
+    description: "Power cut payment, severe weather each further 6h."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, severe weather each further 6h"
+multiple_interruptions:
+  description: "The guaranteed standards payment: multiple interruptions."
+  metadata:
+    label: "Power cut payment, multiple interruptions"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Power cut payments made, multiple interruptions"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Power cut payment, multiple interruptions in force"
+  amount:
+    description: "Power cut payment, multiple interruptions."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Ofgem: Check if you can get a payment for a power cut (links 'Adjustments to the GSOP for 2026', published 13 Mar 2026)"
+              href: https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut
+    metadata:
+      unit: currency-GBP
+      label: "Power cut payment, multiple interruptions"

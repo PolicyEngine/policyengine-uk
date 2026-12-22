@@ -1,0 +1,44 @@
+description: "Redress and compensation a firm pays customers where the amount depends on each customer, so the firm supplies it."
+metadata:
+  label: "Customer redress (amounts supplied)"
+# Sewer flooding payments under SI 2008/594 (England and Wales) depend on each
+# customer's yearly sewerage charge. Motor finance redress has no settled
+# scheme: the FCA said on 15 December 2026 that it will not defend its scheme.
+# Variable rows are not gated by in_force; the dates only record the first model
+# year each amount is used.
+sewer_flooding:
+  description: "Sewer flooding payments the firm made, supplied by the firm (firm_sewer_flooding_payments). This row puts them in firm_penalties_and_awards."
+  metadata:
+    label: "Sewer flooding payments"
+    fee:
+      shape: variable
+      variable: firm_sewer_flooding_payments
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Sewer flooding payments in force"
+motor_finance_redress:
+  description: "Redress the firm paid customers for motor finance commission, supplied by the firm (firm_motor_finance_redress_paid). This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Motor finance redress"
+    fee:
+      shape: variable
+      variable: firm_motor_finance_redress_paid
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Motor finance redress in force"

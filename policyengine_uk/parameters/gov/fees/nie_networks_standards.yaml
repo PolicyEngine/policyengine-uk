@@ -1,0 +1,171 @@
+description: "Payments NIE Networks must make customers in Northern Ireland for failing guaranteed standards."
+metadata:
+  label: "NIE Networks (guaranteed standards)"
+# Amounts as shown by NIE Networks; the page gives no start date, so they are coded from
+# 22 December 2026, the day the page was read, and earlier years read 0. Rows cover the
+# network operator.
+supply_restoration_domestic:
+  description: "The guaranteed standards payment: supply restoration domestic."
+  metadata:
+    label: "NIE Networks payment, supply restoration domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "NIE Networks payments made, supply restoration domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "NIE Networks payment, supply restoration domestic in force"
+  amount:
+    description: "NIE Networks payment, supply restoration domestic."
+    values:
+      2026-12-22:
+        value: 50
+        metadata:
+          reference:
+            - title: "NIE Networks: Customer Standards (guaranteed standards page)"
+              href: https://www.nienetworks.co.uk/help-advice/customer-standards
+    metadata:
+      unit: currency-GBP
+      label: "NIE Networks payment, supply restoration domestic"
+supply_restoration_non_domestic:
+  description: "The guaranteed standards payment: supply restoration non domestic."
+  metadata:
+    label: "NIE Networks payment, supply restoration non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "NIE Networks payments made, supply restoration non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "NIE Networks payment, supply restoration non domestic in force"
+  amount:
+    description: "NIE Networks payment, supply restoration non domestic."
+    values:
+      2026-12-22:
+        value: 125
+        metadata:
+          reference:
+            - title: "NIE Networks: Customer Standards (guaranteed standards page)"
+              href: https://www.nienetworks.co.uk/help-advice/customer-standards
+    metadata:
+      unit: currency-GBP
+      label: "NIE Networks payment, supply restoration non domestic"
+supply_restoration_each_further_12h:
+  description: "The guaranteed standards payment: supply restoration each further 12h."
+  metadata:
+    label: "NIE Networks payment, supply restoration each further 12h"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "NIE Networks payments made, supply restoration each further 12h"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "NIE Networks payment, supply restoration each further 12h in force"
+  amount:
+    description: "NIE Networks payment, supply restoration each further 12h."
+    values:
+      2026-12-22:
+        value: 25
+        metadata:
+          reference:
+            - title: "NIE Networks: Customer Standards (guaranteed standards page)"
+              href: https://www.nienetworks.co.uk/help-advice/customer-standards
+    metadata:
+      unit: currency-GBP
+      label: "NIE Networks payment, supply restoration each further 12h"
+other_standard_failure:
+  description: "The guaranteed standards payment: other standard failure."
+  metadata:
+    label: "NIE Networks payment, other standard failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "NIE Networks payments made, other standard failure"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "NIE Networks payment, other standard failure in force"
+  amount:
+    description: "NIE Networks payment, other standard failure."
+    values:
+      2026-12-22:
+        value: 25
+        metadata:
+          reference:
+            - title: "NIE Networks: Customer Standards (guaranteed standards page)"
+              href: https://www.nienetworks.co.uk/help-advice/customer-standards
+    metadata:
+      unit: currency-GBP
+      label: "NIE Networks payment, other standard failure"
+planned_interruption_notice_non_domestic:
+  description: "The guaranteed standards payment: planned interruption notice non domestic."
+  metadata:
+    label: "NIE Networks payment, planned interruption notice non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "NIE Networks payments made, planned interruption notice non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "NIE Networks payment, planned interruption notice non domestic in force"
+  amount:
+    description: "NIE Networks payment, planned interruption notice non domestic."
+    values:
+      2026-12-22:
+        value: 50
+        metadata:
+          reference:
+            - title: "NIE Networks: Customer Standards (guaranteed standards page)"
+              href: https://www.nienetworks.co.uk/help-advice/customer-standards
+    metadata:
+      unit: currency-GBP
+      label: "NIE Networks payment, planned interruption notice non domestic"
