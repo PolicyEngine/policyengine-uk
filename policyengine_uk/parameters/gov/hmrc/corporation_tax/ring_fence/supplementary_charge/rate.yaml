@@ -1,4 +1,4 @@
-description: Supplementary charge rate on adjusted ring fence profits, used only for the notional tax on a ring fence trade's R&D expenditure credit. The model does not charge the supplementary charge on profits.
+description: Supplementary charge rate on adjusted ring fence profits, which are oil and gas extraction profits before financing costs. It is also part of the notional tax on a ring fence trade's R&D expenditure credit.
 values:
   2015-04-01:
     value: 0.2

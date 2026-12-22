@@ -14,7 +14,7 @@ class firm_patent_box_applicable_rate(Variable):
         "s.11). The small profits test reads augmented profits: taxable "
         "total profits, after Part 5 group relief, carried-forward losses "
         "and Part 5A group relief (CTA 2010 s.4(2), s.18A and s.18L), plus "
-        "exempt distributions. The model follows HMRC's manual (CIRD201020) "
+        "exempt distributions and ring fence profits. The model follows HMRC's manual (CIRD201020) "
         "and takes those profits before the Patent Box deduction, with the "
         "reliefs worked out again against them (a model construction: where "
         "the 50% loss restriction binds, this can differ from adding the "
@@ -46,7 +46,11 @@ class firm_patent_box_applicable_rate(Variable):
             firm, period, parameters, profits
         )
         taxable = max_(profits - group_relief - losses_used - part_5a, 0)
-        augmented = taxable + firm("firm_exempt_distributions", period)
+        augmented = (
+            taxable
+            + firm("firm_exempt_distributions", period)
+            + firm("firm_ring_fence_chargeable_profits", period)
+        )
         small = (augmented <= firm("firm_corporation_tax_lower_limit", period)) & ~firm(
             "firm_small_profits_rate_excluded", period
         )

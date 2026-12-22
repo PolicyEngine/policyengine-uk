@@ -7,7 +7,8 @@ class firm_only_tax(Variable):
         "The part of a firm's tax liability set by rules that only the firm "
         "side models, so that a reform to them reaches households through "
         "firm_tax_incidence without counting a change twice: corporation "
-        "tax, the bank surcharge, the apprenticeship levy, business rates, "
+        "tax, the bank surcharge, the supplementary charge on ring fence "
+        "profits, the apprenticeship levy, business rates, "
         "Class 1A on termination awards, Class 1B, the soft drinks industry "
         "levy, the plastic packaging tax, the residential property developer "
         "tax, the digital services tax and the energy profits levy, less R&D tax credits paid out "
@@ -34,6 +35,7 @@ class firm_only_tax(Variable):
     adds = [
         "corporation_tax",
         "bank_surcharge",
+        "supplementary_charge",
         "apprenticeship_levy",
         "firm_business_rates",
         "firm_termination_award_class_1a_ni",
