@@ -1,0 +1,54 @@
+description: Fees sheriff officers and messengers-at-arms in Scotland charge for acts of diligence, which the debtor pays.
+metadata:
+  label: Sheriff officers (Scotland)
+# Each act is worth a number of units in the table of fees, and each unit
+# has a value: £6.10 from 25 September 2026, £6.22 from 1 April 2027 and
+# £6.35 from 1 April 2028. The firm supplies the units charged to it, after
+# any 20% small claims reduction. Fees before 25 September 2026 fall under
+# earlier Acts of Sederunt that were not read, so earlier years are 0 (not
+# modelled). The row covers a firm based anywhere in the UK.
+fee_units:
+  description: "The value of one unit in the sheriff officers' and messengers-at-arms' table of fees, charged to the firm as debtor."
+  metadata:
+    label: "Sheriff officer fee unit"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The sheriff officer or messenger-at-arms
+      nations: UK
+      units:
+        input:
+          label: "Sheriff officer fee units charged to the firm, after any small claims reduction"
+          unit: unit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-09-25: true
+    metadata:
+      unit: bool
+      label: "Sheriff officer fee unit in force"
+  amount:
+    description: "Sheriff officer fee unit."
+    values:
+      2026-09-25:
+        value: 6.1
+        metadata:
+          reference:
+            - title: "Act of Sederunt (Fees of Messengers-at-Arms and Sheriff Officers) 2026 (SSI 2026/208) para 4(2)"
+              href: https://www.legislation.gov.uk/ssi/2026/208/made
+      2027-04-01:
+        value: 6.22
+        metadata:
+          reference:
+            - title: "Act of Sederunt (Fees of Messengers-at-Arms and Sheriff Officers) 2026 (SSI 2026/208) para 4(2)"
+              href: https://www.legislation.gov.uk/ssi/2026/208/made
+      2028-04-01:
+        value: 6.35
+        metadata:
+          reference:
+            - title: "Act of Sederunt (Fees of Messengers-at-Arms and Sheriff Officers) 2026 (SSI 2026/208) para 4(2)"
+              href: https://www.legislation.gov.uk/ssi/2026/208/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff officer fee unit"

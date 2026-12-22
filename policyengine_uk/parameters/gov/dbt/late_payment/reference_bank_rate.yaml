@@ -1,0 +1,42 @@
+description: The Bank Rate on the reference date that sets statutory late payment interest; 30 June for interest that starts from July to December, 31 December for interest that starts from January to June.
+# SI 2002/1675 art 4 and 5: the rate is Bank Rate on the reference date plus
+# 8%, fixed for the life of the debt. Values are dated at the start of the
+# six months they apply to (Bank Rate on 31 December, for January to June; on
+# 30 June, for July to December). Parameters are read at 30 April, so each
+# model year reads the January to June rate. The rate for January to June
+# 2027 depends on Bank Rate on 31 December 2026, which is not yet known, so
+# the July 2026 value is carried forward, not a forecast. Earlier years are
+# not coded and read 0.
+values:
+  0000-01-01: 0
+  2024-07-01:
+    value: 0.0525
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2024)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2025-01-01:
+    value: 0.0475
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2024)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2025-07-01:
+    value: 0.0425
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2025)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2026-01-01:
+    value: 0.0375
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2025)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+metadata:
+  unit: /1
+  period: year
+  label: Reference Bank Rate for late payment interest
+  reference:
+    - title: Late Payment of Commercial Debts (Rate of Interest) (No. 3) Order 2002 (SI 2002/1675) arts 4 and 5
+      href: https://www.legislation.gov.uk/uksi/2002/1675/article/4

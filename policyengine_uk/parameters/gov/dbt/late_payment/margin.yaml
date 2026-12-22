@@ -1,0 +1,13 @@
+description: Statutory interest on a late commercial debt is this margin above the reference Bank Rate.
+values:
+  0000-01-01: 0
+  2002-08-07:
+    value: 0.08
+    metadata:
+      reference:
+        - title: Late Payment of Commercial Debts (Rate of Interest) (No. 3) Order 2002 (SI 2002/1675) art 4
+          href: https://www.legislation.gov.uk/uksi/2002/1675/article/4
+metadata:
+  unit: /1
+  period: year
+  label: Late payment interest margin over Bank Rate

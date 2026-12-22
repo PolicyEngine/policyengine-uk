@@ -1,0 +1,99 @@
+# Debt rules: late payment interest and fixed sums, judgment interest,
+# enforcement agent and sheriff officer fees, APP fraud reimbursement and the
+# Northern Ireland tenancy deposit penalty, all in firm_penalties_and_awards;
+# the receiving sides are memos in no total.
+
+- name: Case 1, late payment interest and fixed sums paid, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_late_commercial_debt_pound_days_paid: [3_650_000]
+    firm_fee_units__late_commercial_payment__fixed_sum_under_1000: [2]
+    firm_fee_units__late_commercial_payment__fixed_sum_10000_and_over: [1]
+  output:
+    # 3,650,000 x (8% + 3.75%) / 365 = 1,175; fixed sums 2 x 40 + 100 = 180.
+    firm_late_payment_interest_paid: [1_175]
+    firm_penalties_and_awards: [1_355]
+
+- name: Case 2, the reference rate carries forward into 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_late_commercial_debt_pound_days_paid: [365_000]
+  output:
+    # 365,000 x 11.75% / 365 = 117.5.
+    firm_late_payment_interest_paid: [117.5]
+
+- name: Case 3, the receiving side is a memo.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_late_commercial_debt_pound_days_received: [365_000]
+    firm_late_payment_fixed_sum_1000_to_10000_debts_received: [3]
+    firm_judgment_debt_pound_days_received: [365_000]
+  output:
+    firm_late_payment_interest_received: [117.5]
+    # 3 x 70 = 210.
+    firm_late_payment_fixed_sums_received: [210]
+    # 365,000 x 8% / 365 = 80.
+    firm_judgment_interest_received: [80]
+    firm_penalties_and_awards: [0]
+
+- name: Case 4, judgment interest paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_judgment_debt_pound_days_paid: [730_000]
+  output:
+    # 730,000 x 8% / 365 = 160.
+    firm_judgment_interest_paid: [160]
+    firm_penalties_and_awards: [160]
+
+- name: Case 5, enforcement agent fees before and after 1 May 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__enforcement_agents__compliance: [1]
+    firm_fee_units__enforcement_agents__enforcement: [1]
+    firm_fee_units__enforcement_agents__enforcement_percentage: [1_000]
+  output:
+    # Read at 30 April 2026: 75 + 235 + 7.5% x 1,000 = 385.
+    firm_fee_body__enforcement_agents: [385]
+
+- name: Case 6, enforcement agent fees from 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__enforcement_agents__compliance: [1]
+    firm_fee_units__enforcement_agents__high_court_second_enforcement: [1]
+  output:
+    # 79 + 520 = 599.
+    firm_fee_body__enforcement_agents: [599]
+
+- name: Case 7, sheriff officer units, before and after the 2026 Act of Sederunt.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__sheriff_officers__fee_units: [100]
+  output:
+    # 100 x 6.22 = 622.
+    firm_fee_body__sheriff_officers: [622]
+
+- name: Case 8, sheriff officer units in 2025-26 are not modelled.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__sheriff_officers__fee_units: [100]
+  output:
+    firm_fee_body__sheriff_officers: [0]
+
+- name: Case 9, APP fraud reimbursement and the NI deposit penalty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_app_fraud_reimbursement_paid: [5_000]
+    firm_fee_units__ni_private_tenancies__deposit_not_protected: [800]
+  output:
+    # 5,000 + 3 x 800 = 7,400.
+    firm_penalties_and_awards: [7_400]
+    firm_tax: [0]

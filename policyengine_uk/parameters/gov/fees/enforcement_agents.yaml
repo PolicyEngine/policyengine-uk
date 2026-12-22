@@ -1,0 +1,417 @@
+description: Fees enforcement agents in England and Wales add to a debt when they take control of goods, which the debtor pays.
+metadata:
+  label: Enforcement agents (England and Wales)
+# Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), from 6 April
+# 2014, amended from 1 May 2026. Each stage reached adds a fixed fee; the
+# enforcement and sale stages also add 7.5% of the sum to be recovered above
+# a threshold (£1,500 before 1 May 2026 and £1,900 from then; £1,000 and
+# £1,200 for High Court enforcement). Values are read at 30 April, so the 1
+# May 2026 amounts first apply in 2027-28. The firm supplies the cases at
+# each stage and, for the percentage, the part of each debt above the
+# threshold, summed. Rows cover a firm based anywhere in the UK whose goods
+# are taken in England and Wales.
+compliance:
+  description: "The fixed fee for the compliance stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, compliance stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "Debts at the compliance stage, outside the High Court"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, compliance stage in force"
+  amount:
+    description: "Enforcement agent fee, compliance stage."
+    values:
+      2014-04-06:
+        value: 75
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 79
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, compliance stage"
+enforcement:
+  description: "The fixed fee for the enforcement stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, enforcement stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "Debts that reached the enforcement stage, outside the High Court"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, enforcement stage in force"
+  amount:
+    description: "Enforcement agent fee, enforcement stage."
+    values:
+      2014-04-06:
+        value: 235
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, enforcement stage"
+sale:
+  description: "The fixed fee for the sale or disposal stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, sale or disposal stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "Debts that reached the sale or disposal stage, outside the High Court"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, sale or disposal stage in force"
+  amount:
+    description: "Enforcement agent fee, sale or disposal stage."
+    values:
+      2014-04-06:
+        value: 110
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 116
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, sale or disposal stage"
+enforcement_percentage:
+  description: "7.5% of the sum to be recovered above the threshold, added at the enforcement stage."
+  metadata:
+    label: "Enforcement agent percentage fee, enforcement stage"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "Outside the High Court, the part of each debt above the threshold at the enforcement stage, summed"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent percentage fee, enforcement stage in force"
+  rate:
+    description: "Enforcement agent percentage fee, enforcement stage."
+    values:
+      2014-04-06:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+    metadata:
+      unit: /1
+      label: "Enforcement agent percentage fee, enforcement stage"
+sale_percentage:
+  description: "7.5% of the sum to be recovered above the threshold, added at the sale or disposal stage."
+  metadata:
+    label: "Enforcement agent percentage fee, sale or disposal stage"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "Outside the High Court, the part of each debt above the threshold at the sale stage, summed"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent percentage fee, sale or disposal stage in force"
+  rate:
+    description: "Enforcement agent percentage fee, sale or disposal stage."
+    values:
+      2014-04-06:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+    metadata:
+      unit: /1
+      label: "Enforcement agent percentage fee, sale or disposal stage"
+high_court_compliance:
+  description: "The fixed fee for the High Court compliance stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, High Court compliance stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court debts at the compliance stage"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, High Court compliance stage in force"
+  amount:
+    description: "Enforcement agent fee, High Court compliance stage."
+    values:
+      2014-04-06:
+        value: 75
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 79
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, High Court compliance stage"
+high_court_first_enforcement:
+  description: "The fixed fee for the High Court first enforcement stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, High Court first enforcement stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court debts that reached the first enforcement stage"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, High Court first enforcement stage in force"
+  amount:
+    description: "Enforcement agent fee, High Court first enforcement stage."
+    values:
+      2014-04-06:
+        value: 190
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, High Court first enforcement stage"
+high_court_second_enforcement:
+  description: "The fixed fee for the High Court second enforcement stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, High Court second enforcement stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court debts that reached the second enforcement stage"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, High Court second enforcement stage in force"
+  amount:
+    description: "Enforcement agent fee, High Court second enforcement stage."
+    values:
+      2014-04-06:
+        value: 495
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 520
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, High Court second enforcement stage"
+high_court_sale:
+  description: "The fixed fee for the High Court sale or disposal stage, added to the debt the firm owes."
+  metadata:
+    label: "Enforcement agent fee, High Court sale or disposal stage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court debts that reached the sale or disposal stage"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent fee, High Court sale or disposal stage in force"
+  amount:
+    description: "Enforcement agent fee, High Court sale or disposal stage."
+    values:
+      2014-04-06:
+        value: 525
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+      2026-05-01:
+        value: 550
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as amended from 1 May 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Enforcement agent fee, High Court sale or disposal stage"
+high_court_first_enforcement_percentage:
+  description: "7.5% of the sum to be recovered above the threshold, added at the High Court first enforcement stage."
+  metadata:
+    label: "Enforcement agent percentage fee, High Court first enforcement stage"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court, the part of each debt above the threshold at the first enforcement stage, summed"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent percentage fee, High Court first enforcement stage in force"
+  rate:
+    description: "Enforcement agent percentage fee, High Court first enforcement stage."
+    values:
+      2014-04-06:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+    metadata:
+      unit: /1
+      label: "Enforcement agent percentage fee, High Court first enforcement stage"
+high_court_sale_percentage:
+  description: "7.5% of the sum to be recovered above the threshold, added at the High Court sale or disposal stage."
+  metadata:
+    label: "Enforcement agent percentage fee, High Court sale or disposal stage"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The enforcement agent
+      nations: UK
+      units:
+        input:
+          label: "High Court, the part of each debt above the threshold at the sale stage, summed"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2014-04-06: true
+    metadata:
+      unit: bool
+      label: "Enforcement agent percentage fee, High Court sale or disposal stage in force"
+  rate:
+    description: "Enforcement agent percentage fee, High Court sale or disposal stage."
+    values:
+      2014-04-06:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "Taking Control of Goods (Fees) Regulations 2014 (SI 2014/1), Schedule, as at 30 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2014/1/schedule/2026-04-30
+    metadata:
+      unit: /1
+      label: "Enforcement agent percentage fee, High Court sale or disposal stage"
