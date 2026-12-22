@@ -16,7 +16,9 @@ class firm_gift_aid_small_donations_top_up_receipt(Variable):
         "bound there), the shared limit of connected charities (an upper "
         "bound there) and the bar after a Gift Aid penalty. Exchequer "
         "support: a term of firm_exchequer_support_received. It is not "
-        "netted off any tax."
+        "netted off any tax. "
+        "Years before 2015-16, where the model has no UK income tax rates, "
+        "give 0."
     )
     definition_period = YEAR
     unit = GBP
@@ -26,7 +28,10 @@ class firm_gift_aid_small_donations_top_up_receipt(Variable):
     ]
 
     def formula(firm, period, parameters):
-        basic_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+        # The model's UK income tax rates start in 2015-16; earlier years
+        # have no basic rate, so they give 0.
+        rates = parameters(period).gov.hmrc.income_tax.rates.uk.rates
+        basic_rate = rates[0] if len(rates) else 0
         p = parameters(period).gov.hmrc.gift_aid_small_donations
         small = max_(firm("firm_small_donations_received", period), 0)
         gift_aid = max_(firm("firm_gift_aid_donations_received", period), 0)

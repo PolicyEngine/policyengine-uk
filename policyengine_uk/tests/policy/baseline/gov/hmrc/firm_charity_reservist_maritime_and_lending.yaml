@@ -164,3 +164,15 @@
     firm_public_service_income: [3_800]
     firm_exchequer_support_received: [4_400]
     firm_support_received: [4_400]
+
+- name: Case 16, Gift Aid rules give 0 before 2015-16, where the model has no income tax rates, and support totals still compute.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [1_000]
+    firm_small_donations_received: [1_000]
+  output:
+    firm_gift_aid_repayment_received: [0]
+    firm_gift_aid_small_donations_top_up_receipt: [0]
+    firm_exchequer_support_received: [0]
+    firm_support_received: [0]

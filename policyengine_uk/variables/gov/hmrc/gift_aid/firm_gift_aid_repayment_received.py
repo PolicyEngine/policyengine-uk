@@ -16,7 +16,9 @@ class firm_gift_aid_repayment_received(Variable):
         "income, not taken off household income tax and not added to "
         "government spending. Donors' higher rate relief is in the "
         "household model (gift_aid). The repayment follows the tax year of "
-        "the gift; the model uses the firm's year."
+        "the gift; the model uses the firm's year. "
+        "Years before 2015-16, where the model has no UK income tax rates, "
+        "give 0."
     )
     definition_period = YEAR
     unit = GBP
@@ -26,6 +28,9 @@ class firm_gift_aid_repayment_received(Variable):
     ]
 
     def formula(firm, period, parameters):
-        basic_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+        # The model's UK income tax rates start in 2015-16; earlier years
+        # have no basic rate, so they give 0.
+        rates = parameters(period).gov.hmrc.income_tax.rates.uk.rates
+        basic_rate = rates[0] if len(rates) else 0
         donations = max_(firm("firm_gift_aid_donations_received", period), 0)
         return donations * basic_rate / (1 - basic_rate)
