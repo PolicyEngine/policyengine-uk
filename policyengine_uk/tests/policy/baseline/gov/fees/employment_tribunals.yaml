@@ -59,6 +59,15 @@
   output:
     firm_code_uplift: [2_000, 2_500, 1_000, 5_000]
 
+- name: Case 5b, in Northern Ireland a base with no share entered still gets 10%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_code_uplift_award_base: 1_000
+  output:
+    firm_code_uplift: 100
+
 - name: Case 6, union inducement awards and interest on a late award.
   period: 2027
   absolute_error_margin: 0.01

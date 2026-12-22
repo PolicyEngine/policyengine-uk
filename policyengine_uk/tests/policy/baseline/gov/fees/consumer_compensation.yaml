@@ -69,3 +69,14 @@
   output:
     # 50 + 125 + 1,000 + 500.
     firm_penalties_and_awards: [1_675]
+
+- name: Case 7, late water standards payments in England, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__water_standards_england__late_supply_or_internal_flooding_payment_non_household: 1
+    firm_fee_units__water_standards_england__late_other_payment_non_household: 1
+    firm_fee_units__water_standards_england__late_payment_household: 1
+  output:
+    # 100 + 40 + 40 = 180.
+    firm_fee_body__water_standards_england: 180

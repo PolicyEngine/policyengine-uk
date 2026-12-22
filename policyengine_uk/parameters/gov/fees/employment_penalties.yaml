@@ -24,7 +24,7 @@ minimum_wage:
 unpaid_tribunal_award:
   description: "Computed by firm_unpaid_tribunal_award_penalty. This row puts it in firm_penalties_and_awards."
   metadata:
-    label: "Penalty for an unpaid tribunal award"
+    label: "Penalty for an unpaid tribunal award, Great Britain"
     fee:
       shape: variable
       variable: firm_unpaid_tribunal_award_penalty
@@ -38,4 +38,4 @@ unpaid_tribunal_award:
       2016-04-06: true
     metadata:
       unit: bool
-      label: "Penalty for an unpaid tribunal award in force"
+      label: "Penalty for an unpaid tribunal award, Great Britain in force"

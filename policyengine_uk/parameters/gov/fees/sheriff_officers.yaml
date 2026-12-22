@@ -5,8 +5,7 @@ metadata:
 # has a value: £6.10 from 25 September 2026, £6.22 from 1 April 2027 and
 # £6.35 from 1 April 2028. The firm supplies the units charged to it, after
 # any 20% small claims reduction. Fees before 25 September 2026 fall under
-# earlier Acts of Sederunt that were not read, so earlier years are 0 (not
-# modelled). The row covers a firm based anywhere in the UK.
+# earlier Acts of Sederunt, which are not coded, so earlier years are 0. The row covers a firm based anywhere in the UK.
 fee_units:
   description: "The value of one unit in the sheriff officers' and messengers-at-arms' table of fees, charged to the firm as debtor."
   metadata:

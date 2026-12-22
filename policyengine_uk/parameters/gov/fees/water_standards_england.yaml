@@ -374,10 +374,10 @@ low_pressure_per_occasion:
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), low pressure per occasion"
-failed_automatic_payment_household:
-  description: "The further payment when a guaranteed standards payment to a household customer is made late (reg 17J(5) as substituted by SI 2025/662)."
+late_payment_household:
+  description: "The further £40 when any guaranteed standards payment to a household customer is made late (regs 17J(5)(b) and 17JA(2) as substituted or inserted by SI 2025/662)."
   metadata:
-    label: "Water standards payment (England), failed automatic payment household"
+    label: "Water standards payment (England), late payment, household"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -385,7 +385,7 @@ failed_automatic_payment_household:
       nations: UK
       units:
         input:
-          label: "Payments made in England, failed automatic payment household"
+          label: "Late guaranteed standards payments to household customers in England"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -394,9 +394,9 @@ failed_automatic_payment_household:
       2025-07-02: true
     metadata:
       unit: bool
-      label: "Water standards payment (England), failed automatic payment household in force"
+      label: "Water standards payment (England), late payment, household in force"
   amount:
-    description: "Water standards payment (England), failed automatic payment household."
+    description: "Water standards payment (England), late payment, household."
     values:
       2025-07-02:
         value: 40
@@ -404,13 +404,15 @@ failed_automatic_payment_household:
           reference:
             - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
               href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+            - title: "SI 2025/662 reg 14, substituting reg 17J and inserting reg 17JA: £40"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
     metadata:
       unit: currency-GBP
-      label: "Water standards payment (England), failed automatic payment household"
-failed_automatic_payment_non_household:
-  description: "The further payment when a supply interruption or flooding payment to a non-household customer is made late (reg 17J(5)(a) as substituted by SI 2025/662)."
+      label: "Water standards payment (England), late payment, household"
+late_supply_or_internal_flooding_payment_non_household:
+  description: "The further £100 when a payment to a non-household customer for a supply interruption (regs 17E and 17F) or internal sewer flooding (reg 17H) is made late (reg 17J(5)(a) as substituted by SI 2025/662)."
   metadata:
-    label: "Water standards payment (England), late supply or flooding payment, non-household"
+    label: "Water standards payment (England), late supply or internal flooding payment, non-household"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -418,7 +420,7 @@ failed_automatic_payment_non_household:
       nations: UK
       units:
         input:
-          label: "Late supply interruption or flooding payments to non-household customers in England"
+          label: "Late supply interruption or internal sewer flooding payments to non-household customers in England"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -427,21 +429,21 @@ failed_automatic_payment_non_household:
       2025-07-02: true
     metadata:
       unit: bool
-      label: "Water standards payment (England), late supply or flooding payment, non-household in force"
+      label: "Water standards payment (England), late supply or internal flooding payment, non-household in force"
   amount:
-    description: "Water standards payment (England), late supply or flooding payment, non-household."
+    description: "Water standards payment (England), late supply or internal flooding payment, non-household."
     values:
       2025-07-02:
         value: 100
         metadata:
           reference:
-            - title: "SI 2025/662 reg 14, substituting reg 17J: £100 for a late supply interruption or flooding payment to a non-domestic customer"
+            - title: "SI 2025/662 reg 14, substituting reg 17J: £100 for a late supply interruption or internal sewer flooding payment to a non-domestic customer"
               href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
     metadata:
       unit: currency-GBP
-      label: "Water standards payment (England), late supply or flooding payment, non-household"
-failed_automatic_payment_non_household_other:
-  description: "The further payment when any other guaranteed standards payment to a non-household customer (an appointment or complaint payment, for example) is made late (reg 17J(5)(b) as substituted by SI 2025/662)."
+      label: "Water standards payment (England), late supply or internal flooding payment, non-household"
+late_other_payment_non_household:
+  description: "The further £40 when any other payment to a non-household customer is made late: an appointment, complaint, low pressure or external sewer flooding payment (regs 17J(5)(b) and 17JA(2) as substituted or inserted by SI 2025/662)."
   metadata:
     label: "Water standards payment (England), other late payment, non-household"
     fee:
@@ -451,7 +453,7 @@ failed_automatic_payment_non_household_other:
       nations: UK
       units:
         input:
-          label: "Other late guaranteed standards payments to non-household customers in England"
+          label: "Other late guaranteed standards payments to non-household customers in England, including external sewer flooding"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -468,7 +470,7 @@ failed_automatic_payment_non_household_other:
         value: 40
         metadata:
           reference:
-            - title: "SI 2025/662 reg 14, substituting reg 17J: £40 in any other case"
+            - title: "SI 2025/662 reg 14, substituting reg 17J and inserting reg 17JA: £40 in any other case, and for a late external flooding payment"
               href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
     metadata:
       unit: currency-GBP

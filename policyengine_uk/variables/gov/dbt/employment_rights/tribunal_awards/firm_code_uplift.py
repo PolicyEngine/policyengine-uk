@@ -13,7 +13,13 @@ class firm_code_uplift(Variable):
         "Order 2003 art 17, 10% to 50%). Formula: firm_code_uplift_award_base "
         "times firm_code_uplift_share, limited to the range for the firm's "
         "region. The awards themselves are not in this variable. Paid to the "
-        "employee, a term of firm_penalties_and_awards."
+        "employee, a term of firm_penalties_and_awards. In Northern Ireland "
+        "the result is at least 10% of the base, including when "
+        "firm_code_uplift_share is left at 0. Not modelled: art 17(4), under "
+        "which a tribunal may increase an award by less than 10%, or not at "
+        "all, in exceptional circumstances. Leave such awards out of "
+        "firm_code_uplift_award_base; the result then omits any smaller "
+        "increase. The range follows the firm's region, not the tribunal's."
     )
     definition_period = YEAR
     unit = GBP

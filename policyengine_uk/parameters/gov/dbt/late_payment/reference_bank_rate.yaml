@@ -5,7 +5,9 @@ description: The Bank Rate on the reference date that sets statutory late paymen
 # 30 June, for July to December). Parameters are read at 30 April, so each
 # model year reads the January to June rate. The rate for January to June
 # 2027 depends on Bank Rate on 31 December 2026, which is not yet known, so
-# the July 2026 value is carried forward, not a forecast. The Order applies
+# the 2026 value (3.75%, Bank Rate on both 31 December 2025 and 30 June
+# 2026) is carried forward, not a forecast. The model applies the January to
+# June rate to the whole year. The Order applies
 # to interest from 7 August 2002, so values start with the July 2002 period.
 values:
   0000-01-01: 0
@@ -296,6 +298,12 @@ values:
     metadata:
       reference:
         - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2025)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2026-07-01:
+    value: 0.0375
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2026)
           href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
 metadata:
   unit: /1

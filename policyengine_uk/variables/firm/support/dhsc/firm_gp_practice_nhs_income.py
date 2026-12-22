@@ -9,7 +9,7 @@ class firm_gp_practice_nhs_income(Variable):
         "An amount supplied, not a computed rule: NHS income the firm "
         "received in the year as a general practice in England under a GMS, "
         "PMS or APMS contract. The national global sum is set in a document "
-        "not checked here, and practice income needs more than six inputs, "
+        "not verified, and practice income needs more than six inputs, "
         "so the firm supplies the amount. Revenue for a service sold to the "
         "state, not support: a term of the firm_public_service_income memo, "
         "which is in no total. Defaults to 0."
