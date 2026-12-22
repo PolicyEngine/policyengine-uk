@@ -1,0 +1,124 @@
+# Penalties for late tax, late filing, pensions duties, emissions, parking,
+# vehicle removal, tobacco sales and illegal renting.
+
+- name: Case 1, HMRC penalties and interest in 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__rti_late_filing_10_to_49: [3]
+    firm_fee_units__hmrc_penalties__paye_late_payment_defaults_4_to_6: [10_000]
+    firm_fee_units__hmrc_penalties__ct_return_late_within_3_months: [1]
+    firm_fee_units__hmrc_penalties__vat_late_payment_day_15: [10_000]
+    firm_fee_units__hmrc_penalties__vat_late_payment_daily: [1_000]
+    firm_fee_units__hmrc_penalties__late_payment_interest: [10_000]
+  output:
+    # 3 x 200 + 2% x 10,000 + 100 + 3% x 10,000 + 10% x 1,000 + 8.5% x 10,000
+    # = 600 + 200 + 100 + 300 + 100 + 850 = 2,150.
+    firm_fee_body__hmrc_penalties: [2_150]
+    firm_penalties_and_awards: [2_150]
+
+- name: Case 2, company tax return penalties doubled from April 2026; interest at 7.75%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ct_return_late_within_3_months: [1]
+    firm_fee_units__hmrc_penalties__ct_return_late_third_over_3_months: [1]
+    firm_fee_units__hmrc_penalties__ct_return_tax_geared: [5_000]
+    firm_fee_units__hmrc_penalties__late_payment_interest: [10_000]
+    firm_fee_units__hmrc_penalties__senior_accounting_officer: [1]
+  output:
+    # 200 + 2,000 + 500 + 775 + 5,000 = 8,475.
+    firm_fee_body__hmrc_penalties: [8_475]
+
+- name: Case 3, interest at 8% from November 2026 carries forward to 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__late_payment_interest: [10_000]
+    firm_fee_units__hmrc_penalties__ct_instalment_interest: [10_000]
+  output:
+    firm_fee_body__hmrc_penalties: [1_450]
+
+- name: Case 4, automatic enrolment, Companies House and UK ETS penalties.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pensions_regulator__fixed_penalty: [1]
+    firm_fee_units__pensions_regulator__escalating_5_to_49: [10]
+    firm_fee_units__companies_house_late_filing__private_1_to_3_months: [2]
+    firm_fee_units__uk_ets_penalties__excess_emissions: [100]
+  output:
+    firm_fee_body__pensions_regulator: [5_400]
+    firm_fee_body__companies_house_late_filing: [750]
+    # 100 x 128.88.
+    firm_fee_body__uk_ets_penalties: [12_888]
+    firm_penalties_and_awards: [19_038]
+
+- name: Case 5, UK ETS penalty at the 2025 deadline, none before.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__excess_emissions: [100]
+  output:
+    firm_fee_body__uk_ets_penalties: [12_477]
+
+- name: Case 6, parking in England and London, and the victim surcharge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__parking_england__band_2_higher_full: [2]
+    firm_fee_units__parking_england__band_1_lower_discounted: [1]
+    firm_fee_units__parking_london__band_a_higher_full: [1]
+    firm_fee_units__parking_london__tfl_red_route_discounted: [1]
+    firm_fee_units__victim_surcharge_england_wales__fine_rate: [4_000]
+    firm_fee_units__victim_surcharge_england_wales__fine_cap: [1]
+  output:
+    firm_fee_body__parking_england: [160]
+    firm_fee_body__parking_london: [240]
+    # 40% x 4,000 + 2,000.
+    firm_fee_body__victim_surcharge_england_wales: [3_600]
+
+- name: Case 7, removed vehicles count as statutory fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__removed_vehicles__police_removal_on_road_upright_undamaged_le_3_5t: [1]
+    firm_fee_units__removed_vehicles__police_storage_per_day_le_3_5t: [3]
+    firm_fee_units__removed_vehicles__london_release_from_pound: [1]
+  output:
+    # 192 + 3 x 26 + 280 = 550.
+    firm_fee_body__removed_vehicles: [550]
+    # Plus the £50 confirmation statement every company pays by default.
+    firm_statutory_fees: [600]
+    firm_penalties_and_awards: [0]
+
+- name: Case 8, tobacco penalties in 2026-27, before the England and Wales regime.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__england_wales_full: [1]
+    firm_fee_units__tobacco_vape_penalties__scotland_full: [1]
+    firm_fee_units__tobacco_vape_penalties__scotland_repeat_increment: [2]
+    firm_fee_units__tobacco_vape_penalties__scotland_sections_5_and_7: [1]
+    firm_fee_units__tobacco_vape_penalties__ni_underage_and_proxy_sales: [1]
+  output:
+    # 0 + 200 + 400 + 50 + 250 = 900.
+    firm_fee_body__tobacco_vape_penalties: [900]
+
+- name: Case 9, tobacco penalties in 2027-28; the Scottish section 5 and 7 penalty has ended.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__england_wales_early: [2]
+    firm_fee_units__tobacco_vape_penalties__scotland_sections_5_and_7: [1]
+  output:
+    firm_fee_body__tobacco_vape_penalties: [200]
+
+- name: Case 10, right to rent penalties.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__right_to_rent__occupier_first_breach_fast_payment: [1]
+    firm_fee_units__right_to_rent__lodger_repeat_breach: [1]
+  output:
+    firm_fee_body__right_to_rent: [17_000]

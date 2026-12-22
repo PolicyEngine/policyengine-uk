@@ -1,0 +1,107 @@
+description: "The victim surcharge courts in England and Wales order an offender to pay, here a fined company."
+metadata:
+  label: "Courts in England and Wales (victim surcharge)"
+# Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696) Schedule, for offences
+# from 16 June 2022: 40% of the fine, rounded and capped at £2,000, so a fine above
+# £5,000 gives the cap. The rate row applies to fines of £5,000 or less and the flat row
+# counts fines above it. Rounding to the pound is not modelled. Earlier regimes are not
+# coded. Rows cover an offender based anywhere in the UK.
+fine_rate:
+  description: "40% of a fine of £5,000 or less."
+  metadata:
+    label: "Victim surcharge on fines of £5,000 or less"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: His Majesty's Courts and Tribunals Service
+      nations: UK
+      units:
+        input:
+          label: "Fines of £5,000 or less imposed on the firm for offences from 16 June 2022, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2022-06-16: true
+    metadata:
+      unit: bool
+      label: "Victim surcharge on fines of £5,000 or less in force"
+  rate:
+    description: "Victim surcharge on fines of £5,000 or less."
+    values:
+      2022-06-16:
+        value: 0.4
+        metadata:
+          reference:
+            - title: "Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584)"
+              href: https://www.legislation.gov.uk/uksi/2012/1696/schedule
+    metadata:
+      unit: /1
+      label: "Victim surcharge on fines of £5,000 or less"
+fine_cap:
+  description: "The £2,000 cap, for each fine above £5,000."
+  metadata:
+    label: "Victim surcharge on fines above £5,000"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: His Majesty's Courts and Tribunals Service
+      nations: UK
+      units:
+        input:
+          label: "Fines above £5,000 imposed on the firm for offences from 16 June 2022"
+          unit: fine
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-06-16: true
+    metadata:
+      unit: bool
+      label: "Victim surcharge on fines above £5,000 in force"
+  amount:
+    description: "Victim surcharge on fines above £5,000."
+    values:
+      2022-06-16:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584)"
+              href: https://www.legislation.gov.uk/uksi/2012/1696/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Victim surcharge on fines above £5,000"
+conditional_discharge:
+  description: "The surcharge on a conditional discharge."
+  metadata:
+    label: "Victim surcharge on a conditional discharge"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: His Majesty's Courts and Tribunals Service
+      nations: UK
+      units:
+        input:
+          label: "Conditional discharges ordered against the firm for offences from 16 June 2022"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-06-16: true
+    metadata:
+      unit: bool
+      label: "Victim surcharge on a conditional discharge in force"
+  amount:
+    description: "Victim surcharge on a conditional discharge."
+    values:
+      2022-06-16:
+        value: 26
+        metadata:
+          reference:
+            - title: "Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584)"
+              href: https://www.legislation.gov.uk/uksi/2012/1696/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Victim surcharge on a conditional discharge"
