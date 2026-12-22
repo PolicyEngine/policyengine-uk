@@ -546,24 +546,3 @@ non_material_change:
           href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees/changes-to-energy-infrastructure-planning-application-fees-consultation-document-accessible-webpage
         - title: "DESNZ, changes to energy infrastructure planning application fees (outcome: changes in 2027-28)"
           href: https://www.gov.uk/government/consultations/changes-to-energy-infrastructure-planning-application-fees
-eu_ets_allowances_ni:
-  description: "EU ETS allowance cost (Northern Ireland electricity generators), supplied by the firm (firm_eu_ets_allowance_cost_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
-  metadata:
-    label: "EU ETS allowance cost (Northern Ireland electricity generators)"
-    fee:
-      shape: variable
-      variable: firm_eu_ets_allowance_cost_paid
-      total: firm_statutory_levies
-      payee: "Department for Energy Security and Net Zero"
-      nations: NORTHERN_IRELAND
-  in_force:
-    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
-    values:
-      2000-01-01: false
-      2021-01-01: true
-    metadata:
-      unit: bool
-      label: "EU ETS allowance cost (Northern Ireland electricity generators) in force"
-      reference:
-        - title: "DESNZ annual report and accounts 2025 to 2026, trust statement"
-          href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/trust-statement

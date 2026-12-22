@@ -368,7 +368,7 @@ part_b_late_payment:
     label: "Part B permit late payment fee"
     fee:
       shape: flat
-      total: firm_statutory_fees
+      total: firm_penalties_and_awards
       payee: "Councils"
       nations: ENGLAND
       units:

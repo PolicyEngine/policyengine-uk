@@ -3,7 +3,7 @@ metadata:
   label: "Food Standards Agency in Northern Ireland"
 # The hourly rates and the Annex C discount ladder are parameters at
 # gov.fsa.northern_ireland.meat_controls; the formula is
-# firm_ni_meat_controls_charge (Fable ruling on file 10, section 6).
+# firm_ni_meat_controls_charge (the published discount ladder on core hours).
 meat_official_controls:
   description: "Official controls charge in Northern Ireland meat establishments: core hours times the Annex A hourly rate, less the Annex C discount on yearly hours, plus any charge the firm supplies (firm_ni_meat_controls_charge). This row puts it in firm_statutory_fees."
   metadata:

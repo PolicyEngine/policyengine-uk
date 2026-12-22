@@ -1,4 +1,7 @@
 description: VPAG headline payment percentage charged on a scheme member's eligible net sales of newer medicines to the NHS.
+# The scheme ends on 31 December 2028. Later years carry the last value forward
+# (carried forward, not a forecast): no successor scheme is published, and
+# sales outside a voluntary scheme fall under the statutory scheme.
 # VPAG scheme years are calendar years and the rate is set each December for
 # the year ahead; each value is dated 1 January of its scheme year, so model
 # year 2026 reads the 2026 rate. The 2024 value is the rate for April to

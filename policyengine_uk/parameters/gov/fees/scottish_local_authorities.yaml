@@ -691,7 +691,7 @@ landlord_late_fee:
     label: "Landlord registration late application fee"
     fee:
       shape: flat
-      total: firm_statutory_fees
+      total: firm_penalties_and_awards
       payee: "Scottish local authority"
       nations: SCOTLAND
       units:

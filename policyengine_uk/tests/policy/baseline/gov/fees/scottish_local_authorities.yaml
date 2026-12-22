@@ -485,6 +485,8 @@
   output:
     # 3 x 170 = 510.
     firm_fee__scottish_local_authorities__landlord_late_fee: [510]
+    # A late application follows a missed deadline, so it is a penalty.
+    firm_penalties_and_awards: [510]
 
 - name: Case 53, Landlord registration late application fee, nothing before 1 Apr 2026.
   period: 2025

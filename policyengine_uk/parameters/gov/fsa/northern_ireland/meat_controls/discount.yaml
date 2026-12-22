@@ -9,7 +9,7 @@ poultry:
     rate_unit: /1
     label: NI meat controls discount, poultry slaughterhouses
     reference:
-      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+      - title: FSA, Charges guide for Northern Ireland 2026-27, Annex A page 31 and Annex C page 34
         href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
       - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
         href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises
@@ -38,7 +38,7 @@ red_meat_and_game:
     rate_unit: /1
     label: NI meat controls discount, red meat slaughterhouses and game handling establishments
     reference:
-      - title: FSA, Charges guide for Northern Ireland 2026-27 (downloaded with Vahid's yes, folder 10), Annex A page 31 and Annex C page 34
+      - title: FSA, Charges guide for Northern Ireland 2026-27, Annex A page 31 and Annex C page 34
         href: https://assets.publishing.service.gov.uk/media/6a181d7759fb7a60f827f436/Charges_guide_for_Northern_Ireland__2026-27.pdf
       - title: GOV.UK, Charges for controls in meat premises (updated 14 December 2026; lists the Northern Ireland 2026-27 guide)
         href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises

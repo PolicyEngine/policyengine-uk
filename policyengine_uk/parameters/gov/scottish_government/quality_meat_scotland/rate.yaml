@@ -1,7 +1,7 @@
 description: "Quality Meat Scotland levy rates per head as published by QMS for 1 April 2026 to 31 March 2027, carried forward."
 # QMS rates for 1 April 2026 to 31 March 2027, read on QMS's levy rates page.
 # Earlier rates were lower and were not read; back-filled with the first rate
-# read (Fable ruling, council and board rates), so years before 2026 are
+# read, so years before 2026 are
 # overstated. The formula caps each rate at the maximum in force: the
 # back-filled sheep (£0.69, £0.23) and pig (£1.17, £0.28) rates exceed the
 # maxima in force before 22 December 2023 (£0.60, £0.20, £1.075, £0.275), so

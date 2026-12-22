@@ -1,8 +1,7 @@
 description: "Charges the Civil Aviation Authority makes under its schemes of charges."
 metadata:
   label: "Civil Aviation Authority"
-# Five rate rows from the 2026/27 schemes (Fable rulings of 22 December, section 8 and batch 2
-# item 4), ATOL renewal fees and the orbital operator fee; everything else is one supplied
+# Five rate rows from the 2026/27 schemes, ATOL renewal fees and the orbital operator fee; everything else is one supplied
 # amount. Pence are converted to pounds per unit. Carried forward, not a forecast.
 air_operator_passenger_km:
   description: "The CAA variable air operator licensing charge of 0.85 pence per 1,000 passenger-kilometres flown under the licence (£0.0000085 a passenger-kilometre), charged monthly to the licence holder (scheme 453 para 2.2, Table 2 column (1)). Flights exempted under para 2.3 are left out. Scheme of charges commencing 1 April 2026; the 2027-28 proposals (CAP3324, +6.1%) are a consultation, so these carry forward, not a forecast."

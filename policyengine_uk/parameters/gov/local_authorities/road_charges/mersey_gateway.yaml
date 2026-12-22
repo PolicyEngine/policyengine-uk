@@ -2,7 +2,7 @@ description: Mersey Gateway and Silver Jubilee Bridge toll per crossing for an u
 metadata:
   label: Mersey Gateway and Silver Jubilee Bridge tolls
 # Read in Merseyflow's "Toll charge and scheme detail changed on 1 April 2025"
-# (downloaded with Vahid's yes, folder 48; the table is an image, read from a
+# (the table is an image, read from a
 # rendered page), linked from https://www.merseyflow.co.uk/toll-charges. Tolls
 # rose 20% from 1 April 2025, the first change since the Mersey Gateway Bridge
 # opened in October 2017. Merseyflow reviews tolls once every three years, so

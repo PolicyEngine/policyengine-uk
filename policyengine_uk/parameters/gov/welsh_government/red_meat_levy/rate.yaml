@@ -1,7 +1,7 @@
 description: "Welsh red meat levy rates per head as published by Hybu Cig Cymru from 1 April 2026, carried forward."
 # HCC rates from 1 April 2026, read on HCC's page. Earlier rates were lower
-# and were not read; back-filled with the first rate read (Fable ruling,
-# council and board rates), from 1 April 2012 when Sch 2 came into force, so
+# and were not read; back-filled with the first rate read,
+# from 1 April 2012 when Sch 2 came into force, so
 # years before 2026 are overstated. The maxima have not changed since 2012
 # and every back-filled rate is within them, so the cap never cuts it. HCC says rises follow CPIH; no uplift
 # is applied: the 2026-27 rates carry forward flat until a new rate is

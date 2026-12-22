@@ -2,7 +2,7 @@ description: "Offshore wind option fees and seabed rents, and aquaculture rents,
 metadata:
   label: "Crown Estate Scotland"
 # Aquaculture rents are lease terms, not law; salmon 1% to December 2025 and 1.5% from
-# January 2026 (Fable batch 2 ruling), carried forward, not a forecast. Wind payments are
+# January 2026, carried forward, not a forecast. Wind payments are
 # contract amounts supplied by the firm.
 offshore_wind_option_fees:
   description: "Crown Estate Scotland offshore wind option fees (ScotWind and INTOG), supplied by the firm (firm_crown_estate_scotland_option_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
@@ -51,7 +51,7 @@ offshore_wind_seabed_rents:
         - title: "Crown Estate Scotland, FOI 382 ScotWind revenue"
           href: https://www.crownestatescotland.com/news/foi-382scotwind-revenue
 salmon_production_rent:
-  description: "Crown Estate Scotland salmon farm production rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release (Fable batch 2 ruling); the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
+  description: "Crown Estate Scotland salmon farm production rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release; the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
   metadata:
     label: "Crown Estate Scotland salmon farm production rent"
     fee:
@@ -112,7 +112,7 @@ salmon_production_rent:
         - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
           href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
 trout_production_rent:
-  description: "Crown Estate Scotland marine trout production rent, 50% of the salmon rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release (Fable batch 2 ruling); the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
+  description: "Crown Estate Scotland marine trout production rent, 50% of the salmon rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release; the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
   metadata:
     label: "Crown Estate Scotland marine trout farm production rent"
     fee:

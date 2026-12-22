@@ -233,6 +233,8 @@
   output:
     # 3 x 52 = 156.
     firm_fee__councils__part_b_late_payment: [156]
+    # A late payment follows a missed deadline, so it is a penalty.
+    firm_penalties_and_awards: [156]
 
 - name: Case 26, Part B permit late payment fee, nothing before 1 Apr 2026.
   period: 2025

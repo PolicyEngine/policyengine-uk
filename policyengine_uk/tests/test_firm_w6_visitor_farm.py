@@ -474,8 +474,7 @@ def test_parameters_match_the_sources(year):
 
 # First model year read at source: AHDB's page gives the rates it replaced in
 # April 2024 (coded from 1 April 2008); QMS and HCC rates were first read for
-# 2026-27, and earlier years back-fill them (Fable ruling, council and board
-# rates).
+# 2026-27, and earlier years back-fill them.
 FIRST_READ = {
     "firm_ahdb_beef_and_lamb_levy": 2008,
     "firm_ahdb_pork_levy": 2008,

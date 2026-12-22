@@ -28,7 +28,7 @@ class firm_qms_levy(Variable):
         "6(4)); it is coded from the body's own page. QMS's rates for 1 April "
         "2026 to 31 March 2027 (https://qmscotland.co.uk/about-qms/levy-rates); "
         "earlier rates were lower and were not read; back-filled with the first "
-        "rate read (Fable ruling, council and board rates). Rates: cattle "
+        "rate read. Rates: cattle "
         "producer £4.82; cattle slaughterer or exporter £1.50; calves producer "
         "£0.07; calves slaughterer or exporter £0.08; sheep producer £0.69; "
         "sheep slaughterer or exporter £0.23; pigs producer £1.17; pigs "

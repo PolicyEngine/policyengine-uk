@@ -29,7 +29,7 @@ class firm_ahdb_cereals_and_oilseeds_levy(Variable):
         "for 2025/26, linked from https://ahdb.org.uk/levy-information); "
         "carried forward, no 2026/27 schedule found. Before April 2024 the "
         "page's previous rates apply, back-filled from 1 April 2008 (their "
-        "start date was not read; Fable ruling, council and board rates). "
+        "start date was not read). "
         "Rates: cereal grower 58p; cereal buyer 4.8p; cereal processor feed "
         "5.8p; cereal processor other 12p; oilseed grower 94p. Legal maxima: "
         "cereal grower 60p; cereal buyer 5p; cereal processor feed 6p; cereal "
