@@ -526,7 +526,13 @@ Two memos sit in no total. One is the costs a firm receives, `firm_fixed_recover
 
 The receiving sides of payments between firms are memos in no total, computed from the paying rows' own rates: late payment interest and fixed sums, judgment interest, basic loss payments, and business tenancy and agricultural disturbance compensation. Occupier's loss payments received are an amount supplied. A test checks that none of them is in `firm_penalties_and_awards`, `firm_support_received` or `firm_public_service_income`.
 
-A few rules are documented rather than coded: paid time off for antenatal care and union duties (already in the paybill), the apprenticeship co-investment share (a price for training), the drinks deposit handling fee (revenue from a sale), gas network standards (amounts only in network files), and refunds of a customer's own money.
+Some rules are documented rather than coded:
+
+- **Counted elsewhere or not a firm's.** Paid time off for antenatal care and union duties is the employee's wage, already in the paybill. The Warm Home Discount is a rebate to households that suppliers recover from domestic bills only, so it is not support to a firm; [Energy bill levies](#energy-bill-levies) notes it.
+- **Prices, not charges.** Compulsory employers' liability and motor insurance premiums are market prices (insurance premium tax on them is already counted). Bereavement damages and whiplash tariff awards are paid by insurers, so the firm's cost is its premium. Card interchange fee caps limit a price. The apprenticeship co-investment share is a price for training paid to a provider.
+- **Not a cost or not support.** The prescribed part kept for unsecured creditors in insolvency ranks creditors and costs the firm nothing more. Refunds for cancelled package holidays and distance sales return the customer's own money. The drinks deposit handling fee is revenue from a sale.
+- **Help in kind.** Skills Bootcamps, the Flexible Workforce Development Fund, Help to Grow: Management, Scottish Modern Apprenticeship contributions and the Welsh Flexible Skills Programme pay or subsidise a training provider, or are discretionary.
+- **No usable published amount.** The ApprenticeshipsNI incentive and gas network guaranteed standards are published only in files not read here. The Fair Work Agency penalty for statutory sick pay and holiday pay is not yet in force.
 
 ## Receipts to compare with
 
