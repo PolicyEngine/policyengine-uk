@@ -13,8 +13,9 @@ class firm_ni_public_service_obligation_borne(Variable):
         "(firm_electricity_kwh) times "
         "gov.uregni.public_service_obligation.rate. Northern Ireland only: 0 "
         "elsewhere. The rate can be negative, a refund, and is not floored, "
-        "so this can be negative. Modelled from 2027-28 only: earlier years "
-        "lack a published half-year rate in the sources read."
+        "so this can be negative. Modelled from 2027-28 only: each earlier "
+        "year has a half-year whose rate was not read. One rate is applied to "
+        "all customers: the schedule by tariff was not read."
     )
     definition_period = YEAR
     unit = GBP

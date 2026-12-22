@@ -3,9 +3,11 @@ description: The Secretary of State sets this levy per megawatt hour of electric
 # reg. 23(7)(a). The regulation sets rates from 2023 (£0.0025 per MWh for
 # 2023-24 and £0.0028 from 2024-25), but the levy is payable only from the
 # first operational cost period, which starts when the first revenue
-# collection contract is signed (reg. 2); that was late in 2025-26, on a date
-# not read on an official page. So the model starts in 2026-27, the first
-# whole year of collection, and states a zero before then. Rates are set to
+# collection contract is signed (reg. 2); that date was not read on an official
+# page. DESNZ's 2025-26 accounts show nuclear RAB income in that year and none
+# in 2024-25. So the model starts in 2026-27, the first year taken to be a
+# whole year of collection. The 0 for 2025-26 means not modelled: the
+# regulation sets £0.0028 per MWh for that year. Rates are set to
 # 2028-29; later years carry the 2028-29 rate forward, as the regulation does.
 values:
   0000-01-01: 0

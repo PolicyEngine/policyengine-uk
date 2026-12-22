@@ -4,7 +4,8 @@ description: The National Energy System Operator charges this tariff per megawat
 # electricity they supply in Great Britain, gross of export from 1 April 2023
 # (Energy Act 2004 s.184; National Grid ESO's transmission licence conditions
 # C20 to C23 for 2023-24 and 2024-25, the Electricity System Operator Licence
-# condition F8 from 2025-26). It has no EII or BICS exemption; only
+# condition F8 from 2025-26). NESO's letters name no exemption and the EII and BICS
+# instruments do not amend it, so the model applies none; only
 # interconnector users' units are left out. Each tariff runs from 1 April. The scheme is
 # older, but the model starts in 2023-24, the first statement read. 2025-26 is
 # the tariff NESO's letter calls a forecast. 2027-28 and later years carry the

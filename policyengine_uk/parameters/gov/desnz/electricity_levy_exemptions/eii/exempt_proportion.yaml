@@ -1,9 +1,9 @@
 description: The Secretary of State sets this share of the electricity on an energy-intensive industries certificate that is excluded from electricity levies under the energy-intensive industries exemption program.
 # Electricity Supplier Obligations (Amendment & Excluded Electricity)
 # Regulations 2015 reg. 11(2) put EII excluded electricity at 0.85 of the
-# certified electricity; SI 2024/419 reg. 6(3) omitted that factor in England,
+# electricity used in the specified activity; SI 2024/419 reg. 6(3) omitted that factor in England,
 # Wales and Scotland from 1 April 2024 (the British Industry Supercharger), so
-# all the certified electricity is excluded. Which levies the exclusion
+# all of that electricity is excluded. Which levies the exclusion
 # applies to, and from when, is under in_effect.
 values:
   0000-01-01: 0.85

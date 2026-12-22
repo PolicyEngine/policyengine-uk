@@ -2,8 +2,9 @@ description: The Secretary of State sets this levy per gas meter point per day u
 # Green Gas Support Scheme Regulations 2021 reg. 39: a rate in pence per meter
 # point per day for each scheme year, 1 April to 31 March, published by 31
 # December before the year; read at 30 April. Stored here in pounds: 0.122p is
-# £0.00122. The levy started on 30 November 2021, but the 2021-22 and 2022-23
-# rates were seen only in a search snippet and an unopened file, so the model
+# £0.00122. The levy started on 30 November 2021, but no rate for 2021-22 or
+# 2022-23 was read on an official page (Ofgem's 2022-23 schedule, which was
+# read, is a payment timetable with no rate), so the model
 # starts in 2023-24 and states a zero before then. The 2027-28 rate had not
 # been published on 22 December 2026, so 2027-28 and later years carry the
 # 2026-27 rate forward; that is not a forecast, and the rate has moved as

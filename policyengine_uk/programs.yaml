@@ -622,7 +622,7 @@ programs:
     variable: firm_aahedc_charge_borne
     parameter_prefix: gov.desnz.aahedc
     verified_start_year: 2023
-    notes: Firm-level charge borne in electricity bills at NESO's tariff on all electricity supplied, with no exemptions; a term of firm_borne_tax through firm_energy_levies_borne. 2027-28 carries the 2026-27 tariff forward. Not in household_tax or gov_tax.
+    notes: Firm-level charge borne in electricity bills at NESO's tariff on all electricity supplied, with no exemption applied; a term of firm_borne_tax through firm_energy_levies_borne. 2027-28 carries the 2026-27 tariff forward. Not in household_tax or gov_tax.
 
   - id: ni_public_service_obligation
     name: Northern Ireland public service obligation

@@ -5,7 +5,7 @@ metadata:
 # Outturn only, read by no rule. Each figure is what the whole scheme raised
 # or cost, from households and firms together, so summed firm levies can at
 # most reach it: a ceiling, not a target. Dates are the first calendar year of
-# each fiscal year (2024-01-01 = 2024-25); Feed-in Tariffs scheme years run
+# each fiscal year (2024-01-01 = 2024-25), except under `ons_national_tax_list`, where 2024-01-01 is calendar 2024; Feed-in Tariffs scheme years run
 # from 1 April to 31 March.
 cfd_supplier_obligation_income:
   description: Low Carbon Contracts Company income from the Contracts for Difference supplier obligation levy.
@@ -80,7 +80,7 @@ nuclear_rab_income:
     unit: currency-GBP
     label: Nuclear regulated asset base supplier obligation income
 fit_scheme_value:
-  description: Value of the Feed-in Tariffs scheme in the scheme year, generation and export together.
+  description: Total value of the Feed-in Tariffs scheme in the scheme year, as Ofgem's annual report gives it.
   # 2023-24 and 2024-25 are "almost" these figures in the source.
   values:
     2020-01-01:
@@ -154,8 +154,10 @@ ons_national_tax_list:
   description: Energy levies the ONS counts as taxes in the national tax list, paid by households and firms together.
   # Calendar years, not fiscal years: 2024-01-01 is calendar 2024. ONS
   # classifies each as a tax (D214A, or D29F for the Green Gas Levy). The
-  # Capacity Market, the nuclear RAB levies, the operational costs levies and
-  # the AAHEDC charge have no line of their own (Hydro-benefit is 0).
+  # list has a Hydro-benefit line (the AAHEDC scheme), which is 0 from 2022 to
+  # 2025 and is not stored here. It has no line for the Capacity Market, the
+  # nuclear RAB levies, the operational costs levies, the EII Support Levy or
+  # the Northern Ireland public service obligation.
   renewables_obligation:
     description: Renewable energy obligations in the ONS national tax list, calendar year.
     values:

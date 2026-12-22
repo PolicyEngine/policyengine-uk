@@ -13,8 +13,9 @@ class firm_aahedc_charge_borne(Variable):
         "buys: its megawatt hours (firm_electricity_kwh) times "
         "gov.desnz.aahedc.tariff. Licensed suppliers pay it to the National "
         "Energy System Operator on all the electricity they supply in Great "
-        "Britain, and the firm bears it through its bill. No EII or BICS "
-        "exemption applies. Great Britain only: 0 in Northern Ireland. The "
+        "Britain, and the firm bears it through its bill. NESO's letters "
+        "name no exemption and the EII and BICS instruments do not amend this "
+        "charge, so the model applies none. Great Britain only: 0 in Northern Ireland. The "
         "model starts in 2023-24."
     )
     definition_period = YEAR
