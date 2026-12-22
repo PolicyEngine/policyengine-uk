@@ -1,0 +1,23 @@
+description: The UK charges insurance premium tax at this higher rate on premiums received under the contracts listed in Part II of Schedule 6A to the Finance Act 1994.
+# Applies to premiums an insurer receives on or after its date.
+# `fiscal_year_blend` day-weights the rate across each fiscal year (6 April to
+# 5 April), as for the standard rate.
+values:
+  2011-01-04:
+    value: 0.2
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2010, section 4(1)(a) and (2) (premiums received on or after 4 January 2011)
+          href: https://www.legislation.gov.uk/ukpga/2010/31/section/4/enacted
+metadata:
+  unit: /1
+  period: year
+  label: Insurance premium tax higher rate
+  fiscal_year_blend: true
+  reference:
+    - title: Finance Act 1994, section 51(2)(a)
+      href: https://www.legislation.gov.uk/ukpga/1994/9/section/51
+    - title: Finance Act 1994, section 51A (premiums liable at the higher rate)
+      href: https://www.legislation.gov.uk/ukpga/1994/9/section/51A
+    - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (20% in 2026-27 and 2027-28)
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances

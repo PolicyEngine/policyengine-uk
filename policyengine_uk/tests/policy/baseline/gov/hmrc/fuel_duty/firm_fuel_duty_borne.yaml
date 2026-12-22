@@ -1,0 +1,92 @@
+# Fuel duty borne by firms through the price of their fuel (Hydrocarbon Oil
+# Duties Act 1979 ss.6, 8 and 11). Rates are day-weighted over the fiscal
+# year from 6 April.
+- name: Case 1, road petrol and diesel in 2025-26 at 52.95p.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [529.5]
+
+- name: Case 2, road petrol and diesel in 2027-28, a blended year.
+  # 6 April to 5 April 2028 is 366 days: 86 days at 52.95p (to 30 June 2027),
+  # 275 at 60.59p (1 July 2027 to 31 March 2028) and 5 at 63.21p (from
+  # 1 April 2028). (86 x 0.5295 + 275 x 0.6059 + 5 x 0.6321) / 366 x 1,000
+  # = 215.32 / 366 x 1,000 = 588.31.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    firm_petrol_diesel_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [588.31]
+
+- name: Case 3, red diesel in 2025-26 at 10.18p.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_rebated_gas_oil_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [101.8]
+
+- name: Case 4, red diesel in 2026-27, cut to 6.48p from 15 June 2026.
+  # 365 days: 70 at 10.18p (6 April to 14 June) and 295 at 6.48p.
+  # (70 x 0.1018 + 295 x 0.0648) / 365 x 1,000 = 26.242 / 365 x 1,000.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_rebated_gas_oil_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [71.9]
+
+- name: Case 5, red diesel in 2027-28, 11.65p from 1 July 2027.
+  # 366 days: 86 at 6.48p, 275 at 11.65p (1 July 2027 to 31 March 2028) and
+  # 5 at 12.15p (from 1 April 2028).
+  # (86 x 0.0648 + 275 x 0.1165 + 5 x 0.1215) / 366 x 1,000
+  # = 38.2178 / 366 x 1,000.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    firm_rebated_gas_oil_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [104.42]
+
+- name: Case 6, red diesel in 2028-29 rises with RPI from 1 April 2028.
+  # 365 days: 360 at 12.15p (11.65p x 1.043) and 5 at 12.52p (from 1 April
+  # 2029). (360 x 0.1215 + 5 x 0.1252) / 365 x 1,000 = 44.366 / 365 x 1,000.
+  absolute_error_margin: 0.01
+  period: 2028
+  input:
+    firm_rebated_gas_oil_litres: [1_000]
+  output:
+    firm_fuel_duty_borne: [121.55]
+
+- name: Case 7, road fuel LPG and natural gas in 2025-26.
+  # 1,000 kg x 28.88p and 1,000 kg x 22.57p.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_lpg_kg: [1_000, 0]
+    firm_natural_gas_kg: [0, 1_000]
+  output:
+    firm_fuel_duty_borne: [288.8, 225.7]
+
+- name: Case 8, every fuel together, and negative inputs count as 0.
+  # 529.50 + 101.80 + 288.80 + 225.70 = 1,145.80.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    firm_petrol_diesel_litres: [1_000, -1_000]
+    firm_rebated_gas_oil_litres: [1_000, -1_000]
+    firm_lpg_kg: [1_000, -1_000]
+    firm_natural_gas_kg: [1_000, -1_000]
+  output:
+    firm_fuel_duty_borne: [1_145.8, 0]
+
+- name: Case 9, no fuel, no duty.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_petrol_diesel_litres: [0]
+  output:
+    firm_fuel_duty_borne: [0]

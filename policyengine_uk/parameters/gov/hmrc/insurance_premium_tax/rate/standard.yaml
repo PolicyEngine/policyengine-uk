@@ -1,0 +1,39 @@
+description: The UK charges insurance premium tax at this standard rate on premiums received under taxable insurance contracts that are not liable at the higher rate.
+# Each value applies to premiums an insurer receives on or after its date.
+# `fiscal_year_blend` day-weights the rates across each fiscal year (6 April
+# to 5 April), since a firm's premiums are paid through the year.
+values:
+  2011-01-04:
+    value: 0.06
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2010, section 4(1)(b) and (2) (premiums received on or after 4 January 2011)
+          href: https://www.legislation.gov.uk/ukpga/2010/31/section/4/enacted
+  2015-11-01:
+    value: 0.095
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2015, section 47 (premiums received on or after 1 November 2015)
+          href: https://www.legislation.gov.uk/ukpga/2015/33/section/47/enacted
+  2016-10-01:
+    value: 0.1
+    metadata:
+      reference:
+        - title: Finance Act 2016, section 141 (premiums received on or after 1 October 2016)
+          href: https://www.legislation.gov.uk/ukpga/2016/24/section/141/enacted
+  2017-06-01:
+    value: 0.12
+    metadata:
+      reference:
+        - title: Finance Act 2017, section 17 (premiums received on or after 1 June 2017)
+          href: https://www.legislation.gov.uk/ukpga/2017/10/section/17/enacted
+metadata:
+  unit: /1
+  period: year
+  label: Insurance premium tax standard rate
+  fiscal_year_blend: true
+  reference:
+    - title: Finance Act 1994, section 51(2)(b)
+      href: https://www.legislation.gov.uk/ukpga/1994/9/section/51
+    - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (12% in 2026-27 and 2027-28)
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
