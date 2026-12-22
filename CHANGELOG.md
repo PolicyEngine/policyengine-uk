@@ -1,3 +1,10 @@
+## [3.12.0] - 2026-12-22
+
+### Added
+
+- Added annualised main residence SDLT using the purchase probability and first-time buyer share.
+
+
 ## [3.11.1] - 2026-12-21
 
 ### Changed
