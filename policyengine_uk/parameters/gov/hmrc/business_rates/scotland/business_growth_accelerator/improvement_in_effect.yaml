@@ -1,0 +1,22 @@
+description: "Whether Scotland's Business Growth Accelerator improved-property relief applies: rates are worked out on rateable value less the increase from the improvement for 12 months. Regulations 10 to 10C each cover one year, 2023-24 to 2026-27; 2027-28 is announced in the Scottish Budget 2027-28 and not yet law; later years are not encoded."
+# The Scottish Budget 2027-28 adds 65% relief in the second year and 35% in the
+# third for improvements made on or after 1 April 2026; that is not encoded.
+values:
+  2000-01-01: false
+  2023-04-01: true
+  2027-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2 (100% relief on the value of improvements for one year continues and is extended; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+  2028-04-01: false
+metadata:
+  label: Scotland Business Growth Accelerator improved-property relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: SSI 2022/49 regs 9 to 11 (regs 10, 10A, 10B and 10C for 2023-24 to 2026-27)
+      href: https://www.legislation.gov.uk/ssi/2022/49/data.htm
+    - title: Local government finance circular 7/2026, Annex A, Business growth accelerator (BGA) relief
+      href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

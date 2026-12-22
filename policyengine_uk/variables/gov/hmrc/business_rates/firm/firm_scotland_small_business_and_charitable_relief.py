@@ -14,7 +14,7 @@ class firm_scotland_small_business_and_charitable_relief(Variable):
     documentation = (
         "The Small Business Bonus Scheme and charitable rates relief the firm "
         "would get on Scottish rules, the larger of the two on each property. "
-        "firm_business_rates_reliefs_before_special_tax_site uses it where "
+        "firm_business_rates_main_reliefs uses it where "
         "the firm's bill follows Scottish rules. Both are mandatory reliefs "
         "with no time limit, so a Scottish freeport or investment zone site "
         "gets no site relief on a property where either applies. From "

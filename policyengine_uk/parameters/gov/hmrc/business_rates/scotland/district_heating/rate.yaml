@@ -1,0 +1,40 @@
+description: Scotland reduces non-domestic rates on property used wholly or mainly for a district heating network by this share, by network class (firm_scotland_district_heating_class).
+# 50% to 31 March 2032; 90% from 1 April 2024 to 31 March 2027 where at
+# least 80% of the network's thermal energy comes from renewable sources.
+# Encoded from 2024-25; whether the 50% rate ran in earlier years was not
+# checked.
+NONE:
+  values:
+    2000-01-01: 0
+  metadata:
+    label: Scotland district heating relief rate, not a district heating network
+    unit: /1
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, District heating relief
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+DISTRICT_HEATING:
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.5
+    2032-04-01: 0
+  metadata:
+    label: Scotland district heating relief rate, district heating network
+    unit: /1
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, District heating relief (50% until 31 March 2032)
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+RENEWABLE_DISTRICT_HEATING:
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.9
+    2027-04-01: 0.5
+    2032-04-01: 0
+  metadata:
+    label: Scotland district heating relief rate, network with at least 80% renewable heat
+    unit: /1
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, District heating relief (90% from 1 April 2024 until 31 March 2027; 50% until 31 March 2032)
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

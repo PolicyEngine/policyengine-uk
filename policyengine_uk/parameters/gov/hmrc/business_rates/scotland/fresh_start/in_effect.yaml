@@ -1,0 +1,23 @@
+description: "Whether Fresh Start relief (newly re-occupied property relief) applies in Scotland: no rates for up to 12 months after a property empty for at least six months is re-occupied. 2026-27 is in SSI 2026/68; 2027-28 is announced in the Scottish Budget 2027-28 and not yet law; earlier years and 2028-29 onwards are not encoded."
+# The Scottish Budget 2027-28 also adds 65% relief in the second year and 35%
+# in the third for property re-occupied on or after 1 April 2026; that is not
+# encoded.
+values:
+  2000-01-01: false
+  2026-04-01: true
+  2027-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2 (Fresh Start keeps 100% for up to 12 months and is extended; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+  2028-04-01: false
+metadata:
+  label: Scotland Fresh Start relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2026 (SSI 2026/68) reg 7
+      href: https://www.legislation.gov.uk/ssi/2026/68/made
+    - title: Local government finance circular 7/2026, Annex A, Fresh start relief (100% for up to 12 months; 2026-27 only)
+      href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
