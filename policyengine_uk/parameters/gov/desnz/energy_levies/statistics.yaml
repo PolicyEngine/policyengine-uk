@@ -1,0 +1,206 @@
+description: Energy bill levy statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule. Each figure is what the whole scheme raised
+# or cost, from households and firms together, so summed firm levies can at
+# most reach it: a ceiling, not a target. Dates are the first calendar year of
+# each fiscal year (2024-01-01 = 2024-25); Feed-in Tariffs scheme years run
+# from 1 April to 31 March.
+cfd_supplier_obligation_income:
+  description: Low Carbon Contracts Company income from the Contracts for Difference supplier obligation levy.
+  values:
+    2022-01-01:
+      value: 16_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2023 to 2024, financial statements, note 6.1 (2022-23 comparative, £16 million)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2023-to-2024/financial-statements
+    2023-01-01:
+      value: 1_864_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2023 to 2024, financial statements, note 6.1 (£1,864 million)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2023-to-2024/financial-statements
+    2024-01-01:
+      value: 2_198_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2024 to 2025, financial statements, note 6.1 (£2,198m)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2024-to-2025/financial-statements
+    2025-01-01:
+      value: 2_924_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2025 to 2026, financial statements, note 5.1 (£2,924m)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/financial-statements
+  metadata:
+    unit: currency-GBP
+    label: Contracts for Difference supplier obligation levy income
+capacity_market_supplier_income:
+  description: Electricity Settlements Company income from Capacity Market suppliers.
+  values:
+    2022-01-01:
+      value: 686_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2023 to 2024, financial statements, note 6.1 (2022-23 comparative, £686 million)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2023-to-2024/financial-statements
+    2023-01-01:
+      value: 1_031_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2023 to 2024, financial statements, note 6.1 (£1,031 million)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2023-to-2024/financial-statements
+    2024-01-01:
+      value: 1_254_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2024 to 2025, financial statements, note 6.1 (£1,254m)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2024-to-2025/financial-statements
+    2025-01-01:
+      value: 1_620_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2025 to 2026, financial statements, note 5.1 (£1,620m)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/financial-statements
+  metadata:
+    unit: currency-GBP
+    label: Capacity Market supplier income
+nuclear_rab_income:
+  description: Low Carbon Contracts Company income from the nuclear regulated asset base supplier obligation.
+  values:
+    2025-01-01:
+      value: 361_000_000
+      metadata:
+        reference:
+          - title: DESNZ annual report and accounts 2025 to 2026, financial statements, note 5.1 (RAB income of £361m)
+            href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/financial-statements
+  metadata:
+    unit: currency-GBP
+    label: Nuclear regulated asset base supplier obligation income
+fit_scheme_value:
+  description: Value of the Feed-in Tariffs scheme in the scheme year, generation and export together.
+  # 2023-24 and 2024-25 are "almost" these figures in the source.
+  values:
+    2020-01-01:
+      value: 1_760_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariff (FIT) annual report 2020-21
+            href: https://www.ofgem.gov.uk/transparency-document/feed-tariff-fit-annual-report-2020-21
+    2021-01-01:
+      value: 1_570_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariff (FIT) annual report 2021-22
+            href: https://www.ofgem.gov.uk/publications/feed-tariff-fit-annual-report-2021-22
+    2022-01-01:
+      value: 1_730_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariffs (FIT) annual report 2022-23
+            href: https://www.ofgem.gov.uk/publications/feed-tariffs-fit-annual-report-2022-23
+    2023-01-01:
+      value: 1_860_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariffs annual report, scheme year 14 (April 2023 to March 2024)
+            href: https://www.ofgem.gov.uk/publications/feed-tariffs-annual-report-scheme-year-14-april-2023-march-2024
+    2024-01-01:
+      value: 1_840_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariffs annual report, scheme year 15 (April 2024 to March 2025)
+            href: https://www.ofgem.gov.uk/transparency-document/feed-tariffs-annual-report-scheme-year-15-april-2024-march-2025
+  metadata:
+    unit: currency-GBP
+    label: Feed-in Tariffs scheme value
+fit_payments:
+  description: Feed-in Tariffs generation and export payments in the scheme year.
+  # "Just over" this figure in the source.
+  values:
+    2025-01-01:
+      value: 2_080_000_000
+      metadata:
+        reference:
+          - title: Ofgem, Feed-in Tariffs annual report, scheme year 16 (April 2025 to March 2026)
+            href: https://www.ofgem.gov.uk/transparency-document/feed-tariffs-annual-report-scheme-year-16-april-2025-march-2026
+  metadata:
+    unit: currency-GBP
+    label: Feed-in Tariffs payments
+obr_environmental_levies:
+  description: Environmental levies in current receipts, from the OBR's October 2026 Economic and fiscal outlook.
+  # 2025-26 is outturn; 2026-27 to 2031-32 are the OBR's forecast. The line
+  # covers levies paid by households and firms together; the OBR says most of
+  # the receipts are directly offset in spending, and expects the Sizewell C
+  # RAB levy to add about £1.1bn to them by 2031-32 (EFO para. 4.47). Which
+  # schemes it holds was not read from a by-scheme table.
+  values:
+    2025-01-01: 13_700_000_000
+    2026-01-01: 14_300_000_000
+    2027-01-01: 13_700_000_000
+    2028-01-01: 16_100_000_000
+    2029-01-01: 16_000_000_000
+    2030-01-01: 16_200_000_000
+    2031-01-01: 16_000_000_000
+  metadata:
+    unit: currency-GBP
+    label: OBR environmental levies receipts
+    reference:
+      - title: OBR, Economic and fiscal outlook, October 2026, Table A.5 (current receipts), environmental levies
+        href: https://assets.publishing.service.gov.uk/media/6ae4a7a9ec36e258a1998484/economic-and-fiscal-outlook-october-2026-web-accessible.pdf
+ons_national_tax_list:
+  description: Energy levies the ONS counts as taxes in the national tax list, paid by households and firms together.
+  # Calendar years, not fiscal years: 2024-01-01 is calendar 2024. ONS
+  # classifies each as a tax (D214A, or D29F for the Green Gas Levy). The
+  # Capacity Market, the nuclear RAB levies, the operational costs levies and
+  # the AAHEDC charge have no line of their own (Hydro-benefit is 0).
+  renewables_obligation:
+    description: Renewable energy obligations in the ONS national tax list, calendar year.
+    values:
+      2023-01-01: 7_422_000_000
+      2024-01-01: 7_736_000_000
+      2025-01-01: 8_094_000_000
+    metadata:
+      unit: currency-GBP
+      label: ONS national tax list, Renewable energy obligations
+      reference:
+        - title: ONS, Detailed tax and social contributions, national tax list (esantl0999.xlsx, sheet S13+S212 GG+EUins), published 22 December 2026
+          href: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/
+  contracts_for_difference:
+    description: Contracts for difference in the ONS national tax list, calendar year.
+    values:
+      2023-01-01: 1_353_000_000
+      2024-01-01: 2_164_000_000
+      2025-01-01: 2_645_000_000
+    metadata:
+      unit: currency-GBP
+      label: ONS national tax list, Contracts for difference
+      reference:
+        - title: ONS, Detailed tax and social contributions, national tax list (esantl0999.xlsx, sheet S13+S212 GG+EUins), published 22 December 2026
+          href: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/
+  feed_in_tariffs:
+    description: Feed in Tariffs in the ONS national tax list, calendar year.
+    values:
+      2023-01-01: 1_836_000_000
+      2024-01-01: 1_846_000_000
+      2025-01-01: 1_844_000_000
+    metadata:
+      unit: currency-GBP
+      label: ONS national tax list, Feed in Tariffs
+      reference:
+        - title: ONS, Detailed tax and social contributions, national tax list (esantl0999.xlsx, sheet S13+S212 GG+EUins), published 22 December 2026
+          href: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/
+  green_gas_levy:
+    description: Green Gas Levy in the ONS national tax list, calendar year.
+    values:
+      2023-01-01: 32_000_000
+      2024-01-01: 10_000_000
+      2025-01-01: 42_000_000
+    metadata:
+      unit: currency-GBP
+      label: ONS national tax list, Green Gas Levy
+      reference:
+        - title: ONS, Detailed tax and social contributions, national tax list (esantl0999.xlsx, sheet S13+S212 GG+EUins), published 22 December 2026
+          href: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/

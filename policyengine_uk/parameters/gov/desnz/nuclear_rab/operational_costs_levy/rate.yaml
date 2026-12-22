@@ -1,0 +1,27 @@
+description: The Secretary of State sets this levy per megawatt hour of electricity supplied under the nuclear regulated asset base operational costs levy program.
+# Nuclear Regulated Asset Base Model (Revenue Collection) Regulations 2023
+# reg. 23(7)(a). The regulation sets rates from 2023 (£0.0025 per MWh for
+# 2023-24 and £0.0028 from 2024-25), but the levy is payable only from the
+# first operational cost period, which starts when the first revenue
+# collection contract is signed (reg. 2); that was late in 2025-26, on a date
+# not read on an official page. So the model starts in 2026-27, the first
+# whole year of collection, and states a zero before then. Rates are set to
+# 2028-29; later years carry the 2028-29 rate forward, as the regulation does.
+values:
+  0000-01-01: 0
+  2026-04-01: 0.0063
+  2027-04-01: 0.0068
+  2028-04-01: 0.0073
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Nuclear regulated asset base operational costs levy per megawatt hour
+  reference:
+    - title: Nuclear Regulated Asset Base Model (Revenue Collection) Regulations 2023 reg. 23
+      href: https://www.legislation.gov.uk/uksi/2023/254/regulation/23
+    - title: Nuclear Regulated Asset Base Model (Revenue Collection) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/254/regulation/2
+    - title: Electricity Supplier Payments (Amendment) Regulations 2026, SI 2026/359
+      href: https://www.legislation.gov.uk/uksi/2026/359/made
+    - title: DESNZ, LCCC and ESC operational costs 2026/27, 2027/28 and 2028/29, government response
+      href: https://www.gov.uk/government/consultations/low-carbon-contracts-company-and-electricity-settlements-company-operational-costs-202627-202728-and-202829/outcome/low-carbon-contracts-company-and-electricity-settlements-company-operational-costs-202627-202728-and-202829-government-response

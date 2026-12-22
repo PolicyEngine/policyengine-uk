@@ -1,0 +1,24 @@
+description: The Secretary of State sets this share of the electricity on an energy-intensive industries certificate that is excluded from electricity levies under the energy-intensive industries exemption program.
+# Electricity Supplier Obligations (Amendment & Excluded Electricity)
+# Regulations 2015 reg. 11(2) put EII excluded electricity at 0.85 of the
+# certified electricity; SI 2024/419 reg. 6(3) omitted that factor in England,
+# Wales and Scotland from 1 April 2024 (the British Industry Supercharger), so
+# all the certified electricity is excluded. Which levies the exclusion
+# applies to, and from when, is under in_effect.
+values:
+  0000-01-01: 0.85
+  2024-04-01:
+    value: 1
+    metadata:
+      reference:
+        - title: Electricity Supplier Obligations (Excluded Electricity) (Amendment) Regulations 2024 reg. 6
+          href: https://www.legislation.gov.uk/uksi/2024/419/regulation/6/made
+metadata:
+  unit: /1
+  period: year
+  label: Energy-intensive industries exempt proportion
+  reference:
+    - title: Electricity Supplier Obligations (Amendment & Excluded Electricity) Regulations 2015 reg. 11
+      href: https://www.legislation.gov.uk/uksi/2015/721/regulation/11
+    - title: DESNZ, Revising the level of the Renewables Obligation for Great Britain for 2024 to 2025 to implement an increased exemption for energy intensive industries
+      href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-2024-to-2025/revising-the-level-of-the-renewables-obligation-for-great-britain-for-2024-to-2025-to-implement-an-increased-exemption-for-energy-intensive-industries

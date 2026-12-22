@@ -534,6 +534,108 @@ programs:
     verified_start_year: 2021
     notes: Firm-level cost of allowances surrendered for supplied emissions less free allocation, at the UK ETS Authority's carbon price for civil penalties, a lagged average of futures prices, not the price paid; a term of firm_borne_tax. Years after 2027 carry the 2027 price forward. Not in household_tax or gov_tax.
 
+  - id: renewables_obligation
+    name: Renewables Obligation
+    full_name: Renewables Obligation
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: UK
+    variable: firm_renewables_obligation_borne
+    parameter_prefix: gov.desnz.renewables_obligation
+    verified_start_year: 2019
+    notes: Firm-level levy borne in electricity bills on supplied kilowatt hours, less EII and (from 2027-28) BICS exempt shares, times the obligation level and buy-out price, with the Northern Ireland level in Northern Ireland; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_renewables_obligation is a memo line in no total. The 2027-28 buy-out price carries the 2026-27 price forward. Not in household_tax or gov_tax.
+
+  - id: contracts_for_difference
+    name: Contracts for Difference levies
+    full_name: Contracts for Difference supplier obligation and operational costs levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_cfd_operational_costs_levy_borne
+    parameter_prefix: gov.desnz.contracts_for_difference
+    verified_start_year: 2023
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2023-24, and the supplier obligation (firm_cfd_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. The supplier's operational costs levy is a memo line in no total. Not in household_tax or gov_tax.
+
+  - id: nuclear_rab
+    name: Nuclear RAB levies
+    full_name: Nuclear regulated asset base supplier obligation and operational costs levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_nuclear_rab_operational_costs_levy_borne
+    parameter_prefix: gov.desnz.nuclear_rab
+    verified_start_year: 2026
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2026-27, and the supplier obligation (firm_nuclear_rab_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: green_gas_levy
+    name: Green Gas Levy
+    full_name: Green Gas Levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_green_gas_levy_borne
+    parameter_prefix: gov.desnz.green_gas_levy
+    verified_start_year: 2023
+    notes: Firm-level levy borne in gas bills, per meter point per day; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_green_gas_levy is a memo line in no total. The 2027-28 rate carries the 2026-27 rate forward. Not in household_tax or gov_tax.
+
+  - id: capacity_market
+    name: Capacity Market supplier charge
+    full_name: Capacity Market supplier charge
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_capacity_market_charge_borne
+    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: feed_in_tariffs
+    name: Feed-in Tariffs levelisation
+    full_name: Feed-in Tariffs levelisation
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_fit_levelisation_borne
+    notes: Firm-level cost borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2019-20 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: eii_support_levy
+    name: EII Support Levy
+    full_name: Energy-intensive industries Support Levy
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: Great Britain
+    variable: firm_eii_support_levy_borne
+    notes: Firm-level levy borne in electricity bills at a rate the firm supplies, 0 by default, less EII excluded electricity; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
+  - id: aahedc
+    name: AAHEDC charge
+    full_name: Assistance for Areas with High Electricity Distribution Costs charge
+    category: Taxes
+    agency: NESO
+    status: partial
+    coverage: Great Britain
+    variable: firm_aahedc_charge_borne
+    parameter_prefix: gov.desnz.aahedc
+    verified_start_year: 2023
+    notes: Firm-level charge borne in electricity bills at NESO's tariff on all electricity supplied, with no exemptions; a term of firm_borne_tax through firm_energy_levies_borne. 2027-28 carries the 2026-27 tariff forward. Not in household_tax or gov_tax.
+
+  - id: ni_public_service_obligation
+    name: Northern Ireland public service obligation
+    full_name: Northern Ireland electricity public service obligation charge
+    category: Taxes
+    agency: Utility Regulator
+    status: partial
+    coverage: Northern Ireland
+    variable: firm_ni_public_service_obligation_borne
+    parameter_prefix: gov.uregni.public_service_obligation
+    verified_start_year: 2027
+    notes: Firm-level charge borne in electricity bills in Northern Ireland, averaged over the April to March year; it can be negative, a refund. Modelled from 2027-28 only, with October 2027 to March 2028 carried forward. A term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+
   - id: domestic_top_up_tax
     name: Domestic top-up tax
     full_name: Domestic Top-up Tax (Pillar Two)

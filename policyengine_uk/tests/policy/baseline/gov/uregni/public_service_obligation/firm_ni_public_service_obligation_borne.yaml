@@ -1,0 +1,23 @@
+# Northern Ireland public service obligation charge on 100,000 kWh (100 MWh).
+- name: Case 1, 2027-28 in Northern Ireland only.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [NORTHERN_IRELAND, LONDON]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # 100 x 0.74 = 74.
+    firm_ni_public_service_obligation_borne: [74, 0]
+    # With the Northern Ireland Renewables Obligation, 100 x 0.143 x 69.34
+    # = 991.562, the levies are 1,065.562.
+    firm_energy_levies_borne: [1_065.562, 2_620.735]
+
+- name: Case 2, not modelled before 2027-28.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_ni_public_service_obligation_borne: [0]
+

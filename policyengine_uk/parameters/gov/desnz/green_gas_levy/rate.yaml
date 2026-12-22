@@ -1,0 +1,45 @@
+description: The Secretary of State sets this levy per gas meter point per day under the Green Gas Levy program.
+# Green Gas Support Scheme Regulations 2021 reg. 39: a rate in pence per meter
+# point per day for each scheme year, 1 April to 31 March, published by 31
+# December before the year; read at 30 April. Stored here in pounds: 0.122p is
+# £0.00122. The levy started on 30 November 2021, but the 2021-22 and 2022-23
+# rates were seen only in a search snippet and an unopened file, so the model
+# starts in 2023-24 and states a zero before then. The 2027-28 rate had not
+# been published on 22 December 2026, so 2027-28 and later years carry the
+# 2026-27 rate forward; that is not a forecast, and the rate has moved as
+# much as eightfold between years.
+values:
+  0000-01-01: 0
+  2023-04-01:
+    value: 0.00122
+    metadata:
+      reference:
+        - title: DESNZ, Green Gas Levy rates, underlying variables and mutualisation threshold for the 2023 to 2024 financial year
+          href: https://www.gov.uk/government/publications/green-gas-levy-ggl-rates-and-exemptions/green-gas-levy-ggl-rates-underlying-variables-mutualisation-threshold-for-the-2023-2024-financial-year
+  2024-04-01:
+    value: 0.00105
+    metadata:
+      reference:
+        - title: DESNZ, Green Gas Levy rates, underlying variables, mutualisation threshold and de minimis for the 2024 to 2025 financial year
+          href: https://www.gov.uk/government/publications/green-gas-levy-ggl-rates-and-exemptions/green-gas-levy-ggl-rates-underlying-variables-mutualisation-threshold-and-de-minimis-for-the-2024-2025-financial-year
+  2025-04-01:
+    value: 0.00821
+    metadata:
+      reference:
+        - title: DESNZ, Green Gas Levy rates, underlying variables, mutualisation threshold and de minimis for the 2025 to 2026 financial year
+          href: https://www.gov.uk/government/publications/green-gas-levy-ggl-rates-and-exemptions/green-gas-levy-ggl-rates-underlying-variables-mutualisation-threshold-and-de-minimis-for-the-2025-2026-financial-year
+  2026-04-01:
+    value: 0.01046
+    metadata:
+      reference:
+        - title: DESNZ, Green Gas Levy rates, underlying variables, mutualisation threshold and de minimis for the 2026 to 2027 financial year
+          href: https://www.gov.uk/government/publications/green-gas-levy-ggl-rates-and-exemptions/green-gas-levy-ggl-rates-underlying-variables-mutualisation-threshold-and-de-minimis-for-the-2026-2027-financial-year
+metadata:
+  unit: currency-GBP
+  period: day
+  label: Green Gas Levy per meter point per day
+  reference:
+    - title: Green Gas Support Scheme Regulations 2021 reg. 39
+      href: https://www.legislation.gov.uk/uksi/2021/1335/regulation/39
+    - title: Green Gas Support Scheme Regulations 2021 reg. 40
+      href: https://www.legislation.gov.uk/uksi/2021/1335/regulation/40

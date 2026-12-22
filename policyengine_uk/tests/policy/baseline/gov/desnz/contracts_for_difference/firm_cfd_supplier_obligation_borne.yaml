@@ -1,0 +1,41 @@
+# Contracts for Difference supplier obligation at a rate the firm supplies.
+- name: Case 1, 100 MWh at a supplied £10 per MWh; 0 without a rate and in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_cfd_supplier_obligation_rate: [10, 0, 10]
+  output:
+    firm_cfd_supplier_obligation_borne: [1_000, 0, 0]
+
+- name: Case 2, the EII exemption at 85% from 2018-19, not in 2017-18.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.4]
+    firm_cfd_supplier_obligation_rate: [10]
+  output:
+    # 0.4 x 0.85 = 0.34 excluded: 66 x 10 = 660.
+    firm_cfd_supplier_obligation_borne: [660]
+
+- name: Case 3, no EII exemption in 2017-18.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.4]
+    firm_cfd_supplier_obligation_rate: [10]
+  output:
+    firm_cfd_supplier_obligation_borne: [1_000]
+
+- name: Case 4, BICS does not exempt from the CfD supplier obligation.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_bics_relevant_electricity_share: [0.6]
+    firm_cfd_supplier_obligation_rate: [10]
+  output:
+    firm_cfd_supplier_obligation_borne: [1_000]
