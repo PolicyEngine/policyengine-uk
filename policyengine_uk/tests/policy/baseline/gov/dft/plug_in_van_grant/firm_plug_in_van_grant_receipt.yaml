@@ -1,0 +1,55 @@
+# Plug-in van grant: per van, the lesser of 35% of price and £2,500 (small)
+# or £5,000 (large); at most 1,500 vans a year from 6 January 2026 (1,000
+# before).
+- name: Case 1, no vans gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_van_grant_small_vans: [0]
+  output:
+    firm_plug_in_van_grant_receipt: [0]
+
+- name: Case 2, both bands, caps and cost share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_van_grant_small_vans: [2]
+    firm_plug_in_van_grant_small_van_price: [6_000]
+    firm_plug_in_van_grant_large_vans: [3]
+    firm_plug_in_van_grant_large_van_price: [40_000]
+  output:
+    # Small: min(0.35 x 6,000 = 2,100, 2,500) = 2,100; x 2 = 4,200.
+    # Large: min(0.35 x 40,000 = 14,000, 5,000) = 5,000; x 3 = 15,000.
+    # 4,200 + 15,000 = 19,200.
+    firm_plug_in_van_grant_receipt: [19_200]
+
+- name: Case 3, 2026-27 limit of 1,500 vans.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_van_grant_large_vans: [2_000]
+    firm_plug_in_van_grant_large_van_price: [40_000]
+  output:
+    # 2,000 vans scaled by 1,500 / 2,000 = 0.75: 0.75 x 2,000 x 5,000
+    # = 7,500,000.
+    firm_plug_in_van_grant_receipt: [7_500_000]
+
+- name: Case 4, year boundary, 2025-26 limit of 1,000 vans.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_van_grant_large_vans: [2_000]
+    firm_plug_in_van_grant_large_van_price: [40_000]
+  output:
+    # Scaled by 1,000 / 2,000 = 0.5: 0.5 x 2,000 x 5,000 = 5,000,000.
+    firm_plug_in_van_grant_receipt: [5_000_000]
+
+- name: Case 5, 2027-28 carries the rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_plug_in_van_grant_small_vans: [1]
+    firm_plug_in_van_grant_small_van_price: [30_000]
+  output:
+    # min(0.35 x 30,000 = 10,500, 2,500) = 2,500.
+    firm_plug_in_van_grant_receipt: [2_500]

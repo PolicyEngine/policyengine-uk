@@ -1,0 +1,22 @@
+description: The Scottish Government pays this LFASS rate per adjusted hectare of grazing category C or D land in a very fragile or island area.
+# The LFASS full guidance (published 4 February 2026) says rates are the same
+# as 2018 from 2021; rates are provisional and may be cut to fit the yearly
+# budget. Scheme years are calendar years, dated 1 January. Values are
+# verified from 2021, so earlier years stay 0 (not a finding that nothing was
+# paid). The same values apply to 2025 and 2026; nothing is published for
+# 2027, so they are carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2021-01-01:
+    value: 63.0
+    metadata:
+      reference:
+        - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+          href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: LFASS rate per adjusted hectare, grazing CD, very fragile island
+  reference:
+    - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+      href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/

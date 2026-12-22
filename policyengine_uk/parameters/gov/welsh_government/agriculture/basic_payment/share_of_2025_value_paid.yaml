@@ -1,0 +1,52 @@
+description: The Welsh Government pays this share of a business's 2025 Basic Payment Scheme value in each scheme year of the taper.
+# Share of the business's 2025 BPS value (entitlements times 2025 entitlement
+# value, plus the 2025 redistributive and young farmer payments) paid in each
+# scheme year: 100% in 2025, 60% in 2026, 40% in 2027 and 20% in 2028. The
+# percentages are in the scheme description; S.I. 2025/1282 gives Welsh
+# Ministers the discretion to reduce payments. Scheme years are calendar
+# years, dated 1 January. The scheme ceases at the end of 31 December 2028
+# (S.I. 2025/1282 reg. 3), so the share is 0 from 2029. Years before 2025
+# stay 0: the input is the 2025 value, and no earlier share was verified.
+values:
+  0000-01-01: 0
+  2025-01-01:
+    value: 1
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description, chapter 11"
+          href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+  2026-01-01:
+    value: 0.6
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description, chapter 11"
+          href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+  2027-01-01:
+    value: 0.4
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description, chapter 11"
+          href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+        - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026)"
+          href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+  2028-01-01:
+    value: 0.2
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description, chapter 11"
+          href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+  2029-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Basic Payment Scheme (Tapering, Payment Entitlements and Closure) (Wales) Regulations 2025 reg. 3
+          href: https://www.legislation.gov.uk/wsi/2025/1282/regulation/3/made
+metadata:
+  unit: /1
+  period: year
+  label: Welsh BPS share of the 2025 value paid
+  reference:
+    - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+      href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+    - title: Basic Payment Scheme (Tapering, Payment Entitlements and Closure) (Wales) Regulations 2025
+      href: https://www.legislation.gov.uk/wsi/2025/1282/regulation/3/made

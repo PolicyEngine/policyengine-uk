@@ -1,0 +1,26 @@
+description: The Office for Zero Emission Vehicles pays this share of the cost of buying and installing chargepoint sockets at let residential property under the Landlord Chargepoint Grant program.
+# 75% of the cost of buying and installing. The guide gives no start date;
+# it is dated from 1 April 2025, the first year the check at source covers, and
+# years before are 0 (not verified). The grant was extended for a final year
+# to 31 March 2027, so it is 0 from 1 April 2027.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.75
+    metadata:
+      reference:
+        - title: Electric vehicle chargepoint grant for residential landlords
+          href: https://www.gov.uk/electric-vehicle-chargepoint-grant-landlords
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Changes to electric vehicle chargepoint grant schemes from 1 April 2026 (final year to 31 March 2027)
+          href: https://www.gov.uk/guidance/changes-to-electric-vehicle-chargepoint-grant-schemes-from-1-april-2026
+metadata:
+  unit: /1
+  period: year
+  label: Landlord chargepoint grant cost share
+  reference:
+    - title: Electric vehicle chargepoint grant for residential landlords
+      href: https://www.gov.uk/electric-vehicle-chargepoint-grant-landlords

@@ -486,6 +486,31 @@ Not modelled:
 
 Levies and fees the law makes a firm pay to bodies other than HM Revenue and Customs are rows of one table, `gov.fees`, described in [The fee table](firm-fee-table.md). Its totals are `firm_statutory_levies` (the CITB, ECITB and Northern Ireland construction levies) and `firm_statutory_fees` (Companies House filing fees, CIC Regulator fees and the data protection fee). A third total, `firm_penalties_and_awards`, is generated once a row names it; none does yet. None of them is in `firm_tax` or `firm_statutory_cost`.
 
+## Support firms receive
+
+Grants and payments a firm receives sit in `firm_support_received`, in two parts by who pays:
+
+- **`firm_exchequer_support_received`**: money from the UK, Scottish, Welsh or Northern Ireland governments or another public body. This covers farm payments in all four nations, bus grants, vehicle and chargepoint grants, energy efficiency grants, compensation for energy-intensive industries' indirect carbon costs, and disease compensation.
+- **`firm_levy_funded_support_received`**: payments from schemes funded by a levy on firms or on energy bills. This covers Renewables Obligation certificates in Great Britain and Northern Ireland, Feed-in Tariffs, Contracts for Difference, the Capacity Market, Green Gas Support and Network Charging Compensation. A scheme with mixed funding is classed by its form.
+
+Support is reported beside the firm's tax and is never netted off it. Reliefs and payable tax credits are in the tax rules, not here. Neither part is a term of `gov_spending`, and household results do not change. A levy and the support it funds are counted on their own sides: the levy where it is borne, the payment here.
+
+The state's payments for a service the firm sells are revenue, not support. They go in a memo, `firm_public_service_income`, that no total adds. Examples are concessionary travel and bus fare cap reimbursements, and the Air Discount Scheme.
+
+Each scheme is one variable, named `firm_<scheme>_receipt`, or `firm_<service>_income` for the memo. Its documentation gives the payer, the formula, and what is not modelled. A scheme is computed from published rates when it needs six firm inputs or fewer, or when each input is a quantity multiplied by its own published rate. The Bus Service Operators Grant (7 inputs) and the Animal Health and Welfare Pathway (10) are computed on the second ground. For example, the Scottish basic payment is hectares by payment region times the regional rate, and Feed-in Tariffs are kWh times the tariff, plus exports times Ofgem's export tariff. Otherwise the scheme is an *amount supplied*: a hidden input of the same name that the firm fills in with what it received, such as a Countryside Stewardship agreement or a Capacity Market agreement. An amount supplied is not a computed rule. Every input defaults to 0, so a firm with no inputs receives no support.
+
+A year with no published rate yet carries the last published rate forward; that is not a forecast. A scheme or payment whose source states an end pays 0 from that date. Where the source gives terms for a period and says nothing of later years, the last terms are carried. For example, the terms of compensation for energy-intensive industries' indirect carbon costs run to March 2027, so 2027-28 uses the 2026-27 terms and prices. Values are read at 30 April, like the other firm rules, so a rate that starts later in the year first applies in the next model year. For example, Boiler Upgrade Scheme grants from 21 July 2026 first apply in 2027-28. Not modelled: grant-funded spending may also reduce the capital allowances a firm can claim, and the timing of payments made in arrears.
+
+### Penalties, awards and costs between parties
+
+Some sums a firm pays are neither tax nor support. They go in `firm_penalties_and_awards`, from the fee table, and they do not feed the corporation tax rules:
+
+- **Scottish victim surcharge.** It is £10 to £350 on a fine of up to £10,000, and 7.5% of the whole fine when it is above £10,000 (SSI 2019/387), set on `firm_scottish_court_fine`. Companies are covered because "person" in the law includes a body corporate.
+- **Civil parking and bus lane penalties.** These cover parking in Wales, Scotland and Northern Ireland, and bus lanes in Wales and Northern Ireland. The firm supplies its notices by band and by the stage at which it paid: early at half the charge, in full, or after a charge certificate at one and a half times the charge. In Scotland each council sets its charge up to a cap, and the rows use the caps from April 2023 (£100 or £80). The result is an upper bound where a council charges less.
+- **Fixed recoverable costs.** These are paid to the other party in civil claims in England and Wales (CPR Part 45). The firm supplies the amount in `firm_fixed_recoverable_costs_paid`. The Practice Direction 45 tables, with their 12.5% London weighting, are not coded: one claim needs its track, band, stage and damages. Legal costs are not a penalty, and whether they are deductible for corporation tax is not settled by being in this total.
+
+Two memos sit in no total. One is the costs a firm receives, `firm_fixed_recoverable_costs_received`. The other is the £1 an employer may keep for each deduction under an attachment of earnings order or earnings arrestment, `firm_attachment_of_earnings_admin_income`, which comes from the employee. Council tax, child maintenance and DWP deductions are not yet included.
+
 ## Receipts to compare with
 
 Receipts are kept for reconciliation in `statistics` parameters, which no rule reads. A firm variable summed over firms with `firm_weight` can be compared with them: as a target where the receipts come from firms alone, public bodies included, and as a ceiling where they include households too. Public bodies are rows in the Microcosm firm table, so a target is compared with the sum over every firm row. The implied national base is derived: receipts, or liabilities, divided by the rate.

@@ -1,0 +1,60 @@
+# BSOG: 34.57p per litre of diesel, 32.66p per litre of petrol, 18.88p per kg
+# of gas, raised by 8% (smartcard) and 2% (AVL) on the share of fuel that
+# qualifies; plus 6p per km for low carbon buses and 22p per km for zero
+# emission buses.
+- name: Case 1, no fuel or km gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_bsog_diesel_litres: [0]
+  output:
+    firm_bsog_receipt: [0]
+
+- name: Case 2, fuel only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_bsog_diesel_litres: [100_000]
+    firm_bsog_petrol_litres: [1_000]
+    firm_bsog_gas_kg: [10_000]
+  output:
+    # 100,000 x 0.3457 + 1,000 x 0.3266 + 10,000 x 0.1888
+    # = 34,570 + 326.60 + 1,888 = 36,784.60.
+    firm_bsog_receipt: [36_784.60]
+
+- name: Case 3, uplifts and km incentives.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_bsog_diesel_litres: [100_000]
+    firm_bsog_smartcard_share: [1]
+    firm_bsog_avl_share: [0.5]
+    firm_bsog_low_carbon_bus_km: [50_000]
+    firm_bsog_zero_emission_bus_km: [20_000]
+  output:
+    # Fuel 100,000 x 0.3457 = 34,570; uplift 1 + 0.08 x 1 + 0.02 x 0.5 = 1.09;
+    # 34,570 x 1.09 = 37,681.30. Low carbon 50,000 x 0.06 = 3,000.
+    # Zero emission 20,000 x 0.22 = 4,400. 37,681.30 + 3,000 + 4,400
+    # = 45,081.30.
+    firm_bsog_receipt: [45_081.30]
+
+- name: Case 4, year boundary, 2024-25 has fuel rates but no verified incentives.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_bsog_diesel_litres: [100_000]
+    firm_bsog_smartcard_share: [1]
+    firm_bsog_zero_emission_bus_km: [20_000]
+  output:
+    # Incentive rates are 0 before 2025-26: 100,000 x 0.3457 = 34,570.
+    firm_bsog_receipt: [34_570]
+
+- name: Case 5, 2027-28 carries the rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_bsog_diesel_litres: [100_000]
+    firm_bsog_smartcard_share: [1]
+  output:
+    # 34,570 x 1.08 = 37,335.60.
+    firm_bsog_receipt: [37_335.60]

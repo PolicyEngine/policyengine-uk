@@ -1,0 +1,59 @@
+# Network Support Grant: 14.4p per live km, plus 2.2p (universal) and 7.2p
+# (targeted) per live km from 1 April to 30 June 2026 only.
+- name: Case 1, no km gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [0]
+  output:
+    firm_network_support_grant_receipt: [0]
+
+- name: Case 2, 2026-27 with both uplifts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [1_000_000]
+    firm_nsg_uplift_live_km: [250_000]
+    firm_nsg_targeted_uplift_live_km: [100_000]
+  output:
+    # 1,000,000 x 0.144 = 144,000; 250,000 x 0.022 = 5,500;
+    # 100,000 x 0.072 = 7,200. 144,000 + 5,500 + 7,200 = 156,700.
+    firm_network_support_grant_receipt: [156_700]
+
+- name: Case 3, uplift km cannot exceed live km.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [100_000]
+    firm_nsg_uplift_live_km: [200_000]
+    firm_nsg_targeted_uplift_live_km: [300_000]
+  output:
+    # All limited to 100,000: 100,000 x (0.144 + 0.022 + 0.072) = 23,800.
+    firm_network_support_grant_receipt: [23_800]
+
+- name: Case 4, year boundary, no uplift in 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [1_000_000]
+    firm_nsg_uplift_live_km: [250_000]
+    firm_nsg_targeted_uplift_live_km: [100_000]
+  output:
+    # Base carried forward: 1,000,000 x 0.144 = 144,000.
+    firm_network_support_grant_receipt: [144_000]
+
+- name: Case 5, 2025-26 base rate only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [1_000_000]
+  output:
+    firm_network_support_grant_receipt: [144_000]
+
+- name: Case 6, 2024-25 has no verified rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_nsg_live_km: [1_000_000]
+  output:
+    firm_network_support_grant_receipt: [0]

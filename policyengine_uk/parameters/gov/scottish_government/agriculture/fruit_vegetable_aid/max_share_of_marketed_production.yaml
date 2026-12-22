@@ -1,0 +1,20 @@
+description: The Scottish Government limits Fruit and Vegetables Aid Scheme aid to this share of the value of marketed production of produce grown in Scotland.
+# Regulation (EU) No 1308/2013 art. 34(2), Scotland version, as substituted by
+# S.S.I. 2026/41 from 30 January 2026: 4.1% of the value of marketed
+# production of produce grown in Scotland, with no crisis top-up to 4.6%.
+# Dated as max_share_of_expenditure.yaml is, with 0 before.
+values:
+  0000-01-01: 0
+  2026-01-30:
+    value: 0.041
+    metadata:
+      reference:
+        - title: Regulation (EU) No 1308/2013 art. 34(2) (Scotland version, as substituted by S.S.I. 2026/41)
+          href: https://www.legislation.gov.uk/eur/2013/1308/article/34
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetables Aid Scheme (Scotland) maximum share of marketed production
+  reference:
+    - title: Regulation (EU) No 1308/2013 art. 34 (Scotland version)
+      href: https://www.legislation.gov.uk/eur/2013/1308/article/34

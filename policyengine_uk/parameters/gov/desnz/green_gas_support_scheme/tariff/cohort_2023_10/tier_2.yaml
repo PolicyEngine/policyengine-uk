@@ -1,0 +1,27 @@
+description: The Department for Energy Security and Net Zero pays this tariff per kWh of tier 2 biomethane to plants whose tariff guarantee was applied for from 1 October 2023 to 30 September 2024 under the Green Gas Support Scheme program.
+# 3.90p per kWh, stored in £ per kWh, from 1 October 2023; 0 before, when the
+# cohort did not exist. The CPI-uprated values from 1 April 2024 are only in
+# an Ofgem file, so this value is carried forward, not a forecast. Values are
+# read at 30 April, so model year 2023 reads 0 and 2024 on read 3.90p.
+# Payments end by 31 March 2043, so it is 0 from 1 April 2043.
+values:
+  0000-01-01: 0
+  2023-10-01:
+    value: 0.0390
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): Tariff Change Notice, 1 September 2023"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-tariff-change-notice-1-september-2023
+  2043-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): open to applications (payments end by 31 March 2043)"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss
+metadata:
+  unit: currency-GBP
+  period: year
+  label: GGSS tariff, October 2023 cohort, tier 2
+  reference:
+    - title: "DESNZ, Green Gas Support Scheme (GGSS): Tariff Change Notice, 1 September 2023"
+      href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-tariff-change-notice-1-september-2023
