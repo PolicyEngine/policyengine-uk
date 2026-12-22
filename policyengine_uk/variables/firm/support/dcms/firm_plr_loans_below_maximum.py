@@ -9,7 +9,8 @@ class firm_plr_loans_below_maximum(Variable):
         "Estimated library loans, in the scheme year behind the payment "
         "received in the year, of books in which the firm holds a "
         "registered Public Lending Right interest, for authors whose "
-        "payment is at least £1 and below the maximum. Defaults to 0."
+        "payment is below the maximum. Enter 0 if the firm's total payment "
+        "is under £1, when nothing is paid. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

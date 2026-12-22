@@ -6,7 +6,7 @@ class firm_england_nhs_treatment_income(Variable):
     entity = Firm
     label = "NHS-funded treatment income (England)"
     documentation = (
-        "An amount supplied, not a computed rule: Income the firm received "
+        "An amount supplied, not a computed rule: income the firm received "
         "in the year as an independent provider of NHS-funded treatment "
         "commissioned under the NHS Payment Scheme in England. Prices are "
         "set in a workbook with a market forces factor and local agreement. "

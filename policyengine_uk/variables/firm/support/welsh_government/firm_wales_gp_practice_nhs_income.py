@@ -6,7 +6,7 @@ class firm_wales_gp_practice_nhs_income(Variable):
     entity = Firm
     label = "NHS income of a GP practice (Wales)"
     documentation = (
-        "An amount supplied, not a computed rule: Contract income the firm "
+        "An amount supplied, not a computed rule: contract income the firm "
         "received in the year as a general practice in Wales. England "
         "practice income is in firm_gp_practice_nhs_income. Revenue for a "
         "service sold to the state, not support: a term of the "

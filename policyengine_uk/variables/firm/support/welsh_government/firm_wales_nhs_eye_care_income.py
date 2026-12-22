@@ -6,7 +6,7 @@ class firm_wales_nhs_eye_care_income(Variable):
     entity = Firm
     label = "NHS eye care income (Wales)"
     documentation = (
-        "An amount supplied, not a computed rule: Fees for eye examinations "
+        "An amount supplied, not a computed rule: fees for eye examinations "
         "and other ophthalmic services the firm received in the year from "
         "the health service in Wales. England sight test fees are in "
         "firm_nhs_sight_test_income; optical vouchers are left out. Revenue "

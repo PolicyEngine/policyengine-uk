@@ -6,7 +6,7 @@ class firm_ni_legal_aid_income(Variable):
     entity = Firm
     label = "Legal aid fees received (Northern Ireland)"
     documentation = (
-        "An amount supplied, not a computed rule: Fees the firm received in "
+        "An amount supplied, not a computed rule: fees the firm received in "
         "the year from the Legal Services Agency Northern Ireland for its "
         "own legal aid work. Disbursements passed on to others are left "
         "out. Revenue for a service sold to the state, not support: a term "

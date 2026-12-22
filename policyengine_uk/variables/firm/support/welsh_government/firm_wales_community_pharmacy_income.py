@@ -6,7 +6,7 @@ class firm_wales_community_pharmacy_income(Variable):
     entity = Firm
     label = "NHS community pharmacy income (Wales)"
     documentation = (
-        "An amount supplied, not a computed rule: All NHS income the firm "
+        "An amount supplied, not a computed rule: all NHS income the firm "
         "received in the year as a community pharmacy in Wales, drug cost "
         "reimbursement and any share of an advance payment included. "
         "England pharmacy income is in firm_community_pharmacy_income and "

@@ -6,7 +6,7 @@ class firm_england_nhs_education_training_income(Variable):
     entity = Firm
     label = "Education and training tariff income (England)"
     documentation = (
-        "An amount supplied, not a computed rule: Education and training "
+        "An amount supplied, not a computed rule: education and training "
         "tariff income the firm received in the year for clinical "
         "placements and medical training posts in England. National tariffs "
         "are adjusted by each provider's market forces factor and salary "

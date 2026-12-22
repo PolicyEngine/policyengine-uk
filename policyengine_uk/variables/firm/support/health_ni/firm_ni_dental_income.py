@@ -6,7 +6,7 @@ class firm_ni_dental_income(Variable):
     entity = Firm
     label = "Health service dental income (Northern Ireland)"
     documentation = (
-        "An amount supplied, not a computed rule: Health service dental "
+        "An amount supplied, not a computed rule: health service dental "
         "income the firm received in the year in Northern Ireland. England "
         "dental income is in firm_nhs_dental_contract_income. Revenue for a "
         "service sold to the state, not support: a term of the "
