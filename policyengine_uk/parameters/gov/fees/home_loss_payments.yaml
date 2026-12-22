@@ -1,0 +1,274 @@
+description: "Home loss payments a body acquiring land must pay people displaced from their home."
+metadata:
+  label: "Home loss payments"
+# Land Compensation Act 1973 ss.29 and 30. England: Home Loss Payments (Prescribed Amounts)
+# (England) Regulations 2023 (SI 2023/803), from 1 October 2023. Wales: SI 2025/101, from 5
+# March 2025. An owner gets 10% of the market value of their interest, at least the
+# minimum and at most the maximum, so the owner rows split at the thresholds where they
+# bind (England £81,000 and £810,000; Wales £80,000 and £820,000). A firm never receives
+# a home loss payment: it needs occupation as an only or main residence. Scotland and
+# Northern Ireland are not coded. Rows cover a payer based anywhere in the UK.
+england_other_occupier:
+  description: "The flat home loss payment to an occupier with no owner's interest, England."
+  metadata:
+    label: "Home loss payment, England, other occupier"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Occupiers displaced in England with no owner's interest"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, England, other occupier in force"
+  amount:
+    description: "Home loss payment, England, other occupier."
+    values:
+      2023-10-01:
+        value: 8100
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/uksi/2023/803/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, England, other occupier"
+england_owner_minimum:
+  description: "The minimum payment to an owner whose interest is worth up to £81,000, England."
+  metadata:
+    label: "Home loss payment, England, owner minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Owners displaced in England whose interest was worth up to £81,000"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, England, owner minimum in force"
+  amount:
+    description: "Home loss payment, England, owner minimum."
+    values:
+      2023-10-01:
+        value: 8100
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/uksi/2023/803/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, England, owner minimum"
+england_owner_rate:
+  description: "10% of the market value of an owner's interest worth between £81,000 and £810,000, England."
+  metadata:
+    label: "Home loss payment, England, owner rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Market value of owners' interests in England worth between £81,000 and £810,000, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, England, owner rate in force"
+  rate:
+    description: "Home loss payment, England, owner rate."
+    values:
+      2023-10-01:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/30
+    metadata:
+      unit: /1
+      label: "Home loss payment, England, owner rate"
+england_owner_maximum:
+  description: "The maximum payment to an owner whose interest is worth £810,000 or more, England."
+  metadata:
+    label: "Home loss payment, England, owner maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Owners displaced in England whose interest was worth £810,000 or more"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, England, owner maximum in force"
+  amount:
+    description: "Home loss payment, England, owner maximum."
+    values:
+      2023-10-01:
+        value: 81000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/uksi/2023/803/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, England, owner maximum"
+wales_other_occupier:
+  description: "The flat home loss payment to an occupier with no owner's interest, Wales."
+  metadata:
+    label: "Home loss payment, Wales, other occupier"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Occupiers displaced in Wales with no owner's interest"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-05: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, Wales, other occupier in force"
+  amount:
+    description: "Home loss payment, Wales, other occupier."
+    values:
+      2025-03-05:
+        value: 8000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/wsi/2025/101/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, Wales, other occupier"
+wales_owner_minimum:
+  description: "The minimum payment to an owner whose interest is worth up to £80,000, Wales."
+  metadata:
+    label: "Home loss payment, Wales, owner minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Owners displaced in Wales whose interest was worth up to £80,000"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-05: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, Wales, owner minimum in force"
+  amount:
+    description: "Home loss payment, Wales, owner minimum."
+    values:
+      2025-03-05:
+        value: 8000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/wsi/2025/101/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, Wales, owner minimum"
+wales_owner_rate:
+  description: "10% of the market value of an owner's interest worth between £80,000 and £820,000, Wales."
+  metadata:
+    label: "Home loss payment, Wales, owner rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Market value of owners' interests in Wales worth between £80,000 and £820,000, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2025-03-05: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, Wales, owner rate in force"
+  rate:
+    description: "Home loss payment, Wales, owner rate."
+    values:
+      2025-03-05:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/30
+    metadata:
+      unit: /1
+      label: "Home loss payment, Wales, owner rate"
+wales_owner_maximum:
+  description: "The maximum payment to an owner whose interest is worth £820,000 or more, Wales."
+  metadata:
+    label: "Home loss payment, Wales, owner maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The displaced occupier
+      nations: UK
+      units:
+        input:
+          label: "Owners displaced in Wales whose interest was worth £820,000 or more"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-05: true
+    metadata:
+      unit: bool
+      label: "Home loss payment, Wales, owner maximum in force"
+  amount:
+    description: "Home loss payment, Wales, owner maximum."
+    values:
+      2025-03-05:
+        value: 82000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 s.30; Home Loss Payments (Prescribed Amounts) Regulations"
+              href: https://www.legislation.gov.uk/wsi/2025/101/made
+    metadata:
+      unit: currency-GBP
+      label: "Home loss payment, Wales, owner maximum"

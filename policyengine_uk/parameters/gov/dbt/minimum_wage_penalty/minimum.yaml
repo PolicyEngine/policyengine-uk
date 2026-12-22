@@ -1,0 +1,15 @@
+description: "The minimum penalty in a notice of underpayment."
+# National Minimum Wage Act 1998 s.19A until 6 April 2026; Employment Rights Act 2025
+# ss.107 and 108 from 7 April 2026, with the same amounts.
+values:
+  0000-01-01: 0
+  2009-04-06:
+    value: 100
+    metadata:
+      reference:
+        - title: "NMWA 1998 s.19A (to 6.4.2026); ERA 2025 ss.107-108 (from 7.4.2026)"
+          href: https://www.legislation.gov.uk/ukpga/2025/36/section/107
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Minimum wage penalty minimum
