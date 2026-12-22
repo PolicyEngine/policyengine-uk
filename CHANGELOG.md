@@ -1,3 +1,10 @@
+## [3.12.1] - 2026-12-22
+
+### Changed
+
+- Development installs no longer include Sphinx, furo, their extensions or docutils, which the documentation build doesn't use.
+
+
 ## [3.12.0] - 2026-12-22
 
 ### Added
