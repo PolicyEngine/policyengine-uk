@@ -1,0 +1,12 @@
+description: "Reduction in the flat rate percentage of the VAT flat rate scheme during a trader's first year of VAT registration."
+values:
+  2004-01-01: 0.01
+metadata:
+  label: "VAT flat rate first-year discount"
+  unit: /1
+  period: year
+  reference:
+    - title: "Value Added Tax Regulations 1995, regulation 55JB(3), inserted from 1 January 2004 by SI 2003/3220"
+      href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/55JB
+    - title: "VAT Notice 733, section 4.7"
+      href: https://www.gov.uk/guidance/flat-rate-scheme-for-small-businesses-vat-notice-733--2

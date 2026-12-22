@@ -1,0 +1,1 @@
+A firm on the VAT flat rate scheme with a known SIC section now takes PolicyEngine's default category for that section instead of the 12% rate for any other activity, so its flat rate VAT changes. Firms with an unknown SIC section, and firms not on the scheme, are unchanged.
