@@ -1,6 +1,6 @@
 """
-Generates the forecast RPI uprating steps in petrol_and_diesel.yaml, lpg.yaml
-and natural_gas.yaml.
+Generates the forecast RPI uprating steps in petrol_and_diesel.yaml, lpg.yaml,
+natural_gas.yaml and rebated_gas_oil.yaml.
 
 Budget 2026 keeps the 5p cut to 1 July 2027. Its policy costing (page 13)
 says that "On 1 July 2027, fuel duty rates will increase by 5ppl and will be
@@ -10,7 +10,9 @@ the 1 July 2027 petrol and diesel rate (CUT_END_RATE: 60.59p in the October
 2026 EFO) by applying RPI growth in the year to 2027 Q1 (CUT_END_RPI_GROWTH)
 to the 57.95p pre-cut rate (Finance Act 2011 s. 19). LPG and natural gas
 take the proportionate cut to the same date, so their full rates get the
-same uprating then. HM Treasury publishes the rates from 1 July 2027 in
+same uprating then. Red diesel's cut came by its own order (SI 2026/555); Annex
+A gives 11.65p from 1 July 2027, its 11.14p full rate with the same uprating.
+HM Treasury publishes the rates from 1 July 2027 in
 Budget 2026's Overview of Tax Legislation and Rates, Annex A
 (PUBLISHED_RATES), and the script writes those. Each must lie within a
 hundredth of a penny of the RPI uprating, and petrol and diesel's must
@@ -48,6 +50,7 @@ FUELS = {
     "petrol_and_diesel.yaml": "2011-03-23",
     "lpg.yaml": "2021-01-01",
     "natural_gas.yaml": "2021-01-01",
+    "rebated_gas_oil.yaml": "2011-03-23",
 }
 # The date the cut ends, and the first and last 1 April steps written out.
 # Later steps come from each parameter's uprating metadata.
@@ -64,6 +67,7 @@ PUBLISHED_RATES = {
     "petrol_and_diesel.yaml": Decimal("0.6059"),
     "lpg.yaml": Decimal("0.3305"),
     "natural_gas.yaml": Decimal("0.2582"),
+    "rebated_gas_oil.yaml": Decimal("0.1165"),
 }
 EFO = "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/"
 FIRST_APRIL_YEAR = 2028
@@ -164,14 +168,23 @@ def render(fuel: str, steps: list) -> str:
                 f"        - title: {forecast['title']} (RPI forecast)",
                 f"          href: {forecast['href']}",
             ]
+        # Paragraph 6.211 is about the 5p cut on road fuels, so red diesel,
+        # whose cut came by its own order, does not cite it.
+        budget = (
+            []
+            if fuel == "rebated_gas_oil.yaml"
+            else [
+                "        - title: Budget 2026, paragraph 6.211 (5p cut ends and RPI uprating from 1 July 2027)",
+                f"          href: {BUDGET_2026}",
+            ]
+        )
         lines += [
             f"  {date}:",
             f"    value: {rate}",
             "    metadata:",
             f"      note: {note}",
             "      reference:",
-            "        - title: Budget 2026, paragraph 6.211 (5p cut ends and RPI uprating from 1 July 2027)",
-            f"          href: {BUDGET_2026}",
+            *budget,
             "        - title: HM Treasury, Budget 2026 policy costings, page 13 (RPI on 1 July 2027, then each 1 April from 2028)",
             f"          href: {COSTING_2026}",
             *source,

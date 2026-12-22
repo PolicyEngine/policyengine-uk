@@ -126,7 +126,7 @@ def _vat_rule_change(firms, baseline_firms, period) -> float:
 
 
 class firm_tax_change_total(Variable):
-    label = "UK change in firm-only and firm-borne tax"
+    label = "UK change in firm-only and firm-borne tax and UK ETS allowance cost"
     documentation = (
         "The change in firm_only_tax summed over the simulation's firms with "
         "firm_weight, the reform less its baseline, less the change in the "
@@ -144,7 +144,11 @@ class firm_tax_change_total(Variable):
         "adds the change in the weighted firm_borne_tax too: fuel duty, "
         "insurance premium tax and climate change levy that firms bear "
         "through prices, on firms' own fuel, insurance and energy, and the "
-        "cost of UK ETS allowances, which no household term counts. "
+        "cost of UK ETS allowances, which no household term counts. It is "
+        "a receipts figure apart from that one term: the change in "
+        "firm_uk_ets_cost is a firm cost, not a tax, so a carbon price reform "
+        "moves the total, and firm_tax_incidence passes that change to "
+        "households. "
         "Without a supplied prior-year "
         "input, the 2020-21 to 2024-25 limit on prior-year liabilities reads "
         "the previous year's payroll, or failing that an estimate from this "
