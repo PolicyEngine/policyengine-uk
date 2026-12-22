@@ -1,7 +1,7 @@
 description: The City of London's business rate premium added to the small business and small business RHL multipliers for property in the City, in pounds per pound of rateable value.
 # 2023-24 is 1.4p: 1.2p in 2022-23 plus the 0.2p rise agreed for 2023-24;
-# there was one premium then, so the small business premium is taken to be
-# the same. 2024-25 (1.6p) and 2025-26 (2p) are from the Court of Common
+# the sources read give one premium for that year, so the small business
+# premium is taken to be the same. 2024-25 (1.6p) and 2025-26 (2p) are from the Court of Common
 # Council's draft public minutes of 6 March 2025, which raise the small
 # business premium "from 1.6p to 2p"; the 1.6p rests on those minutes alone.
 # A separate small business premium applies from 2024-25. 2027-28 carries 2026-27 forward; the Court of Common
