@@ -9,9 +9,10 @@ class firm_visitor_levy_scotland_deduction_rate(Variable):
     documentation = (
         "Share of the levy payable that the council's scheme lets the provider "
         "deduct and keep for its administrative costs (permitted deduction, "
-        "Visitor Levy (Scotland) Act 2024 s12A, from 21 July 2026), as a "
-        "fraction: 0.015 where the provider keeps 1.5% (West Dunbartonshire). "
-        "Clipped to 0 to 1. Defaults to 0."
+        "Visitor Levy (Scotland) Act 2024 s12A, from 21 July 2026), for "
+        "councils other than Edinburgh and West Dunbartonshire, as a fraction "
+        "(0.015 where the provider keeps 1.5%). Clipped to 0 to 1. Defaults to "
+        "0."
     )
     definition_period = YEAR
     unit = "/1"

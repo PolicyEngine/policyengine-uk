@@ -7,14 +7,14 @@ class firm_visitor_levy_rate(Variable):
     entity = Firm
     label = "Scottish council visitor levy rate"
     documentation = (
-        "Percentage rate of visitor levy set by the local authority in whose "
-        "area the firm provides overnight accommodation, under its visitor levy "
-        "scheme (Visitor Levy (Scotland) Act 2024 s6), as a fraction: 0.05 for "
-        "5%. Supply the rate in force for the stays in the model year, and 0 "
-        "for stays before the council's scheme starts. Rates published by "
-        "councils: Edinburgh 5% for stays from 24 July 2026 (first 5 nights); "
-        "West Dunbartonshire 5% from 1 July 2027; Glasgow, Aberdeen and "
-        "Stirling have schemes from 2027 per VisitScotland. Defaults to 0."
+        "Percentage rate of visitor levy set by a Scottish council whose rate "
+        "is not coded (all but Edinburgh and West Dunbartonshire, which have "
+        "their own variables), as a fraction: 0.05 for 5%; supplied by the firm "
+        "until the council's own page is read. Supply the rate in force for the "
+        "stays in the model year, and 0 before the council's scheme starts. "
+        "Unconfirmed figures per VisitScotland: Glasgow 5% from 25 January "
+        "2027; Aberdeen 7% from 1 April 2027; Stirling 3% (first 7 nights) from "
+        "14 June 2027. Defaults to 0."
     )
     definition_period = YEAR
     unit = "/1"

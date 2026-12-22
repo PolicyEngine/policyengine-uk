@@ -1,4 +1,4 @@
-description: "Maximum rates per litre of the AHDB levy: milk (Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 21(3)). The levy body sets the actual rate within these maxima; the model caps the firm-supplied rate at them."
+description: "Maximum rates per litre of the AHDB levy: milk (Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 21(3)). The levy body sets the actual rate within these maxima; the model caps the coded rate at them, so a reform cannot lift a rate above the law."
 # Sch 3 para 21(3), substituted 14 October 2023 by SI 2023/1055 art 7(7);
 # the earlier maximum was not read, so the current figure is carried back
 # (years before 2024 rest on the current text only).

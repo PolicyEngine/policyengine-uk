@@ -1,4 +1,4 @@
-description: "Maximum rates per head of the Welsh red meat levy (Hybu Cig Cymru) (Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6). The levy body sets the actual rate within these maxima; the model caps the firm-supplied rate at them."
+description: "Maximum rates per head of the Welsh red meat levy (Hybu Cig Cymru) (Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6). The levy body sets the actual rate within these maxima; the model caps the coded rate at them, so a reform cannot lift a rate above the law."
 # Sch 2 paras 5 and 6, substituted from 1 April 2012 by SI 2011/2946 art 2;
 # Sch 2 in force 1 April 2012 (SI 2011/2802). No value before then.
 metadata:

@@ -1,0 +1,96 @@
+description: "Welsh red meat levy rates per head as published by Hybu Cig Cymru from 1 April 2026, carried forward."
+# HCC rates from 1 April 2026, read on HCC's page. Earlier rates were lower
+# and were not read, so years from 2012 (Sch 2 in force) back-fill the 2026
+# rates (overstated before April 2026). HCC says rises follow CPIH; no uplift
+# is applied: the 2026-27 rates carry forward flat until a new rate is
+# published (carried forward, not a forecast).
+metadata:
+  label: "Welsh red meat levy (Hybu Cig Cymru) rates"
+cattle_producer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, cattle producer, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 5.3
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, cattle producer"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+cattle_slaughterer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, cattle slaughterer or exporter, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 1.62
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, cattle slaughterer or exporter"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+calves_producer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, calves producer, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 0.1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, calves producer"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+calves_slaughterer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, calves slaughterer or exporter, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 0.1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, calves slaughterer or exporter"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+sheep_producer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, sheep producer, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 0.77
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, sheep producer"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+sheep_slaughterer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, sheep slaughterer or exporter, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 0.25
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, sheep slaughterer or exporter"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+pigs_producer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, pigs producer, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 1.29
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, pigs producer"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597
+pigs_slaughterer:
+  description: "Welsh red meat levy (Hybu Cig Cymru) rate per head, pigs slaughterer or exporter, published by Hybu Cig Cymru."
+  values:
+    2012-04-01: 0.3
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) rate, pigs slaughterer or exporter"
+    reference:
+      - title: "Hybu Cig Cymru, Welsh red meat levy rates from 1 April 2026"
+        href: https://meatpromotion.wales/en/?p=1597

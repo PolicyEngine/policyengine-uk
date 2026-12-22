@@ -10,9 +10,10 @@ class firm_visitor_levy_scotland_accommodation_charges(Variable):
         "Accommodation portion (s5(2), (3): excluding meals, drinks, parking, "
         "laundry, entertainment and transport) of the firm's chargeable "
         "transactions for overnight accommodation in a Scottish council area "
-        "with a visitor levy scheme, before VAT, counting only nights within "
-        "the council's maximum number of nights (s7; Edinburgh: the first 5) "
-        "and leaving out exempt stays. Defaults to 0."
+        "with a visitor levy scheme other than Edinburgh and West "
+        "Dunbartonshire (which have their own inputs), before VAT, counting "
+        "only nights within the council's maximum number of nights (s7; "
+        "Edinburgh: the first 5) and leaving out exempt stays. Defaults to 0."
     )
     definition_period = YEAR
     unit = GBP
