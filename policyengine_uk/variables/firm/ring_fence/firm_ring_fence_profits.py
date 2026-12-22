@@ -14,7 +14,9 @@ class firm_ring_fence_profits(Variable):
         "firm_non_trading_profits, and their capital spending and losses out of "
         "the other firm inputs. Supply them after capital allowances, ring "
         "fence losses, ring fence expenditure supplement and group relief, but "
-        "before any R&D expenditure credit or SME additional deduction, which "
+        "before the decommissioning special allowance and the first-year "
+        "allowance on ring fence plant, which the model takes off "
+        "(firm_ring_fence_reliefs), and before any R&D expenditure credit or SME additional deduction, which "
         "the model adds where firm_rd_in_ring_fence_trade is true. Negative for "
         "a loss in the year. Defaults to 0."
     )

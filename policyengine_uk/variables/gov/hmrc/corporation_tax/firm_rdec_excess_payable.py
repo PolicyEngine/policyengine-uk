@@ -70,7 +70,12 @@ class firm_rdec_excess_payable(Variable):
 
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.corporation_tax
-        tax = firm("corporation_tax_before_credits", period)
+        # Step 1: the tax after community investment and double taxation
+        # relief, which reduce the tax chargeable before the credits.
+        tax = firm("corporation_tax_before_credits", period) - (
+            firm("firm_community_investment_tax_relief", period)
+            + firm("firm_double_taxation_relief", period)
+        )
         credit = firm("firm_rd_expenditure_credit", period)
         # Step 2 (s.1042K, before April 2024 s.104N): the notional tax
         # deduction is the excess of the step 1 amount over the credit less
@@ -90,7 +95,7 @@ class firm_rdec_excess_payable(Variable):
             )
             ring_fence_ex_credit = where(
                 in_ring_fence,
-                max_(firm("firm_ring_fence_profits", period), 0),
+                max_(firm("firm_ring_fence_profits_after_reliefs", period), 0),
                 firm("firm_ring_fence_chargeable_profits", period),
             )
             # Added up, not taken off the total: single precision could leave a

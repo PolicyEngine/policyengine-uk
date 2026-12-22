@@ -1,0 +1,207 @@
+# Corporate interest restriction, TIOPA 2010 Part 10. Each firm stands for its
+# worldwide group. Interest capacity = max(2,000,000, interest allowance +
+# unused allowance brought forward) (s.392); interest allowance = basic
+# allowance + net tax-interest income (s.396); basic allowance = min(30% x
+# tax-EBITDA, fixed ratio debt cap) (s.397), or min(group ratio % x
+# tax-EBITDA, group ratio debt cap) under a group ratio election (s.398).
+- name: Case 1, net interest expense under the 2 million de minimis amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: 1_500_000
+    firm_cir_tax_ebitda: 1_000_000
+    firm_cir_fixed_ratio_debt_cap: 10_000_000
+  output:
+    # Basic allowance min(30% x 1,000,000, 10,000,000) = 300,000.
+    # Capacity max(300,000, 2,000,000) = 2,000,000 >= 1,500,000: nothing disallowed.
+    firm_cir_basic_interest_allowance: 300_000
+    firm_cir_interest_capacity: 2_000_000
+    firm_cir_disallowed_interest: 0
+
+- name: Case 2, 30% of tax-EBITDA binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: 10_000_000
+    firm_cir_tax_ebitda: 20_000_000
+    firm_cir_fixed_ratio_debt_cap: 50_000_000
+  output:
+    # min(30% x 20,000,000 = 6,000,000, 50,000,000) = 6,000,000; capacity
+    # max(6,000,000, 2,000,000) = 6,000,000; disallowed 10,000,000 - 6,000,000.
+    firm_cir_basic_interest_allowance: 6_000_000
+    firm_cir_interest_capacity: 6_000_000
+    firm_cir_disallowed_interest: 4_000_000
+
+- name: Case 3, the fixed ratio debt cap binds, above and below the de minimis amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_cir_net_tax_interest_expense: [10_000_000, 10_000_000]
+    firm_cir_tax_ebitda: [20_000_000, 20_000_000]
+    firm_cir_fixed_ratio_debt_cap: [3_000_000, 1_000_000]
+  output:
+    # min(6,000,000, 3,000,000) = 3,000,000 = capacity; disallowed 7,000,000.
+    # min(6,000,000, 1,000,000) = 1,000,000; capacity is the de minimis
+    #   2,000,000; disallowed 8,000,000.
+    firm_cir_basic_interest_allowance: [3_000_000, 1_000_000]
+    firm_cir_interest_capacity: [3_000_000, 2_000_000]
+    firm_cir_disallowed_interest: [7_000_000, 8_000_000]
+
+- name: Case 4, group ratio election.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY]
+    firm_cir_net_tax_interest_expense: [10_000_000, 10_000_000, 10_000_000, 10_000_000]
+    firm_cir_tax_ebitda: [20_000_000, 20_000_000, 20_000_000, 20_000_000]
+    firm_cir_fixed_ratio_debt_cap: [50_000_000, 50_000_000, 50_000_000, 50_000_000]
+    firm_cir_group_ratio_election: [true, true, true, false]
+    firm_cir_group_ratio_percentage: [0.45, 1.5, 0.45, 0.45]
+    firm_cir_group_ratio_debt_cap: [50_000_000, 50_000_000, 8_000_000, 50_000_000]
+  output:
+    # 45% x 20,000,000 = 9,000,000; disallowed 1,000,000.
+    # 150% counts as 100% (s.399(2)): 20,000,000 >= 10,000,000; nothing disallowed.
+    # min(9,000,000, group ratio debt cap 8,000,000) = 8,000,000; disallowed 2,000,000.
+    # No election: fixed ratio 6,000,000; disallowed 4,000,000.
+    firm_cir_basic_interest_allowance: [9_000_000, 20_000_000, 8_000_000, 6_000_000]
+    firm_cir_disallowed_interest: [1_000_000, 0, 2_000_000, 4_000_000]
+
+- name: Case 5, unused interest allowance brought forward adds to capacity, not to the reactivation cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: 10_000_000
+    firm_cir_tax_ebitda: 20_000_000
+    firm_cir_fixed_ratio_debt_cap: 50_000_000
+    firm_cir_unused_interest_allowance_brought_forward: 3_000_000
+    firm_cir_disallowed_interest_brought_forward: 1_000_000
+  output:
+    # Capacity max(6,000,000 + 3,000,000, 2,000,000) = 9,000,000; disallowed 1,000,000.
+    # Reactivation cap max(6,000,000 - 10,000,000, 0) = 0: nothing reactivated.
+    firm_cir_interest_capacity: 9_000_000
+    firm_cir_disallowed_interest: 1_000_000
+    firm_cir_interest_reactivation_cap: 0
+    firm_cir_reactivated_interest: 0
+
+- name: Case 6, reactivation of interest brought forward.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_cir_net_tax_interest_expense: [2_500_000, 2_500_000]
+    firm_cir_tax_ebitda: [20_000_000, 20_000_000]
+    firm_cir_fixed_ratio_debt_cap: [50_000_000, 50_000_000]
+    firm_cir_disallowed_interest_brought_forward: [5_000_000, 1_000_000]
+    firm_profit_before_interest_restriction: [true, true]
+  output:
+    # Allowance 6,000,000; capacity 6,000,000 >= 2,500,000: nothing disallowed.
+    # Reactivation cap 6,000,000 - 2,500,000 = 3,500,000.
+    # Reactivated min(5,000,000, 3,500,000) = 3,500,000 and min(1,000,000,
+    #   3,500,000) = 1,000,000; with the profit before the restriction, the
+    #   adjustment is 0 - reactivated.
+    firm_cir_disallowed_interest: [0, 0]
+    firm_cir_interest_reactivation_cap: [3_500_000, 3_500_000]
+    firm_cir_reactivated_interest: [3_500_000, 1_000_000]
+    firm_cir_profit_adjustment: [-3_500_000, -1_000_000]
+
+- name: Case 7, the de minimis amount does not create reactivation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: 1_000_000
+    firm_cir_tax_ebitda: 1_000_000
+    firm_cir_fixed_ratio_debt_cap: 10_000_000
+    firm_cir_disallowed_interest_brought_forward: 5_000_000
+  output:
+    # Capacity 2,000,000 >= 1,000,000: nothing disallowed. Reactivation cap
+    # max(300,000 - 1,000,000, 0) = 0 (s.373(3) uses the allowance, not capacity).
+    firm_cir_disallowed_interest: 0
+    firm_cir_interest_reactivation_cap: 0
+    firm_cir_reactivated_interest: 0
+
+- name: Case 8, net tax-interest income adds to the interest allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: -1_000_000
+    firm_cir_tax_ebitda: 10_000_000
+    firm_cir_fixed_ratio_debt_cap: 0
+    firm_cir_disallowed_interest_brought_forward: 4_000_000
+  output:
+    # Basic allowance min(3,000,000, 0) = 0; allowance 0 + 1,000,000 income.
+    # Net expense is nil: cap 1,000,000 - 0 = 1,000,000; reactivated
+    # min(4,000,000, 1,000,000) = 1,000,000.
+    firm_cir_basic_interest_allowance: 0
+    firm_cir_interest_allowance: 1_000_000
+    firm_cir_disallowed_interest: 0
+    firm_cir_interest_reactivation_cap: 1_000_000
+    firm_cir_reactivated_interest: 1_000_000
+
+- name: Case 9, negative tax-EBITDA counts as nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_cir_net_tax_interest_expense: 10_000_000
+    firm_cir_tax_ebitda: -5_000_000
+    firm_cir_fixed_ratio_debt_cap: 50_000_000
+  output:
+    # Basic allowance 30% x 0 = 0; capacity 2,000,000; disallowed 8,000,000.
+    firm_cir_basic_interest_allowance: 0
+    firm_cir_disallowed_interest: 8_000_000
+
+- name: Case 10, the profit flag gives the full disallowance; without it a household situation gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_cir_net_tax_interest_expense: [10_000_000, 10_000_000]
+    firm_cir_tax_ebitda: [20_000_000, 20_000_000]
+    firm_cir_fixed_ratio_debt_cap: [50_000_000, 50_000_000]
+    firm_profit_before_interest_restriction: [true, false]
+  output:
+    # Both disallow 4,000,000 (Case 2). With the profit before the restriction,
+    # all of it is added. Otherwise the supplied profit is already after it and
+    # only a change from baseline is added; a situation has none.
+    firm_cir_disallowed_interest: [4_000_000, 4_000_000]
+    firm_cir_profit_adjustment: [4_000_000, 0]
+
+- name: Case 11, unset inputs change nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+  output:
+    firm_cir_disallowed_interest: [0, 0]
+    firm_cir_reactivated_interest: [0, 0]
+    firm_cir_profit_adjustment: [0, 0]
+    corporation_tax: [0, 0]
+
+- name: Case 12, firms not liable to corporation tax and years before April 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_cir_net_tax_interest_expense: [10_000_000, 10_000_000]
+    firm_profit_before_interest_restriction: [true, true]
+  output:
+    # Part 10 applies to periods of account from 1 April 2017.
+    firm_cir_disallowed_interest: [0, 0]
+    firm_cir_profit_adjustment: [0, 0]
+
+- name: Case 13, a sole trader has no restriction in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_cir_net_tax_interest_expense: 10_000_000
+    firm_profit_before_interest_restriction: true
+  output:
+    firm_cir_disallowed_interest: 0
+    firm_cir_profit_adjustment: 0

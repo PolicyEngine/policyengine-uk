@@ -1,0 +1,25 @@
+description: Balancing charge on a company's disposal of special rate plant and machinery whose cost had the 50% first-year allowance (the SR allowance from April 2021 to March 2023, and the section 45S allowance from April 2023), as a share of the disposal value where the whole cost had that allowance, under section 13 of the Finance Act 2021 and section 59B of the Capital Allowances Act 2001.
+values:
+  2015-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Finance Act 2021 s 13 (applies only to plant with the SR allowance, for disposals on or after 1 April 2021)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/13
+  2021-04-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Finance Act 2021 s 13 (relevant proportion is half the SR allowance expenditure over total relevant expenditure; disposals on or after 1 April 2021)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/13
+        - title: Capital Allowances Act 2001 s 59B(3) (relevant proportion is half the section 45S special rate expenditure over total expenditure), inserted by Finance (No. 2) Act 2023 s 7(6)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/59B
+metadata:
+  unit: /1
+  period: year
+  label: Special rate first-year allowance balancing charge share
+  reference:
+    - title: Capital Allowances Act 2001 s 59B
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/59B
+    - title: Finance Act 2021 s 13
+      href: https://www.legislation.gov.uk/ukpga/2021/26/section/13

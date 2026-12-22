@@ -1,0 +1,63 @@
+# Allowances outside the plant and machinery pools, and balancing charges on
+# plant with temporary first-year allowances.
+- name: Case 1, zero-emission car and chargepoint allowances in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_capex_zero_emission_cars: [40_000, 15_000]
+    firm_capex_ev_chargepoints: [10_000, 0]
+  output:
+    # 100% x (40,000 + 10,000) = 50,000; a sole trader also gets 100%.
+    firm_zero_emission_first_year_allowances: [50_000, 15_000]
+
+- name: Case 2, zero-emission allowances end from 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_capex_zero_emission_cars: 40_000
+    firm_capex_ev_chargepoints: 10_000
+  output:
+    # Spend after 31 March 2027 gets no first-year allowance.
+    firm_zero_emission_first_year_allowances: 0
+
+- name: Case 3, research and development, mineral extraction and dredging allowances.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_research_and_development_capital_expenditure: 70_000
+    firm_mineral_asset_unrelieved_expenditure: 100_000
+    firm_mineral_extraction_unrelieved_expenditure: 200_000
+    firm_dredging_qualifying_expenditure: 500_000
+  output:
+    # R&D: 100% x 70,000 = 70,000.
+    # Mineral: 10% x 100,000 + 25% x 200,000 = 10,000 + 50,000 = 60,000.
+    # Dredging: 4% x 500,000 = 20,000.
+    firm_research_and_development_allowance: 70_000
+    firm_mineral_extraction_allowance: 60_000
+    firm_dredging_allowance: 20_000
+
+- name: Case 4, balancing charges on 50% first-year allowance and super-deduction plant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_disposal_proceeds_special_rate_first_year: [80_000, 80_000]
+    firm_disposal_proceeds_super_deduction: [60_000, 60_000]
+  output:
+    # 50% x 80,000 = 40,000; super-deduction factor 1 from April 2023:
+    # 60,000. Companies only.
+    firm_special_rate_first_year_balancing_charge: [40_000, 0]
+    firm_super_deduction_balancing_charge: [60_000, 0]
+
+- name: Case 5, super-deduction balancing charge factor of 1.3 in 2022-23.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_disposal_proceeds_super_deduction: 60_000
+  output:
+    # The period ends before 1 April 2023: 1.3 x 60,000 = 78,000.
+    firm_super_deduction_balancing_charge: 78_000

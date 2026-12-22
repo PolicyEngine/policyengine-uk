@@ -1,0 +1,17 @@
+description: Minimum interest capacity of a worldwide group for a period of account of a year (the de minimis amount), under section 392(2) and (3) of the Taxation (International and Other Provisions) Act 2010.
+values:
+  2017-04-01:
+    value: 2_000_000
+    metadata:
+      reference:
+        - title: Taxation (International and Other Provisions) Act 2010 s 392(2) and (3)(a) (£2 million), inserted by Finance (No. 2) Act 2017 Sch 5 para 1
+          href: https://www.legislation.gov.uk/ukpga/2010/8/section/392
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Corporate interest restriction de minimis amount
+  reference:
+    - title: Taxation (International and Other Provisions) Act 2010 s 392
+      href: https://www.legislation.gov.uk/ukpga/2010/8/section/392
+    - title: HMRC Corporate Finance Manual CFM99500 (interest capacity and de minimis amount)
+      href: https://www.gov.uk/hmrc-internal-manuals/corporate-finance-manual/cfm99500

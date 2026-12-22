@@ -1,0 +1,39 @@
+description: Energy profits levy decarbonisation allowance, the additional expenditure a company is treated as incurring as a share of its capital expenditure on the de-carbonisation of its upstream petroleum production, deducted from its levy profits on top of the expenditure itself.
+# The rate depends on when the expenditure is incurred. Dates are the legal
+# start dates, except the first; each year label is the day-weighted average
+# over the financial year from 1 April to 31 March, which assumes spending is
+# spread evenly over the year. The levy starts on 26 May 2022, but the 80% is
+# dated from 1 April 2022: the day-weighted levy rate already apportions the
+# whole of 2022-23 (firm_epl_profits is the whole year's profits), so the
+# whole year's spending gets 80%, which with even spending equals 80% of the
+# spending from 26 May taken off the profits from 26 May. From 26 May 2022 to
+# 31 December 2022 the 80% applied to all investment expenditure, which
+# includes this spending; from 1 January 2023 decarbonisation spending kept
+# 80% and other investment expenditure got 29% (not modelled here).
+values:
+  2015-04-01: 0
+  2022-04-01:
+    value: 0.8
+    metadata:
+      reference:
+        - title: Energy (Oil and Gas) Profits Levy Act 2022 s 2(3), as enacted (80% of investment expenditure)
+          href: https://www.legislation.gov.uk/ukpga/2022/40/section/2/enacted
+        - title: Finance (No. 2) Act 2023 s 12(2) and (7) (80% for decarbonisation capital expenditure incurred on or after 1 January 2023)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/12
+  2024-11-01:
+    value: 0.66
+    metadata:
+      reference:
+        - title: Finance Act 2025 s 16(2) and (6) (66%, expenditure incurred on or after 1 November 2024)
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/16
+metadata:
+  unit: /1
+  period: year
+  label: Energy profits levy decarbonisation allowance rate
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: Energy (Oil and Gas) Profits Levy Act 2022 s 2
+      href: https://www.legislation.gov.uk/ukpga/2022/40/section/2
+    - title: Energy (Oil and Gas) Profits Levy Act 2022 s 1(5)(a)-(b)
+      href: https://www.legislation.gov.uk/ukpga/2022/40/section/1

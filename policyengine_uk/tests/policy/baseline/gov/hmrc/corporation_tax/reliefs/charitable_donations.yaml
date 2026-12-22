@@ -1,0 +1,15 @@
+# Qualifying charitable donations (CTA 2010 s.189).
+- name: Case 1, donations deducted up to profits, never creating a loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, SOLE_TRADER]
+    firm_charitable_donations: [30_000, 30_000, 30_000, -5_000, 30_000]
+    firm_profits_before_losses: [100_000, 20_000, -50_000, 100_000, 100_000]
+  output:
+    # min(30,000, 100,000) = 30,000.
+    # min(30,000, 20,000) = 20,000: no loss is created.
+    # A loss leaves no profits: 0.
+    # A negative donation is floored at 0.
+    # A sole trader is not liable to corporation tax: 0.
+    firm_charitable_donations_relief: [30_000, 20_000, 0, 0, 0]

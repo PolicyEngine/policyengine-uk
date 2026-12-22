@@ -1,0 +1,17 @@
+description: Reduction in a company's corporation tax liability for each of the five accounting periods of an investment in an accredited community development finance institution, as a share of the invested amount for the period, under section 220(3) of the Corporation Tax Act 2010.
+values:
+  2010-04-01:
+    value: 0.05
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 220(3) (5% of the invested amount for the period)
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/220
+metadata:
+  unit: /1
+  period: year
+  label: Community investment tax relief rate
+  reference:
+    - title: Corporation Tax Act 2010 s 220
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/220
+    - title: Corporation Tax Act 2010 s 222 (the invested amount)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/222

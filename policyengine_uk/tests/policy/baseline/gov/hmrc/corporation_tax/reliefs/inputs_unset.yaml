@@ -1,0 +1,45 @@
+# With every new relief input left at its default, the new variables are nil
+# and corporation tax is unchanged (corporation_tax.yaml case 4).
+- name: Case 1, new relief inputs unset leave corporation tax unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_taxable_trading_profit: 500_000
+    firm_capital_allowances: 100_000
+    firm_rd_additional_deduction: 50_000
+    firm_rd_expenditure_credit: 20_000
+    firm_non_trading_profits: 30_000
+  output:
+    # 500,000 - 100,000 - 50,000 + 20,000 + 30,000 = 400,000; 25% = 100,000;
+    # less the RDEC 20,000 = 80,000.
+    firm_profits_before_losses: 400_000
+    corporation_tax: 80_000
+    firm_land_remediation_additional_deduction: 0
+    firm_land_remediation_tax_credit: 0
+    firm_charitable_donations_relief: 0
+    firm_trading_loss_carried_back: 0
+    firm_trading_loss_carry_back_repayment: 0
+    firm_community_investment_tax_relief: 0
+    firm_zero_emission_first_year_allowances: 0
+    firm_research_and_development_allowance: 0
+    firm_mineral_extraction_allowance: 0
+    firm_dredging_allowance: 0
+    firm_special_rate_first_year_balancing_charge: 0
+    firm_super_deduction_balancing_charge: 0
+
+- name: Case 2, a loss-making company with no new inputs gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_taxable_trading_profit: -200_000
+    firm_capital_allowances: 0
+    firm_rd_additional_deduction: 0
+    firm_rd_expenditure_credit: 0
+  output:
+    corporation_tax: 0
+    firm_land_remediation_tax_credit: 0
+    firm_trading_loss_carry_back_repayment: 0

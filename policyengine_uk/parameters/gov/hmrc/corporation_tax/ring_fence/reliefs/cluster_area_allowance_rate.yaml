@@ -1,0 +1,17 @@
+description: Cluster area allowance as a share of a company's relievable investment expenditure in a licensed area within a cluster area, which reduces the adjusted ring fence profits that bear the supplementary charge once it is activated by income from the cluster area.
+values:
+  2014-12-03:
+    value: 0.625
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 356JF(2) (62.5%), expenditure incurred on or after 3 December 2014
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/356JF
+metadata:
+  unit: /1
+  period: year
+  label: Supplementary charge cluster area allowance rate
+  reference:
+    - title: Corporation Tax Act 2010 Part 8 Chapter 9 (cluster area allowance), inserted by Finance Act 2015 Sch 13
+      href: https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/9
+    - title: Corporation Tax Act 2010 s 356JG (reduction of adjusted ring fence profits)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/356JG

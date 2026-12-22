@@ -1,0 +1,81 @@
+# Controlled foreign companies charge (TIOPA 2010 s.371BC step 5): the
+# appropriate rate on the apportioned chargeable profits, less the apportioned
+# creditable tax, floored at 0.
+- name: Case 1, main rate firm with and without enough creditable tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_taxable_trading_profit: [1_000_000, 1_000_000, 1_000_000]
+    firm_capital_allowances: [0, 0, 0]
+    firm_rd_additional_deduction: [0, 0, 0]
+    firm_rd_expenditure_credit: [0, 0, 0]
+    firm_cfc_apportioned_chargeable_profits: [400_000, 100_000, 0]
+    firm_cfc_apportioned_creditable_tax: [40_000, 30_000, 0]
+  output:
+    # 25% x 400,000 - 40,000 = 100,000 - 40,000 = 60,000.
+    # 25% x 100,000 - 30,000 = -5,000, so nil.
+    # No CFC profits: nil, and corporation tax is unchanged at 250,000.
+    firm_cfc_appropriate_rate: [0.25, 0.25, 0.25]
+    firm_cfc_charge: [60_000, 0, 0]
+    corporation_tax: [250_000, 250_000, 250_000]
+
+- name: Case 2, small profits rate, marginal relief band and excluded firms.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_small_profits_rate_excluded: [false, false, true]
+    firm_taxable_trading_profit: [40_000, 100_000, 40_000]
+    firm_capital_allowances: [0, 0, 0]
+    firm_rd_additional_deduction: [0, 0, 0]
+    firm_rd_expenditure_credit: [0, 0, 0]
+    firm_cfc_apportioned_chargeable_profits: [100_000, 100_000, 100_000]
+    firm_cfc_apportioned_creditable_tax: [5_000, 5_000, 5_000]
+  output:
+    # Augmented 40,000 is below the lower limit: 19% x 100,000 - 5,000 = 14,000.
+    # Augmented 100,000 is in the marginal relief band, charged at the main
+    #   rate: 25% x 100,000 - 5,000 = 20,000.
+    # Barred from the small profits rate: 25% x 100,000 - 5,000 = 20,000.
+    firm_cfc_appropriate_rate: [0.19, 0.25, 0.25]
+    firm_cfc_charge: [14_000, 20_000, 20_000]
+
+- name: Case 3, single main rate of 19% before April 2023, and a sole trader.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_n_associated_companies: [0, 0]
+    firm_taxable_trading_profit: [40_000, 40_000]
+    firm_capital_allowances: [0, 0]
+    firm_rd_additional_deduction: [0, 0]
+    firm_rd_expenditure_credit: [0, 0]
+    firm_cfc_apportioned_chargeable_profits: [100_000, 100_000]
+    firm_cfc_apportioned_creditable_tax: [4_000, 4_000]
+  output:
+    # 19% x 100,000 - 4,000 = 15,000. A sole trader is not chargeable.
+    firm_cfc_appropriate_rate: [0.19, 0]
+    firm_cfc_charge: [15_000, 0]
+
+- name: Case 4, holding company with no taxable profits of its own.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_small_profits_rate_excluded: [false, true]
+    firm_taxable_trading_profit: [0, 0]
+    firm_capital_allowances: [0, 0]
+    firm_rd_additional_deduction: [0, 0]
+    firm_rd_expenditure_credit: [0, 0]
+    firm_cfc_apportioned_chargeable_profits: [1_000_000, 1_000_000]
+    firm_cfc_apportioned_creditable_tax: [0, 0]
+  output:
+    # Augmented profits of 0 are not above the lower limit, so the model
+    #   reads the small profits rate: 19% x 1,000,000 = 190,000 (an
+    #   unconfirmed reading). A company barred from the small profits rate:
+    #   25% x 1,000,000 = 250,000.
+    firm_cfc_appropriate_rate: [0.19, 0.25]
+    firm_cfc_charge: [190_000, 250_000]
