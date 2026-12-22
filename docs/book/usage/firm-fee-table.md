@@ -76,8 +76,9 @@ Generated inputs are hidden and are not in the data contract.
 Every row has an `in_force` switch that is `false` until the date of the first
 amount checked at source, and `true` from then. Years before it give 0, not a
 backdated amount. A fee that stands until it is amended stays in force. A
-charge set by an order for named periods is switched off after the last
-period the order covers.
+charge set by an order for named periods holds one assessment a model year
+and is switched off from the first model year no order covers; see the
+training levies below.
 
 Like other firm rules, rows are read at 30 April of the model year. A change
 from 1 May therefore first shows in the next model year: the Companies House
@@ -97,6 +98,10 @@ from model year 2026.
 | `companies_house.change_of_name` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 8(g)(iv) |
 | `companies_house.uk_establishment_registration` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 11(a) |
 | `ico.data_protection_fee` | Information Commission | banded | input: 1 if the firm must pay | UK | 25 May 2018 | SI 2018/480 reg 3 |
+| `citb.levy` | Construction Industry Training Board | variable (`firm_citb_levy`) | `firm_citb_paye_payroll`, `firm_citb_cis_net_payments`, `firm_citb_in_scope` | GB | model year 2021 to 2028 | SI 2021/421, SI 2022/492, SI 2025/525, SI 2026/349 |
+| `ecitb.site_levy` | Engineering Construction Industry Training Board | rate | input: the site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
+| `ecitb.off_site_levy` | Engineering Construction Industry Training Board | rate | input: the off-site base | GB | model year 2022 to 2028 | SI 2020/972, SI 2023/847, SI 2026/859 |
+| `citb_ni.levy` | Construction Industry Training Board Northern Ireland | rate | input: relevant earnings | Northern Ireland | model year 2021 to 2026 | SR 2021/210 to SR 2026/137 |
 
 What the rows leave out:
 
@@ -113,6 +118,23 @@ What the rows leave out:
   the staff-only test for public authorities are not modelled. A firm whose
   processing is all exempt processing pays nothing, so whether it pays is an
   input, 0 by default.
+
+- **Training levies**: each levy Order makes one assessment for each levy
+  period it names, on the pay of an earlier base tax year. Model year Y holds
+  the levy for the levy year that begins in calendar year Y (the levy period
+  from 1 September Y in Northern Ireland), whenever the cash is paid; ECITB
+  levies are payable the following year. The model takes the model year's
+  pay for the CITB base unless `firm_citb_paye_payroll` is supplied; the ECITB
+  and Northern Ireland inputs are the base-period amounts. A model year no
+  Order covers gives 0: CITB and ECITB from 2029, and the Northern Ireland
+  levy from 2027 until its next yearly Order is made. The 2020 ECITB Order's
+  periods before 2022 are left out because their dates were not read at
+  source. `firm_citb_in_scope` is false by default: SIC section F includes
+  trades outside CITB's scope. The 2026 CITB Order charges all emoluments and
+  payments to sub-contractors; the model has one PAYE base and one CIS base
+  throughout. Charities, which are exempt from all three levies, and a
+  Northern Ireland employer's election to use the following base year, are
+  not modelled.
 
 ## Adding a row
 

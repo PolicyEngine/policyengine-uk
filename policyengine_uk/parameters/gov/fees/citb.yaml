@@ -1,0 +1,171 @@
+description: The Construction Industry Training Board levy in Great Britain.
+metadata:
+  label: CITB
+# Each Industrial Training Levy (CITB) Order makes one assessment for each
+# levy period it names, on the pay of a named base tax year. Model year Y
+# holds the assessment for the levy year that begins in calendar year Y:
+# in_force means an assessment is made for that model year, not that an
+# Order is in force on the day. Values are dated 6 April of the first model
+# year they apply to, because parameters are read at 30 April and the
+# Orders start on other days. 2021: the 2021 Order (SI 2021/421, levy
+# period from 22 April 2021); 2022 to 2024: the 2022 Order (SI 2022/492,
+# periods in 2022, January to March 2023 and January to March 2024); 2025:
+# the 2025 Order (SI 2025/525, one period from 29 April 2025); 2026 to 2028:
+# the 2026 Order (SI 2026/349, periods from 25 March 2026, January to March
+# 2027 and January to March 2028). No Order covers 2029 yet.
+levy:
+  description: The CITB levy, computed by firm_citb_levy. This row puts it in firm_statutory_levies.
+  metadata:
+    label: CITB levy
+    fee:
+      shape: variable
+      variable: firm_citb_levy
+      total: firm_statutory_levies
+      payee: Construction Industry Training Board
+      nations: GB
+  in_force:
+    description: Whether a CITB levy assessment is made for the model year.
+    values:
+      2000-01-01: false
+      2021-04-06:
+        value: true
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry Training Board) Order 2021 (SI 2021/421), art 3
+              href: https://www.legislation.gov.uk/uksi/2021/421/made
+      2029-04-06: false
+    metadata:
+      unit: bool
+      label: CITB levy assessed in the model year
+      reference:
+        - title: The Industrial Training Levy (Construction Industry Training Board) Order 2026 (SI 2026/349), art 3
+          href: https://www.legislation.gov.uk/uksi/2026/349/made
+  rate:
+    paye:
+      description: The CITB levy rate on the emoluments of the employer's employees (PAYE pay).
+      values:
+        2021-04-06:
+          value: 0.00175
+          metadata:
+            reference:
+              - title: SI 2021/421, art 7
+                href: https://www.legislation.gov.uk/uksi/2021/421/made
+        2022-04-06:
+          value: 0.0035
+          metadata:
+            reference:
+              - title: The Industrial Training Levy (Construction Industry Training Board) Order 2022 (SI 2022/492), art 7(1)
+                href: https://www.legislation.gov.uk/uksi/2022/492/made
+              - title: The Industrial Training Levy (Construction Industry Training Board) Order 2025 (SI 2025/525), art 7(1)
+                href: https://www.legislation.gov.uk/uksi/2025/525/made
+              - title: The Industrial Training Levy (Construction Industry Training Board) Order 2026 (SI 2026/349), art 7
+                href: https://www.legislation.gov.uk/uksi/2026/349/made
+      metadata:
+        unit: /1
+        label: CITB levy rate on PAYE pay
+        reference:
+          - title: SI 2026/349, art 7
+            href: https://www.legislation.gov.uk/uksi/2026/349/made
+    cis:
+      description: The CITB levy rate on the part of payments to sub-contractors under the Construction Industry Scheme that the CIS deduction applies to (net of materials).
+      values:
+        2021-04-06:
+          value: 0.00625
+          metadata:
+            reference:
+              - title: SI 2021/421, art 7
+                href: https://www.legislation.gov.uk/uksi/2021/421/made
+        2022-04-06:
+          value: 0.0125
+          metadata:
+            reference:
+              - title: SI 2022/492, art 7(1)
+                href: https://www.legislation.gov.uk/uksi/2022/492/made
+              - title: SI 2025/525, art 7(1)
+                href: https://www.legislation.gov.uk/uksi/2025/525/made
+              - title: SI 2026/349, art 7
+                href: https://www.legislation.gov.uk/uksi/2026/349/made
+      metadata:
+        unit: /1
+        label: CITB levy rate on net CIS payments
+        reference:
+          - title: SI 2026/349, art 7
+            href: https://www.legislation.gov.uk/uksi/2026/349/made
+  exemption_threshold:
+    description: An employer whose PAYE pay plus net CIS payments is under this amount pays no CITB levy.
+    values:
+      2021-04-06:
+        value: 120_000
+        metadata:
+          reference:
+            - title: SI 2021/421, art 9
+              href: https://www.legislation.gov.uk/uksi/2021/421/made
+            - title: SI 2022/492, art 9(1)
+              href: https://www.legislation.gov.uk/uksi/2022/492/made
+      2025-04-06:
+        value: 135_000
+        metadata:
+          reference:
+            - title: SI 2025/525, art 9(1)
+              href: https://www.legislation.gov.uk/uksi/2025/525/made
+      2026-04-06:
+        value: 150_000
+        metadata:
+          reference:
+            - title: SI 2026/349, art 9(1)
+              href: https://www.legislation.gov.uk/uksi/2026/349/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: CITB levy small employer exemption threshold
+      reference:
+        - title: SI 2026/349, art 9(1)
+          href: https://www.legislation.gov.uk/uksi/2026/349/made
+  reduction:
+    threshold:
+      description: An employer above the exemption threshold whose PAYE pay plus net CIS payments is under this amount has its CITB levy reduced.
+      values:
+        2021-04-06:
+          value: 400_000
+          metadata:
+            reference:
+              - title: SI 2021/421, art 8
+                href: https://www.legislation.gov.uk/uksi/2021/421/made
+              - title: SI 2022/492, art 8(2)
+                href: https://www.legislation.gov.uk/uksi/2022/492/made
+        2025-04-06:
+          value: 450_000
+          metadata:
+            reference:
+              - title: SI 2025/525, art 8(2)
+                href: https://www.legislation.gov.uk/uksi/2025/525/made
+        2026-04-06:
+          value: 500_000
+          metadata:
+            reference:
+              - title: SI 2026/349, art 8(2)
+                href: https://www.legislation.gov.uk/uksi/2026/349/made
+      metadata:
+        unit: currency-GBP
+        period: year
+        label: CITB levy reduction threshold
+        reference:
+          - title: SI 2026/349, art 8(2)
+            href: https://www.legislation.gov.uk/uksi/2026/349/made
+    rate:
+      description: The share of the CITB levy taken off for an employer under the reduction threshold.
+      values:
+        2021-04-06:
+          value: 0.5
+          metadata:
+            reference:
+              - title: SI 2021/421, art 8
+                href: https://www.legislation.gov.uk/uksi/2021/421/made
+              - title: SI 2026/349, art 8(2)
+                href: https://www.legislation.gov.uk/uksi/2026/349/made
+      metadata:
+        unit: /1
+        label: CITB levy reduction
+        reference:
+          - title: SI 2026/349, art 8(2)
+            href: https://www.legislation.gov.uk/uksi/2026/349/made
