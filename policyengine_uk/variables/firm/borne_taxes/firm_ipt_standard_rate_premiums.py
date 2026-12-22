@@ -7,13 +7,23 @@ class firm_ipt_standard_rate_premiums(Variable):
     documentation = (
         "Premiums the firm pays in the year under taxable insurance "
         "contracts charged at the standard rate, net of insurance premium "
-        "tax (Finance Act 1994 s.51). Leave out exempt cover (Schedule 7A), "
-        "such as reinsurance, long-term business and commercial ships and "
-        "aircraft. Defaults to 0."
+        "tax (Finance Act 1994 s.51). "
+        "Leave out exempt cover (Schedule 7A Part I): reinsurance, long-term "
+        "business, motor vehicles let on relevant benefit terms, commercial "
+        "ships, lifeboats and lifeboat equipment, commercial aircraft, "
+        "spacecraft, risks outside the United Kingdom, foreign or "
+        "international railway rolling stock, the Channel Tunnel system and "
+        "equipment, goods in foreign or international transit, export credit, "
+        "exchange losses and financial facilities. The model has no memo "
+        "line for them. "
+        "Defaults to 0."
     )
     entity = Firm
     definition_period = YEAR
     hidden_input = True
     value_type = float
     unit = GBP
-    reference = "https://www.legislation.gov.uk/ukpga/1994/9/section/51"
+    reference = [
+        "https://www.legislation.gov.uk/ukpga/1994/9/section/51",
+        "https://www.legislation.gov.uk/ukpga/1994/9/schedule/7A",
+    ]
