@@ -1,0 +1,15 @@
+description: Highest group ratio percentage of a worldwide group, which also applies where the ratio of qualifying net group-interest expense to group-EBITDA is negative or group-EBITDA is nil, under section 399(2) of the Taxation (International and Other Provisions) Act 2010.
+values:
+  2017-04-01:
+    value: 1
+    metadata:
+      reference:
+        - title: Taxation (International and Other Provisions) Act 2010 s 399(2) (100% where the percentage is negative or above 100%, or group-EBITDA is nil), inserted by Finance (No. 2) Act 2017 Sch 5 para 1
+          href: https://www.legislation.gov.uk/ukpga/2010/8/section/399
+metadata:
+  unit: /1
+  period: year
+  label: Corporate interest restriction group ratio percentage cap
+  reference:
+    - title: Taxation (International and Other Provisions) Act 2010 s 399
+      href: https://www.legislation.gov.uk/ukpga/2010/8/section/399

@@ -1,0 +1,23 @@
+description: First-year allowance on new and unused zero-emission goods vehicles, as a share of the expenditure, under sections 45DA and 52(3) of the Capital Allowances Act 2001. For corporation tax the expenditure must be incurred in the 15 years from 1 April 2010, so by 31 March 2025.
+values:
+  2010-04-01:
+    value: 1
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45DA(1)(a) and (3) (relevant period from 1 April 2010 for corporation tax), s 52(3) Table (100%)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45DA
+  2025-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45DA(1)(a) (period of 15 years beginning with 1 April 2010), as amended by SI 2021/120; HMRC Capital Allowances Manual CA23145 (expenditure before 1 April 2025)
+          href: https://www.gov.uk/hmrc-internal-manuals/capital-allowances-manual/ca23145
+metadata:
+  unit: /1
+  period: year
+  label: Zero-emission goods vehicle first-year allowance rate
+  reference:
+    - title: Capital Allowances Act 2001 s 45DA
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/45DA
+    - title: Capital Allowances Act 2001 s 52(3)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/52

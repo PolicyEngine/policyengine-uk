@@ -1,0 +1,10 @@
+description: Rate of the de-registration charge on the sums and market value of assets a pension scheme holds immediately before HMRC withdraws its registration, for which the scheme administrator is liable.
+values:
+  2006-04-06: 0.4
+metadata:
+  unit: /1
+  period: year
+  label: Pension scheme de-registration charge rate
+  reference:
+    - title: Finance Act 2004 s. 242(2)-(4) (40% of sums and assets held immediately before registration is withdrawn)
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/242

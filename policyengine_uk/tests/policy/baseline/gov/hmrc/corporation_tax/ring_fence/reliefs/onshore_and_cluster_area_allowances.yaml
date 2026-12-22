@@ -1,0 +1,37 @@
+- name: Onshore allowance is 75% of the spend and cluster area allowance 62.5%, each activated up to its own relevant income.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, SOLE_TRADER]
+    firm_ring_fence_profits: [3_000_000, 3_000_000, 3_000_000, 3_000_000, 3_000_000]
+    firm_ring_fence_onshore_expenditure: [1_000_000, 1_000_000, 0, 1_000_000, 1_000_000]
+    firm_ring_fence_onshore_relevant_income: [2_000_000, 500_000, 1_000_000, 0, 2_000_000]
+    firm_ring_fence_onshore_unactivated_allowance_brought_forward: [0, 0, 300_000, 0, 0]
+    firm_ring_fence_cluster_area_expenditure: [800_000, 800_000, 0, 800_000, 800_000]
+    firm_ring_fence_cluster_area_relevant_income: [1_000_000, 100_000, 1_000_000, 0, 1_000_000]
+    firm_ring_fence_cluster_area_unactivated_allowance_brought_forward: [0, 0, 50_000, 0, 0]
+  output:
+    # Onshore: 75% x 1,000,000 = 750,000, under the income; capped at the
+    # income of 500,000; 300,000 brought forward, under the income; no
+    # income, so none; not a company.
+    firm_ring_fence_onshore_allowance: [750_000, 500_000, 300_000, 0, 0]
+    # Cluster: 62.5% x 800,000 = 500,000; capped at 100,000; 50,000 brought
+    # forward; none; not a company.
+    firm_ring_fence_cluster_area_allowance: [500_000, 100_000, 50_000, 0, 0]
+    firm_ring_fence_onshore_and_cluster_area_allowances: [1_250_000, 600_000, 350_000, 0, 0]
+    # They reduce only the supplementary charge base, not ring fence profits.
+    firm_ring_fence_profits_after_reliefs: [3_000_000, 3_000_000, 3_000_000, 3_000_000, 3_000_000]
+
+- name: The rates hold from 2015-16, the first year of the model's ring fence taxes.
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_ring_fence_onshore_expenditure: [400_000]
+    firm_ring_fence_onshore_relevant_income: [1_000_000]
+    firm_ring_fence_cluster_area_expenditure: [400_000]
+    firm_ring_fence_cluster_area_relevant_income: [1_000_000]
+  output:
+    # 75% x 400,000 and 62.5% x 400,000.
+    firm_ring_fence_onshore_allowance: [300_000]
+    firm_ring_fence_cluster_area_allowance: [250_000]

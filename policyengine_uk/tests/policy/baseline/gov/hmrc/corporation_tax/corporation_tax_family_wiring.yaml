@@ -1,0 +1,109 @@
+# End-to-end cases for the corporation tax family wired into the spine:
+# the order of reliefs and credits, tonnage tax profits, charitable
+# donations, land remediation, and the firm_tax totals.
+- name: Case 1, community investment relief, then double taxation relief, then credits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_taxable_trading_profit: [1_000_000, 1_000_000, 1_000_000]
+    firm_capital_allowances: [0, 0, 0]
+    firm_rd_additional_deduction: [0, 0, 0]
+    firm_rd_expenditure_credit: [0, 0, 0]
+    firm_community_investment: [1_000_000, 1_000_000, 0]
+    firm_double_taxation_relief_income: [1_000_000, 1_000_000, 1_000_000]
+    firm_double_taxation_relief_foreign_tax: [300_000, 100_000, 300_000]
+  output:
+    # Tax chargeable 25% x 1,000,000 = 250,000; R = 25%, so the s.42 limit
+    #   is 25% x 1,000,000 = 250,000.
+    # 1. CITR 5% x 1,000,000 = 50,000 first; DTR is the lowest of 300,000,
+    #    250,000 and the 200,000 left: 200,000. Tax 0.
+    # 2. CITR 50,000; DTR 100,000 (the foreign tax). Tax 100,000.
+    # 3. No CITR; DTR limited to 250,000. Tax 0.
+    corporation_tax_before_credits: [250_000, 250_000, 250_000]
+    firm_community_investment_tax_relief: [50_000, 50_000, 0]
+    firm_double_taxation_relief: [200_000, 100_000, 250_000]
+    corporation_tax: [0, 100_000, 0]
+
+- name: Case 2, tonnage tax profits are taxable total profits no loss can reduce.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_taxable_trading_profit: [0, 0]
+    firm_capital_allowances: [0, 0]
+    firm_rd_additional_deduction: [0, 0]
+    firm_rd_expenditure_credit: [0, 0]
+    firm_losses_brought_forward: [0, 100_000]
+    firm_tonnage_tax_operated_hundred_ton_days_band_1: [3_650, 3_650]
+    firm_tonnage_tax_operated_hundred_ton_days_band_2: [32_850, 32_850]
+    firm_tonnage_tax_operated_hundred_ton_days_band_3: [54_750, 54_750]
+    firm_tonnage_tax_operated_hundred_ton_days_band_4: [18_250, 18_250]
+  output:
+    # Tonnage tax profits 36,135 (TTM01010). Other profits are nil, so no
+    #   loss is used, and the tonnage tax profits stay whole.
+    # 36,135 is below the lower limit: 19% x 36,135 = 6,865.65.
+    firm_losses_used: [0, 0]
+    firm_taxable_profit: [36_135, 36_135]
+    corporation_tax: [6_865.65, 6_865.65]
+
+- name: Case 3, charitable donations come off the profits left after group relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_taxable_trading_profit: [100_000, 100_000]
+    firm_capital_allowances: [0, 0]
+    firm_rd_additional_deduction: [0, 0]
+    firm_rd_expenditure_credit: [0, 0]
+    firm_group_relief_claimed: [80_000, 0]
+    firm_charitable_donations: [50_000, 30_000]
+  output:
+    # 1. Group relief 80,000 leaves 20,000; donations relief 20,000 of the
+    #    50,000; taxable 0.
+    # 2. Donations 30,000; taxable 70,000. Tax 25% x 70,000 = 17,500 less
+    #    marginal relief 3/200 x (250,000 - 70,000) = 2,700: 14,800.
+    firm_group_relief: [80_000, 0]
+    firm_charitable_donations_relief: [20_000, 30_000]
+    firm_taxable_profit: [0, 70_000]
+    corporation_tax: [0, 14_800]
+
+- name: Case 4, land remediation additional deduction reduces profits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_n_associated_companies: [0]
+    firm_taxable_trading_profit: [200_000]
+    firm_capital_allowances: [0]
+    firm_rd_additional_deduction: [0]
+    firm_rd_expenditure_credit: [0]
+    firm_land_remediation_expenditure: [100_000]
+  output:
+    # 50% x 100,000 = 50,000 off 200,000: 150,000. Tax 25% x 150,000 =
+    #   37,500 less 3/200 x (250,000 - 150,000) = 1,500: 36,000.
+    firm_land_remediation_additional_deduction: [50_000]
+    firm_profits_before_losses: [150_000]
+    corporation_tax: [36_000]
+
+- name: Case 5, other charges in firm_tax, and a repayment subtracted.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_loans_to_participators: [100_000, 0]
+    firm_benefits_to_participators: [10_000, 0]
+    firm_unauthorised_payments_received: [10_000, 0]
+    firm_ring_fence_decommissioning_carry_back_repayment: [5_000, 0]
+  output:
+    # s.455 33.75% x 100,000 = 33,750; s.464A 33.75% x 10,000 = 3,375.
+    firm_corporation_tax_other_charges: [37_125, 0]
+    # Unauthorised payments charge 40% x 10,000 = 4,000.
+    firm_other_hmrc_charges: [4_000, 0]
+    firm_ring_fence_decommissioning_repayment: [5_000, 0]
+    # 37,125 + 4,000 - 5,000 = 36,125.
+    firm_tax: [36_125, 0]
+    firm_only_tax: [36_125, 0]

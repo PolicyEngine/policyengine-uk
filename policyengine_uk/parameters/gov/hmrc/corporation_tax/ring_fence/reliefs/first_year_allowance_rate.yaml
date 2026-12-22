@@ -1,0 +1,19 @@
+description: First-year allowance as a share of a company's expenditure on plant or machinery for use wholly for the purposes of a ring fence trade, which reduces its ring fence profits and so both corporation tax and the supplementary charge on them.
+# The 100% rate has stood since Finance Act 2008 s.108. The model's ring fence
+# taxes start in 2015-16, so the value is dated from 1 April 2015.
+values:
+  2015-04-01:
+    value: 1
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 52(3), table row for section 45F (100%)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/52
+metadata:
+  unit: /1
+  period: year
+  label: Ring fence plant first-year allowance rate
+  reference:
+    - title: Capital Allowances Act 2001 s 45F (plant or machinery for use wholly for a ring fence trade, from 17 April 2002)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/45F
+    - title: Capital Allowances Act 2001 s 52(3)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/52

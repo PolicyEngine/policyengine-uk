@@ -23,12 +23,21 @@ class firm_tax(Variable):
         "the corporation tax charge on unassessed transfer pricing profits that "
         "replaces it, alcohol and tobacco duty on the products the firm "
         "releases at the excise duty point, and the gambling duties it pays as "
-        "operator, less R&D tax credits paid out to the firm (R&D expenditure "
+        "operator, the corporation tax charges outside the main computation "
+        "(firm_corporation_tax_other_charges: the CFC charge, close company "
+        "charges on loans and benefits to participators, restitution "
+        "interest, the policyholders' rate and the two REIT charges) and the "
+        "income tax and inheritance tax charges on the firm "
+        "(firm_other_hmrc_charges: registered pension scheme charges and "
+        "inheritance tax on close company transfers), less R&D tax credits paid out to the firm (R&D expenditure "
         "credit above its corporation tax, and the payable credit for "
         "loss-making SMEs: every SME claiming the SME scheme before April 2024, "
         "and R&D-intensive SMEs from then), and the creative industry credits "
         "paid out (Audio-Visual and Video Games Expenditure Credits above "
-        "corporation tax, and theatre, orchestra and museums tax credits). This "
+        "corporation tax, and theatre, orchestra and museums tax credits), the "
+        "land remediation tax credit, and repayments of earlier years' tax "
+        "from carrying back a trading loss or a ring fence decommissioning "
+        "loss. This "
         "is liability, not incidence: summed over firms with firm_weight it is "
         "a receipts measure that must not be added to gov_tax, whose household "
         "terms already include employer National Insurance, VAT, business "
@@ -78,6 +87,8 @@ class firm_tax(Variable):
         "firm_multinational_top_up_tax",
         "firm_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
+        "firm_corporation_tax_other_charges",
+        "firm_other_hmrc_charges",
         "firm_gambling_duty",
     ]
     subtracts = [
@@ -85,4 +96,7 @@ class firm_tax(Variable):
         "firm_rd_payable_credit",
         "firm_creative_expenditure_credit_payable",
         "firm_cultural_payable_credit",
+        "firm_land_remediation_tax_credit",
+        "firm_trading_loss_carry_back_repayment",
+        "firm_ring_fence_decommissioning_repayment",
     ]
