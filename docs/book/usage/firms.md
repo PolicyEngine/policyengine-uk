@@ -501,6 +501,16 @@ Each scheme is one variable, named `firm_<scheme>_receipt`, or `firm_<service>_i
 
 A year with no published rate yet carries the last published rate forward; that is not a forecast. A scheme that the law closes on a date pays 0 from that date. Values are read at 30 April, like the other firm rules, so a rate that starts later in the year first applies in the next model year. For example, Boiler Upgrade Scheme grants from 21 July 2026 first apply in 2027-28. Not modelled: grant-funded spending may also reduce the capital allowances a firm can claim, and the timing of payments made in arrears.
 
+### Penalties, awards and costs between parties
+
+Some sums a firm pays are neither tax nor support. They go in `firm_penalties_and_awards`, from the fee table, and none is deductible for corporation tax, except the legal costs noted below:
+
+- **Scottish victim surcharge.** It is £10 to £350 on a fine of up to £10,000 and 7.5% above that (SSI 2019/387), set on `firm_scottish_court_fine`. Companies are covered because "person" in the law includes a body corporate.
+- **Civil parking and bus lane penalties.** These cover Wales, Scotland and Northern Ireland. The firm supplies its notices by band and by the stage at which it paid: early at half the charge, in full, or after a charge certificate at one and a half times the charge. Scottish charges are the caps from April 2023, which a council may set lower.
+- **Fixed recoverable costs.** These are paid to the other party in civil claims in England and Wales (CPR Part 45). The firm supplies the amount in `firm_fixed_recoverable_costs_paid`. The Practice Direction 45 tables, with their 12.5% London weighting, are not coded: one claim needs its track, band, stage and damages. Legal costs are not a penalty, and whether they are deductible for corporation tax is not settled by being in this total.
+
+Two memos sit in no total. One is the costs a firm receives, `firm_fixed_recoverable_costs_received`. The other is the £1 an employer may keep for each deduction under an attachment of earnings order or earnings arrestment, `firm_attachment_of_earnings_admin_income`, which comes from the employee. Council tax, child maintenance and DWP deductions are not yet included.
+
 ## Receipts to compare with
 
 Receipts are kept for reconciliation in `statistics` parameters, which no rule reads. A firm variable summed over firms with `firm_weight` can be compared with them: as a target where the receipts come from firms alone, public bodies included, and as a ceiling where they include households too. Public bodies are rows in the Microcosm firm table, so a target is compared with the sum over every firm row. The implied national base is derived: receipts, or liabilities, divided by the rate.
