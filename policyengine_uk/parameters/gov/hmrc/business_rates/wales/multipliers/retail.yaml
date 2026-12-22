@@ -1,13 +1,23 @@
-description: Retail non-domestic rating multiplier in Wales, for shops, kiosks, pharmacies and post offices with rateable value below the retail multiplier threshold.
+description: Retail non-domestic rating multiplier in Wales, for shops, kiosks, pharmacies and post offices with rateable value below the retail multiplier threshold; from 2027-28 the lower multiplier, which also covers the hospitality, visitor accommodation and leisure descriptions WSI 2026/133 adds.
 # Before 2026-27 this equals the single Welsh multiplier, so it has no effect.
 # From 2026-27 it is 0.697 times the standard multiplier (0.697 x 0.502 =
 # 0.349894), calculated to three decimal places only (LGFA 1988 Sch 7
-# para A19(2)) and published as 0.350.
+# para A19(2)) and published as 0.350. The 2027-28 value is the Welsh
+# Government's announced figure; later years carry it forward.
 values:
   2023-04-01: 0.535
   2024-04-01: 0.562
   2025-04-01: 0.568
   2026-04-01: 0.350
+  2027-04-01:
+    value: 0.362
+    metadata:
+      note: Announced, not yet law. 0.697 times the announced standard multiplier (0.697 x 0.519 = 0.361743), published as 0.362; from 1 April 2027 WSI 2026/133 calls it the lower multiplier.
+      reference:
+        - title: Welsh Government written statement, Non-domestic rates support in 2027-28 (16 December 2026; multipliers 0.362, 0.519 and 0.541)
+          href: https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28
+        - title: The Non-Domestic Rating (Description and Value of Differential Multipliers) (Amendment) (Wales) Regulations 2026 (WSI 2026/133), reg 2(2) (the 37 descriptions) and reg 3(2)(a) (renamed the lower multiplier), from 1 April 2027
+          href: https://www.legislation.gov.uk/wsi/2026/133/made
 metadata:
   label: Wales retail non-domestic rating multiplier
   unit: /1

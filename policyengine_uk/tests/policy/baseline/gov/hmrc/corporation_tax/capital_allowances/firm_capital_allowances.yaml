@@ -30,6 +30,8 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: [0, 0]
     firm_legal_form: [SOLE_TRADER, SOLE_TRADER]
     firm_capex_main_pool_new: [1_500_000, 0]
     firm_capex_main_pool_used: [0, 1_500_000]
@@ -46,6 +48,8 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
     firm_legal_form: [SOLE_TRADER]
     firm_capex_main_pool_new: [1_500_000]
   output:
@@ -362,6 +366,8 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: [0, 0]
     firm_legal_form: [COMPANY, SOLE_TRADER]
     firm_capex_main_pool_new_for_leasing: [2_000_000, 2_000_000]
   output:
@@ -400,6 +406,8 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
     firm_legal_form: [COMPANY]
     firm_capex_main_pool_new: [500_000]
     firm_capex_main_pool_new_for_leasing: [1_500_000]
@@ -419,6 +427,8 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
     firm_legal_form: [COMPANY]
     firm_capex_main_pool_new_for_leasing: [1_500_000]
   output:
@@ -439,6 +449,8 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
     firm_legal_form: [COMPANY]
     firm_capex_special_rate_new: [1_000_000]
     firm_capex_main_pool_new_for_leasing: [1_000_000]
@@ -458,6 +470,8 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    # All the new main-rate spend falls before 1 January.
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
     firm_legal_form: [COMPANY]
     firm_capex_special_rate_new: [1_000_000]
     firm_capex_main_pool_new_for_leasing: [1_000_000]
@@ -659,3 +673,20 @@
     # 2% x 154/365 (29 October 2018 to 31 March 2019) = 8,438.36; in use for
     # half of those days, 4,219.18.
     firm_structures_and_buildings_allowance: [8_438.36, 4_219.18]
+
+- name: Case 34, the default share spreads 2025-26 spend for leasing evenly over the year.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: COMPANY
+    firm_capex_main_pool_new_for_leasing: 2_000_000
+  output:
+    # 90/365 of the 2,000,000, 493,150.68, falls from 1 January 2026 and
+    # qualifies for the 40% FYA; 1,506,849.32 falls before it. The AIA goes
+    # first to the part with the lower FYA rate: 1,000,000 of the spend
+    # before 1 January. The FYA is 40% x 493,150.68 = 197,260.27. The other
+    # 506,849.32 goes to the main pool at 18%: 91,232.88. Total
+    # 1,288,493.15, against 1,180,000 with all the spend before 1 January.
+    firm_annual_investment_allowance: 1_000_000
+    firm_main_rate_first_year_allowance: 197_260.27
+    firm_capital_allowances: 1_288_493.15
