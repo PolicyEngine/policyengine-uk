@@ -14,10 +14,11 @@ class firm_smart_receipt(Variable):
         "the officer term is an upper bound; three milestones make the "
         "£6,000 officer cap. Funding the firm draws down for self-funded "
         "junior officers is held for them and is left out. Rates from 1 "
-        "September 2022; the notice covers April 2022 to March 2027, and "
-        "2027-28 carries the rates forward, not a forecast. Exchequer "
-        "support: a term of firm_exchequer_support_received. It is not "
-        "netted off any tax."
+        "September 2022; claims for cadets at these rates were backdated to "
+        "28 March 2022, which is not modelled. the notice covers April 2022 "
+        "to March 2027, and 2027-28 carries the rates forward, not a "
+        "forecast. Exchequer support: a term of "
+        "firm_exchequer_support_received. It is not netted off any tax."
     )
     definition_period = YEAR
     unit = GBP

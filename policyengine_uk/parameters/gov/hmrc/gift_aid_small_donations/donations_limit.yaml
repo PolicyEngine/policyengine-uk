@@ -14,8 +14,8 @@ values:
     value: 8000
     metadata:
       reference:
-        - title: "Small Charitable Donations Act 2012, s. 1"
-          href: https://www.legislation.gov.uk/ukpga/2012/23/section/1
+        - title: "Small Charitable Donations Act (Amendment) Order 2015 (SI 2015/2027), art. 3"
+          href: https://www.legislation.gov.uk/uksi/2015/2027/made
         - title: "HMRC, Claiming a top-up payment on small charitable donations"
           href: https://www.gov.uk/guidance/claiming-a-top-up-payment-on-small-charitable-donations
 metadata:

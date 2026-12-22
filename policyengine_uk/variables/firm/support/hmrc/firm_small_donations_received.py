@@ -6,10 +6,10 @@ class firm_small_donations_received(Variable):
     entity = Firm
     label = "Small donations received"
     documentation = (
-        "Cash or contactless gifts of £30 or less each (£20 or less before "
-        "6 April 2019) that the firm collected in the UK in the year with "
-        "no Gift Aid declaration, as defined for the Gift Aid Small "
-        "Donations Scheme. Defaults to 0."
+        "Cash gifts, and contactless gifts from 16 January 2017, of £30 or "
+        "less each (£20 or less before 6 April 2019) that the firm "
+        "collected in the UK in the year with no Gift Aid declaration, as "
+        "defined for the Gift Aid Small Donations Scheme. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

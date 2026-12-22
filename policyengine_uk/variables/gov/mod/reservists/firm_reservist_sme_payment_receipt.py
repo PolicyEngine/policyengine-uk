@@ -13,10 +13,12 @@ class firm_reservist_sme_payment_receipt(Variable):
         "not a public body; otherwise 0. Approximations: the law tests "
         "turnover in the 12 months before call-out and the model uses the "
         "year's turnover; the law counts employees and partners and the "
-        "model counts employees; firm_is_public_body stands for the law's "
-        "private or charity employers. Cost awards are "
-        "firm_reservist_cost_award_receipt. Exchequer support: a term of "
-        "firm_exchequer_support_received. It is not netted off any tax."
+        "model counts employees; the law excludes public authorities listed "
+        "under the Freedom of Information Acts, and firm_is_public_body "
+        "stands for that test. The limits apply to the employer alone, not "
+        "its group. Cost awards are firm_reservist_cost_award_receipt. "
+        "Exchequer support: a term of firm_exchequer_support_received. It "
+        "is not netted off any tax."
     )
     definition_period = YEAR
     unit = GBP
