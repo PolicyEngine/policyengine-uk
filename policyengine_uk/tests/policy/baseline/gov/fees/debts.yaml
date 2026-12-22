@@ -24,6 +24,16 @@
     # 365,000 x 11.75% / 365 = 117.5.
     firm_late_payment_interest_paid: [117.5]
 
+- name: Case 2b, an early year uses the Bank Rate on its reference date.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    firm_late_commercial_debt_pound_days_paid: [365_000]
+  output:
+    # 2009-10 reads the January to June 2009 rate: Bank Rate on 31 December
+    # 2008 was 2%, so 365,000 x (8% + 2%) / 365 = 100.
+    firm_late_payment_interest_paid: [100]
+
 - name: Case 3, the receiving side is a memo.
   period: 2026
   absolute_error_margin: 0.01

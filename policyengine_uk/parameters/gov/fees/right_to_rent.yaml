@@ -35,6 +35,8 @@ lodger_first_breach:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, lodger, first breach"
@@ -68,6 +70,8 @@ lodger_first_breach_fast_payment:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, lodger, first breach, paid within 21 days"
@@ -101,6 +105,8 @@ lodger_repeat_breach:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, lodger, repeat breach"
@@ -134,6 +140,8 @@ occupier_first_breach:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, other occupier, first breach"
@@ -167,6 +175,8 @@ occupier_first_breach_fast_payment:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, other occupier, first breach, paid within 21 days"
@@ -200,6 +210,8 @@ occupier_repeat_breach:
           reference:
             - title: "Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option"
               href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-for-landlords-and-their-agents-the-right-to-rent-scheme-for-landlords-and-their-agents-1-october-2026
+            - title: "Home Office, Code of practice on right to rent, 13 February 2024 (sixth version): the same amounts from that date"
+              href: https://www.gov.uk/government/publications/right-to-rent-landlords-code-of-practice/code-of-practice-on-right-to-rent-right-to-rent-scheme-for-landlords-and-their-agents-13-february-2024-accessible-version
     metadata:
       unit: currency-GBP
       label: "Right to rent penalty, other occupier, repeat breach"

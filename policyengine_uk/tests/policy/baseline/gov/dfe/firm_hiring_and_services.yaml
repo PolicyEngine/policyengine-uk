@@ -96,8 +96,9 @@
     firm_domiciliary_patients_first_two: [2]
     firm_domiciliary_patients_further: [1]
   output:
-    # 15,200 + 1,700 + 1,000 + 1,000 + 250 + 100 + 1,000 = 20,250.
-    firm_community_pharmacy_income: [20_250]
+    # 14,600 (10,000 items at £1.46; the £1.52 fee from May 2026 is first read in
+    # 2027) + 1,700 + 1,000 + 1,000 + 250 + 100 + 1,000 = 19,650.
+    firm_community_pharmacy_income: [19_650]
     # 52 x 267.68 + 10 x 368.24 = 13,919.36 + 3,682.40 = 17,601.76.
     firm_nhs_nursing_care_income: [17_601.76]
     # 2,413 + 81.60 + 10.21 = 2,504.81.

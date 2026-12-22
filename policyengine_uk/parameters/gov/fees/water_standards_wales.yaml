@@ -32,8 +32,8 @@ appointment:
         value: 20
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 6 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/6
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), appointment"
@@ -65,8 +65,8 @@ complaint_account_query:
         value: 20
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 7 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/7
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), complaint account query"
@@ -98,8 +98,8 @@ planned_interruption_notice_domestic:
         value: 20
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 8 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/8
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), planned interruption notice domestic"
@@ -131,8 +131,8 @@ planned_interruption_notice_non_domestic:
         value: 50
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 8 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/8
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), planned interruption notice non domestic"
@@ -296,8 +296,8 @@ low_pressure:
         value: 25
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 10 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/10
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), low pressure"
@@ -329,8 +329,8 @@ late_payment_appointment_complaint:
         value: 10
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), late payment appointment complaint"
@@ -362,8 +362,8 @@ late_payment_supply_flooding_domestic:
         value: 20
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), late payment supply flooding domestic"
@@ -395,8 +395,8 @@ late_payment_supply_flooding_other:
         value: 50
         metadata:
           reference:
-            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
     metadata:
       unit: currency-GBP
       label: "Water standards payment (Wales), late payment supply flooding other"

@@ -103,7 +103,9 @@ account_query_complaint_payment_arrangement:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17D/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
       2025-07-02:
         value: 40
         metadata:
@@ -142,7 +144,9 @@ planned_interruption_notice_household:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17E/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
       2025-07-02:
         value: 50
         metadata:
@@ -181,7 +185,9 @@ planned_interruption_notice_non_household:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17E/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
       2025-07-02:
         value: 100
         metadata:
@@ -369,7 +375,7 @@ low_pressure_per_occasion:
       unit: currency-GBP
       label: "Water standards payment (England), low pressure per occasion"
 failed_automatic_payment_household:
-  description: "The guaranteed standards payment: failed automatic payment household."
+  description: "The further payment when a guaranteed standards payment to a household customer is made late (reg 17J(5) as substituted by SI 2025/662)."
   metadata:
     label: "Water standards payment (England), failed automatic payment household"
     fee:
@@ -402,9 +408,9 @@ failed_automatic_payment_household:
       unit: currency-GBP
       label: "Water standards payment (England), failed automatic payment household"
 failed_automatic_payment_non_household:
-  description: "The guaranteed standards payment: failed automatic payment non household."
+  description: "The further payment when a supply interruption or flooding payment to a non-household customer is made late (reg 17J(5)(a) as substituted by SI 2025/662)."
   metadata:
-    label: "Water standards payment (England), failed automatic payment non household"
+    label: "Water standards payment (England), late supply or flooding payment, non-household"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -412,7 +418,7 @@ failed_automatic_payment_non_household:
       nations: UK
       units:
         input:
-          label: "Payments made in England, failed automatic payment non household"
+          label: "Late supply interruption or flooding payments to non-household customers in England"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -421,19 +427,52 @@ failed_automatic_payment_non_household:
       2025-07-02: true
     metadata:
       unit: bool
-      label: "Water standards payment (England), failed automatic payment non household in force"
+      label: "Water standards payment (England), late supply or flooding payment, non-household in force"
   amount:
-    description: "Water standards payment (England), failed automatic payment non household."
+    description: "Water standards payment (England), late supply or flooding payment, non-household."
     values:
       2025-07-02:
         value: 100
         metadata:
           reference:
-            - title: "GOV.UK press release 2 Jul 2025, Annex A (Defra); checked against SI 2025/662 as made"
-              href: https://www.gov.uk/government/news/customers-to-receive-up-to-2000-for-water-service-failures
+            - title: "SI 2025/662 reg 14, substituting reg 17J: £100 for a late supply interruption or flooding payment to a non-domestic customer"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
     metadata:
       unit: currency-GBP
-      label: "Water standards payment (England), failed automatic payment non household"
+      label: "Water standards payment (England), late supply or flooding payment, non-household"
+failed_automatic_payment_non_household_other:
+  description: "The further payment when any other guaranteed standards payment to a non-household customer (an appointment or complaint payment, for example) is made late (reg 17J(5)(b) as substituted by SI 2025/662)."
+  metadata:
+    label: "Water standards payment (England), other late payment, non-household"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Other late guaranteed standards payments to non-household customers in England"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-02: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (England), other late payment, non-household in force"
+  amount:
+    description: "Water standards payment (England), other late payment, non-household."
+    values:
+      2025-07-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "SI 2025/662 reg 14, substituting reg 17J: £40 in any other case"
+              href: https://www.legislation.gov.uk/uksi/2025/662/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (England), other late payment, non-household"
 core_priority_services:
   description: "The guaranteed standards payment: core priority services."
   metadata:
@@ -733,7 +772,9 @@ appointment:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17C/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), appointment"
@@ -850,7 +891,9 @@ low_pressure:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17G/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), low pressure"
@@ -889,7 +932,9 @@ late_payment_appointment_complaint:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), late payment appointment complaint"
@@ -928,7 +973,9 @@ late_payment_supply_household:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), late payment supply household"
@@ -967,7 +1014,9 @@ late_payment_supply_non_household:
         metadata:
           reference:
             - title: "SI 2008/594 regs 17C-17J, point-in-time version at 1 Jul 2025; also GOV.UK press release 2 Jul 2025 Annex A 'Old GSS payment'"
-              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17F/2025-07-01
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/17J/2025-07-01
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 (SI 2008/594) as made, regs 6 to 13 (the same amounts before Part 3 was inserted in 2017)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/made
     metadata:
       unit: currency-GBP
       label: "Water standards payment (England), late payment supply non household"

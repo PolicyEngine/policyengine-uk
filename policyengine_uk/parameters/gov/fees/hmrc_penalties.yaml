@@ -23,19 +23,21 @@ rti_late_filing_1_to_9:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2014-10-06: true
+      2015-03-06: true
     metadata:
       unit: bool
       label: "Late payroll report penalty, 1 to 9 employees in force"
   amount:
     description: "Late payroll report penalty, 1 to 9 employees."
     values:
-      2014-10-06:
+      2015-03-06:
         value: 100
         metadata:
           reference:
             - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
               href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+            - title: "SI 2014/2396 reg 1(2): applies from 6 March 2015 to employers with fewer than 50 employees"
+              href: https://www.legislation.gov.uk/uksi/2014/2396/regulation/1/made
     metadata:
       unit: currency-GBP
       label: "Late payroll report penalty, 1 to 9 employees"
@@ -56,19 +58,21 @@ rti_late_filing_10_to_49:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2014-10-06: true
+      2015-03-06: true
     metadata:
       unit: bool
       label: "Late payroll report penalty, 10 to 49 employees in force"
   amount:
     description: "Late payroll report penalty, 10 to 49 employees."
     values:
-      2014-10-06:
+      2015-03-06:
         value: 200
         metadata:
           reference:
             - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
               href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+            - title: "SI 2014/2396 reg 1(2): applies from 6 March 2015 to employers with fewer than 50 employees"
+              href: https://www.legislation.gov.uk/uksi/2014/2396/regulation/1/made
     metadata:
       unit: currency-GBP
       label: "Late payroll report penalty, 10 to 49 employees"
@@ -188,19 +192,21 @@ paye_late_payment_defaults_1_to_3:
     description: Whether the model has a verified rate for this charge.
     values:
       2000-01-01: false
-      2011-01-25: true
+      2010-04-06: true
     metadata:
       unit: bool
       label: "PAYE late payment penalty, defaults 1 to 3 in force"
   rate:
     description: "PAYE late payment penalty, defaults 1 to 3."
     values:
-      2011-01-25:
+      2010-04-06:
         value: 0.01
         metadata:
           reference:
-            - title: "Finance Act 2009 Sch 56 para 6"
-              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
     metadata:
       unit: /1
       label: "PAYE late payment penalty, defaults 1 to 3"
@@ -221,19 +227,21 @@ paye_late_payment_defaults_4_to_6:
     description: Whether the model has a verified rate for this charge.
     values:
       2000-01-01: false
-      2011-01-25: true
+      2010-04-06: true
     metadata:
       unit: bool
       label: "PAYE late payment penalty, defaults 4 to 6 in force"
   rate:
     description: "PAYE late payment penalty, defaults 4 to 6."
     values:
-      2011-01-25:
+      2010-04-06:
         value: 0.02
         metadata:
           reference:
-            - title: "Finance Act 2009 Sch 56 para 6"
-              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
     metadata:
       unit: /1
       label: "PAYE late payment penalty, defaults 4 to 6"
@@ -254,19 +262,21 @@ paye_late_payment_defaults_7_to_9:
     description: Whether the model has a verified rate for this charge.
     values:
       2000-01-01: false
-      2011-01-25: true
+      2010-04-06: true
     metadata:
       unit: bool
       label: "PAYE late payment penalty, defaults 7 to 9 in force"
   rate:
     description: "PAYE late payment penalty, defaults 7 to 9."
     values:
-      2011-01-25:
+      2010-04-06:
         value: 0.03
         metadata:
           reference:
-            - title: "Finance Act 2009 Sch 56 para 6"
-              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
     metadata:
       unit: /1
       label: "PAYE late payment penalty, defaults 7 to 9"
@@ -287,19 +297,21 @@ paye_late_payment_defaults_10_plus:
     description: Whether the model has a verified rate for this charge.
     values:
       2000-01-01: false
-      2011-01-25: true
+      2010-04-06: true
     metadata:
       unit: bool
       label: "PAYE late payment penalty, defaults 10 or more in force"
   rate:
     description: "PAYE late payment penalty, defaults 10 or more."
     values:
-      2011-01-25:
+      2010-04-06:
         value: 0.04
         metadata:
           reference:
-            - title: "Finance Act 2009 Sch 56 para 6"
-              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
     metadata:
       unit: /1
       label: "PAYE late payment penalty, defaults 10 or more"
@@ -592,7 +604,7 @@ ct_return_tax_geared_over_2_years:
       unit: /1
       label: "Company tax return late more than 2 years, tax-geared penalty"
 vat_late_payment_day_15:
-  description: "The first late payment penalty on VAT unpaid at day 15 (FA 2021 Sch 26 para 5): 2% for periods before April 2025, 3% from 1 April 2025."
+  description: "The first late payment penalty on VAT unpaid at day 15 (FA 2021 Sch 26 para 5): 2% for periods before April 2025, 3% from 31 May 2025, for periods beginning on or after 1 April 2025."
   metadata:
     label: "VAT late payment penalty, day 15"
     fee:
@@ -621,17 +633,19 @@ vat_late_payment_day_15:
           reference:
             - title: "Finance Act 2021 Sch 26 para 5 (version at 30 May 2025)"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5/2025-05-30
-      2025-04-01:
+      2025-05-31:
         value: 0.03
         metadata:
           reference:
             - title: "Finance Act 2021 Sch 26 para 5; SI 2025/589"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
     metadata:
       unit: /1
       label: "VAT late payment penalty, day 15"
 vat_late_payment_day_30:
-  description: "The further first penalty on VAT unpaid at day 30 (FA 2021 Sch 26 para 5): 2%, then 3% from 1 April 2025."
+  description: "The further first penalty on VAT unpaid at day 30 (FA 2021 Sch 26 para 5): 2%, then 3% from 31 May 2025, for periods beginning on or after 1 April 2025."
   metadata:
     label: "VAT late payment penalty, day 30"
     fee:
@@ -660,17 +674,19 @@ vat_late_payment_day_30:
           reference:
             - title: "Finance Act 2021 Sch 26 para 5 (version at 30 May 2025)"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5/2025-05-30
-      2025-04-01:
+      2025-05-31:
         value: 0.03
         metadata:
           reference:
             - title: "Finance Act 2021 Sch 26 para 5; SI 2025/589"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
     metadata:
       unit: /1
       label: "VAT late payment penalty, day 30"
 vat_late_payment_daily:
-  description: "The second penalty, charged daily at a yearly rate on VAT unpaid after day 30 (FA 2021 Sch 26 para 8): 4%, then 10% from 1 April 2025."
+  description: "The second penalty, charged daily at a yearly rate on VAT unpaid after day 30 (FA 2021 Sch 26 para 8): 4%, then 10% from 31 May 2025, for periods beginning on or after 1 April 2025."
   metadata:
     label: "VAT late payment penalty, yearly rate after day 30"
     fee:
@@ -699,12 +715,14 @@ vat_late_payment_daily:
           reference:
             - title: "Finance Act 2021 Sch 26 para 8 (version at 30 May 2025)"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/8/2025-05-30
-      2025-04-01:
+      2025-05-31:
         value: 0.1
         metadata:
           reference:
             - title: "Finance Act 2021 Sch 26 para 8; SI 2025/589"
               href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/8
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
     metadata:
       unit: /1
       label: "VAT late payment penalty, yearly rate after day 30"
@@ -742,7 +760,7 @@ vat_late_return:
       unit: currency-GBP
       label: "VAT late return penalty"
 late_payment_interest:
-  description: "HMRC late payment interest (Bank Rate plus 4%, FA 2009 s.101), per year on tax paid late."
+  description: "HMRC late payment interest (FA 2009 s.101), per year on tax paid late: Bank Rate plus 2.5%, and plus 4% from 6 April 2025."
   metadata:
     label: "Interest on late tax"
     fee:

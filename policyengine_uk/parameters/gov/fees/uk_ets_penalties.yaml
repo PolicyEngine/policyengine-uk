@@ -39,12 +39,16 @@ excess_emissions:
           reference:
             - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT"
               href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
       2026-04-30:
         value: 128.88
         metadata:
           reference:
             - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT"
               href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
     metadata:
       unit: currency-GBP
       label: "UK ETS excess emissions penalty"
@@ -78,12 +82,16 @@ understatement:
           reference:
             - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT"
               href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
       2026-04-30:
         value: 25.78
         metadata:
           reference:
             - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT"
               href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
     metadata:
       unit: currency-GBP
       label: "UK ETS understated emissions penalty"

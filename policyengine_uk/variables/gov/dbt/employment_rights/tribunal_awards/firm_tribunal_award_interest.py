@@ -16,7 +16,10 @@ class firm_tribunal_award_interest(Variable):
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/uksi/2013/1671/made"
+    reference = [
+        "https://www.legislation.gov.uk/uksi/1990/479/made",
+        "https://www.legislation.gov.uk/uksi/2013/1671/made",
+    ]
 
     def formula(firm, period, parameters):
         rate = parameters(period).gov.moj.judgment_interest.rate

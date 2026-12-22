@@ -2,7 +2,7 @@ description: "Payments energy suppliers in Great Britain must make customers for
 metadata:
   label: "Energy suppliers (guaranteed standards)"
 # Gas and Electricity (Standards of Performance) (Suppliers) Regulations 2015 (SI 2015/1544)
-# reg 8: £30 a failure until 1 January 2025, then £40, plus £40 if the payment is late.
+# reg 8: £30 a failure until 1 January 2025, then £40; a further payment of the same amount if the payment itself is late (reg 8(3), from 1 January 2016).
 # Rows cover a supplier based anywhere in the UK.
 standard_payment:
   description: "The payment for each failure to meet a guaranteed standard."
@@ -32,13 +32,13 @@ standard_payment:
         value: 30
         metadata:
           reference:
-            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8 (revised; point-in-time 31 Dec 2024)"
-              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, version at 31 December 2024"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8/2024-12-31
       2025-01-02:
         value: 40
         metadata:
           reference:
-            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8 (revised; point-in-time 31 Dec 2024)"
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, as amended from 2 January 2025"
               href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8
     metadata:
       unit: currency-GBP
@@ -60,18 +60,24 @@ late_payment:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2025-01-02: true
+      2016-01-01: true
     metadata:
       unit: bool
       label: "Supplier standards payment made late in force"
   amount:
     description: "Supplier standards payment made late."
     values:
+      2016-01-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8(3), version at 1 January 2016"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8/2016-01-01
       2025-01-02:
         value: 40
         metadata:
           reference:
-            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8 (revised; point-in-time 31 Dec 2024)"
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, as amended from 2 January 2025"
               href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8
     metadata:
       unit: currency-GBP

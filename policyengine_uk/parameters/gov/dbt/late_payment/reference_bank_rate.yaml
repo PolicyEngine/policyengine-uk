@@ -5,10 +5,274 @@ description: The Bank Rate on the reference date that sets statutory late paymen
 # 30 June, for July to December). Parameters are read at 30 April, so each
 # model year reads the January to June rate. The rate for January to June
 # 2027 depends on Bank Rate on 31 December 2026, which is not yet known, so
-# the July 2026 value is carried forward, not a forecast. Earlier years are
-# not coded and read 0.
+# the July 2026 value is carried forward, not a forecast. The Order applies
+# to interest from 7 August 2002, so values start with the July 2002 period.
 values:
   0000-01-01: 0
+  2002-07-01:
+    value: 0.04
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2002)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2003-01-01:
+    value: 0.04
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2002)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2003-07-01:
+    value: 0.0375
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2003)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2004-01-01:
+    value: 0.0375
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2003)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2004-07-01:
+    value: 0.045
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2004)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2005-01-01:
+    value: 0.0475
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2004)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2005-07-01:
+    value: 0.0475
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2005)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2006-01-01:
+    value: 0.045
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2005)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2006-07-01:
+    value: 0.045
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2006)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2007-01-01:
+    value: 0.05
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2006)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2007-07-01:
+    value: 0.055
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2007)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2008-01-01:
+    value: 0.055
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2007)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2008-07-01:
+    value: 0.05
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2008)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2009-01-01:
+    value: 0.02
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2008)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2009-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2009)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2010-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2009)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2010-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2010)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2011-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2010)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2011-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2011)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2012-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2011)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2012-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2012)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2013-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2012)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2013-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2013)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2014-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2013)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2014-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2014)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2015-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2014)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2015-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2015)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2016-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2015)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2016-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2016)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2017-01-01:
+    value: 0.0025
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2016)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2017-07-01:
+    value: 0.0025
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2017)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2018-01-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2017)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2018-07-01:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2018)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2019-01-01:
+    value: 0.0075
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2018)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2019-07-01:
+    value: 0.0075
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2019)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2020-01-01:
+    value: 0.0075
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2019)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2020-07-01:
+    value: 0.001
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2020)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2021-01-01:
+    value: 0.001
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2020)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2021-07-01:
+    value: 0.001
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2021)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2022-01-01:
+    value: 0.0025
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2021)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2022-07-01:
+    value: 0.0125
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2022)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2023-01-01:
+    value: 0.035
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2022)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2023-07-01:
+    value: 0.05
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 30 June 2023)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
+  2024-01-01:
+    value: 0.0525
+    metadata:
+      reference:
+        - title: Bank of England, Bank Rate history (Bank Rate on 31 December 2023)
+          href: https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp
   2024-07-01:
     value: 0.0525
     metadata:
@@ -40,3 +304,5 @@ metadata:
   reference:
     - title: Late Payment of Commercial Debts (Rate of Interest) (No. 3) Order 2002 (SI 2002/1675) arts 4 and 5
       href: https://www.legislation.gov.uk/uksi/2002/1675/article/4
+    - title: Late Payment of Commercial Debts (Rate of Interest) (Scotland) Order 2002 (SSI 2002/336), the same rule in Scotland
+      href: https://www.legislation.gov.uk/ssi/2002/336/made

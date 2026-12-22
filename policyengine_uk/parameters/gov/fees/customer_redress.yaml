@@ -24,6 +24,8 @@ sewer_flooding:
     metadata:
       unit: bool
       label: "Sewer flooding payments in force"
+# The motor finance row's in_force date is a placeholder: a variable row is
+# not switched by in_force, so the supplied amount counts in any year.
 motor_finance_redress:
   description: "Redress the firm paid customers for motor finance commission, supplied by the firm (firm_motor_finance_redress_paid). This row puts it in firm_penalties_and_awards."
   metadata:

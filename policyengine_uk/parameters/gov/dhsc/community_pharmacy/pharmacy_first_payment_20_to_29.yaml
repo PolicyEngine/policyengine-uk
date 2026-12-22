@@ -1,14 +1,14 @@
 description: The monthly fixed payment for a pharmacy giving 20 to 29 Pharmacy First clinical pathway consultations in the month.
-# The 2026-27 settlement holds non-dispensing fees at their 2025-26 level, so they are coded
-# from 1 April 2025; earlier years are not checked and are 0. No later value is published, so the last one is carried forward, not a forecast.
+# The £500 band for 20 to 29 consultations a month starts in June 2025; before then only the
+# £1,000 payment at 30 or more was made, so earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
 values:
   0000-01-01: 0
-  2025-04-01:
+  2025-06-01:
     value: 500
     metadata:
       reference:
-        - title: "Community Pharmacy Contractual Framework: financial year 2026 to 2027 (DHSC, published 29 May 2026)"
-          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-financial-year-2026-to-2027/community-pharmacy-contractual-framework-financial-year-2026-to-2027
+        - title: "Community Pharmacy Contractual Framework 2024 to 2025 and 2025 to 2026 (DHSC letter): £500 for 20 to 29 consultations a month from June 2025"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026
 metadata:
   unit: currency-GBP
   period: year

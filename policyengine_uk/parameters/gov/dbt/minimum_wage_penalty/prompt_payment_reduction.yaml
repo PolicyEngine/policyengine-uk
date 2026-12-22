@@ -9,6 +9,8 @@ values:
       reference:
         - title: "NMWA 1998 s.19A (to 6.4.2026); ERA 2025 ss.107-108 (from 7.4.2026)"
           href: https://www.legislation.gov.uk/ukpga/2025/36/section/108
+        - title: "National Minimum Wage Act 1998 s.19A, version at 6 April 2009"
+          href: https://www.legislation.gov.uk/ukpga/1998/39/section/19A/2009-04-06
 metadata:
   unit: /1
   period: year

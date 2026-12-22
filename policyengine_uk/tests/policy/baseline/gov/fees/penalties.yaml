@@ -12,10 +12,22 @@
     firm_fee_units__hmrc_penalties__vat_late_payment_daily: [1_000]
     firm_fee_units__hmrc_penalties__late_payment_interest: [10_000]
   output:
-    # 3 x 200 + 2% x 10,000 + 100 + 3% x 10,000 + 10% x 1,000 + 8.5% x 10,000
-    # = 600 + 200 + 100 + 300 + 100 + 850 = 2,150.
-    firm_fee_body__hmrc_penalties: [2_150]
-    firm_penalties_and_awards: [2_150]
+    # The higher VAT rates start on 31 May 2025, after the 30 April read, so
+    # 2025-26 has 2% and 4%:
+    # 3 x 200 + 2% x 10,000 + 100 + 2% x 10,000 + 4% x 1,000 + 8.5% x 10,000
+    # = 600 + 200 + 100 + 200 + 40 + 850 = 1,990.
+    firm_fee_body__hmrc_penalties: [1_990]
+    firm_penalties_and_awards: [1_990]
+
+- name: Case 1b, the higher VAT late payment rates in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vat_late_payment_day_15: [10_000]
+    firm_fee_units__hmrc_penalties__vat_late_payment_daily: [1_000]
+  output:
+    # 3% x 10,000 + 10% x 1,000 = 300 + 100 = 400.
+    firm_fee_body__hmrc_penalties: [400]
 
 - name: Case 2, company tax return penalties doubled from April 2026; interest at 7.75%.
   period: 2026

@@ -1,14 +1,16 @@
 description: The fee per emergency hormonal contraception consultation.
-# Read on the 2026-27 page; whether it was paid before is not checked, so earlier years are 0.
+# Paid from 29 October 2025, when oral emergency contraception joined the Pharmacy Contraception Service; earlier years are 0.
 # No later value is published, so the last one is carried forward, not a forecast.
 values:
   0000-01-01: 0
-  2026-04-01:
+  2025-10-29:
     value: 20
     metadata:
       reference:
-        - title: "Community Pharmacy Contractual Framework: financial year 2026 to 2027 (DHSC, published 29 May 2026)"
-          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-financial-year-2026-to-2027/community-pharmacy-contractual-framework-financial-year-2026-to-2027
+        - title: "Community Pharmacy Contractual Framework 2024 to 2025 and 2025 to 2026 (DHSC letter): £20 emergency contraception consultation fee from October 2025"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026
+        - title: "Community Pharmacy England, Pharmacy Contraception Service: oral emergency contraception added from 29 October 2025"
+          href: https://cpe.org.uk/national-pharmacy-services/advanced-services/pharmacy-contraception-service/
 metadata:
   unit: currency-GBP
   period: year

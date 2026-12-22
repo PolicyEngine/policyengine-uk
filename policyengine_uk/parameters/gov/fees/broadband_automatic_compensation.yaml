@@ -37,6 +37,8 @@ loss_of_service:
           reference:
             - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
               href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
     metadata:
       unit: currency-GBP
       label: "Automatic compensation, each day of lost service"
@@ -72,6 +74,8 @@ missed_appointment:
           reference:
             - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
               href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
     metadata:
       unit: currency-GBP
       label: "Automatic compensation, each missed engineer appointment"
@@ -107,6 +111,8 @@ delayed_provision:
           reference:
             - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
               href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
     metadata:
       unit: currency-GBP
       label: "Automatic compensation, each day of delay in starting a new service"

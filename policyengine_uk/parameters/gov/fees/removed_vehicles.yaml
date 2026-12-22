@@ -1225,6 +1225,8 @@ london_release_from_pound:
           reference:
             - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
               href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
     metadata:
       unit: currency-GBP
       label: "London release from the pound"
@@ -1258,6 +1260,8 @@ london_storage_per_day:
           reference:
             - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
               href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
     metadata:
       unit: currency-GBP
       label: "London storage, per day"
@@ -1291,6 +1295,8 @@ london_disposal:
           reference:
             - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
               href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
     metadata:
       unit: currency-GBP
       label: "London disposal"
@@ -1324,6 +1330,8 @@ london_clamp_release:
           reference:
             - title: "Mayor of London decision MD3328 (5 Feb 2025), London Councils TEC charges; RBKC parking penalty charges page (updated 7 Jul 2026)"
               href: https://www.london.gov.uk/md3328-london-councils-request-approval-increase-parking-and-traffic-enforcement-penalty-charges-and
+            - title: "Tower Hamlets, Notice of changes to penalty charges and additional fees: the London levels apply from Monday 7 April 2025"
+              href: https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/NOTICE-OF-CHANGES-TO-PENALTY-CHARGES-AND-ADDITIONAL-FEES.aspx
     metadata:
       unit: currency-GBP
       label: "London clamp release"
