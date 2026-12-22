@@ -1,0 +1,1 @@
+Take the regional land shares for England and Wales from Microcosm's housing stock table, and move Scotland's and Northern Ireland's placeholder shares with them. Estimated household land rises in every region.
