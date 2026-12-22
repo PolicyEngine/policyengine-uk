@@ -277,3 +277,76 @@ def test_a_traced_simulation_gives_the_same_duty():
     )
     assert (plain > 0).all()
     assert list(traced) == list(plain)
+
+
+# The two wine easement inputs
+
+
+WINE = {
+    "both": {"litres": 10_000, "lpa": 1_300},
+    "litres_alone": {"litres": 10_000},
+    "lpa_alone": {"lpa": 1_300},
+    "neither": {},
+}
+
+
+def winery(year, case):
+    inputs = WINE[case]
+    return {
+        "winery": {
+            f"firm_alcohol_wine_easement_{name}": {year: value}
+            for name, value in inputs.items()
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    "year, case",
+    [
+        # 2024-25 charges both: litres to 31 January 2025, alcohol after it.
+        (2024, "litres_alone"),
+        (2024, "lpa_alone"),
+        # From 2025-26 only the litres of alcohol are charged.
+        (2025, "litres_alone"),
+        (2026, "litres_alone"),
+    ],
+)
+def test_one_wine_input_without_the_one_charged_raises(year, case):
+    """10,000 litres of 13% wine owe £36,111.93 in 2024-25 with both inputs,
+    but £6,733.50 with the litres of alcohol alone and £0 with the litres of
+    product alone in 2025-26. Supplying one without the other where the
+    missing one is charged raises."""
+    with pytest.raises(ValueError, match=f"{year}-{str(year + 1)[2:]}: 1 firm"):
+        duty(winery(year, case), year)
+
+
+@pytest.mark.parametrize(
+    "year, case",
+    [
+        (2024, "both"),
+        (2024, "neither"),
+        (2025, "both"),
+        (2025, "neither"),
+        # The litres of product are not charged from 2025-26.
+        (2025, "lpa_alone"),
+        (2026, "lpa_alone"),
+    ],
+)
+def test_wine_inputs_that_cover_what_is_charged_do_not_raise(year, case):
+    assert np.isfinite(duty(winery(year, case), year)).all()
+
+
+def test_the_check_follows_a_reform_to_the_easement():
+    """Extending the easement to 2025-26 makes that year charge the litres of
+    product, so the litres of alcohol alone now raise."""
+    reform = {"gov.hmrc.alcohol_duty.rates.wine_easement": {ALWAYS: True}}
+    with pytest.raises(ValueError, match="2025-26: 1 firm"):
+        duty(winery(2025, "lpa_alone"), 2025, reform)
+
+
+def test_both_wine_inputs_give_the_duty_on_the_wine():
+    """2024-25 splits 301 / 64 days at 1 February 2025: 10,000 x 12.5% x
+    £28.50 for 301 days and 1,300 x £29.54 for 64 days."""
+    expected = (10_000 * 0.125 * 28.50 * 301 + 1_300 * 29.54 * 64) / 365
+    assert expected == pytest.approx(36_111.93, abs=0.01)
+    assert duty(winery(2024, "both"), 2024) == pytest.approx([expected], abs=0.01)

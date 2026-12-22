@@ -251,3 +251,4 @@ def test_documentation_leaves_out_scottish_departures_from_2027(name):
     variable = CountryTaxBenefitSystem().variables[name]
     assert "airports in Scotland" in variable.documentation
     assert "2027-28" in variable.documentation
+    assert "s.17(7)" in variable.documentation

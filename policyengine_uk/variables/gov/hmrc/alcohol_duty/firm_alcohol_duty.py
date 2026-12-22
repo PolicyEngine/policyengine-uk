@@ -152,7 +152,12 @@ class firm_alcohol_duty(Variable):
             ),
         }
         total = 0
+        # Which wine input each part of the year charges, from the schedule
+        # itself, so a reform to the easement's dates moves the check below.
+        reads_litres = reads_alcohol = False
         for segment, share in fiscal_year_segments(schedule, period.start.year):
+            reads_litres |= bool(np.any(segment.wine_easement))
+            reads_alcohol |= not bool(np.all(segment.wine_easement))
             duty = high * segment.high + above_22 * segment.spirits
             wine = where(
                 segment.wine_easement,
@@ -167,4 +172,18 @@ class firm_alcohol_duty(Variable):
                 rate = getattr(segment, key) - where(relieved, discount, 0)
                 duty += litres * max_(rate, 0)
             total += duty * share
+        one_without_the_other = (
+            reads_litres & (easement_litres == 0) & (easement_alcohol > 0)
+        ) | (reads_alcohol & (easement_alcohol == 0) & (easement_litres > 0))
+        if np.any(one_without_the_other):
+            year = period.start.year
+            raise ValueError(
+                f"firm_alcohol_duty for {year}-{str(year + 1)[2:]}: "
+                f"{int(np.sum(one_without_the_other))} firm(s) supply only one "
+                "of firm_alcohol_wine_easement_litres and "
+                "firm_alcohol_wine_easement_lpa, and the one left at 0 is "
+                "charged in this year, so their wine would be under-taxed. Both "
+                "describe the same wine: supply the litres of product and the "
+                "litres of alcohol together."
+            )
         return total
