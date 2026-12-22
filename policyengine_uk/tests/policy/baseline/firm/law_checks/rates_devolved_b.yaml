@@ -412,8 +412,15 @@
     firm_transitional_relief: 1835.35
     firm_business_rates: 4690.65
 
-# W30: BL=3786.67, NCA=6526.00, rise=2739.33, relief=931.37. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29) (bill not asserted: Welsh multipliers for this year not yet set)
-- name: W30
+# W30: BL=3786.67 (10,000 x 0.568, less small business relief of 2,000/6,000). 2027-28, on the Welsh
+# Government's announced multiplier (0.519) and small business relief (full to 8,000, tapering to
+# 14,000), written statement of 16 December 2026, not yet law: 13,000 x 0.519 = 6,747, less
+# 1,000/6,000 relief = 5,622.50. That is below the 1 April 2026 amount (13,000 x 0.502 = 6,526), so it
+# replaces it (reg 5(2)): rise = 5,622.50 - 3,786.67 = 1,835.83, over 300; relief 34% = 624.18.
+# WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the
+# chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); reduction 67%
+# (2026-27), 34% (2027-28), 0 (2028-29)
+- name: "W30 (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -421,7 +428,7 @@
     firm_rateable_value: 13000
     firm_rateable_value_march_2026: 10000
   output:
-    firm_transitional_relief: 931.37
+    firm_transitional_relief: 624.18
 
 # W31: BL=1704.00, NCA=2510.00, rise=806.00, relief=540.02. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
 - name: W31

@@ -979,8 +979,12 @@
     firm_main_pool_carried_forward: 250000
     firm_capital_allowances: 1250000
 
-# E4: AIA 500k: SRused 100k, used 200k, leasing 200k; SRF 50%x300k; MF 40%x200k | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
-- name: E4
+# E4: AIA 500k: SRused 100k, used 200k, leasing 200k; SRF 50%x300k. Leasing spend 400k spread evenly
+# (the default share 90/365 from 1 January 2027): 301,369.86 before, 98,630.14 after; AIA on the
+# earlier spend, as in D2. MF 40% x 101,369.86 = 40,547.95, and 50% (from 1 January 2027, announced,
+# Finance Bill 2026-27 clause 20, not enacted) x 98,630.14 = 49,315.07: 89,863.01. Pool 200k less
+# 89,863.01 = 110,136.99 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: "E4 (announced, not enacted)"
   period: 2026
   absolute_error_margin: 0.5
   input:
@@ -992,16 +996,16 @@
   output:
     firm_full_expensing_allowance: 0
     firm_special_rate_first_year_allowance: 150000
-    firm_main_rate_first_year_allowance: 80000
+    firm_main_rate_first_year_allowance: 89863.01
     firm_annual_investment_allowance: 500000
     firm_main_pool_writing_down_allowance: 0
     firm_special_rate_pool_writing_down_allowance: 0
     firm_structures_and_buildings_allowance: 0
     firm_main_pool_balancing_charge: 0
     firm_full_expensing_balancing_charge: 0
-    firm_main_pool_carried_forward: 120000
+    firm_main_pool_carried_forward: 110136.99
     firm_special_rate_pool_carried_forward: 150000
-    firm_capital_allowances: 730000
+    firm_capital_allowances: 739863.01
 
 # E5: AIA 500k; tie leasing(50%) v new SR(50%): total FYA 250k; sheet tie-break SR first | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
 - name: E5
