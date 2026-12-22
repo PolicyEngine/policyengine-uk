@@ -144,6 +144,17 @@ def test_malformed_rows_are_refused(change, message):
         parse_row("body", "fee", node, "gov.fees")
 
 
+def test_a_charge_turns_off_only_with_a_reference():
+    ends = {"2000-01-01": False, "2020-01-01": True, "2030-01-01": False}
+    node = row()
+    node["in_force"] = {"values": dict(ends)}
+    with pytest.raises(FeeTableError, match="turns false on 2030-01-01"):
+        parse_row("body", "fee", node, "gov.fees")
+    cited = {"value": False, "metadata": {"reference": [{"title": "Repeal"}]}}
+    node["in_force"] = {"values": {**ends, "2030-01-01": cited}}
+    assert parse_row("body", "fee", node, "gov.fees").fee == "fee"
+
+
 def test_a_banded_row_needs_consecutive_tier_amounts():
     node = row("banded", tiers={"measures": {"a": "firm_turnover"}})
     node["amount"] = {"tier_1": {}, "tier_3": {}}
