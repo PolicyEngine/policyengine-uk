@@ -1,0 +1,208 @@
+# Fees per tonne (GBP), read at 30 April of the model year:
+#                 2025 (base)  2026 green  amber  red
+# aluminium               266         269    290  349
+# fibre_based_composite   461         480    518  622
+# glass                   192         192    207  249
+# paper_and_card          196         199    215  258
+# plastic                 423         467    505  606
+# steel                   259         274    296  356
+# wood                    280         538    581  697
+# other                   259         214    232  278
+# Large producer: turnover over 2,000,000 and tonnes over 50. Every case
+# gives firm_turnover 3,000,000 unless it says otherwise, so the tonnage
+# test runs on the household tonnes given.
+
+- name: Case 1, 2026 plastic at amber, half red, and all green.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_plastic: [100, 100, 100]
+    firm_packaging_red_share: [0, 0.5, 0]
+    firm_packaging_green_share: [0, 0, 1]
+  output:
+    # 100 x 505 = 50,500;
+    # 50 x 606 + 50 x 505 = 30,300 + 25,250 = 55,550;
+    # 100 x 467 = 46,700.
+    firm_packaging_epr_fee: [50_500, 55_550, 46_700]
+
+- name: Case 2, a green share above what red leaves is cut.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_plastic: [100]
+    firm_packaging_red_share: [0.8]
+    firm_packaging_green_share: [0.5]
+  output:
+    # Green is cut to 1 - 0.8 = 0.2 and amber is 0:
+    # 80 x 606 + 20 x 467 = 48,480 + 9,340 = 57,820.
+    firm_packaging_epr_fee: [57_820]
+
+- name: Case 3, 2025 has no modulation, so the red share changes nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_glass: [1_000, 1_000, 1_000]
+    firm_packaging_red_share: [0, 1, 0]
+    firm_packaging_green_share: [0, 0, 1]
+  output:
+    # 1,000 x 192 = 192,000 at every rating.
+    firm_packaging_epr_fee: [192_000, 192_000, 192_000]
+
+- name: Case 4, 2027 carries the 2026 fees forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_plastic: [100, 100]
+    firm_packaging_red_share: [0, 0.5]
+  output:
+    # As case 1: 50,500 and 55,550.
+    firm_packaging_epr_fee: [50_500, 55_550]
+
+- name: Case 5, no fee before the 2025 assessment year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_plastic: [100]
+  output:
+    # The firm passes both tests, but every fee is 0 at 30 April 2024.
+    firm_is_large_packaging_producer: [true]
+    firm_packaging_epr_fee: [0]
+
+- name: Case 6, both large producer tests are more than, not at least.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [2_000_000, 3_000_000, 2_000_001, 0]
+    firm_packaging_household_tonnes_plastic: [100, 50, 51, 100]
+  output:
+    # Turnover exactly 2,000,000: not large, 0.
+    # 50 tonnes exactly: not large, 0.
+    # 51 tonnes and 2,000,001: 51 x 505 = 25,755.
+    # No turnover supplied (0 here): not large, 0.
+    firm_packaging_epr_fee: [0, 0, 25_755, 0]
+
+- name: Case 7, no turnover input at all gives no fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_packaging_household_tonnes_plastic: [100]
+  output:
+    firm_packaging_epr_fee: [0]
+
+- name: Case 8, a charity pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_plastic: [100, 100]
+    firm_is_charity: [true, false]
+  output:
+    # The flag ignores reg 12, so the charity shows as large. From 1 January
+    # 2026 a charity can be a large producer but pays no fee (reg 12(1));
+    # in 2025 reg 12 disapplied the Regulations from charities entirely. The
+    # twin pays 100 x 505 = 50,500.
+    firm_is_large_packaging_producer: [true, true]
+    firm_packaging_epr_fee: [0, 50_500]
+
+- name: Case 9, the large producer flag set directly overrides the tests.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [0, 0]
+    firm_packaging_household_tonnes_plastic: [10, 10]
+    firm_is_large_packaging_producer: [true, false]
+  output:
+    # A group member set large: 10 x 505 = 5,050. The same firm left to
+    # the tests (set false here) pays 0.
+    firm_packaging_epr_fee: [5_050, 0]
+
+- name: Case 10, every material in 2026, at amber, all red and all green.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_aluminium: [10, 10, 10]
+    firm_packaging_household_tonnes_fibre_based_composite: [20, 20, 20]
+    firm_packaging_household_tonnes_glass: [30, 30, 30]
+    firm_packaging_household_tonnes_paper_and_card: [40, 40, 40]
+    firm_packaging_household_tonnes_plastic: [50, 50, 50]
+    firm_packaging_household_tonnes_steel: [60, 60, 60]
+    firm_packaging_household_tonnes_wood: [70, 70, 70]
+    firm_packaging_household_tonnes_other: [80, 80, 80]
+    firm_packaging_red_share: [0, 1, 0]
+    firm_packaging_green_share: [0, 0, 1]
+  output:
+    # Amber: 2,900 + 10,360 + 6,210 + 8,600 + 25,250 + 17,760 + 40,670
+    #   + 18,560 = 130,310.
+    # Red: 3,490 + 12,440 + 7,470 + 10,320 + 30,300 + 21,360 + 48,790
+    #   + 22,240 = 156,410.
+    # Green: 2,690 + 9,600 + 5,760 + 7,960 + 23,350 + 16,440 + 37,660
+    #   + 17,120 = 120,580.
+    firm_packaging_epr_fee: [130_310, 156_410, 120_580]
+
+- name: Case 11, every material in 2025 at the base fees.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_aluminium: [10]
+    firm_packaging_household_tonnes_fibre_based_composite: [20]
+    firm_packaging_household_tonnes_glass: [30]
+    firm_packaging_household_tonnes_paper_and_card: [40]
+    firm_packaging_household_tonnes_plastic: [50]
+    firm_packaging_household_tonnes_steel: [60]
+    firm_packaging_household_tonnes_wood: [70]
+    firm_packaging_household_tonnes_other: [80]
+  output:
+    # 2,660 + 9,220 + 5,760 + 7,840 + 21,150 + 15,540 + 19,600 + 20,720
+    #   = 102,490.
+    firm_packaging_epr_fee: [102_490]
+
+- name: Case 12, a mix of ratings across two materials.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_paper_and_card: [200]
+    firm_packaging_household_tonnes_wood: [40]
+    firm_packaging_red_share: [0.25]
+    firm_packaging_green_share: [0.25]
+  output:
+    # Paper and card: 200 x (0.25 x 258 + 0.25 x 199 + 0.5 x 215)
+    #   = 200 x 221.75 = 44,350.
+    # Wood: 40 x (0.25 x 697 + 0.25 x 538 + 0.5 x 581) = 40 x 599.25
+    #   = 23,970.
+    # Total 68,320.
+    firm_packaging_epr_fee: [68_320]
+
+- name: Case 13, negative tonnes and shares count as 0, a red share above 1 as 1.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000, 3_000_000, 3_000_000]
+    firm_packaging_household_tonnes_plastic: [100, 100, 100]
+    firm_packaging_household_tonnes_glass: [-500, 0, 0]
+    firm_packaging_red_share: [-0.5, 1.5, 0]
+    firm_packaging_green_share: [-0.5, 0.5, 0]
+  output:
+    # Negative glass is 0 and negative shares are 0: 100 x 505 = 50,500.
+    # Red 1.5 is 1 and green is cut to 0: 100 x 606 = 60,600.
+    # Plain amber: 50,500.
+    firm_packaging_epr_fee: [50_500, 60_600, 50_500]
+
+- name: Case 14, packaging the firm has not assessed is counted in the red share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [3_000_000]
+    firm_packaging_household_tonnes_plastic: [100]
+    firm_packaging_red_share: [1]
+  output:
+    # Unassessed packaging is treated as the least sustainable in its
+    # category (reg 64(8)), so it is red: 100 x 606 = 60,600.
+    firm_packaging_epr_fee: [60_600]

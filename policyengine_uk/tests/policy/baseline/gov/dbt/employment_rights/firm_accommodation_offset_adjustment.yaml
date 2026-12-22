@@ -1,0 +1,54 @@
+# Accommodation offset adjustment, a memo (NMW Regulations 2015 reg 16):
+# days free x offset - days charged x max(charge - offset, 0). Rates take
+# effect on 1 April and model year Y reads 30 April Y: 11.10 a day in 2026,
+# 10.66 in 2025. The £11.53 announced for 2027 is not yet law, so 2027
+# carries 11.10 forward.
+
+- name: Case 1, free accommodation and a charge above the offset in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_accommodation_days_free: [100, 0, 100]
+    firm_accommodation_days_charged: [0, 200, 200]
+    firm_accommodation_daily_charge: [0, 15, 15]
+  output:
+    # 100 x 11.10 = 1,110. 200 x (15 - 11.10) = 780, so -780.
+    # Together 1,110 - 780 = 330.
+    firm_accommodation_offset_adjustment: [1_110, -780, 330]
+
+- name: Case 2, charges at or below the offset change nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_accommodation_days_charged: [200, 200]
+    firm_accommodation_daily_charge: [11.1, 8]
+  output:
+    firm_accommodation_offset_adjustment: [0, 0]
+
+- name: Case 3, the 2025 offset.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_accommodation_days_free: [100]
+  output:
+    # 100 x 10.66 = 1,066.
+    firm_accommodation_offset_adjustment: [1_066]
+
+- name: Case 4, 2027 carries the 2026 offset forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_accommodation_days_free: [100]
+  output:
+    # 100 x 11.10 = 1,110.
+    firm_accommodation_offset_adjustment: [1_110]
+
+- name: Case 5, 2021 is before the first confirmed offset and gives 0.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_accommodation_days_free: [100]
+    firm_accommodation_days_charged: [200]
+    firm_accommodation_daily_charge: [15]
+  output:
+    firm_accommodation_offset_adjustment: [0]

@@ -1,0 +1,13 @@
+description: The United Kingdom uses this setting to apply the accommodation offset under the National Minimum Wage Regulations 2015.
+# The daily offset is confirmed from 1 April 2022 only. Backdating would carry
+# the 2022 figure into earlier years, so the adjustment gives 0 before then.
+values:
+  2000-01-01: false
+  2022-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Accommodation offset modelled
+  reference:
+    - title: National Minimum Wage Regulations 2015 reg 16(1), as at 1 April 2022
+      href: https://www.legislation.gov.uk/uksi/2015/621/regulation/16/2022-04-01

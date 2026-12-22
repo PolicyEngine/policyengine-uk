@@ -1,0 +1,32 @@
+description: Scotland sets the agricultural minimum hourly rate for workers of all ages to this amount under the Agricultural Wages (Scotland) Act 1949.
+# Article 5, Table 1 of each Order. Orders take effect on 1 April; model year
+# Y is read at 30 April Y. The 2024 rate is from the gov.scot guide to Order
+# No. 71 (the Order itself is a PDF that was not read). Not modelled: the
+# apprentice rate (art. 6), the qualification top-up (art. 7), overtime at
+# 1.5 times (arts 8 and 9) and allowances.
+values:
+  2024-04-01:
+    value: 11.44
+    metadata:
+      reference:
+        - title: Agricultural Wages (Scotland) twenty-eighth edition guide, Order No. 71 art. 5
+          href: https://www.gov.scot/publications/agricultural-wages-scotland-twenty-eighth-edition-guide-workers-employers/pages/4/
+  2025-04-01:
+    value: 12.21
+    metadata:
+      reference:
+        - title: Agricultural Wages (Scotland) Order No. 72 2025 art. 5, Table 1
+          href: https://www.gov.scot/publications/agricultural-wages-scotland-order-no-72-2025/pages/3/
+  2026-04-01:
+    value: 12.71
+    metadata:
+      reference:
+        - title: Agricultural Wages (Scotland) Order No. 73 2026 art. 5, Table 1
+          href: https://www.gov.scot/publications/agricultural-wages-scotland-order-no-73-2026/pages/2/
+metadata:
+  unit: currency-GBP
+  period: hour
+  label: Scottish agricultural minimum hourly rate
+  reference:
+    - title: Agricultural Wages (Scotland) Order No. 73 2026 art. 5
+      href: https://www.gov.scot/publications/agricultural-wages-scotland-order-no-73-2026/pages/2/

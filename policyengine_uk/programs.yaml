@@ -362,7 +362,7 @@ programs:
     variable: firm_vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2025
-    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration threshold and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
+    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration and deregistration thresholds and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
 
   - id: soft_drinks_industry_levy
     name: Soft drinks industry levy
@@ -934,7 +934,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid adult, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax. The 21 to 24 and 21 and 22 rates (April 2016 to March 2024) have no block.
+    notes: Extra pay needed to bring a firm's low-paid adult, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax. The 21 to 24 and 21 and 22 rates (April 2016 to March 2024) have no block.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution
@@ -946,7 +946,43 @@ programs:
     variable: firm_auto_enrolment_employer_contribution
     parameter_prefix: gov.dwp.auto_enrolment
     verified_start_year: 2025
-    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees.
+    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees. A term of firm_statutory_cost.
+
+  - id: firm_statutory_payments
+    name: Statutory payments (firms)
+    full_name: Employer net cost of statutory sick, maternity, adoption, paternity, shared parental, parental bereavement and neonatal care pay
+    category: Other
+    agency: HMRC
+    status: partial
+    coverage: Great Britain
+    variable: firm_statutory_payments_net_cost
+    parameter_prefix: gov.hmrc.statutory_payments
+    verified_start_year: 2020
+    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and has not been recoverable since 6 April 2014 (apart from the coronavirus rebate of 2020 to 2022, not modelled). The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_protective_award
+    name: Protective award (firms)
+    full_name: Protective award for failure to consult on collective redundancies
+    category: Other
+    agency: DBT
+    status: partial
+    coverage: Great Britain
+    variable: firm_protective_award_cost
+    parameter_prefix: gov.dbt.employment_rights
+    verified_start_year: 2015
+    notes: Supplied employees, protected days and week's pay, with the protected period capped at 90 days, or 180 days for dismissals from 6 April 2026 (Employment Rights Act 2025 s.30). The tribunal sets the period; the model only applies the maximum. Days not paid under s.190(4), death (s.190(6)), loss of entitlement (s.191) and the s.207A uplift are not modelled. A breach award, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: packaging_epr
+    name: Packaging EPR fees
+    full_name: Extended producer responsibility for packaging disposal and administration fees, as published
+    category: Other
+    agency: Defra
+    status: partial
+    coverage: UK
+    variable: firm_packaging_epr_fee
+    parameter_prefix: gov.defra.packaging_epr
+    verified_start_year: 2025
+    notes: Firm-level disposal and administration fees, as published per tonne, on supplied household packaging tonnes by material for large producers (turnover over £2 million and over 50 tonnes, rounded to the nearest tonne), at the 2025 base fees and the 2026 red, amber and green fees. With no rating shares supplied, all tonnes are charged the amber fee. Years after 2026 carry the 2026 fees forward. Registration charges and PRN costs are not modelled. A fee in law that the ONS classes as a tax; kept out of firm_tax. A term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: minimum_wage
     name: National Minimum Wage
