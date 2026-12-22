@@ -1,0 +1,18 @@
+description: Percentage points Stamp Duty Land Tax adds to each residential rate when the purchaser is not UK resident. Only the firm variable firm_residential_stamp_duty_land_tax reads it; the household rules do not apply the surcharge.
+values:
+  0000-01-01: 0
+  2021-04-01:
+    value: 0.02
+    metadata:
+      reference:
+        - title: Finance Act 2021 schedule 16 paragraph 6(1), (4)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/16/enacted
+        - title: Finance Act 2003 s. 75ZA(1)
+          href: https://www.legislation.gov.uk/ukpga/2003/14/section/75ZA
+metadata:
+  unit: /1
+  period: year
+  label: Stamp Duty non-resident surcharge
+  reference:
+    - title: Finance Act 2003 s. 75ZA(1), (2)
+      href: https://www.legislation.gov.uk/ukpga/2003/14/section/75ZA

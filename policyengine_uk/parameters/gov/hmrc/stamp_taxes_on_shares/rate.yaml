@@ -1,0 +1,28 @@
+description: Rate of stamp duty and stamp duty reserve tax on the consideration for a purchase of UK shares.
+# Stamp duty reserve tax: "0.5 per cent." applies to unconditional agreements
+# made, and conditional agreements whose condition is satisfied, on or after 1
+# July 1996 (Finance Act 1996 s.194(1), (7)(a)). As enacted, Finance Act 1986
+# s.87(6) set 50p for every £100 or part of £100. Stamp duty on a transfer of
+# stock or marketable securities is also 0.5% (Finance Act 1999 Sch 13 para 3,
+# for instruments executed on or after 1 October 1999: s.112(6)). Before that
+# it was 50p for every £100 or part of £100 (Finance Act 1963 s.55(1A),
+# inserted by Finance Act 1986 s.64(1)), the same rate apart from rounding up.
+# The Securities Transfer Tax in the Finance Bill 2026-27, not yet law, would
+# replace both taxes from late 2027 with a main charge at the same 0.5%.
+# The 1.5% charge on transfers to depositary receipt issuers and clearance
+# services (Finance Act 1986 ss.93, 96) is not modelled.
+values:
+  1996-07-01: 0.005
+metadata:
+  unit: /1
+  period: year
+  label: Stamp taxes on shares rate
+  reference:
+    - title: Finance Act 1986 s.87(6) (stamp duty reserve tax, principal charge)
+      href: https://www.legislation.gov.uk/ukpga/1986/41/section/87
+    - title: Finance Act 1996 s.194(1), (7)(a) (0.5 per cent from 1 July 1996)
+      href: https://www.legislation.gov.uk/ukpga/1996/8/section/194/enacted
+    - title: Finance Act 1999 Sch 13 para 3 (stamp duty on stock or marketable securities, for instruments from 1 October 1999 under s.112(6), and 50p for every £100 or part before)
+      href: https://www.legislation.gov.uk/ukpga/1999/16/schedule/13/paragraph/3
+    - title: Finance Act 1999 s.112(6) (start date of Sch 13)
+      href: https://www.legislation.gov.uk/ukpga/1999/16/section/112

@@ -1,0 +1,25 @@
+description: Stamp Duty Land Tax rate HMRC charges on the whole price when a company, a partnership with a company member or a collective investment scheme buys a dwelling above the Schedule 4A threshold and no relief applies. Only the firm variable firm_residential_stamp_duty_land_tax reads it.
+values:
+  0000-01-01: 0
+  2012-03-21:
+    value: 0.15
+    metadata:
+      reference:
+        - title: Finance Act 2003 schedule 4A paragraph 3(1)(a), inserted by Finance Act 2012 schedule 35 (commencement in paragraph 10(1))
+          href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/35/enacted
+  # The annual model samples 30 April, so 2024 uses 15% and 2025 onward 17%.
+  # Contracts entered into before 31 October 2024 can keep 15% (s. 53(3) and
+  # (4)); the model has no contract date.
+  2024-10-31:
+    value: 0.17
+    metadata:
+      reference:
+        - title: Finance Act 2025 s. 53(1), (2)
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/53/enacted
+metadata:
+  unit: /1
+  period: year
+  label: Stamp Duty flat rate on dwellings bought by companies
+  reference:
+    - title: Finance Act 2003 schedule 4A paragraph 3(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/paragraph/3

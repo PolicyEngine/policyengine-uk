@@ -12,7 +12,7 @@ class aggregates_levy(Variable):
         "s.16(3)): the rate per tonne (s.16(4)). From 1 April 2026 it is "
         "charged in England, Wales and Northern Ireland only (s.16(2)), so "
         "from firm_region a firm in Scotland pays none; Scotland's own "
-        "aggregates tax replaces it there and is not modelled. Rates are "
+        "aggregates tax (scottish_aggregates_tax) replaces it there. Rates are "
         "read at 30 April, so the rate from 1 April applies to the whole "
         "year. Not modelled: the exemptions and reliefs (supply tonnes "
         "after them), the tax credits, and the Northern Ireland aggregates "

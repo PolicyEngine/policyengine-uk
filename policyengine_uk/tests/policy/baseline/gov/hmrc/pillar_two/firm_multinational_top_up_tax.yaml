@@ -1,0 +1,159 @@
+# Multinational top-up tax (Finance (No. 2) Act 2023 Part 3): for a firm in
+# scope, max(15% - effective tax rate, 0) x the excess profit of the group's
+# low-taxed territories charged on this firm (ss.123, 194, 200 and 229B to
+# 229E), for accounting periods beginning on or after 31 December 2023, so from
+# model year 2024 (2024-25). Values are float32, so allow a few pounds of
+# rounding.
+- name: Case 1, responsible member for a wholly owned foreign member.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05]
+  output:
+    # Profits £50m less a £20m substance based income exclusion = £30m, at an
+    # inclusion ratio of 100%. (15% - 5%) x 30m = 3m.
+    firm_multinational_top_up_tax: [3_000_000]
+
+- name: Case 2, responsible member for a part-owned foreign member.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [32_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.1]
+  output:
+    # Excess £40m x inclusion ratio 80% = £32m. (15% - 10%) x 32m = 1.6m.
+    firm_multinational_top_up_tax: [1_600_000]
+
+- name: Case 3, undertaxed profits allocated to the firm.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [12_500_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.09]
+  output:
+    # Excess £50m, all untaxed. The UK has 200 of the 1,000 employees, and £30m
+    # of the £100m of tangible assets, in territories with a qualifying
+    # undertaxed profits tax, and the firm is the only UK member (ss.229D,
+    # 229E): (20% + 30%) / 2 = 25%, so £12.5m.
+    # (15% - 9%) x 12.5m = 750,000.
+    firm_multinational_top_up_tax: [750_000]
+
+- name: Case 4, Cases 1 to 3 in one firm.
+  period: 2027
+  absolute_error_margin: 5
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [74_500_000]
+    # (30m x 5% + 32m x 10% + 12.5m x 9%) / 74.5m = 5.825 / 74.5.
+    firm_pillar_two_multinational_effective_tax_rate: [0.0781879195]
+  output:
+    # 15% x 74.5m - 5.825m = 5.35m, the sum of 3m, 1.6m and 750,000.
+    firm_multinational_top_up_tax: [5_350_000]
+
+- name: Case 5, out of scope, nil.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    firm_pillar_two_in_scope: [false]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05]
+  output:
+    firm_multinational_top_up_tax: [0]
+
+- name: Case 6, effective tax rate at or above 15%, nil.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000, 30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.15, 0.25]
+  output:
+    # s.194(1) Step 2: 15% less the rate is nil or less.
+    firm_multinational_top_up_tax: [0, 0]
+
+- name: Case 7, effective tax rate unset, nil.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+  output:
+    # The rate defaults to the 15% minimum, so 15% - 15% = 0.
+    firm_pillar_two_multinational_effective_tax_rate: [0.15]
+    firm_multinational_top_up_tax: [0]
+
+- name: Case 8, before the tax commences, nil.
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05]
+  output:
+    # 2023-24 is read at 30 April 2023, before 31 December 2023 (s.264).
+    firm_multinational_top_up_tax: [0]
+
+- name: Case 9, first year in force.
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05]
+  output:
+    # 2024-25: (15% - 5%) x 30m = 3m.
+    firm_multinational_top_up_tax: [3_000_000]
+
+- name: Case 10, no excess profit, nil.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_multinational_excess_profit: [0, -30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05, 0.05]
+  output:
+    # s.194(1) Step 5: an excess profit of nil or less gives nil.
+    firm_multinational_top_up_tax: [0, 0]
+
+- name: Case 11, the multinational and domestic taxes read separate inputs.
+  period: 2027
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_excess_profit: [200_000_000, 200_000_000]
+    firm_pillar_two_effective_tax_rate: [0.1, 0.1]
+    firm_pillar_two_multinational_excess_profit: [30_000_000, 0]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05, 0.05]
+  output:
+    # Domestic: (15% - 10%) x 200m = 10m, with or without foreign profit.
+    # Multinational: (15% - 5%) x 30m = 3m, or nil.
+    firm_domestic_top_up_tax: [10_000_000, 10_000_000]
+    firm_multinational_top_up_tax: [3_000_000, 0]
+
+- name: Case 12, part credit for a domestic top-up tax abroad.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_multinational_excess_profit: [30_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [0.05]
+  output:
+    # Excess £40m: (15% - 5%) x 40m = 4m, less £1m of qualifying domestic
+    # top-up tax (s.194(4)) = 3m. The input is scaled by 3/4 to £30m.
+    firm_multinational_top_up_tax: [3_000_000]
+
+- name: Case 13, a negative effective tax rate counts as 0.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_pillar_two_in_scope: [true, true]
+    firm_pillar_two_multinational_excess_profit: [100_000_000, 100_000_000]
+    firm_pillar_two_multinational_effective_tax_rate: [-0.05, 0]
+  output:
+    # s.202(2)(b): negative covered taxes on a profit count as nil, so the
+    # rate is 0% and the charge is the full 15% x 100m = 15m.
+    firm_multinational_top_up_tax: [15_000_000, 15_000_000]

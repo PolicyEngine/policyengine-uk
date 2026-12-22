@@ -1,0 +1,112 @@
+# Land Transaction Tax paid by firms on dwellings in Wales: the higher
+# residential rates from £40,000 (WSI 2018/128 Table 2: from 11 December 2024,
+# 5% to £180,000, 8.5% to £250,000, 10% to £400,000, 12.5% to £750,000, 15% to
+# £1.5 million, 17% above).
+- name: Case 1, one purchase and the average of several.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_residential_consideration: [300_000, 900_000, 900_000]
+    firm_n_residential_purchases: [1, 3, 1]
+  output:
+    # 5% x 180,000 + 8.5% x 70,000 + 10% x 50,000 = 19,950. Three: 59,850.
+    # One of 900,000: 9,000 + 5,950 + 15,000 + 43,750 + 15% x 150,000 =
+    # 96,200.
+    firm_residential_land_transaction_tax: [19_950, 59_850, 96_200]
+    firm_land_transaction_tax: [0, 0, 0]
+    firm_residential_stamp_duty_land_tax: [0, 0, 0]
+
+- name: Case 2, the higher rates start at £40,000 a purchase.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_residential_consideration: [39_999, 40_000, 79_998]
+    firm_n_residential_purchases: [1, 1, 2]
+  output:
+    # 5% x 40,000 = 2,000.
+    firm_residential_land_transaction_tax: [0, 2_000, 0]
+
+- name: Case 3, a purchase below the minimum pays the main table, not 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.wra.land_transaction_tax.residential.higher_rate_minimum: 500_000
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+  output:
+    # Table 1: 6% x (300,000 - 225,000).
+    firm_residential_land_transaction_tax: [4_500]
+
+- name: Case 4, six or more dwellings in one purchase pay the non-residential rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_non_residential_consideration: [2_000_000]
+  output:
+    # Ten flats for 2,000,000 (s.72(9)): 1% x 25,000 + 5% x 750,000 +
+    # 6% x 1,000,000.
+    firm_land_transaction_tax: [97_750]
+    firm_residential_land_transaction_tax: [0]
+
+- name: Case 5, before April 2018 Wales paid Stamp Duty Land Tax instead.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+  output:
+    firm_residential_land_transaction_tax: [0]
+    firm_residential_stamp_duty_land_tax: [14_000]
+
+- name: Case 6, the 2018 table, which model year 2020 still uses.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+  output:
+    # 3% x 180,000 + 6.5% x 70,000 + 8% x 50,000.
+    firm_residential_land_transaction_tax: [13_950]
+
+- name: Case 7, the 2020 table in model year 2021, and a purchase below the minimum.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_residential_consideration: [300_000, 39_999]
+  output:
+    # 4% x 180,000 + 7.5% x 70,000 + 9% x 50,000 = 16,950.
+    firm_residential_land_transaction_tax: [16_950, 0]
+
+- name: Case 8, model year 2024 misses the rise from 11 December 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+  output:
+    firm_residential_land_transaction_tax: [16_950]
+
+- name: Case 9, the flat rate and non-resident inputs change nothing.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+    firm_residential_flat_rate_consideration: [1_000_000]
+    firm_is_non_resident_dwelling_buyer: [true]
+  output:
+    firm_residential_land_transaction_tax: [19_950]
+
+- name: Case 10, sole traders and firms outside Wales pay nothing.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, LONDON, SCOTLAND]
+    firm_legal_form: [SOLE_TRADER, OTHER, COMPANY, COMPANY]
+    firm_residential_consideration: [300_000, 300_000, 300_000, 300_000]
+  output:
+    firm_residential_land_transaction_tax: [0, 19_950, 0, 0]

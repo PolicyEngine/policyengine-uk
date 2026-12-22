@@ -1,0 +1,1 @@
+Added Scottish landfill tax, Welsh landfill disposals tax and Scottish aggregates tax on the existing landfill and aggregates tonnes inputs. This changes results for Scottish and Welsh firms that already supply tonnes: for example, a Scottish firm with 1,000 tonnes at the standard rate and 100 at the lower rate paid £0 in 2026-27 and now pays £131,615.
