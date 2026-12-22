@@ -18,11 +18,9 @@ class firm_vpag_payment(Variable):
         "substance sales are not eligible, and a member whose branded "
         "medicines sales are below £6m pays nothing (tested on "
         "firm_branded_medicines_sales_for_size_test). VPAG members only "
-        "(firm_in_vpag). The investment programme premium is treated as an "
-        "element of this payment, as DHSC's quarterly tables show for "
-        "2025-26, not an addition (firm_vpag_investment_programme_element); "
-        "this is unsettled, and if it is additional the payment is "
-        "understated by up to 0.9% of eligible sales in 2027. Not modelled: "
+        "(firm_in_vpag). The investment programme premium is added on top "
+        "(firm_vpag_investment_programme_element; scheme text paragraphs 4.3 "
+        "and 5.3). Not modelled: "
         "the exemption of up to £6m of sales for members with sales of £6m "
         "to £30m, the transitional 19.5% rate of January to March 2024, the "
         "derivation of each product's top-up "
@@ -32,6 +30,7 @@ class firm_vpag_payment(Variable):
     unit = GBP
     defined_for = "firm_in_vpag"
     reference = (
+        "https://assets.publishing.service.gov.uk/media/69f9d311a96f4d06cda76fd8/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-may-2026-update.pdf",
         "https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027",
         "https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement",
     )
@@ -48,4 +47,5 @@ class firm_vpag_payment(Variable):
             p.older_top_up_max_rate,
         )
         payment = p.headline_rate * newer + (p.older_basic_rate + top_up) * older
-        return where(liable, payment, 0)
+        investment = firm("firm_vpag_investment_programme_element", period)
+        return where(liable, payment, 0) + investment

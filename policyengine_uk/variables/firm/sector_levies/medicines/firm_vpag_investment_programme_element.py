@@ -5,25 +5,20 @@ from policyengine_uk.model_api import *
 class firm_vpag_investment_programme_element(Variable):
     value_type = float
     entity = Firm
-    label = "VPAG investment programme element (memo)"
+    label = "VPAG investment programme payment"
     documentation = (
-        "Memo item: the part of a VPAG member's payment that funds the VPAG "
-        "Life Sciences Investment Programme, the premium rate (1.0% in 2026, "
-        "0.9% in 2027, from the November 2023 heads of agreement) times "
-        "eligible sales of newer and older medicines. DHSC's quarterly "
-        "tables report it as an element of total scheme payments (Q1 2026: "
-        "£31m inside £391m = £266m newer + £125m older), so the model treats "
-        "it as inside firm_vpag_payment and it is not added to any total. "
-        "This is not settled: the statutory scheme's older rates (11% in "
-        "2026, 10.9% in 2027) equal 10% plus the premium, and the scheme "
-        "text that would settle it is a PDF that was not read. If the "
-        "premium is additional, firm_vpag_payment is understated by this "
-        "amount (up to 0.9% of eligible sales in 2027)."
+        "Payment by a VPAG member to fund the VPAG Investment Programme: the "
+        "premium rate (1.0% in 2026, 0.9% in 2027, 0.3% in 2028, none after "
+        "2028) times eligible sales of newer and older medicines. The scheme "
+        "text (May 2026 update, paragraphs 4.3 and 5.3) makes it payable in "
+        "addition to the headline, basic and top-up payments, including when "
+        "the 15% ceiling is reached, so firm_vpag_payment adds it."
     )
     definition_period = YEAR
     unit = GBP
     defined_for = "firm_in_vpag"
     reference = (
+        "https://assets.publishing.service.gov.uk/media/69f9d311a96f4d06cda76fd8/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-may-2026-update.pdf",
         "https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement",
         "https://www.gov.uk/government/publications/voluntary-scheme-aggregate-net-sales-and-payment-information-november-2026/aggregate-net-sales-and-payment-information-november-2026",
     )

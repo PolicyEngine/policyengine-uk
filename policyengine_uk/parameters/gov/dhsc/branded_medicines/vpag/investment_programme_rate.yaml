@@ -1,23 +1,24 @@
 description: VPAG Life Sciences Investment Programme premium payment rate on a scheme member's eligible sales of newer and older medicines.
-# From the November 2023 heads of agreement; the current scheme text (May 2026
-# update) is a PDF and was not read. DHSC's quarterly table 2A reports the
-# programme as an element of total scheme payments (Q1 2026: £31m, 1.0% of
-# £3,086m eligible sales, inside total payments of £391m = £266m newer +
-# £125m older), so the model reports it as a memo item and does not add it to
-# the VPAG payment. Not settled: the statutory older rates (11%, 10.9%) equal
-# 10% plus this premium, which suggests it is additional; the scheme PDF
-# would settle it.
+# Scheme text, May 2026 update (folder 49; downloaded with Vahid's yes): para 5.3
+# sets these premium rates on Eligible Sales (non-exempt sales of newer and older
+# medicines) for the five years of the scheme, as funding "on top of" the
+# Chapter 4 payments; para 4.3 says the programme payments are "in addition to"
+# them; the glossary entry for the Ceiling says they stay payable when the 15%
+# ceiling is reached. Para 5.18: no programme funding beyond 2028, so 0 from 2029.
 values:
   2024-01-01: 0.0003
   2025-01-01: 0.006
   2026-01-01: 0.01
   2027-01-01: 0.009
   2028-01-01: 0.003
+  2029-01-01: 0
 metadata:
   unit: /1
   period: year
   label: VPAG investment programme premium rate
   reference:
+    - title: The 2024 voluntary scheme for branded medicines pricing, access and growth, May 2026 update, paragraphs 4.3, 5.3 and 5.18 and the glossary (Ceiling)
+      href: https://assets.publishing.service.gov.uk/media/69f9d311a96f4d06cda76fd8/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-may-2026-update.pdf
     - title: 2024 VPAG - summary of the heads of agreement (investment facility)
       href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement
     - title: Voluntary scheme aggregate net sales and payment information, November 2026 (table 2A)

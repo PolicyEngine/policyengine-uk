@@ -34,7 +34,7 @@ REFORMS = {
     ),
     f"{VPAG}.investment_programme_rate": (
         0.02,
-        "firm_vpag_investment_programme_element",
+        ("firm_vpag_payment", "firm_vpag_investment_programme_element"),
     ),
     f"{SS}.newer_rate": (0.3, "firm_statutory_medicines_scheme_payment"),
     f"{SS}.reduced_second_half_rate": (
@@ -92,15 +92,18 @@ def baseline():
 
 
 def test_vpag_2026(baseline):
-    # 14.5% x £100m + (10% + 5% top-up) x £50m.
+    # 14.5% x £100m + (10% + 5% top-up) x £50m, plus the 1.0% investment
+    # programme premium on £150m (scheme text paras 4.3 and 5.3).
     assert values(baseline, "firm_vpag_payment", 2026) == pytest.approx(
-        [14_500_000 + 7_500_000, 0]
+        [14_500_000 + 7_500_000 + 1_500_000, 0]
     )
 
 
 def test_vpag_2027_headline_is_zero_but_older_medicines_still_pay(baseline):
-    # 0% x £100m + 15% x £50m.
-    assert values(baseline, "firm_vpag_payment", 2027) == pytest.approx([7_500_000, 0])
+    # 0% x £100m + 15% x £50m, plus the 0.9% premium on £150m.
+    assert values(baseline, "firm_vpag_payment", 2027) == pytest.approx(
+        [7_500_000 + 1_350_000, 0]
+    )
 
 
 def test_vpag_investment_programme_element(baseline):
@@ -111,6 +114,21 @@ def test_vpag_investment_programme_element(baseline):
     assert values(
         baseline, "firm_vpag_investment_programme_element", 2027
     ) == pytest.approx([1_350_000, 0])
+
+
+def test_vpag_investment_programme_ends_after_2028():
+    sim = Simulation(
+        situation={
+            "firms": {
+                "firm": {
+                    "firm_in_vpag": {2029: True},
+                    "firm_nhs_sales_newer_medicines": {2029: 100_000_000},
+                    "firm_branded_medicines_sales_for_size_test": {2029: 100_000_000},
+                }
+            }
+        }
+    )
+    assert values(sim, "firm_vpag_investment_programme_element", 2029)[0] == 0
 
 
 def test_statutory_2026_with_sales_spread_evenly(baseline):
@@ -154,7 +172,8 @@ def test_statutory_2026_no_first_half_sales_pays_16_5_percent():
 @pytest.mark.parametrize(
     "in_vpag, variable, rate",
     [
-        (True, "firm_vpag_payment", 0.145),
+        # VPAG: 14.5% headline plus the 1.0% investment programme premium.
+        (True, "firm_vpag_payment", 0.145 + 0.01),
         (False, "firm_statutory_medicines_scheme_payment", 0.165),
     ],
 )
@@ -174,7 +193,8 @@ def test_new_active_substance_sales_count_for_size_but_are_not_charged():
         firm_nhs_sales_newer_medicines=1_000_000,
         firm_nhs_sales_new_active_substances=5_000_000,
     )
-    assert values(simulation, "firm_vpag_payment", 2026) == pytest.approx([145_000])
+    # 14.5% headline plus 1.0% premium, on the £1m of newer medicines only.
+    assert values(simulation, "firm_vpag_payment", 2026) == pytest.approx([155_000])
 
 
 def test_top_up_rate_is_capped_at_25_percent():
