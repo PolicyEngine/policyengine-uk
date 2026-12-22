@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uk_totals import EMPLOYMENT_INCOME_TOTAL
 from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
     _firms,
     _vat_rule_change,
@@ -176,10 +177,13 @@ def _check_one_lever(simulation, p, period) -> None:
 class firm_tax_incidence(Variable):
     label = "Household incidence of firm-only and firm-borne tax changes"
     documentation = (
-        "The household's share of firm_tax_change_total, split between capital "
-        "(by shareholding, less the share that falls on foreign owners), "
-        "consumers (by consumption_shareholding) and workers (by the "
-        "household's share of the weighted employment income total) with the "
+        "The household's share of firm_tax_change_total, split between "
+        "capital (by shareholding, less the share that falls on foreign "
+        "owners), consumers (by consumption_shareholding) and workers (by the "
+        "household's share of UK employment income: uk_total_employment_income "
+        "where the data carries it, so that part of the UK keeps its national "
+        "share, and otherwise the simulation's weighted total; the carried "
+        "total holds baseline employment income) with the "
         "gov.contrib.policyengine.firm_incidence parameters, whose capital, "
         "consumer and labour shares must sum to 1. It raises an error if a "
         "reform also moves the same tax through corporate_incident_tax_change "
@@ -206,13 +210,15 @@ class firm_tax_incidence(Variable):
         employment_income = household.sum(
             household.members("employment_income", period)
         )
+        uk_total = household(EMPLOYMENT_INCOME_TOTAL, period)
         weight = household("household_weight", period)
         weighted_employment_income = (employment_income * weight).sum()
+        denominator = where(uk_total > 0, uk_total, weighted_employment_income)
         labour = np.divide(
             employment_income,
-            weighted_employment_income,
+            denominator,
             out=np.zeros(household.count),
-            where=weighted_employment_income > 0,
+            where=denominator > 0,
         )
         share = (
             p.capital * (1 - p.capital_foreign_share) * capital
