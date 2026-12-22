@@ -13,9 +13,12 @@ class firm_skills_charge_certificates(Variable):
         "exemptions in reg. 4 (listed occupation codes, short graduate "
         "trainee transfers, further certificates that do not extend the "
         "first, students switching, entry clearance under 6 months, Scale-up "
-        "Workers and EU intra-corporate transferees) and the transitional "
-        "exemption in reg. 7. Each certificate is counted once, whatever its "
-        "length; the 6-month periods beyond the first 12 months go in "
+        "Workers and EU intra-corporate transferees, and a later certificate "
+        "for the same role where the first was exempt under reg. 4(d), reg. "
+        "4(e); reg. 4(a) was replaced on 16 December 2025, and reg. 4(g) and "
+        "(h) apply from 1 January 2023) and the transitional exemption in reg. "
+        "7. Each certificate is counted once, whatever its length; the 6-month "
+        "periods beyond the first 12 months go in "
         "firm_skills_charge_further_six_month_periods. Defaults to 0."
     )
     definition_period = YEAR

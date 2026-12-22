@@ -15,9 +15,14 @@ class firm_only_tax(Variable):
         "levy, landfill tax and the aggregates levy with their Scottish and "
         "Welsh counterparts, carbon price support, the land transaction taxes "
         "on non-residential land and dwellings, the domestic and multinational "
-        "top-up taxes, vehicle excise duty on vans, stamp taxes on shares, air "
-        "passenger duty, diverted profits tax and the corporation tax charge on "
-        "unassessed transfer pricing profits, less R&D and creative industry "
+        "top-up taxes, vehicle excise duty on vans, the heavy goods vehicle "
+        "road user levy, stamp taxes on shares at 0.5% and 1.5%, the annual "
+        "tax on enveloped dwellings, air passenger duty, Scottish air departure "
+        "tax, diverted profits tax and the corporation tax charge on "
+        "unassessed transfer pricing profits, the carbon border adjustment "
+        "mechanism, vaping products duty, the economic crime levy, the "
+        "immigration skills charge, the statutory gambling levy and the "
+        "horserace betting levy, less R&D and creative industry "
         "tax credits paid out to the firm. Class 1A on termination awards and "
         "Class 1B have no household-side counterpart, so they belong here. "
         "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
@@ -28,10 +33,13 @@ class firm_only_tax(Variable):
         "waits for the firm dataset contract. Employer National Insurance rates "
         "and thresholds, and VAT rates, reach households through ni_employer "
         "and vat on the household side, so they are left out. Alcohol, tobacco "
-        "and gambling duties are left out for the same reason: household "
-        "alcohol_duty, tobacco_duty and gambling_duty read the same rates on "
-        "the same goods and bets. A small producer relief reform, or one to the "
-        "casino bands of gaming duty, therefore reaches no household. The "
+        "and gambling duties, bingo duty included, are left out for the same "
+        "reason: household alcohol_duty, tobacco_duty and gambling_duty read "
+        "the same rates on the same goods and bets. A small producer relief "
+        "reform, or one to the casino bands of gaming duty, therefore reaches "
+        "no household. The statutory gambling levy and the horserace betting "
+        "levy are not duties and no household rule reads their rates, so they "
+        "are in. The "
         "Employment Allowance is left out too: firm_tax_change_total subtracts "
         "its full change, which with the gross change in ni_employer counts the "
         "change in what firms pay. firm_tax_change_total also adds the change "
@@ -71,6 +79,16 @@ class firm_only_tax(Variable):
         "firm_multinational_top_up_tax",
         "firm_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
+        "firm_annual_tax_on_enveloped_dwellings",
+        "firm_stamp_tax_on_shares_higher_rate",
+        "firm_vaping_products_duty",
+        "firm_economic_crime_levy",
+        "firm_gambling_levy",
+        "firm_horserace_betting_levy",
+        "firm_immigration_skills_charge",
+        "firm_hgv_road_user_levy",
+        "firm_carbon_border_adjustment_mechanism",
+        "scottish_air_departure_tax",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

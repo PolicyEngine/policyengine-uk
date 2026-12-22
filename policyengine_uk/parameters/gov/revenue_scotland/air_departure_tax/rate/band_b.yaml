@@ -70,7 +70,7 @@ premium:
       - title: Revenue Scotland, Air Departure Tax rates and bands
         href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
 special:
-  description: Scottish air departure tax special rate per chargeable passenger for a final destination in band B (2,001 to 5,500 miles from London to the capital city of the destination), for a passenger on a special category aircraft (maximum take-off weight of 20 tonnes or more and seating no more than 18 passengers), whatever the class.
+  description: Scottish air departure tax special rate per chargeable passenger for a final destination in band B (2,001 to 5,500 miles from London to the capital city of the destination), for a passenger on a special category aircraft (maximum take-off weight of 20 tonnes or more and seating no more than 18 passengers, s.16(6)), whatever the class. The Scottish Government has announced, not yet law, that from 1 April 2027 the special rate will follow the UK's wider definition of private and business jets (private, non-scheduled flights on aircraft over 5.7 tonnes; Scottish Budget 2027-28, chapter 2).
   values:
     0000-01-01: 0
     # Announced, not yet law: no regulations under s.17(1) set this amount.

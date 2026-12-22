@@ -6,8 +6,9 @@ description: Rate of stamp duty reserve tax and stamp duty on UK securities tran
 # 70(2), (3), as substituted by Finance Act 1999 with effect under its s.112(6)
 # (instruments executed on or after 1 October 1999), and is credited against
 # the reserve tax (ss.93(7), 96(5)).
-# Finance Act 2024 Sch 11 took issues and transfers integral to capital raising
-# out of the charge from 1 January 2024 (para 25), so
+# Finance Act 2024 Sch 11 put into statute, from 1 January 2024 (para 25), the
+# exemption for issues and transfers integral to capital raising that HMRC
+# had applied since the 2009 and 2012 court decisions, so
 # firm_stamp_tax_on_shares_higher_rate has no rule before 2024-25.
 values:
   1996-07-01: 0.015

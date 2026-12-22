@@ -556,7 +556,7 @@ programs:
     variable: air_passenger_duty
     parameter_prefix: gov.hmrc.air_passenger_duty
     verified_start_year: 2015
-    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0), Scottish air departure tax (from 2027-28 passengers departing airports in Scotland are left out of the inputs, unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later) and the business-jet extension of the higher rate are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level duty for the aircraft operator on supplied chargeable passengers by destination band (domestic, A, B, C) and class (reduced, standard, higher). Before 2023-24 domestic pays the band A rate and band C the band B rate. 2027-28 rates enacted (Finance Act 2026 s.99); 2028-29 rates announced, not yet law. Northern Ireland direct long-haul (£0) and the business-jet extension of the higher rate are not modelled. From 2027-28 passengers departing airports in Scotland pay Scottish air departure tax instead (the scottish_air_departure_tax entry), unless the day the Treasury appoint under Scotland Act 2016 s.17(7) is later. Not in household_tax or gov_tax.
 
   - id: diverted_profits_tax
     name: Diverted profits tax
@@ -671,7 +671,7 @@ programs:
     parameter_prefix: gov.dft.vehicle_excise_duty
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level duty on a supplied number of vans at the standard light goods vehicle rate. The 1 April 2027 rate is announced, not yet law. Business cars, heavy goods vehicles and the HGV levy are not modelled. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level duty on a supplied number of vans at the standard light goods vehicle rate. The 1 April 2027 rate is announced, not yet law. Business cars and heavy goods vehicle duty (including the £1 rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027) are not modelled. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_gambling_duty
     name: Gambling duties (firms)
@@ -684,7 +684,7 @@ programs:
     parameter_prefix: gov.hmrc.gambling_duty
     verified_start_year: 2024
     verified_end_year: 2027
-    notes: Firm-level general betting, pool betting, remote gaming, machine games, gaming and lottery duties on supplied profits, net takings, casino yield and ticket sales, at the rates the household side reads and the statutory casino bands. Bingo duty (abolished from 1 April 2026) is not modelled. The household-side measure is the gambling_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level general betting, pool betting, remote gaming, machine games, gaming, lottery and bingo duties on supplied profits, net takings, casino yield and ticket sales, at the rates the household side reads and the statutory casino bands. Bingo duty runs to its abolition on 1 April 2026, so 2025-26 charges 360 of 365 days. The statutory gambling levy and the horserace betting levy are separate entries. The household-side measure is the gambling_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_stamp_tax_on_shares
     name: Stamp taxes on shares (firms)
@@ -696,7 +696,119 @@ programs:
     variable: firm_stamp_tax_on_shares
     parameter_prefix: gov.hmrc.stamp_taxes_on_shares
     verified_start_year: 2015
-    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. The 1.5% charge is not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
+
+  - id: annual_tax_on_enveloped_dwellings
+    name: Annual tax on enveloped dwellings
+    full_name: Annual Tax on Enveloped Dwellings
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_annual_tax_on_enveloped_dwellings
+    parameter_prefix: gov.hmrc.annual_tax_on_enveloped_dwellings
+    verified_start_year: 2016
+    notes: Firm-level annual chargeable amount by value band (Finance Act 2013 s.99) times supplied chargeable dwelling-years in each of six bands, for companies, partnerships with a company member and collective investment schemes; sole traders pay 0. The 2027-28 amounts are set by s.101 from September 2026 CPI (order not yet made); later amounts are indexed by CPI, rounded down to £50. Valuation, re-banding at the 2027 revaluation, s.106 adjustments other than days and joint interests are not modelled. Not in household_tax or gov_tax.
+
+  - id: firm_vaping_products_duty
+    name: Vaping products duty
+    full_name: Vaping Products Duty
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_vaping_products_duty
+    parameter_prefix: gov.hmrc.vaping_products_duty
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: Firm-level duty of £2.20 per 10 ml (Finance Act 2026 s.115) on supplied millilitres of vaping liquid the firm releases for consumption in the UK, from 1 October 2026, day-weighted (2026-27 charges 187 of 365 days). Rounding per product and duty stamps are not modelled; the stamp fee paid to HMRC's appointed supplier is not a tax and is in no firm total. No household-side measure. Not in household_tax or gov_tax.
+
+  - id: firm_economic_crime_levy
+    name: Economic crime levy
+    full_name: Economic Crime (Anti-Money Laundering) Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_economic_crime_levy
+    parameter_prefix: gov.hmrc.economic_crime_levy
+    verified_start_year: 2022
+    verified_end_year: 2027
+    notes: Firm-level fixed amount by band of supplied UK revenue (Finance Act 2022 s.54), times the supplied share of the levy year in which the firm was a regulated business. A row is one legal person; the Act has no group rule. Not in household_tax or gov_tax.
+
+  - id: gambling_levy
+    name: Statutory gambling levy
+    full_name: Statutory Levy on Gambling Operators
+    category: Taxes
+    agency: DCMS
+    status: partial
+    coverage: Great Britain
+    variable: firm_gambling_levy
+    parameter_prefix: gov.dcms.gambling_levy
+    verified_start_year: 2025
+    notes: Firm-level levy paid to the Gambling Commission, at four rates (1.1%, 0.5%, 0.2% and 0.1%) on supplied leviable amounts by licence group (Gambling Levy Regulations 2025 reg 4), from the levy period beginning 1 April 2025. The first, irregular levy period (2024-25) and the £10 floor per licence are not modelled. Not in household_tax or gov_tax.
+
+  - id: horserace_betting_levy
+    name: Horserace betting levy
+    full_name: Horserace Betting Levy
+    category: Taxes
+    agency: DCMS
+    status: partial
+    coverage: Great Britain
+    variable: firm_horserace_betting_levy
+    parameter_prefix: gov.dcms.horserace_betting_levy
+    verified_start_year: 2018
+    notes: Firm-level levy paid to the Horserace Betting Levy Board, 10% of supplied profits on leviable bets on British racing above the firm's share of the £500,000 exempt amount (Betting, Gaming and Lotteries Act 1963 s.29B), from 2018-19. The short 2017-18 period and earlier Board schemes are not modelled. Not in household_tax or gov_tax.
+
+  - id: immigration_skills_charge
+    name: Immigration skills charge
+    full_name: Immigration Skills Charge
+    category: Taxes
+    agency: Home Office
+    status: partial
+    coverage: UK
+    variable: firm_immigration_skills_charge
+    parameter_prefix: gov.home_office.immigration_skills_charge
+    verified_start_year: 2017
+    notes: Firm-level charge on supplied liable certificates of sponsorship, for the first 12 months and each further 6 months, at the small or charitable sponsor amounts or the other amounts (Immigration Skills Charge Regulations 2017), day-weighted in 2025-26 when the amounts rose on 16 December 2025. A sponsor that supplies no headcount (firm_employees) is charged the small amounts. Refunds, the timing of the size test and a balance sheet test are not modelled. Not in household_tax or gov_tax.
+
+  - id: hgv_road_user_levy
+    name: HGV road user levy
+    full_name: Heavy Goods Vehicle Road User Levy
+    category: Taxes
+    agency: DfT
+    status: partial
+    coverage: UK
+    variable: firm_hgv_road_user_levy
+    parameter_prefix: gov.dft.hgv_road_user_levy
+    verified_start_year: 2024
+    verified_end_year: 2027
+    notes: Firm-level yearly levy on supplied counts of UK-registered heavy goods vehicles by weight band and Euro class (HGV Road User Levy Act 2013 Sch 1), from 2024-25. The 2027-28 rates are announced, not yet law. The £1 vehicle excise duty rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027 leaves the levy unchanged. Half-yearly licences, earlier years and vehicles registered to a lessor are not modelled. Not in household_tax or gov_tax.
+
+  - id: carbon_border_adjustment_mechanism
+    name: Carbon border adjustment mechanism
+    full_name: Carbon Border Adjustment Mechanism
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_carbon_border_adjustment_mechanism
+    parameter_prefix: gov.hmrc.carbon_border_adjustment_mechanism
+    verified_start_year: 2026
+    notes: Firm-level charge on supplied tonnes of CO2 equivalent embodied in imported aluminium, cement, fertiliser, hydrogen and iron and steel goods at the published quarterly rates (Finance Act 2026 Part 5), less carbon price relief, if the firm's imports are worth £50,000 or more. Charged only on days with published rates, from 1 January 2027 (2026-27 charges 90 days); 2027-28 is 0 until later rates are published. Not in household_tax or gov_tax.
+
+  - id: scottish_air_departure_tax
+    name: Scottish air departure tax
+    full_name: Air Departure Tax (Scotland)
+    category: Taxes
+    agency: Revenue Scotland
+    status: partial
+    coverage: Scotland
+    variable: scottish_air_departure_tax
+    parameter_prefix: gov.revenue_scotland.air_departure_tax
+    verified_start_year: 2027
+    verified_end_year: 2028
+    notes: Firm-level tax on supplied chargeable passengers departing airports in Scotland, by destination band and rate (Air Departure Tax (Scotland) Act 2017), from 1 April 2027, when it is announced to replace air passenger duty in Scotland. Every rate is announced by Revenue Scotland, not yet law. Air passenger duty stops applying in Scotland only from a day the Treasury appoint (Scotland Act 2016 s.17(7)); until then those passengers stay in the air passenger duty inputs. Not in household_tax or gov_tax.
 
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)

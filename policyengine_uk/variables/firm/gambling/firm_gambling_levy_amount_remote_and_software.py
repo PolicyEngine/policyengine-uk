@@ -8,8 +8,9 @@ class firm_gambling_levy_amount_remote_and_software(Variable):
     label = "Gambling levy leviable amount, remote and software licences"
     documentation = (
         "The firm's leviable amount for the statutory gambling levy in the "
-        "levy period beginning 1 April of the year, under its remote gambling"
-        " software, remote betting intermediary (other than trading room "
+        "levy period beginning 1 April of the year, under its gambling "
+        "software (remote and non-remote), remote betting intermediary (other "
+        "than trading room "
         "only), remote bingo, remote casino and remote general betting "
         "operating licences (Gambling Levy Regulations 2025 reg 4(2)): stakes"
         " and other amounts accruing directly, excluding VAT, less prizes and"

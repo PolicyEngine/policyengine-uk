@@ -1,4 +1,4 @@
-description: Scottish air departure tax rates per chargeable passenger for a final destination in the domestic band (flights from Scotland to the rest of the United Kingdom, as Revenue Scotland describes the band; the page does not say which band covers a final destination in Scotland).
+description: Scottish air departure tax rates per chargeable passenger for a final destination in the domestic band (a final destination in the United Kingdom, Scotland included).
 # The Scottish Ministers set the bands and the amount of each rate by
 # regulations under s.17(1) of the Air Departure Tax (Scotland) Act 2017. None
 # were made or laid in draft by 22 December 2026, so every value is announced,
@@ -12,7 +12,7 @@ description: Scottish air departure tax rates per chargeable passenger for a fin
 metadata:
   label: Scottish air departure tax domestic band rates
 standard:
-  description: Scottish air departure tax standard rate per chargeable passenger for a final destination in the domestic band (flights from Scotland to the rest of the United Kingdom, as Revenue Scotland describes the band; the page does not say which band covers a final destination in Scotland), for a passenger whose agreement for carriage provides for standard class travel (the only or most basic class, seat pitch not over 1.016 metres) on every flight, on an aircraft that is not a special category aircraft.
+  description: Scottish air departure tax standard rate per chargeable passenger for a final destination in the domestic band (a final destination in the United Kingdom, Scotland included), for a passenger whose agreement for carriage provides for standard class travel (the only or most basic class, seat pitch not over 1.016 metres) on every flight, on an aircraft that is not a special category aircraft.
   values:
     0000-01-01: 0
     # Announced, not yet law: no regulations under s.17(1) set this amount.
@@ -41,7 +41,7 @@ standard:
       - title: Revenue Scotland, Air Departure Tax rates and bands
         href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
 premium:
-  description: Scottish air departure tax premium rate per chargeable passenger for a final destination in the domestic band (flights from Scotland to the rest of the United Kingdom, as Revenue Scotland describes the band; the page does not say which band covers a final destination in Scotland), for a passenger in any other class, on an aircraft that is not a special category aircraft.
+  description: Scottish air departure tax premium rate per chargeable passenger for a final destination in the domestic band (a final destination in the United Kingdom, Scotland included), for a passenger in any other class, on an aircraft that is not a special category aircraft.
   values:
     0000-01-01: 0
     # Announced, not yet law: no regulations under s.17(1) set this amount.
@@ -70,7 +70,7 @@ premium:
       - title: Revenue Scotland, Air Departure Tax rates and bands
         href: https://revenue.scot/taxes/air-departure-tax/air-departure-tax-rates-bands
 special:
-  description: Scottish air departure tax special rate per chargeable passenger for a final destination in the domestic band (flights from Scotland to the rest of the United Kingdom, as Revenue Scotland describes the band; the page does not say which band covers a final destination in Scotland), for a passenger on a special category aircraft (maximum take-off weight of 20 tonnes or more and seating no more than 18 passengers), whatever the class.
+  description: Scottish air departure tax special rate per chargeable passenger for a final destination in the domestic band (a final destination in the United Kingdom, Scotland included), for a passenger on a special category aircraft (maximum take-off weight of 20 tonnes or more and seating no more than 18 passengers, s.16(6)), whatever the class. The Scottish Government has announced, not yet law, that from 1 April 2027 the special rate will follow the UK's wider definition of private and business jets (private, non-scheduled flights on aircraft over 5.7 tonnes; Scottish Budget 2027-28, chapter 2).
   values:
     0000-01-01: 0
     # Announced, not yet law: no regulations under s.17(1) set this amount.

@@ -21,8 +21,11 @@ class firm_vaping_products_duty(Variable):
         "general excise rules; in practice the payer is the manufacturer, "
         "warehousekeeper or importer. No household vaping duty exists. Not "
         "modelled: years before 2026-27 (0), rounding the duty down to the "
-        "penny on each product (s.115(2)), and duty stamps. Negative inputs "
-        "count as 0."
+        "penny on each product (s.115(2)), and duty stamps. Approved stamp "
+        "holders buy duty stamps from HMRC's appointed supplier at £14.47 per "
+        "1,000 (HMRC notice, updated 15 December 2026); this is a cost of "
+        "complying, paid to the supplier, and is in no firm total. Negative "
+        "inputs count as 0."
     )
     definition_period = YEAR
     unit = GBP
