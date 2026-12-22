@@ -1,0 +1,13 @@
+description: The Gambling Commission charges this statutory gambling levy rate on the leviable amount of betting intermediary (trading room only), non-remote betting intermediary, non-remote casino and non-remote general betting operating licences other than on-track or on-course, under the Gambling Levy Regulations 2025.
+values:
+  0000-01-01: 0
+  2024-07-01: 0.005
+metadata:
+  unit: /1
+  period: year
+  label: Statutory gambling levy rate, non-remote betting and casino licences
+  reference:
+    - title: The Gambling Levy Regulations 2025 (SI 2025/213), regulation 4(3)
+      href: https://www.legislation.gov.uk/uksi/2025/213/regulation/4/made
+    - title: The Gambling Levy Regulations 2025 (SI 2025/213), regulation 2 (levy period and leviable amount)
+      href: https://www.legislation.gov.uk/uksi/2025/213/regulation/2/made

@@ -1,4 +1,5 @@
-# firm_gambling_duty adds the six duties; bingo duty is not modelled.
+# firm_gambling_duty adds seven duties. Bingo duty, abolished from 1 April 2026,
+# is tested in firm_bingo_duty.yaml.
 - name: Case 1, an online operator in 2027-28.
   period: 2027
   absolute_error_margin: 1 # Single precision at £5m.
@@ -12,7 +13,7 @@
     firm_general_betting_duty: [900_000]
     firm_gambling_duty: [4_900_000]
 
-- name: Case 2, one firm liable for all six duties in 2027-28.
+- name: Case 2, one firm liable for all six duties in force in 2027-28.
   period: 2027
   absolute_error_margin: 0.5
   input:

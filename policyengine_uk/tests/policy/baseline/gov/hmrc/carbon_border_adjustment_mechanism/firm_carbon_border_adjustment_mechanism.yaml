@@ -1,0 +1,99 @@
+# Carbon border adjustment mechanism (Finance Act 2026 Part 5): embodied
+# tonnes of CO2e times the sector rate (s.149(1)), less carbon price relief,
+# floored at 0, for an importer at or above the £50,000 registration
+# threshold (s.147(1)(a); Sch 17 para 2(2)). Published rates, 1 January to 31
+# March 2027 only, per tCO2e: aluminium 10.43, cement 9.36, fertilisers
+# 1.55, hydrogen 9.85, iron and steel 10.33. Fiscal year 2026 runs 6 April
+# 2026 to 5 April 2027 (365 days): 270 days before 1 January 2027 (rate 0),
+# 90 days at the published rates, then 5 days from 1 April 2027 with no
+# published rate (not charged).
+
+- name: Case 1, cement in 2026-27, charged for 90 of 365 days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [2_750]
+    firm_cbam_goods_import_value: [100_000]
+  output:
+    # 2,000 t of Portland cement x 1.375 = 2,750 tCO2e. 2,750 x 9.36 =
+    # 25,740 a year; 25,740 x 90 / 365 = 6,346.849.
+    firm_carbon_border_adjustment_mechanism: [6_346.85]
+
+- name: Case 2, no rate is published for any day of 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [2_750]
+    firm_cbam_goods_import_value: [100_000]
+  output:
+    firm_carbon_border_adjustment_mechanism: [0]
+
+- name: Case 3, years before 2026-27 give 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [2_750]
+    firm_cbam_goods_import_value: [100_000]
+  output:
+    firm_carbon_border_adjustment_mechanism: [0]
+
+- name: Case 4, imports of £49,999 are below the threshold and £50,000 reach it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [2_750, 2_750]
+    firm_cbam_goods_import_value: [49_999, 50_000]
+  output:
+    # As case 1 where the value reaches £50,000: 25,740 x 90 / 365.
+    firm_carbon_border_adjustment_mechanism: [0, 6_346.85]
+
+- name: Case 5, every sector at once, each at its own rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_aluminium: [1_000]
+    firm_cbam_emissions_cement: [2_000]
+    firm_cbam_emissions_fertilisers: [3_000]
+    firm_cbam_emissions_hydrogen: [4_000]
+    firm_cbam_emissions_iron_and_steel: [5_000]
+    firm_cbam_goods_import_value: [1_000_000]
+  output:
+    # 1,000 x 10.43 + 2,000 x 9.36 + 3,000 x 1.55 + 4,000 x 9.85
+    # + 5,000 x 10.33 = 10,430 + 18,720 + 4,650 + 39,400 + 51,650
+    # = 124,850; x 90 / 365 = 30,784.932.
+    firm_carbon_border_adjustment_mechanism: [30_784.93]
+
+- name: Case 6, carbon price relief below and above the charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_iron_and_steel: [5_000, 0]
+    firm_cbam_emissions_aluminium: [1_000, 0]
+    firm_cbam_emissions_fertilisers: [0, 10_000]
+    firm_cbam_carbon_price_relief: [10_430, 40_000]
+    firm_cbam_goods_import_value: [500_000, 500_000]
+  output:
+    # Firm 1: 5,000 x 10.33 + 1,000 x 10.43 - 10,430 = 51,650;
+    # x 90 / 365 = 12,735.616.
+    # Firm 2: 10,000 x 1.55 = 15,500 - 40,000 < 0, floored at 0.
+    firm_carbon_border_adjustment_mechanism: [12_735.62, 0]
+
+- name: Case 7, negative inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [-2_750, 2_750, 2_750]
+    firm_cbam_carbon_price_relief: [0, -5_000, 0]
+    firm_cbam_goods_import_value: [100_000, 100_000, -100_000]
+  output:
+    # Firm 1: no tonnes. Firm 2: relief counts as 0, so as case 1:
+    # 25,740 x 90 / 365. Firm 3: value counts as 0, below £50,000.
+    firm_carbon_border_adjustment_mechanism: [0, 6_346.85, 0]
+
+- name: Case 8, tonnes with the import value left at its default give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cbam_emissions_cement: [2_750]
+  output:
+    firm_carbon_border_adjustment_mechanism: [0]

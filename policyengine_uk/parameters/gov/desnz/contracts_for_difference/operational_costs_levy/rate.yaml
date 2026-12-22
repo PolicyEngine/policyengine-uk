@@ -1,0 +1,48 @@
+description: The Secretary of State sets this levy per megawatt hour of electricity supplied under the Contracts for Difference operational costs levy program.
+# Contracts for Difference (Electricity Supplier Obligations) Regulations 2014
+# reg. 23(7)(a). Each rate runs from 1 April and is read at 30 April. The levy
+# is older, and the regulation as in force also gives rates for 2021-22 and
+# 2022-23, but the model starts in 2023-24 and states a zero before then. Rates are set to
+# 2028-29; later years carry the 2028-29 rate forward, as the regulation does
+# ("any later period").
+values:
+  0000-01-01: 0
+  2023-04-01:
+    value: 0.0994
+    metadata:
+      reference:
+        - title: SI 2014/2014 reg. 23, as in force on 31 March 2025 (amended by SI 2022/401)
+          href: https://www.legislation.gov.uk/uksi/2014/2014/regulation/23/2025-03-31
+  2024-04-01:
+    value: 0.1089
+    metadata:
+      reference:
+        - title: SI 2014/2014 reg. 23, as in force on 31 March 2025 (amended by SI 2022/401)
+          href: https://www.legislation.gov.uk/uksi/2014/2014/regulation/23/2025-03-31
+  2026-04-01:
+    value: 0.1463
+    metadata:
+      reference:
+        - title: Electricity Supplier Payments (Amendment) Regulations 2026, SI 2026/359
+          href: https://www.legislation.gov.uk/uksi/2026/359/made
+  2027-04-01:
+    value: 0.1714
+    metadata:
+      reference:
+        - title: Electricity Supplier Payments (Amendment) Regulations 2026, SI 2026/359
+          href: https://www.legislation.gov.uk/uksi/2026/359/made
+  2028-04-01:
+    value: 0.19
+    metadata:
+      reference:
+        - title: Electricity Supplier Payments (Amendment) Regulations 2026, SI 2026/359
+          href: https://www.legislation.gov.uk/uksi/2026/359/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Contracts for Difference operational costs levy per megawatt hour
+  reference:
+    - title: Contracts for Difference (Electricity Supplier Obligations) Regulations 2014 reg. 23
+      href: https://www.legislation.gov.uk/uksi/2014/2014/regulation/23
+    - title: DESNZ, LCCC and ESC operational costs 2026/27, 2027/28 and 2028/29, government response
+      href: https://www.gov.uk/government/consultations/low-carbon-contracts-company-and-electricity-settlements-company-operational-costs-202627-202728-and-202829/outcome/low-carbon-contracts-company-and-electricity-settlements-company-operational-costs-202627-202728-and-202829-government-response

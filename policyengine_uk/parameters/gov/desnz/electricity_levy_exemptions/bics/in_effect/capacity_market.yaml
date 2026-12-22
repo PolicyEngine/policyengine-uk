@@ -1,0 +1,20 @@
+description: The Secretary of State applies the British Industrial Competitiveness Scheme exemption to the Capacity Market supplier charge under the Capacity Market program.
+# The exemption applies in law from 1 October 2027 (SI 2026/1171). The charge
+# for a delivery year is set by demand from 4pm to 7pm on working days in
+# November to February, and the winter of 2027-28 is wholly after that date,
+# so the model applies the exemption in full from 2027-28 (a value dated 1
+# October would read as false at 30 April). Payments on account from April to
+# September 2027 belong to the delivery year before, which has no BICS
+# exemption; that is not modelled.
+values:
+  0000-01-01: false
+  2027-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: BICS exemption from the Capacity Market charge
+  reference:
+    - title: SI 2026/1171 reg. 8
+      href: https://www.legislation.gov.uk/uksi/2026/1171/regulation/8/made
+    - title: Electricity Capacity (Supplier Payment etc.) Regulations 2014 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2014/3354/regulation/2

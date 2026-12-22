@@ -1,0 +1,56 @@
+# Nuclear regulated asset base levies on 100,000 kWh (100 MWh).
+- name: Case 1, the operational costs levy from 2026-27, none before.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_nuclear_rab_operational_costs_levy_borne: [0]
+
+- name: Case 2, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # 100 x 0.0063 = 0.63.
+    firm_nuclear_rab_operational_costs_levy_borne: [0.63, 0]
+
+- name: Case 3, 2027-28 and 2028-29.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_nuclear_rab_operational_costs_levy_borne: [0.68]
+
+- name: Case 4, 2028-29 and later.
+  period: 2029
+  absolute_error_margin: 0.0001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_nuclear_rab_operational_costs_levy_borne: [0.73]
+
+- name: Case 5, the supplier obligation at a supplied rate, less the EII share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0]
+    firm_nuclear_rab_supplier_obligation_rate: [3, 3]
+  output:
+    # 50 x 3 = 150; the operational levy is 50 x 0.0063 = 0.315.
+    firm_nuclear_rab_supplier_obligation_borne: [150, 0]
+    firm_nuclear_rab_operational_costs_levy_borne: [0.315, 0]
+
+- name: Case 6, a supplier's operational costs levy is a memo line.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_electricity_supplied_to_customers_kwh: [1_000_000]
+  output:
+    firm_supplier_obligation_nuclear_rab_operational_costs_levy: [6.3]
+    firm_borne_tax: [0]

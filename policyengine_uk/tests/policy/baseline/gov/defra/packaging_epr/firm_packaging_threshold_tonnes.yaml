@@ -1,0 +1,15 @@
+- name: Case 1, the default sums the eight household tonnes, negatives as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_packaging_household_tonnes_aluminium: [1, 0]
+    firm_packaging_household_tonnes_fibre_based_composite: [2, 0]
+    firm_packaging_household_tonnes_glass: [3, -40]
+    firm_packaging_household_tonnes_paper_and_card: [4, 0]
+    firm_packaging_household_tonnes_plastic: [5, 60]
+    firm_packaging_household_tonnes_steel: [6, 0]
+    firm_packaging_household_tonnes_wood: [7, 0]
+    firm_packaging_household_tonnes_other: [8, 0]
+  output:
+    # 1 + 2 + ... + 8 = 36; -40 counts as 0, so 60.
+    firm_packaging_threshold_tonnes: [36, 60]

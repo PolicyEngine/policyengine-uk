@@ -1,0 +1,68 @@
+# Green Gas Levy on 10 gas meter points: points x rate per point per day x
+# days in the levy year from 1 April.
+- name: Case 1, 2023-24, a 366-day year.
+  period: 2023
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [10]
+  output:
+    # 10 x 0.122p x 366 = 446.52p = 4.4652.
+    firm_green_gas_levy_borne: [4.4652]
+
+- name: Case 2, 2024-25.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [10]
+  output:
+    # 10 x 0.105p x 365 = 3.8325.
+    firm_green_gas_levy_borne: [3.8325]
+
+- name: Case 3, 2025-26, £3.00 a meter as GOV.UK gives it.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [1, 10]
+  output:
+    # 0.821p x 365 = 299.665p, about £3.00; 10 meters 29.9665.
+    firm_green_gas_levy_borne: [2.99665, 29.9665]
+
+- name: Case 4, 2026-27, £3.82 a meter as GOV.UK gives it; none in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [LONDON, LONDON, NORTHERN_IRELAND]
+    firm_gas_meter_points: [1, 10, 10]
+  output:
+    # 1.046p x 365 = 381.79p; 10 meters 38.179.
+    firm_green_gas_levy_borne: [3.8179, 38.179, 0]
+    firm_energy_levies_borne: [3.8179, 38.179, 0]
+
+- name: Case 5, 2027-28 carries the 2026-27 rate over a 366-day year.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [10]
+  output:
+    # 10 x 1.046p x 366 = 38.2836.
+    firm_green_gas_levy_borne: [38.2836]
+
+- name: Case 6, none before 2023-24, and negative meters count as 0.
+  period: 2022
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [10, -10]
+  output:
+    firm_green_gas_levy_borne: [0, 0]
+
+- name: Case 7, a supplier's levy is a memo line in no total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_gas_meter_points_served: [1_000, 1_000]
+  output:
+    # 1,000 x 1.046p x 365 = 3,817.90.
+    firm_supplier_obligation_green_gas_levy: [3_817.9, 0]
+    firm_green_gas_levy_borne: [0, 0]
+    firm_borne_tax: [0, 0]

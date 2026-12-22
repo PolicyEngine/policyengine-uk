@@ -1,13 +1,15 @@
 """Gambling duties paid by the firm as operator.
 
-Five of the six duties read the rates the household gambling duties read, so
-a shared rate reform moves both sides and reaches households through household
-``gambling_duty``, not through ``firm_only_tax`` or ``firm_tax_change_total``.
+Five of the six duties tested here read the rates the household gambling
+duties read, so a shared rate reform moves both sides and reaches households
+through household ``gambling_duty``, not through ``firm_only_tax`` or
+``firm_tax_change_total``.
 Two things reach no household: the casino bands, which household
 ``gaming_duty`` does not read, and the machine games floor, which the firm
 side applies to the sum over types of machine and the household side to each
 type. Every input defaults to 0 (premises to 1), so with none supplied every
-duty is 0.
+duty is 0. Bingo duty, the seventh term of ``firm_gambling_duty``, reads the
+household bingo rate and is tested in ``test_firm_bingo_and_gambling_levies.py``.
 """
 
 import numpy as np

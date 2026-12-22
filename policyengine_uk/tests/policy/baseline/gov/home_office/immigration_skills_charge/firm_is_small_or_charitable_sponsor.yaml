@@ -1,0 +1,24 @@
+# Small or charitable sponsor (SI 2017/499 reg. 2): in the small companies
+# regime, or a charity, or no more than 50 employees. The limbs are alternatives.
+- name: Case 1, 2026-27, each limb on its own makes the sponsor small.
+  period: 2026
+  input:
+    firm_employees: [50, 51, 300, 300, 300]
+    firm_is_charity: [false, false, true, false, false]
+    firm_in_small_companies_regime: [false, false, false, true, false]
+  output:
+    firm_is_small_or_charitable_sponsor: [true, false, true, true, false]
+
+- name: Case 2, 2026-27, a firm with no inputs reads 0 employees and is small.
+  period: 2026
+  input:
+    firm_skills_charge_certificates: [1]
+  output:
+    firm_is_small_or_charitable_sponsor: [true]
+
+- name: Case 3, 2017-18, the first year, with 0 and 51 employees.
+  period: 2017
+  input:
+    firm_employees: [0, 51]
+  output:
+    firm_is_small_or_charitable_sponsor: [true, false]

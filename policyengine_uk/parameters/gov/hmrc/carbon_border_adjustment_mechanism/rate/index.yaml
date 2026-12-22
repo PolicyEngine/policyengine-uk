@@ -1,0 +1,12 @@
+description: Carbon border adjustment mechanism rates per tonne of carbon dioxide equivalent embodied in imported goods, by sector (Finance Act 2026 s.149 and Schedule 16).
+# HM Treasury sets the rate for each sector and calendar quarter from the mean
+# UK ETS auction price in the previous quarter, less the sector's baseline free
+# allocation percentage times a reduction factor (s.149(3); SI 2026/809 regs 3
+# and 4). It publishes each quarter's rates at the start of that quarter. Only
+# the January to March 2027 rates are published, so each leaf holds a zero
+# before 1 January 2027 and that quarter's rate from then. The rate stays in
+# force on the leaf after 31 March 2027, but rate_published is false from 1
+# April 2027, so no later day is charged at it. Each quarter, add the new rates
+# and move the last date of rate_published.
+metadata:
+  label: Carbon border adjustment mechanism rates

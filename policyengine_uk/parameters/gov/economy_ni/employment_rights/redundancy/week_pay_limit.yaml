@@ -1,0 +1,44 @@
+description: Northern Ireland limits a week's pay to this amount for statutory redundancy pay under the Employment Rights (Northern Ireland) Order 1996.
+# Employment Rights (Northern Ireland) Order 1996 Art. 23(1), set each year by
+# item 2 of the Schedule to the Employment Rights (Increase of Limits) Order
+# (Northern Ireland). Art. 4 of each Order keeps the old limit where the
+# appropriate date is before 6 April. Model year Y is read at 30 April Y.
+# Years before 2022 are not confirmed; see in_effect.
+values:
+  2022-04-06:
+    value: 594
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2022 (S.R. 2022/135) art. 3 and Schedule item 2
+          href: https://www.legislation.gov.uk/nisr/2022/135/made
+  2023-04-06:
+    value: 669
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2023 (S.R. 2023/36) art. 3 and Schedule item 2
+          href: https://www.legislation.gov.uk/nisr/2023/36/made
+  2024-04-06:
+    value: 729
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2024 (S.R. 2024/86) art. 3 and Schedule item 2
+          href: https://www.legislation.gov.uk/nisr/2024/86/made
+  2025-04-06:
+    value: 749
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2025 (S.R. 2025/63) art. 3 and Schedule item 2
+          href: https://www.legislation.gov.uk/nisr/2025/63/made
+  2026-04-06:
+    value: 783
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2026 (S.R. 2026/57) art. 3 and Schedule item 2
+          href: https://www.legislation.gov.uk/nisr/2026/57/made
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Week's pay limit for redundancy pay in Northern Ireland
+  reference:
+    - title: Employment Rights (Northern Ireland) Order 1996 Art. 23(1)
+      href: https://www.legislation.gov.uk/nisi/1996/1919/article/23

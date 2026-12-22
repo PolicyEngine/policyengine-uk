@@ -1,0 +1,83 @@
+# CITB levy (Great Britain). 0.35% of PAYE pay plus 1.25% of net CIS
+# payments; nothing due where the two together are under the exemption
+# threshold; halved under the reduction threshold. Thresholds: £120,000 and
+# £400,000 (2022 Order), £135,000 and £450,000 (2025 Order), £150,000 and
+# £500,000 (2026 Order). Model year Y holds the levy year that begins in Y.
+
+- name: Case 1, the 2026 Order's thresholds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true, true, true, true, true]
+    firm_citb_paye_payroll: [149_999, 150_000, 499_999, 500_000, 1_000_000]
+    firm_citb_cis_net_payments: [0, 0, 0, 0, 200_000]
+  output:
+    # Under £150,000: nothing. £150,000: 0.0035 x 150,000 x 0.5 = 262.50.
+    # £499,999: 0.0035 x 499,999 x 0.5 = 874.998. £500,000: 1,750 in full.
+    # 0.0035 x 1,000,000 + 0.0125 x 200,000 = 3,500 + 2,500 = 6,000.
+    firm_citb_levy: [0, 262.5, 874.998, 1_750, 6_000]
+    firm_statutory_levies: [0, 262.5, 874.998, 1_750, 6_000]
+    firm_fee_body__citb: [0, 262.5, 874.998, 1_750, 6_000]
+
+- name: Case 2, CIS payments count towards the thresholds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true]
+    firm_citb_paye_payroll: [100_000]
+    firm_citb_cis_net_payments: [60_000]
+  output:
+    # 160,000 is over £150,000: (350 + 750) x 0.5 = 550.
+    firm_citb_levy: [550]
+
+- name: Case 3, the earlier Orders' thresholds.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true, true]
+    firm_citb_paye_payroll: [140_000, 460_000]
+    firm_citb_cis_net_payments: [0, 0]
+  output:
+    # 2025 Order: £140,000 is over £135,000 and under £450,000, so 245;
+    # £460,000 is over £450,000, so 1,610 in full.
+    firm_citb_levy: [245, 1_610]
+
+- name: Case 4, the 2022 Order applies to model year 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true, true]
+    firm_citb_paye_payroll: [130_000, 410_000]
+    firm_citb_cis_net_payments: [0, 0]
+  output:
+    # £130,000 is over £120,000 and under £400,000: 227.50. £410,000: 1,435.
+    firm_citb_levy: [227.5, 1_435]
+
+- name: Case 5, out of scope, and in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [false, true]
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_citb_paye_payroll: [1_000_000, 1_000_000]
+  output:
+    firm_citb_levy: [0, 0]
+
+- name: Case 6, no Order covers model year 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true]
+    firm_citb_paye_payroll: [1_000_000]
+  output:
+    firm_citb_levy: [0]
+
+- name: Case 7, the payroll defaults to the paybill after the minimum wage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_citb_in_scope: [true]
+    firm_paybill: [1_000_000]
+  output:
+    firm_citb_paye_payroll: [1_000_000]
+    firm_citb_levy: [3_500]
