@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
 # Case 1: 40,000 x 19%
@@ -969,3 +970,28 @@
     firm_marginal_relief: 1500
     firm_tax: 36000
     firm_only_tax: 36000
+
+# Case 62: TTP after losses under 50,000 -> charged at SPR -> AR 19%: 20,000 x 9/19 = 9,473.68; 100,000 - 9,473.68 - 60,000 = 30,526.32 x 19% = 5,800
+# Ref: CTA 2010 s.357A(3)-(4) (RP x (AR-IPR)/AR, IPR 10%; MR before 1.4.2023) https://www.legislation.gov.uk/ukpga/2010/4/section/357A ; CIRD201020 https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020
+# Passes since 7d8fc2300 (17 December 2026), which reads the rate test's profits after
+# carried-forward losses and group relief; the verifier's values are unchanged.
+- name: Case 62
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 20000
+  output:
+    corporation_tax: 5800
+    firm_patent_box_deduction: 9473.68
+    firm_taxable_profit: 30526.32
+
+- name: Case 62, flags and rates, no margin
+  period: 2024
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 20000
+  output:
+    firm_patent_box_applicable_rate: 0.19

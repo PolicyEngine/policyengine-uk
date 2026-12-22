@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
 # site FYA 100% x 3m x 0.4 = 1.2m; rest 1.8m: AIA 1m, 50% SR allowance on 0.8m = 0.4m; CA 2.6m; CT 19% x (5m-2.6m) = 456,000
@@ -928,3 +929,18 @@
     firm_sba_special_tax_site_cost_brought_forward: 400_000
   output:
     firm_structures_and_buildings_allowance: 58_000
+
+# relief from 6 Apr 2022; ST 9,100
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N6 England freeport 2022, 10 at 30,000
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 159_000

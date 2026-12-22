@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
 # pay at UST: 25,000-9,100 zero-rated; nothing above UST
@@ -1029,3 +1030,17 @@
     firm_region: SCOTLAND
   output:
     firm_special_tax_site_zero_rated_earnings: 1666
+
+# freeport relief from 6 April 2022 (s.2(1)(a)); English sites designated from 19 Nov 2021 (SI 2021/1193-1195)
+# ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
+- name: D01
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 1
+    firm_paybill: 30000
+    firm_special_tax_site_employees: 1
+    firm_special_tax_site_paybill: 30000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 15900

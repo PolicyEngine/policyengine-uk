@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
 # ct_marginal_relief verifier B. Expected = law-based values (see the verifier notes).
@@ -1504,3 +1505,35 @@
     firm_n_associated_companies: 49
   output:
     firm_liable_to_corporation_tax: true
+
+- name: Case 47, PB - under lower limit only through losses
+  # PB deduction 40,000x(0.19-0.10)/0.19=18,947.37; profits before losses 81,052.63; Part 5 GR 0; relevant max 81,052.63; c/f losses used 60,000.00; Part 5A 0.00; TTP 21,052.63; augmented 21,052.63; A<=lower limit 50,000.00: 19% (s.18A)
+  # Passes since 7d8fc2300 (17 December 2026), which reads the rate test's profits after
+  # carried-forward losses and group relief; the verifier's values are unchanged.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 40000
+  output:
+    corporation_tax: 4000.0
+    firm_taxable_profit: 21052.6316
+    firm_marginal_relief: 0
+    firm_augmented_profits: 21052.6316
+    firm_losses_used: 60000
+    firm_group_relief: 0
+    firm_group_relief_for_carried_forward_losses: 0
+    firm_patent_box_deduction: 18947.3684
+    firm_corporation_tax_lower_limit: 50000.0
+    firm_corporation_tax_upper_limit: 250000.0
+
+- name: Case 47, flags and rates, no margin
+  period: 2026
+  input:
+    firm_taxable_trading_profit: 100000
+    firm_losses_brought_forward: 60000
+    firm_relevant_ip_profits: 40000
+  output:
+    firm_liable_to_corporation_tax: true
+    firm_patent_box_applicable_rate: 0.19

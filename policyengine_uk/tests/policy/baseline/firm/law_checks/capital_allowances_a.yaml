@@ -4,12 +4,13 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
 # One expected value here was set after a model run, not before: A3: the verifier mis-set the AIA share, and wrote its expected value again after a model
-# run (its comment says CORRECTED).
+# run (the note above the case says so).
 
 # A1: 130% super-deduction, FA 2021 s.9(2) https://www.legislation.gov.uk/ukpga/2021/26/section/9
 - name: A1
@@ -49,7 +50,9 @@
     firm_special_rate_pool_carried_forward: 250000
     firm_capital_allowances: 1250000
 
-# A3: CORRECTED (my slip: aia_share 0.5 = limit 500k, (see the verifier notes): AIA 200k; 50k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+# Expected value set after a model run, not before: the verifier first mis-set the AIA share
+# (aia_share 0.5 gives a limit of 500k).
+# A3: AIA 200k; 50k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
 - name: A3
   period: 2022
   absolute_error_margin: 0.5

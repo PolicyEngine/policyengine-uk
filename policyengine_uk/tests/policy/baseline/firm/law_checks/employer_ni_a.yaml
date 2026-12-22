@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
 # One expected value here was set after a model run, not before: Case R8 2026 firm_tax: the verifier left out the apprenticeship levy, and wrote its
@@ -830,7 +831,8 @@
     firm_auto_enrolment_employer_contribution: 0
     firm_minimum_wage_cost: 0
 
-# MY ERROR: I left out the apprenticeship levy. Corrected law value 468000 + 33750 + (4340000 x 0.5% - 15000 = 6700) = 508450; original expected 501750 kept in the verifier notes
+# Expected value set after a model run, not before: the verifier first left out the
+# apprenticeship levy and wrote 501,750. With the levy: 468,000 + 33,750 + (4,340,000 x 0.5% - 15,000 = 6,700) = 508,450.
 - name: Case R8 2026 firm_tax
   period: 2026
   absolute_error_margin: 1
@@ -842,3 +844,13 @@
     firm_off_payroll_deemed_workers: 3
   output:
     firm_tax: 508450
+
+# 50000 x 15.05%, rate when paid (Sch para 2), paid before 6 Nov 2022; 6900 if paid later (no date input)
+- name: Case 32 2022 termination paid June
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_termination_awards: 80000
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 7525

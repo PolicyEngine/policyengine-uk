@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 #
 # One expected value here was set after a model run, not before: the SDIL 2027 case: written after the model's 2027 rates had been seen, then checked
@@ -248,7 +249,8 @@
 
 # Incidence cases (reform + households) cannot be written in this flat format; they are in
 # incidence.py (situation: documented 0) and incidence_ds.py (dataset-built: full check), output in incidence_ds.out.
-# Added AFTER the model's 2027 rates had been seen (probe.py); the law value was then found in
+# Expected value set after a model run, not before: the case was written after the model's
+# 2027 rates had been seen, and the law value was then found in
 # Budget 2026 OOTLAR Annex A: SDIL from 1 April 2027 £2.25 / £3.01 per 10 litres.
 # https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: "SDIL 2027 (0.301/0.225, Budget 2026 announcement) - S14 2m x 0.301 + 3m x 0.225 = 1,277,000; S15 exactly 1m = 0 (announced, not enacted)"

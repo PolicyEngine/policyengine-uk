@@ -4,8 +4,9 @@
 # guidance, and wrote each expected value, with its working and legal reference, before
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
-# follows a documented simplification, are left out: the audit lists them with their
-# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
 # 2024: award 29,999, 1 recipient -> 0
@@ -775,3 +776,14 @@
     firm_off_payroll_employer_ni: 5644.2
     firm_auto_enrolment_qualifying_earnings: 57560
     firm_auto_enrolment_employer_contribution: 1726.8
+
+# 2022: 130,000, 1 recipient, paid June 2022 -> 100,000 x 15.05% = 15,050
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T7 130,000 paid June 2022 -> 100,000 x 15.05% (2022 Act Sch para 2(2))"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 130000
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 15050
