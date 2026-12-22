@@ -1,4 +1,4 @@
-description: A VAT-registered business may cancel its registration when the value of its taxable supplies (excluding VAT) in the next 12 months is expected to be no more than this threshold. No formula reads it, because the model tests registration on the year's turnover against the registration threshold with no deregistration step.
+description: "A person who became liable to be registered for VAT ceases to be liable when HMRC is satisfied that the value of their taxable supplies (excluding VAT) in the next year will not exceed this amount. firm_vat_registered reads it only for a firm flagged firm_liable_to_be_vat_registered_last_year."
 values:
   2010-04-01: 68_000
   2011-04-01: 71_000

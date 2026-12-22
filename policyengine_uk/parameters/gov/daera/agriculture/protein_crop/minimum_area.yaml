@@ -1,0 +1,19 @@
+description: DAERA pays nothing under the Pilot Protein Crop Scheme on less than this area of protein crop.
+# 0.3 ha minimum, dated from the 2026 scheme year as the rate is (see
+# rate.yaml); 0 before, when the rate is also 0. The rate itself is 0 from
+# 2028, so this value is simply carried forward.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 0.3
+    metadata:
+      reference:
+        - title: DAERA, SAP Payment Schemes (Pilot Protein Crop Scheme)
+          href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+metadata:
+  unit: ha
+  period: year
+  label: Pilot Protein Crop Scheme minimum area
+  reference:
+    - title: DAERA, SAP Payment Schemes
+      href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes

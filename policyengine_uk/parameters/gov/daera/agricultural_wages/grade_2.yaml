@@ -1,0 +1,32 @@
+description: Northern Ireland sets the grade 2 agricultural minimum hourly rate to this amount under the Agricultural Wages (Regulation) (Northern Ireland) Order 1977.
+# Agricultural Wages (Amendment) Orders, as given on the DAERA rates page (the
+# Orders are PDFs that were not read). Rates run from the first pay reference
+# period beginning on or after 1 April; model year Y is read at 30 April Y.
+# Grades are keyed by their published number, and the meaning shifts: in
+# 2025-26 grade 2 is the Standard grade; in 2026-27, after the six grades
+# became five (the old grades 3 and 4 merged), it is the Agricultural Worker.
+# Not modelled: grade 1 (trainee; the national minimum wage applies where
+# higher), the 2025-26 grade 6 (Farm Management, £13.90), overtime and
+# allowances.
+values:
+  2025-04-01:
+    value: 12.5
+    metadata:
+      reference:
+        - title: Agricultural Wages (Amendment) Order (Northern Ireland) 2025 (Order No 105), DAERA rates of pay
+          href: https://www.daera-ni.gov.uk/articles/awb-agricultural-rates-pay-orders-and-reports
+        - title: DAERA, pay increase for agricultural workers (27 March 2025)
+          href: https://www.daera-ni.gov.uk/news/pay-increase-agricultural-workers-270325
+  2026-04-01:
+    value: 13.3
+    metadata:
+      reference:
+        - title: Agricultural Wages (Amendment) Order (Northern Ireland) 2026, DAERA rates of pay
+          href: https://www.daera-ni.gov.uk/articles/awb-agricultural-rates-pay-orders-and-reports
+metadata:
+  unit: currency-GBP
+  period: hour
+  label: Northern Ireland agricultural grade 2 minimum hourly rate
+  reference:
+    - title: DAERA, Agricultural Wages Board rates of pay, orders and reports
+      href: https://www.daera-ni.gov.uk/articles/awb-agricultural-rates-pay-orders-and-reports

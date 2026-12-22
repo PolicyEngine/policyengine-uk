@@ -1,0 +1,31 @@
+description: An employer may deduct this amount from the debtor's pay towards its administrative costs each time it makes a deduction under an attachment of earnings order or earnings arrestment.
+# £1 in England and Wales from 1 April 1991 (Attachment of Earnings
+# (Employer's Deduction) Order 1991, SI 1991/356, under Attachment of Earnings
+# Act 1971 s.7(4)(a)); in Northern Ireland under Judgments Enforcement (NI)
+# Order 1981 art. 74(4)(a) as amended by SR 1993/334; and in Scotland from
+# 5 April 2006 (Diligence against Earnings (Variation) (Scotland) Regulations
+# 2006, SSI 2006/116 reg 3, under Debtors (Scotland) Act 1987 s.71). The model
+# holds one UK amount from 5 April 2006, when all three were £1; earlier years
+# stay 0 because the earlier Scottish sum was not checked. No amendment is
+# recorded for any of them (checked 22 December 2026), so £1 continues.
+values:
+  0000-01-01: 0
+  2006-04-05:
+    value: 1
+    metadata:
+      reference:
+        - title: Attachment of Earnings (Employer's Deduction) Order 1991 (SI 1991/356) art 2
+          href: https://www.legislation.gov.uk/uksi/1991/356
+        - title: Diligence against Earnings (Variation) (Scotland) Regulations 2006 (SSI 2006/116) reg 3
+          href: https://www.legislation.gov.uk/ssi/2006/116
+        - title: Judgments Enforcement (Northern Ireland) Order 1981 art 74(4)(a)
+          href: https://www.legislation.gov.uk/nisi/1981/226/article/74
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Employer's deduction per attachment of earnings deduction
+  reference:
+    - title: Attachment of Earnings Act 1971 s.7(4)
+      href: https://www.legislation.gov.uk/ukpga/1971/32/section/7
+    - title: Debtors (Scotland) Act 1987 s.71
+      href: https://www.legislation.gov.uk/ukpga/1987/18/section/71

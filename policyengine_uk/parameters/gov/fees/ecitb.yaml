@@ -1,0 +1,179 @@
+description: The Engineering Construction Industry Training Board levy in Great Britain.
+metadata:
+  label: ECITB
+# Each ECITB Levy Order makes one assessment for each levy period it names,
+# on the emoluments and labour-only payments of a named base tax year, for
+# site and off-site workers separately; each base has its own exemption
+# threshold. Model year Y holds the assessment for the levy period in
+# calendar year Y (the levy is payable the following year). in_force means
+# an assessment is made for that model year. Values are dated 6 April of the
+# first model year they apply to, since parameters are read at 30 April.
+# 2022: the 2020 Order's third period (SI 2020/972); 2023 to 2025: the 2023
+# Order (SI 2023/847, from 21 July 2023, then 2024 and 2025); 2026 to 2028:
+# the 2026 Order (SI 2026/859, from 22 July 2026, then 2027 and 2028). The
+# part-year first periods are full assessments (art 7(6) pro-rates only on
+# ceasing to be engaged in the industry). The 2020 Order's first two periods
+# are left out: their dates were not read at source. No Order covers 2029.
+# The 2023 and 2026 Orders print the art 7 rate formulas as images; their
+# rates (1.2% site, 0.33% off site) are read from the ECITB's notices of
+# each Order, cited beside the Orders.
+site_levy:
+  description: The ECITB levy on the emoluments of site employees plus labour-only payments for site workers, less labour-only receipts (art 7(1)). Nothing is due where that base is under the site threshold (art 9(1)). Charities are exempt and are not modelled.
+  metadata:
+    label: ECITB levy on site workers
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: Engineering Construction Industry Training Board
+      nations: GB
+      units:
+        input:
+          label: ECITB site base - site emoluments plus labour-only payments for site workers less labour-only receipts in the base tax year
+          unit: currency-GBP
+  in_force:
+    description: Whether the ECITB site levy is assessed for the model year.
+    values:
+      2000-01-01: false
+      2022-04-06: true
+      2029-04-06: false
+    metadata:
+      unit: bool
+      label: ECITB levy on site workers assessed in the model year
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2020/972/made
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2023/847/made
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/
+  rate:
+    description: The ECITB levy rate on the site base.
+    values:
+      2022-04-06:
+        value: 0.012
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2020/972/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2023/847/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2026/859/made
+    metadata:
+      unit: /1
+      label: ECITB site levy rate
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/
+  exempt_below:
+    description: An employer whose site base is under this amount pays no site levy.
+    values:
+      2022-04-06:
+        value: 275_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2020/972/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2023/847/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2026/859/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: ECITB site levy exemption threshold
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/
+off_site_levy:
+  description: The ECITB levy on the emoluments of off-site employees plus labour-only payments for off-site workers, less labour-only receipts (art 7(2)). Nothing is due where that base is under the off-site threshold (art 9(2)), whatever the site base.
+  metadata:
+    label: ECITB levy on off-site workers
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: Engineering Construction Industry Training Board
+      nations: GB
+      units:
+        input:
+          label: ECITB off-site base - off-site emoluments plus labour-only payments for off-site workers less labour-only receipts in the base tax year
+          unit: currency-GBP
+  in_force:
+    description: Whether the ECITB off-site levy is assessed for the model year.
+    values:
+      2000-01-01: false
+      2022-04-06: true
+      2029-04-06: false
+    metadata:
+      unit: bool
+      label: ECITB levy on off-site workers assessed in the model year
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2020/972/made
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2023/847/made
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/
+  rate:
+    description: The ECITB levy rate on the off-site base.
+    values:
+      2022-04-06:
+        value: 0.0033
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2020/972/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2023/847/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2026/859/made
+    metadata:
+      unit: /1
+      label: ECITB off-site levy rate
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/
+  exempt_below:
+    description: An employer whose off-site base is under this amount pays no off-site levy.
+    values:
+      2022-04-06:
+        value: 1_000_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2020 (SI 2020/972), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2020/972/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2023 (SI 2023/847), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2023/847/made
+            - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+              href: https://www.legislation.gov.uk/uksi/2026/859/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: ECITB off-site levy exemption threshold
+      reference:
+        - title: The Industrial Training Levy (Engineering Construction Industry Training Board) Order 2026 (SI 2026/859), arts 3, 7 and 9
+          href: https://www.legislation.gov.uk/uksi/2026/859/made
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2023 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order/
+        - title: ECITB, UK Parliament enacts ECITB Levy Order (2026 Order rates)
+          href: https://www.ecitb.org.uk/news/uk-parliament-enacts-ecitb-levy-order-2/

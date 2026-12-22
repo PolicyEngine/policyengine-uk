@@ -1,0 +1,32 @@
+description: DAERA pays this amount per eligible animal under the Beef Carbon Reduction Scheme.
+# £75 per eligible animal, "set in legislation and will not be increased"
+# (DAERA Q&A). Scheme years are calendar years 2024 to 2027, dated 1 January;
+# each year's animals are paid the following spring, so the model reads the
+# scheme year, not the fiscal year of payment. Before the 2024 scheme year
+# there is no scheme, so the rate is 0. The scheme ends with the 2027 scheme
+# year, so the rate is 0 from 2028.
+# Not modelled: the Northern Ireland-wide limit of 352,000 animals a year
+# (the Q&A does not say how payments are scaled if it is exceeded). DAERA's
+# outturn for year 1 (£19.8m on about 295,000 animals) implies about £67 an
+# animal; the check at source could not resolve this, so £75 is used from 2024.
+values:
+  0000-01-01: 0
+  2024-01-01:
+    value: 75
+    metadata:
+      reference:
+        - title: DAERA, Beef Carbon Reduction Scheme Q&A
+          href: https://www.daera-ni.gov.uk/articles/beef-carbon-reduction-scheme-qa
+  2028-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: DAERA, SAP Payment Schemes (Beef Carbon Reduction Scheme runs for the 2024 to 2027 scheme years)
+          href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Beef Carbon Reduction Scheme payment per eligible animal
+  reference:
+    - title: DAERA, Beef Carbon Reduction Scheme Q&A
+      href: https://www.daera-ni.gov.uk/articles/beef-carbon-reduction-scheme-qa

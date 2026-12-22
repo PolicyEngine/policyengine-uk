@@ -1,12 +1,13 @@
 """Firm-level secondary Class 1 contributions from aggregate payroll.
 
-The current year's variables and the previous-year estimate in
-``firm_prior_year_secondary_class_1_liabilities`` share these, so that the
-estimate applies the same approximation at the previous year's parameters.
+The current year's variables and the previous-year estimates in
+``firm_prior_year_secondary_class_1_liabilities`` and
+``firm_prior_year_class_1_contributions`` share these, so that the estimates
+apply the same approximation at the previous year's parameters.
 """
 
 import numpy as np
-from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_
+from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.supplied_inputs import supplied_for_firms
 
@@ -15,6 +16,18 @@ def secondary_threshold(parameters) -> float:
     """The annual secondary threshold, from the parameters at an instant."""
     class_1 = parameters.gov.hmrc.national_insurance.class_1
     return class_1.employer_scale.components[1].threshold * WEEKS_IN_YEAR
+
+
+def primary_threshold(parameters) -> float:
+    """The annual primary threshold, from the parameters at an instant."""
+    class_1 = parameters.gov.hmrc.national_insurance.class_1
+    return class_1.employee_scale.components[1].threshold * WEEKS_IN_YEAR
+
+
+def primary_main_rate(parameters) -> float:
+    """The main primary Class 1 rate, from the parameters at an instant."""
+    class_1 = parameters.gov.hmrc.national_insurance.class_1
+    return class_1.employee_scale.components[1].rate
 
 
 def minimum_wage_cost(firm, period, parameters):
@@ -183,3 +196,40 @@ def prior_year_liabilities_supplied(firm, period):
     return supplied_for_firms(
         firm, "firm_prior_year_secondary_class_1_liabilities", period
     ) | contributions_supplied(firm, period.last_year)
+
+
+def prior_year_secondary_class_1(firm, period, parameters):
+    """The firm's secondary Class 1 contributions for the year before
+    ``period``, before the Employment Allowance: as supplied for that year
+    (the contributions, or the year's payroll), else estimated from this
+    year's payroll at that year's rules. ``parameters`` is the formula's
+    parameters function; the caller must check that the previous year's
+    parameters exist."""
+    last_year = period.last_year
+    rules = parameters(last_year)
+    # This year's payroll, under last year's rules.
+    above_threshold = "firm_class_1_earnings_above_secondary_threshold"
+    earnings_supplied = supplied_for_firms(firm, above_threshold, period)
+    estimated_earnings = where(
+        earnings_supplied,
+        firm(above_threshold, period),
+        earnings_above_secondary_threshold(
+            firm,
+            period,
+            paybill=firm("firm_paybill", period)
+            + minimum_wage_cost(firm, period, rules),
+            threshold=secondary_threshold(rules),
+        ),
+    )
+    contributions = "firm_employer_ni_before_allowance"
+    estimate = where(
+        supplied_for_firms(firm, contributions, period) & ~earnings_supplied,
+        firm(contributions, period),
+        secondary_class_1(
+            firm, period, estimated_earnings, rules, last_year.start.year
+        ),
+    )
+    supplied = contributions_supplied(firm, last_year)
+    if not supplied.any():
+        return estimate
+    return where(supplied, firm(contributions, last_year), estimate)

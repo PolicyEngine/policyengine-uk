@@ -1,0 +1,181 @@
+description: DAERA reduces the Farm Sustainability Payment by these marginal rates on the part of the gross payment in each band.
+# Capping of the Farm Sustainability Payment (FSP). Each rate applies to the
+# part of the gross payment in its band. A DAERA worked example (£86,000
+# gross gives £82,800 in 2026 and £79,600 from 2027) supports the marginal
+# reading, but it is not on the cited page; the figures are
+# checked by arithmetic only. The 2026 rates
+# are half the final rates; the full rates apply from 2027. Scheme years are
+# calendar years, dated 1 January; the 2026 scheme year was paid from
+# 1 September 2026. The FSP starts with the 2026 scheme year. Earlier years
+# are coded null, not 0: a scale of zero rates would pay the whole gross
+# input, so the rule reads the empty scale as "no scheme" and gives 0. The
+# 2027 rates are stated to apply from 2027 onwards; later years carry them
+# forward, not a forecast.
+brackets:
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 60000
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0.1
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+        2027-01-01:
+          value: 0.2
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 80000
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0.2
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+        2027-01-01:
+          value: 0.4
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 100000
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0.3
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+        2027-01-01:
+          value: 0.6
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 150000
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 0.4
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+        2027-01-01:
+          value: 0.8
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  - threshold:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 190000
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: null
+        2026-01-01:
+          value: 1.0
+          metadata:
+            reference:
+              - title: DAERA, SAP Payment Schemes (Farm Sustainability Payment capping)
+                href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+metadata:
+  type: marginal_rate
+  threshold_unit: currency-GBP
+  rate_unit: /1
+  period: year
+  label: Farm Sustainability Payment capping rates
+  reference:
+    - title: DAERA, SAP Payment Schemes
+      href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+    - title: Regulation (EU) No 1307/2013 art. 11 (E+NI version)
+      href: https://www.legislation.gov.uk/eur/2013/1307/article/11

@@ -1,0 +1,14 @@
+description: Wales uses this setting to apply the agricultural minimum wage under the Agricultural Sector (Wales) Act 2014.
+# Rates are confirmed from the Agricultural Wages (Wales) Order 2022
+# (S.I. 2022/417), which took effect from 1 April 2021. Earlier Orders were not
+# read, so the rule gives 0 before then.
+values:
+  2000-01-01: false
+  2021-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Welsh agricultural minimum wage modelled
+  reference:
+    - title: Agricultural Wages (Wales) Order 2022 (S.I. 2022/417) art. 1
+      href: https://www.legislation.gov.uk/wsi/2022/417/made

@@ -362,7 +362,7 @@ programs:
     variable: firm_vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2025
-    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration threshold and the flat rate scheme including the limited cost trader rate and supplied part-year leaving, the second-hand and tour operators' margin schemes, bad debt relief, the reverse charge, import VAT and the agricultural flat rate scheme. Registration is tested on annual turnover (firm_vat_registration_turnover, which adds margin scheme sales, the tour operators' margin and reverse-charge services); no cash or annual accounting. The farmers' 4% addition and the relief on donations of goods to charity are memo lines in no total. The household-side measure is the vat entry. Not in household_tax or gov_tax.
+    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration and deregistration thresholds and the flat rate scheme including the limited cost trader rate and supplied part-year leaving, the second-hand and tour operators' margin schemes, bad debt relief, the reverse charge, import VAT and the agricultural flat rate scheme. Registration is tested on annual turnover (firm_vat_registration_turnover, which adds margin scheme sales, the tour operators' margin and reverse-charge services); no cash or annual accounting. The farmers' 4% addition and the relief on donations of goods to charity are memo lines in no total. The household-side measure is the vat entry. Not in household_tax or gov_tax.
 
   - id: soft_drinks_industry_levy
     name: Soft drinks industry levy
@@ -934,7 +934,7 @@ programs:
     variable: firm_minimum_wage_cost
     parameter_prefix: gov.hmrc.minimum_wage
     verified_start_year: 2026
-    notes: Extra pay needed to bring a firm's low-paid adult, 23 and 24, 21 and 22, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; not in household_tax or gov_tax.
+    notes: Extra pay needed to bring a firm's low-paid adult, 23 and 24, 21 and 22, 18 to 20, under-18 and apprentice blocks up to their rates, each at the block's average hourly wage. It raises the paybill read by the apprenticeship levy and the default employer NIC and auto-enrolment approximations. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
 
   - id: auto_enrolment_employer_contribution
     name: Auto-enrolment employer contribution
@@ -946,7 +946,65 @@ programs:
     variable: firm_auto_enrolment_employer_contribution
     parameter_prefix: gov.dwp.auto_enrolment
     verified_start_year: 2025
-    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees.
+    notes: Firm-level employer minimum contribution on qualifying earnings, approximated from paybill and employees. A term of firm_statutory_cost.
+
+  - id: firm_statutory_payments
+    name: Statutory payments (firms)
+    full_name: Employer net cost of statutory sick, maternity, adoption, paternity, shared parental, parental bereavement and neonatal care pay
+    category: Other
+    agency: HMRC
+    status: partial
+    coverage: Great Britain
+    variable: firm_statutory_payments_net_cost
+    parameter_prefix: gov.hmrc.statutory_payments
+    verified_start_year: 2020
+    notes: Firm-level statutory pay from supplied weeks and average earnings by type, less the 92% recovery of family pay, or 100% plus compensation for a small employer (previous year's Class 1 contributions of £45,000 or less, estimated from payroll unless supplied). Statutory sick pay follows the Employment Rights Act 2025 from 6 April 2026 and has not been recoverable since 6 April 2014 (apart from the coronavirus rebate of 2020 to 2022, not modelled). The 2027-28 rates are proposed, not yet law. A firm cost, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_protective_award
+    name: Protective award (firms)
+    full_name: Protective award for failure to consult on collective redundancies
+    category: Other
+    agency: DBT
+    status: partial
+    coverage: Great Britain
+    variable: firm_protective_award_cost
+    parameter_prefix: gov.dbt.employment_rights
+    verified_start_year: 2015
+    notes: Supplied employees, protected days and week's pay, with the protected period capped at 90 days, or 180 days for dismissals from 6 April 2026 (Employment Rights Act 2025 s.30). The tribunal sets the period; the model only applies the maximum. Days not paid under s.190(4), death (s.190(6)), loss of entitlement (s.191) and the s.207A uplift are not modelled. A breach award, not a tax; a term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: packaging_epr
+    name: Packaging EPR fees
+    full_name: Extended producer responsibility for packaging disposal and administration fees, as published
+    category: Other
+    agency: Defra
+    status: partial
+    coverage: UK
+    variable: firm_packaging_epr_fee
+    parameter_prefix: gov.defra.packaging_epr
+    verified_start_year: 2025
+    notes: Firm-level disposal and administration fees, as published per tonne, on supplied household packaging tonnes by material for large producers (turnover over £2 million and over 50 tonnes, rounded to the nearest tonne), at the 2025 base fees and the 2026 red, amber and green fees. With no rating shares supplied, all tonnes are charged the amber fee. Years after 2026 carry the 2026 fees forward. Registration charges and PRN costs are not modelled. A fee in law that the ONS classes as a tax; kept out of firm_tax. A term of firm_statutory_cost. Not in household_tax or gov_tax.
+
+  - id: firm_support_received
+    name: Support firms receive
+    full_name: Grants and support payments received by firms
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_support_received
+    verified_start_year: 2026
+    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
+
+  - id: firm_public_service_income
+    name: Public service income (firms, memo)
+    full_name: Payments from the state for services firms sell
+    category: Other
+    agency: Multiple
+    status: partial
+    coverage: UK
+    variable: firm_public_service_income
+    verified_start_year: 2026
+    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements and the Air Discount Scheme. Sales, not support, so not in firm_support_received, and added to no total.
 
   - id: minimum_wage
     name: National Minimum Wage

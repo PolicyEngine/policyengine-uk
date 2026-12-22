@@ -1,0 +1,18 @@
+description: Great Britain limits pay for time off to look for work during redundancy notice to this share of a week's pay under the Employment Rights Act 1996.
+# ERA 1996 s.53(5) and s.54(4): 40% of a week's pay for the whole notice
+# period. The week's pay is not capped by s.227, which does not list s.53. The
+# law file confirms the rule throughout 2022 to 2026 and gives no start date;
+# it is dated from 6 April 2022, the start of the years checked, and backdating
+# carries it to earlier years, where the text is the same. Northern Ireland's
+# equivalent was not checked, so the model gives 0 there.
+values:
+  2022-04-06: 0.4
+metadata:
+  unit: /1
+  period: year
+  label: Redundancy time off pay limit as a share of a week's pay
+  reference:
+    - title: Employment Rights Act 1996 s.53(5)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/53
+    - title: Employment Rights Act 1996 s.54(4)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/54

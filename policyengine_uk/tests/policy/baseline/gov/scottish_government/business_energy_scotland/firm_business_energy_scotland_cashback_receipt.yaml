@@ -1,0 +1,72 @@
+# SME Loan Scheme cashback: 75% of each eligible cost, capped at £20,000
+# (energy efficiency) and £10,000 (renewable heat), for firms in Scotland.
+# Terms are dated from 2026-27; later years carry them forward.
+- name: Case 1, no inputs gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+  output:
+    firm_business_energy_scotland_cashback_receipt: [0]
+
+- name: Case 2, 2026-27 below the caps.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_bes_sme_loan_energy_efficiency_cost: [10_000]
+    firm_bes_sme_loan_renewable_heat_cost: [8_000]
+  output:
+    # 0.75 x 10,000 = 7,500; 0.75 x 8,000 = 6,000; 7,500 + 6,000 = 13,500.
+    firm_business_energy_scotland_cashback_receipt: [13_500]
+
+- name: Case 3, 2026-27 above both caps.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_bes_sme_loan_energy_efficiency_cost: [40_000]
+    firm_bes_sme_loan_renewable_heat_cost: [20_000]
+  output:
+    # min(0.75 x 40,000 = 30,000, 20,000) = 20,000;
+    # min(0.75 x 20,000 = 15,000, 10,000) = 10,000; total 30,000.
+    firm_business_energy_scotland_cashback_receipt: [30_000]
+
+- name: Case 4, a firm outside Scotland gets 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_bes_sme_loan_energy_efficiency_cost: [10_000]
+  output:
+    firm_business_energy_scotland_cashback_receipt: [0]
+
+- name: Case 5, 2027-28 carries the 2026-27 terms forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_bes_sme_loan_energy_efficiency_cost: [10_000]
+  output:
+    # 0.75 x 10,000 = 7,500.
+    firm_business_energy_scotland_cashback_receipt: [7_500]
+
+- name: Case 6, 2025-26, before the first verified terms, gives 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_bes_sme_loan_energy_efficiency_cost: [10_000]
+  output:
+    firm_business_energy_scotland_cashback_receipt: [0]
+
+- name: Case 7, negative costs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_bes_sme_loan_energy_efficiency_cost: [-5_000]
+    firm_bes_sme_loan_renewable_heat_cost: [4_000]
+  output:
+    # 0 + 0.75 x 4,000 = 3,000.
+    firm_business_energy_scotland_cashback_receipt: [3_000]

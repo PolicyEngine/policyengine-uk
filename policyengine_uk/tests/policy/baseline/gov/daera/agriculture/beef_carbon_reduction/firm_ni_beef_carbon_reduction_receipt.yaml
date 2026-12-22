@@ -1,0 +1,51 @@
+# Beef Carbon Reduction Scheme: £75 per eligible animal, 2024 to 2027 scheme
+# years.
+- name: Case 1, no animals gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [0]
+  output:
+    firm_ni_beef_carbon_reduction_receipt: [0]
+
+- name: Case 2, 2026 scheme year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [120]
+  output:
+    # 120 x 75 = 9,000.
+    firm_ni_beef_carbon_reduction_receipt: [9_000]
+
+- name: Case 3, 2027, the last scheme year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [120]
+  output:
+    # 120 x 75 = 9,000.
+    firm_ni_beef_carbon_reduction_receipt: [9_000]
+
+- name: Case 4, 2028, after the scheme ends.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [120]
+  output:
+    firm_ni_beef_carbon_reduction_receipt: [0]
+
+- name: Case 5, 2023, before the scheme starts.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [120]
+  output:
+    firm_ni_beef_carbon_reduction_receipt: [0]
+
+- name: Case 6, a negative count counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_bcr_eligible_animals: [-10]
+  output:
+    firm_ni_beef_carbon_reduction_receipt: [0]

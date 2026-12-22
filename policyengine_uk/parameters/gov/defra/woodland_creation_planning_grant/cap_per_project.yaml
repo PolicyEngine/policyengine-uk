@@ -1,0 +1,21 @@
+description: The Forestry Commission pays at most this amount per project, Stage 1 and Stage 2 together, under the Woodland Creation Planning Grant program.
+# Rates from the guidance update of 8 December 2023. The model reads each
+# parameter at 30 April of the model year, so model year 2024 (2024-25) is the
+# first to read them. Earlier rates have no verified source, so the model
+# states 0 before then (not modelled). The guidance gives no end date, so
+# later years carry these rates forward, not a forecast.
+values:
+  0000-01-01: 0
+  2023-12-08:
+    value: 30500
+    metadata:
+      reference:
+        - title: Forestry Commission, Woodland Creation Planning Grant (rates from the 8 December 2023 update)
+          href: https://www.gov.uk/guidance/woodland-creation-planning-grant
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Woodland Creation Planning Grant cap per project
+  reference:
+    - title: Forestry Commission, Woodland Creation Planning Grant (rates from the 8 December 2023 update)
+      href: https://www.gov.uk/guidance/woodland-creation-planning-grant

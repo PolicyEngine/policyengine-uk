@@ -1,0 +1,66 @@
+# Boiler Upgrade Scheme: installations x grant per installation, England and
+# Wales. Grants from 21 July 2026, read from model year 2027 (2027-28) and
+# carried forward. The £1,500 off-gas oil/LPG uplift ends 31 March 2027.
+- name: Case 1, no inputs gives 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_boiler_upgrade_scheme_receipt: [0]
+
+- name: Case 2, 2027-28, one of each category.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_bus_air_to_water_heat_pump_installations: [2]
+    firm_bus_ground_source_heat_pump_installations: [1]
+    firm_bus_heat_pump_off_gas_oil_lpg_installations: [1]
+    firm_bus_air_to_air_heat_pump_installations: [3]
+    firm_bus_biomass_boiler_installations: [1]
+  output:
+    # 2 x 7,500 + 1 x 7,500 + 3 x 2,500 + 1 x 5,000
+    # = 15,000 + 7,500 + 7,500 + 5,000 = 35,000.
+    # The off-gas oil/LPG uplift is 0 from 1 April 2027: 1 x 0 = 0.
+    firm_boiler_upgrade_scheme_receipt: [35_000]
+
+- name: Case 3, 2026-27 reads 0 (grants start 21 July 2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_bus_air_to_water_heat_pump_installations: [2]
+    firm_bus_heat_pump_off_gas_oil_lpg_installations: [1]
+  output:
+    firm_boiler_upgrade_scheme_receipt: [0]
+
+- name: Case 4, 2030-31 carries the grants forward.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_bus_ground_source_heat_pump_installations: [1]
+  output:
+    # 1 x 7,500 = 7,500.
+    firm_boiler_upgrade_scheme_receipt: [7_500]
+
+- name: Case 5, firms in Scotland and Northern Ireland get 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, NORTHERN_IRELAND]
+    firm_bus_air_to_water_heat_pump_installations: [1, 1]
+  output:
+    firm_boiler_upgrade_scheme_receipt: [0, 0]
+
+- name: Case 6, negative counts count as 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_bus_air_to_water_heat_pump_installations: [-1]
+    firm_bus_biomass_boiler_installations: [2]
+  output:
+    # 0 + 2 x 5,000 = 10,000.
+    firm_boiler_upgrade_scheme_receipt: [10_000]

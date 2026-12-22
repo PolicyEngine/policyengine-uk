@@ -1,0 +1,13 @@
+description: Great Britain uses this setting to apply guarantee pay under the Employment Rights Act 1996.
+# The daily limit is confirmed from 6 April 2022 only. Backdating would carry
+# the 2022 limit into earlier years, so the rule gives 0 before then.
+values:
+  2000-01-01: false
+  2022-04-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Guarantee pay modelled in Great Britain
+  reference:
+    - title: Employment Rights Act 1996 s.31(1), as at 6 April 2022
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/31/2022-04-06

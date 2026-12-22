@@ -1,0 +1,153 @@
+# Agricultural minimum wages: for each block, max(rate x hours - pay, 0),
+# counted only in the firm's own nation by firm_region. Rates take effect from
+# 1 April and model year Y reads 30 April Y. Each nation gives 0 before its
+# first confirmed year: Scotland 2024, Wales 2021, Northern Ireland 2025.
+
+- name: Case 1, Scotland 2026 pay below, at and above the rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_agricultural_scotland_hours: [1_000, 1_000, 1_000]
+    firm_agricultural_scotland_pay: [12_000, 12_710, 13_000]
+  output:
+    # 12.71 x 1,000 = 12,710: 710, 0 and 0.
+    firm_agricultural_wage_cost: [710, 0, 0]
+
+- name: Case 2, Scotland 2025 rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_agricultural_scotland_hours: [1_000]
+    firm_agricultural_scotland_pay: [12_000]
+  output:
+    # 12.21 x 1,000 - 12,000 = 210.
+    firm_agricultural_wage_cost: [210]
+
+- name: Case 3, Scotland 2024 is the first confirmed year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_agricultural_scotland_hours: [1_000]
+    firm_agricultural_scotland_pay: [11_000]
+  output:
+    # 11.44 x 1,000 - 11,000 = 440.
+    firm_agricultural_wage_cost: [440]
+
+- name: Case 4, Scotland 2023 is not confirmed and gives 0.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_agricultural_scotland_hours: [1_000]
+    firm_agricultural_scotland_pay: [5_000]
+  output:
+    firm_agricultural_wage_cost: [0]
+
+- name: Case 5, Wales grades C, D and E in 2026 carry the 2025 rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_agricultural_wales_grade_c_hours: [1_000]
+    firm_agricultural_wales_grade_c_pay: [13_000]
+    firm_agricultural_wales_grade_d_hours: [1_000]
+    firm_agricultural_wales_grade_d_pay: [14_000]
+    firm_agricultural_wales_grade_e_hours: [1_000]
+    firm_agricultural_wales_grade_e_pay: [16_000]
+  output:
+    # C 13,480 - 13,000 = 480; D 14,790 - 14,000 = 790;
+    # E 16,230 - 16,000 = 230. Total 1,500.
+    firm_agricultural_wage_cost: [1_500]
+
+- name: Case 6, Wales 2021 is the first confirmed year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_agricultural_wales_grade_c_hours: [1_000]
+    firm_agricultural_wales_grade_c_pay: [9_000]
+  output:
+    # 9.47 x 1,000 - 9,000 = 470.
+    firm_agricultural_wage_cost: [470]
+
+- name: Case 7, Wales 2020 gives 0.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_agricultural_wales_grade_c_hours: [1_000]
+    firm_agricultural_wales_grade_c_pay: [5_000]
+  output:
+    firm_agricultural_wage_cost: [0]
+
+- name: Case 8, Northern Ireland grades 2 to 5 in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_agricultural_ni_grade_2_hours: [1_000]
+    firm_agricultural_ni_grade_2_pay: [13_000]
+    firm_agricultural_ni_grade_3_hours: [1_000]
+    firm_agricultural_ni_grade_3_pay: [13_000]
+    firm_agricultural_ni_grade_4_hours: [1_000]
+    firm_agricultural_ni_grade_4_pay: [13_000]
+    firm_agricultural_ni_grade_5_hours: [1_000]
+    firm_agricultural_ni_grade_5_pay: [14_000]
+  output:
+    # 13,300 - 13,000 = 300; 13,660 - 13,000 = 660; 13,890 - 13,000 = 890;
+    # 14,440 - 14,000 = 440. Total 2,290.
+    firm_agricultural_wage_cost: [2_290]
+
+- name: Case 9, Northern Ireland grades 2 to 5 in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_agricultural_ni_grade_2_hours: [1_000]
+    firm_agricultural_ni_grade_2_pay: [12_000]
+    firm_agricultural_ni_grade_3_hours: [1_000]
+    firm_agricultural_ni_grade_3_pay: [12_000]
+    firm_agricultural_ni_grade_4_hours: [1_000]
+    firm_agricultural_ni_grade_4_pay: [12_000]
+    firm_agricultural_ni_grade_5_hours: [1_000]
+    firm_agricultural_ni_grade_5_pay: [12_000]
+  output:
+    # 500 + 730 + 980 + 1,370 = 3,580.
+    firm_agricultural_wage_cost: [3_580]
+
+- name: Case 10, Northern Ireland 2024 is not confirmed and gives 0.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_agricultural_ni_grade_2_hours: [1_000]
+    firm_agricultural_ni_grade_2_pay: [5_000]
+  output:
+    firm_agricultural_wage_cost: [0]
+
+- name: Case 11, only the firm's own nation counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, UNKNOWN, SCOTLAND, WALES]
+    firm_agricultural_scotland_hours: [1_000, 1_000, 0, 1_000]
+    firm_agricultural_wales_grade_c_hours: [1_000, 1_000, 1_000, 0]
+    firm_agricultural_ni_grade_2_hours: [1_000, 1_000, 1_000, 1_000]
+  output:
+    # England and an unknown region give 0; Scotland and Wales firms with
+    # hours only in other nations' blocks give 0.
+    firm_agricultural_wage_cost: [0, 0, 0, 0]
+
+- name: Case 12, negative pay counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_agricultural_scotland_hours: [100]
+    firm_agricultural_scotland_pay: [-1_000]
+  output:
+    # 12.71 x 100 - 0 = 1,271.
+    firm_agricultural_wage_cost: [1_271]

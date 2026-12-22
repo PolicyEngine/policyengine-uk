@@ -1,0 +1,24 @@
+description: DAERA limits Fruit and Vegetable Aid Scheme aid to this share of the operational programme expenditure actually incurred.
+# Regulation (EU) No 1308/2013 art. 34(1), E+W+NI version: aid is limited to
+# 50% of expenditure actually incurred. The article long predates 2026, but
+# the check at source confirmed the value only for the scheme DAERA runs from the
+# 2026 scheme year (calendar years, dated 1 January), so earlier years stay 0
+# (not verified, not a finding that no aid was paid). Not modelled: the 60% rate that applies at a
+# producer organisation's request for some programmes (art. 34(3)).
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Regulation (EU) No 1308/2013 art. 34(1) (E+W+NI version)
+          href: https://www.legislation.gov.uk/eur/2013/1308/article/34
+        - title: DAERA, Fruit and Vegetable Aid Scheme
+          href: https://www.daera-ni.gov.uk/articles/fruit-and-vegetable-aid-scheme
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetable Aid Scheme (NI) maximum share of expenditure
+  reference:
+    - title: Regulation (EU) No 1308/2013 art. 34 (E+W+NI version)
+      href: https://www.legislation.gov.uk/eur/2013/1308/article/34

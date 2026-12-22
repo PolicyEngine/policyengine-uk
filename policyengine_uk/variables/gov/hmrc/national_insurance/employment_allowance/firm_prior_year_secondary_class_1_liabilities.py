@@ -1,12 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.firm_employer_ni import (
-    contributions_supplied,
-    earnings_above_secondary_threshold,
-    minimum_wage_cost,
-    secondary_class_1,
-    secondary_threshold,
+    prior_year_secondary_class_1,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_for_firms
 
 
 class firm_prior_year_secondary_class_1_liabilities(Variable):
@@ -55,31 +50,4 @@ class firm_prior_year_secondary_class_1_liabilities(Variable):
             # No limit, so nothing reads the liabilities, and the parameters
             # may not reach back to the previous year.
             return np.zeros(firm.count)
-        last_year = period.last_year
-        rules = parameters(last_year)
-        # This year's payroll, under last year's rules.
-        above_threshold = "firm_class_1_earnings_above_secondary_threshold"
-        earnings_supplied = supplied_for_firms(firm, above_threshold, period)
-        estimated_earnings = where(
-            earnings_supplied,
-            firm(above_threshold, period),
-            earnings_above_secondary_threshold(
-                firm,
-                period,
-                paybill=firm("firm_paybill", period)
-                + minimum_wage_cost(firm, period, rules),
-                threshold=secondary_threshold(rules),
-            ),
-        )
-        contributions = "firm_employer_ni_before_allowance"
-        estimate = where(
-            supplied_for_firms(firm, contributions, period) & ~earnings_supplied,
-            firm(contributions, period),
-            secondary_class_1(
-                firm, period, estimated_earnings, rules, last_year.start.year
-            ),
-        )
-        supplied = contributions_supplied(firm, last_year)
-        if not supplied.any():
-            return estimate
-        return where(supplied, firm(contributions, last_year), estimate)
+        return prior_year_secondary_class_1(firm, period, parameters)

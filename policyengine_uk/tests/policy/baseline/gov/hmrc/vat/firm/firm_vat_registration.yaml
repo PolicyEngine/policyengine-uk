@@ -124,3 +124,57 @@
     firm_vat_registered: [false, false, false, true]
     # 90,001 * 0.2 = 18,000.2
     firm_vat: [0, 0, 0, 18_000.2]
+
+# Deregistration (VATA 1994 Sch 1 para 4): a firm liable to be registered last
+# year stays registered while its turnover is above the deregistration
+# threshold: £83,000 from 1 April 2017, £88,000 from 1 April 2024.
+
+- name: 2025, a firm liable last year stays registered above £88,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [88_000, 88_001, 90_000, 90_001]
+    firm_liable_to_be_vat_registered_last_year: [true, true, true, true]
+  output:
+    firm_vat_registered: [false, true, true, true]
+    # 20% of each registered firm's supplies.
+    firm_vat: [0, 17_600.2, 18_000, 18_000.2]
+
+- name: 2025, without the flag only the registration threshold counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [88_000, 88_001, 90_000, 90_001]
+    firm_liable_to_be_vat_registered_last_year: [false, false, false, false]
+  output:
+    firm_vat_registered: [false, false, false, true]
+    firm_vat: [0, 0, 0, 18_000.2]
+
+- name: 2023, the deregistration threshold is £83,000
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [83_000, 83_001, 85_000]
+    firm_liable_to_be_vat_registered_last_year: [true, true, true]
+  output:
+    firm_vat_registered: [false, true, true]
+    firm_vat: [0, 16_600.2, 17_000]
+
+- name: 2024 reads the £88,000 threshold from 1 April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [85_001, 88_000, 88_001]
+    firm_liable_to_be_vat_registered_last_year: [true, true, true]
+  output:
+    firm_vat_registered: [false, false, true]
+    firm_vat: [0, 0, 17_600.2]
+
+- name: A flagged firm well under the threshold cancels unless it registers voluntarily
+  period: 2025
+  input:
+    firm_standard_rated_supplies: [20_000, 20_000]
+    firm_liable_to_be_vat_registered_last_year: [true, true]
+    firm_vat_voluntarily_registered: [false, true]
+  output:
+    firm_vat_registered: [false, true]
