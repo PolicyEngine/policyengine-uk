@@ -19,15 +19,26 @@ def claim_home(benunit, period):
     return home
 
 
+def in_claim_home(benunit, variable, period):
+    """A household variable's value in the home each family claims for."""
+    home = claim_home(benunit, period)
+    household = benunit.simulation.populations["household"]
+    # A family without members has no home. Its place in this array is unused.
+    return household(variable, period)[np.minimum(home, household.count - 1)]
+
+
 def tenant_by_share(benunit, period):
     """Families outside the head's that are tenants by a supplied share alone.
 
     A positive share is part of the same bill, as in uc_eligible_rent, even if
     nobody in the family is named on the tenancy. The tenancy lasts through a
-    rent-free period, when the family owes nothing.
+    rent-free period, when the family owes nothing. Only a rented home has one,
+    and a member's stay in another home doesn't affect it.
     """
     person = benunit.members
-    rent_free = ~benunit.any(person.household("rent", period) > 0)
+    rent_free = in_claim_home(benunit, "is_renting", period) & (
+        in_claim_home(benunit, "rent", period) <= 0
+    )
     return (
         ~benunit.any(person("is_liable_for_household_rent", period))
         & ~benunit("benunit_contains_household_head", period)
@@ -59,10 +70,9 @@ def housing_claims(benunit, period):
     home = claim_home(benunit, period)
     household = benunit.simulation.populations["household"]
     split = benunit.any(household.members_entity_id != benunit.project(home))
-    # A family without members has no home. Its place in this array is unused.
     renting = where(
         split,
-        household("is_renting", period)[np.minimum(home, household.count - 1)],
+        in_claim_home(benunit, "is_renting", period),
         benunit("benunit_is_renting", period),
     )
     # Para 1(1)-(2). An owner is no renter, so cannot count a non-dependant.

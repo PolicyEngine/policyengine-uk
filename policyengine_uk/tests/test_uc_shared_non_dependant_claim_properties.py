@@ -79,3 +79,86 @@ def test_assignment_is_unique_and_independent_of_unit_coding_and_person_order():
             # contribution, or the Maidstone shared rate of £444.83 × 12.
             award = 4_841.40 if counts else 5_337.96
             assert np.isclose(housing[key], 0 if i == excluded else award, atol=0.01)
+
+
+def test_only_the_tenancy_of_the_claimants_home_decides_who_counts_whom():
+    """A rent-free period, the home an absent child stays in, and recording a
+    joint tenant by a share or by a flag change no claim (paras 1, 9 and 11).
+    In a home the head owns there is no tenancy, so a share changes nothing."""
+    people, units, homes, cases = {}, {}, {}, {}
+    histories = ("NOT_KNOWN", "HOUSEHOLD_HEAD_FAMILY", "OTHER_JOINT_OCCUPIERS")
+    tenures = ("RENT_PRIVATELY", "RENT_FROM_COUNCIL", "OWNED_OUTRIGHT")
+    for tenure, history, by_share, rent, away, away_rent, away_tenure in product(
+        tenures,
+        histories,
+        (True, False),
+        (0, 12_000),
+        (False, True),
+        (0, 8_000),
+        tenures,
+    ):
+        owned = tenure == "OWNED_OUTRIGHT"
+        if (owned and rent) or (not away and (away_rent or away_tenure != tenures[0])):
+            continue
+        home = f"home{len(homes)}"
+        head, tenant, adult, child, gran = (f"{home}_{i}" for i in range(5))
+        for name, age in (
+            (head, 31),
+            (tenant, 48),
+            (adult, 25),
+            (child, 7),
+            (gran, 71),
+        ):
+            people[name] = {
+                "age": {2026: age},
+                "is_household_head": {2026: name in (head, gran)},
+                "is_claimant_or_partner": {2026: name in (head, tenant, gran)},
+            }
+        people[adult]["uc_non_dependant_first_treated_by"] = {2026: history}
+        for name, members in ((head, [head]), (tenant, [tenant, adult, child])):
+            units[name] = {
+                "members": members,
+                "is_uc_eligible": {2026: True},
+                "claims_universal_credit": {2026: True},
+            }
+        units[gran] = {
+            "members": [gran],
+            "is_uc_eligible": {2026: False},
+            "claims_universal_credit": {2026: False},
+        }
+        if by_share:
+            units[head]["share_of_household_rent"] = {2026: 0.5}
+            units[tenant]["share_of_household_rent"] = {2026: 0.5}
+        elif not owned:
+            units[tenant]["liable_for_share_of_household_rent"] = {2026: True}
+        homes[home] = {
+            "members": [head, tenant, adult] + [child] * (not away),
+            "rent": {2026: rent},
+            "tenure_type": {2026: tenure},
+            "brma": {2026: "MAIDSTONE"},
+        }
+        homes[f"{home}_away"] = {
+            "members": [gran] + [child] * away,
+            "rent": {2026: away_rent},
+            "tenure_type": {2026: away_tenure},
+            "brma": {2026: "MAIDSTONE"},
+        }
+        cases[head, tenant, adult] = owned, history == histories[2]
+
+    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
+    claims = dict(zip(people, sim.calculate("uc_non_dependant_claim", 2026)))
+    bedrooms = dict(zip(units, sim.calculate("LHA_allowed_bedrooms", 2026)))
+    deductions = dict(zip(units, sim.calculate("uc_non_dep_deductions", 2026)))
+    for (head, tenant, adult), (owned, tenant_first) in cases.items():
+        assert claims[tenant] == 0
+        # One room for the tenant, one for the child and, in the claim that
+        # counts them or with no tenancy at all, one for the adult.
+        if owned:
+            assert claims[adult] == 0
+            assert bedrooms[tenant] == 3
+            continue
+        assert claims[adult] == 1 + tenant_first
+        assert bedrooms[head] == 1 + (not tenant_first)
+        assert bedrooms[tenant] == 2 + tenant_first
+        for unit, counts in ((head, not tenant_first), (tenant, tenant_first)):
+            assert np.isclose(deductions[unit], 1_158.60 * counts, atol=0.01)

@@ -1564,6 +1564,45 @@
     uc_non_dep_deductions: [1_158.60, 0]
     uc_housing_costs_element: [0, 0]
 
+- name: Ben stays a joint tenant while his child is with a grandparent who pays rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *ava
+      ben: *ben
+      noor: *noor
+      kim: *kim
+      gran: *gran
+    benunits:
+      <<: *halves
+      b: {<<: *half, members: [ben, noor, kim]}
+      g: *g
+    households:
+      home: {<<: *home, rent: 0}
+      away: {<<: *home, members: [gran, kim], rent: 8_000}
+  output:
+    # Paras 1(2), 9(2)(d) and 11. Gran's rent says nothing about Ben's own home,
+    # which is rent-free. Ava counts Noor alone. Ben needs rooms for Ben and Kim.
+    benunits:
+      a: {LHA_allowed_bedrooms: 2, uc_non_dep_deductions: 1_158.60, uc_housing_costs_element: 0}
+      b: {LHA_allowed_bedrooms: 2, uc_non_dep_deductions: 0, uc_housing_costs_element: 0}
+    uc_non_dependant_claim: [0, 0, 1, 0, 0]
+
+- name: A share of the rent makes nobody a tenant in a home that Ava owns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unflagged
+    households:
+      home: {<<: *home, rent: 0, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # Para 1(1)-(2). There is no tenancy to share, so no claim counts Noor, and
+    # Ben's indicative size criteria keep Noor.
+    benunits:
+      b: {LHA_allowed_bedrooms: 2, uc_housing_costs_element: 0}
+    uc_non_dependant_claim: [0, 0, 0]
+
 - name: Kit is not related to Ava, and no parent of Kit lives with them
   period: 2026
   absolute_error_margin: 0.01
