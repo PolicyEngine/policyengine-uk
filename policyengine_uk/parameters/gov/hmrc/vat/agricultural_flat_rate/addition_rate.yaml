@@ -1,0 +1,19 @@
+description: A farmer certified under the agricultural flat rate scheme adds this share of the price to its sales of goods and services from its designated activities to VAT-registered customers, and keeps the addition; the customer may claim it as input tax.
+values:
+  1993-01-01:
+    value: 0.04
+    metadata:
+      reference:
+        - title: The Value Added Tax (Flat-rate Scheme for Farmers) (Percentage Addition) Order 1992 (SI 1992/3221), article 2
+          href: https://www.legislation.gov.uk/uksi/1992/3221/made
+metadata:
+  unit: /1
+  period: year
+  label: VAT agricultural flat rate addition
+  reference:
+    - title: Value Added Tax Act 1994, section 54(3) and (4)
+      href: https://www.legislation.gov.uk/ukpga/1994/23/section/54
+    - title: The Value Added Tax (Flat-rate Scheme for Farmers) (Percentage Addition) Order 1992 (SI 1992/3221), article 2
+      href: https://www.legislation.gov.uk/uksi/1992/3221/made
+    - title: VAT Notice 700/46, sections 1.4 and 5.1
+      href: https://www.gov.uk/government/publications/vat-notice-70046-agricultural-flat-rate-scheme/vat-notice-70046-agricultural-flat-rate-scheme

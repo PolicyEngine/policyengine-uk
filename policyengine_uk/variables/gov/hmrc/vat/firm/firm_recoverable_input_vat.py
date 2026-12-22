@@ -6,7 +6,9 @@ class firm_recoverable_input_vat(Variable):
     label = "Recoverable input VAT"
     documentation = (
         "Input VAT the firm can deduct from output VAT after the partial "
-        "exemption restriction (SI 1995/2518 reg 101(2)): input VAT directly "
+        "exemption restriction (SI 1995/2518 reg 101(2)), out of its input "
+        "tax firm_vat_input_tax (firm_input_vat plus reverse charge and "
+        "import VAT, which are residual unless attributed): input VAT directly "
         "attributable to taxable supplies in full, none of that directly "
         "attributable to exempt supplies, and the residual input VAT at "
         "firm_partial_exemption_recovery_share. With the attribution inputs "
@@ -38,7 +40,7 @@ class firm_recoverable_input_vat(Variable):
     ]
 
     def formula(firm, period, parameters):
-        input_vat = firm("firm_input_vat", period)
+        input_vat = firm("firm_vat_input_tax", period)
         taxable_direct = min_(
             max_(firm("firm_input_vat_attributable_to_taxable_supplies", period), 0),
             max_(input_vat, 0),
