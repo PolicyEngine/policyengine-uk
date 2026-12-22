@@ -1,0 +1,38 @@
+# Vaping products duty: £2.20 per 10 millilitres of vaping liquid (Finance Act
+# 2026 s.115(2)), from 1 October 2026 (s.141(1)), day-weighted over the year
+# from 6 April to 5 April.
+- name: Case 1, 2027-28, a full year at £2.20 per 10 ml.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_vaping_liquid_ml: [5_000_000]
+  output:
+    # 5,000,000 / 10 x 2.20 = 1,100,000.
+    firm_vaping_products_duty: [1_100_000]
+
+- name: Case 2, 2026-27 charges 187 of 365 days, with zero and negative volumes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_vaping_liquid_ml: [1_000_000, 0, -1_000_000]
+  output:
+    # 1 October 2026 to 5 April 2027 is 31 + 30 + 31 + 31 + 28 + 31 + 5 = 187
+    # days of 365. 1,000,000 / 10 x 2.20 x 187 / 365 = 220,000 x 187 / 365
+    # = 112,712.33; 0; a negative volume counts as 0.
+    firm_vaping_products_duty: [112_712.33, 0, 0]
+
+- name: Case 3, 2025-26 is before the duty starts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_vaping_liquid_ml: [1_000_000]
+  output:
+    firm_vaping_products_duty: [0]
+
+- name: Case 4, the input defaults to 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [1_000_000]
+  output:
+    firm_vaping_products_duty: [0]

@@ -30,7 +30,8 @@ class firm_general_betting_duty(Variable):
         "must be set against the other in the inputs; racing pools, spread "
         "bets and exchanges are separate throughout. Not modelled: years "
         "before 2024-25 (0), losses carried forward (the inputs are after "
-        "them), the horserace betting levy and the statutory gambling levy. "
+        "them). The horserace betting levy and the statutory gambling levy "
+        "are separate: see firm_horserace_betting_levy and firm_gambling_levy. "
         "The firm is the liable bookmaker wherever it is established, so a "
         "table of UK firms misses remote bookmakers abroad."
     )

@@ -1,0 +1,124 @@
+# Economic crime levy (Finance Act 2022 ss.54, 55): the regulated share of the
+# year times the amount for the band of UK revenue. Bands are "more than X but
+# not more than Y", so a revenue exactly at a band top stays in the lower band.
+- name: Case 1, 2026-27 amounts at each band top and just above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_economic_crime_levy_uk_revenue:
+      - 0
+      - 10_200_000
+      - 10_201_000
+      - 36_000_000
+      - 36_001_000
+      - 500_000_000
+      - 500_001_000
+      - 1_000_000_000
+      - 1_000_001_000
+      - 750_000_000
+  output:
+    # Not more than £10.2m: 0. Band A to £36m: 10,200. Band B to £500m:
+    # 36,000. Band C to £1bn: 500,000. Band D above £1bn: 1,000,000.
+    firm_economic_crime_levy:
+      - 0
+      - 0
+      - 10_200
+      - 10_200
+      - 36_000
+      - 36_000
+      - 500_000
+      - 500_000
+      - 1_000_000
+      - 500_000
+
+- name: Case 2, 2025-26 amounts at each band top and just above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_economic_crime_levy_uk_revenue:
+      - 0
+      - 10_200_000
+      - 10_201_000
+      - 36_000_000
+      - 36_001_000
+      - 500_001_000
+      - 750_000_000
+      - 1_000_000_000
+      - 1_000_001_000
+  output:
+    # Medium to £36m: 10,000. Large to £1bn: 36,000. Very large above £1bn:
+    # 500,000 from 2024-25 (Finance (No. 2) Act 2024 s.21).
+    firm_economic_crime_levy:
+      - 0
+      - 0
+      - 10_000
+      - 10_000
+      - 36_000
+      - 36_000
+      - 36_000
+      - 36_000
+      - 500_000
+
+- name: Case 3, 2023-24 very large at £250,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1]
+    firm_economic_crime_levy_uk_revenue: [2_000_000_000]
+  output:
+    # Very large, as enacted: 250,000.
+    firm_economic_crime_levy: [250_000]
+
+- name: Case 4, the first levy year, 2022-23.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1, 1]
+    firm_economic_crime_levy_uk_revenue: [2_000_000_000, 36_000_000]
+  output:
+    # Very large: 250,000. Medium (exactly £36m): 10,000.
+    firm_economic_crime_levy: [250_000, 10_000]
+
+- name: Case 5, 2024-25 very large at £500,000.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1]
+    firm_economic_crime_levy_uk_revenue: [2_000_000_000]
+  output:
+    # Very large from 2024-25 (Finance (No. 2) Act 2024 s.21): 500,000.
+    firm_economic_crime_levy: [500_000]
+
+- name: Case 6, part-year, unregulated, negative and out-of-range inputs in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [0.498630137, 0, 1, 1.5, -0.5]
+    firm_economic_crime_levy_uk_revenue:
+      [40_000_000, 40_000_000, -40_000_000, 40_000_000, 40_000_000]
+  output:
+    # Regulated from 1 October 2026: share 182 / 365 = 0.498630137;
+    # 36,000 x 182 / 365 = 17,950.68. Share 0 gives 0. Negative revenue
+    # counts as 0, below band A: 0. A share of 1.5 is clipped to 1: 36,000.
+    # A negative share is clipped to 0: 0.
+    firm_economic_crime_levy: [17_950.68, 0, 0, 36_000, 0]
+
+- name: Case 7, 2021-22 is before the levy.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_aml_regulated_share: [1]
+    firm_economic_crime_levy_uk_revenue: [2_000_000_000]
+  output:
+    # The levy is charged from 2022-23 (Finance Act 2022 s.66): 0.
+    firm_economic_crime_levy: [0]
+
+- name: Case 8, the inputs default to 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [1_000_000]
+  output:
+    firm_economic_crime_levy: [0]
