@@ -4,7 +4,8 @@ firm_customs_duty is the duty the firm supplies as paid at standard tariff
 rates, times gov.contrib.policyengine.firm.customs.standard_rate_scale, plus
 the duty it supplies as paid at other rates, each floored at 0. Both inputs
 default to 0, so with them unset the duty is 0 in every year. A scale of 0.9
-cuts only the standard-rate duty.
+cuts only the standard-rate duty. The rule starts in 2021-22: years before
+give 0, 2020-21 included, as the Act applied for only part of it.
 
 These tests do not read firm_tax, firm_only_tax or firm_tax_change_total, so
 they hold whether or not firm_customs_duty has been added to the totals.
@@ -103,3 +104,37 @@ def test_negative_inputs_count_as_zero():
     )
     # max(-1,000, 0) + 300; 1,000 + max(-300, 0); 0.
     assert values(simulation, "firm_customs_duty") == pytest.approx([300, 1_000, 0])
+
+
+# Start year
+
+
+@pytest.fixture(scope="module")
+def around_start():
+    amounts = {STANDARD: {2020: 1_000, 2021: 1_000}, OTHER: {2020: 300, 2021: 300}}
+    return Simulation(
+        situation={"firms": {"importer": amounts}}, reform={SCALE: {ALWAYS: 0.9}}
+    )
+
+
+def test_supplied_duty_gives_zero_in_2020(around_start):
+    for simulation in (around_start, around_start.baseline):
+        assert values(simulation, "firm_customs_duty", 2020).tolist() == [0]
+
+
+def test_supplied_duty_counts_from_2021(around_start):
+    # 1,000 x 1 + 300.
+    assert values(around_start.baseline, "firm_customs_duty", 2021) == (
+        pytest.approx([1_300])
+    )
+
+
+def test_scale_reform_moves_2021_and_not_2020(around_start):
+    change = {
+        year: values(around_start, "firm_customs_duty", year)
+        - values(around_start.baseline, "firm_customs_duty", year)
+        for year in (2020, 2021)
+    }
+    # 2020: 0 - 0. 2021: 1,000 x (0.9 - 1) = -100.
+    assert change[2020].tolist() == [0]
+    assert change[2021] == pytest.approx([-100])

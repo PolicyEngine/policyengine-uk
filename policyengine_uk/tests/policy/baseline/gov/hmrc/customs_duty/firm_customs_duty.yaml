@@ -59,3 +59,14 @@
   output:
     # 80,000 x 1 + 5,000 = 85,000.
     firm_customs_duty: [85_000]
+
+- name: Case 7, 2020-21 and earlier give 0.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_customs_duty_at_standard_rates: [80_000]
+    firm_customs_duty_at_other_rates: [5_000]
+  output:
+    # The rule starts in 2021-22: the Act applied for only part of 2020-21,
+    # and before 31 December 2020 duty was charged under EU law. 0.
+    firm_customs_duty: [0]
