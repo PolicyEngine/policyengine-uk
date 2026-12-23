@@ -2,7 +2,6 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_weekly_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     housing_benefit_deductions_by_share,
-    outside_joint_occupiers,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
@@ -69,10 +68,8 @@ class housing_benefit_non_dep_deductions(Variable):
         # the whole deduction from that occupier (HB Guidance Manual A5 para
         # 5.622). Which joint occupiers another family's non-dependant resides
         # with is non_dependant_normally_resides_with.
-        # A family bearing a share is a joint occupier, never another family's
-        # non-dependant, even where the rent is nil and so the family is not
-        # benunit_is_rent_liable; nor is the household head's family or a
-        # sharer's, whatever share it has or is given (reg 3(2)(a), (d)).
+        # A direct tenant is excluded even if the rent is nil. A supplied
+        # positive share also identifies a joint occupier (reg 3(2)(d)).
         person = benunit.members
         deductions = (
             exact_weekly_pence(
@@ -81,11 +78,9 @@ class housing_benefit_non_dep_deductions(Variable):
             / 100
         )
         in_joint_occupier_family = person.benunit("share_of_household_rent", period) > 0
-        outside = outside_joint_occupiers(benunit, period)
         other_family = (
             person("is_non_dependant_of_household_head", period)
             & ~in_joint_occupier_family
-            & outside
         )
         # A member of a rent-liable family who is not in its claimant's
         # family under reg 3(2)(a) and (c) is a non-dependant too. That takes

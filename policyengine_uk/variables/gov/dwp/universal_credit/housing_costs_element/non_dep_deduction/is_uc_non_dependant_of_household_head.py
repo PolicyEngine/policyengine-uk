@@ -43,7 +43,7 @@ class is_uc_non_dependant_of_household_head(Variable):
         non_dependant = person(
             "is_non_dependant_of_household_head", period
         ) & ~commercial_payer_excluded_by_uc(person, period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         # UC Regs 2013 Sch 4 para 9(2)(g): "a child or qualifying young
         # person for whom no-one in the renter's extended benefit unit is
         # responsible". The model forms each benefit unit around its

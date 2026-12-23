@@ -1462,8 +1462,8 @@ def test_cgt_move_keeps_named_branch_only_values():
 
 
 @pytest.mark.parametrize("case", ["neutralised", "named-branch-only", "multi-period"])
-def test_non_cgt_move_matches_main(case):
-    """Pin main's current behaviour when moving other variables."""
+def test_non_cgt_move_preserves_selected_stored_values(case):
+    """Move physical default values and preserve named source overrides."""
     donor = "employment_income"
     recipient = "employment_income_before_lsr"
     root = Simulation(situation={"age": 45})
@@ -1476,19 +1476,14 @@ def test_non_cgt_move_matches_main(case):
         np.testing.assert_array_equal(
             get_stored_array(root.get_holder(donor), year, "default"), [120]
         )
-        root.move_values(donor, recipient)
     elif case == "named-branch-only":
         simulation = root.get_branch("review")
         simulation.set_input(donor, year, [100])
-        with pytest.raises(ValueError, match="input contains NaN values") as error:
-            root.move_values(donor, recipient)
-        print(case, str(error.value))
     else:
         root.set_input(donor, two_years, [450])
         root.set_input(donor, year, [120])
-        with pytest.raises(ValueError, match="input contains NaN values") as error:
-            root.move_values(donor, recipient)
-        print(case, str(error.value))
+
+    root.move_values(donor, recipient)
 
     periods = (year, two_years) if case == "multi-period" else (year,)
     observed = {}
@@ -1499,16 +1494,15 @@ def test_non_cgt_move_matches_main(case):
             observed[variable, str(stored_period)] = (
                 array.tolist() if array is not None else None
             )
-    print(case, observed)
     if case == "neutralised":
-        assert observed == {(donor, "2026"): None, (recipient, "2026"): [0.0]}
+        assert observed == {(donor, "2026"): None, (recipient, "2026"): [120.0]}
     elif case == "named-branch-only":
         assert observed == {(donor, "2026"): [100.0], (recipient, "2026"): None}
     else:
         assert observed == {
             (donor, "2026"): None,
             (donor, "year:2026:2"): None,
-            (recipient, "2026"): None,
+            (recipient, "2026"): [120.0],
             (recipient, "year:2026:2"): [450.0],
         }
 

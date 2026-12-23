@@ -25,9 +25,11 @@ Five variables under `gov/dwp/`:
     accrual that exceeds the new flat rate, folded into NSP under
     current law but tracked separately in PolicyEngine so the reform
     surface stays clean.
-  - Both are the reported weekly amount above the type's full rate in the
-    data year, `max(reported - flat_max_for_type, 0)`, uprated by September
-    CPI as described below and multiplied by `WEEKS_IN_YEAR`.
+  - By default, both are the reported weekly amount above the type's full
+    rate in the data year, `max(reported - flat_max_for_type, 0)`, uprated by
+    September CPI as described below and multiplied by `WEEKS_IN_YEAR`. A
+    supplied split of the person's own type can put part of the report below
+    that rate on the add-on.
 - **`state_pension_age_addition`** — the age addition: 25p a week
   (`gov.dwp.state_pension.age_addition.amount`) for a person over the age of
   80 (`age_addition.age`) who is entitled to a retirement pension under the
@@ -159,7 +161,7 @@ reported. And the contributed `gov.contrib.cec.state_pension_increase`
 reform scales `state_pension` as a whole, age addition included, although no
 Up-rating Order raises the age addition.
 
-The basic, new and additional State Pension split the amount a person
+By default, basic, new and additional State Pension split the amount a person
 reported in the data year (the dataset's first year), less any age addition,
 by the person's `state_pension_type` in the year simulated, for anyone over
 State Pension age:
@@ -194,9 +196,19 @@ less (s.151A(3)). The model pays exactly September CPI, the floor and what
 every Order has given. A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-One simplification remains: additional pension inside a reported total
-below the full basic rate is not separated, so it is uprated with the full
-rate (as `overlapping_state_pension` also notes).
+A dataset can separate additional pension even below the full rate. Supply
+`state_pension_flat_share`, `state_pension_addon_weekly_base` and
+`state_pension_split_type` (BASIC, NEW or NONE) for its first year only.
+The share times that year's legislated weekly rate plus the weekly add-on
+must match the weekly report less any age addition, allowing for rounding.
+The person must have reached State Pension age in that year and have the
+fitted BASIC or NEW type both then and in the simulated year. Otherwise
+the model uses the default split for that person. It warns about mismatched
+types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
+someone without a split. Invalid amounts and incomplete monetary pairs raise
+an error. A stored, redefined or abolished component takes precedence and
+disables the split for that period. After raw holder edits or deletions,
+call `simulation.reset_calculations()` before calculating again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional
