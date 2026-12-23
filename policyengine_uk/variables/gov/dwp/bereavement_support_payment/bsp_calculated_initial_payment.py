@@ -21,6 +21,19 @@ def bsp_supplied_array_at_or_before(person, name, period):
     )
 
 
+def bsp_initial_payment_in_award(person, period):
+    """The part of ``bsp`` known to be the payment for the first month.
+
+    ``bsp`` holds the calculated initial payment only for a person who opts in
+    to the calculated award. A total entered directly can be smaller than that
+    payment, so this is never more than ``bsp``.
+    """
+    initial = person("bsp_calculated_initial_payment", period) * person(
+        "bsp_add_calculated_award", period
+    )
+    return min_(person("bsp", period), initial)
+
+
 class bsp_calculated_initial_payment(Variable):
     value_type = float
     entity = Person

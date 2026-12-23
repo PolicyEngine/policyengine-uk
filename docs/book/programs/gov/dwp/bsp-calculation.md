@@ -72,7 +72,12 @@ pregnancy/Child Benefit higher-rate facts and applicable remedial provisions.
 Late claims, cohabiting-parent remedial cases and rate transitions must already
 be qualified before receipt facts are supplied. Separate standard/higher counts
 allow established transitions without repricing all receipts at the latest rate.
-Retained-capital consequences for other benefits are not modelled here.
+Retained-capital consequences for other benefits are not modelled here. Two
+income tests that count `bsp` leave out the calculated initial payment: Oxford's
+Council Tax Reduction for Universal Credit applicants, which ignores it for 52
+weeks, and the £100,000 limit in the Childcare Offer for Wales, which the model
+reads as a test of recurring income. Neither can recognise an initial payment
+inside `bsp_reported`.
 
 No dataset supplies these new facts automatically. This is a household and
 rate-reform surface, not population imputation, a producer split, complete BSP
