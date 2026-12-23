@@ -209,8 +209,7 @@ def test_a_reform_moves_only_its_own_charge(path):
     )
     baseline = simulation.baseline
     changes = {
-        variable: values(simulation, variable, 2026)
-        - values(baseline, variable, 2026)
+        variable: values(simulation, variable, 2026) - values(baseline, variable, 2026)
         for variable in CHARGES
     }
     assert changes[target].any(), target
