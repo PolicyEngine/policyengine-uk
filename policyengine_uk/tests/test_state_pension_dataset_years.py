@@ -364,8 +364,21 @@ def test_missing_projected_birthdays_use_the_samples_live_draw(age, year, weekly
         data = year_dataset(people, 2024, person_inputs=inputs)
         data.person = data.person.drop(columns=BIRTHDAY)
         sim = Microsimulation(dataset=data)
+        holder = sim.get_holder(BIRTHDAY)
+        assert not holder.get_input_periods(sim.branch_name)
         if year == 2034:
-            sim.set_input(BIRTHDAY, 2033, [6, 6])
+            # A calculated cache is not an actual input that Core may carry.
+            holder.put_in_cache(
+                np.array([6, 6], dtype=np.float32),
+                period(2033),
+                sim.branch_name,
+                derived=True,
+            )
+            np.testing.assert_array_equal(
+                holder.get_array(period(2033), sim.branch_name), [6, 6]
+            )
+            assert holder.is_derived(period(2033), sim.branch_name)
+            assert not holder.get_input_periods(sim.branch_name)
         assert calculate(sim, BIRTHDAY, year)[0] == pytest.approx(9)
         sim.subsample(n=1, seed=0)
         assert calculate(sim, BIRTHDAY, year)[0] == pytest.approx(6)
@@ -385,7 +398,15 @@ def test_a_split_does_not_extend_a_one_year_birthday_override(
     inputs = {FLAT_SHARE: 0, ADDON_WEEKLY: weekly, FITTED: kind}
     supplied = from_year(year_dataset(people, 2024, person_inputs=inputs))
     default = from_year(year_dataset(people, 2024))
+    for sim in (supplied, default):
+        np.testing.assert_array_equal(calculate(sim, BIRTHDAY, 2024), [months])
+        # The 2024 phase lasts one year because an actual later input replaces it.
+        sim.set_input(BIRTHDAY, 2025, [6])
     for year in (2026, 2033):
+        for sim in (supplied, default):
+            np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [6])
+            expected_type = "NONE" if kind == "NONE" else "NEW"
+            assert calculate(sim, TYPE, year).tolist() == [expected_type]
         for name in (
             BIRTHDAY,
             TYPE,
@@ -448,3 +469,30 @@ def test_adoption_checks_the_split_for_the_recipients_data_year(first_split, lat
     expected = [7311.2, 0, 0, 0] if later_age == 75 else [0, 0, 7311.2, 0]
     for sim in (recipient, from_year(exported)):
         np.testing.assert_allclose(parts(sim, 2025)[:, 0], expected, atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2034, 2040])
+def test_actual_birthday_inputs_carry_after_the_projected_horizon(year):
+    people = [pensioner(83, 160), pensioner(83, 180)]
+    data = year_dataset(people, 2024)
+    data.person = data.person.drop(columns=BIRTHDAY)
+    sim = Microsimulation(dataset=data)
+    holder = sim.get_holder(BIRTHDAY)
+    branch = sim.branch_name
+    assert not holder.get_input_periods(branch)
+    assert max(sim.dataset.years) < 2033
+    sim.set_input(BIRTHDAY, 2033, [5, 5])
+    assert period(2033) in holder.get_input_periods(branch)
+    requested = period(year)
+    assert holder.get_array(requested, branch) is None
+    variable = sim.tax_benefit_system.get_variable(BIRTHDAY)
+    population = sim.get_variable_population(BIRTHDAY)
+    assert (
+        variable.get_formula(requested)(
+            population, requested, sim.tax_benefit_system.parameters
+        )
+        is None
+    )
+    np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [5, 5])
+    sim.subsample(n=1, seed=0)
+    np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [5])
