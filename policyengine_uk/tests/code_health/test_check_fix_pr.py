@@ -1289,7 +1289,7 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     assert checkout["with"]["ref"] == ("${{ github.event.pull_request.base.sha }}")
     assert checkout["with"]["fetch-depth"] == 0
     assert "repository" not in checkout["with"]
-    assert "allow-unsafe-checkout" not in checkout["with"]
+    assert "allow-unsafe-pr-checkout" not in checkout["with"]
     # No token stays in .git/config while PR objects are fetched and read.
     assert checkout["with"]["persist-credentials"] is False
     for step in steps:
