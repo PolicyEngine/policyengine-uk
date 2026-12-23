@@ -101,14 +101,14 @@ class CTC_family_element(Variable):
     entity = BenUnit
     label = "CTC maximum family-element contribution"
     documentation = (
-        "For newly supported 2003–2015 model years, the unrounded nominal "
+        "For newly supported 2003–2014 model years, the unrounded nominal "
         "family rate averaged over the fiscal year beginning 6 April: the "
         "ordinary rate on days after any assessed qualifying child's birth, "
         "plus the pre 2011 baby uplift on the union of under-one intervals. "
         "Annual eligibility, claim and responsibility assessments are held "
         "constant while each child exists. This is not a rounded historical "
         "daily monetary award or a certification of the historical taper. "
-        "Model years 2016 onward retain their existing annual-status calculation."
+        "Model years 2015 onward retain their existing annual-status calculation."
     )
     definition_period = YEAR
     reference = [
@@ -124,8 +124,8 @@ class CTC_family_element(Variable):
 
     def formula(benunit, period, parameters):
         # This extends the missing historical maximum component, preserving
-        # the established 2016+ annual-status and 2017 DOB reform contracts.
-        if period.start.year < 2016:
+        # the established 2015+ annual-status and 2017 DOB reform contracts.
+        if period.start.year < 2015:
             return _historical_family_rate(benunit, period, parameters)
         p = parameters(period).gov.dwp.tax_credits.child_tax_credit
         if not p.eligibility.family_element_birth_date_condition_applies:

@@ -1,4 +1,4 @@
-description: Computational uplift to the single nominal annual Child Tax Credit family rate while any assessed responsible child is under one. Used by the historical 2003–2015 maximum-component calculation, before money rounding; this is not a separate statutory element or a per-baby payment.
+description: Computational uplift to the single nominal annual Child Tax Credit family rate while any assessed responsible child is under one. Used by the historical 2003–2014 maximum-component calculation, before money rounding; this is not a separate statutory element or a per-baby payment.
 values:
   2003-04-06:
     value: 545

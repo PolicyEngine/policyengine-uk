@@ -1,12 +1,14 @@
 # Historical Child Tax Credit family maximum rate
 
 `CTC_family_element` feeds `CTC_maximum_rate`, which the existing annual
-Child Tax Credit calculation consumes. For model years 2003–2015 it now
+Child Tax Credit calculation consumes. For model years 2003–2014 it now
 returns an **annualised nominal maximum-rate contribution** for the fiscal
 year `[6 April Y, 6 April Y+1)`. It does not return a certified historical
-paid award. Years 2016 onward retain the existing annual-status calculation,
-including the family birth-date condition from 2017. That boundary preserves
-the established model contract; it is not a new statutory rule in 2016.
+paid award. Years 2015 onward retain the existing annual-status calculation,
+including the family birth-date condition from 2017. In 2015 and 2016 a first
+child born during the year therefore brings the full £545, just as the child
+element counts the full year. That boundary preserves the established model
+contract; it is not a new statutory rule in 2015.
 
 The existing family-condition activation and birth-date cutoff remain
 reformable in historical years. When enabled, at least one assessed
@@ -18,14 +20,14 @@ hypothetical cutoff was the actual law in that year.
 
 ## Rates and exposure
 
-The ordinary annual family rate is£545 from 6 April 2003. Until 5 April 2011,
-the single family rate was£1,090 while any responsible child was under one.
+The ordinary annual family rate is £545 from 6 April 2003. Until 5 April 2011,
+the single family rate was £1,090 while any responsible child was under one.
 Several babies do not multiply the family rate. These are
 [SI 2002/2007 regulation 7 as made](https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/made),
 with commencement under [regulation 1](https://www.legislation.gov.uk/uksi/2002/2007/regulation/1/made)
 and [SI 2011/1035 regulations 1–2](https://www.legislation.gov.uk/uksi/2011/1035/regulation/2/made).
 Neither rate is uprated. The separate `baby_addition` parameter represents
-the computational£545 difference, not another statutory element.
+the computational £545 difference, not another statutory element.
 
 Let `E` be the union of days after the birth of any assessed qualifying
 child or young person, and `B` the union of their under-one intervals while
@@ -65,19 +67,20 @@ imputation. Annual dates remain year-local inputs.
 
 Historical component tests may supply qualifying-child and continuing-claim
 assessment facts because the model's complete eligibility/threshold
-histories do not all extend before 2015. A 2015 zero-income plumbing control
+histories do not all extend before 2015. A 2014 zero-reduction plumbing control
 supplies only non-family assessment facts and calculates the family
 contribution, maximum and final-credit chain. It proves consumption of the
-new component, not independent legal certification of the resulting cash.
+new component, not independent legal certification of the resulting cash. The
+same control for 2015 shows that year keeps the full £545.
 
 ## What the contribution does not calculate
 
 [SI 2002/2008 regulation 8 as made](https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/made)
 calculates monetary entitlement over relevant periods and applies the
 historical protected-family taper. Its daily money is rounded upward to
-a penny after selecting the **combined**£545 or£1,090 family rate. In a 365-day
-year, those daily rates round to£1.50 and£2.99; rounding two£545 pieces would
-incorrectly give£3.00. This nominal component applies no penny rounding and
+a penny after selecting the **combined** £545 or £1,090 family rate. In a 365-day
+year, those daily rates round to £1.50 and £2.99; rounding two £545 pieces would
+incorrectly give £3.00. This nominal component applies no penny rounding and
 does not implement that historical taper, other historical rates or actual
 claim-day finalisation. It does not extend programme verified-year metadata
 or activate a complete pre-2015 tax-credit programme. The existing later

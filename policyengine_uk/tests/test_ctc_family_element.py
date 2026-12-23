@@ -365,7 +365,7 @@ def test_historical_parameter_commencement_and_baby_abolition():
     assert applies("2017-04-06") is True
 
 
-@pytest.mark.parametrize("year", [2002, 2003, 2010, 2011, 2015])
+@pytest.mark.parametrize("year", [2002, 2003, 2010, 2011, 2014])
 def test_historical_no_qualifying_child_or_assessed_eligibility_pays_no_component(year):
     sim = Simulation(situation=_historical_family_situation(year, []))
     assert sim.calculate("CTC_family_element", year)[0] == 0
@@ -380,7 +380,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
     # facts isolate plumbing within the existing 2015 parameter horizon.
     # The £1,000 non-family assessment is supplied, not a claimed historic
     # statutory child rate. No family/max/pre-minimum/paid CTC is supplied.
-    # FY 2015 has 366 days; the first qualifying birth on 6 Oct leaves 183 days.
+    # 2015 keeps the annual-status calculation: a first qualifying birth on
+    # 6 October brings the full £545, not 183 of the year's 366 days.
     facts = _historical_family_situation(2015, ["2015-10-06"])
     facts["benunits"]["family"].update(
         {
@@ -394,8 +395,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         }
     )
     sim = Simulation(situation=facts)
-    assert sim.calculate("CTC_family_element", 2015)[0] == 272.5
-    assert sim.calculate("CTC_maximum_rate", 2015)[0] == 1272.5
+    assert sim.calculate("CTC_family_element", 2015)[0] == 545
+    assert sim.calculate("CTC_maximum_rate", 2015)[0] == 1545
     assert sim.calculate("tax_credits_reduction", 2015)[0] == 0
     for variable in [
         "child_tax_credit_pre_minimum",
@@ -403,7 +404,43 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         "ctc_entitlement",
         "child_tax_credit",
     ]:
-        assert sim.calculate(variable, 2015)[0] == 1272.5
+        assert sim.calculate(variable, 2015)[0] == 1545
+
+
+def _historical_award_situation(year, births):
+    # The income thresholds have no values before 2015, so the zero income
+    # reduction is supplied with the other non-family assessment facts.
+    facts = _historical_family_situation(year, births)
+    facts["benunits"]["family"].update(
+        {
+            "would_claim_CTC": {year: True},
+            "would_claim_WTC": {year: False},
+            "WTC_maximum_rate": {year: 0},
+            "CTC_child_element": {year: 1000},
+            "CTC_disabled_child_element": {year: 0},
+            "CTC_severely_disabled_child_element": {year: 0},
+            "tax_credits_reduction": {year: 0},
+        }
+    )
+    return facts
+
+
+def test_2014_is_the_last_year_averaged_from_the_first_birth():
+    # Fiscal year 2014 has 365 days; a first qualifying birth on 6 October
+    # 2014 leaves 182 of them, so 545 * 182 / 365 = 271.7534. The baby rate
+    # ended on 5 April 2011.
+    sim = Simulation(situation=_historical_award_situation(2014, ["2014-10-06"]))
+    assert sim.calculate("CTC_family_element", 2014)[0] == pytest.approx(
+        271.7534, abs=0.001
+    )
+    for variable in [
+        "CTC_maximum_rate",
+        "child_tax_credit_pre_minimum",
+        "tax_credits",
+        "ctc_entitlement",
+        "child_tax_credit",
+    ]:
+        assert sim.calculate(variable, 2014)[0] == pytest.approx(1271.7534, abs=0.001)
 
 
 def test_historical_snapshot_mask_excludes_unrelated_and_looked_after_children():
@@ -520,8 +557,8 @@ def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
     [
         (True, 20150101, 0),
         (True, 20151006, 0),
-        (False, 20150101, 272.5),
-        (True, 20151007, 272.5),
+        (False, 20150101, 545),
+        (True, 20151007, 545),
     ],
     ids=["after-cutoff", "exact-cutoff", "condition-off", "before-cutoff"],
 )
@@ -562,6 +599,37 @@ def test_historical_2015_family_condition_reform_reaches_final_credit(
         "child_tax_credit",
     ]:
         assert sim.calculate(variable, 2015)[0] == 1000 + expected_family
+
+
+@pytest.mark.parametrize(
+    "active,cutoff,expected_family",
+    [
+        (True, 20100101, 0),
+        (True, 20101006, 0),
+        (False, 20100101, 543.5068),
+        (True, 20101007, 543.5068),
+    ],
+    ids=["after-cutoff", "exact-cutoff", "condition-off", "before-cutoff"],
+)
+def test_historical_family_condition_reform_gates_the_averaged_rate(
+    active, cutoff, expected_family
+):
+    # A hypothetical reform, not the law in 2010. The baby born on 6 October
+    # 2010 is under one for the remaining 182 of the year's 365 days, so an
+    # ungated family element is (545 + 545) * 182 / 365 = 543.5068.
+    sim = Simulation(
+        situation=_historical_award_situation(2010, ["2010-10-06"]),
+        reform={
+            PREFIX + "family_element_birth_date_condition_applies": {"2010": active},
+            PREFIX + "family_element_born_before": {"2010": cutoff},
+        },
+    )
+    assert sim.calculate("CTC_family_element", 2010)[0] == pytest.approx(
+        expected_family, abs=0.001
+    )
+    assert sim.calculate("child_tax_credit", 2010)[0] == pytest.approx(
+        1000 + expected_family, abs=0.001
+    )
 
 
 @pytest.mark.parametrize("baby_rate", [545, 1090])
