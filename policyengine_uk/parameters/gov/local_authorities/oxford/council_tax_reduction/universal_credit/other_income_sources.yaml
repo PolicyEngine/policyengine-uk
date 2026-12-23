@@ -26,12 +26,17 @@ description: >
   bsp_calculated_initial_payment). It counts the rest of bsp, and afcs whole,
   because it reads bsp_reported and afcs_reported as regular payments. If a
   user enters a lump sum in either input, the model counts it as income.
+  Oxford City Council counts the same sources in 2025-26 and 2026-27. In
+  2025-26 it also ignores part of Carer's Allowance, which the model takes off
+  through carers_allowance_disregard.
 metadata:
   economy: false
   label: Oxford Council Tax Reduction Universal Credit applicant other income sources
   period: year
   unit: list
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Appendix 3 (other unearned income, the income ignored), Appendix 5 and Appendix 6
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Appendix 3 (other unearned income, the income ignored), Appendix 5 (applies to applicants who do not receive Universal Credit) and Appendix 6 (capital ignored)
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Annex 7 (Oxford City Council treats income derived from capital as capital)
@@ -45,7 +50,7 @@ metadata:
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 42 (13 weeks of Carer Support after a move to another part of the United Kingdom)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/42
 values:
-  2026-04-01:
+  2025-04-01:
     # Oxford City Council applies its Appendix 5 Child Benefit and child
     # maintenance disregards only to applicants without Universal Credit, and
     # does not list either in Appendix 3.

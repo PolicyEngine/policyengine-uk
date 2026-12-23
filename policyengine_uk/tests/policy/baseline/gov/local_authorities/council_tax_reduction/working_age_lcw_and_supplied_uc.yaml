@@ -505,12 +505,57 @@
     council_tax_reduction: 229.60
     council_tax_less_benefit: 770.40
 
-- name: Oxford retains the 2025 result for a head applying alone with Universal Credit
-  # The model preserves the historical fallback before the April 2026 switch.
+- name: In 2025 Oxford uses the DWP assessment and award of a head applying alone
+  # Appendix 3 applies from April 2025: £26,000 + £2,030 = £28,030 a year,
+  # £539.04 a week, 75% support under the 2025-26 bands.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+        employment_income: 31500
+        weekly_hours: 30
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+      other_resident:
+        age: 17
+        employment_income: 0
+        weekly_hours: 0
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+    benunits:
+      claim:
+        members: [applicant, other_resident]
+        would_claim_uc: false
+        universal_credit: 2030
+        uc_assessable_capital: 0
+        would_claim_council_tax_reduction: true
+        uc_earned_income_before_work_allowance: 26000
+    households:
+      home:
+        members: [applicant, other_resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 1000
+        local_authority: OXFORD
+        rent: 10000
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 28_030
+    council_tax_reduction: 750
+    council_tax_less_benefit: 250
+
+- name: With Appendix 3 off Oxford uses the net earnings of a head applying alone
+  # Model reform, not current law: the route the model keeps before April 2025.
   # Its net earnings of £26,199.60 give £503.84 a week and 75% support.
   period: 2025
   absolute_error_margin: 0.01
   input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
     people:
       applicant:
         age: 35

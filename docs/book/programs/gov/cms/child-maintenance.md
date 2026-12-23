@@ -53,9 +53,9 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     in full in the five English council schemes it holds and in Wales:
     Wales, Merton, Kingston upon Thames, Newham and Westminster count it
     through the Universal Credit income figure, and Oxford, from April
-    2026, as other unearned income under its Appendix 3. For working-age
+    2025, as other unearned income under its Appendix 3. For working-age
     applicants without Universal Credit in those five schemes, and for
-    Oxford's working-age applicants with Universal Credit before April 2026,
+    Oxford's working-age applicants with Universal Credit before April 2025,
     the model disregards up to £15 a week of spousal maintenance where the
     family includes a child or young person. For working-age applicants in
     other English councils, the model uses the reported reduction in place
@@ -65,7 +65,7 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     flags no one counted in the share as a possible excluded student.
 - `maintenance_income` counts in none of those, except on Oxford City
   Council's working-age Council Tax Reduction route for Universal Credit
-  applicants from April 2026.
+  applicants from April 2025.
 - Both count towards the Childcare Offer for Wales income limit
   ([Welsh Government, Assessing parents' income, question 9](https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7);
   [guidance for local authorities, para. 69](https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf#page=18)).
