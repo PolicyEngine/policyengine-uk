@@ -1,0 +1,40 @@
+from policyengine_uk.model_api import *
+
+
+class uc_student_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Student income for Universal Credit"
+    documentation = (
+        "Student income that Universal Credit counts as unearned income "
+        "(Universal Credit Regulations 2013 reg. 66(1)(e)). Reg. 71 divides "
+        "the countable loan and grant for the course year by the assessment "
+        "periods in which the student has student income and deducts £110 "
+        "from each. The model reads the loan and grant from "
+        "student_loan_counted_for_benefits and "
+        "student_grant_counted_for_benefits and the number of periods from "
+        "uc_student_income_assessment_periods. It counts a whole course year "
+        "in the model year. Whether a student can get Universal Credit is a "
+        "separate test (meets_uc_education_condition)."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/66",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/68",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/69",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/70",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/71",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/66",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.dwp.universal_credit.means_test
+        yearly_amount = person("student_loan_counted_for_benefits", period) + person(
+            "student_grant_counted_for_benefits", period
+        )
+        periods = person("uc_student_income_assessment_periods", period)
+        # Reg. 71 steps 3 and 4: (amount / periods - 110) in each period.
+        return (periods > 0) * max_(
+            0, yearly_amount - periods * p.student_income_disregard
+        )

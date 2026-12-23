@@ -16,8 +16,10 @@ class oxford_council_tax_reduction(Variable):
     unit = GBP
     reference = (
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
     )
 
@@ -62,6 +64,15 @@ class oxford_council_tax_reduction(Variable):
         # not, so it can give such an applicant too high a reduction. The
         # 2026-27 paragraph 26 does not name Universal Credit.
         annual_income = benunit("council_tax_reduction_applicable_income", period)
+        # Annex 8 counts the applicant's and partner's student loans and
+        # grants, with or without Universal Credit. Applicable income does not
+        # include them. The Appendix 3 income below has its own entry for them
+        # (universal_credit.other_income_sources).
+        person = benunit.members
+        annual_income = annual_income + benunit.sum(
+            person("oxford_council_tax_reduction_student_income", period)
+            * person("is_council_tax_reduction_applicant_or_partner", period)
+        )
         weekly_income = annual_income / WEEKS_IN_YEAR
         weekly_income += where(has_uc_award, 0, weekly_tariff_income)
         # Oxford City Council assesses an applicant without Universal Credit

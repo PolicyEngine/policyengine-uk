@@ -34,14 +34,15 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "applicant's and partner's income, as in "
         "council_tax_reduction_applicable_income: a household head who applies "
         "alone counts only their own, and the benefit unit's awards belong to "
-        "its claimant and partner. The model does not count student loans or "
-        "grants, which the council counts under Annex 8 with its own "
-        "disregards."
+        "its claimant and partner. The model counts student loans and "
+        "grants under Annex 8, with the council's own disregards "
+        "(oxford_council_tax_reduction_student_income)."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",

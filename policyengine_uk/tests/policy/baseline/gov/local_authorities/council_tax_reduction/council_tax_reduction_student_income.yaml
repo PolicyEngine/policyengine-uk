@@ -1,0 +1,80 @@
+# Student income in Council Tax Reduction for Universal Credit claimants in
+# Scotland and Wales. Each family is a lone parent, 35, on a part-time course,
+# with a child aged 5 and no earnings, who cannot get a student loan. Their
+# council tax is £1,800. The Universal Credit rates are DWP's for 2026 to
+# 2027: £424.90 standard allowance and £303.94 child element a month.
+
+- name: Scotland counts student income beside the Universal Credit child element
+  # SSI 2021/249 reg. 57(1)(f) and regs. 59 to 62 count £9,990 - 9 x £110 =
+  # £9,000. Reg. 57(1)(p) counts the child element, £303.94 x 12 = £3,647.28,
+  # since the award, (£424.90 + £303.94) x 12 + £7,000 housing - £9,000 =
+  # £6,746.08, is higher. Income: £12,647.28. Applicable amount: £205.40 x 52 =
+  # £10,680.80. Reduction: £1,800 - 20% x £1,966.48 = £1,406.70. Without student
+  # income in the assessment it would be £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 9_990
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 7_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 6_746.08
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_unearned_income: 9_000
+    council_tax_reduction_relevant_universal_credit_payments: 3_647.28
+    council_tax_reduction_working_age_applicable_income: 12_647.28
+    simulated_council_tax_reduction_benunit: 1_406.70
+
+- name: Wales counts student income once, in the Secretary of State's figure
+  # WSI 2013/3029 Sch. 6 para. 9 takes the Secretary of State's income figure,
+  # here £2,600 - 9 x £110 = £1,610, plus the award, (£424.90 + £303.94) x 12 -
+  # £1,610 = £7,136.08. The total, £8,746.08, is the applicable amount, so the
+  # reduction is the whole £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 2_600
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        region: WALES
+        country: WALES
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_unearned_income: 1_610
+    universal_credit: 7_136.08
+    council_tax_reduction_working_age_unearned_income: 0
+    council_tax_reduction_working_age_applicable_income: 8_746.08
+    simulated_council_tax_reduction_benunit: 1_800

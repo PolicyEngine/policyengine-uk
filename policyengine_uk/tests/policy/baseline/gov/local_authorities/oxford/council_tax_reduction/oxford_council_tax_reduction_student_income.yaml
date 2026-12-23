@@ -1,0 +1,278 @@
+# Student income in Oxford City Council's Council Tax Reduction Scheme 2026 to
+# 2027, Annex 8
+# (https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3).
+# The 2025 to 2026 Annex 8 gives the same amounts
+# (https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/3).
+# From a student loan the council deducts £390 for books and equipment, £303
+# for travel and £10 a week, which the model takes for 43 weeks: £390 + £303 +
+# £430 = £1,123. From a grant it deducts £390 + £303 = £693, only where the
+# student has no loan.
+#
+# Appendix 3 adds this income to DWP's net earned income, the Universal Credit
+# award and Child Benefit for an applicant who receives Universal Credit. For
+# one who does not, the council counts it with net earnings under paragraphs 14
+# to 27 and ignores Child Benefit (Appendix 5).
+#
+# The family, unless a case says otherwise: a lone parent, 35, on a part-time
+# course, with children aged 5 and 8, earns £19,500 and pays no housing costs.
+# The council tax bill is £1,800 after any discount.
+# - Income tax: 20% x (19,500 - 12,570) = 1,386.
+# - National Insurance: 8% x (19,500 - 12,570) = 554.40.
+# - Net earned income: 19,500 - 1,386 - 554.40 = 17,559.60.
+# - Universal Credit before student income: maximum amount (424.90 + 2 x
+#   303.94) x 12 = 12,393.36, less 55% x (17,559.60 - 710 x 12) = 4,971.78:
+#   7,421.58.
+# - Child Benefit: (27.05 + 17.90) x 52 = 2,337.40.
+# With no student income, Appendix 3 income is 17,559.60 + 7,421.58 + 2,337.40
+# = 27,318.58, £525.36 a week: band 2, 75% of 1,800.
+
+- name: Oxford counts a student's grant with its own deductions
+  # The student cannot get a loan and receives £2,600 for living costs.
+  # - DWP counts 2,600 - 9 x 110 = 1,610, so the award is 7,421.58 - 1,610 =
+  #   5,811.58.
+  # - Oxford City Council counts 2,600 - 693 = 1,907, so other income is
+  #   2,337.40 + 1,907 = 4,244.40.
+  # Appendix 3 income: 17,559.60 + 5,811.58 + 4,244.40 = 27,615.58, £531.07 a
+  # week: band 3, 50% of 1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 19_500
+        student_grant_counted_for_benefits: 2_600
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_unearned_income: 1_610
+    universal_credit: 5_811.58
+    child_benefit: 2_337.40
+    oxford_council_tax_reduction_student_income: [1_907, 0, 0]
+    oxford_council_tax_reduction_universal_credit_other_income: 4_244.40
+    oxford_council_tax_reduction_universal_credit_income: 27_615.58
+    oxford_council_tax_reduction: 900
+
+- name: Oxford counts the most a student can borrow, less its weekly disregard too
+  # The student can borrow £5,000 for maintenance.
+  # - DWP counts 5,000 - 9 x 110 = 4,010, so the award is 7,421.58 - 4,010 =
+  #   3,411.58.
+  # - Oxford City Council counts 5,000 - 1,123 = 3,877, so other income is
+  #   2,337.40 + 3,877 = 6,214.40.
+  # Appendix 3 income: 17,559.60 + 3,411.58 + 6,214.40 = 27,185.58, £522.80 a
+  # week: band 2, 75% of 1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 19_500
+        student_loan_counted_for_benefits: 5_000
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_unearned_income: 4_010
+    universal_credit: 3_411.58
+    oxford_council_tax_reduction_student_income: [3_877, 0, 0]
+    oxford_council_tax_reduction_universal_credit_other_income: 6_214.40
+    oxford_council_tax_reduction_universal_credit_income: 27_185.58
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts a student loan that ends the Universal Credit award
+  # The parent earns £26,000 and can borrow £6,000. Income tax 2,686 and
+  # National Insurance 1,074.40 leave 22,239.60.
+  # - Universal Credit before student income: 12,393.36 less 55% x (22,239.60 -
+  #   8,520) = 7,545.78: 4,847.58. DWP counts 6,000 - 990 = 5,010 of the loan,
+  #   so there is no award.
+  # - Without an award Oxford City Council counts net earnings and 6,000 -
+  #   1,123 = 4,877 of the loan: 27,116.60, £521.47 a week: band 2, 75% of
+  #   1,800. Net earnings alone, £427.68 a week, would be in band 1, 100%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 26_000
+        student_loan_counted_for_benefits: 6_000
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 0
+    council_tax_reduction_universal_credit_award: false
+    council_tax_reduction_applicable_income: 22_239.60
+    oxford_council_tax_reduction_student_income: [4_877, 0, 0]
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts a student's grant under the 2025-26 scheme
+  # The parent earns £29,500 and has children aged 3 and 5. Income tax 3,386
+  # and National Insurance 1,354.40 leave 24,759.60.
+  # - Universal Credit in 2025-26: (400.14 + 2 x 292.81) x 12 = 11,829.12 less
+  #   55% x (24,759.60 - 684 x 12) = 9,103.38: 2,725.74. DWP counts 2,600 - 990
+  #   = 1,610 of the grant: 1,115.74.
+  # - Oxford City Council counts 1,907 of the grant and Child Benefit of (26.05
+  #   + 17.25) x 52 = 2,251.60.
+  # Appendix 3 income: 24,759.60 + 1,115.74 + 1,907 + 2,251.60 = 30,033.94,
+  # £577.58 a week: 50% under the 2025-26 bands. With no student income in
+  # either it would be 29,736.94, £571.86 a week, 75%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 29_500
+        student_grant_counted_for_benefits: 2_600
+      child1:
+        age: 3
+      child2:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 1_115.74
+    oxford_council_tax_reduction_student_income: [1_907, 0, 0]
+    oxford_council_tax_reduction_universal_credit_income: 30_033.94
+    oxford_council_tax_reduction: 900
+
+- name: With Appendix 3 off Oxford counts a student's grant beside the award
+  # Model reform, not current law: the route the model keeps before April 2025,
+  # which counts net earnings and the award but not Child Benefit. The parent
+  # earns £25,000 and has children aged 3 and 5. Income tax 2,486 and National
+  # Insurance 994.40 leave 21,519.60.
+  # - Universal Credit: 11,829.12 less 55% x (21,519.60 - 8,208) = 7,321.38:
+  #   4,507.74. Less 1,610 of the grant: 2,897.74.
+  # - Income: 21,519.60 + 2,897.74 + 1,907 = 26,324.34, £506.24 a week: 75%
+  #   under the 2025-26 bands. Without the grant in this income it would be
+  #   £469.56 a week, 100%, because the grant lowers the award.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      student:
+        age: 35
+        employment_income: 25_000
+        student_grant_counted_for_benefits: 2_600
+      child1:
+        age: 3
+      child2:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 2_897.74
+    council_tax_reduction_applicable_income: 24_417.34
+    oxford_council_tax_reduction_student_income: [1_907, 0, 0]
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford deducts books and travel from the loan, not from the grant beside it
+  # 5,000 - 1,123 + 900 = 4,777. Taking £693 off the grant as well would give
+  # 4,084 or less.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_loan_counted_for_benefits: 5_000
+        student_grant_counted_for_benefits: 900
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    oxford_council_tax_reduction_student_income: [4_777]
+
+- name: Oxford counts nothing from a grant below its deductions
+  # £600 is less than £693.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 600
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    oxford_council_tax_reduction_student_income: [0]

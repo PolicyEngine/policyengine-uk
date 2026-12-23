@@ -26,6 +26,9 @@ description: >
   30 April: the June entry does not resolve the part-year 2014 award or date
   Northern Ireland commencement. SDA uses the existing maximum-rate proxy,
   and Carer's Allowance counts after its overlapping-benefit adjustment.
+  Student income (sub-paragraph (e)) counts after its £110 monthly
+  disregard, from inputs for the loans and grants that regulations 68 to 70
+  count.
 metadata:
   economy: false
   label: Universal Credit unearned income sources
@@ -57,6 +60,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2023/1218/article/23
     - title: S.I. 2026/246 art. 25 (from 15 March 2026 carer support payment means the carer support payment component of carer support)
       href: https://www.legislation.gov.uk/uksi/2026/246/article/25
+    - title: The Universal Credit Regulations 2013 regs. 66(1)(e) and 68 to 71 (student income)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/68
     - title: The Universal Credit Regulations 2013 reg. 72
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/72
     - title: The Universal Credit Regulations 2013 reg. 57
@@ -81,6 +86,7 @@ values:
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance
+  - uc_student_income
   2014-06-16:
   - carers_allowance
   - jsa_contrib
@@ -92,6 +98,7 @@ values:
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance
+  - uc_student_income
   - incapacity_benefit
   - sda
   2023-11-19:
@@ -106,5 +113,6 @@ values:
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance
+  - uc_student_income
   - incapacity_benefit
   - sda
