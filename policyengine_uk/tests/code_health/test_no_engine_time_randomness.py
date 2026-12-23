@@ -299,6 +299,12 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("fetch", "hash use"): 1,
     },
+    # Formula: hash of household_id (salt 0) that orders households of equal
+    # wealth, so that their deciles do not follow id order. It sets no input
+    # and is compared with no rate: it only breaks ties in a ranking.
+    "variables/household/wealth/household_wealth_decile.py": {
+        ("household_wealth_decile.formula", "draw helper call"): 1,
+    },
 }
 # One reviewed sampling tool. Simulation.subsample draws households when a
 # caller calls it, and the draw decides which households the simulation keeps

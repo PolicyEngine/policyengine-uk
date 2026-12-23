@@ -212,6 +212,11 @@ def populations(draw) -> Population:
             "region": per(len(households), st.sampled_from(REGIONS)),
         },
     }
+    # At least one household has weight: household_wealth_decile cannot rank a
+    # population that has none.
+    weights = by_entity["household"]["household_weight"]
+    if not any(weights):
+        weights[0] = 1
     index = {"person": [], "benunit": [], "household": []}
     for household, benunits in enumerate(households):
         for size in benunits:
@@ -1507,6 +1512,26 @@ TWINS = Population(
         "region": np.array(["LONDON", "LONDON"]),
     },
 )
+# Two people who live alone, the first in a household with no weight. No one of
+# the first person's age and sex has weight, so their place in their year of
+# age is their own draw, which reads their identifier. A person alone in a group
+# with weight goes to the middle of the year whatever their identifier. The
+# second household has weight so that household_wealth_decile can rank the two.
+ONE_WITHOUT_WEIGHT = Population(
+    person_ids=np.array([1, 2]),
+    groups={"benunit": np.array([1, 2]), "household": np.array([1, 2])},
+    values={
+        "age": np.array([0, 1]),
+        "hours_worked": np.array([0, 0]),
+        "gender": np.array(["MALE", "MALE"]),
+        "is_disabled_for_benefits": np.array([False, False]),
+        "benunit_reported_capital": np.array([0, 0]),
+        "would_claim_uc": np.array([False, False]),
+        "council_tax": np.array([0, 0]),
+        "household_weight": np.array([0, 1]),
+        "region": np.array(["LONDON", "LONDON"]),
+    },
+)
 
 
 @ROUND_TRIP_SETTINGS
@@ -1516,9 +1541,14 @@ TWINS = Population(
     input_years=st.sets(st.sampled_from(YEARS_AROUND), min_size=1, max_size=2),
     weight=st.sampled_from([1, 1_000_000]),
 )
-# The smallest example of the identifiers differing: one person's draw for
-# their place in their year of age, in a year before the data.
-@example(population=ONE_PERSON, id_columns="both", input_years={YEAR - 3}, weight=1)
+# A small example of the identifiers differing: the draw of a person with no
+# weight for their place in their year of age, in a year before the data.
+@example(
+    population=ONE_WITHOUT_WEIGHT,
+    id_columns="both",
+    input_years={YEAR - 3},
+    weight=1,
+)
 @example(population=TWINS, id_columns="own", input_years={YEAR - 1}, weight=1_000_000)
 @example(
     population=Population(

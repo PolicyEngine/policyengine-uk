@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
+from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.variables.household.wealth.household_wealth_decile import (
-    _fixed_hash,
     household_wealth_decile,
 )
 
@@ -16,7 +16,7 @@ def ids_in_hash_order(count):
     expected deciles row by row.
     """
     ids = np.arange(count * 20)
-    return ids[np.argsort(_fixed_hash(ids))][:count]
+    return ids[np.argsort(splitmix64_uniform(ids, salt=0))][:count]
 
 
 class FakeHousehold:
@@ -79,19 +79,17 @@ def test_person_weighted_wealth_ranks(wealth, weights, sizes, expected):
         np.testing.assert_array_equal(household.values["total_wealth"], wealth)
 
 
-def test_zero_total_weight_counts_each_person_equally():
-    # With no weight at all, the ranking falls back to one per person, so
-    # a household of four people takes four tenths of an eight-person frame.
-    household = FakeHousehold([0, 5, 10], [0, 0, 0], [2, 2, 4])
+def test_zero_total_weight_still_raises():
+    household = FakeHousehold([0, 0], [0, 0], [1, 1])
 
-    result = household_wealth_decile.formula(household, 2026, None)
-
-    np.testing.assert_array_equal(result, [3, 5, 10])
+    with pytest.raises(ZeroDivisionError, match="zero total weight"):
+        household_wealth_decile.formula(household, 2026, None)
 
 
 def test_tied_households_keep_their_decile_when_rows_are_shuffled():
-    # Issue #2617: ties split by a fixed hash of household_id, so a
-    # dataset rebuild that reorders households moves nobody's decile.
+    # A direct call of the formula. A simulation built from data holds its
+    # households in household_id order, whatever the order of the rows. The
+    # weights are whole numbers, so their total has no rounding.
     ids = np.arange(1000, 1050) * 7
     wealth = [0] * 15 + list(range(1, 36))
     household = FakeHousehold(wealth, [1] * 50, [1] * 50, ids)
@@ -108,8 +106,9 @@ def test_tied_households_keep_their_decile_when_rows_are_shuffled():
 
 
 def test_tie_order_does_not_follow_household_id_order():
-    # Row order and household_id order agree here, so a rule that
-    # follows either one would put the lowest ids in decile 1.
+    # Issue #2617. Row order and household_id order agree here, as they do in
+    # a simulation built from data, so a rule that follows either one would
+    # put the lowest ids in decile 1.
     ids = np.arange(20)
     household = FakeHousehold([0] * 20, [1] * 20, [1] * 20, ids)
 
