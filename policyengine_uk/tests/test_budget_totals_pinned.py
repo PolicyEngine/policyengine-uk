@@ -35,7 +35,7 @@ From policyengine-core 3.49.27, core adds the float32 terms of an ADD or
 annual total in a float64 running total and rounds once to float32. That
 moved 38 of these values, in 31 households' totals, by one or two units in
 float32's last place, so EXPECTED holds the values computed with core
-3.49.38.
+3.49.46.
 """
 
 import pytest
