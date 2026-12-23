@@ -2,7 +2,13 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
+from policyengine_core.holders.helpers import PERIOD_HANDLERS
+from policyengine_core.holders.holder import _selected_input_period
 from policyengine_core.periods import key_period_size, period as period_
+from policyengine_core.simulations._builder_mixed_inputs import (
+    _positions_by_periods,
+    _rows_by_period,
+)
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
@@ -151,34 +157,132 @@ def record_split_omissions(person, situation, builder):
 
         # Core's finalize_variables_init sorts the buffered periods with
         # key_period_size: by unit, then by the size as text.
-        # A year replaces its own array, including any explicit zeros.
         holder = person.get_holder(name)
-        stores = {}
-        periods = map(period_, builder.input_buffer[name])
-        for when in sorted(periods, key=key_period_size):
-            rows = supplied[str(when)]
-            if when.unit == "year":
-                stores[holder._storage_period(when)] = rows
-                continue
-            # set_input_dispatch_by_period fills only empty years and
-            # carries an existing year's array forward into later gaps.
-            start = when.start
-            end = start.offset(when.size, when.unit)
-            while start < end:
-                annual = holder._storage_period(start.period("year"))
-                rows = stores.setdefault(annual, rows)
-                start = start.offset(1, "year")
-
-        # Each axis cell repeats the prototype in row order. Core's expanded
-        # IDs can collide, for example p in cell 10 and p1 in cell 0.
+        periods = sorted(map(period_, builder.input_buffer[name]), key=key_period_size)
+        own = _rows_set_by_group(person, holder, builder, periods)
         omitted = {}
-        for when, rows in stores.items():
-            if len(rows) < len(people):
-                missing = np.ones(len(people), dtype=bool)
-                missing[list(rows)] = False
-                omitted["default", when] = np.tile(missing, person.count // len(people))
+        if own is not None:
+            for when, rows in own.items():
+                if not rows.all():
+                    omitted["default", when] = ~rows
+        else:
+            # Each axis cell repeats the prototype in row order. Core's
+            # expanded IDs can collide, for example p in cell 10 and p1 in
+            # cell 0.
+            for when, rows in _stored_rows(holder, periods, supplied).items():
+                if len(rows) < len(people):
+                    missing = np.ones(len(people), dtype=bool)
+                    missing[list(rows)] = False
+                    omitted["default", when] = np.tile(
+                        missing, person.count // len(people)
+                    )
         if omitted:
             holder._split_omissions = omitted
+
+
+def _stored_rows(holder, periods, supplied):
+    """The rows each stored year holds, where Core sets every row together.
+
+    A year replaces its own array, including any explicit zeros.
+    """
+    stores = {}
+    for when in periods:
+        rows = supplied[str(when)]
+        if when.unit == "year":
+            stores[holder._storage_period(when)] = rows
+            continue
+        # set_input_dispatch_by_period fills only empty years and
+        # carries an existing year's array forward into later gaps.
+        start = when.start
+        end = start.offset(when.size, when.unit)
+        while start < end:
+            annual = holder._storage_period(start.period("year"))
+            rows = stores.setdefault(annual, rows)
+            start = start.offset(1, "year")
+    return stores
+
+
+def _rows_set_by_group(person, holder, builder, periods):
+    """The rows that hold a value of their own in each stored year, where
+    people gave the variable for different periods.
+
+    From policyengine-core 3.49.44 (policyengine-core#875), Core sets each
+    group of people who gave the same periods as if the group were alone, and
+    takes only the group's rows from what that stored. Returns None where
+    Core sets every row together instead: everyone gave the same periods,
+    only whole years, or Core has no note of who gave each value (an axis
+    along the variable, for example), or the variable is neutralized.
+    """
+    variable = holder.variable
+    if holder.simulation is None or variable.is_neutralized:
+        return None
+    if all(
+        (when.unit, when.size) == (variable.definition_period, 1) for when in periods
+    ):
+        return None
+    stride = builder.entity_counts.get(person.entity.plural, person.count)
+    rows = _rows_by_period(builder, variable, stride)
+    if not rows:
+        return None
+    own = {}
+    for keys, positions in _positions_by_periods(rows, person.count, stride).items():
+        given = [
+            when
+            for when in periods
+            if str(when) in keys
+            and (variable.end is None or when.start.date <= variable.end)
+        ]
+        # Only which years the group's inputs store matters here.
+        no_rows = {str(when): set() for when in given}
+        for when in _stored_rows(holder, given, no_rows):
+            stored = own.setdefault(when, np.zeros(person.count, dtype=bool))
+            stored[positions] = True
+    return _hold_earlier_rows(holder, periods, own)
+
+
+def _hold_earlier_rows(holder, periods, own):
+    """Add the rows whose earlier value Core keeps where a longer input that
+    others gave fills their other months.
+
+    Core's _hold_earlier_values does this where inputs carry over or are
+    uprated. A row holds its own value there only if it held one in the
+    earlier period.
+    """
+    variable = holder.variable
+    if variable.set_input is not None and variable.set_input not in PERIOD_HANDLERS:
+        return own
+    carries = (
+        holder.simulation.tax_benefit_system.auto_carry_over_input_variables
+        and variable.calculate_output is None
+    )
+    if variable.uprating is None and not carries:
+        return own
+    settled = {}
+    for given in periods:  # Shortest first, the order Core sets them in.
+        if variable.end is not None and given.start.date > variable.end:
+            continue
+        spread = (
+            variable.set_input is not None and given.unit != variable.definition_period
+        )
+        covered = _selected_input_period(variable, given) if spread else given
+        inside = [
+            when
+            for when in {*own, *settled}
+            if when == covered or (spread and covered.contains(when))
+        ]
+        source = None
+        # Where two start together, the one that ends last carries over.
+        for when in sorted(
+            inside, key=lambda one: (one.start, one not in settled, one.size)
+        ):
+            if when in settled:
+                source = when
+                continue
+            rows = own[when].copy()
+            if source is not None:
+                rows |= ~own[when] & settled[source]
+            settled[when] = rows
+    return {when: settled.get(when, rows) for when, rows in own.items()}
 
 
 def split_amount_rows(person, name, period, value):
