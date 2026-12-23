@@ -81,10 +81,14 @@ from policyengine_uk.model_api import (
 from policyengine_uk.tests.test_housing_benefit_accommodation_dates import (
     situation as housing_benefit_situation,
 )
+from policyengine_uk.tests.test_state_pension_components import (
+    situation as state_pension_situation,
+)
 from policyengine_uk.utils.aggregate_impact.guard import _same_array
 from policyengine_uk.utils.dependencies import (
     calculate_dependency_contribution_change,
     calculate_dependency_contributions,
+    calculate_with_dependency_zeroed,
     calculation_again,
     create_waterfall_change_chart,
     create_waterfall_chart,
@@ -95,8 +99,10 @@ from policyengine_uk.utils.dependencies import (
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.labour_supply_responses import response_source
 from policyengine_uk.utils.measurement_branches import BEHAVIOURAL_RESPONSES
+from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
 from policyengine_uk.utils.supplied_inputs import (
     CalculatedValue,
+    is_supplied_input,
     record_model_value,
     same_array,
     stored_as_input,
@@ -2836,3 +2842,151 @@ def test_housing_benefit_reads_its_applicable_income_as_calculated():
     assert supplied.calculate("housing_benefit_entitlement", year)[0] == pytest.approx(
         10_400
     )
+
+
+class core_asks_about_double(CoreVariable):
+    label = "Core asks about double"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        double = person("core_double", period)
+        supplied = is_supplied_input(person, "core_double", period, double)
+        return person("core_leaf", period) + 100 * supplied
+
+
+def test_a_variable_no_registry_lists_stays_calculated():
+    # is_supplied_input answers for every variable, not only those in
+    # SUPPLIED_INPUT_VARIABLES. The simulation calculated core_double, so the
+    # target is core_leaf's 10. The zero in its place counts as calculated
+    # too: as a supplied value it would add 100.
+    sim = core_toy_simulation(core_leaf, core_double, core_asks_about_double)
+    assert sim.calculate("core_asks_about_double", 2026) == 10
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(
+        sim, "core_asks_about_double", 2026
+    )
+
+    assert contributions.to_dict() == {"core_leaf": 10, "core_double": 0}
+    assert_unchanged(sim, before)
+
+
+class toy_given(Variable):
+    label = "Toy given"
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+
+
+class toy_fifth(Variable):
+    label = "Toy fifth"
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+
+    def formula(person, period, parameters):
+        return person("toy_given", period) / 5
+
+
+class toy_kept(Variable):
+    label = "Toy kept"
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+
+    def formula(person, period, parameters):
+        return person("toy_given", period) - person("toy_fifth", period)
+
+
+class add_toy_given(Reform):
+    def apply(self):
+        for variable in [toy_given, toy_fifth, toy_kept]:
+            self.add_variable(variable)
+
+
+def test_zeroing_an_input_holds_what_was_calculated_from_it():
+    # toy_given is an input of 1,000, toy_fifth a fifth of it (200) and
+    # toy_kept the rest (800). Zeroing toy_given with toy_fifth held gives
+    # 0 - 200, so toy_given contributes 800 - (-200) = 1,000. Zeroing
+    # toy_fifth gives 1,000, so it contributes 800 - 1,000 = -200. Deleting an
+    # input asks the next calculation to drop every calculated value: if the
+    # branch did that, toy_fifth would fall to zero and toy_given would
+    # contribute 800.
+    sim = Simulation(
+        situation=make_situation(2026, [(40, 0.0, 0.0)], []),
+        reform=add_toy_given,
+        trace=True,
+    )
+    sim.set_input("toy_given", 2026, [1_000.0])
+    assert sim.calculate("toy_kept", 2026) == pytest.approx([800])
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(sim, "toy_kept", 2026)
+
+    assert contributions.to_dict() == pytest.approx(
+        {"toy_given": 1_000, "toy_fifth": -200}
+    )
+    assert_unchanged(sim, before)
+
+
+def test_a_supplied_state_pension_split_still_applies_with_a_component_zeroed():
+    # A basic State Pension of £100 a week, £5,200 a year, supplied as all
+    # add-on: basic is nil and additional is £5,200. Where a supplied split
+    # applies, the overlap instead takes the report up to the full basic rate
+    # (£169.50 a week in 2024-25) as basic, so the whole £5,200 overlaps. The
+    # split applies only while the model calculates the components. Zeroing
+    # basic, already nil, changes neither that nor the overlap. If the zero
+    # counted as an input, the split would not apply, all £5,200 would be
+    # additional pension, and nothing would overlap.
+    year = 2024
+    situation = state_pension_situation(70, "BASIC", 100, year)
+    situation["people"]["person"].update(
+        {
+            "state_pension_flat_share": {year: 0},
+            "state_pension_addon_weekly_base": {year: 100},
+            "state_pension_split_type": {year: "BASIC"},
+        }
+    )
+    sim = Simulation(situation=situation, trace=True)
+    target = "overlapping_state_pension"
+    assert sim.calculate(target, year) == pytest.approx([5_200])
+    assert sim.calculate("basic_state_pension", year).tolist() == [0]
+    assert sim.calculate("additional_state_pension", year) == pytest.approx([5_200])
+    before = snapshot(sim)
+
+    zeroed = calculate_with_dependency_zeroed(sim, target, "basic_state_pension", year)
+
+    assert zeroed == pytest.approx([5_200])
+    assert_unchanged(sim, before)
+
+
+def test_zeroing_a_report_can_stop_a_supplied_state_pension_split_applying():
+    # The same pension: £100 a week supplied as all add-on, so additional is
+    # 100 x 52 = £5,200. With the report zero, a £100 add-on no longer adds up
+    # to it, so the split stops applying, with a warning. The model then splits
+    # the report at the full rate, and a nil report has nothing above that. The
+    # simulation recorded that the split applied. A recalculation that kept
+    # that record would raise RuntimeError.
+    year = 2024
+    situation = state_pension_situation(70, "BASIC", 100, year)
+    situation["people"]["person"].update(
+        {
+            "state_pension_flat_share": {year: 0},
+            "state_pension_addon_weekly_base": {year: 100},
+            "state_pension_split_type": {year: "BASIC"},
+        }
+    )
+    sim = Simulation(situation=situation, trace=True)
+    target = "additional_state_pension"
+    assert sim.calculate(target, year) == pytest.approx([5_200])
+    before = snapshot(sim)
+
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="1 split that does not"):
+        zeroed = calculate_with_dependency_zeroed(
+            sim, target, "state_pension_reported_excluding_age_addition", year
+        )
+
+    assert zeroed.tolist() == [0]
+    assert_unchanged(sim, before)

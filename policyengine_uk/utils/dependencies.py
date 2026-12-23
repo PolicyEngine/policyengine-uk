@@ -7,11 +7,10 @@ from policyengine_core.enums import EnumArray
 from policyengine_core.variables import QuantityType
 from policyengine_uk.system import system
 from policyengine_uk.utils.supplied_inputs import (
-    SUPPLIED_INPUT_VARIABLES,
+    _stored_as_input,
+    _supplied_value,
     record_model_value,
     same_array,
-    stored_as_input,
-    supplied_input,
 )
 import plotly.express as px
 import pandas as pd
@@ -373,21 +372,39 @@ def unused_branch_name(sim, base_name="dependency-contribution"):
     return name
 
 
+def delete_and_hold_the_rest(branch, variable_name, period):
+    # Deletes values from a branch of the helper, which must keep every other
+    # value it holds. Simulation.delete_arrays can ask the next calculation to
+    # drop every calculated value first (_external_input_change_pending), as
+    # after it deletes an input. The branch would then calculate the other
+    # reads again with the dependency zero. A refresh the simulation already
+    # needed stays asked for. A plain policyengine-core simulation asks for
+    # none.
+    pending = getattr(branch, "_external_input_change_pending", None)
+    branch.delete_arrays(variable_name, period)
+    if pending is not None:
+        branch._external_input_change_pending = pending
+
+
 @contextmanager
 def branch_without(sim, variable_name, period, trace=False):
     # A new branch of sim that holds no value of variable_name over period or
     # the definition periods that make it up or contain it, and so calculates
     # it again: a yearly variable over a month divides whatever the branch
     # holds for the year. The branch has a tax-benefit system of its own and,
-    # with trace, a tracer of its own. Removes it from sim.branches on exit.
+    # with trace, a tracer of its own. It starts with no record of whether a
+    # supplied State Pension split applied (_state_pension_split_decisions,
+    # utils/state_pension.py): a zeroed dependency can change that, and the
+    # record would raise. Removes the branch from sim.branches on exit.
     variable = sim.tax_benefit_system.variables[variable_name]
     branch_name = unused_branch_name(sim)
     branch = sim.get_branch(branch_name, clone_system=True)
     try:
         # Setting trace gives the branch a new tracer, whichever the value.
         branch.trace = trace
+        branch.__dict__.pop("_state_pension_split_decisions", None)
         for deleted in [period, *definition_periods(variable, [period])]:
-            branch.delete_arrays(variable_name, deleted)
+            delete_and_hold_the_rest(branch, variable_name, deleted)
         yield branch
     finally:
         sim.branches.pop(branch_name, None)
@@ -454,21 +471,19 @@ def how_held(sim, on, name, period, value):
     # How the simulation held value, the value of name over period read on
     # branch on (None for sim's branch and its ancestors), as the helpers in
     # utils/supplied_inputs.py tell it: "supplied", "model" (the model's own,
-    # set_model_value) or "calculated". None for a variable those helpers do
-    # not answer for. A branch the recalculation makes in place of one sim
-    # no longer holds (a formula drops its branches) holds sim's value, and
-    # value is sim's if it is the one sim holds. A value sim does not hold
-    # counts as calculated.
-    if name not in SUPPLIED_INPUT_VARIABLES:
-        return None
+    # set_model_value) or "calculated". It answers for every variable, as
+    # is_supplied_input does. A branch the recalculation makes in place of
+    # one sim no longer holds (a formula drops its branches) holds sim's
+    # value, and value is sim's if it is the one sim holds. A value sim does
+    # not hold counts as calculated.
     source = sim.branches.get(on, sim) if on is not None else sim
     holds = source.get_holder(name).get_array(period, source.branch_name)
     if holds is None or not same_values(holds, value):
         return "calculated"
     population = source.get_variable_population(name)
-    if supplied_input(population, name, period) is not None:
+    if _supplied_value(population, name, period) is not None:
         return "supplied"
-    if stored_as_input(population, name, period):
+    if _stored_as_input(population, name, period):
         return "model"
     return "calculated"
 
@@ -505,11 +520,12 @@ def calculate_with_dependency_zeroed(
     reads it: the value variable_name read there, from the trace (or from
     the branch of sim with that name).
 
-    A formula that asks supplied_input or stored_as_input
-    (utils/supplied_inputs.py) about a value it reads gets the answer it got
-    in sim: the function records each value it stores that sim calculated,
-    the zeros included, as a model value that stands for a calculation, and
-    each value the model set (set_model_value) as a model value.
+    A formula that asks supplied_input, is_supplied_input, stored_as_input or
+    reads_nonderived_value (utils/supplied_inputs.py) about a value it reads
+    gets the answer it got in sim: the function records each value it stores
+    that sim calculated, the zeros included, as a model value that stands for
+    a calculation, and each value the model set (set_model_value) as a model
+    value.
 
     Raises ValueError, before making the branch, if variable_name read on a
     branch of a subset of households (utils/household_subset.py): the
@@ -550,7 +566,7 @@ def calculate_with_dependency_zeroed(
     with branch_without(sim, variable_name, period) as branch:
         for name, on, deleted in deletions:
             if on is None:
-                branch.delete_arrays(name, deleted)
+                delete_and_hold_the_rest(branch, name, deleted)
             else:
                 branch.get_holder(name).delete_arrays(deleted, on)
         for name, held, value, on, status in inputs:
@@ -652,6 +668,9 @@ def calculate_dependency_contributions(
       date_of_birth, gets an age of zero with the date of birth the real age
       gave, and birth_instant (utils/dates.py) rejects them. LHA_category has
       no category for no bedrooms.
+      In a simulation built from a dataset, a stored draw
+      (utils/stored_draws.py) carried over from an earlier year refuses a zero
+      in its place, because no one supplied it.
     - A formula can read a stored value with no calculation, through
       supplied_input or a holder, and the trace shows no such read. That value
       gets no contribution, and the function doesn't hold it. net_income adds
