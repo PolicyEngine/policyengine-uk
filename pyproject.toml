@@ -24,9 +24,10 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    # 3.49.19 to 3.49.21 drop true-or-false inputs on a family or household
-    # given without members; 3.49.22 keeps them (PolicyEngine/policyengine-core#829).
-    "policyengine-core>=3.49.22",
+    # utils/state_pension.py calls functions that 3.49.44 added. It also needs
+    # 3.49.43's fix: earlier versions back to 3.49.26 refuse a reform that closes
+    # a tax band.
+    "policyengine-core>=3.49.44",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",
@@ -59,8 +60,8 @@ path = "hatch_build.py"
 
 [project.optional-dependencies]
 dev = [
-    # pytest and wheel are brought in transitively by policyengine-core's
-    # runtime dependencies, so they're not repeated here. coverage,
+    # pytest is brought in transitively by policyengine-core's
+    # runtime dependencies, so it's not repeated here. coverage,
     # pytest-cov, ruff and towncrier live in core's dev extras, which pip
     # does NOT install transitively when installing policyengine-uk[dev],
     # so they must be listed explicitly here.

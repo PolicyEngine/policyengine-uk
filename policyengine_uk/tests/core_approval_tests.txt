@@ -8,3 +8,4 @@ test_input_records.py
 code_health/test_stored_draw_reads.py
 test_memberless_group_flags.py
 test_uc_first_reclaim.py
+test_state_pension_split_periods.py
