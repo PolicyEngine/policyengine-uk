@@ -18,11 +18,9 @@ Invariants, for any generated population of households:
 4. Non-dependants: nobody in a family liable for rent is a non-dependant; at
    most one family per household counts the household's non-dependants for
    Universal Credit, it is liable for the household's rent, and only it has
-   Universal Credit deductions; Housing Benefit deductions over the families
-   liable for the rent sum to the household's non-dependant deductions (one
-   per couple, the higher: HB Regs 2006 reg 74(3)) times the share of the
-   rent borne by families whose claimant or partner is not exempt (reg
-   74(6)), and never exceed the sum of individual deductions, with a sharer
+   Universal Credit deductions. Each non-exempt family bears its rounded
+   rent share of each Housing Benefit deduction (one per couple, the higher,
+   HB Regs 2006 reg 74(3), (5) and (6)), with a sharer
    never a non-dependant, even where the rent is nil (reg 3(2)(d)); a
    boarder's or lodger's family has no Universal Credit or Housing Benefit
    deductions; no sharer, boarder or lodger is a Council Tax Reduction
@@ -58,6 +56,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as make_period
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import shared_hb_deductions
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -309,22 +308,24 @@ def test_non_dependants(population):
     )
     hb_total = sim.map_result(hb_individual, "person", "household")
     assert hb_total.max() > 0
-    # The council deducts once for each non-dependant couple, the higher amount
-    # (HB Regs 2006 reg 74(3)), and once for each other member. The pool is
-    # apportioned over the families liable for the rent, and none falls on a
-    # family whose claimant or partner is exempt (reg 74(6)).
+    # Keep one deduction per couple and split each amount before adding.
     families = sim.populations["benunit"]
     couple = calc(sim, "is_claimant_or_partner").astype(bool)
-    family_amount = families.max(hb_individual * couple) + families.sum(
-        hb_individual * ~couple
-    )
-    pool = per_household(sim, family_amount)
+    higher = families.max(hb_individual * couple)
+    counted = families.project(higher) * calc(sim, "is_benunit_head")
+    counted += hb_individual * ~couple
     exempt = calc(sim, "housing_benefit_non_dep_deductions_claimant_exempt").astype(
         bool
     )
-    borne = per_household(sim, calc(sim, "share_of_household_rent") * ~exempt)
-    assert np.allclose(per_household(sim, hb), pool * borne, rtol=1e-5, atol=0.01)
-    assert np.all(per_household(sim, hb) <= hb_total + 0.01)
+    shares = calc(sim, "share_of_household_rent")
+    expected = shared_hb_deductions(sim, counted, shares)
+    assert np.allclose(hb, expected * ~exempt, rtol=1e-5, atol=0.01)
+    # Rounding adds at most half a penny a week to each family's part of each
+    # deduction, so the total stays within 26p a year for each of them.
+    parts = per_household(sim, hb > 0) * per_household(
+        sim, families.sum(hb_individual > 0)
+    )
+    assert np.all(per_household(sim, hb) <= hb_total + 0.26 * parts + 0.01)
     assert np.all(hb[payer] == 0)
     assert np.all(uc[payer] == 0)
     # Council Tax Reduction: sharers, boarders and lodgers are not
@@ -446,7 +447,10 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
     head_claims = per_household(sim, claims_uc) > 0
     assert np.allclose(head_deductions[head_claims], outside[head_claims], atol=0.01)
     # Bedrooms: what the head's family would have alone, plus one for each
-    # person aged 16 or over outside it.
+    # person aged 16 or over outside it. Non-dependants' children under 16
+    # share rooms with the head's own children (UC Sch 4 para 10(1)(d)-(f));
+    # test_lha_bedroom_young_people_properties.py counts those, so this check
+    # covers households with no child outside the head's family.
     alone = [dict(house, others=[]) for house in population]
     alone_situation, _ = build(alone)
     alone_sim = Simulation(situation=alone_situation)
@@ -455,10 +459,14 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
     adults_outside = sim.map_result(
         aged_16_or_over & ~person_head_family, "person", "household"
     )
+    children_outside = sim.map_result(
+        ~aged_16_or_over & ~person_head_family, "person", "household"
+    )
+    checked = head_claims & (children_outside == 0)
     head_bedrooms = per_household(sim, calc(sim, "LHA_allowed_bedrooms") * head)
     assert np.allclose(
-        head_bedrooms[head_claims],
-        (bedrooms_alone + adults_outside)[head_claims],
+        head_bedrooms[checked],
+        (bedrooms_alone + adults_outside)[checked],
     )
     # Council Tax Reduction: one claim, the household head's family's, on its
     # own scheme; every family's reduction is simulated or reported as that

@@ -321,3 +321,102 @@
     carers_allowance_earnings: 10_518.20
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance_pre_overlap: 86.45 * 52
+
+- name: Case 21, Welsh and English carers both exceed £204 a week at current rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: [WALES, ENGLAND]
+    age: [45, 45]
+    employment_income: [14_000, 14_000]
+    personal_pension_contributions: [5_970, 5_970]
+    care_hours: [40, 40]
+  output:
+    # PAYE 20% × (14,000 - 12,570) = 286. Class 1 ≈ 8% × 1,430 = 114.40.
+    # (14,000 - 286 - 114.40 - 5,970 / 2) / 52 = £204.12 after dropping fractions of a penny.
+    carers_allowance_earnings: [10_614.60, 10_614.60]
+    carers_allowance: [0, 0]
+
+- name: Case 22, higher Welsh PAYE brings the carer under £204 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: WALES
+    age: 45
+    employment_income: 14_000
+    personal_pension_contributions: 5_970
+    care_hours: 40
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    # PAYE 21% × (14,000 - 12,570) = 300.30. Class 1 ≈ 8% × 1,430 = 114.40.
+    # (14,000 - 300.30 - 114.40 - 5,970 / 2) / 52 = £203.85.
+    carers_allowance_earnings: 10_600.30
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 86.45 * 52
+
+- name: Case 23, Welsh and English traders have the same net earnings at current rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: [WALES, ENGLAND]
+    age: [45, 45]
+    self_employment_income: [20_000, 20_000]
+  output:
+    # 20,000 - (20% tax + 6% Class 4) × (20,000 - 12,570) = 18,068.20.
+    carers_allowance_earnings: [18_068.20, 18_068.20]
+
+- name: Case 24, a Welsh rate change leaves reg. 14 trading tax at the UK basic rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: WALES
+    age: 45
+    self_employment_income: 20_000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    # 20% × (20,000 - 12,570) = 1,486 tax. Class 4 is 6% × 7,430 = 445.80.
+    carers_allowance_earnings: 20_000 - 1_486 - 445.80
+
+- name: Case 25, a penny a week over the 2024-25 limit ends the allowance.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    employment_income: 7_852.52
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # 7,852.52 / 52 = £151.01, against a limit of £151.
+    carers_allowance_weekly_earnings_above_limit: 0.01
+    is_gainfully_employed_for_carers_allowance: true
+    carers_allowance: 0
+
+- name: Case 26, a penny a year less is within the 2024-25 limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    employment_income: 7_852.51
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # 7,852.51 / 52 = £151.0098, which counts as £151.00 (reg. 5).
+    carers_allowance_weekly_earnings_above_limit: 0
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 81.90 * 52
+
+- name: Case 27, a trader whose net earnings end in a fraction of a penny keeps the allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    self_employment_income: 14_000.01
+    personal_pension_contributions: 6_039.38
+    care_hours: 40
+    country: ENGLAND
+  output:
+    # 14,000.01 - 26% x (14,000.01 - 12,570) - 6,039.38 / 2 = 10,608.5174 a
+    # year, or £204.0099 a week, which counts as £204.00 (reg. 5). Rounding the
+    # year's earnings to the nearest penny would make it £204.01.
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 86.45 * 52

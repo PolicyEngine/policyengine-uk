@@ -57,6 +57,9 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_earnings_upratin
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     create_economic_assumption_indices,
 )
+from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
+    add_uk_total_growth,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_energy_price_indices import (
     add_energy_price_indices,
 )
@@ -77,6 +80,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
     canonicalize_lsr_parameter_path,
 )
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
+from policyengine_uk.utils.uc_reclaim import check_reclaim_situation
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
     CALENDAR_YEAR_SERIES,
@@ -143,6 +147,7 @@ GENERATION_STEPS = (
     add_earnings_uprating,
     add_triple_lock,
     add_september_cpi_uprating,
+    add_uk_total_growth,
     create_economic_assumption_indices,
     add_energy_price_indices,
     project_state_pension_rates,
@@ -203,6 +208,7 @@ def process_parameter_tree(
     - statutory uprating inputs (September CPI, May-July earnings)
     - triple lock calculations for state pensions
     - earnings and September CPI uprating
+    - growth of the UK totals a dataset can carry (policyengine-uk#2896)
     - economic assumption indices
     - household energy price indices
     - State Pension weekly rates, projected each April from the year before
@@ -299,6 +305,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variable_parts: Dict[str, Tuple[str, ...]] = {
         award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
     }
+
+    def preprocess_situation(self, situation: dict, default_period=None) -> dict:
+        check_reclaim_situation(situation, default_period)
+        return situation
 
     def neutralize_variable(self, variable_name: str) -> None:
         super().neutralize_variable(variable_name)
@@ -463,7 +473,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         returned is never this system's own.
         """
         probe = copy.copy(self)
-        _install_parameters(probe, self.parameters.clone())
+        # Core clears both trees on replacement. Detach the shallow copy
+        # before any modifier can clear the original's dated views.
+        probe.parameters = self.parameters.clone()
         probe.apply_parameter_assignments(assignments)
         return probe.parameters
 

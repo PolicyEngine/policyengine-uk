@@ -4,12 +4,17 @@ Shared by uc_income_tax_on_earnings and uc_income_tax_on_trade, so both
 take the same slice of the same tax computation.
 """
 
-from policyengine_core.model_api import add, max_, where
+import numpy as np
+from policyengine_core.model_api import add, max_
 
 from policyengine_uk.utils.income_tax import (
-    calc_income_tax_with_gift_aid,
-    first_extended_scottish_threshold,
+    add_with_statutory_marriage_allowance,
+    calc_main_income_tax,
+    income_tax_base,
+    income_tax_base_name,
 )
+from policyengine_uk.utils.income_tax_allocation import default_order_deductions
+from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
 
 
 def earnings_tax_reductions(person, period, parameters):
@@ -19,20 +24,50 @@ def earnings_tax_reductions(person, period, parameters):
     property income first, so only the part larger than that tax counts here.
     """
     income_tax = parameters(period).gov.hmrc.income_tax
-    reductions = add(
-        person,
-        period,
-        [
-            variable
-            for variable in income_tax.step_6_tax_reductions
-            if variable != "property_finance_cost_relief"
-        ],
+    step_6 = income_tax.step_6_tax_reductions
+    property_relief = "property_finance_cost_relief"
+    earnings_reductions = [name for name in step_6 if name != property_relief]
+    reductions = add_step_6_reductions(person, period, earnings_reductions)
+    if property_relief in step_6:
+        return reductions + max_(
+            0, person(property_relief, period) - person("property_income_tax", period)
+        )
+    return reductions
+
+
+def _taxable_earnings_components(p, include_trade):
+    """Earnings included in the UC tax estimate under the current rules."""
+    components = ["taxable_employment_income", "taxable_miscellaneous_income"]
+    if include_trade:
+        components.append("taxable_self_employment_income")
+    bi = p.gov.contrib.ubi_center.basic_income.interactions
+    if bi.include_in_means_tests and bi.include_in_taxable_income:
+        components.append("basic_income")
+    exclusions = p.gov.hmrc.income_tax.earned_taxable_income_exclusions
+    return [name for name in components if name not in exclusions]
+
+
+def uc_payroll_report(person, period, parameters):
+    """Return payroll tax and the people for whom it replaces the UC estimate."""
+    reported = person("employment_income_tax_paid", period)
+    eligible = np.isfinite(reported) & (reported >= 0)
+    if not eligible.any():
+        return reported, eligible
+
+    eligible &= (
+        (person("employment_income", period) > 0)
+        | (person("statutory_sick_pay", period) > 0)
+        | (person("statutory_maternity_pay", period) > 0)
+        | (person("statutory_paternity_pay", period) > 0)
     )
-    return reductions + max_(
-        0,
-        person("property_finance_cost_relief", period)
-        - person("property_income_tax", period),
-    )
+    # Trade tax is deducted separately. Keep the estimate if it also
+    # covers other earnings that the employer's report cannot identify.
+    for component in _taxable_earnings_components(
+        parameters(period), include_trade=False
+    ):
+        if component != "taxable_employment_income":
+            eligible &= person(component, period) == 0
+    return reported, eligible
 
 
 def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
@@ -46,15 +81,16 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # Reg. 55(5)(b) deducts income tax paid by the person "in respect of
     # the employment" and reg. 57(2) step 3 income tax paid "in respect
     # of any trade". Neither says how to split a person's tax when they
-    # also have other income. Earnings are taken as the lowest slice of
-    # their non-savings income, after the allowances they actually have:
-    # savings and dividends sit above earnings and other non-savings
-    # income (as in ITA 2007 s. 16), property income above the rest of
-    # it (as in s. 16A from 2027-28), and other non-savings income
-    # (private pensions, State Pension, taxable benefits) above
-    # earnings. So tax on other income never comes off earnings. Under RTI, DWP deducts the PAYE
-    # actually taken on the job, which can include tax on a State
-    # Pension coded against it; that is not modelled.
+    # also have other income. The helper takes earnings as the lowest
+    # slice of their non-savings income, after the allowances set against
+    # non-savings income first: savings and dividends sit above earnings
+    # and other non-savings income (as in ITA 2007 s. 16), property
+    # income above the rest of it (as in s. 16A from 2027-28), and other
+    # non-savings income (private pensions, State Pension, taxable
+    # benefits) above earnings. So tax on other income never comes off
+    # earnings. Under RTI, DWP deducts the PAYE actually taken on the job,
+    # which can include tax on a State Pension coded against it; the
+    # model leaves that out.
     p = parameters(period)
     income_tax = p.gov.hmrc.income_tax
     # earned_taxable_income is net income less the incomes and
@@ -67,38 +103,56 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings_components = ["taxable_employment_income", "taxable_miscellaneous_income"]
-    if include_trade:
-        earnings_components.append("taxable_self_employment_income")
-    # Match the gross earnings in uc_individual_earned_income_before_mif.
-    bi = p.gov.contrib.ubi_center.basic_income.interactions
-    if bi.include_in_means_tests and bi.include_in_taxable_income:
-        earnings_components.append("basic_income")
-    earnings = add(
-        person,
-        period,
-        [variable for variable in earnings_components if variable not in exclusions],
-    )
-    # The income left in earned_taxable_income before allowances. The
-    # part of it above earnings is the person's other non-savings income.
-    income_in_base = person("net_income", period) - add(
-        person, period, excluded_incomes
+    earnings = add(person, period, _taxable_earnings_components(p, include_trade))
+    # The slice follows the order non-savings, savings, dividends, not the
+    # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
+    # the model follows PAYE coding, which sets the allowances against the
+    # job; moving them onto savings or dividends to lower the year's tax
+    # would otherwise raise the tax on earnings. So the earnings slice reads
+    # the old order's deductions, and more savings or dividends raise it
+    # only by taking away a Step 6 tax reduction, as when they fail a
+    # Marriage Allowance recipient on the rate test.
+    default = default_order_deductions(person, period)
+    # The income left in earned taxable income before allowances, under
+    # that order. The part of it above earnings is the person's other
+    # non-savings income. Trade loss relief comes off that other income
+    # first; net_income deducts all of it, so add back the part the order
+    # sets against savings and dividends.
+    income_in_base = (
+        income_tax_base(person, "net_income", period)
+        + default.relief_against_savings_and_dividends
+        - add_with_statutory_marriage_allowance(
+            person,
+            period,
+            [income_tax_base_name(person, name) for name in excluded_incomes],
+            "earned_taxable_income_exclusions",
+        )
     )
     other_income = max_(0, income_in_base - earnings)
-    taxable_earnings = max_(0, person("earned_taxable_income", period) - other_income)
+    # Earned taxable income under that order: the exclusions with the old
+    # order's allowances against non-savings income in place of the share's.
+    excluded = add_with_statutory_marriage_allowance(
+        person,
+        period,
+        [
+            income_tax_base_name(person, variable)
+            for variable in exclusions
+            if variable != "received_allowances_earned_income"
+        ],
+        "earned_taxable_income_exclusions",
+    )
+    if "received_allowances_earned_income" in exclusions:
+        excluded = excluded + default.earned
+    earned_taxable = max_(
+        0,
+        income_tax_base(person, "net_income", period)
+        + default.relief_against_savings_and_dividends
+        - excluded,
+    )
+    taxable_earnings = max_(0, earned_taxable - other_income)
     rates = income_tax.rates
     gross_gift = person("gift_aid_grossed_up", period)
-    tax = where(
-        person("pays_scottish_income_tax", period),
-        calc_income_tax_with_gift_aid(
-            rates.scotland.rates,
-            taxable_earnings,
-            gross_gift,
-            first_extended_scottish_threshold(rates.scotland.rates),
-            len(rates.scotland.rates.thresholds),
-        ),
-        calc_income_tax_with_gift_aid(rates.uk, taxable_earnings, gross_gift),
-    )
+    tax = calc_main_income_tax(person, period, rates, taxable_earnings, gross_gift)
     # Tax reductions (for example the married couple's allowance) come
     # off the tax on earnings first, as allowances do. So the deduction
     # never exceeds the income tax the person pays, never includes a

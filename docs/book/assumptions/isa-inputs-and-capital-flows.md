@@ -53,20 +53,26 @@ as ordinary `savings_interest_income`. An explicit observation for a later
 year takes priority and provides the starting amount for subsequent years.
 Dataset projections grow stored ISA dividends and non-cash ISA cash interest
 by nominal GDP per capita, matching the dataset rules for ordinary dividends
-and savings interest. This also applies before 2031. The non-cash interest
+and savings interest. This also applies before 2031. A dataset that declares
+the `obr_savings_income_2022_2025` rule is the exception: from 2022–23 to
+2025–26 both kinds of interest grow by the OBR's savings income forecast per
+person instead. The non-cash interest
 detail therefore follows the existing dataset interest rule, while direct
 household inputs use the ONS index above. Alignment of the interest indices
 is tracked separately in [#2638](https://github.com/PolicyEngine/policyengine-uk/pull/2638).
 The legacy and additive interest contracts retain their recorded conventions.
 
-From 6 April 2027, `isa_cash_interest_flat_rate_charge` applies the savings
-basic rate to that detail, without personal allowances or the personal
-savings allowance. The manager's final charge enters `gov_tax`,
-`household_tax` and HBAI income deductions separately from `income_tax`.
-The gross interest enters market income once. [SI 2026/1018 regulations 1
-and 15](https://www.legislation.gov.uk/uksi/2026/1018/made) establish this
-charge; [Finance Act 2026 section 5](https://www.legislation.gov.uk/ukpga/2026/11/section/5)
-sets the 2027–28 savings basic rate at 22%.
+Current law puts no tax on that detail.
+[SI 2026/1018 regulation 15](https://www.legislation.gov.uk/uksi/2026/1018/regulation/15/made)
+would have introduced a final charge on it from 6 April 2027, but
+[SI 2026/1218 regulation 12](https://www.legislation.gov.uk/uksi/2026/1218/made)
+revokes those regulations from the same day. A reform can still apply the
+charge by setting `gov.hmrc.isa.cash_interest_charge.in_effect` to true.
+`isa_cash_interest_flat_rate_charge` then applies the savings basic rate to
+the detail, without personal allowances or the personal savings allowance.
+The manager's final charge enters `gov_tax`, `household_tax` and HBAI income
+deductions separately from `income_tax`. The gross interest enters market
+income once, with or without the charge.
 
 ## Winter Fuel Payment and projections
 
@@ -109,26 +115,77 @@ changes what the total sums or stops a person balance reading its inputs. A
 household input in a situation applies only to its own year; the person
 balances carry the variable-level uprating to later years.
 
-Each means-test formula counts the claimant's and partner's cash and stocks and
-shares ISA balances in their own benefit unit, through
-`cash_isa_countable_capital` and `stocks_and_shares_isa_countable_capital` in
-its `person_sources`, and excludes a dependant's balance, a child's junior ISA
-among them. The formulas subtract a household's counted balances from `cash_isa`
-and `share_like_capital` before they allocate the remainder between benefit
-units. Where the balances sum to less than the total the model holds for the
-year, the remainder stays in the pool. Where their stored sum exceeds the total,
-the model scales them to sum to the total exactly: it rounds each proportional
-share down to a whole step of the total's float32 spacing and gives the steps
-left over, one each, to the members whose shares lost most in rounding. The pool
-then keeps nothing of that total; for totals under £268 million, each holding
-passes a capital limit only where its proportional share does; and a sole holder
-whose balance reaches the total counts exactly the total. For stocks and shares
-ISAs the model takes the smaller of `stocks_and_shares_isa` and
-`share_like_capital` as the total. Data that store only household totals hold no
-balances, so the pool keeps the whole total. The formulas count a balance only
-while the programme's `sources` lists the household source that includes it, so
-a reform that drops `cash_isa` or `share_like_capital` from `sources` drops the
-balances with it. For a Universal Credit unit that reports its capital
+Each of the six DWP capital assessments (Universal Credit, Pension Credit,
+Housing Benefit, Income Support, income-based JSA and income-related ESA) counts
+the claimant's and partner's cash and stocks and shares ISA balances in their
+own benefit unit, through `cash_isa_countable_capital` and
+`stocks_and_shares_isa_countable_capital` in its `person_sources`, and excludes
+a dependant's balance, a child's junior ISA among them. Council Tax Reduction
+uses these valuations only through its Universal Credit and Pension Credit
+routes; its own household route counts neither ISAs nor share-like capital.
+The formulas subtract a household's counted balances from `cash_isa`
+and from the part of `share_like_capital` that holds the household's stocks and
+shares ISAs before they allocate the remainder between benefit units, and value
+each balance as they value that part. The part is
+`share_like_capital_without_sale_expenses`, counted at face value, while
+`gov.dwp.share_like_capital.without_sale_expenses` lists `stocks_and_shares_isa`.
+A reform that removes it from that list moves the ISAs into
+`share_like_capital_with_sale_expenses`, so the formulas subtract the balances
+from that part and count them less 10%. Where the balances sum to less than
+the total the model holds for the year, the remainder stays in the pool. Where their
+stored sum exceeds the total, the model scales them to sum to the total exactly:
+it rounds each proportional share down to a whole step of the total's float32
+spacing and gives the steps left over, one each, to the members whose shares
+lost most in rounding. The pool then keeps nothing of that total; for totals
+under £268 million, each holding passes a capital limit only where its
+proportional share does; and a sole holder whose balance reaches the total
+counts exactly the total. For stocks and shares ISAs the model takes as the
+total the smallest of `stocks_and_shares_isa`, `share_like_capital` and the
+holdings behind the part that holds the ISAs. Behind
+`share_like_capital_without_sale_expenses` stand the listed holdings: their
+float32 sum, held between nil and `share_like_capital` where the itemised
+holdings sum to more than nil, and otherwise nil. The model bounds the
+balances by that sum rather than by the part, which it forms by subtracting
+the other part and which can round to less than `share_like_capital`'s
+float32 spacing either side of the sum, so a balance the sum covers keeps its
+whole value. Behind `share_like_capital_with_sale_expenses`, under a reform
+that moves the ISAs there, stands `share_like_capital` less the listed
+holdings, held between nil and `share_like_capital` where the itemised
+holdings sum to more than nil, and otherwise all of `share_like_capital`.
+The model computes that complement in float64, because the part itself
+rounds the listed holdings' float32 sum and then the subtraction, and could
+fall below a balance the holdings cover. For a list of two holdings each of
+these holdings rounds at most once, to float32 (for the float64 complement,
+unless one amount is more than 2^29 times another), and the parts' formulas
+stay within `share_like_capital`'s float32 spacing of them. Where none of
+`stocks_and_shares_isa`, `share_like_capital` and these holdings is missing
+(NaN), the balances hold no more than the stored part, or nil where the part
+is nil or less, except that where both stored parts equal the split the
+parts' own formulas give from `share_like_capital` and the itemised
+holdings, the model lets them hold up to that spacing more; where that split
+falls further short, the stored part bounds the balances. With all three
+present, where a direct input, or a replaced or neutralised formula of
+either part, makes either stored part differ from that split, the stored
+part bounds the balances wherever it falls short of the holdings, however
+little, so the pool never counts less than nil of a stored part of nil or
+more. A missing (NaN) stored part that holds the ISAs never replaces the
+holdings as a bound on the balances. A missing `stocks_and_shares_isa` or
+`share_like_capital` makes the overall bound missing, so finite balances of
+nil or more pass through unchanged. Inputs or replacement formulas that give the baseline
+stored split leave this bound unchanged. Negative
+holdings beside the ISAs, itemised holdings that sum to nil or less, or a
+reform can leave these holdings short of the ISAs; the balances then share
+what the holdings hold. Data that store only household totals hold no
+balances, so the pool keeps the whole total. For valuation, the assessments
+recover whole pennies from the input holdings where possible. They compute
+the baseline split and subtract the attributed balances in float64, and
+use stored amounts for an explicitly supplied or replaced split. A supplied
+split can therefore change assessable capital even when the stored parts match
+and the ISA backing bound is the same.
+The formulas count a balance only while the programme's `sources` lists the
+household source that includes it, so a reform that drops `cash_isa`, or the
+share-like part that holds the ISAs, from `sources` drops the balances with it.
+For a Universal Credit unit that reports its capital
 (`benunit_reported_capital` or `uc_reported_capital`, zero or more), the formula
 leaves the unit's claimant's and partner's ISAs in the pool and subtracts the
 report, as it does for their company holdings. A nonnegative
@@ -146,10 +203,11 @@ replaces covered components rather than adding them again.
 For example, £5,000 savings and a £3,000 ordinary cash ISA give £8,000 UC
 capital. [UC regulation 72](https://www.legislation.gov.uk/uksi/2013/376/regulation/72)
 then gives eight £4.35 monthly tariff units, or £34.80 a month. Stocks-and-shares
-ISA holdings remain within `share_like_capital`. The separate existing
-`lifetime_isa_countable_capital` valuation is unchanged. It does not gain
-transaction-level first-home or terminal-illness valuation from the new flow
-inputs.
+ISA holdings remain within `share_like_capital`, in its part without sale
+expenses, which the six DWP capital assessments count at withdrawal value. The
+separate existing `lifetime_isa_countable_capital` valuation is unchanged. It does not
+gain transaction-level first-home or terminal-illness valuation from the new
+flow inputs.
 
 Population estimates depend on the input balances, reported-capital
 overrides, benefit take-up and calibrated weights as well as the capital
@@ -234,12 +292,14 @@ Cash has had no limit of its own since 1 July 2014, so
 `gov.hmrc.isa.cash.subscription_limit` is infinite and cash counts only
 towards the annual limit.
 [SI 2026/1018 regulation 6](https://www.legislation.gov.uk/uksi/2026/1018/regulation/6/made)
-sets a £12,000 cash limit from 6 April 2027 for a person who is 64 or under
-at the end of the tax year, but Budget 2026 retains the £20,000 cash limit
-for all savers, with secondary legislation to be laid in November 2026
-([OOTLAR paragraph 2.5](https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar)).
-Current law here therefore has no cash limit, and the £12,000 is a reform
-setting. `gov.hmrc.isa.cash.full_limit_age` (65) is the age at which a cash
+would have set a £12,000 cash limit from 6 April 2027 for a person who is 64
+or under at the end of the tax year, but
+[SI 2026/1218 regulation 12](https://www.legislation.gov.uk/uksi/2026/1218/made)
+revokes it from the same day.
+[HMRC's policy note](https://www.gov.uk/government/publications/changes-to-individual-savings-account-reporting/individual-savings-account-changes-to-reporting)
+confirms that people under 65 can still put the full £20,000 into cash.
+Current law therefore has no separate limit for cash within the annual limit,
+and the £12,000 is a reform setting. `gov.hmrc.isa.cash.full_limit_age` (65) is the age at which a cash
 limit stops applying. `cash_isa_subscription_limit` reads the age at the end
 of the year (5 April) from the date of birth, so a person aged 64 on
 6 October whose 65th birthday falls on or before 5 April has the annual limit
@@ -299,8 +359,7 @@ status. Multiple transactions with different conditions require externally
 prepared qualifying amounts.
 
 Help to Buy ISA bonuses are not modelled here. Junior ISAs, Child Trust
-Funds, transfers between ISA types (including the SI 2026/1018 restrictions on
-transfers into cash ISAs) and the First Time Buyer ISA announced at Budget
+Funds, transfers between ISA types and the First Time Buyer ISA announced at Budget
 2026 for April 2029 are also outside this implementation. Population data
 without payment, withdrawal, subscription or non-cash-interest detail inputs
 retain zero for those flows; data without per-person ISA balances keeps its

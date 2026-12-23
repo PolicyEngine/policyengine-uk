@@ -134,6 +134,7 @@ totals:
       gov.contrib.abolish_council_tax:
         - council_tax
         - high_value_council_tax_surcharge
+        - scottish_high_value_council_tax
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -145,6 +146,7 @@ totals:
       gov.contrib.abolish_council_tax:
         - council_tax
         - high_value_council_tax_surcharge
+        - scottish_high_value_council_tax
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -188,6 +190,7 @@ tax_heads:
     payer: household
     totals: [gov_tax, household_tax]
     sign: nonnegative
+    zero_at_baseline: expected
   - id: lifetime_isa_withdrawal_charge
     label: Lifetime ISA withdrawal charge
     variable: lifetime_isa_withdrawal_charge
@@ -484,6 +487,18 @@ tax_heads:
     payer: household
     totals: [gov_tax, household_tax]
     sign: nonnegative
+  - id: scottish_high_value_council_tax
+    label: Scottish high-value council tax addition
+    variable: scottish_high_value_council_tax
+    entity: household
+    obr_line: Council tax
+    obr_line_note: Contributed scenario for the gross liability increase under proposed Scottish Bands I and J.
+    obr_table_3_1: PSNB-neutral receipts
+    report_group: local_taxes
+    payer: household
+    totals: [gov_tax, household_tax]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: domestic_rates
     label: Northern Ireland domestic rates
     variable: domestic_rates
@@ -556,6 +571,10 @@ tax_heads:
     variable: expected_sdlt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      Table A.5 footnote 4 puts the annual tax on enveloped dwellings in this
+      row too. The four property transaction tax heads provide partial row
+      coverage only: no head measures that tax.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -582,6 +601,10 @@ tax_heads:
     variable: expected_ltt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      The household's own purchases and leases only. Land transaction tax
+      paid by companies is not allocated to households (only SDLT has a
+      corporate head), so this head provides partial row coverage only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -599,6 +622,11 @@ tax_heads:
     variable: expected_lbtt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      The household's own purchases and leases only. Land and buildings
+      transaction tax paid by companies is not allocated to households (only
+      SDLT has a corporate head), so this head provides partial row coverage
+      only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -736,7 +764,7 @@ exclusions:
   - {variable: add_rate_earned_income_tax, kind: assessment, head: income_tax, note: "As above."}
   - {variable: tax_reported, kind: assessment, head: income_tax, note: "Tax as the survey reports it, an alternative to the modelled liability."}
   - {variable: tax_modelling, kind: assessment, head: income_tax, note: "Modelled minus reported tax."}
-  - {variable: uc_income_tax_on_earnings, kind: assessment, head: income_tax, note: "Income tax on earnings as Universal Credit deducts it; no extra payment."}
+  - {variable: uc_income_tax_on_earnings, kind: assessment, head: income_tax, note: "Annual estimate of income tax on earnings for Universal Credit. Reported payroll tax can replace the employment portion in the means test."}
   - {variable: uc_minimum_income_floor_income_tax, kind: assessment, head: income_tax, note: "Tax on the notional minimum income floor earnings."}
   - {variable: child_benefit_less_tax_charge, kind: composite, spans: [income_tax], note: "Child Benefit net of the High Income Child Benefit Charge, which income_tax already includes; never alongside gross Child Benefit and income_tax."}
   - {variable: ni_employee, kind: measure_within, head: nics_individual, note: "Class 1 employee; national_insurance adds the classes directly."}
@@ -818,10 +846,16 @@ overlap_guards:
     property: The level is only in gov_tax; the response incidence is only in household_tax.
   - id: corporate_incidence_allocations
     kind: shared_allocation_key
-    heads: [business_rates, sdlt_corporate, corporate_incident_tax_change, carbon_tax, land_value_tax]
+    heads: [business_rates, sdlt_corporate, corporate_incident_tax_change, carbon_tax, land_value_tax, employer_nics_response_capital]
     property: >-
       Each allocates a different receipt by shareholding; none reads another.
       corporate_tax_incidence sums two of them and is excluded.
+  - id: consumer_incidence_allocations
+    kind: shared_allocation_key
+    heads: [consumer_incident_tax_change, employer_nics_response_consumer]
+    property: >-
+      Each allocates a different amount by consumption_shareholding; neither
+      reads the other.
   - id: private_school_vat_level_and_change
     kind: level_and_change
     heads: [private_school_vat, private_school_vat_change]
@@ -1111,7 +1145,7 @@ spending_heads:
     zero_at_baseline: expected
   - id: healthy_start_vouchers
     label: Healthy Start vouchers
-    variable: healthy_start_vouchers
+    variable: healthy_start_vouchers_in_income
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
@@ -1292,7 +1326,7 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
-  # Paid in 2026-27 only (Budget 2026), so not zero at current law.
+  # Paid in 2026-27 only (Budget 2026 and Welsh Government), so not zero at current law.
   - id: household_energy_payment
     label: Household Energy Payment
     variable: household_energy_payment
@@ -1300,11 +1334,72 @@ spending_heads:
     report_group: cost_of_living_support
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+    reads:
+      - head: council_tax_reduction
+        route: household_energy_payment -> council_tax_reduction -> council_tax_benefit (Welsh bands E to I eligibility)
   - id: epg_subsidy
     label: Energy Price Guarantee subsidy
     variable: epg_subsidy
     entity: household
     report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: adult_disability_payment
+    label: Adult Disability Payment
+    variable: adult_disability_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: child_disability_payment
+    label: Child Disability Payment
+    variable: child_disability_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: best_start_grant
+    label: Best Start Grant
+    variable: best_start_grant
+    entity: benunit
+    report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: best_start_foods
+    label: Best Start Foods
+    variable: best_start_foods
+    entity: person
+    report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: child_winter_heating_payment
+    label: Child Winter Heating Payment
+    variable: child_winter_heating_payment
+    entity: person
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: winter_heating_payment
+    label: Winter Heating Payment
+    variable: winter_heating_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: scottish_benefit_cap_mitigation
+    label: Scottish benefit cap mitigation
+    variable: scottish_benefit_cap_mitigation
+    entity: benunit
+    report_group: hypothetical_spending
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: scottish_young_parent_top_up
+    label: Scottish young-parent Universal Credit top-up
+    variable: scottish_young_parent_top_up
+    entity: benunit
+    report_group: hypothetical_spending
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
@@ -1334,3 +1429,11 @@ spending_heads:
     sign: any
     zero_at_baseline: expected
     caseload: false
+  - id: tax_credit_covid_support_payment
+    label: Tax credit Covid-19 support payment
+    variable: tax_credit_covid_support_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected

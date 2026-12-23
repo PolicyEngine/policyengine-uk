@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from policyengine_uk.utils.single_precision import exact_amount
+
 # The tolerance for reading a stored award: values within half a penny of
 # each other are the same, and an award within half a penny of zero is none,
 # except before the Carer's Allowance couple restriction, which counts any
@@ -18,7 +20,7 @@ REPORT_CLOSED = {
 }
 
 
-def add_for_members(benunit, period, variables, members):
+def add_for_members(benunit, period, variables, members, exact=False):
     """Sum variables over the benefit-unit members a means test counts.
 
     ``members`` is a person-level boolean array. Person-level variables are
@@ -30,14 +32,18 @@ def add_for_members(benunit, period, variables, members):
     those members: pass claimant_or_partner_esa_income and
     claimant_or_partner_jsa_income, not esa_income and jsa_income, which also
     hold awards that other members claim in their own right.
+
+    With ``exact``, add in 64 bits the amounts that the stored 32-bit numbers
+    stand for, so that whole pennies add up to whole pennies.
     """
     person = benunit.members
     total = 0
     for name in variables:
-        if person.entity.get_variable(name).entity.is_person:
-            total = total + benunit.sum(person(name, period) * members)
-        else:
-            total = total + benunit(name, period)
+        of_person = person.entity.get_variable(name).entity.is_person
+        amount = (person if of_person else benunit)(name, period)
+        if exact:
+            amount = exact_amount(amount)
+        total = total + (benunit.sum(amount * members) if of_person else amount)
     return total
 
 
@@ -54,8 +60,8 @@ def has_sixteen_year_old_dependant(benunit, period):
     those dates, so the benefit cap rates, which turn on responsibility for a
     child or young person, count such a member for the year. The Housing
     Benefit cap exceptions read the model's Child Benefit qualifying young
-    person instead, which leaves out a 16-year-old in neither non-advanced
-    education nor approved training (#2287).
+    person, which counts a 16-year-old for the year too, whatever their
+    education (Child Benefit (General) Regulations 2006 reg. 4).
     """
     person = benunit.members
     age = person("age", period)
