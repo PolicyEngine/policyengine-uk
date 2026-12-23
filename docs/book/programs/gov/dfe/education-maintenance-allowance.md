@@ -5,6 +5,8 @@ assessment for Wales and Northern Ireland, and the Highland school route in
 Scotland. Other Scottish councils, college, home-education and action-plan
 routes are unsupported. The weekly financial award is `ema_weekly_award`;
 `education_maintenance_allowance` is the sole annual cash output.
+PolicyEngine reads every rate and limit at 1 September 2026, so a reform that
+starts after that date does not change this assessment.
 
 ## Assessment facts
 
