@@ -1685,3 +1685,25 @@
     housing_benefit_applied_standard_earnings_disregard: 1_040
     housing_benefit_childcare_earnings_limit: 1_460
     housing_benefit_applicable_income_childcare_element: 1_460
+
+- name: Negative childcare expenses cannot offset a sibling's costs for Housing Benefit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        employment_income: 14_000
+      child:
+        age: 4
+        childcare_expenses: -520
+      sibling:
+        age: 7
+        childcare_expenses: 1_040
+    benunits:
+      family:
+        members: [parent, child, sibling]
+        would_claim_uc: false
+  output:
+    housing_benefit_applicable_income_childcare_element: 1_040

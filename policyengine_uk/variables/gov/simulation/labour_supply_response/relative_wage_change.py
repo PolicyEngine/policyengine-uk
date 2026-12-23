@@ -11,7 +11,7 @@ class relative_wage_change(Variable):
     requires_computation_after = "employment_income_behavioral_response"
 
     def formula(person, period, parameters):
-        if person.simulation.baseline is None:
+        if not person.simulation.compares_with_current_law:
             return 0  # No reform, no change
         with measurement_branches(person, period) as (
             measurement_branch,

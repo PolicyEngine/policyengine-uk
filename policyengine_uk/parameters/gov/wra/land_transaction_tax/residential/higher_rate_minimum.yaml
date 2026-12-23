@@ -1,0 +1,9 @@
+description: Wales charges the higher residential rates when the chargeable consideration for a single-dwelling purchase meets or exceeds this minimum and the other conditions are met.
+values:
+  2018-04-01: 40_000
+metadata:
+  unit: currency-GBP
+  label: LTT minimum purchase price for higher residential rates
+  reference:
+    - title: Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 schedule 5 paragraph 3(2)(c)
+      href: https://www.legislation.gov.uk/anaw/2017/1/schedule/5/paragraph/3/2018-04-01
