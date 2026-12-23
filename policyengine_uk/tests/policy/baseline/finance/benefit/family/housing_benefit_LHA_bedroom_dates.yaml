@@ -405,3 +405,246 @@
     # (3A)(b) give two bedrooms. Belfast C pays £92.44 × 52.
     housing_benefit_LHA_category: C
     housing_benefit: 4806.88
+
+# Native placement and raw DLA inputs preserve commencement coverage.
+# These annual cases sample policy on 30 April, so 2016 is before
+# the 20 February 2017 NI commencement and 2017 is after it.
+- name: A Northern Ireland carer aged 70 with a looked-after child has one bedroom in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+      person2:
+        age: 7
+        is_looked_after_by_local_authority: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+- name: A Northern Ireland carer aged 70 with a looked-after child gets two bedrooms in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+      person2:
+        age: 7
+        is_looked_after_by_local_authority: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+- name: A Northern Ireland carer with an adoption placement has one bedroom in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 7
+        is_placed_for_adoption: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+- name: A Northern Ireland carer with an adoption placement gets two bedrooms in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 7
+        is_placed_for_adoption: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+- name: Raw DLA inputs give different child bedrooms in Northern Ireland and England in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person3:
+        age: 6
+        is_male: true
+      person4:
+        age: 40
+        is_household_head: true
+      person5:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person6:
+        age: 6
+        is_male: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        - person3
+      benunit2:
+        members:
+        - person4
+        - person5
+        - person6
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        - person3
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+      household2:
+        members:
+        - person4
+        - person5
+        - person6
+        region: SOUTH_EAST
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+  output:
+    dla_sc_middle_plus:
+    - false
+    - true
+    - false
+    - false
+    - true
+    - false
+    is_child_who_cannot_share_bedroom:
+    - false
+    - true
+    - false
+    - false
+    - true
+    - false
+    housing_benefit_LHA_cannot_share_bedrooms:
+    - 0
+    - 1
+    housing_benefit_LHA_allowed_bedrooms:
+    - 2
+    - 3
+- name: Raw DLA inputs give a Northern Ireland child an extra bedroom in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person3:
+        age: 6
+        is_male: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        - person3
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        - person3
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+  output:
+    dla_sc_middle_plus:
+    - false
+    - true
+    - false
+    is_child_who_cannot_share_bedroom:
+    - false
+    - true
+    - false
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 3
