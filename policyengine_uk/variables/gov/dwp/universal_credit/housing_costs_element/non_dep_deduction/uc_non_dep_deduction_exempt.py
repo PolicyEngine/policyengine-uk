@@ -21,7 +21,7 @@ class uc_non_dep_deduction_exempt(Variable):
         "age measure excludes children looked after by a local authority. Underlying "
         "entitlement reduced to nil by overlapping benefits does not qualify "
         "for the carer exemption. Pension Credit is awarded to a benefit unit's claimant and partner, "
-        "so another adult in the unit is not receiving it."
+        "so another adult needs their own reported award."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16",
@@ -40,9 +40,10 @@ class uc_non_dep_deduction_exempt(Variable):
             < p.child_responsibility_age_limit
         )
         return (
-            # Pension Credit is the claimant's and partner's award, not that of
-            # another adult in their benefit unit (para 16(2)(b)).
-            (
+            # Para 16(2)(b). A person's own award counts even when the
+            # survey family also contains a tenant who claims UC.
+            (person("pension_credit_reported", period) > 0)
+            | (
                 person("is_claimant_or_partner", period)
                 & person.benunit("uc_non_dep_receives_pension_credit", period)
             )

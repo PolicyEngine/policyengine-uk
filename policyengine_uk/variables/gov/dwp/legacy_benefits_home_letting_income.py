@@ -1,7 +1,77 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    in_other_non_liable_family,
+    joint_tenant_non_dependant_of_head,
+)
+from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
+    rent_shared_with_another_family,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    disallowed_householder_rent,
+    hb_excluded_householder_rent,
+)
 
 
-def home_letting_income(benunit, period, parameters, counted, pension_age):
+def pays_disregarded_rent_to_head(benunit, period, *, housing_benefit=False):
+    """Payments by the head's own non-dependants under working-age HB and CTR."""
+    person = benunit.members
+    # HB reg 3(1) and Sch 5 para 21. Where nobody shares the rent, all
+    # residence values mean the head's family.
+    residence = person.benunit("non_dependant_normally_resides_with", period)
+    lives_only_with_others = benunit.project(
+        rent_shared_with_another_family(benunit, period)
+    ) & (residence == residence.possible_values.OTHER_JOINT_OCCUPIERS)
+    if housing_benefit:
+        non_dependant = person("is_non_dependant_of_household_head", period)
+        disregarded = non_dependant & hb_excluded_householder_rent(person, period)
+    else:
+        # England's Default Scheme (SI 2012/2886 Sch para 9(3)(a), Sch 8
+        # para 25), Scotland's working-age scheme to March 2022 (SSI
+        # 2012/303 reg 3(3)(a), Sch 4 para 24) and Wales (WSI 2013/3029
+        # reg 9(3)(a), Sch 9 para 25). A relative who pays the applicant
+        # can be a CTR non-dependant even on the tenancy.
+        disregarded = (
+            in_other_non_liable_family(person, period)
+            & disallowed_householder_rent(person, period)
+        ) | joint_tenant_non_dependant_of_head(person, period)
+    return (
+        ~person.benunit("benunit_contains_household_head", period)
+        & disregarded
+        & ~lives_only_with_others
+    )
+
+
+def tax_on_disregarded_non_dependant_rent(
+    benunit, period, counted, *, tax=None, housing_benefit=False
+):
+    """Share of the scheme's rent tax attributable to disregarded receipts."""
+    person = benunit.members
+    payers = pays_disregarded_rent_to_head(
+        benunit, period, housing_benefit=housing_benefit
+    )
+    if not payers.any():
+        return benunit.empty_array()
+    paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    disregarded = person.household.sum(paid * payers)
+    receipts = person("rent_a_room_receipts", period)
+    head = person("is_resolved_household_head", period) & counted
+    # The rules do not specify how to split the tax on mixed receipts.
+    # Allocate it in proportion to gross payments, before weekly disregards.
+    fraction = np.divide(
+        disregarded,
+        receipts,
+        out=np.zeros_like(receipts),
+        where=head & (receipts > 0),
+    )
+    if tax is None:
+        # Legacy earnings deductions already include extra tax caused by pay.
+        tax = person("rent_a_room_income_tax_without_earnings", period)
+    return benunit.sum(tax * np.clip(fraction, 0, 1))
+
+
+def home_letting_income(
+    benunit, period, parameters, counted, pension_age, disregard_non_dependants=None
+):
     """Annual rent the `counted` members receive for letting part of their
     home, after the weekly disregards: the pension-age amounts where
     `pension_age` holds, else the working-age ones.
@@ -31,6 +101,8 @@ def home_letting_income(benunit, period, parameters, counted, pension_age):
     # counted members.
     head = person("is_resolved_household_head", period)
     pays_head = ~person.benunit("benunit_contains_household_head", period)
+    if disregard_non_dependants is not None:
+        pays_head = pays_head & ~disregard_non_dependants
     boarder = person("rent_paid_as_boarder", period) / WEEKS_IN_YEAR * pays_head
     lodger = person("rent_paid_as_lodger", period) / WEEKS_IN_YEAR * pays_head
     counted_board = (1 - board.excess_rate) * max_(0, boarder - board.amount)
