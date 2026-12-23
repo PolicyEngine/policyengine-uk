@@ -26,6 +26,13 @@ class PeriodSimulation:
         self.roles = roles or {year: np.ones(n, dtype=int) for year in (2025, 2027)}
         self.populations = {"benunit": SimpleNamespace(members_entity_id=np.arange(n))}
 
+    @property
+    def compares_with_current_law(self):
+        return self.baseline is not None
+
+    def current_law_simulation(self):
+        return self if self.baseline is None else self.baseline
+
     def calculate(self, name, period=None, **kwargs):
         year = period or self.default
         if name == "employment_income":

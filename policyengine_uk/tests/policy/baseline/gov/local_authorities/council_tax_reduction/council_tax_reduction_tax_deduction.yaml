@@ -920,3 +920,47 @@
     # 65,000 + 2,337.40 - 19,176.65.
     council_tax_reduction_applicable_income: 48_160.75
     council_tax_reduction_devolved_working_age: true
+
+- name: A pound of untaxed interest leaves a pensioner's supplied tax unchanged
+  # SI 2012/2885 Sch 1 paras 17(11), 17(13), 19(2)(a) and Sch 5 para 23.
+  # Ignore the £1 interest. It bears no tax, so the £350 without wages
+  # is all on counted income. Total tax is 20% × (£14,570 - £12,570)
+  # = £400. The model assigns £400 - £350 = £50 to wages. Deduct £400.
+  # After the £5 weekly disregard, income is £14,570 - £400 - £260
+  # = £13,910. The award is £2,000 - 20% × (£13,910 - £256 × 52).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    private_pension_income: 14_070
+    employment_income: 500
+    savings_interest_income: 1
+    pension_credit_income_tax_without_employment_income: 350
+    would_claim_pc: false
+    would_claim_uc: false
+    would_claim_council_tax_reduction: true
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    council_tax: 2_000
+  output:
+    council_tax_reduction_income_tax_on_other_counted_income: 350
+    council_tax_reduction_tax_deduction: 400
+    council_tax_reduction: 1_880.40
+
+- name: Deduct only the tax on excluded interest from supplied tax without earnings
+  # SI 2012/2885 Sch 1 para 17(13) and Sch 5 para 23. The pension uses
+  # £1,500 of the £5,000 starting band. After the remaining £3,500 and
+  # £1,000 savings allowance, £3,500 of interest bears £700 tax.
+  # Without the £500 wages, keep £1,050 - £700 = £350 of the supplied tax.
+  # Wages add £1,200 - £1,050 = £150. Deduct £150 + £350 = £500.
+  period: 2026
+  input:
+    age: 72
+    region: SOUTH_EAST
+    private_pension_income: 14_070
+    savings_interest_income: 8_000
+    employment_income: 500
+    pension_credit_income_tax_without_earnings: 1_050
+  output:
+    council_tax_reduction_income_tax_on_other_counted_income: 350
+    council_tax_reduction_tax_deduction: 500
