@@ -43,6 +43,21 @@ disability_or_carer:
     reference:
       - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 3 paras. 4 and 6
         href: https://www.legislation.gov.uk/ssi/2021/249/schedule/3
+uc_lcw_element_counts:
+  description: Whether the Scottish working-age Council Tax Reduction earnings disregard uses the limited capability for work or work-related activity element in the Universal Credit award.
+  values:
+    2013-04-01: false
+    2022-04-01: true
+    2022-06-20: false
+  metadata:
+    label: Scottish working-age Council Tax Reduction earnings disregard uses the Universal Credit capability element
+    unit: bool
+    period: year
+    reference:
+      - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 3 para. 4(3)(a) (1 April 2022)
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/3/paragraph/4/2022-04-01
+      - title: The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2022 regs. 1 and 3(5)(a)(ii)
+        href: https://www.legislation.gov.uk/ssi/2022/161/regulation/3/made
 additional:
   description: Additional weekly earnings disregard for applicants without Universal Credit who meet a work condition.
   values:

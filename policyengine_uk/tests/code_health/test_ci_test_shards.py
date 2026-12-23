@@ -138,7 +138,7 @@ def test_shard_does_not_depend_on_the_process(conftest):
 
 
 @PROPERTY_SETTINGS
-@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 8))
+@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 16))
 def test_shards_partition_any_collection(conftest, ids, shards):
     members = {
         shard: [nodeid for nodeid in ids if conftest.shard_of(nodeid, shards) == shard]
@@ -184,7 +184,7 @@ _durations = st.dictionaries(nodeids, st.floats(0, 3_000, allow_nan=False), max_
 
 
 @PROPERTY_SETTINGS
-@given(durations=_durations, shards=st.integers(1, 8), data=st.data())
+@given(durations=_durations, shards=st.integers(1, 16), data=st.data())
 def test_balanced_shards_bound_the_gap_by_the_longest_test(
     conftest, durations, shards, data
 ):
@@ -201,7 +201,7 @@ def test_balanced_shards_bound_the_gap_by_the_longest_test(
 
 
 @PROPERTY_SETTINGS
-@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 8))
+@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 16))
 def test_shards_partition_a_collection_with_listed_tests(conftest, ids, shards):
     listed = list(conftest.read_shard_durations())[:20]
     collection = sorted(set(ids) | set(listed))
@@ -265,7 +265,7 @@ class _CollectedTest:
 @PROPERTY_SETTINGS
 @given(
     collection=st.dictionaries(nodeids, st.booleans(), max_size=40),
-    shards=st.integers(2, 8),
+    shards=st.integers(2, 16),
 )
 def test_the_last_shard_runs_exactly_the_tests_that_need_the_dataset(
     conftest, collection, shards
@@ -1011,9 +1011,8 @@ def test_changed_code_reads_nul_separated_unquoted_paths(tmp_path, monkeypatch, 
     assert changed_code.main([str(listing)]) == 2
 
 
-def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
-    # The dispatch to policyengine.py comes after PyPI serves exactly the
-    # tested files, names the version, and can never fail the release.
+def test_the_release_tags_verified_files_without_dispatching_to_policyengine_py():
+    # Tag only after PyPI serves the tested files, without notifying another repo.
     import yaml
 
     workflow = yaml.safe_load(
@@ -1023,25 +1022,48 @@ def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
     assert publish["environment"] == "pypi"
     names = [step["name"] for step in publish["steps"]]
     confirm = names.index("Check PyPI serves exactly these files")
-    token = names.index("Generate a token for policyengine.py")
-    dispatch = names.index("Tell policyengine.py the release is on PyPI")
     tag = names.index("Tag the version commit")
-    assert confirm < token < dispatch < tag
-    # The tag step runs whatever happened to the dispatch: no condition of its
-    # own, so only the implicit success(), which continue-on-error keeps true.
+    assert confirm < tag
     assert "if" not in publish["steps"][tag]
     assert "continue-on-error" not in publish["steps"][tag]
-    for index in (token, dispatch):
-        assert publish["steps"][index]["continue-on-error"] is True
-        # A hung step must not use up the job before the tag step runs.
-        assert publish["steps"][index]["timeout-minutes"] <= 5
-    token_inputs = publish["steps"][token]["with"]
-    assert token_inputs["repositories"] == "policyengine.py"
-    assert token_inputs["permission-contents"] == "write"
-    assert publish["steps"][dispatch]["if"] == (
-        "steps.dispatch-token.outcome == 'success'"
+    for step in publish["steps"]:
+        assert "policyengine.py" not in step.get("with", {}).get("repositories", "")
+        run = step.get("run", "")
+        assert "repos/PolicyEngine/policyengine.py/dispatches" not in run
+        assert "event_type=policyengine-uk-release" not in run
+
+
+@pytest.mark.parametrize("dist_artifact", ["", "release-dist"])
+def test_configured_source_and_wheel_shards_account_for_every_node(
+    conftest, dist_artifact
+):
+    """The two configured runner budgets retain the same strict coverage audit."""
+    import yaml
+
+    workflow = yaml.safe_load(
+        (GITHUB_DIR / "workflows" / "test-suite.yaml").read_text()
     )
-    run = publish["steps"][dispatch]["run"]
-    assert "repos/PolicyEngine/policyengine.py/dispatches" in run
-    assert "event_type=policyengine-uk-release" in run
-    assert "client_payload[version]=$VERSION" in run
+    matrix = workflow["jobs"]["Python"]["strategy"]["matrix"]["shard"]
+
+    # The shared matrix is the runner set for both source and wheel; N is
+    # derived from the actual configured jobs, never a second fixed count.
+    selected = matrix
+    assert isinstance(selected, list) and selected
+    assert selected == list(range(1, len(selected) + 1))
+    collected = [f"tests/public_synthetic.py::test_case[{i}]" for i in range(200)]
+    shards = [
+        [
+            checker.Record(nodeid, "passed")
+            for nodeid in collected
+            if conftest.shard_of(nodeid, len(selected)) == number
+        ]
+        for number in selected
+    ]
+    mode = "wheel" if dist_artifact else "source"
+    assert checker.check(collected, shards, mode=mode, data="present").problems == []
+    populated = next(cases for cases in shards if cases)
+    missing = [cases for cases in shards if cases is not populated]
+    assert checker.check(collected, missing, mode=mode, data="present").problems
+    assert checker.check(
+        collected, [*shards, populated], mode=mode, data="present"
+    ).problems

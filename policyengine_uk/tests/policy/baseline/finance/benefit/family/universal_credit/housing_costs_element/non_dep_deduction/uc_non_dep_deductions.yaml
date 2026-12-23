@@ -85,6 +85,7 @@
     benunits:
       benunit_1:
         members: person_1
+        benunit_is_rent_liable: true
       benunit_2:
         members: person_2
         # A lodger or a sharer of the rent.
