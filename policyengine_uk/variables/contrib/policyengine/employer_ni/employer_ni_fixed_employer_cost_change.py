@@ -19,10 +19,37 @@ class employer_ni_fixed_employer_cost_change(Variable):
         if employee_incidence == 0:
             return 0
 
-        if person.simulation.baseline is None:
+        if not person.simulation.compares_with_current_law:
             return 0
 
-        # First, calculate baseline and reformed employer NI contributions.
+        # Compare the baseline and reformed charges first: where a reform
+        # leaves employer NI alone, no pay changes, and the only baseline
+        # value worked out is Class 1A.
+        baseline_parameters = person.simulation.current_law_system.parameters(period)
+        baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
+        r_b = baseline_class_1.employer_scale.components[1].rate
+        # The secondary threshold, or the UST/AUST where a zero rate applies.
+        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
+        p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
+
+        reform_parameters = parameters(period)
+        reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
+        r_r = reform_class_1.employer_scale.components[1].rate
+        t_r = secondary_class_1_threshold(person, period, reform_class_1)
+        p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
+
+        # Class 1A can change with the value of a benefit while the Class 1
+        # schedule stays the same. Only the people whose own Class 1A changes
+        # then respond, whoever else is in the simulation.
+        baseline_class_1a = person.current_law("ni_class_1a", period)
+        reform_class_1a = person("ni_class_1a", period)
+        charge_changes = baseline_class_1a != reform_class_1a
+        if r_b != r_r or p_b != p_r or not np.array_equal(t_b, t_r):
+            charge_changes = np.ones_like(charge_changes)
+        if not charge_changes.any():
+            return 0
+
+        # Calculate the earnings the baseline and reformed employer NI charge.
         prior_employment_income = person("employment_income_before_lsr", period)
         employment_income_behavioral_response = person(
             "employment_income_behavioral_response", period
@@ -42,9 +69,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Each schedule's salary sacrifice terms: returned pay and the
         # broad-base haircut are pay; the excess over the cap is NIC earnings
         # only, so it bears employer NI but is neither pay nor pension.
-        baseline_person = person.simulation.baseline.populations["person"]
         sacrifice_pay_b, ni_only_earnings_b = salary_sacrifice_cost_terms(
-            baseline_person, period
+            person, period, current_law=True
         )
         sacrifice_pay_r, ni_only_earnings_r = salary_sacrifice_cost_terms(
             person, period
@@ -60,45 +86,18 @@ class employer_ni_fixed_employer_cost_change(Variable):
         )
 
         # Calculate baseline employer cost
-        baseline_parameters = person.simulation.baseline.tax_benefit_system.parameters(
-            period
-        )
-
-        baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = baseline_class_1.employer_scale.components[1].rate
-        # The secondary threshold, or the UST/AUST where a zero rate applies.
-        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
-        p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
         baseline_employer_ni = r_b * max_(
             ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
         )
-        baseline_class_1a = baseline_person("ni_class_1a", period)
         c_b = ni_class_1_income + baseline_employer_ni + baseline_class_1a
 
-        # Calculate reform employer cost
-        reform_parameters = parameters(period)
-        reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
-        r_r = reform_class_1.employer_scale.components[1].rate
-        t_r = secondary_class_1_threshold(person, period, reform_class_1)
-        p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
 
-        reform_class_1a = person("ni_class_1a", period)
-
-        # A benefits-only reform can change Class 1A without changing Class 1.
-        if (
-            r_b == r_r
-            and p_b == p_r
-            and np.array_equal(t_b, t_r)
-            and np.array_equal(baseline_class_1a, reform_class_1a)
-        ):
-            return 0
-
-        # Class 1A is independent of pay. Subtract its reform liability from
-        # the baseline total cost, then solve K = x + r_r * max(x - k_r, 0)
-        # for x, the cost before secondary Class 1 contributions,
+        # Class 1A does not depend on pay. Take the reform's liability from the
+        # baseline cost, then solve K = x + r_r * max(x - k_r, 0) for x, the
+        # cost before secondary Class 1 contributions,
         # where k_r is the point at which the reformed charge starts: the
         # threshold plus exempt pension contributions, less the NIC-only
         # excess. The cost is continuous and strictly increasing in x, so
@@ -133,4 +132,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
-        return where(previous_employment_income > 0, interpolated_pay_change, 0)
+        return where(
+            charge_changes & (previous_employment_income > 0),
+            interpolated_pay_change,
+            0,
+        )

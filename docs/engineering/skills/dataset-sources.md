@@ -23,7 +23,14 @@ to disk.
 ## Remote Datasets
 
 UK directly supports `hf://` dataset URLs through the PolicyEngine Core
-Hugging Face download path. It also supports `gs://` URLs by resolving the
+Hugging Face download path. Core's `parse_hf_url` reads them as
+`hf://owner/repo/path/to/file.h5[@revision]`: the first two parts name the
+repository, and the rest, folders included, is the file's path in it. Core
+downloads from Hugging Face model repositories only, so UK refuses
+`hf://datasets/...` URLs; download such a file first and pass its local path.
+UK also refuses a URL that names no file after the repository: fewer than
+three parts, an empty path, or a path ending in `/`.
+It also supports `gs://` URLs by resolving the
 requested object or version through Google Cloud Storage, downloading it into a
 generation-keyed local cache, and then loading the resulting H5 file. Google
 Cloud Storage sources require the `google-cloud-storage` package and application
@@ -156,10 +163,20 @@ Producers can export per-person `cash_isa_balance` and
 `stocks_and_shares_isa_balance`. The household `cash_isa` and
 `stocks_and_shares_isa` sum them, but a stored household column takes
 precedence, so existing datasets that store only the household totals keep
-them, projected with `savings` and `corporate_wealth` through
-`uprating_indices.yaml`. A producer that exports the person balances should
-either stop exporting the household totals or keep them equal to the sums;
-the model does not reconcile the two.
+them in every year. `uprating_indices.yaml` projects them with `savings` and
+`corporate_wealth` through the years the dataset projection covers. In each
+year a data source holds no total for, the simulation grows the latest
+earlier stored total by the index its person balances declare
+(`STORED_HOUSEHOLD_TOTALS` in `data/economic_assumptions.py`, which also covers
+`household_lifetime_isa_balance`, with the person balance each total sums).
+Person balances that the data hold for a later year than the total replace it
+with their sum, and so does any reform that changes what a total sums or
+stops one of its person balances reading its inputs. A situation differs: a
+household total given in one applies only to its own year. An input frame is
+data, so a situation reloaded from its input frame grows such a total in
+later years. A producer that exports the person balances should either stop
+exporting the household totals or keep them equal to the sums; the model does
+not reconcile the two.
 
 `cash_isa_subscriptions` and `stocks_and_shares_isa_subscriptions` are
 annual person flows, summed over all of a person's accounts of each type, that
@@ -178,6 +195,32 @@ where `isa_subscriptions_above_limit` should be zero. Absent columns default
 to zero, so a change to an ISA limit changes nothing on such data.
 [Microcosm issue 1415](https://github.com/PolicyEngine/microcosm/issues/1415)
 covers imputing the subscriptions and balances.
+
+## Main-home land component
+
+A dataset may store two annual household columns: `main_residence_land_value`
+as a float64 GBP stock and `main_residence_land_value_supplied` as a Boolean.
+The value is land already included in `main_residence_value`, not an additional
+asset. Producers supply a nonnegative amount and a `True` flag for each covered
+household, including a covered zero. An uncovered household has value zero and
+flag `False`. Absent columns use those zero/`False` defaults. The flag is
+authoritative: an absent or false flag keeps the existing regional estimate
+even beside a positive value. No negative missing marker is needed.
+
+This paired contract supports partial coverage without imputing households
+from `local_authority`, whose engine default is Maidstone.
+`household_land_value` retains its regional and saved-residential-aggregate
+fallback where the flag is false. Other property components retain regional
+intensity, and directly owned domestic land continues to count in full.
+
+The dataset projector uses the same cumulative house-price-index ratio and
+storage precision as `main_residence_value`, holding the supplied land share
+constant. Beyond the materialized horizon the variable's house-price index
+continues that projection. This does not recalculate a residual land share
+when house prices and rebuild costs grow differently. The Boolean flag carries
+forward without uprating; producers supply later coverage changes explicitly.
+The component adds nothing to property wealth, total wealth or means-test
+capital sources.
 
 ## Defaults
 
@@ -317,6 +360,18 @@ for every family on data-built simulations, as it was on main for any dataset
 with a reporting family, so Child Tax Credit, Working Tax Credit and Income
 Support take-up also follow reported claims there. Explicit inputs override
 these defaults, including a future calibrated dataset column (uk-data#448).
+
+Dataset-built `Microsimulation` objects also emit one construction-time
+`UserWarning` naming formula-less Boolean `would_claim_*` inputs that default
+to `True` and have no genuine supplied input period. The check uses the final
+variable registry and readable holder input periods, so formulas, neutralized
+definitions, explicit scenario inputs and DataFrame period replays are
+respected; calculated caches do not count as supplied inputs. One supplied
+period is enough: this is an omission-by-variable diagnostic, not a check of
+every year or record or a certification of take-up calibration. It changes no
+defaults, inputs or results. Pass `warn_on_missing_takeup_inputs=False` to
+`Microsimulation` to suppress it. Plain `Simulation` and situation-built
+`Microsimulation` do not emit this diagnostic.
 
 Do not rebuild an existing data-built simulation by calling core's
 `SimulationBuilder.build_from_dict` directly. In core 3.33.2 this leaves stale
