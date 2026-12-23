@@ -1,0 +1,23 @@
+description: Social Security Scotland pays this one-off School Age Payment for each eligible child under the Best Start Grant.
+values:
+  0001-01-01: 0
+  2024-04-01: 314.45
+  2025-04-01: 319.8
+  2026-04-01: 331.95
+metadata:
+  unit: currency-GBP
+  label: Best Start Grant School Age Payment
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 4, paragraph 5
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/4/paragraph/5
+    - title: Scottish Government social security uprating for 2026-27
+      href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/

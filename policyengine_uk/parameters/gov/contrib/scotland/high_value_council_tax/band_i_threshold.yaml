@@ -1,0 +1,10 @@
+description: Scottish dwellings enter council tax Band I above this value in April 2026 prices until the Band J threshold.
+values:
+  2028-04-01: 1_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Scottish council tax Band I lower threshold
+  reference:
+    - title: Council Tax (High Value Dwellings etc.) (Scotland) Bill, sections 1 and 2
+      href: https://www.parliament.scot/-/media/files/legislation/bills/s7-bills/council-tax-high-value-dwellings-etc-scotland-bill/introduced/spbill02s072026.pdf#page=3

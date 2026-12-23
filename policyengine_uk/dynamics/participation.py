@@ -583,7 +583,7 @@ def apply_participation_responses(
     non-workers based on their calculated participation elasticities.
 
     Args:
-        sim: PolicyEngine simulation object (must have baseline)
+        sim: PolicyEngine simulation built with a reform
         year: Year for calculation
         hours_for_new_entrants: Weekly hours for new labour market entrants
         count_adults: Number of adults to calculate responses for
@@ -592,7 +592,7 @@ def apply_participation_responses(
     Returns:
         DataFrame with participation response information and updated employment
     """
-    if sim.baseline is None:
+    if not sim.compares_with_current_law:
         return pd.DataFrame()
 
     # Preserve the legacy MT19937 stream without mutating process-global state.
@@ -622,7 +622,7 @@ def apply_participation_responses(
 
     # Calculate gain-to-work for baseline and reform (with wage imputation)
     baseline_gtw = calculate_gain_to_work(
-        sim.baseline,
+        sim.current_law_simulation(),
         year,
         hours_for_new_entrants,
         count_adults,

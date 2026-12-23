@@ -29,6 +29,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.system import system
+from policyengine_uk.tests.hb_oracles import payable_hb
 from policyengine_uk.tests.test_housing_benefit_wtc_disregard import (
     CHILDCARE,
     COMPUTED_REPLACEMENTS,
@@ -100,10 +101,9 @@ def legal_segments(unit, active):
 
 
 def legal_award(unit, active):
-    """Reg 71 within each segment, then the awards combined by days."""
+    """Regs 71 and 75 within each segment, then the awards combined by days."""
     awards = [
-        max(
-            0,
+        payable_hb(
             RENT
             - WITHDRAWAL_RATE * max(0, segment["income"] - unit["applicable_amount"]),
         )

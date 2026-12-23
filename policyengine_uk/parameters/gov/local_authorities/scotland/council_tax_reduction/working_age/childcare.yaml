@@ -1,0 +1,153 @@
+description: Weekly caps on the relevant childcare charges deducted from a working-age applicant's income
+  under the Scottish council tax reduction scheme.
+maximum_one_child:
+  description: Weekly cap on relevant childcare charges deducted from income under the Scottish
+    working-age Council Tax Reduction scheme for an applicant without Universal Credit
+    whose family has one child with charges. From 1 April 2022 the model applies the
+    regulation 38(4) maximum to the whole ordinary deduction under regulation 38(2)(c),
+    retaining the earlier scheme's whole-deduction cap.
+  values:
+    2013-04-01: 175
+  metadata:
+    label: Scotland working-age CTR childcare cap, one child
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 27(3)(a) (1 April 2013 to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/27/2022-03-31
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 38(4)(a) (from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/38/2022-04-01
+maximum_two_or_more_children:
+  description: Weekly cap on relevant childcare charges deducted from income under the Scottish
+    working-age Council Tax Reduction scheme for an applicant without Universal Credit
+    whose family has more than one child with charges. From 1 April 2022 the model applies
+    the regulation 38(4) maximum to the whole ordinary deduction under regulation 38(2)(c),
+    retaining the earlier scheme's whole-deduction cap.
+  values:
+    2013-04-01: 300
+  metadata:
+    label: Scotland working-age CTR childcare cap, two or more children
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 27(3)(b) (1 April 2013 to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/27/2022-03-31
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 38(4)(b) (from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/38/2022-04-01
+universal_credit_maximum_one_child:
+  description: Weekly cap on relevant childcare charges for an applicant with Universal Credit whose family
+    has one child with charges. The annual model applies each weekly limit to uniform
+    charges for the days it covers from 1 April to 31 March. In a reform dictionary,
+    a single date changes just that day, even 1 January. A month changes only that
+    month. A bare year in a reform dictionary or parameter_changes runs from 6 April
+    to 5 April. In Reform.from_dict, a bare year starts a change on 1 January
+    that continues beyond that year. Use both dates for a full Scottish year.
+  values:
+    2022-04-01:
+      value: 175.0
+      reference:
+      - title: SSI 2021/249 reg 42(4)(a) (from 1 April 2022)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42/2022-04-01
+    2023-06-28:
+      value: 258.0
+      reference:
+      - title: SSI 2023/197 reg 2(2)(a)
+        href: https://www.legislation.gov.uk/ssi/2023/197/regulation/2
+    2024-04-01:
+      value: 275.0
+      reference:
+      - title: SSI 2024/35 reg 14(a)
+        href: https://www.legislation.gov.uk/ssi/2024/35/regulation/14
+    2025-04-01:
+      value: 280.0
+      reference:
+      - title: SSI 2025/24 reg 13(a)
+        href: https://www.legislation.gov.uk/ssi/2025/24/regulation/13
+    2026-04-01:
+      value: 290.0
+      reference:
+      - title: SSI 2026/56 reg 11(a)
+        href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
+  metadata:
+    label: Scotland working-age CTR UC childcare cap, one child
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 42(4)(a) (from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42/2022-04-01
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 11(a)
+      href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
+universal_credit_maximum_two_or_more_children:
+  description: Weekly cap on relevant childcare charges for an applicant with Universal Credit whose family
+    has more than one child with charges. The annual model applies each weekly limit to uniform
+    charges for the days it covers from 1 April to 31 March. In a reform dictionary,
+    a single date changes just that day, even 1 January. A month changes only that
+    month. A bare year in a reform dictionary or parameter_changes runs from 6 April
+    to 5 April. In Reform.from_dict, a bare year starts a change on 1 January
+    that continues beyond that year. Use both dates for a full Scottish year.
+  values:
+    2022-04-01:
+      value: 300.0
+      reference:
+      - title: SSI 2021/249 reg 42(4)(b) (from 1 April 2022)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42/2022-04-01
+    2023-06-28:
+      value: 442.0
+      reference:
+      - title: SSI 2023/197 reg 2(2)(b)
+        href: https://www.legislation.gov.uk/ssi/2023/197/regulation/2
+    2024-04-01:
+      value: 471.0
+      reference:
+      - title: SSI 2024/35 reg 14(b)
+        href: https://www.legislation.gov.uk/ssi/2024/35/regulation/14
+    2025-04-01:
+      value: 479.0
+      reference:
+      - title: SSI 2025/24 reg 13(b)
+        href: https://www.legislation.gov.uk/ssi/2025/24/regulation/13
+    2026-04-01:
+      value: 497.0
+      reference:
+      - title: SSI 2026/56 reg 11(b)
+        href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
+  metadata:
+    label: Scotland working-age CTR UC childcare cap, two or more children
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 42(4)(b) (from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/42/2022-04-01
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 11(b)
+      href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
+universal_credit_costs_covered:
+  description: Share of childcare costs covered by Universal Credit, used to gross up the childcare
+    element for Scottish working-age Council Tax Reduction. Relevant childcare charges
+    are the childcare costs element divided by this share.
+  values:
+    # Regulation 78(3) applies from 1 April 2022. Parameter normalisation
+    # backdates this initial value to 2015 for the model's annual calculations.
+    2022-04-01: 0.85
+  metadata:
+    label: Scotland working-age CTR UC childcare costs element share
+    unit: /1
+    period: year
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 78(3) (from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/78/2022-04-01
+metadata:
+  label: Scotland working-age CTR childcare charges

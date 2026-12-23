@@ -17,10 +17,7 @@ class pip_dl(Variable):
         p = parameters(period).gov.dwp.pip
         pip_dl = p.daily_living
         category = person("pip_dl_category", period)
-        # No claim may be made below the minimum age (SI 2013/387 reg 5(1);
-        # NI SR 2016/227 reg 5(1)), so no award is paid below it.
-        old_enough = person("age", period) >= p.min_age
-        award = (
+        annual = (
             select(
                 [
                     category == PIPCategory.ENHANCED,
@@ -35,4 +32,8 @@ class pip_dl(Variable):
             )
             * WEEKS_IN_YEAR
         )
-        return where(old_enough, award, 0)
+        # No one may claim PIP below the minimum age (SI 2013/387 reg 5(1); NI
+        # SR 2016/227 reg 5(1)). Adult Disability Payment replaces PIP for the
+        # people in Scotland whom uses_adp covers.
+        gets_pip = (person("age", period) >= p.min_age) & ~person("uses_adp", period)
+        return where(gets_pip, annual, 0)

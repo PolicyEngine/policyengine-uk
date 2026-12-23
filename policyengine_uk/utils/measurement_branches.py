@@ -42,7 +42,9 @@ def retained_input_variables(simulation) -> set:
     return retained
 
 
-def drop_calculated_years(simulation, names: Iterable[str]) -> None:
+def drop_calculated_years(
+    simulation, names: Iterable[str], *, keep_overrides=()
+) -> None:
     """Delete the values of the input variables ``names`` that the simulation
     calculated, keeping those the data or a caller supplied.
 
@@ -60,16 +62,27 @@ def drop_calculated_years(simulation, names: Iterable[str]) -> None:
     stored through ``set_input``, whatever the year, as
     ``drop_computed_arrays`` does. Core then calculates the other years again.
     Formulas read Core's cache of results by variable and period, so this
-    function drops its entries for ``names`` too.
+    function drops its entries for ``names`` too, and the simulation's
+    records of the defaults it calculated for them.
     """
     names = set(names)
     for name in names:
-        simulation.get_holder(name)._drop_computed()
+        holder = simulation.get_holder(name)
+        if name in keep_overrides:
+            # Raw non-derived overrides are not registered user inputs.
+            for storage in (holder._memory_storage, holder._disk_storage):
+                if storage is not None:
+                    storage.drop_computed()
+        else:
+            holder._drop_computed()
     cache = getattr(simulation, "_fast_cache", None)
     if cache and names:
         simulation._fast_cache = {
             key: value for key, value in cache.items() if key[0] not in names
         }
+    forget_default_records = getattr(simulation, "_forget_cgt_default_records", None)
+    if forget_default_records is not None:
+        forget_default_records(names)
 
 
 def drop_calculated_values(simulation) -> None:
@@ -82,6 +95,16 @@ def drop_calculated_values(simulation) -> None:
     drop_calculated_years). It visits only the variables the simulation holds
     values for.
     """
+    from policyengine_uk.utils.state_pension import COMPONENTS, SPLIT_CACHE_INPUTS
+
+    # Like an explicit reset, keep raw pension overrides without promoting
+    # them to inputs. Stored components also take precedence without a split.
+    keep_overrides = (
+        SPLIT_CACHE_INPUTS
+        if getattr(simulation, "_state_pension_split_decisions", None)
+        or simulation._has_split_input_to_refresh()
+        else COMPONENTS
+    )
     supplied = retained_input_variables(simulation)
     variables = simulation.tax_benefit_system.variables
     held = {
@@ -94,11 +117,11 @@ def drop_calculated_values(simulation) -> None:
         variable = variables.get(name)
         if variable is None:
             continue
-        if name in supplied or variable.is_input_variable():
+        if name in keep_overrides or name in supplied or variable.is_input_variable():
             inputs.add(name)
             continue
         simulation.delete_arrays(name)
-    drop_calculated_years(simulation, inputs)
+    drop_calculated_years(simulation, inputs, keep_overrides=keep_overrides)
 
 
 def held_behavioural_responses(person, period) -> dict:
@@ -167,7 +190,8 @@ def measurement_branch(
         )
     for variable in BEHAVIOURAL_RESPONSES:
         branch.tax_benefit_system.neutralize_variable(variable)
-    drop_calculated_values(branch)
+    # A split decision belongs to the calculated values it describes.
+    branch._refresh_calculated_values()
     for variable, value in inputs.items():
         branch.set_input(variable, period, value)
     return branch
