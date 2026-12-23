@@ -19,6 +19,7 @@ class ni_class_1a(Variable):
     )
     definition_period = YEAR
     unit = GBP
+    current_law_read = True
     reference = [
         dict(
             title="Social Security Contributions and Benefits Act 1992 s. 10",

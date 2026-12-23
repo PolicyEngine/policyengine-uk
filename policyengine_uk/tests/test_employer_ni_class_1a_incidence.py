@@ -158,6 +158,44 @@ def test_company_car_scenario_changes_pay_without_a_class_1_schedule_change():
     )
 
 
+def test_another_persons_company_car_leaves_a_response_unchanged():
+    # The reform raises the zero-emission percentage and the salary sacrifice
+    # cap. With no company car, the second person's own employer NI schedule
+    # and Class 1A stay the same, so their pay does not respond, as it would
+    # not if they were the only person in the simulation. Their sacrifice above
+    # the 2,000 cap stops bearing employer NI (15% of 3,000 = 450), which a
+    # response worked out for everyone would return to them as pay.
+    year = 2030
+    case = situation(year, 80_000, price=50_000, emissions=0)
+    case["people"]["no_car"] = {
+        "age": {year: 40},
+        "employment_income": {year: 60_000},
+        "pension_contributions_via_salary_sacrifice": {year: 5_000},
+    }
+    case["benunits"]["benunit"]["members"].append("no_car")
+    case["households"]["household"]["members"].append("no_car")
+    simulation = Simulation(
+        situation=case,
+        reform={
+            **COMPANY_CAR_TAX_RISE_2030,
+            "gov.hmrc.national_insurance.salary_sacrifice_pension_cap": {
+                "2030-04-06.2100-12-31": 10_000
+            },
+        },
+    )
+    np.testing.assert_array_equal(
+        values(simulation.baseline, "salary_sacrifice_pension_ni_excess", year),
+        [0, 3_000],
+    )
+    np.testing.assert_array_equal(
+        values(simulation, "salary_sacrifice_pension_ni_excess", year), [0, 0]
+    )
+    change = values(simulation, "employer_ni_fixed_employer_cost_change", year)
+    # The driver's Class 1A rises by 15% of 500 = 75, and 75 / 1.15 = 65.22.
+    assert change[0] == pytest.approx(-65.22, abs=0.02)
+    assert change[1] == 0
+
+
 def weighted_car_simulation(employee, consumer, capital):
     # One person in household 1, two in household 2. Neither exposures nor
     # person weights are uniform, and the third person has no company car.

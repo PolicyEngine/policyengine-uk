@@ -64,5 +64,5 @@ class baseline_employer_cost(Variable):
         return (
             ni_class_1_income
             + baseline_employer_ni
-            + baseline_person("ni_class_1a", period)
+            + person.current_law("ni_class_1a", period)
         )

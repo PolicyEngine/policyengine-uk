@@ -29,9 +29,9 @@ themselves. Class 1A does not depend on cash pay, so the solver subtracts the
 reform Class 1A liability from the baseline total cost, then solves the existing
 piecewise Class 1 cost equation. The cash-pay floor prevents negative pay.
 The formula returns zero without a baseline, at employee incidence zero, when
-the Class 1 schedule and Class 1A liability are unchanged, or when prior cash pay
-is zero. A positive earner below a Class 1 threshold can still bear a Class 1A
-change, including an earner within the under-21 zero-rate band.
+the Class 1 schedule and the person's Class 1A liability are unchanged, or when
+prior cash pay is zero. A positive earner below a Class 1 threshold can still
+bear a Class 1A change, including an earner within the under-21 zero-rate band.
 
 `employment_income` adds this adjustment to `employment_income_before_lsr` and
 other earnings components. An input actually stored in the final
@@ -42,9 +42,9 @@ wage response. The example below demonstrates an override with `set_input` after
 construction and before calculation. Dataset and other input routes should be
 checked for which earnings holder they populate.
 
-The [wage formula](https://github.com/PolicyEngine/policyengine-uk/blob/6dd7c31f88c32535e95b9636bb313c6da2a2340b/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py),
-[earnings components](https://github.com/PolicyEngine/policyengine-uk/blob/6dd7c31f88c32535e95b9636bb313c6da2a2340b/policyengine_uk/variables/input/employment_income.py)
-and [constructor remapping](https://github.com/PolicyEngine/policyengine-uk/blob/6dd7c31f88c32535e95b9636bb313c6da2a2340b/policyengine_uk/simulation.py#L435)
+The [wage formula](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py),
+[earnings components](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/input/employment_income.py)
+and [constructor remapping](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/simulation.py)
 provide the implementation details.
 
 ## Consumer and capital channels
@@ -53,8 +53,9 @@ Consumer and capital incidence apply to the remaining change in modeled employer
 cost after the wage response. Each is zero when its own parameter is zero or
 employee incidence is one. Otherwise, the formulas use person weights and allocate
 that change using household consumption or corporate wealth per person. Their
-weighted aggregate exposure must be nonzero; they also return zero when the
-simulation has no dataset attribute.
+weighted aggregate exposure must be nonzero. A simulation built from a household
+situation gets zero from both, because it cannot know the change in employer cost
+across the UK.
 
 Full fixed-cost conservation requires enough cash pay to absorb the computed
 adjustment and an earnings formula that can respond. A zero-pay or binding-floor
@@ -64,10 +65,8 @@ those cases. Other incidence shares allocate their stated fraction of the actual
 remaining cost; the model does not renormalize shares or allocate a channel with
 zero aggregate exposure.
 
-An attribute can be present with `dataset=None`, so that guard alone is not a
-promise that every household calculation has zero residual incidence. The example
-below has no representative dataset or consumption/wealth exposures and returns
-zero for both residual channels. It cannot show their population effects.
+The example below is a household situation, so both residual channels are zero.
+It cannot show their population effects.
 
 Setting `employee_incidence` to zero alone leaves the consumer and capital
 parameters at `0.5`. Set **all three parameters to zero** to disable these three
@@ -75,8 +74,8 @@ employer-NI incidence channels. This does not disable unrelated labor-supply or
 other behavioral responses.
 
 The response amounts enter `household_tax`; those same variables are not added to
-`gov_tax`. See the [consumer](https://github.com/PolicyEngine/policyengine-uk/blob/6dd7c31f88c32535e95b9636bb313c6da2a2340b/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_consumer_incidence.py)
-and [capital](https://github.com/PolicyEngine/policyengine-uk/blob/6dd7c31f88c32535e95b9636bb313c6da2a2340b/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_capital_incidence.py)
+`gov_tax`. See the [consumer](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_consumer_incidence.py)
+and [capital](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_capital_incidence.py)
 allocation formulas.
 
 ## Secondary Class 1 and Class 1A
