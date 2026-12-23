@@ -32,15 +32,18 @@ stand-in for towncrier, and hold them to:
    the release is not lost to a retry that finds a versioned tip.
 9. --verify accepts exactly a commit with one parent, the version subject
    and only versioning changes, whoever wrote it, and returns its version.
-10. With ``--hold-for-queue``, no version commit is made while the merge queue
-   is testing a group for this branch and the last version commit is younger
-   than the limit. A group already on main, another branch's group, or a
-   queue that cannot be listed never holds a release. The workflow holds on a
-   push or the schedule, and never on a dispatch or a re-run.
+10. With ``--hold-for-queue``, no version commit is pushed while the merge
+   queue is testing a group for this branch and the last version commit is
+   younger than the limit, even if the group appears after the commit is made.
+   A group already on main, another branch's group, or a queue that cannot be
+   listed never holds a release. The workflow holds on a push or the schedule,
+   and never on a dispatch or a re-run, which no other run can replace. The
+   schedule does nothing in a fork.
 """
 
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -499,9 +502,7 @@ def test_verify_accepts_exactly_version_commits(remote, tmp_path, capsys):
     assert prepare.main(["--repo", str(work), "--verify", merge]) == 1
 
 
-# Invariant 7: the tag script.
-
-bash = shutil.which("bash")
+# Invariant 10: waiting for the merge queue.
 
 
 def merge_with_a_fragment(remote, work, name):
@@ -547,6 +548,18 @@ def test_a_release_waits_while_the_queue_tests_a_group(released, tmp_path, capsy
     assert run(clone(remote, tmp_path / "now"))["pushed"] == "true"
 
 
+def test_a_group_made_during_the_run_holds_the_push(released, tmp_path):
+    remote, work, at = released
+    tip = git(remote, "rev-parse", "main")
+    late = {"before_push": lambda: queue_a_group(work), "hold_hours": 6}
+    held = run(clone(remote, tmp_path / "held"), now=lambda: at + 60, **late)
+    assert (held["committed"], held["pushed"], held["sha"]) == ("false", "false", tip)
+    assert git(remote, "rev-parse", "main") == tip
+    # The age is the last released version's, not this run's own commit's.
+    old = run(clone(remote, tmp_path / "old"), now=lambda: at + 6 * 3600, **late)
+    assert old["pushed"] == "true"
+
+
 def test_a_release_waits_no_longer_than_the_limit(released, tmp_path):
     remote, work, at = released
     queue_a_group(work)
@@ -582,12 +595,18 @@ def test_groups_that_are_not_waiting_hold_nothing(released, tmp_path):
 
 def test_a_queue_that_cannot_be_listed_holds_nothing(released, tmp_path):
     remote, work, at = released
-    queue_a_group(work)
+    sha, ref = queue_a_group(work)
 
     class Unlistable(prepare.Git):
         def run(self, *args, check=True):
             if args[0] == "ls-remote":
-                return subprocess.CompletedProcess(args, 128, "", "no network")
+                # Git.run raises on a failure unless told not to check. The
+                # listing broke off after its first line.
+                if check:
+                    raise prepare.ReleaseError("no network")
+                return subprocess.CompletedProcess(
+                    args, 128, f"{sha}\t{ref}\n", "no network"
+                )
             return super().run(*args, check=check)
 
     repo = clone(remote, tmp_path / "go")
@@ -599,6 +618,67 @@ def test_the_first_release_never_waits(remote, tmp_path):
     work = clone(remote, tmp_path / "people")
     queue_a_group(work)
     assert run(clone(remote, tmp_path / "go"), hold_hours=6)["pushed"] == "true"
+
+
+def versioning_job():
+    import yaml
+
+    workflow = yaml.safe_load(
+        (GITHUB_DIR / "workflows" / "versioning.yaml").read_text(encoding="utf-8")
+    )
+    assert workflow[True]["schedule"], "the backstop for a held release"
+    return workflow["jobs"]["Versioning"]
+
+
+def evaluate(expression, **github):
+    """A GitHub expression made of comparisons, and/or and format()."""
+    expression = expression.strip().removeprefix("${{").removesuffix("}}")
+    expression = re.sub(
+        r"github\.([a-z_.]+)", lambda name: f"github[{name[1]!r}]", expression
+    )
+    expression = expression.replace("&&", " and ").replace("||", " or ")
+    names = {"github": github, "format": lambda text, *args: text.format(*args)}
+    return eval(" ".join(expression.split()), {"__builtins__": {}}, names)
+
+
+def test_no_run_replaces_a_release_someone_asked_for():
+    group = versioning_job()["concurrency"]["group"]
+
+    def of(event, run_id, attempt=1):
+        facts = {"event_name": event, "run_id": run_id, "run_attempt": attempt}
+        return evaluate(group, **facts, **{"event.pull_request.number": 7})
+
+    automatic = of("push", 1)
+    assert of("push", 2) == of("schedule", 3) == automatic
+    asked = [
+        of("workflow_dispatch", 4),
+        of("workflow_dispatch", 5),
+        of("push", 1, attempt=2),
+        of("schedule", 3, attempt=2),
+    ]
+    assert len({automatic, *asked}) == 5
+    assert of("pull_request", 6) == of("pull_request", 8) == "release-dry-run-7"
+    assert of("pull_request", 6, attempt=2) == "release-dry-run-7"
+
+
+@pytest.mark.parametrize(
+    "event,repository,message,runs",
+    [
+        ("schedule", "PolicyEngine/policyengine-uk", None, True),
+        ("schedule", "someone/policyengine-uk", None, False),
+        ("push", "PolicyEngine/policyengine-uk", "Merge pull request #7", True),
+        ("push", "PolicyEngine/policyengine-uk", "Update package version", False),
+        ("workflow_dispatch", "PolicyEngine/policyengine-uk", None, True),
+        ("pull_request", "PolicyEngine/policyengine-uk", None, True),
+    ],
+)
+def test_which_events_start_versioning(event, repository, message, runs):
+    facts = {
+        "event_name": event,
+        "repository": repository,
+        "event.head_commit.message": message,
+    }
+    assert evaluate(versioning_job()["if"], **facts) is runs
 
 
 @pytest.mark.parametrize(
@@ -613,16 +693,8 @@ def test_the_first_release_never_waits(remote, tmp_path):
 )
 def test_the_workflow_holds_only_unasked_releases(tmp_path, event, attempt, holds):
     """Run the workflow's own step with stand-ins that record the command."""
-    import yaml
-
-    workflow = yaml.safe_load(
-        (GITHUB_DIR / "workflows" / "versioning.yaml").read_text(encoding="utf-8")
-    )
-    assert workflow[True]["schedule"], "the backstop for a held release"
     (step,) = (
-        step
-        for step in workflow["jobs"]["Versioning"]["steps"]
-        if step.get("id") == "version"
+        step for step in versioning_job()["steps"] if step.get("id") == "version"
     )
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -656,6 +728,11 @@ def test_the_workflow_holds_only_unasked_releases(tmp_path, event, attempt, hold
         ["--hold-for-queue=6"] if holds else []
     )
     assert "release=false" in output.read_text()
+
+
+# Invariant 7: the tag script.
+
+bash = shutil.which("bash")
 
 
 def tag(work, *args):

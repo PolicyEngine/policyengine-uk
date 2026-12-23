@@ -15,11 +15,14 @@ checks the commit changes nothing else, and pushes it to main. If main moved in 
 attempt starts again from the new tip, so the version and changelog always
 describe the commit they sit on. It never force-pushes.
 
-With ``--hold-for-queue HOURS`` it also makes no version commit while GitHub is
-testing merge queue groups, unless the last version commit is at least HOURS
+With ``--hold-for-queue HOURS`` it also pushes no version commit while GitHub
+is testing merge queue groups, unless the last version commit is at least HOURS
 old. A version commit moves main outside the queue, so GitHub throws away every
 group it is testing and starts again. Nothing is lost by waiting: the next run
-versions the latest main with every fragment on it.
+versions the latest main with every fragment on it. The script looks at the
+queue before it starts and again just before the push. A group that GitHub
+makes between that last look and the push still starts again, since listing
+branches and pushing can't be one step.
 
 It writes ``committed``, ``pushed``, ``version``, ``sha`` and ``base`` (the
 tip the commit was made on) as ``key=value`` lines to stdout and, with
@@ -234,13 +237,13 @@ def check_release_diff(git: Git, base: str, head: str) -> None:
         )
 
 
-def queue_groups(git: Git, remote: str, branch: str) -> list[str]:
+def queue_groups(git: Git, remote: str, branch: str, base: str) -> list[str]:
     """The merge queue groups GitHub is testing for ``branch``.
 
     GitHub keeps one temporary branch per group and deletes it when the group
-    merges or is thrown away. A group already on the fetched tip is not
-    waiting. If the remote cannot be listed there are no groups, so a failure
-    here never stops a release.
+    merges or is thrown away. A group already on ``base``, the fetched tip,
+    is not waiting. If the remote cannot be listed there are no groups, so a
+    failure here never stops a release.
     """
     listed = git.run(
         "ls-remote", remote, f"refs/heads/{QUEUE_PREFIX}/{branch}/*", check=False
@@ -254,19 +257,35 @@ def queue_groups(git: Git, remote: str, branch: str) -> list[str]:
     groups = []
     for line in listed.stdout.splitlines():
         sha, _, ref = line.partition("\t")
-        merged = git.run("merge-base", "--is-ancestor", sha, "HEAD", check=False)
+        merged = git.run("merge-base", "--is-ancestor", sha, base, check=False)
         if merged.returncode != 0:
             groups.append(ref.rpartition("/")[2])
     return groups
 
 
-def hours_since_version_commit(git: Git, now: float) -> float:
-    """Hours since the checked-out history's last version commit."""
-    for line in git.out("log", "--first-parent", "--format=%ct %s").splitlines():
+def hours_since_version_commit(git: Git, now: float, base: str) -> float:
+    """Hours since the last version commit in ``base``'s history."""
+    log = git.out("log", "--first-parent", "--format=%ct %s", base)
+    for line in log.splitlines():
         committed, _, subject = line.partition(" ")
         if subject == COMMIT_MESSAGE:
             return (now - int(committed)) / 3600
     return float("inf")
+
+
+def queue_hold(
+    git: Git, remote: str, branch: str, base: str, hold_hours: float | None, now: float
+) -> str | None:
+    """Why a release of ``base`` should wait for the merge queue, if it should."""
+    if hold_hours is None or hours_since_version_commit(git, now, base) >= hold_hours:
+        return None
+    groups = queue_groups(git, remote, branch, base)
+    if not groups:
+        return None
+    return (
+        f"Not releasing yet: the merge queue is testing {len(groups)} "
+        f"groups, and the last version commit is under {hold_hours:g} hours old."
+    )
 
 
 def make_version_commit(git: Git, python: str, towncrier: list[str]) -> str:
@@ -319,24 +338,18 @@ def prepare_release(
             reason = f"Nothing to release: {branch}'s tip is already a version commit."
         elif not fragments:
             reason = f"Nothing to release: {branch} has no changelog fragments."
-        elif hold_hours is not None and (
-            hours_since_version_commit(git, now()) < hold_hours
-        ):
-            groups = queue_groups(git, remote, branch)
-            if groups:
-                reason = (
-                    f"Not releasing yet: the merge queue is testing {len(groups)} "
-                    f"groups, and the last release is under {hold_hours:g} hours old."
-                )
+        else:
+            reason = queue_hold(git, remote, branch, base, hold_hours, now())
+        unreleased = {
+            "committed": "false",
+            "pushed": "false",
+            "version": current,
+            "sha": base,
+            "base": base,
+        }
         if reason:
             print(reason, file=sys.stderr)
-            return {
-                "committed": "false",
-                "pushed": "false",
-                "version": current,
-                "sha": base,
-                "base": base,
-            }
+            return unreleased
         print(
             f"Attempt {attempt}: versioning {base} ({len(fragments)} fragments)",
             file=sys.stderr,
@@ -355,6 +368,11 @@ def prepare_release(
             return result
         if before_push is not None:
             before_push()
+        # GitHub may have made a group while this built the changelog.
+        reason = queue_hold(git, remote, branch, base, hold_hours, now())
+        if reason:
+            print(reason, file=sys.stderr)
+            return unreleased
         pushed = git.run("push", remote, f"HEAD:refs/heads/{branch}", check=False)
         if pushed.returncode == 0:
             result["pushed"] = "true"
