@@ -1,0 +1,1022 @@
+# The amounts that Merton, Kingston upon Thames, Newham and Westminster add to
+# a working-age applicable amount for children, where the applicant has no
+# Universal Credit (#3225).
+# Each scheme's para 26(1) and Schedule 3 set them. The parameter files under
+# gov/local_authorities/<council>/council_tax_reduction/working_age cite the
+# texts for each year.
+#
+# Weekly amounts used below. Kingston upon Thames's scheme says that its
+# allowances are uprated with the prescribed ones, so it has them in every year.
+#                                      2016-18   2024-25   2025-26   2026-27
+#   child or young person                66.90     83.24     84.66     87.88
+#   disabled child premium                                             84.46
+#   enhanced disability premium, child                                 33.99
+#   family premium, while payable        17.45
+#   lone parent, or single 25 or over              90.50     92.05     95.55
+
+- name: A working lone parent in Merton has an amount for her child
+  # 12,000 of pay bears no tax or National Insurance. The 25 a week lone parent
+  # disregard leaves 12,000 - 1,300 = 10,700. The applicable amount is 52 x (95.55 +
+  # 87.88) = 9,538.36, so the award is 2,000 - 20% x (10,700 - 9,538.36) = 1,767.67.
+  # Without the 87.88 it would be 853.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      home:
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 4_569.76
+    council_tax_reduction_applicable_income: 10_700
+    council_tax_reduction_applicable_amount: 9_538.36
+    council_tax_reduction: 1_767.67
+
+- name: Each council adds its own amount for a lone parent's child in 2026
+  # 52 x 87.88 = 4,569.76, and 52 x (95.55 + 87.88) = 9,538.36. The 12,000 pension
+  # bears no tax.
+  # Merton, Kingston and Westminster: 2,000 - 20% x (12,000 - 9,538.36) = 1,507.67.
+  # Newham: 70% x 2,000 - 25% x (12,000 - 9,538.36) = 784.59.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 50, private_pension_income: 12_000}
+      m1: {age: 7}
+      k: {age: 50, private_pension_income: 12_000}
+      k1: {age: 7}
+      n: {age: 50, private_pension_income: 12_000}
+      n1: {age: 7}
+      w: {age: 50, private_pension_income: 12_000}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_569.76, 4_569.76, 4_569.76, 4_569.76]
+    council_tax_reduction_applicable_amount: [9_538.36, 9_538.36, 9_538.36, 9_538.36]
+    council_tax_reduction: [1_507.67, 1_507.67, 784.59, 1_507.67]
+
+- name: The four councils' amounts for a child were the same in 2024
+  # 83.24 x 52 = 4,328.48, and (90.50 + 83.24) x 52 = 9,034.48.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 7}
+      k: {age: 40}
+      k1: {age: 7}
+      n: {age: 40}
+      n1: {age: 7}
+      w: {age: 40}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_328.48, 4_328.48, 4_328.48, 4_328.48]
+    council_tax_reduction_applicable_amount: [9_034.48, 9_034.48, 9_034.48, 9_034.48]
+
+- name: All four councils' amounts for a child rose in 2025
+  # 84.66 x 52 = 4,402.32, and (92.05 + 84.66) x 52 = 9,188.92.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 7}
+      k: {age: 40}
+      k1: {age: 7}
+      n: {age: 40}
+      n1: {age: 7}
+      w: {age: 40}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_402.32, 4_402.32, 4_402.32, 4_402.32]
+    council_tax_reduction_applicable_amount: [9_188.92, 9_188.92, 9_188.92, 9_188.92]
+
+- name: Kingston upon Thames and Newham limit the amounts to two children in 2025
+  # The youngest was born after April 2017. Merton and Westminster: 3 x 4,402.32 =
+  # 13,206.96. Kingston and Newham: 2 x 4,402.32 = 8,804.64.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 12}
+      m2: {age: 10}
+      m3: {age: 5}
+      k: {age: 40}
+      k1: {age: 12}
+      k2: {age: 10}
+      k3: {age: 5}
+      n: {age: 40}
+      n1: {age: 12}
+      n2: {age: 10}
+      n3: {age: 5}
+      w: {age: 40}
+      w1: {age: 12}
+      w2: {age: 10}
+      w3: {age: 5}
+    benunits:
+      m:
+        members: [m, m1, m2, m3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1, w2, w3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1, m2, m3]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1, w2, w3]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [13_206.96, 8_804.64, 8_804.64, 13_206.96]
+
+- name: Newham has no limit in 2026
+  # 3 x 4,569.76 = 13,709.28. Kingston keeps its limit: 2 x 4,569.76 = 9,139.52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 12}
+      m2: {age: 10}
+      m3: {age: 5}
+      k: {age: 40}
+      k1: {age: 12}
+      k2: {age: 10}
+      k3: {age: 5}
+      n: {age: 40}
+      n1: {age: 12}
+      n2: {age: 10}
+      n3: {age: 5}
+      w: {age: 40}
+      w1: {age: 12}
+      w2: {age: 10}
+      w3: {age: 5}
+    benunits:
+      m:
+        members: [m, m1, m2, m3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1, w2, w3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1, m2, m3]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1, w2, w3]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [13_709.28, 9_139.52, 13_709.28, 13_709.28]
+
+- name: The limits spare a third child born before each council's date
+  # Kingston limits children born after 1 April 2017, and Newham those born on or
+  # after 6 April 2017. Three children bring 3 x 4,402.32 = 13,206.96, and two bring
+  # 2 x 4,402.32 = 8,804.64.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k1: {age: 40}
+      k1_a: {age: 12}
+      k1_b: {age: 10}
+      k1_c: {age: 8, date_of_birth: 20170401}
+      k2: {age: 40}
+      k2_a: {age: 12}
+      k2_b: {age: 10}
+      k2_c: {age: 8, date_of_birth: 20170402}
+      n1: {age: 40}
+      n1_a: {age: 12}
+      n1_b: {age: 10}
+      n1_c: {age: 8, date_of_birth: 20170405}
+      n2: {age: 40}
+      n2_a: {age: 12}
+      n2_b: {age: 10}
+      n2_c: {age: 8, date_of_birth: 20170406}
+    benunits:
+      k1:
+        members: [k1, k1_a, k1_b, k1_c]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k2:
+        members: [k2, k2_a, k2_b, k2_c]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n1:
+        members: [n1, n1_a, n1_b, n1_c]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n2:
+        members: [n2, n2_a, n2_b, n2_c]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k1:
+        members: [k1, k1_a, k1_b, k1_c]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k2:
+        members: [k2, k2_a, k2_b, k2_c]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n1:
+        members: [n1, n1_a, n1_b, n1_c]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n2:
+        members: [n2, n2_a, n2_b, n2_c]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [13_206.96, 8_804.64, 13_206.96, 8_804.64]
+
+- name: Newham counts an adopted third child, and Kingston upon Thames names no exceptions
+  # Newham's para 26(1)(bb)(ii) takes the Child Tax Credit exceptions, which include
+  # adoption. Newham: 3 x 4,402.32 = 13,206.96. Kingston: 2 x 4,402.32 = 8,804.64.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40}
+      k1: {age: 12}
+      k2: {age: 10}
+      k3: {age: 5, child_limit_adoption_exception: true}
+      n: {age: 40}
+      n1: {age: 12}
+      n2: {age: 10}
+      n3: {age: 5, child_limit_adoption_exception: true}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_804.64, 13_206.96]
+
+- name: A child on the highest rate of DLA care brings both disability premiums
+  # 52 x (87.88 + 84.46 + 33.99) = 10,729.16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 10, dla_sc_category: HIGHER}
+      k: {age: 40}
+      k1: {age: 10, dla_sc_category: HIGHER}
+      n: {age: 40}
+      n1: {age: 10, dla_sc_category: HIGHER}
+      w: {age: 40}
+      w1: {age: 10, dla_sc_category: HIGHER}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [10_729.16, 10_729.16, 10_729.16, 10_729.16]
+
+- name: A child on the middle rate of DLA care brings the disabled child premium alone
+  # 52 x (87.88 + 84.46) = 8,961.68.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 10, dla_sc_category: MIDDLE}
+      k: {age: 40}
+      k1: {age: 10, dla_sc_category: MIDDLE}
+      n: {age: 40}
+      n1: {age: 10, dla_sc_category: MIDDLE}
+      w: {age: 40}
+      w1: {age: 10, dla_sc_category: MIDDLE}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_961.68, 8_961.68, 8_961.68, 8_961.68]
+
+- name: A young person on standard PIP daily living brings both disability premiums
+  # Sch 3 para 12 counts the daily living component at either rate, where Housing
+  # Benefit needs the enhanced rate. The amounts are those for highest-rate DLA care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, pip_dl_category: STANDARD}
+      k: {age: 40}
+      k1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, pip_dl_category: STANDARD}
+      n: {age: 40}
+      n1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, pip_dl_category: STANDARD}
+      w: {age: 40}
+      w1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, pip_dl_category: STANDARD}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [10_729.16, 10_729.16, 10_729.16, 10_729.16]
+
+- name: Newham alone counts a young person's armed forces independence payment
+  # Newham's Sch 3 paras 12(1) and 13(d) name the payment: 52 x (87.88 + 84.46 +
+  # 33.99) = 10,729.16. The others add the amount for the young person alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, armed_forces_independence_payment: 3_000}
+      k: {age: 40}
+      k1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, armed_forces_independence_payment: 3_000}
+      n: {age: 40}
+      n1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, armed_forces_independence_payment: 3_000}
+      w: {age: 40}
+      w1: {age: 17, current_education: UPPER_SECONDARY, age_started_or_accepted_current_education_or_training: 16, armed_forces_independence_payment: 3_000}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_569.76, 4_569.76, 10_729.16, 4_569.76]
+
+- name: The child limit keeps the disabled child premium of a third child
+  # Two amounts for children and one premium: 52 x (2 x 84.66 + 81.37) = 13,035.88.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40}
+      k1: {age: 12}
+      k2: {age: 10}
+      k3: {age: 5, dla_sc_category: MIDDLE}
+      n: {age: 40}
+      n1: {age: 12}
+      n2: {age: 10}
+      n3: {age: 5, dla_sc_category: MIDDLE}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [13_035.88, 13_035.88]
+
+- name: The family premium was payable in all four councils in April 2016
+  # 52 x (66.90 + 17.45) = 4,386.20.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 7}
+      k: {age: 40}
+      k1: {age: 7}
+      n: {age: 40}
+      n1: {age: 7}
+      w: {age: 40}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_386.20, 4_386.20, 4_386.20]
+
+- name: Westminster alone still paid new applicants the family premium in 2017
+  # Merton and Kingston ended it in May 2016, and Newham in April 2017. 52 x 66.90 =
+  # 3,478.80, and Westminster 52 x (66.90 + 17.45) = 4,386.20.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 7}
+      k: {age: 40}
+      k1: {age: 7}
+      n: {age: 40}
+      n1: {age: 7}
+      w: {age: 40}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [3_478.80, 3_478.80, 3_478.80, 4_386.20]
+
+- name: No council paid new applicants the family premium in 2018
+  # Westminster ended it for claims from 1 April 2018. 52 x 66.90 = 3,478.80.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 40}
+      m1: {age: 7}
+      k: {age: 40}
+      k1: {age: 7}
+      n: {age: 40}
+      n1: {age: 7}
+      w: {age: 40}
+      w1: {age: 7}
+    benunits:
+      m:
+        members: [m, m1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      k:
+        members: [k, k1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      w:
+        members: [w, w1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      m:
+        members: [m, m1]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        members: [k, k1]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      w:
+        members: [w, w1]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [3_478.80, 3_478.80, 3_478.80, 3_478.80]
+
+- name: Pensioners and other councils' families get none of these amounts
+  # A pensioner's amounts come from the prescribed scheme, and the model has no
+  # working-age scheme for Maidstone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 72}
+      child: {age: 7}
+      parent: {age: 40}
+      other_child: {age: 7}
+    benunits:
+      merton:
+        members: [pensioner, child]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      maidstone:
+        members: [parent, other_child]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      merton:
+        members: [pensioner, child]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      maidstone:
+        members: [parent, other_child]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [0, 0]
