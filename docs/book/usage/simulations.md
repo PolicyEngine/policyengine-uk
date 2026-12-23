@@ -514,6 +514,38 @@ scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0
 sim.tax_benefit_system.reset_parameter_caches()
 ```
 
+### Moving stored values
+
+`Simulation.move_values(source, target)` transfers stored values between variables
+on the same entity. Ordinary transfers select the source's physical default
+slots, including stored values hidden by neutralisation. Named branch overrides
+remain in place; a source with only named overrides produces no transfer.
+The method visits each distinct immediate registered simulation and then the
+calling simulation, writing to each simulation's current recipient branch.
+It does not recursively visit nested simulations.
+
+All selected amounts are snapshotted before recipient writes begin. Finite
+periods are replayed from shortest to longest, followed by eternity. Requests
+with the same calendar extent form one group. PolicyEngine Core handles the
+target's type conversion and period allocation, so a shorter observation can
+constrain the residual amount allocated from a longer observation.
+
+A group's source default slots are removed only after every request has a
+recorded, surviving recipient input. An ignored or cache-only recipient write
+raises an error and retains the unfinished group's source inputs. If a recipient
+handler raises after partially writing, accepted target writes remain; earlier
+completed groups also remain moved. This operation does not roll back arbitrary
+handler side effects or restore invalidated calculated caches.
+
+A failed automatic transfer during `Simulation` construction propagates its
+exception and prevents construction from returning a simulation. If you catch
+an error from a manual `move_values` call on an existing simulation, discard
+that simulation and rebuild it from the original inputs before calculating
+results. Accepted target writes and retained source inputs can otherwise
+coexist after the failure.
+
+Capital-gains transfers retain their separate provenance-aware path.
+
 ### Calculating multiple variables efficiently
 
 Instead of calculating variables one by one, you can get multiple results at once using the built-in `calculate_dataframe` method:
