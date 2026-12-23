@@ -1,1 +1,0 @@
-`gov_spending` now counts what the benefit uprating reforms (`gov.contrib.benefit_uprating.all` and `gov.contrib.benefit_uprating.non_sp`) pay households, as `household_benefits` does, so `gov_balance` falls by their cost.

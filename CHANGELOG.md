@@ -1,3 +1,17 @@
+## [3.13.0] - 2026-12-23
+
+### Added
+
+- Added an optional financial calculation for externally assessed ordinary New Style JSA claims with whole payable weeks, preserving reported amounts by default and carrying selected awards into tax and benefit calculations.
+- Add an optional unrounded weekly Child Maintenance Service basic-rate component for assessed GB 2012-scheme facts in 2026 snapshots, with a separate availability flag and unchanged reported maintenance and budget totals.
+- Added the £500 tax-credit Covid-19 support payment with explicit historical eligibility and payment-year inputs, cash and fiscal totals, and documented HBAI-style income inclusion.
+- Added an opt-in Bereavement Support Payment financial calculation with source-based standard and higher rates, actual receipt timing and lifetime instalment checks, preserving all reported cash.
+
+### Fixed
+
+- `gov_spending` now counts what the benefit uprating reforms (`gov.contrib.benefit_uprating.all` and `gov.contrib.benefit_uprating.non_sp`) pay households, as `household_benefits` does, so `gov_balance` falls by their cost.
+
+
 ## [3.12.3] - 2026-12-22
 
 ### Fixed
