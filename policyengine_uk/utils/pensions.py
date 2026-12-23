@@ -11,7 +11,7 @@ def trading_profits_before_losses(person, period, hmrc):
     Losses brought forward (ITA 2007 s.83) are a Step 2 relief, which the
     model deducts from trading profits (loss_relief); they stay in here.
     """
-    from policyengine_core.model_api import add
+    from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
 
     deductions = [
         deduction
@@ -19,7 +19,11 @@ def trading_profits_before_losses(person, period, hmrc):
         if deduction != "loss_relief"
     ]
     return np.maximum(
-        0, person("self_employment_income", period) - add(person, period, deductions)
+        0,
+        person("self_employment_income", period)
+        - add_with_statutory_marriage_allowance(
+            person, period, deductions, "taxable_self_employment_income_deductions"
+        ),
     )
 
 
@@ -27,9 +31,10 @@ def relevant_uk_earnings(person, period, hmrc):
     """FA 2004 s.189(2) relevant UK earnings.
 
     Employment income chargeable to income tax is net taxable earnings
-    (ITEPA 2003 ss.9(2) and 11): pay and employer-paid taxable SSP/SMP, which
-    the model holds separately from wages, less the allowable expenses in
-    s.327(3). s.327(5) also lists the deductions for pension contributions
+    (ITEPA 2003 ss.9(2) and 11): pay, employer-paid taxable SSP, SMP and
+    SPP (employment_benefits) and taxable benefits in kind (benefits_in_kind,
+    HMRC PTM044100), which the model holds separately from wages, less the
+    allowable expenses in s.327(3). s.327(5) also lists the deductions for pension contributions
     (FA 2004 ss.188-194), but those are the relief that these earnings limit,
     so they are not taken off; the limit would otherwise depend on itself.
     Trading income is the profit chargeable under ITTOIA 2005 Part 2, before
@@ -123,7 +128,7 @@ def annual_allowance_net_income(person, period, parameters):
     cap = hmrc.income_tax.reliefs.cap
     loss_cap = np.maximum(cap.amount, cap.rate * adjusted_total)
     loss = np.where(
-        person("trading_allowance_deduction", period) > 0,
+        person("uses_trading_allowance", period),
         0,
         person("trading_loss", period),
     )

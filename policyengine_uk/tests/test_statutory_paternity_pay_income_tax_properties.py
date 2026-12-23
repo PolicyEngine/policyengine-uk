@@ -13,15 +13,33 @@ or without children, across the four UK nations, in which one adult receives
 statutory paternity pay:
 
 1. Monotonic: raising the recipient's statutory paternity pay, with
-   everything else fixed, never lowers the recipient's income tax or the
-   family's total income tax. A Child Benefit opt-out can lower the family's
-   tax as income rises (the High Income Child Benefit Charge stops when the
-   benefit stops), for wages too, so the generated families do not opt out.
-2. Bounds: for families that do not claim Marriage Allowance, a pound more
-   of statutory paternity pay raises the family's income tax by at most a
-   pound. Income Tax Act 2007 s. 55B(2)(b) withdraws the whole Marriage
-   Allowance reduction once the recipient is liable above the basic rate, so
-   one pound can cost more than a pound there; wages do the same.
+   everything else fixed, never lowers the family's total income tax, nor the
+   recipient's while the couple's Marriage Allowance election stays the same.
+   A Child Benefit opt-out can lower the family's tax as income rises (the
+   High Income Child Benefit Charge stops when the benefit stops), for wages
+   too, so the generated families do not opt out. A couple can stop electing
+   as the recipient's income rises, and the recipient's own tax then falls
+   while the couple's rises (intended; ITA 2007 s. 55B(6)).
+2. Bounds: a pound more of statutory paternity pay raises the family's
+   income tax, before the winter fuel payment charge and less the High
+   Income Child Benefit Charge, by at most a pound, for families that do not
+   claim Marriage Allowance and where the recipient's Personal Savings
+   Allowance does not change. Four cliffs are intended exceptions, and wages
+   cross each the same way:
+   - Income Tax Act 2007 s. 55B(2)(b) withdraws the whole Marriage
+     Allowance reduction once the recipient is liable above the basic rate.
+   - ITA 2007 s. 12B cuts the Personal Savings Allowance from £1,000 to £500
+     once the recipient has higher-rate income, and to nil with
+     additional-rate income, so one pound across the basic rate limit can
+     cost £100 of tax.
+   - ITEPA 2003 s. 681C(3)(b) rounds the charge's percentage down to a
+     whole number, so one pound across a £200 step adds 1% of the year's
+     Child Benefit at once.
+   - ITEPA 2003 s. 681I charges back the whole winter fuel payment once the
+     recipient's total income exceeds £35,000, so in income_tax one pound
+     across that line costs the payment plus the tax on the pound.
+   The last three tests below cross the savings allowance, Child Benefit
+   charge and winter fuel payment cliffs in turn.
 3. Same as statutory sick pay: statutory paternity pay of s gives every
    member the same income tax, National Insurance, adjusted net income and
    student loan repayment, and the family the same Housing Benefit and
@@ -29,11 +47,9 @@ statutory paternity pay:
    of s. Household net income is not compared: household_benefits counts
    statutory sick pay and not statutory paternity pay.
 4. Same as wages: statutory paternity pay of s on top of wages of e gives the
-   same income tax and National Insurance as wages of e + s, where the
-   recipient's wages and trading profit cover their pension contributions.
-   pension_contributions_relief caps relief at employment and self-employment
-   income, which leaves statutory pay out, so a recipient whose contributions
-   exceed those gets less relief on statutory pay than on wages.
+   same income tax and National Insurance as wages of e + s.
+   pension_contributions_relief caps relief at relevant UK earnings, which
+   include statutory pay as taxable employment income (utils/pensions.py).
 5. Accounting: employment_benefits is statutory sick, maternity and
    paternity pay, and taxable_employment_income is wages plus those less
    employment deductions, floored at nil.
@@ -44,7 +60,7 @@ an input for everyone.
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -241,6 +257,51 @@ class Results:
         return float(self.members(variable, i, version).sum())
 
 
+ELECTION = "makes_marriage_allowance_election"
+
+# Intended exception to invariant 1 for the recipient alone (2026-27). The
+# recipient has no wages; their spouse earns £24,000 and pays 2,286. On
+# £12,000 of statutory paternity pay the recipient gives up £1,260 of
+# allowance, paying 20% x (12,000 - 11,310) = 138 for the spouse's 252
+# reduction. On £12,570 giving it up would cost 252 for 252, so no one
+# elects: the recipient pays nothing and the couple 114 more.
+STOPS_ELECTING = dict(
+    adults=[
+        dict(
+            age=33,
+            wages=0.0,
+            profit=0.0,
+            pension_income=0.0,
+            savings=0.0,
+            dividends=0.0,
+            pension_contributions=0.0,
+            student_loan_plan="NONE",
+            claims_marriage_allowance=True,
+        ),
+        dict(
+            age=33,
+            wages=24_000.0,
+            profit=0.0,
+            pension_income=0.0,
+            savings=0.0,
+            dividends=0.0,
+            pension_contributions=0.0,
+            student_loan_plan="NONE",
+            claims_marriage_allowance=True,
+        ),
+    ],
+    married=True,
+    child_ages=[],
+    region="NORTH_EAST",
+    tenure="RENT_PRIVATELY",
+    rent=0.0,
+    would_claim_uc=False,
+    recipient=0,
+    low=12_000.0,
+    high=12_570.0,
+)
+
+
 def claims_marriage_allowance(family):
     return family["married"] and any(
         adult["claims_marriage_allowance"] for adult in family["adults"]
@@ -248,22 +309,50 @@ def claims_marriage_allowance(family):
 
 
 @PROPERTY_SETTINGS
+@example(population=[STOPS_ELECTING])
 @given(population=populations())
 def test_income_tax_never_falls_as_statutory_paternity_pay_rises(population):
     results = Results(population)
     for i, family in enumerate(population):
         # Invariant 1.
+        same_election = np.array_equal(
+            results.members(ELECTION, i, HIGH), results.members(ELECTION, i, LOW)
+        )
         recipient_gain = results.recipient("income_tax", i, HIGH) - results.recipient(
             "income_tax", i, LOW
         )
-        assert recipient_gain >= -TOLERANCE, family
+        assert recipient_gain >= -TOLERANCE or not same_election, family
         family_gain = results.family_total(
             "income_tax", i, HIGH
         ) - results.family_total("income_tax", i, LOW)
         assert family_gain >= -TOLERANCE, family
         # Invariant 2.
-        if not claims_marriage_allowance(family):
-            assert family_gain <= family["high"] - family["low"] + TOLERANCE, family
+        same_savings_allowance = results.recipient(
+            "savings_allowance", i, HIGH
+        ) == results.recipient("savings_allowance", i, LOW)
+        if not claims_marriage_allowance(family) and same_savings_allowance:
+            gain = (
+                results.family_total(
+                    "income_tax_before_winter_fuel_payment_charge", i, HIGH
+                )
+                - results.family_total("CB_HITC", i, HIGH)
+                - results.family_total(
+                    "income_tax_before_winter_fuel_payment_charge", i, LOW
+                )
+                + results.family_total("CB_HITC", i, LOW)
+            )
+            # This margin relies on even-pound base incomes: PAY's
+            # 388.64 -> 389 pair cannot cross a personal-allowance
+            # taper-rounding step.
+            assert gain <= family["high"] - family["low"] + TOLERANCE, family
+
+
+def test_a_couple_can_stop_electing_as_statutory_paternity_pay_rises():
+    results = Results([STOPS_ELECTING])
+    assert results.members(ELECTION, 0, LOW).tolist() == [1.0, 0.0]
+    assert results.members(ELECTION, 0, HIGH).tolist() == [0.0, 0.0]
+    assert results.members("income_tax", 0, LOW).tolist() == [138, 2_034]
+    assert results.members("income_tax", 0, HIGH).tolist() == [0, 2_286]
 
 
 @PROPERTY_SETTINGS
@@ -288,20 +377,11 @@ def test_statutory_paternity_pay_is_treated_as_statutory_sick_pay(population):
         )
 
 
-def covers_pension_contributions(family):
-    recipient = family["adults"][family["recipient"]]
-    return (
-        recipient["wages"] + recipient["profit"] >= recipient["pension_contributions"]
-    )
-
-
 @PROPERTY_SETTINGS
 @given(population=populations())
 def test_statutory_paternity_pay_is_taxed_as_wages(population):
     results = Results(population)
     for i, family in enumerate(population):
-        if not covers_pension_contributions(family):
-            continue
         # Invariant 4, for every member: the payment moves Marriage Allowance
         # and the High Income Child Benefit Charge as wages do.
         for variable in ["income_tax", "national_insurance", "adjusted_net_income"]:
@@ -376,3 +456,118 @@ def test_statutory_paternity_pay_on_the_basic_rate_bears_20_percent():
     assert abs(tax[HIGH] - tax[LOW] - 77.728) < 0.01
     assert abs(tax[AS_SICK_PAY] - tax[HIGH]) < 0.01
     assert abs(tax[AS_WAGES] - tax[HIGH]) < 0.01
+
+
+def single_earner(wages, savings=0.0, child_ages=(), low=0.0, high=1.0):
+    adult = dict(
+        age=33,
+        wages=wages,
+        profit=0.0,
+        pension_income=0.0,
+        savings=savings,
+        dividends=0.0,
+        pension_contributions=0.0,
+        student_loan_plan="NONE",
+        claims_marriage_allowance=False,
+    )
+    return dict(
+        adults=[adult],
+        married=False,
+        child_ages=list(child_ages),
+        region="NORTH_EAST",
+        tenure="RENT_PRIVATELY",
+        rent=0.0,
+        would_claim_uc=False,
+        recipient=0,
+        low=low,
+        high=high,
+    )
+
+
+def rise(results, variable):
+    return results.recipient(variable, 0, HIGH) - results.recipient(variable, 0, LOW)
+
+
+def test_a_pound_of_statutory_paternity_pay_can_halve_the_savings_allowance():
+    # Wages of £48,270 and £2,000 of savings interest give taxable income
+    # of 50,270 - 12,570 = £37,700, exactly the basic rate limit, so the
+    # Personal Savings Allowance is £1,000 (ITA 2007 s. 12B). A pound
+    # of statutory paternity pay gives higher-rate income and a £500
+    # allowance. Under the order non-savings, savings, dividends, savings tax
+    # goes from 20% of 1,000 = £200 to 20% of 1,499 plus 40% of 1 = £300.20.
+    # Setting £1,500 of the Personal Allowance against savings instead leaves
+    # the last pound within the £500 savings allowance. Pay of 37,201 then
+    # bears 20%, so income tax rises from £7,340 to £7,440.20, not £7,440.40
+    # (ITA 2007 s. 25(2)). That pound would bear 40% but for the savings nil
+    # rate, so it still counts as higher-rate income (s. 12B(8)(b)(ii)), and
+    # the allowance stays at £500.
+    results = Results([single_earner(48_270.0, savings=2_000.0)])
+    assert results.recipient("savings_allowance", 0, LOW) == 1_000
+    assert results.recipient("savings_allowance", 0, HIGH) == 500
+    assert (
+        abs(rise(results, "income_tax_before_winter_fuel_payment_charge") - 100.2)
+        < 0.01
+    )
+
+
+def test_a_pound_of_statutory_paternity_pay_can_add_a_child_benefit_charge_step():
+    # Wages of £50,000 and £10,199 of statutory paternity pay give adjusted
+    # net income of £60,199: the charge's percentage is floor(199 / 200) = 0.
+    # A pound more gives £60,200 and 1% of the year's Child Benefit, rounded
+    # down to whole pounds (ITEPA 2003 s. 681C(3)), on top of 40p of
+    # higher-rate tax on the pound. Net of the charge, the pound costs 40p.
+    results = Results(
+        [single_earner(50_000.0, child_ages=[4], low=10_199.0, high=10_200.0)]
+    )
+    child_benefit = results.families("child_benefit", HIGH)[0]
+    assert child_benefit > 0
+    assert results.recipient("CB_HITC", 0, LOW) == 0
+    charge = results.recipient("CB_HITC", 0, HIGH)
+    assert charge == np.floor(0.01 * np.floor(child_benefit))
+    assert (
+        abs(
+            rise(results, "income_tax_before_winter_fuel_payment_charge") - charge - 0.4
+        )
+        < 0.01
+    )
+
+
+def test_a_pound_of_statutory_paternity_pay_can_bring_the_winter_fuel_payment_charge():
+    # A 70-year-old in England with £20,000 of private pension and £15,000 of
+    # savings interest has total income of exactly £35,000, so the £200 Winter
+    # Fuel Payment is not charged back. A pound of statutory paternity pay
+    # takes total income over £35,000 (ITEPA 2003 s. 681I(1)(b)): income tax
+    # rises by the whole payment plus 20% of the pound. Before the charge, the
+    # pound costs only its 20p.
+    family = dict(
+        adults=[
+            dict(
+                age=70,
+                wages=0.0,
+                profit=0.0,
+                pension_income=20_000.0,
+                savings=15_000.0,
+                dividends=0.0,
+                pension_contributions=0.0,
+                student_loan_plan="NONE",
+                claims_marriage_allowance=False,
+            )
+        ],
+        married=False,
+        child_ages=[],
+        region="NORTH_EAST",
+        tenure="RENT_PRIVATELY",
+        rent=0.0,
+        would_claim_uc=False,
+        recipient=0,
+        low=0.0,
+        high=1.0,
+    )
+    results = Results([family])
+    assert results.recipient("winter_fuel_payment", 0, HIGH) == 200
+    assert results.recipient("winter_fuel_payment_charge", 0, LOW) == 0
+    assert results.recipient("winter_fuel_payment_charge", 0, HIGH) == 200
+    assert (
+        abs(rise(results, "income_tax_before_winter_fuel_payment_charge") - 0.2) < 0.01
+    )
+    assert abs(rise(results, "income_tax") - 200.2) < 0.01

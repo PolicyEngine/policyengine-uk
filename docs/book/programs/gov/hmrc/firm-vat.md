@@ -5,7 +5,10 @@
 consumption*: the `vat` variable applies `gov.hmrc.vat.standard_rate` and
 `gov.hmrc.vat.reduced_rate` to each household's standard- and reduced-rate
 spending (`full_rate_vat_consumption`, `reduced_rate_vat_consumption`), then
-grosses the result up to VAT receipts. There is no business side. This page
+grosses the result up to VAT receipts. VAT on the household's own electricity
+and gas bills (`domestic_energy_vat`, at `gov.hmrc.vat.domestic_electricity_rate`
+and `gov.hmrc.vat.reduced_rate`) is added once, without the gross-up. There is
+no business side. This page
 sets out the scope for adding firm-level VAT and a `Firm` entity, tracked in
 [#1320](https://github.com/PolicyEngine/policyengine-uk/issues/1320), which is
 still open (October 2026). The companion analysis issue,
@@ -156,7 +159,7 @@ component sits against our current data:
 | Component | Public source | FRS coverage | Datalab source |
 |-----------|---------------|--------------|----------------|
 | Firm turnover distribution | ONS *UK business: activity, size and location* | sole-trader / partnership profit (not turnover) via FRS self-employment income | HMRC Datalab: anonymised VAT returns |
-| Industry sector | SIC codes from ONS *Inter-Departmental Business Register (IDBR)* | main-job SIC 2007 division only (`sic_industry_division`); no firm-level sector | HMRC Datalab |
+| Industry sector | SIC codes from ONS *Inter-Departmental Business Register (IDBR)* | main- or last-job SIC 2007 division only (`sic_industry_division`); no firm-level sector | HMRC Datalab |
 | VAT registration share | HMRC *VAT statistics* (annual) | not in FRS | HMRC Datalab |
 | Input VAT shares | ONS *Supply and Use tables* | not applicable | HMRC Datalab |
 

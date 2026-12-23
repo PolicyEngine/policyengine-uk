@@ -12,7 +12,9 @@ partner's earned income would exceed that threshold (reg. 62(3)).
 
 Invariants, for any generated population of single people, couples,
 couples with an older partner aged 65 to 80 (mixed-age once past State
-Pension age) and couples with an adult child in their benefit unit, with
+Pension age) and couples with an adult child in their benefit unit (the
+drawn adults supply is_claimant_or_partner: true for the couple, false for
+the adult child and children), with
 employment, self-employment profits and losses, pension contributions and
 start-up periods, in England, Wales and Scotland:
 
@@ -50,10 +52,13 @@ lawful, non-monotonicity.
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 PROPERTY_SETTINGS = settings(
     max_examples=10,
@@ -72,9 +77,11 @@ WORKING_AGE = st.integers(18, 64)
 # the tax year: Class 4 stays due for that year (SI 2001/1004 reg. 91(a)),
 # but primary Class 1 and Class 2 stop.
 PENSION_AGE = st.integers(65, 80)
-# The last shape has an adult child in the parents' benefit unit. The model
-# flags at most two claimants (is_claimant_or_partner), here the parents; the
-# couple is the two eldest claimants. The YAML tests flag a third by input.
+# The last shape has an adult child in the parents' benefit unit. The
+# situation supplies is_claimant_or_partner for the parents and not the adult
+# child, since the age presumption would read a parent 20 or more years
+# younger than the other as their child; the couple is the two eldest
+# claimants. The YAML tests flag a third by input.
 SHAPES = {
     "single": [WORKING_AGE],
     "couple": [WORKING_AGE, WORKING_AGE],
@@ -145,12 +152,14 @@ def situation(units, year, bump=None):
             if bump is not None and bump[:2] == (i, j):
                 variable, amount = bump[2], bump[3]
                 person[variable] = {year: adult[variable] + amount}
+            # The couple are the first two adults; an adult child is neither.
+            person["is_claimant_or_partner"] = {year: j < 2}
             person["would_claim_marriage_allowance"] = {year: False}
             people[name] = person
             names.append(name)
         for k, age in enumerate(unit["children"]):
             name = f"c{i}_{k}"
-            people[name] = {"age": {year: age}}
+            people[name] = {"age": {year: age}, "is_claimant_or_partner": {year: False}}
             names.append(name)
         benunits[f"b{i}"] = {"members": names}
         households[f"h{i}"] = {
@@ -290,6 +299,34 @@ SELF_EMPLOYED_NI = (
     "gov.dwp.universal_credit.means_test.minimum_income_floor."
     "self_employed_national_insurance"
 )
+ADDITIONAL_RATE = "gov.hmrc.national_insurance.class_1.rates.employee.additional"
+
+# Ordinary minimum-wage thresholds never reach the additional Class 1 band.
+# Override the gross floor to put £1,000 above the limit on each payday.
+ABOVE_UPPER_LIMIT = [
+    dict(
+        adults=[dict(age=40, uc_minimum_income_floor_gross=62_269.96)],
+        children=[],
+        tenure="OWNED_OUTRIGHT",
+        rent=0,
+        region="NORTH_EAST",
+    )
+]
+
+
+def test_employee_deduction_applies_a_one_year_reform_in_the_right_tax_year():
+    reform = {
+        SELF_EMPLOYED_NI: {"2024": False, "2025": False},
+        ADDITIONAL_RATE: {"2024": 0},
+    }
+    deductions = []
+    for year in (2024, 2025):
+        sim = Simulation(situation=situation(ABOVE_UPPER_LIMIT, year), reform=reform)
+        deductions.append(
+            sim.calculate("uc_minimum_income_floor_national_insurance", year)[0]
+        )
+    # £37,700 at 8% in both years, plus £12,000 at 2% only in 2025-26.
+    np.testing.assert_allclose(deductions, [3_016, 3_256], atol=0.01)
 
 
 # A 66-year-old in 2026 reaches State Pension age (66 and 1 month) after 6
@@ -354,10 +391,15 @@ LONE_PARENT_16_HOURS = [
 @example(units=LONE_PARENT_16_HOURS, year=2022, self_employed=True)
 @example(units=LONE_PARENT_16_HOURS, year=2023, self_employed=True)
 @example(units=LONE_PARENT_16_HOURS, year=2019, self_employed=True)
+@example(units=ABOVE_UPPER_LIMIT, year=2022, self_employed=False)
+@example(units=ABOVE_UPPER_LIMIT, year=2024, self_employed=False)
+@example(units=ABOVE_UPPER_LIMIT, year=2025, self_employed=False)
 def test_notional_deductions_equal_tax_on_threshold_as_only_income(
     units, year, self_employed
 ):
     reform = {SELF_EMPLOYED_NI: {"2013-01-01.2100-12-31": self_employed}}
+    if year in (2024, 2025):
+        reform[ADDITIONAL_RATE] = {"2024": 0}
     v = calculate(units, year, reform=reform)
     adults = v["age"] >= 16
     gross = v["uc_minimum_income_floor_gross"][adults]
@@ -383,7 +425,8 @@ def test_notional_deductions_equal_tax_on_threshold_as_only_income(
                 "region": {year: "SCOTLAND" if in_scotland else "NORTH_EAST"},
             }
     alone = Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
     employee = np.arange(len(people)) % 2 == 0
     np.testing.assert_allclose(

@@ -8,6 +8,18 @@ if TYPE_CHECKING:
 
 from pathlib import Path
 import h5py
+import json
+from policyengine_core.periods import period as period_
+from policyengine_uk.utils.state_pension import (
+    ADDON_WEEKLY_BASE,
+    FLAT_SHARE,
+    SPLIT_INPUTS,
+    SPLIT_TYPE,
+    split_amount_rows,
+    supplied_split_input,
+)
+from policyengine_uk.utils.supplied_inputs import supplied_input
+
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
     merge_energy_price_basis,
@@ -15,9 +27,66 @@ from policyengine_uk.data.energy_price_basis import (
     read_energy_price_basis,
     write_energy_price_basis,
 )
+from policyengine_uk.data.savings_income_projection import (
+    SAVINGS_INCOME_PROJECTION_KEY,
+    read_savings_income_projection,
+    resolve_savings_income_projection,
+    uniform_savings_income_projection,
+    validate_savings_income_projection,
+)
+from policyengine_uk.data.isa_income import (
+    ISA_INCOME_CONTRACT_KEY,
+    MISSING_CONTRACT,
+    contract_envelope,
+    contracts_for_years,
+    read_h5_contract,
+    resolve_contracts,
+    simulation_contract,
+    validate_contract,
+)
+
+
+def _split_for_export(simulation, year, *, for_rebuild=False):
+    """Read the year's actual inputs and safely calculate other export columns."""
+    period = period_(year)
+    person = simulation.populations["person"]
+    read = supplied_input if for_rebuild else supplied_split_input
+    split = {name: read(person, name, period) for name in SPLIT_INPUTS}
+    share = split_amount_rows(person, FLAT_SHARE, period, split[FLAT_SHARE])
+    addon = split_amount_rows(
+        person, ADDON_WEEKLY_BASE, period, split[ADDON_WEEKLY_BASE]
+    )
+    if split[SPLIT_TYPE] is not None:
+        split[SPLIT_TYPE] = split[SPLIT_TYPE].decode_to_str()
+    # Other columns, including school attendance, can read pensions. Drop
+    # incomplete pairs on a copy so those calculations can use the default.
+    if np.any(share != addon):
+        from policyengine_uk.utils.subsample import _copy_sharing_arrays
+
+        simulation = _copy_sharing_arrays(simulation)
+        for name in SPLIT_INPUTS:
+            simulation.delete_arrays(name, period)
+    paired = share & addon
+    columns = split if for_rebuild else _export_split(split, paired)
+    return simulation, columns, paired
+
+
+def _export_split(split, paired):
+    """Export all three columns together, clearing Core's zero-filled rows."""
+    if any(split.get(name) is None for name in SPLIT_INPUTS):
+        return {}
+    if paired is None or paired.all():
+        return split
+    return {
+        name: np.where(paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0)
+        for name, value in split.items()
+    }
 
 
 class UKSingleYearDataset:
+    _split_excluded = False
+    _split_paired_rows = None
+
     @staticmethod
     def validate_file_path(file_path: str, raise_exception: bool = True):
         if not file_path.endswith(".h5"):
@@ -65,6 +134,8 @@ class UKSingleYearDataset:
         household: pd.DataFrame = None,
         fiscal_year: int = None,
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
+        isa_income_contract: dict | None = None,
+        savings_income_projection: str | None = None,
     ):
         basis = parse_energy_price_basis(energy_price_basis)
         file_path = str(file_path) if file_path else None
@@ -108,6 +179,14 @@ class UKSingleYearDataset:
             self.time_period = str(fiscal_year)
 
         self._energy_price_basis = basis
+        self.isa_income_contract = resolve_contracts(
+            MISSING_CONTRACT if isa_income_contract is None else isa_income_contract,
+            read_h5_contract(file_path),
+            [int(self.time_period[:4])],
+        )[int(self.time_period[:4])]
+        self.savings_income_projection = resolve_savings_income_projection(
+            savings_income_projection, read_savings_income_projection(file_path)
+        )
         self.data_format = "arrays"
         # tables tuple points at the raw (int16) DataFrames used by the
         # simulation engine internals - do not decode these.
@@ -170,13 +249,37 @@ class UKSingleYearDataset:
         self._household = df
         self.tables = (self._person, self._benunit, self._household)
 
+    def _person_for_export(self, columns=None):
+        """Keep raw rebuild inputs in memory, but only save complete splits."""
+        person = self.person
+        if columns is None:
+            split = {name: person.get(name) for name in SPLIT_INPUTS}
+            columns = (
+                {}
+                if self._split_excluded
+                else _export_split(split, self._split_paired_rows)
+            )
+        if not columns and not any(name in person for name in SPLIT_INPUTS):
+            return person
+        return person.drop(columns=list(SPLIT_INPUTS), errors="ignore").assign(
+            **columns
+        )
+
     def save(self, file_path: str):
+        contract = validate_contract(self.isa_income_contract)
         with pd.HDFStore(file_path) as f:
-            f.put("person", self.person, format="table", data_columns=True)
+            f.put(
+                "person", self._person_for_export(), format="table", data_columns=True
+            )
             f.put("benunit", self.benunit, format="table", data_columns=True)
             f.put("household", self.household, format="table", data_columns=True)
             f.put("time_period", pd.Series([self.time_period]), format="table")
         write_energy_price_basis(file_path, self._energy_price_basis)
+        with h5py.File(file_path, "a") as f:
+            f.attrs[ISA_INCOME_CONTRACT_KEY] = json.dumps(contract)
+            f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = validate_savings_income_projection(
+                self.savings_income_projection
+            )
 
     def load(self):
         data = {}
@@ -187,13 +290,18 @@ class UKSingleYearDataset:
         return data
 
     def copy(self):
-        return UKSingleYearDataset(
+        dataset = UKSingleYearDataset(
             person=self.person.copy(),
             benunit=self.benunit.copy(),
             household=self.household.copy(),
             fiscal_year=self.time_period,
             energy_price_basis=self._energy_price_basis,
+            isa_income_contract=validate_contract(self.isa_income_contract),
+            savings_income_projection=self.savings_income_projection,
         )
+        dataset._split_excluded = self._split_excluded
+        dataset._split_paired_rows = self._split_paired_rows
+        return dataset
 
     def validate(self):
         # Check for NaNs in the tables
@@ -207,14 +315,24 @@ class UKSingleYearDataset:
         simulation: "Microsimulation",
         fiscal_year: int = 2025,
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
+        savings_income_projection: str | None = None,
+        *,
+        _for_rebuild: bool = False,
     ):
+        # The input list dates from construction. Read the actual stores,
+        # excluding deleted, calculated and carried-forward values.
+        simulation, columns, paired = _split_for_export(
+            simulation, fiscal_year, for_rebuild=_for_rebuild
+        )
+
         entity_dfs = {}
 
         for entity in ["person", "benunit", "household"]:
             input_variables = [
                 variable
                 for variable in simulation.input_variables
-                if simulation.tax_benefit_system.variables[variable].entity.key
+                if variable not in SPLIT_INPUTS
+                and simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
             ]
             if len(input_variables) == 0:
@@ -224,13 +342,32 @@ class UKSingleYearDataset:
                     input_variables, period=fiscal_year
                 )
 
-        return UKSingleYearDataset(
+        # The constructors rebuild the input stores from this snapshot.
+        # Only a single-year export may discard a partial split.
+        for name, value in columns.items():
+            if value is not None:
+                entity_dfs["person"][name] = value
+
+        dataset = UKSingleYearDataset(
             person=entity_dfs["person"],
             benunit=entity_dfs["benunit"],
             household=entity_dfs["household"],
             fiscal_year=fiscal_year,
             energy_price_basis=energy_price_basis,
+            isa_income_contract=simulation_contract(simulation, fiscal_year),
+            savings_income_projection=(
+                getattr(simulation, "_savings_income_projection", None)
+                if savings_income_projection is None
+                else savings_income_projection
+            ),
         )
+        if (
+            _for_rebuild
+            and all(v is not None for v in columns.values())
+            and not paired.all()
+        ):
+            dataset._split_paired_rows = paired
+        return dataset
 
 
 class UKMultiYearDataset:
@@ -249,11 +386,23 @@ class UKMultiYearDataset:
                     )
                 year = int(dataset.time_period[:4])
                 self.datasets[year] = dataset
+            # Projection grows every year by one declared rule.
+            uniform_savings_income_projection(
+                dataset.savings_income_projection for dataset in datasets
+            )
 
         if file_path is not None:
             UKMultiYearDataset.validate_file_path(file_path)
+            stored_contract = read_h5_contract(file_path)
+            stored_savings_rule = read_savings_income_projection(file_path)
             with pd.HDFStore(file_path, mode="r") as f:
                 self.datasets = {}
+                years = [
+                    int(key.split("/")[2])
+                    for key in f.keys()
+                    if key.startswith("/person/")
+                ]
+                contracts = contracts_for_years(stored_contract, years)
                 for year in f.keys():
                     if year.startswith("/person/"):
                         fiscal_year = int(year.split("/")[2])
@@ -265,6 +414,8 @@ class UKMultiYearDataset:
                             benunit=benunit_df,
                             household=household_df,
                             fiscal_year=fiscal_year,
+                            isa_income_contract=contracts[fiscal_year],
+                            savings_income_projection=stored_savings_rule,
                         )
             for year, dataset in self.datasets.items():
                 dataset.energy_price_basis = read_energy_price_basis(
@@ -284,19 +435,37 @@ class UKMultiYearDataset:
     def years(self):
         return list(self.datasets.keys())
 
+    @property
+    def isa_income_contract(self):
+        return contract_envelope(
+            {
+                year: dataset.isa_income_contract
+                for year, dataset in self.datasets.items()
+            }
+        )
+
+    @property
+    def savings_income_projection(self) -> str:
+        return uniform_savings_income_projection(
+            dataset.savings_income_projection for dataset in self.datasets.values()
+        )
+
     def __getitem__(self, fiscal_year: int):
         return self.get_year(fiscal_year)
 
     def save(self, file_path: str):
+        contracts = self.isa_income_contract
+        savings_rule = self.savings_income_projection
         Path(file_path).unlink(missing_ok=True)  # Remove existing file if it exists
         with pd.HDFStore(file_path) as f:
             for year, dataset in self.datasets.items():
                 f.put(
                     f"person/{year}",
-                    dataset.person,
+                    dataset._person_for_export(),
                     format="table",
                     data_columns=True,
                 )
+
                 f.put(
                     f"benunit/{year}",
                     dataset.benunit,
@@ -319,6 +488,10 @@ class UKMultiYearDataset:
             write_energy_price_basis(
                 file_path, dataset.energy_price_basis, f"/time_period/{year}"
             )
+
+        with h5py.File(file_path, "a") as f:
+            f.attrs[ISA_INCOME_CONTRACT_KEY] = json.dumps(contracts)
+            f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = savings_rule
 
     def copy(self):
         new_datasets = {year: dataset.copy() for year, dataset in self.datasets.items()}

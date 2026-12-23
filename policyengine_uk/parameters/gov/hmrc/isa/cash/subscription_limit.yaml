@@ -1,0 +1,25 @@
+description: >
+  Limit on a person's subscriptions in the tax year to cash ISAs while they are
+  under the cash ISA full limit age at the end of the year. Cash has had no
+  limit of its own since 1 July 2014, so cash subscriptions count only towards
+  the annual subscription limit. SI 2026/1018 regulation 6 would have set
+  £12,000 from 6 April 2027 for people aged 64 or under, but SI 2026/1218
+  regulation 12 revokes it from the same day, as Budget 2026 announced. Set
+  this to 12,000 to model the lower limit.
+values:
+  2014-07-01: .inf
+metadata:
+  label: Cash ISA subscription limit
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Individual Savings Account Regulations 1998 regulation 4ZA
+      href: https://www.legislation.gov.uk/uksi/1998/1870/regulation/4ZA
+    - title: Individual Savings Account (Amendment No. 2) Regulations 2014 regulation 6(a)(ii) (omits the cash sub-limits in regulation 4ZA(1)(a) and (b))
+      href: https://www.legislation.gov.uk/uksi/2014/1450/regulation/6/made
+    - title: Individual Savings Account (Amendment and Revocation) Regulations 2026 regulations 1(1) and 12
+      href: https://www.legislation.gov.uk/uksi/2026/1218/made
+    - title: Individual Savings Account (Amendment) (No. 2) Regulations 2026 regulation 6 (revoked)
+      href: https://www.legislation.gov.uk/uksi/2026/1018/regulation/6/made
+    - title: HMRC, Individual Savings Account changes to reporting (the annual cash ISA limit stays £20,000 for individuals under 65 from 6 April 2027)
+      href: https://www.gov.uk/government/publications/changes-to-individual-savings-account-reporting/individual-savings-account-changes-to-reporting

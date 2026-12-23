@@ -1,0 +1,9 @@
+description: Social Security Scotland counts other children below this age when it determines the first-child Pregnancy and Baby Payment rate.
+values:
+  2018-12-10: 16
+metadata:
+  unit: year
+  label: Best Start Grant older child age limit
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 2, paragraph 6
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/2/paragraph/6

@@ -1,0 +1,653 @@
+# SR 2016/432 reg 7 moved the start of SR 2016/326 regs 3 and 4 to
+# 20 February 2017. Both bedrooms first count at the 30 April 2017 sample.
+# Rates come from the Belfast and Maidstone rows for each year in
+# gov/dwp/LHA/lha_published_rates.csv.gz. Housing Benefit uses 52 weeks
+# and Universal Credit uses 12 months.
+
+- name: Northern Ireland foster parent between placements in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &belfast_foster
+    age: 40
+    is_approved_foster_parent_without_placement: true
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    tenure_type: RENT_PRIVATELY
+    num_bedrooms: 2
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+  output:
+    # SR 2006/405 reg 14D(3)(b) gives the adult one room. Only overnight
+    # care could add another. Belfast category B pays £83.65 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_rate: 4349.80
+
+- name: Northern Ireland foster parent between placements in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *belfast_foster
+  output:
+    # SR 2016/326 reg 3(2)(c) and (3)(c) adds one room to the adult's
+    # one for up to 52 weeks without a placement. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_rate: 4806.88
+
+- name: A single Belfast foster parent under 35 gets the shared rate in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &young_belfast_foster
+    <<: *belfast_foster
+    age: 30
+    housing_benefit_shares_accommodation: false
+  output:
+    # SR 2006/405 reg 14D(2)(a)(i) applies even in self-contained
+    # accommodation. Belfast category A pays £42.15 × 52.
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 2191.80
+
+- name: A single Belfast foster parent under 35 is exempt in 2017-18
+  period: 2017
+  input: *young_belfast_foster
+  output:
+    # SR 2016/326 reg 3(2)(d) excludes qualifying carers from the definition.
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: C
+
+- name: England foster parent between placements in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &maidstone_foster
+    <<: *belfast_foster
+    region: SOUTH_EAST
+    brma: MAIDSTONE
+  output: &maidstone_foster_rooms
+    # SI 2013/665 regs 1 and 2 give the adult one extra room from April
+    # 2013 under reg 13D(3A)(b). Two rooms pay Maidstone C at £157.56 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_rate: 8193.12
+
+- name: England foster parent between placements in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *maidstone_foster
+  # Reg 13D(3A)(b) still gives one plus one. Maidstone C pays £157.56 × 52.
+  output: *maidstone_foster_rooms
+
+- name: A Maidstone foster parent between placements has one bedroom in 2013
+  period: 2013
+  input: *maidstone_foster
+  output:
+    # The model reads 2013 at 1 January, before SI 2013/665 reg 2(4)(c) gave
+    # the second room on 1 April.
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+
+- name: A Maidstone foster parent between placements gets a second bedroom in 2014
+  period: 2014
+  input:
+    <<: *maidstone_foster
+    is_household_head: true
+    is_claimant_or_partner: true
+    is_child_or_young_person_placed_with_family: false
+    is_child_who_cannot_share_bedroom: false
+    is_member_of_couple_who_cannot_share_bedroom: false
+    meets_lha_overnight_care_condition: false
+  output:
+    # SI 2013/665 reg 2(4)(c) was in force on 1 January 2014.
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: Northern Ireland couple with a child who cannot share in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &belfast_couple
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+      partner:
+        age: 39
+      older:
+        age: 9
+        is_male: true
+        dla_sc_middle_plus: true
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      younger:
+        age: 7
+        is_male: true
+    benunits:
+      family:
+        members: [claimant, partner, older, younger]
+    households:
+      home: &belfast_home
+        members: [claimant, partner, older, younger]
+        tenure_type: RENT_PRIVATELY
+        num_bedrooms: 3
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    # SR 2006/405 reg 14D(3)(a) and (c) gives one room for the couple
+    # and one for the two boys. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_rate: 4806.88
+
+- name: Northern Ireland couple with a child who cannot share in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *belfast_couple
+  output:
+    # SR 2016/326 reg 3(2)(a) and (3)(b) gives the disabled child the
+    # spare room. The couple and each boy get one. Belfast D pays £101.90 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_rate: 5298.80
+
+- name: England couple with a child who cannot share in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &maidstone_couple
+    <<: *belfast_couple
+    households:
+      home:
+        <<: *belfast_home
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output: &maidstone_couple_rooms
+    # SI 2013/2828 regs 1 and 2 give the disabled child the spare room
+    # from December 2013. One for the couple and two for the boys give
+    # three bedrooms. Maidstone D pays £180.45 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_rate: 9383.40
+
+- name: England couple with a child who cannot share in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *maidstone_couple
+  # Reg 13D(3)(a), (ba) and (e) still give one room for the couple and
+  # one for each boy. Maidstone D pays £180.45 × 52.
+  output: *maidstone_couple_rooms
+
+- name: Turning off the GB and UC child rule leaves Belfast Housing Benefit unchanged
+  period: 2017
+  input:
+    <<: *belfast_couple
+    gov.dwp.LHA.cannot_share_bedroom.child.in_effect: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 3
+    LHA_allowed_bedrooms: 2
+
+- name: Turning off the Northern Ireland child rule leaves Maidstone unchanged
+  period: 2017
+  input:
+    <<: *maidstone_couple
+    gov.dwp.LHA.cannot_share_bedroom.child.housing_benefit_northern_ireland: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 3
+    LHA_allowed_bedrooms: 3
+
+- name: Turning off the Northern Ireland child rule affects only Housing Benefit in Belfast
+  period: 2017
+  input:
+    <<: *belfast_couple
+    gov.dwp.LHA.cannot_share_bedroom.child.housing_benefit_northern_ireland: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    LHA_allowed_bedrooms: 3
+
+- name: Turning off the GB and UC child rule removes the third bedroom in Maidstone
+  period: 2017
+  input:
+    <<: *maidstone_couple
+    gov.dwp.LHA.cannot_share_bedroom.child.in_effect: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    LHA_allowed_bedrooms: 2
+
+- name: A Maidstone foster parent keeps the extra bedroom without the shared rate exemption
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *maidstone_foster
+    age: 30
+    housing_benefit_shares_accommodation: false
+    gov.dwp.LHA.qualifying_parent_or_carer.great_britain_young_individual_exemption: false
+  output:
+    # Reg 13D(3A)(b) gives 1 + 1 bedrooms. Reg 13D(2)(a)(i) still
+    # limits a young individual to Maidstone A at £68.28 × 52 = £3,550.56.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 3550.56
+
+- name: A Maidstone foster parent keeps the shared rate exemption without the extra bedroom
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *maidstone_foster
+    age: 30
+    housing_benefit_shares_accommodation: false
+    gov.dwp.LHA.qualifying_parent_or_carer.great_britain: false
+  output:
+    # Reg 2 still exempts the carer. One self-contained bedroom gives
+    # Maidstone B at £123.58 × 52 = £6,426.16 under reg 13D(2)(b).
+    housing_benefit_LHA_allowed_bedrooms: 1
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: B
+    housing_benefit_LHA_rate: 6426.16
+
+- name: Turning off the Northern Ireland carer rule restores one bedroom and the shared rate in Belfast
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_belfast_foster
+    gov.dwp.LHA.qualifying_parent_or_carer.northern_ireland: false
+  output:
+    # SR 2016/326 reg 3(2)(d) and (3)(c) started both rules. Without them the
+    # adult has one bedroom and is a young individual. Belfast A pays
+    # £42.15 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 1
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 2191.80
+
+- name: The Northern Ireland carer rule also governs a supplied qualifying carer
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    num_bedrooms: 2
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    gov.dwp.LHA.qualifying_parent_or_carer.northern_ireland: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 2191.80
+
+- name: A supplied child qualification counts for Universal Credit in 2013
+  period: 2013
+  input: &supplied_family
+    # Supply the UC claim and the other qualifications to isolate the
+    # bedroom rules from benefit rates missing in 2013. Nobody is 16 to 19.
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        is_uc_single_or_joint_claimant: true
+        is_qualifying_young_person_for_universal_credit: false
+        meets_lha_overnight_care_condition: false
+        is_member_of_couple_who_cannot_share_bedroom: false
+      partner:
+        age: 39
+        is_uc_single_or_joint_claimant: true
+        is_qualifying_young_person_for_universal_credit: false
+      older:
+        age: 9
+        is_male: true
+        is_qualifying_young_person_for_universal_credit: false
+        is_child_who_cannot_share_bedroom: true
+      younger:
+        age: 7
+        is_male: true
+        is_qualifying_young_person_for_universal_credit: false
+    benunits:
+      family:
+        members: [claimant, partner, older, younger]
+        is_uc_eligible: true
+        claims_universal_credit: true
+        uc_member_of_couple_claims_as_single_person: false
+    households:
+      home:
+        <<: *belfast_home
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        rent: 15_600
+  output:
+    # One room for the couple and one for each boy give 1 + 2 = 3.
+    LHA_allowed_bedrooms: 3
+
+- name: Turning off the GB and UC child rule preserves a supplied qualification in Maidstone
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *supplied_family
+    gov.dwp.LHA.cannot_share_bedroom.child.in_effect: false
+  output:
+    # The couple and the two boys need 1 + 2 = 3 rooms. Both category D
+    # rates are below rent. UC pays £781.93 × 12 = £9,383.16 and the
+    # Housing Benefit rate is £180.45 × 52 = £9,383.40.
+    LHA_allowed_bedrooms: 3
+    LHA_category: D
+    uc_housing_costs_element: 9383.16
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_category: D
+    housing_benefit_LHA_rate: 9383.40
+
+- name: A supplied child qualification counts for Belfast Housing Benefit in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *supplied_family
+    households:
+      home: *belfast_home
+  output:
+    # The couple and the two boys need 1 + 2 = 3 rooms.
+    # Belfast D pays £101.90 × 52 = £5,298.80.
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_category: D
+    housing_benefit_LHA_rate: 5298.80
+
+- name: A Belfast foster parent's Housing Benefit award covers one bedroom in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &belfast_award
+    people:
+      claimant:
+        age: 40
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home: &belfast_award_home
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_PRIVATELY
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    # The claimant already gets Housing Benefit. With no income or capital
+    # the award is the maximum rent (SR 2006/405 reg 14D), because the rent
+    # of £7,800 is above both rates. Belfast B pays £83.65 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit: 4349.80
+
+- name: A Belfast foster parent's Housing Benefit award covers two bedrooms in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *belfast_award
+  output:
+    # Reg 14D(3A)(b) adds a bedroom. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 4806.88
+
+- name: A Belfast foster parent aged 30 gets a Housing Benefit award at the shared rate in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &young_belfast_award
+    people:
+      claimant:
+        age: 30
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+        housing_benefit_shares_accommodation: false
+    households:
+      home: *belfast_award_home
+  output:
+    # Reg 14D(2)(a)(i). Belfast A pays £42.15 × 52.
+    housing_benefit_LHA_category: A
+    housing_benefit: 2191.80
+
+- name: A Belfast foster parent aged 30 gets a Housing Benefit award for two bedrooms in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *young_belfast_award
+  output:
+    # A qualifying carer isn't a young individual, so reg 14D(3) and
+    # (3A)(b) give two bedrooms. Belfast C pays £92.44 × 52.
+    housing_benefit_LHA_category: C
+    housing_benefit: 4806.88
+
+# Native placement and raw DLA inputs preserve commencement coverage.
+# These annual cases sample policy on 30 April, so 2016 is before
+# the 20 February 2017 NI commencement and 2017 is after it.
+- name: A Northern Ireland carer aged 70 with a looked-after child has one bedroom in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+      person2:
+        age: 7
+        is_looked_after_by_local_authority: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+- name: A Northern Ireland carer aged 70 with a looked-after child gets two bedrooms in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+      person2:
+        age: 7
+        is_looked_after_by_local_authority: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+- name: A Northern Ireland carer with an adoption placement has one bedroom in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 7
+        is_placed_for_adoption: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+- name: A Northern Ireland carer with an adoption placement gets two bedrooms in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 7
+        is_placed_for_adoption: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 2
+  output:
+    is_child_or_young_person_placed_with_family:
+    - false
+    - true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+- name: Raw DLA inputs give different child bedrooms in Northern Ireland and England in 2016
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person3:
+        age: 6
+        is_male: true
+      person4:
+        age: 40
+        is_household_head: true
+      person5:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person6:
+        age: 6
+        is_male: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        - person3
+      benunit2:
+        members:
+        - person4
+        - person5
+        - person6
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        - person3
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+      household2:
+        members:
+        - person4
+        - person5
+        - person6
+        region: SOUTH_EAST
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+  output:
+    dla_sc_middle_plus:
+    - false
+    - true
+    - false
+    - false
+    - true
+    - false
+    is_child_who_cannot_share_bedroom:
+    - false
+    - true
+    - false
+    - false
+    - true
+    - false
+    housing_benefit_LHA_cannot_share_bedrooms:
+    - 0
+    - 1
+    housing_benefit_LHA_allowed_bedrooms:
+    - 2
+    - 3
+- name: Raw DLA inputs give a Northern Ireland child an extra bedroom in 2017
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+      person2:
+        age: 8
+        is_male: true
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      person3:
+        age: 6
+        is_male: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        - person3
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        - person3
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_PRIVATELY
+        rent: 10400
+        num_bedrooms: 3
+  output:
+    dla_sc_middle_plus:
+    - false
+    - true
+    - false
+    is_child_who_cannot_share_bedroom:
+    - false
+    - true
+    - false
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 3

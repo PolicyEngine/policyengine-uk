@@ -1,14 +1,12 @@
 """A reform applied to a built simulation keeps the inputs it stores.
 
-input_variables is taken when a simulation is built, and reset_calculations
-deletes the values of every variable it does not name (as derivative did
-before policyengine-core 3.33.0, from which it keeps every input). So
-Simulation.apply_reform names each variable the reform stored an input for
-that the simulation still holds afterwards, however the reform stored it, and
-no other: an input set since the build that the reform did not store is still
-deleted by a reset, as before, unless the reform names its variable.
-input_variables names whole variables, so a reset keeps every input of a named
-variable. See _InputKeyLog in policyengine_uk/simulation.py.
+input_variables starts with the build's inputs. Simulation.apply_reform names
+each variable the reform stored an input for that the simulation still holds,
+however the reform stored it, and no other. Its own-write naming contract is
+separate from reset_calculations, which also preserves surviving explicit
+inputs supplied directly since construction. Deletion removes those inputs;
+calculated values do not become supplied inputs. See _InputKeyLog in
+policyengine_uk/simulation.py.
 
 Each simulation is one adult, the claimant, with £3,000 of income-related ESA
 entered for 2026, so their claimant-or-partner award that year is £3,000
@@ -28,6 +26,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
+from policyengine_uk.simulation import _input_key_logs
 from policyengine_uk.model_api import (
     MONTH,
     YEAR,
@@ -122,6 +121,16 @@ STORING = {
 }
 
 
+def assert_no_write_log_open(simulation):
+    """The simulation's input record is a set of (variable, branch, period)
+    keys, and no reform or scenario modifier is still logging writes to it."""
+    keys = simulation._user_input_keys
+    assert isinstance(keys, set)
+    assert all(len(key) == 3 for key in keys)
+    assert not getattr(keys, "logs", None)
+    assert id(simulation) not in _input_key_logs
+
+
 @pytest.mark.parametrize("route", STORING)
 def test_a_reform_keeps_what_it_stores_through_a_reset(route):
     simulation = built()
@@ -130,7 +139,9 @@ def test_a_reform_keeps_what_it_stores_through_a_reset(route):
     simulation.apply_reform(STORING[route])
     assert simulation.input_variables == recorded + [SCOPED]
     assert names == recorded
-    assert type(simulation._user_input_keys) is set
+    # The input record stays a set of keys, and no write log of the reform
+    # stays open once it has run.
+    assert_no_write_log_open(simulation)
     assert simulation.tax_benefit_system.simulation is simulation
     assert simulation.calculate(SCOPED, AWARD_YEAR).tolist() == [0]
     # From policyengine-core 3.33.0 derivative keeps every input, named or not.
@@ -211,12 +222,22 @@ NOT_STORING = {
 @pytest.mark.parametrize("case", NOT_STORING)
 def test_a_reform_names_no_input_it_did_not_store(case):
     # The reform tries to set the variable but leaves no input of its own,
-    # while one set since the build survives. That one is not the reform's,
-    # so it is not named, and a reset deletes it as it would have anyway.
+    # while one supplied directly since construction survives. That input is
+    # not named by the reform, but reset still preserves the explicit value.
     simulation = built()
     recorded = list(simulation.input_variables)
     variable, year, calculated = NOT_STORING[case](simulation)
     assert simulation.input_variables == recorded
+    simulation.reset_calculations()
+    supplied = {
+        "stores and deletes another year": 100,
+        "sets a year after the variable's end": 100,
+        "sets a year whose months a helper keeps": True,
+    }[case]
+    assert simulation.calculate(variable, year).tolist() == [supplied]
+    # Differential control: deleting that actual input restores the original
+    # formula/default. Retention does not freeze calculated values as inputs.
+    simulation.delete_arrays(variable, year)
     simulation.reset_calculations()
     assert simulation.calculate(variable, year).tolist() == [calculated]
 
@@ -313,7 +334,7 @@ def test_a_reform_that_raises_leaves_the_record_as_it_was():
         simulation.apply_reform(as_reform(apply))
     # A failed reform names nothing, and logs nothing afterwards.
     assert simulation.input_variables == recorded
-    assert type(simulation._user_input_keys) is set
+    assert_no_write_log_open(simulation)
     assert simulation.tax_benefit_system.simulation is simulation
     simulation.set_input(SCOPED, AWARD_YEAR, [5])
     assert simulation.calculate(SCOPED, AWARD_YEAR).tolist() == [5]
@@ -321,10 +342,9 @@ def test_a_reform_that_raises_leaves_the_record_as_it_was():
 
 # Property: drawn inputs set since the build, then a reform that sets and
 # deletes inputs by any route. The reform names exactly the variables it
-# leaves an input of its own for. A reset keeps every input of those
-# variables (its own, and any set since the build that it left in place),
-# and every variable it does not name recalculates as if nothing had been
-# set since the build.
+# leaves an input of its own for. Reset independently keeps every surviving
+# supplied cell, including earlier direct stores the reform did not write.
+# A genuinely unsupplied cell recalculates as it does in the pristine model.
 VARIABLES = [SCOPED, "claimant_or_partner_jsa_income"]
 YEARS = [AWARD_YEAR - 1, AWARD_YEAR, AWARD_YEAR + 1]
 ROUTES = ["simulation", "holder", "thread", "delete"]
@@ -400,13 +420,13 @@ def test_a_reform_names_exactly_the_variables_it_leaves_inputs_for(earlier, oper
     assert names == recorded
     simulation.reset_calculations()
     for (variable, year), value in left.items():
-        if variable in named:
-            assert simulation.calculate(variable, year).tolist() == [value]
+        assert simulation.calculate(variable, year).tolist() == [value]
     pristine = parent.clone()
-    for variable in set(VARIABLES) - named:
+    for variable in VARIABLES:
         for year in YEARS:
-            np.testing.assert_array_equal(
-                simulation.calculate(variable, year),
-                pristine.calculate(variable, year),
-                err_msg=f"{variable} {year}",
-            )
+            if (variable, year) not in left:
+                np.testing.assert_array_equal(
+                    simulation.calculate(variable, year),
+                    pristine.calculate(variable, year),
+                    err_msg=f"{variable} {year}",
+                )

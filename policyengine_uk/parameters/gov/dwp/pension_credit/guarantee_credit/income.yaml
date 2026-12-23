@@ -9,6 +9,8 @@ metadata:
     title: State Pension Credit Regulations 2002 reg. 15
   - href: https://www.legislation.gov.uk/uksi/2026/246/article/17/made
     title: SI 2026/246 art. 17 (Scottish Carer Supplement excepted from reg. 15(1))
+  - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/paragraph/18
+    title: State Pension Credit Regulations 2002 Schedule IV para. 18 (exception for Part II capital income)
   unit: list
 values:
   2002-01-01:
@@ -20,7 +22,14 @@ values:
   - pension_credit_war_pension_income
   - state_pension
   - private_pension_income
-  - property_income_after_finance_costs
+  # Reg 15(5)(f) includes royalties. The formula handles Part II receipts
+  # separately. Reg 9 leaves this income in qualifying income for Savings Credit.
+  - legacy_benefits_miscellaneous_income
+  # DWP disregards ordinary property rent under Schedule IV para. 18 and
+  # deems income from the property's value. The income formula adds reported
+  # Part II capital income outside this list. DWP counts rent for part of the
+  # claimant's home under reg. 15(5)(i), less the Schedule IV para. 9 disregard.
+  - legacy_benefits_home_letting_income
   - pension_credit_deemed_income
   # Reg. 15(5)(d): maintenance from a spouse, civil partner, former spouse or
   # former civil partner. Child maintenance is not listed.
@@ -42,3 +51,12 @@ values:
   - sda
   - incapacity_benefit
   - maternity_allowance
+  # Reg. 15(1) does not list widowed parent's allowance either (it excepts
+  # bereavement support payment, at (n)). The claimant's and partner's
+  # allowances count, each less £10 a week (Sch. IV para. 7). SSCBA 1992
+  # s.39A(4) and (5) end the allowance at pensionable age and suspend it
+  # while the recipient lives with a partner, so a lawful award should not
+  # meet a Pension Credit assessment; a reported one counts. It overlaps with
+  # Carer's Allowance and Carer Support Payment, so leaving it out let an
+  # award raise Guarantee Credit by the carer's benefit it displaced.
+  - pension_credit_widowed_parents_allowance_income

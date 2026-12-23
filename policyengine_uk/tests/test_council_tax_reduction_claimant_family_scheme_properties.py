@@ -61,9 +61,10 @@ not):
 5. Fallback: a claiming family gets its simulated reduction where its scheme
    is simulated, and otherwise its reported one. Beside a simulated claim
    that pays something, a jointly liable claimant's reported reduction is
-   limited to its share of the council tax, unless a jointly liable person
-   the share counts may be a student the share should leave out (enrolled in
-   education, or in_FE); otherwise it is kept as reported. A family that
+   limited to its share of the council tax. If the share may count a student
+   who should be left out, the report is capped only when simulated awards
+   and all claiming families' fallback reports together exceed the bill.
+   Without a paying simulated claim the report stands. A family that
    cannot claim gets its reported reduction only where no claim in its
    household is simulated. Every adult here is 20 or over, so
    current_education's age default (tertiary at 18 and 19) never applies;
@@ -123,9 +124,11 @@ DISABILITY = {
     "armed_forces_independence_payment": 9_000,
     "is_blind": True,
 }
-# Ages of 20 or more are never presumed to be a child of the family, so
-# changing them never changes who is a claimant or partner. The sampled values
-# sit on both sides of State Pension age.
+# Adults are 20 or more. The situation supplies their claimant-or-partner
+# role, so changing their ages never changes who is a claimant or partner
+# (without the input, a member 20 or more years younger than the claimant
+# would be presumed their child). The sampled values sit on both sides of
+# State Pension age.
 adult_age = st.one_of(
     st.sampled_from([20, 30, 45, 64, 65, 66, 67, 70, 85]), st.integers(20, 100)
 )
@@ -342,8 +345,59 @@ FLAGS = [
 ]
 
 
+def pinned_family(
+    role, ages, earnings, disabilities=None, in_education=None, reported=0.0
+):
+    return dict(
+        role=role,
+        child_age=None,
+        reported=reported,
+        ages=ages,
+        disabilities=disabilities or [None] * len(ages),
+        earnings=earnings,
+        in_education=in_education or [None] * len(ages),
+    )
+
+
+def pinned_household(local_authority, families, other_ages, **inputs):
+    """An English household whose second family is the target."""
+    return dict(
+        families=families,
+        scheme=("ENGLAND", local_authority),
+        council_tax=inputs.get("council_tax", 1_800.0),
+        rent=inputs.get("rent", 12_000.0),
+        savings=inputs.get("savings", 0.0),
+        target=1,
+        other_ages=other_ages,
+        other_disabilities=inputs.get("other_disabilities", [None] * 6),
+    )
+
+
+# SI 2012/2885 Sch 1 para 7(3)-(5). Enrolment alone leaves the share
+# uncertain. The pensioner gets £500 / 2 = £250, so the £2,000 report
+# would put the household over the bill and is capped at £250.
+OVER_BILL_STUDENT_REPORT = [
+    pinned_household(
+        "MAIDSTONE",
+        [
+            pinned_family("head", [70], [0.0]),
+            pinned_family(
+                "sharer",
+                [30],
+                [0.0],
+                in_education=["current_education"],
+                reported=2_000.0,
+            ),
+        ],
+        [70] * 6,
+        council_tax=500.0,
+    )
+]
+
+
 @PROPERTY_SETTINGS
 @given(population)
+@example(population=OVER_BILL_STUDENT_REPORT)
 def test_scheme_follows_own_family(population):
     situation, facts = build(population)
     sim = Simulation(situation=situation)
@@ -405,15 +459,17 @@ def test_scheme_follows_own_family(population):
     simulates = calc(sim, "council_tax_reduction_household_has_simulated_claim")
     household_simulates = simulates[house].astype(bool)
     paid = np.bincount(house, weights=(claimant & supported) * simulated)
+    reports = np.bincount(house, weights=(claimant & ~supported) * reported_amount)
     household_pays = paid[house] > 0
     may_count_student = facts["share_may_count_student"]
+    over_bill = (paid + reports)[house] > bill
     expected = np.where(
         claimant,
         np.where(
             supported,
             simulated,
             np.where(
-                household_pays & (share < 1) & ~may_count_student,
+                household_pays & (share < 1) & (~may_count_student | over_bill),
                 np.minimum(reported_amount, bill * share),
                 reported_amount,
             ),
@@ -430,32 +486,6 @@ def test_scheme_follows_own_family(population):
     over = household_reduction > calc(sim, "council_tax") + 0.01
     counts_student = np.bincount(house, weights=may_count_student) > 0
     assert not np.any(over & (paid > 0) & ~counts_student)
-
-
-def pinned_family(role, ages, earnings, disabilities=None, in_education=None):
-    return dict(
-        role=role,
-        child_age=None,
-        reported=0.0,
-        ages=ages,
-        disabilities=disabilities or [None] * len(ages),
-        earnings=earnings,
-        in_education=in_education or [None] * len(ages),
-    )
-
-
-def pinned_household(local_authority, families, other_ages, **inputs):
-    """An English household whose second family is the target."""
-    return dict(
-        families=families,
-        scheme=("ENGLAND", local_authority),
-        council_tax=inputs.get("council_tax", 1_800.0),
-        rent=inputs.get("rent", 12_000.0),
-        savings=inputs.get("savings", 0.0),
-        target=1,
-        other_ages=other_ages,
-        other_disabilities=inputs.get("other_disabilities", [None] * 6),
-    )
 
 
 # Populations that broke earlier versions of property 4, each through one of

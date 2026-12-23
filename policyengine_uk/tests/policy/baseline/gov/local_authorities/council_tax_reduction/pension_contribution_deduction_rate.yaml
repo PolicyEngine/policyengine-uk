@@ -16,7 +16,9 @@
 # 2,000 into a personal pension. Universal Credit and Pension Credit are not
 # claimed. Applicable income is 10,000 - rate x 2,000, less the single
 # pensioner's 5 a week (260 a year) earnings disregard (SI 2012/2885 Sch 4
-# para 8(a)) for the 70-year-old. Net earnings are 10,000 - rate x 2,000.
+# para 8(a)) for the 70-year-old. In Merton, Kingston and Newham, Sch 7
+# para 11 also disregards 5 x 52 for the working-age single claimants.
+# Net earnings are 10,000 - rate x 2,000.
 
 - name: At current law every scheme deducts half of pension contributions
   period: 2026
@@ -138,8 +140,8 @@
     national_insurance: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     council_tax_reduction_pensioner: [false, false, true, false, false, false, false, false, false]
     council_tax_reduction_pension_contribution_deduction_rate: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
-    # 10,000 - 0.5 x 2,000, less 260 for the pensioner.
-    council_tax_reduction_applicable_income: [9000, 9000, 8740, 9000, 9000, 9000, 9000, 9000, 9000]
+    # 10,000 - 0.5 x 2,000, less 260 for the pensioner and the three Schedule 7 claims.
+    council_tax_reduction_applicable_income: [9000, 9000, 8740, 9000, 8740, 8740, 8740, 9000, 9000]
     council_tax_reduction_net_earnings: [9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000]
     housing_benefit_net_earnings: [9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000]
     council_tax_reduction_pensioner_earnings_disregard: [0, 0, 260, 0, 0, 0, 0, 0, 0]
@@ -306,7 +308,7 @@
 
 - name: A reform of the Merton share moves only that scheme's applicable income
   # Model reform, not current law.
-  # Merton, working age: 10,000 - 0.25 x 2,000 = 9,500.
+  # Merton, working age: 10,000 - 0.25 x 2,000 - 260 = 9,240.
   # Control, Scotland, working age: 10,000 - 0.5 x 2,000 = 9,000.
   period: 2026
   absolute_error_margin: 0.01
@@ -340,14 +342,14 @@
         country: SCOTLAND
   output:
     council_tax_reduction_pension_contribution_deduction_rate: [0.25, 0.5]
-    council_tax_reduction_applicable_income: [9500, 9000]
+    council_tax_reduction_applicable_income: [9240, 9000]
     council_tax_reduction_net_earnings: [9500, 9000]
     council_tax_reduction_pensioner_earnings_disregard: [0, 0]
     housing_benefit_net_earnings: [9000, 9000]
 
 - name: A reform of the Kingston upon Thames share moves only that scheme's applicable income
   # Model reform, not current law.
-  # Kingston upon Thames, working age: 10,000 - 0.25 x 2,000 = 9,500.
+  # Kingston upon Thames, working age: 10,000 - 0.25 x 2,000 - 260 = 9,240.
   # Control, Scotland, working age: 10,000 - 0.5 x 2,000 = 9,000.
   period: 2026
   absolute_error_margin: 0.01
@@ -381,14 +383,14 @@
         country: SCOTLAND
   output:
     council_tax_reduction_pension_contribution_deduction_rate: [0.25, 0.5]
-    council_tax_reduction_applicable_income: [9500, 9000]
+    council_tax_reduction_applicable_income: [9240, 9000]
     council_tax_reduction_net_earnings: [9500, 9000]
     council_tax_reduction_pensioner_earnings_disregard: [0, 0]
     housing_benefit_net_earnings: [9000, 9000]
 
 - name: A reform of the Newham share moves only that scheme's applicable income
   # Model reform, not current law.
-  # Newham, working age: 10,000 - 0.25 x 2,000 = 9,500.
+  # Newham, working age: 10,000 - 0.25 x 2,000 - 260 = 9,240.
   # Control, Scotland, working age: 10,000 - 0.5 x 2,000 = 9,000.
   period: 2026
   absolute_error_margin: 0.01
@@ -422,7 +424,7 @@
         country: SCOTLAND
   output:
     council_tax_reduction_pension_contribution_deduction_rate: [0.25, 0.5]
-    council_tax_reduction_applicable_income: [9500, 9000]
+    council_tax_reduction_applicable_income: [9240, 9000]
     council_tax_reduction_net_earnings: [9500, 9000]
     council_tax_reduction_pensioner_earnings_disregard: [0, 0]
     housing_benefit_net_earnings: [9000, 9000]
@@ -626,7 +628,7 @@
   output:
     housing_benefit_net_earnings: [9500, 9500, 9500, 9500, 9500, 9500, 9500, 9500, 9500]
     council_tax_reduction_pension_contribution_deduction_rate: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
-    council_tax_reduction_applicable_income: [9000, 9000, 8740, 9000, 9000, 9000, 9000, 9000, 9000]
+    council_tax_reduction_applicable_income: [9000, 9000, 8740, 9000, 8740, 8740, 8740, 9000, 9000]
     council_tax_reduction_net_earnings: [9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000, 9000]
     council_tax_reduction_pensioner_earnings_disregard: [0, 0, 260, 0, 0, 0, 0, 0, 0]
 

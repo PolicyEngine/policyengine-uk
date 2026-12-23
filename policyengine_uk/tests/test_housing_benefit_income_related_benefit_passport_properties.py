@@ -19,7 +19,7 @@ continuing award (some with a non-dependant in the household):
    capital and tariff income, and meets the capital limit.
 3. Maximum: every family's entitlement is at most the maximum (rent, capped at
    the LHA rate for LHA tenants, less non-dependant deductions, floored at
-   zero); a family in receipt gets exactly the maximum.
+   zero); a family in receipt gets the maximum subject to the 50p weekly minimum.
 4. Metamorphic: for a family in receipt, raising its earnings, pensions and
    savings changes neither its entitlement nor its eligibility.
 5. Metamorphic: adding a positive Income Support, income-based JSA or
@@ -27,8 +27,7 @@ continuing award (some with a non-dependant in the household):
    cap. (After the cap it can: those benefits count towards the cap. That is
    an intended difference, so the test reads the pre-cap amount.)
 6. Ages: for social tenants with no non-dependants, the entitlement of a
-   family in receipt equals the rent whether its members are of working age,
-   a mixed-age couple or over State Pension age.
+   family in receipt equals the rent subject to the weekly minimum at any age.
 7. Contributory JSA and ESA are not a passport: moving an amount from
    income-based to contribution-based JSA or ESA turns the passport off, and
    with no guarantee credit either (which passports a pension-age family in
@@ -40,6 +39,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import exact_pounds, payable_hb
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -108,6 +108,10 @@ def situation(units, bump=0.0, awards=None, ages=None):
             age = adult["age"] if ages is None else ages[i][j]
             person = {
                 "age": {YEAR: age},
+                # The drawn adults are the claimant and partner, however far
+                # apart their ages; the age presumption alone would read a
+                # partner 20 or more years younger as the claimant's child.
+                "is_claimant_or_partner": {YEAR: True},
                 "employment_income": {YEAR: adult["employment_income"] + bump},
                 "private_pension_income": {
                     YEAR: adult["private_pension_income"] + bump
@@ -121,7 +125,10 @@ def situation(units, bump=0.0, awards=None, ages=None):
             members.append(name)
         for k, child_age in enumerate(unit["children"]):
             name = f"c{i}_{k}"
-            people[name] = {"age": {YEAR: child_age}}
+            people[name] = {
+                "age": {YEAR: child_age},
+                "is_claimant_or_partner": {YEAR: False},
+            }
             members.append(name)
         family_awards = unit["awards"] if awards is None else awards[i]
         benunits[f"b{i}"] = {
@@ -134,6 +141,8 @@ def situation(units, bump=0.0, awards=None, ages=None):
             name = f"n{i}"
             people[name] = {
                 "age": {YEAR: 30},
+                # The claimant of their own benefit unit.
+                "is_claimant_or_partner": {YEAR: True},
                 "employment_income": {YEAR: unit["non_dependant_earnings"]},
             }
             benunits[f"nb{i}"] = {"members": [name], "would_claim_uc": {YEAR: False}}
@@ -182,7 +191,10 @@ def maximum_housing_benefit(values):
     rent = values["benunit_rent"]
     lha = values["LHA_eligible"].astype(bool)
     capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return np.maximum(0, capped_rent - values["housing_benefit_non_dep_deductions"])
+    return payable_hb(
+        exact_pounds(capped_rent)
+        - exact_pounds(values["housing_benefit_non_dep_deductions"])
+    )
 
 
 def receipt(values):
@@ -273,7 +285,11 @@ def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amoun
         values = calculate(units, awards=awards, ages=ages)
         assert receipt(values).all()
         assert values["housing_benefit_eligible"].all()
-        assert np.allclose(values["housing_benefit_entitlement"], rents, atol=0.01)
+        assert np.allclose(
+            values["housing_benefit_entitlement"],
+            payable_hb(exact_pounds(rents)),
+            atol=0.01,
+        )
 
 
 @PROPERTY_SETTINGS

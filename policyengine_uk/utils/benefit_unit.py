@@ -2,8 +2,12 @@
 
 import numpy as np
 
+from policyengine_uk.utils.single_precision import exact_amount
+
 # The tolerance for reading a stored award: values within half a penny of
-# each other are the same, and an award within half a penny of zero is none.
+# each other are the same, and an award within half a penny of zero is none,
+# except before the Carer's Allowance couple restriction, which counts any
+# positive award (utils/carers_allowance_taper.py).
 HALF_PENNY = 0.005
 
 # For each award award_of_members reads, the person-level variable saying the
@@ -16,7 +20,7 @@ REPORT_CLOSED = {
 }
 
 
-def add_for_members(benunit, period, variables, members):
+def add_for_members(benunit, period, variables, members, exact=False):
     """Sum variables over the benefit-unit members a means test counts.
 
     ``members`` is a person-level boolean array. Person-level variables are
@@ -28,14 +32,18 @@ def add_for_members(benunit, period, variables, members):
     those members: pass claimant_or_partner_esa_income and
     claimant_or_partner_jsa_income, not esa_income and jsa_income, which also
     hold awards that other members claim in their own right.
+
+    With ``exact``, add in 64 bits the amounts that the stored 32-bit numbers
+    stand for, so that whole pennies add up to whole pennies.
     """
     person = benunit.members
     total = 0
     for name in variables:
-        if person.entity.get_variable(name).entity.is_person:
-            total = total + benunit.sum(person(name, period) * members)
-        else:
-            total = total + benunit(name, period)
+        of_person = person.entity.get_variable(name).entity.is_person
+        amount = (person if of_person else benunit)(name, period)
+        if exact:
+            amount = exact_amount(amount)
+        total = total + (benunit.sum(amount * members) if of_person else amount)
     return total
 
 
@@ -52,8 +60,8 @@ def has_sixteen_year_old_dependant(benunit, period):
     those dates, so the benefit cap rates, which turn on responsibility for a
     child or young person, count such a member for the year. The Housing
     Benefit cap exceptions read the model's Child Benefit qualifying young
-    person instead, which leaves out a 16-year-old in neither non-advanced
-    education nor approved training (#2287).
+    person, which counts a 16-year-old for the year too, whatever their
+    education (Child Benefit (General) Regulations 2006 reg. 4).
     """
     person = benunit.members
     age = person("age", period)
@@ -66,8 +74,10 @@ def award_of_members(benunit, period, award, report, award_on_reports, members):
     """The part of the benefit-unit award ``award`` that ``members`` claim.
 
     ``report`` is the person-level report behind the award and
-    ``award_on_reports(benunit, period, reported)`` the award the formula of
-    ``award`` gives on a reported amount. Which awards ``award`` holds is
+    ``award_on_reports(benunit, period, reported, members=None)`` the award the formula of
+    ``award`` gives on unsummed open person reports. Its optional mask selects
+    reports while preserving the original claimant/partner roles. Which awards
+    ``award`` holds is
     decided by value: when it holds the award its formula gives on all
     reported awards, this is the same award on the reports of ``members``;
     when it holds the plain total of the reports (as the
@@ -92,10 +102,8 @@ def award_of_members(benunit, period, award, report, award_on_reports, members):
     # Formula awards omit reports whose own award has closed. Keep the raw
     # totals above for disable_simulated_benefits and direct-value provenance.
     open_reported = reported * ~person(REPORT_CLOSED[award], period)
-    award_on_all_reports = award_on_reports(benunit, period, benunit.sum(open_reported))
-    award_on_members_reports = award_on_reports(
-        benunit, period, benunit.sum(open_reported * members)
-    )
+    award_on_all_reports = award_on_reports(benunit, period, open_reported)
+    award_on_members_reports = award_on_reports(benunit, period, open_reported, members)
     # Compare in the precision the award is stored in (float32), so the
     # formula's own award always matches the award recomputed here.
     stored = stored_award.dtype
@@ -119,8 +127,9 @@ def claimant_or_partner_award(benunit, period, award, reported, award_on_reports
     ``award`` names the stored award (esa_income or jsa_income), which covers
     every member of the benefit unit, and ``reported`` the person-level
     reported amount it is built from. ``award_on_reports(benunit, period,
-    amount)`` is the award paid on a reported amount: the benefit's screen
-    and tariff income (income_related_esa_award, income_related_jsa_award).
+    reports, members=None)`` applies the formula to open person reports:
+    one claim for the original couple and a separate claim for each outside
+    reporter, with each claim's existing work/capital screen and tariff.
 
     This is award_of_members for the claimant and partner, so which awards
     the stored value holds is decided by its value, compared in the

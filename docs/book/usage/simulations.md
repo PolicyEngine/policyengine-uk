@@ -90,6 +90,142 @@ marginal_tax_rate = sim.calculate("marginal_tax_rate", 2025)
 These calculations return arrays because simulations can handle multiple people, benefit units or households simultaneously. Each variable gives you results at the appropriate level - income tax is calculated per person, Universal Credit per benefit unit, and council tax per household.
 ```
 
+## Main-home land inputs
+
+`main_residence_land_value` supplies the land component of a household's
+`main_residence_value`, as an annual stock in GBP. Pair it with the annual
+household Boolean `main_residence_land_value_supplied`. When the flag is
+`True`, the amount replaces the main home's regional estimate in
+`household_land_value`, including when the amount is zero. When the flag is
+`False` or absent, the regional estimate applies regardless of the amount.
+The amount defaults to zero and the flag defaults to `False`; the model never
+infers coverage from a positive value. Households in one simulation can use
+different paths. The fallback uses `region`, not the default or a supplied
+`local_authority`.
+
+For example, a London household with a £100,000 main home and no other property
+has £85,000 of estimated land under the existing regional intensity. Supplying
+£25,000 of main-home land with the flag set to `True` changes
+`household_land_value` to £25,000 and leaves `property_wealth` at £100,000.
+The land already belongs to that property's value and adds nothing to
+`total_wealth` or means-tested capital.
+
+Both situation carry-forward and dataset projection grow the amount by the
+same annual OBR house-price index as `main_residence_value`. This holds the
+supplied land share fixed; it does not recalculate land as a residual when
+house prices and rebuild costs grow at different rates. The Boolean coverage
+flag carries forward without uprating. Explicit inputs for later years replace
+the carried amount or flag for those years.
+
+## Apprenticeship inputs
+
+Apprentice status and entitlement to the apprentice minimum wage use separate
+annual person inputs:
+
+- `is_apprentice` records apprentice status and continues to determine the
+  apprentice employer National Insurance relief, subject to its age limit.
+- `is_in_first_year_of_apprenticeship` records whether the person is within
+  the first 12 months of the current apprenticeship employment. It defaults
+  to `False`; it does not establish apprentice status on its own.
+
+The apprentice minimum wage applies when `is_apprentice` is true and the
+person is either under 19 or has the first-year input set to true. Both
+`minimum_wage` and `minimum_wage_category` use this rule. At age 19 or over,
+an apprentice with a false or omitted first-year input uses the ordinary
+age-related rate. A later-year apprentice under 25 can therefore retain
+employer National Insurance relief while using the ordinary minimum wage.
+
+The first 12 months refer to the current apprenticeship employment, rather
+than an academic or training-provider year. Employment with a previous
+employer counts where statutory continuity is preserved. A genuinely
+separate apprenticeship contract starts a new period, as explained in
+[HMRC's apprenticeship contract guidance](https://www.gov.uk/hmrc-internal-manuals/national-minimum-wage-manual/nmwm05300)
+and [regulation 5](https://www.legislation.gov.uk/uksi/2015/621/regulation/5).
+
+For example, the person inputs for a 22-year-old in the first 12 months are:
+
+```python
+"parent": {
+    "age": {2026: 22},
+    "is_apprentice": {2026: True},
+    "is_in_first_year_of_apprenticeship": {2026: True},
+    "employment_income": {2026: 8_000},
+}
+```
+
+Previously, setting only `is_apprentice` selected the apprentice minimum
+wage at every age. Existing callers must now supply the first-year input
+for apprentices aged 19 or over who qualify for that rate. Missing tenure
+does not establish that someone has completed 12 months; the false default
+avoids assuming eligibility for the lower rate. The distinction also affects
+the minimum-income conditions for Tax-Free Childcare, extended childcare
+entitlement and the Childcare Offer for Wales.
+
+These inputs classify the model's annual period. The model does not infer
+an apprenticeship start date, change the classification at a birthday or
+anniversary within the year, or advance apprenticeship tenure during dataset
+projection. Callers must supply the classification for each modelled year.
+Annual minimum-wage calculations retain the existing fiscal-year conversion:
+the model uses the rate in force on 30 April for the whole labelled year.
+This change does not introduce a pay-reference-period calculation or alter
+the dated rate parameters.
+
+## Foster parents between placements
+
+Housing Benefit and Universal Credit use separate annual person inputs:
+
+| Input | Assessed period without a placement |
+| --- | --- |
+| `is_housing_benefit_approved_foster_parent_without_placement` | No more than 52 consecutive weeks since the last placement ended, or since first approval if there has never been a placement. |
+| `is_approved_foster_parent_without_placement` | No more than 12 calendar months on the same basis, for Universal Credit. |
+
+Set the relevant fact for an approved foster parent or carer with no current
+placement. For example, a placement ending on 1 May 2019 is 365 days in the
+past on 30 April 2020: supply `False` for the Housing Benefit input and
+`True` for the Universal Credit input. Exactly 52 weeks (364 days) still
+satisfies the Housing Benefit condition. These limits also apply to a newly
+approved carer awaiting their first placement.
+
+### Migration
+
+The Universal Credit input defaults to `False`. For compatibility with
+existing callers, the calculated Housing Benefit default uses that input
+when no Housing Benefit input array is stored for the annual period. A
+calculated default containing a `True` value emits a `UserWarning` asking
+the caller to provide the Housing Benefit assessment. An all-false legacy
+default emits no migration notice.
+
+This fallback preserves legacy behaviour but assumes the shorter Housing
+Benefit condition is met. The Universal Credit fact does not establish that
+52 weeks have not elapsed. Supply
+`is_housing_benefit_approved_foster_parent_without_placement` explicitly
+when the Housing Benefit assessment is known: `False` overrides a true
+Universal Credit fact, and `True` can establish the Housing Benefit
+condition without changing the Universal Credit fact. Explicit Housing
+Benefit inputs do not use the fallback or emit its migration notice.
+
+Core stores an input as a population array for a period. A stored Housing
+Benefit array takes precedence over the calculated default for that array;
+there is no separate per-person omission mask. Supply the Housing Benefit
+fact for every relevant person when providing such an array. Do not rely on
+partially specified person rows to inherit the Universal Credit fact
+individually.
+
+These inputs classify the annual scenario supplied by the caller. The model
+does not calculate the gap from placement or approval dates, change status
+within a year, or prorate an award at either limit. Supply assessed facts for
+each modelled year; this change adds no survey-data imputation.
+
+Housing Benefit's qualifying-parent definition also requires a spare bedroom.
+Its existing calculation assumes one is available because it does not observe
+that condition. The new input does not resolve that separate limitation or
+change the current-placement route.
+
+See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/regulation/2),
+[Northern Ireland equivalent](https://www.legislation.gov.uk/nisr/2006/405/regulation/2),
+[official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
+and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people over 25 from the current rate to £500 per month:
@@ -277,10 +413,28 @@ Each table should contain the ID columns needed to link entities together:
 - `benunit`: `benunit_id`, plus any benefit-unit variables
 - `household`: `household_id`, plus any household-level variables
 
-Benefit-unit and household rows can be in any order. The loader aligns each
-year's group inputs by its ID column to the simulation's sorted group IDs;
-person rows keep their supplied order. This alignment does not reorder the
-caller's tables. Multi-year tables must still describe the same population.
+Whatever the data source, keep identifiers to whole numbers from
+-2,147,483,648 to 2,147,483,647. A simulation stores them as 32-bit integers,
+so within that range the identifiers it returns (for example
+`sim.calculate("person_household_id", 2025)`) are the ones in your tables.
+Outside it, the simulation gives an `EntityIdWarning` and keeps the low 32
+bits of each identifier: the identifiers it returns differ from yours, and so
+may anything rebuilt from them.
+
+Each table's identifiers must be its own, and every `person_benunit_id` and
+`person_household_id` must name a benefit unit or household of the same year.
+A multi-year dataset holds the same people, benefit units and households in
+every year, with each person in the same benefit unit and household. Rows can
+be in any order: the loader, uprating, the frozen-assumptions reset and
+`subsample` match each year's rows to the first year's by exact identifier,
+without reordering the caller's tables, and the loader encodes its own copy
+of the dataset, leaving yours as it was. An identifier given as text, bytes or
+a boolean, a missing or fractional identifier, a repeated identifier, a link
+to no group, two identifiers that become the same 32-bit integer, or a later
+year with other people, groups or memberships raises
+`UKDatasetContractError` (a `ValueError`). Its message names the column, the
+year when the data gives one and the first row at fault; it quotes no
+identifier.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
@@ -346,7 +500,24 @@ print(f"Total UK income tax revenue: £{total_income_tax:.1f}bn")
 
 ## Microsimulation analysis
 
-The `Microsimulation` class extends `Simulation` with survey weights for population estimates:
+The `Microsimulation` class extends `Simulation` with survey weights for population estimates.
+
+When constructed from a dataset, `Microsimulation` emits one `UserWarning`
+listing omitted Boolean `would_claim_*` inputs that have no formula and default
+to `True`, such as `would_claim_uc` and `would_claim_carers_allowance`.
+These calculator defaults do not establish benefit eligibility or certify
+population take-up rates. Supply take-up assumptions appropriate to the dataset,
+or suppress the diagnostic explicitly:
+
+```python
+sim = Microsimulation(dataset=dataset, warn_on_missing_takeup_inputs=False)
+```
+
+The check counts an input as supplied if it has at least one genuine input
+period, including an explicit scenario override. It does not check every year
+or record, and it does not verify calibration. The warning leaves inputs and
+calculation results unchanged. Plain `Simulation` and situation-built
+`Microsimulation` do not emit this diagnostic.
 
 ```python
 from policyengine_uk import Microsimulation
@@ -415,6 +586,38 @@ scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0
 # The parameter change won't take effect unless you reset the cache:
 sim.tax_benefit_system.reset_parameter_caches()
 ```
+
+### Moving stored values
+
+`Simulation.move_values(source, target)` transfers stored values between variables
+on the same entity. Ordinary transfers select the source's physical default
+slots, including stored values hidden by neutralisation. Named branch overrides
+remain in place; a source with only named overrides produces no transfer.
+The method visits each distinct immediate registered simulation and then the
+calling simulation, writing to each simulation's current recipient branch.
+It does not recursively visit nested simulations.
+
+All selected amounts are snapshotted before recipient writes begin. Finite
+periods are replayed from shortest to longest, followed by eternity. Requests
+with the same calendar extent form one group. PolicyEngine Core handles the
+target's type conversion and period allocation, so a shorter observation can
+constrain the residual amount allocated from a longer observation.
+
+A group's source default slots are removed only after every request has a
+recorded, surviving recipient input. An ignored or cache-only recipient write
+raises an error and retains the unfinished group's source inputs. If a recipient
+handler raises after partially writing, accepted target writes remain; earlier
+completed groups also remain moved. This operation does not roll back arbitrary
+handler side effects or restore invalidated calculated caches.
+
+A failed automatic transfer during `Simulation` construction propagates its
+exception and prevents construction from returning a simulation. If you catch
+an error from a manual `move_values` call on an existing simulation, discard
+that simulation and rebuild it from the original inputs before calculating
+results. Accepted target writes and retained source inputs can otherwise
+coexist after the failure.
+
+Capital-gains transfers retain their separate provenance-aware path.
 
 ### Calculating multiple variables efficiently
 
@@ -485,6 +688,34 @@ weighted_total = (unweighted_values * modified_weights).sum()
 print(f"Total with 10% higher weights: £{weighted_total / 1e9:.1f}bn")
 ```
 
+### Subsampling a microsimulation
+
+`subsample` cuts a simulation built from a dataset down to a weighted random sample of its households:
+
+```python
+sim = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+sim.subsample(n=10_000, seed=0, time_period=2026)
+```
+
+It draws `n` households with replacement, each with probability proportional to its weight in `time_period` (with the default `quantize_weights=True`), and keeps every household drawn at least once, with its benefit units and people. So the sample holds at most `n` households. A household's new weight is proportional to the number of times it was drawn, and the total household weight of every year is unchanged. The values the simulation was given are kept for the sampled records; results are calculated again on the sample, so population estimates then carry sampling error.
+
+The simulation's `baseline` and `dataset` are replaced with copies cut down to the same households; the objects they held before are left as they were. The `dataset` holds the rows of the dataset the simulation was built from, so it holds whole years only and does not include values set with `set_input` after the simulation was built. The same `seed` always draws the same households.
+
+### Recorded birthday months
+
+With the standard input carry-over settings, a population dataset's recorded
+`months_since_last_birthday` continues to apply beyond its projected years.
+Sampling households then preserves each retained person's recorded birthday
+position, including the value used to calculate their State Pension. A later
+input replaces the earlier observation; a future-only input does not apply
+backwards.
+
+The recorded value identifies the position within the year. `date_of_birth`
+also uses the person's modelled age for that year. Data without an applicable
+birthday observation retains the existing weighted birthday draw.
+
 ## Debugging simulations
 
 When simulations don't behave as expected:
@@ -539,22 +770,31 @@ This is particularly useful for debugging unexpected results or understanding th
 
 ### Comparing baseline and reformed simulations
 
-The `compare` method creates a DataFrame showing differences between simulations:
+Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
-baseline = Microsimulation()
-reformed = Microsimulation()  # Apply your reforms here
+from policyengine_uk import Microsimulation, Scenario
 
-# Compare specific variables between simulations
-comparison_df = baseline.compare(
-    reformed, baseline.get_variable_dependencies("income_tax", depth=1), 2029
+baseline = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5",
+    scenario=scenario,
 )
 
-# The DataFrame has columns for each variable:
-# - variable_self: baseline value
-# - variable_other: reformed value
-# - variable_change: difference between reformed and baseline
+variables = baseline.get_variable_dependencies("income_tax", depth=1)
+before = baseline.calculate_dataframe(variables, 2029)
+after = reformed.calculate_dataframe(variables, 2029)
+
+# One column per variable: the reformed value minus the baseline value.
+# On a Microsimulation the result keeps the survey weights, so
+# change.sum() gives weighted totals.
+change = after - before
 ```
+
+Use variables of one entity whose values are amounts. `after - before` fails for true/false, text and category columns, and `calculate_dataframe` puts every column on the entity of the first variable in the list (or the one named by `map_to`): person values are added up within each benefit unit or household, and benefit-unit or household values are copied to every member, so a weighted sum of a copied column counts each group once per member.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 
@@ -568,3 +808,166 @@ This makes it easy to trace through exactly how a reform affects different compo
 ```
 
 The simulation system is designed to be flexible and powerful. Start with simple examples and gradually build up to more complex analyses as you become familiar with the structure and capabilities.
+
+
+## Rent paid to a resident householder
+
+Two annual person inputs describe a boarder or lodger's known circumstances:
+
+| Input | Values | Meaning |
+| --- | --- | --- |
+| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE`, `PARENT` | The person's relationship to the resident householder. Use `PARENT` when the householder is this person's parent. A parent is also a statutory close relative. |
+| `householder_rent_agreement_type` | `UNKNOWN`, `COMMERCIAL`, `NON_COMMERCIAL` | Whether this person's occupation agreement with the householder has a commercial basis. |
+
+For example, supply an adult son's relationship separately from his rent payment:
+
+```python
+"son": {
+    "age": {2026: 30},
+    "rent_paid_as_boarder": {2026: 5200},
+    "householder_relationship": {2026: "CLOSE_RELATIVE"},
+    "householder_rent_agreement_type": {2026: "COMMERCIAL"},
+}
+```
+
+These inputs describe rent owed to the household head by people outside the head's
+benefit unit. Record the amount owed in `personal_rent` or `benunit_rent` and
+the actual payments in `rent_paid_as_boarder` or `rent_paid_as_lodger`. Use
+`liable_for_share_of_household_rent` to record a separate joint tenancy with the
+external landlord. Enter claimant and partner roles separately.
+
+The agreement type can carry forward between years. With no current payment,
+the model checks for rent owed above the family's share of the external tenancy.
+For example, if the council share is £10,400 and the tenant owes £13,000 in
+total, the known agreement still applies to £2,600 of unpaid rent. When the
+agreement ends, record zero board and lodging payments and only the rent still
+due. The old classification alone does not create a liability.
+
+A known relationship of either member of a claimant couple applies to both for the
+statutory partner test. A non-paying adult child remains
+subject to the ordinary non-dependant rules. A non-paying partner inferred from a
+payer shares a known noncommercial agreement unless that partner has their own
+supplied agreement classification.
+
+Both inputs default to `UNKNOWN`. With no supplied facts, the model retains its
+existing assumption that a boarder or lodger is unrelated and pays under a commercial
+agreement. `UNKNOWN` does not establish either fact. The model does not infer a close
+relationship from ages, family membership, or a board payment. A payment to a relative
+can be commercial; the two inputs answer separate questions.
+
+Housing Benefit and Council Tax Reduction treat a resident-close-relative payer or a
+known noncommercial payer as a non-dependant, subject to the other exemptions. Universal
+Credit excludes a commercial payer from its non-dependants even when that payer is a
+relative. The payer's own housing support is barred for a known resident-close-relative
+payment or noncommercial agreement. These rules leave actual payments, received rent,
+and gross personal/family rent expenses recorded.
+
+For Housing Benefit and Council Tax Reduction, a known commercial agreement with
+the head excludes an unrelated lodger from the head's non-dependants. The lodger
+can still count for another joint tenant they normally live with, even as an adult
+child in that tenant's benefit unit. Housing Benefit and Universal Credit
+exclude the lodger's own bill from the tenant's claim. Housing Benefit counts
+the commercial lodger as an occupier for bedroom entitlement in either unit.
+Use `non_dependant_normally_resides_with` to specify which tenants they live with.
+For Housing Benefit, sharing just a bathroom, toilet or communal area does not
+establish residence under regulation 3(4). Under the English pensioner scheme,
+the English Default Scheme and Welsh Council Tax Reduction, a joint tenant who
+owes the head rent under a non-commercial agreement counts as the head's
+non-dependant. The English Default Scheme and Wales disregard that payment
+when calculating the working-age head's income.
+With both facts unknown, the existing commercial exclusion applies to all tenants.
+Housing Benefit counts a couple as sharing a room only in claims that include both
+partners.
+
+Also supply `householder_relationship` on each child or qualifying young person
+the claimant or partner is responsible for, even if the child pays no rent.
+When the resident landlord is the parent of a child under 16, set `PARENT` on
+the child. Housing Benefit regulation 9(1)(d) excludes the claimant's liability
+to that landlord regardless of the relationship between the adults.
+Universal Credit Schedule 2 paragraph 5(1)(c)(iii) covers both `PARENT` and
+`CLOSE_RELATIVE` for children and qualifying young people in Great Britain and
+Northern Ireland. For example, a child's adult half-sibling through their other
+parent can trigger this Universal Credit rule without triggering the Housing
+Benefit parent rule.
+
+`housing_benefit_eligible_rent` and
+`uc_eligible_rent` record the gross amount meeting these liability tests before caps
+and other reductions. The exclusion covers arrears as well as amounts paid. A joint
+tenant keeps their liability to the external landlord and the tenure of that rent.
+Meals supplied under an excluded board agreement do not reduce the surviving
+tenancy's eligible rent for Housing Benefit. By default the family setting
+`meals_included_in_rent` applies to everyone. The model skips the charge for
+each person whose board is excluded. If all board is excluded, the default
+meals deduction for the family is zero.
+When meals are specified and a known agreement is wholly unpaid, the model
+assumes the meals come with that agreement. If the surviving tenancy supplies
+meals itself, or agreements cover different people, set
+`housing_benefit_meals_in_eligible_rent` for each person to `NONE`,
+`BREAKFAST_ONLY`, `FEWER_THAN_THREE_A_DAY` or `AT_LEAST_THREE_A_DAY`.
+
+The model reserves their share of the household rent before apportioning the rest
+of a supplied family total using personal expenses. Supply the programme's
+eligible-rent variable directly when the eligible amount is known independently.
+
+Working-age Housing Benefit and the English default and Welsh working-age Council
+Tax Reduction schemes disregard payments from the head's own non-dependants
+identified by these facts. For mixed receipts, the model allocates rent tax in
+proportion to gross payments, limiting each share to between zero and one. The
+Welsh working-age calculation without Universal Credit deducts the tax on counted
+receipts after taking account of any personal allowance used by earnings.
+
+Pension-age rules retain their board and lodging income calculation. Scottish
+working-age Council Tax Reduction already omits home-letting income from its
+income list. Local English schemes retain the model's shared income conventions.
+With both facts unknown, the model preserves supplied rent and legacy letting
+income values, including negative amounts.
+
+Dataset producers and callers can export both inputs as annual person columns, with
+the enum names above. Supported H5 files, copies, input frames and household extraction
+retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
+survey records, migrate existing releases, or measure population effects. Producers must
+supply verified relationship and agreement classifications for those uses.
+
+## Comparing Council Tax Reduction sources
+
+The final `council_tax_benefit` award can use the simulated scheme, a reported
+reduction, or zero when another claim in the household is simulated. Inspect
+that choice per benefit unit with:
+
+```python
+from policyengine_uk.utils.council_tax_benefit_sources import (
+    council_tax_benefit_sources,
+    compare_council_tax_benefit_sources,
+)
+
+sources = council_tax_benefit_sources(simulation, 2026)
+comparison = compare_council_tax_benefit_sources(reform.baseline, reform, 2026)
+```
+
+The first frame contains `source` and the actual final `amount`, indexed by
+benefit-unit identifier. `SIMULATED` means a claimant uses its simulated scheme;
+`REPORTED` includes a claimant's report after any joint-liability cap, and a
+non-claimant's report where no household claim is simulated. `SUPPRESSED` means
+a non-claimant gets zero because a household claim is simulated. These labels
+describe the selected branch even when an amount is zero.
+
+The comparison contains `baseline_source`, `reform_source`, `source_changed`,
+`baseline_amount` and `reform_amount`. It flags equal-amount source switches;
+a cash change alone does not set the flag. Supply both simulations explicitly:
+the single-simulation helper makes no claim about a change. The two populations
+must have unique, identically ordered person, benefit-unit and household
+identifiers, memberships and roles. The helpers return detached frames and
+recompute the diagnostic on each call.
+
+These diagnostics support one calendar year and the standard final award
+formula, including Scottish selection and parameter reforms. They reject
+neutralized or replaced final formulas and any visible stored final-award input
+or override, including an earlier or future year's input and a readable parent
+branch's input. This includes reforms that disable simulated benefits by setting
+the final award directly. Ordinary `council_tax_benefit_reported` person inputs
+remain supported; dataset loaders preserve that column name. A dataset that
+instead supplies `council_tax_benefit` supplies an override and is rejected.
+
+The diagnostic identifies a computational source switch. It does not change
+the award, anchor a reform to reported cash, or establish that a cash difference
+is a policy effect.

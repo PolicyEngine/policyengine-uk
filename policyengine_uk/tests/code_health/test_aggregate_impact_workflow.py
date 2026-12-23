@@ -17,6 +17,11 @@ fetch depth, and hold the job to:
    base the job chose.
 4. A manual dispatch compares the commits it names, as before.
 
+No data access. A Dependabot run cannot read the certified dataset, so it
+measures nothing. The comparison still runs, reports the run as skipped and
+passes. (It used to fail every Dependabot pull request: the measure step
+stopped before it set up the tool the comparison runs.)
+
 Data protection. Only aggregates may leave the job. The certified dataset
 is licensed survey microdata. The measurement keeps household-level detail
 for the decile comparison under ``private/``; these tests fail if the
@@ -27,7 +32,9 @@ can read it.
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -359,3 +366,458 @@ def test_no_commit_of_the_base_branch_counts_as_the_pull_requests(before, events
         assert process.returncode == 0, process.stdout + process.stderr
         assert outputs == {"sha": main}
         assert origin.attributed(outputs["sha"], merge) == own | {merge}
+
+
+# Runs with no data access.
+
+
+def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
+    """Dependabot gets no secrets, so nothing is measured, and the job passes.
+
+    Runs the measure and compare steps as a Dependabot run does, with the
+    head's own tool and a Python that can import its dependencies.
+    """
+    head = tmp_path / "head"
+    shutil.copytree(
+        REPO / "policyengine_uk" / "utils" / "aggregate_impact",
+        head / "policyengine_uk" / "utils" / "aggregate_impact",
+    )
+    python = head / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    python.chmod(0o755)
+    (tmp_path / "runner_temp").mkdir()
+    runner = {
+        "RUNNER_TEMP": str(tmp_path / "runner_temp"),
+        "GITHUB_STEP_SUMMARY": str(tmp_path / "step_summary.md"),
+        "GITHUB_SERVER_URL": "https://github.com",
+        "GITHUB_REPOSITORY": "PolicyEngine/policyengine-uk",
+        "GITHUB_RUN_ID": "1",
+    }
+
+    measured, _ = run_step(
+        "Measure base and head", tmp_path, ACTOR="dependabot[bot]", **runner
+    )
+    assert measured.returncode == 0, measured.stdout + measured.stderr
+    assert "Dependabot runs have no data access" in measured.stdout
+
+    compared, outputs = run_step("Compare base with head", tmp_path, **runner)
+    assert compared.returncode == 0, compared.stdout + compared.stderr
+    assert outputs["status"] == "0", compared.stdout + compared.stderr
+    comment = (tmp_path / "report" / "comment.md").read_text()
+    assert "## Aggregate impact on certified data: skipped" in comment
+    assert step_named("Fail on a structural failure")["if"] == (
+        "steps.compare.outputs.status != '0'"
+    )
+
+
+def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
+    """Any other run with no token fails the job instead of skipping."""
+    shutil.copytree(
+        REPO / "policyengine_uk" / "utils" / "aggregate_impact",
+        tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact",
+    )
+    (tmp_path / "runner_temp").mkdir()
+    measured, _ = run_step(
+        "Measure base and head",
+        tmp_path,
+        ACTOR="a-maintainer",
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+    )
+    assert measured.returncode != 0
+    assert "::error::HUGGING_FACE_TOKEN is not available" in measured.stdout
+    assert not (tmp_path / "measured" / "head" / "result.json").exists()
+
+
+# Stands in for a side's Python. Each side waits for the other to start, so
+# two sides measured one after the other never both finish. A side listed in
+# KILLED_ONCE kills itself the first time, as the kernel does when memory runs
+# out, and leaves no result.
+STAND_IN = """#!/bin/bash
+side=$(basename "$PWD")
+[ "$side" = base ] && other=head || other=base
+echo "$side" >> "$RUNNER_TEMP/starts"
+for _ in $(seq 100); do
+  grep -q "$other" "$RUNNER_TEMP/starts" && break
+  sleep 0.1
+done
+grep -q "$other" "$RUNNER_TEMP/starts" || exit 1
+case " $KILLED_ONCE " in *" $side "*)
+  [ "$(grep -c "$side" "$RUNNER_TEMP/starts")" = 1 ] && kill -9 $$
+esac
+echo "{}" > "$GITHUB_WORKSPACE/measured/$side/result.json"
+"""
+
+
+@pytest.mark.parametrize("killed", ["", "base", "head", "base head"])
+def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
+    (tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact").mkdir(
+        parents=True
+    )
+    (tmp_path / "runner_temp").mkdir()
+    for side in ("base", "head"):
+        python = tmp_path / side / ".venv" / "bin" / "python"
+        python.parent.mkdir(parents=True)
+        python.write_text(STAND_IN)
+        python.chmod(0o755)
+        git(tmp_path / side, "init", "-q")
+        git(tmp_path / side, "commit", "-q", "--allow-empty", "-m", side)
+
+    measured, _ = run_step(
+        "Measure base and head",
+        tmp_path,
+        HUGGING_FACE_TOKEN="not-a-token",
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+        KILLED_ONCE=killed,
+    )
+
+    assert measured.returncode == 0, measured.stdout + measured.stderr
+    starts = (tmp_path / "runner_temp" / "starts").read_text().split()
+    assert sorted(starts[:2]) == ["base", "head"]
+    assert starts[2:] == killed.split()
+    for side in ("base", "head"):
+        assert (tmp_path / "measured" / side / "result.json").exists()
+        warned = f"The {side} measurement was killed" in measured.stdout
+        assert warned == (side in killed.split())
+
+
+# Swap, memory watchdog and time limit (#3173).
+
+
+def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
+    """Worst case: 173 min parallel + ~120 min single-side rerun + 15 min other
+    steps = 308 min, while staying below GitHub-hosted runners' 360-min cap."""
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    timeout = workflow["jobs"]["report"]["timeout-minutes"]
+    worst_case_min = 173 + 120 + 15
+    assert worst_case_min <= timeout < 360
+
+
+def test_workflow_never_sets_test_override_env_vars():
+    """Stand-in env vars exist only for tests; the job must default to /proc."""
+    text = WORKFLOW.read_text()
+    workflow = yaml.safe_load(text)
+    env_keys = set(workflow.get("env", {}))
+    for job in workflow["jobs"].values():
+        env_keys |= set(job.get("env", {}))
+        for step in job["steps"]:
+            env_keys |= set(step.get("env", {}))
+    assert not [k for k in env_keys if k.startswith("AGGREGATE_IMPACT_")], env_keys
+    assert "GITHUB_ENV" not in text
+    measure_script = step_named("Measure base and head")["run"]
+    assert "${AGGREGATE_IMPACT_PROC_DIR:-/proc}" in measure_script
+    assert "${AGGREGATE_IMPACT_WATCHDOG_INTERVAL:-2}" in measure_script
+    assert "${AGGREGATE_IMPACT_WATCHDOG_MIN_KIB:-2097152}" in measure_script
+    swap_script = step_named("Add swap space")["run"]
+    assert "${AGGREGATE_IMPACT_SWAPFILE:-/swapfile-aggregate-impact}" in swap_script
+
+
+def _setup_measure_workspace(tmp_path, stand_in_script):
+    (tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact").mkdir(
+        parents=True
+    )
+    (tmp_path / "runner_temp").mkdir()
+    for side in ("base", "head"):
+        python = tmp_path / side / ".venv" / "bin" / "python"
+        python.parent.mkdir(parents=True)
+        python.write_text(stand_in_script)
+        python.chmod(0o755)
+        git(tmp_path / side, "init", "-q")
+        git(tmp_path / side, "commit", "-q", "--allow-empty", "-m", side)
+
+
+WATCHDOG_STAND_IN = """#!/bin/bash
+set -e
+side=$(basename "$PWD")
+[ "$side" = base ] && other=head || other=base
+echo "$side" >> "$RUNNER_TEMP/starts"
+run_num=$(grep -c "^$side$" "$RUNNER_TEMP/starts")
+
+if [ "$run_num" = 1 ]; then
+  if [ "$side" = base ] && [ -n "$BASE_RSS_KIB" ]; then
+    mkdir -p "$AGGREGATE_IMPACT_PROC_DIR/$$"
+    printf 'State:\\tR (running)\\nVmRSS:\\t%s kB\\n' "$BASE_RSS_KIB" > "$AGGREGATE_IMPACT_PROC_DIR/$$/status"
+  elif [ "$side" = head ] && [ -n "$HEAD_RSS_KIB" ]; then
+    mkdir -p "$AGGREGATE_IMPACT_PROC_DIR/$$"
+    printf 'State:\\tR (running)\\nVmRSS:\\t%s kB\\n' "$HEAD_RSS_KIB" > "$AGGREGATE_IMPACT_PROC_DIR/$$/status"
+  fi
+  echo "$$" > "$RUNNER_TEMP/${side}.pid"
+  for _ in $(seq 200); do
+    [ -f "$RUNNER_TEMP/${other}.pid" ] && break
+    sleep 0.05
+  done
+  other_pid=$(cat "$RUNNER_TEMP/${other}.pid")
+  if [ "$DROP_MEMORY" = "1" ]; then
+    if [ "$side" = head ]; then
+      printf 'MemAvailable:   524288 kB\\nSwapFree:       524288 kB\\n' > "$AGGREGATE_IMPACT_PROC_DIR/meminfo.tmp"
+      mv "$AGGREGATE_IMPACT_PROC_DIR/meminfo.tmp" "$AGGREGATE_IMPACT_PROC_DIR/meminfo"
+    fi
+    # Wait for the watchdog to stop the heavier side; if we survive, keep
+    # running briefly while memory is still low to verify we are not killed.
+    for _ in $(seq 200); do
+      kill -0 "$other_pid" 2>/dev/null || break
+      sleep 0.05
+    done
+    sleep 0.25
+  else
+    # Plenty of memory: hold long enough for several watchdog polls.
+    sleep 0.25
+  fi
+else
+  # Solo fallback run: memory is still low; verify the watchdog does not run.
+  sleep 0.25
+fi
+printf '{"run": %s, "side": "%s"}\\n' "$run_num" "$side" > "$GITHUB_WORKSPACE/measured/$side/result.json"
+"""
+
+
+def test_watchdog_kills_nothing_when_memory_is_plentiful(tmp_path):
+    _setup_measure_workspace(tmp_path, WATCHDOG_STAND_IN)
+    proc_dir = tmp_path / "proc"
+    proc_dir.mkdir()
+    (proc_dir / "meminfo").write_text(
+        "MemAvailable:   8388608 kB\nSwapFree:       4194304 kB\n"
+    )
+
+    measured, _ = run_step(
+        "Measure base and head",
+        tmp_path,
+        HUGGING_FACE_TOKEN="not-a-token",
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+        AGGREGATE_IMPACT_PROC_DIR=str(proc_dir),
+        AGGREGATE_IMPACT_WATCHDOG_INTERVAL="0.05",
+        BASE_RSS_KIB="7000000",
+        HEAD_RSS_KIB="8000000",
+        DROP_MEMORY="0",
+    )
+
+    assert measured.returncode == 0, measured.stdout + measured.stderr
+    starts = (tmp_path / "runner_temp" / "starts").read_text().split()
+    assert sorted(starts) == ["base", "head"]
+    assert "Low runner memory" not in measured.stdout
+    assert "was killed" not in measured.stdout
+    for side in ("base", "head"):
+        assert json.loads(
+            (tmp_path / "measured" / side / "result.json").read_text()
+        ) == {"run": 1, "side": side}
+
+
+@pytest.mark.parametrize(
+    "base_rss, head_rss, expected_victim",
+    [
+        ("9000000", "6000000", "base"),
+        ("6000000", "9000000", "head"),
+        ("", "", "head"),
+    ],
+)
+def test_watchdog_kills_one_side_on_low_memory_and_never_kills_survivor_or_fallback(
+    tmp_path, base_rss, head_rss, expected_victim
+):
+    _setup_measure_workspace(tmp_path, WATCHDOG_STAND_IN)
+    proc_dir = tmp_path / "proc"
+    proc_dir.mkdir()
+    # Start plentiful so both sides launch and write their status files first.
+    (proc_dir / "meminfo").write_text(
+        "MemAvailable:   8388608 kB\nSwapFree:       4194304 kB\n"
+    )
+
+    measured, _ = run_step(
+        "Measure base and head",
+        tmp_path,
+        HUGGING_FACE_TOKEN="not-a-token",
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+        AGGREGATE_IMPACT_PROC_DIR=str(proc_dir),
+        AGGREGATE_IMPACT_WATCHDOG_INTERVAL="0.05",
+        BASE_RSS_KIB=base_rss,
+        HEAD_RSS_KIB=head_rss,
+        DROP_MEMORY="1",
+    )
+
+    assert measured.returncode == 0, measured.stdout + measured.stderr
+    survivor = "head" if expected_victim == "base" else "base"
+    starts = (tmp_path / "runner_temp" / "starts").read_text().split()
+    assert sorted(starts[:2]) == ["base", "head"]
+    assert starts[2:] == [expected_victim]
+
+    # Watchdog warned once with the victim name and memory figures.
+    watchdog_warnings = [
+        line
+        for line in measured.stdout.splitlines()
+        if line.startswith("::warning::Low runner memory")
+    ]
+    assert len(watchdog_warnings) == 1, measured.stdout
+    assert f"stopping {expected_victim} (" in watchdog_warnings[0]
+    assert "MemAvailable=524288 KiB" in watchdog_warnings[0]
+    assert "SwapFree=524288 KiB" in watchdog_warnings[0]
+    assert f"The {expected_victim} measurement was killed" in measured.stdout
+    assert f"The {survivor} measurement was killed" not in measured.stdout
+
+    # Survivor finished in run 1; victim finished cleanly in fallback run 2,
+    # even though meminfo stayed below threshold throughout both.
+    assert json.loads(
+        (tmp_path / "measured" / survivor / "result.json").read_text()
+    ) == {"run": 1, "side": survivor}
+    assert json.loads(
+        (tmp_path / "measured" / expected_victim / "result.json").read_text()
+    ) == {"run": 2, "side": expected_victim}
+
+
+def _write_fake_bin(bin_dir, name, body):
+    script = bin_dir / name
+    script.write_text(f"#!/bin/bash\n{body}\n")
+    script.chmod(0o755)
+
+
+@pytest.mark.parametrize("failing", ["sudo", "mkswap", "swapon"])
+def test_swap_step_warns_and_exits_zero_when_commands_fail(tmp_path, failing):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    _write_fake_bin(
+        fake_bin,
+        "df",
+        'if [ "$1" = "-Pm" ]; then printf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/root 50000 10000 20000 25%% /\\n"; else echo "20G free"; fi',
+    )
+    _write_fake_bin(fake_bin, "free", 'echo "Mem: 16Gi total"')
+    if failing == "sudo":
+        _write_fake_bin(fake_bin, "sudo", "exit 1")
+    else:
+        _write_fake_bin(fake_bin, "sudo", '[ "$1" = "-n" ] && shift; exec "$@"')
+        _write_fake_bin(fake_bin, "install", 'touch "${@: -1}"')
+        _write_fake_bin(fake_bin, "fallocate", "exit 0")
+        _write_fake_bin(fake_bin, "dd", "exit 0")
+        _write_fake_bin(fake_bin, "chmod", "exit 0")
+        _write_fake_bin(
+            fake_bin, "mkswap", "exit 1" if failing == "mkswap" else "exit 0"
+        )
+        _write_fake_bin(
+            fake_bin, "swapon", "exit 1" if failing == "swapon" else "exit 0"
+        )
+
+    swapfile = tmp_path / "swapfile"
+    process, _ = run_step(
+        "Add swap space",
+        tmp_path,
+        PATH=f"{fake_bin}:{os.environ['PATH']}",
+        AGGREGATE_IMPACT_SWAPFILE=str(swapfile),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert "::warning::" in process.stdout
+    assert "Before adding swap:" in process.stdout
+    assert "After adding swap:" in process.stdout
+    assert not swapfile.exists()
+
+
+def test_swap_step_sizes_swap_from_free_disk_and_creates_root_only_file(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    log = tmp_path / "calls.log"
+    _write_fake_bin(
+        fake_bin,
+        "df",
+        'if [ "$1" = "-Pm" ]; then printf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/root 50000 39000 11144 78%% /\\n"; else echo "11G free"; fi',
+    )
+    _write_fake_bin(fake_bin, "free", 'echo "Mem: 16Gi total"')
+    _write_fake_bin(
+        fake_bin,
+        "sudo",
+        f'echo "sudo $*" >> "{log}"; [ "$1" = "-n" ] && shift; exec "$@"',
+    )
+    for tool in ("install", "fallocate", "dd", "chmod", "mkswap", "swapon"):
+        _write_fake_bin(fake_bin, tool, "exit 0")
+
+    swapfile = tmp_path / "swapfile"
+    process, _ = run_step(
+        "Add swap space",
+        tmp_path,
+        PATH=f"{fake_bin}:{os.environ['PATH']}",
+        AGGREGATE_IMPACT_SWAPFILE=str(swapfile),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert "::warning::" not in process.stdout
+    # 11144 MiB free minus 6144 MiB reserve = 5000 MiB (under 8192 MiB cap).
+    assert "Added 5000 MiB swapfile" in process.stdout
+    calls = log.read_text().splitlines()
+    assert calls[0] == f"sudo -n install -m 600 -o root -g root /dev/null {swapfile}"
+    assert calls[1] == f"sudo -n fallocate -l 5000M {swapfile}"
+    assert f"sudo -n chmod 600 {swapfile}" in calls
+    assert f"sudo -n mkswap {swapfile}" in calls
+    assert f"sudo -n swapon {swapfile}" in calls
+
+
+def test_swap_step_falls_back_to_dd_when_fallocate_fails(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    log = tmp_path / "calls.log"
+    _write_fake_bin(
+        fake_bin,
+        "df",
+        'if [ "$1" = "-Pm" ]; then printf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/root 50000 20000 30000 40%% /\\n"; else echo "30G free"; fi',
+    )
+    _write_fake_bin(fake_bin, "free", 'echo "Mem: 16Gi total"')
+    _write_fake_bin(fake_bin, "sudo", f'echo "sudo $*" >> "{log}"; shift; exec "$@"')
+    _write_fake_bin(fake_bin, "fallocate", "exit 1")
+    for tool in ("install", "dd", "chmod", "mkswap", "swapon"):
+        _write_fake_bin(fake_bin, tool, "exit 0")
+
+    swapfile = tmp_path / "swapfile"
+    process, _ = run_step(
+        "Add swap space",
+        tmp_path,
+        PATH=f"{fake_bin}:{os.environ['PATH']}",
+        AGGREGATE_IMPACT_SWAPFILE=str(swapfile),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert "::warning::" not in process.stdout
+    # 30000 - 6144 = 23856 MiB, capped at 8192 MiB.
+    assert "Added 8192 MiB swapfile" in process.stdout
+    calls = log.read_text().splitlines()
+    assert (
+        f"sudo -n dd if=/dev/zero of={swapfile} bs=1M count=8192 status=none" in calls
+    )
+
+
+def test_swap_step_warns_and_exits_zero_when_df_fails(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    _write_fake_bin(fake_bin, "df", "exit 1")
+    _write_fake_bin(fake_bin, "free", 'echo "Mem: 16Gi total"')
+
+    process, _ = run_step(
+        "Add swap space",
+        tmp_path,
+        PATH=f"{fake_bin}:{os.environ['PATH']}",
+        AGGREGATE_IMPACT_SWAPFILE=str(tmp_path / "swapfile"),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert "::warning::Could not determine free disk space" in process.stdout
+
+
+def test_swap_step_skips_with_warning_when_free_disk_is_below_reserve(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    sudo_called = tmp_path / "sudo_called"
+    _write_fake_bin(
+        fake_bin,
+        "df",
+        'if [ "$1" = "-Pm" ]; then printf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/root 50000 45000 5000 90%% /\\n"; else echo "5G free"; fi',
+    )
+    _write_fake_bin(fake_bin, "free", 'echo "Mem: 16Gi total"')
+    _write_fake_bin(fake_bin, "sudo", f'touch "{sudo_called}"; exit 0')
+
+    process, _ = run_step(
+        "Add swap space",
+        tmp_path,
+        PATH=f"{fake_bin}:{os.environ['PATH']}",
+        AGGREGATE_IMPACT_SWAPFILE=str(tmp_path / "swapfile"),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert "::warning::Only 5000 MiB free on /" in process.stdout
+    assert not sudo_called.exists()

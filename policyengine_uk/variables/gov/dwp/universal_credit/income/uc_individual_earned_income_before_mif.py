@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 
 
 class uc_individual_earned_income_before_mif(Variable):
@@ -15,6 +16,10 @@ class uc_individual_earned_income_before_mif(Variable):
         "and self-employment. Concurrent trade results include company "
         "income treated as self-employed earnings under regulation 77; "
         "losses and trade-only tax and NI never reduce employed earnings. "
+        "The employment tax deduction can use reported payroll tax for the "
+        "year. The annual estimate continues to apply without a report or "
+        "when it would also cover taxable miscellaneous income or taxable "
+        "basic income counted as earnings. "
         "The minimum income floor compares this with the net threshold. "
         "Regulation 55(4) also treats statutory adoption, "
         "shared parental, parental bereavement and neonatal care pay as "
@@ -49,9 +54,11 @@ class uc_individual_earned_income_before_mif(Variable):
         # The deductions are the person's own and come off only their own
         # earnings, so one partner's tax, NI or pension contributions never
         # reduce the other partner's earned income.
-        # Miscellaneous income as income tax counts it, so a loss does not
-        # reduce pay (and matches uc_income_tax_on_earnings). Whether it is
-        # earnings at all is issue #1961.
+        # Miscellaneous income with a net loss counted as nil, so a loss does
+        # not reduce pay, and before the trading allowance, an income tax
+        # relief the UC earnings rules do not give (as a trade counts its
+        # profit before it). uc_income_tax_on_earnings deducts the tax on it.
+        # Whether it is earnings at all is issue #1961.
         #
         # Reg. 55(4) treats statutory sick, maternity and paternity pay as
         # employed earnings, and reg. 55(5) takes the deductions off "the
@@ -64,13 +71,13 @@ class uc_individual_earned_income_before_mif(Variable):
         # payments rose.
         earnings_components = [
             "employment_income",
-            "taxable_miscellaneous_income",
+            "miscellaneous_income_before_trading_allowance",
             "statutory_sick_pay",
             "statutory_maternity_pay",
             "statutory_paternity_pay",
         ]
-        bi = parameters(period).gov.contrib.ubi_center.basic_income
-        if bi.interactions.include_in_means_tests:
+        bi = parameters(period).gov.contrib.ubi_center.basic_income.interactions
+        if bi.include_in_means_tests:
             earnings_components.append("basic_income")
         # Self-employed earnings follow reg. 57(2): each trade's profit or
         # loss is added together (step 2), including a company's income
@@ -80,19 +87,22 @@ class uc_individual_earned_income_before_mif(Variable):
         # (step 3) before a nil or negative result
         # becomes nil. So a trading loss, or tax on a trade a company loss
         # has cancelled, is never set against employed earnings.
+        trade_income_tax = person("uc_income_tax_on_trade", period)
         trade = (
             person("self_employment_income", period)
             + person("uc_company_self_employed_earnings", period)
             - person("uc_trading_losses_set_against_profits", period)
-            - person("uc_income_tax_on_trade", period)
+            - trade_income_tax
             - person("uc_national_insurance_on_trade", period)
         )
         self_employed = max_(0, trade)
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
+        employment_tax = person("uc_income_tax_on_earnings", period) - trade_income_tax
+        reported_tax, use_report = uc_payroll_report(person, period, parameters)
+        employment_tax = where(use_report, reported_tax, employment_tax)
         employment_tax_and_national_insurance = (
-            person("uc_income_tax_on_earnings", period)
-            - person("uc_income_tax_on_trade", period)
+            employment_tax
             + person("uc_national_insurance_on_earnings", period)
             - person("uc_national_insurance_on_trade", period)
         )

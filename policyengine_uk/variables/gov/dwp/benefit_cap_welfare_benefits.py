@@ -1,8 +1,12 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import benefit_cap_couple
 from policyengine_uk.utils.benefit_unit import award_of_couple
-from policyengine_uk.variables.gov.dwp.esa_income import income_related_esa_award
-from policyengine_uk.variables.gov.dwp.jsa_income import income_related_jsa_award
+from policyengine_uk.variables.gov.dwp.esa_income import (
+    income_related_esa_award_on_reports,
+)
+from policyengine_uk.variables.gov.dwp.jsa_income import (
+    income_related_jsa_award_on_reports,
+)
 
 # Welfare benefits (Welfare Reform Act 2012 s. 96(10)) the benefit cap counts.
 # The cap counts those "to which the single person or couple is entitled" (UC
@@ -12,19 +16,28 @@ from policyengine_uk.variables.gov.dwp.jsa_income import income_related_jsa_awar
 # contributory or income-related benefit; it still counts in household income.
 # Housing Benefit counts its own amount before the cap (HB Regs 2006
 # reg. 75C(2)(b)), so this total includes it. Universal Credit counts Housing
-# Benefit as nil (UC Regs 2013 reg. 80(2A)): uc_benefit_cap_reduction takes it
-# out. Universal Credit before the cap is in the total too; a family receiving
-# it is outside the Housing Benefit cap (HB Regs 2006 reg. 75F(1)(g)). With
-# those two adjustments one total serves both schemes. Reg. 75C(2)(a) counts
-# Housing Benefit for specified accommodation as nil; the model's input
-# in_specified_or_temporary_accommodation does not separate specified from
-# temporary accommodation, so that Housing Benefit is counted at its amount
-# before the cap.
+# Benefit as nil (UC Regs 2013 reg. 80(2A)), so its cap reads
+# uc_benefit_cap_welfare_benefits, these benefits without Housing Benefit.
+# On the Housing Benefit-only route, reg. 75C(4) counts Widowed Parent's
+# Allowance after its income disregard (Sch. 5 para. 16(b)). The shared list
+# keeps the gross award for Universal Credit; the formula replaces it only
+# where the family has no Universal Credit award before the cap.
+# Universal Credit before the cap is in the total too; HB reg. 75F(1)(g) puts a
+# family receiving it outside the Housing Benefit cap. A family in specified
+# or temporary accommodation can receive both awards (housing_benefit_eligible),
+# and DWP then counts its Housing Benefit as nil in the Universal Credit cap.
+# Where the Housing Benefit cap applies, to a family without Universal Credit,
+# the council counts Housing Benefit for specified accommodation as nil (reg.
+# 75C(2)(a)); the model's input in_specified_or_temporary_accommodation does
+# not separate specified from temporary accommodation, so the formula counts
+# that Housing Benefit at its amount before the cap.
 CLAIMANT_OR_PARTNER_BENEFITS = [
     "jsa_contrib",
     "esa_contrib",
     "incapacity_benefit",
     "sda",
+    # s. 96(10)(i).
+    "maternity_allowance",
     # s. 96(10)(n).
     "widowed_parents_allowance",
 ]
@@ -49,16 +62,34 @@ class benefit_cap_welfare_benefits(Variable):
         "is its claimants (is_uc_assessed_claimant), including the other "
         "member of a couple where one member claims as a single person; "
         "otherwise it is the claimant and partner (is_claimant_or_partner). "
-        "The two are the same unless is_uc_claimant is entered. Benefits "
+        "The two couples match unless the inputs set is_uc_claimant. Benefits "
         "another member of the benefit unit claims in their own right do not "
         "count. The total includes Universal Credit and Housing Benefit "
         "before the cap (universal_credit_pre_benefit_cap, "
-        "housing_benefit_pre_benefit_cap). Universal Credit counts Housing "
-        "Benefit as nil (UC Regs 2013 reg. 80(2A)), so "
-        "uc_benefit_cap_reduction subtracts it; an entered total should "
-        "include it. Widowed parent's allowance counts; maternity allowance "
-        "and the other bereavement benefits, also welfare benefits, are not "
-        "modelled here."
+        "housing_benefit_pre_benefit_cap). Universal Credit's cap reads "
+        "uc_benefit_cap_welfare_benefits, which takes Housing Benefit as nil "
+        "(UC Regs 2013 reg. 80(2A)) and counts Widowed Parent's Allowance in "
+        "full. Without an award of Universal Credit before the cap, this "
+        "computed total counts Widowed Parent's Allowance after the Housing "
+        "Benefit income disregard (HB Regs 2006 reg. 75C(4), Sch. 5 para. "
+        "16(b)); with such a Universal Credit award it keeps the gross "
+        "allowance. A supplied total for a family without a Universal Credit "
+        "award before the cap already counts Widowed Parent's Allowance after "
+        "the Housing Benefit income disregard; the model uses the supplied "
+        "total as given. For Universal Credit, inputs that supply this total "
+        "include its counted benefits, with the gross allowance, and Housing "
+        "Benefit in it. They also supply "
+        "housing_benefit_pre_benefit_cap, which "
+        "uc_benefit_cap_welfare_benefits subtracts, or supply "
+        "uc_benefit_cap_welfare_benefits itself, with a value for every "
+        "benefit unit; otherwise the model raises ValueError when it "
+        "calculates Universal Credit's cap. A reform of this variable changes "
+        "the Housing Benefit cap. To change the Universal Credit cap's basket, "
+        "replace uc_benefit_cap_welfare_benefits. The total includes Maternity "
+        "Allowance and widowed parent's allowance. The model has no variable "
+        "for three other welfare benefits Parliament lists in Welfare Reform "
+        "Act 2012 s. 96(10): bereavement allowance, widow's pension and "
+        "widowed mother's allowance."
     )
     definition_period = YEAR
     unit = GBP
@@ -68,6 +99,7 @@ class benefit_cap_welfare_benefits(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/80",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75A",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75C",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",
     )
 
     def formula(benunit, period, parameters):
@@ -83,19 +115,27 @@ class benefit_cap_welfare_benefits(Variable):
             period,
             "jsa_income",
             "jsa_income_reported",
-            income_related_jsa_award,
+            income_related_jsa_award_on_reports,
             couple,
         ) + award_of_couple(
             benunit,
             period,
             "esa_income",
             "esa_income_reported",
-            income_related_esa_award,
+            income_related_esa_award_on_reports,
             couple,
         )
-        return income_based + add_for_members(
+        total = income_based + add_for_members(
             benunit,
             period,
             CLAIMANT_OR_PARTNER_BENEFITS + FAMILY_BENEFITS,
             couple,
         )
+        gross_wpa = add_for_members(
+            benunit, period, ["widowed_parents_allowance"], couple
+        )
+        counted_wpa = benunit(
+            "housing_benefit_widowed_parents_allowance_income", period
+        )
+        on_universal_credit = benunit("universal_credit_pre_benefit_cap", period) > 0
+        return total - where(on_universal_credit, 0, gross_wpa - counted_wpa)
