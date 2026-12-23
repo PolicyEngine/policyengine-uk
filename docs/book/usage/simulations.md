@@ -304,6 +304,16 @@ supplied inputs; they do not move the source year used by calculations such as
 the State Pension. Exports from situations do not invent a source-year
 declaration.
 
+pandas keeps the attribute when you select, drop or rename columns. If the
+frame then gives whole-year inputs for later years but none for its declared
+source year, as when an exported frame is cut to its later years, the loader
+takes the first of those later years as the source year and emits a
+`UserWarning` that names both years.
+
+`no_economic_assumptions` holds a frame's later years at the source year's
+amounts, as it does for a dataset. An input for a year before the source year
+keeps its own amount and does not change the later ones.
+
 A caller can explicitly declare a known source year on a frame. It must be an
 integer from 1 through 9999; malformed declarations raise an error. Without
 the attribute, the loader retains its existing inference from the earliest

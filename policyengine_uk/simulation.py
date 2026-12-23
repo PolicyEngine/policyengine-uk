@@ -1894,9 +1894,15 @@ class Simulation(CoreSimulation):
         # A dataset holds whole years only. Set each variable that the frame
         # also gives for other periods, such as months, from its columns in
         # the frame's order: a year's value spreads over the months not yet
-        # set, so the order decides the months' values.
-        for variable in dict.fromkeys(name for name, _, _ in replayed):
-            self.delete_arrays(variable)
+        # set, so the order decides the months' values. An annual variable
+        # given for years before the data has only those years replayed, so
+        # its loaded years stay, frozen ones included.
+        for variable, time_period, _ in replayed:
+            self.delete_arrays(variable, time_period)
+        # Loaded savings amounts that stay are ordinary interest already.
+        loaded_savings = set(
+            self.get_holder(SAVINGS_INTEREST).get_input_periods(self.branch_name)
+        )
         for variable, time_period, values in replayed:
             if variable == SAVINGS_INTEREST:
                 continue
@@ -1915,6 +1921,7 @@ class Simulation(CoreSimulation):
                     + (1 if to_gross else -1) * self._isa_stored_exemption(stored),
                 )
                 for stored in holder.get_input_periods(self.branch_name)
+                if stored not in loaded_savings
             ]
             for stored, amount in translated:
                 self.set_input(SAVINGS_INTEREST, stored, amount)

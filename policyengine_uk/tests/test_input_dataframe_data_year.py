@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
-from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.input_dataframe import dataset_from_input_dataframe
 from policyengine_uk.scenarios import no_economic_assumptions
 
@@ -199,6 +199,146 @@ def test_an_explicit_origin_keeps_earlier_facts_and_caller_metadata():
     assert exported.attrs[DATA_YEAR] == YEAR
     pd.testing.assert_frame_equal(source, before)
     assert source.attrs == attrs_before
+
+
+MOVED_ORIGIN_WARNING = "Input DataFrame declares 2025 as its data year"
+# The full basic State Pension a week: Social Security Contributions and
+# Benefits Act 1992 s.44(4), as amended by SI 2025/295 art 4(2)(b) for 2025-26
+# and SI 2026/148 art 4(2)(b) for 2026-27. The model counts 52 weeks a year.
+FULL_BASIC_PENSION = {2025: 176.45 * 52, 2026: 184.90 * 52}
+
+
+def full_basic_pensioner(year):
+    data = observed_dataset()
+    return UKSingleYearDataset(
+        person=data.person.assign(
+            age=71 + year - YEAR, state_pension_reported=FULL_BASIC_PENSION[year]
+        ),
+        benunit=data.benunit,
+        household=data.household,
+        fiscal_year=year,
+    )
+
+
+def test_a_frame_cut_to_a_later_year_keeps_its_state_pension():
+    original = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[full_basic_pensioner(year) for year in FULL_BASIC_PENSION]
+        )
+    )
+    # 184.90 * 52 = 9,614.80 in 2026-27.
+    assert original.calculate("state_pension", 2026).tolist() == pytest.approx(
+        [9_614.80], abs=0.01
+    )
+    exported = original.to_input_dataframe()
+    assert exported.attrs[DATA_YEAR] == 2025
+
+    cut = exported[[name for name in exported if name.endswith("__2026")]].copy()
+    # Whether a selection keeps attrs can vary by pandas version.
+    cut.attrs = deepcopy(exported.attrs)
+    assert "state_pension_reported__2026" in cut
+    with pytest.warns(UserWarning, match=MOVED_ORIGIN_WARNING) as notices:
+        restored = Simulation(dataset=cut)
+
+    moved = [
+        str(notice.message)
+        for notice in notices
+        if str(notice.message).startswith(MOVED_ORIGIN_WARNING)
+    ]
+    assert len(moved) == 1
+    assert "taken as 2026" in moved[0]
+    # An empty 2025 at the front would read as a report of zero.
+    assert restored.dataset.years == [2026]
+    assert restored.calculate("state_pension", 2026).tolist() == pytest.approx(
+        [9_614.80], abs=0.01
+    )
+    assert restored.to_input_dataframe().attrs[DATA_YEAR] == 2026
+    assert cut.attrs == exported.attrs
+
+
+def test_a_moved_origin_still_replays_inputs_before_it(tax_benefit_system):
+    source = pd.DataFrame(
+        {
+            "person_id__2025": [1],
+            "hours_worked__2024": [4.0],
+            "hours_worked__2026": [6.0],
+            "hours_worked__2027": [7.0],
+        }
+    )
+    source.attrs[DATA_YEAR] = YEAR
+    with pytest.warns(UserWarning, match=MOVED_ORIGIN_WARNING):
+        dataset, replayed, _ = dataset_from_input_dataframe(
+            source, tax_benefit_system, YEAR
+        )
+
+    assert dataset.years == [2026, 2027]
+    assert dataset[2026].person.hours_worked.tolist() == [6.0]
+    assert [(name, period, values.tolist()) for name, period, values in replayed] == [
+        ("hours_worked", "2024", [4.0])
+    ]
+
+
+def test_a_declared_origin_with_only_earlier_inputs_is_kept(tax_benefit_system):
+    source = pd.DataFrame({"person_id__2025": [1], "hours_worked__2024": [4.0]})
+    source.attrs[DATA_YEAR] = YEAR
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        dataset, _, _ = dataset_from_input_dataframe(source, tax_benefit_system, YEAR)
+
+    assert dataset.years == [YEAR]
+
+
+def test_an_earlier_input_leaves_later_years_frozen():
+    # no_economic_assumptions holds later years at the data year's amount:
+    # rent of 6,000 in 2025 stays 6,000 in 2026, whatever 2024 was.
+    source = pd.DataFrame(
+        {
+            "person_id__2025": [1],
+            "rent__2024": [5_800.0],
+            "rent__2025": [6_000.0],
+            "rent__2026": [6_300.0],
+        }
+    )
+    source.attrs[DATA_YEAR] = YEAR
+    rents = {2024: 5_800.0, 2025: 6_000.0}
+
+    unfrozen = Simulation(dataset=source)
+    for year, rent in {**rents, 2026: 6_300.0}.items():
+        assert unfrozen.calculate("rent", year).tolist() == [rent]
+
+    frozen = load(source)
+    assert frozen.dataset[2026].household.rent.tolist() == [6_000.0]
+    for year, rent in {**rents, 2026: 6_000.0}.items():
+        assert frozen.calculate("rent", year).tolist() == [rent]
+
+
+def test_an_earlier_input_leaves_later_gross_savings_interest_frozen():
+    # Gross interest includes the ISA interest, so ordinary interest is
+    # 200 - 50 = 150 in 2024 and 700 - 100 = 600 in 2025. The freeze holds the
+    # gross 700 and leaves each year's ISA amount: 700 - 110 = 590 in 2026.
+    source = pd.DataFrame(
+        {
+            "person_id__2025": [1],
+            "age__2025": [40],
+            "savings_interest_income__2024": [200.0],
+            "savings_interest_income__2025": [700.0],
+            "savings_interest_income__2026": [770.0],
+            "individual_savings_account_interest_income__2024": [50.0],
+            "individual_savings_account_interest_income__2025": [100.0],
+            "individual_savings_account_interest_income__2026": [110.0],
+        }
+    )
+    source.attrs[DATA_YEAR] = YEAR
+    source.attrs[ISA_CONTRACT] = {
+        "version": 1,
+        "years": {str(year): deepcopy(LEGACY) for year in (2024, 2025, 2026)},
+    }
+
+    simulation = load(source)
+    for year, ordinary in {2024: 150.0, 2025: 600.0, 2026: 590.0}.items():
+        assert simulation.calculate("savings_interest_income", year).tolist() == [
+            ordinary
+        ]
 
 
 @pytest.mark.parametrize("declared_year", [1, YEAR, 9999])

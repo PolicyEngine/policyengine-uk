@@ -29,6 +29,18 @@ Those earlier values and identifiers remain supplied inputs, replayed in the
 frame's column order; later dataset years remain materialized. An explicit
 declaration must be an integer from 1 through 9999, excluding booleans.
 
+pandas copies `attrs` to column selections, so a declaration can outlive the
+declared year's columns. When the frame has recognized whole-year inputs for
+later years but none for the declared year, use the first of those later years
+and warn. An empty first year would make the reported State Pension zero.
+Identifier-only frames, and frames whose only inputs come before the declared
+year, keep the declared year.
+
+For an annual variable given only for whole years, replay just the years before
+the source year. Setting its later years again from the frame would undo what
+the dataset load did to them, such as the freeze under
+`no_economic_assumptions`.
+
 Gate automatic export on the population's `built_from_data` provenance, not on
 the presence of an internal dataset object. UK situations hold internal
 single-year snapshots, and a dataset clone rebuilt through
