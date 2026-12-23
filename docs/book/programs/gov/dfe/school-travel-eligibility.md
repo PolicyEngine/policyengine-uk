@@ -60,6 +60,24 @@ and an unsafe accompanied route provide separate categories within the
 walking-distance limit. A diagnosis, benefit award or EHC plan alone does not
 establish inability to walk.
 
+A child who can walk to school if accompanied is not normally eligible under
+these two categories, because the parent is generally expected to accompany the
+child or make other suitable arrangements. The council must still consider a
+parent's good reasons for being unable to do so, such as a disability. Working
+patterns, or children at more than one school, are not normally good reasons on
+their own. Where the council accepts that the parent cannot reasonably be
+expected to do either, record
+ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY for a child whose
+needs, disability or mobility problems mean they must be accompanied, or
+SAFE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY where the route
+is the reason. Either establishes its category if the category's other
+conditions are met. ABLE_TO_WALK and SAFE_ACCOMPANIED_ROUTE mean that the child
+does not need to be accompanied on that ground, or that the council found no good
+reason why the parent cannot do so. Read each on its own ground: a blind child
+whose parent cannot accompany them along an otherwise safe route is recorded
+as ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY for mobility
+and SAFE_ACCOMPANIED_ROUTE for the route.
+
 Extended rights use certified targeted free-school-meal status under
 [section 512ZB(4)](https://www.legislation.gov.uk/ukpga/1996/56/section/512ZB).
 They cover primary rights from eight until the eleventh birthday, the
@@ -91,6 +109,6 @@ established ordinary, mobility, unsafe-route or targeted-FSM category can
 still establish eligibility.
 
 The model does not infer route measurements, school suitability, available
-places, accompanied safety, religion or belief, or authority assessments from
-private data. Existing travel grants, meal receipts, tax credits, household
-income and budget totals are unchanged.
+places, accompanied safety, a parent's ability to accompany a child, religion or
+belief, or authority assessments from private data. Existing travel grants, meal
+receipts, tax credits, household income and budget totals are unchanged.

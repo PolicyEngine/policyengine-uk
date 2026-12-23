@@ -32,12 +32,25 @@ class SchoolTravelContext(Enum):
     UNKNOWN = "Not reported"
 
 
+# A child who can walk only if accompanied is eligible where it is not reasonable
+# to expect the parent to accompany them or make other suitable arrangements:
+# DfE statutory guidance, May 2026, paragraphs 50 to 52 and the Child P example.
 class SchoolTravelMobility(Enum):
     UNABLE_EVEN_ACCOMPANIED_DUE_TO_SEN_DISABILITY_OR_MOBILITY = (
         "Assessed unable to walk even accompanied because of special "
         "educational needs, disability or mobility problems"
     )
-    ABLE_TO_WALK = "Assessed able to walk accompanied as necessary"
+    ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY = (
+        "Assessed able to walk only if accompanied because of special "
+        "educational needs, disability or mobility problems, where the parent "
+        "cannot reasonably be expected to accompany the child or make other "
+        "suitable arrangements"
+    )
+    ABLE_TO_WALK = (
+        "Assessed able to walk alone, or if accompanied with no good reason found "
+        "why the parent cannot accompany the child or make other suitable "
+        "arrangements"
+    )
     UNKNOWN = "Not reported"
 
 
@@ -45,7 +58,15 @@ class SchoolTravelSafety(Enum):
     UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE = (
         "Unsafe even accompanied, with no reasonable safe alternative"
     )
-    SAFE_ACCOMPANIED_ROUTE = "Safe route when accompanied as necessary"
+    SAFE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY = (
+        "Safe only if accompanied, where the parent cannot reasonably be "
+        "expected to accompany the child or make other suitable arrangements"
+    )
+    SAFE_ACCOMPANIED_ROUTE = (
+        "Safe route for the child alone, or if accompanied with no good reason "
+        "found why the parent cannot accompany the child or make other suitable "
+        "arrangements"
+    )
     UNKNOWN = "Not reported"
 
 
@@ -74,12 +95,16 @@ INVALID = 3
 UNSUPPORTED = 4
 
 
-def certified_fact(value, positive):
-    """A certified Enum fact; an absent certificate remains unknown."""
+def certified_fact(value, *positives):
+    """A certified Enum fact, true for any of the positive members given.
+
+    An absent certificate remains unknown.
+    """
+    is_positive = np.any([value == positive for positive in positives], axis=0)
     return np.where(
         value == value.possible_values.UNKNOWN,
         UNKNOWN,
-        np.where(value == positive, TRUE, FALSE),
+        np.where(is_positive, TRUE, FALSE),
     )
 
 

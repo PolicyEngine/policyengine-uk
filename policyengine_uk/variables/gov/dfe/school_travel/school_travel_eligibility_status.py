@@ -98,6 +98,7 @@ class school_travel_eligibility_status(Variable):
             certified_fact(
                 mobility,
                 mobility.possible_values.UNABLE_EVEN_ACCOMPANIED_DUE_TO_SEN_DISABILITY_OR_MOBILITY,
+                mobility.possible_values.ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
             ),
         )
         unsafe_route = all_facts(
@@ -107,6 +108,7 @@ class school_travel_eligibility_status(Variable):
             certified_fact(
                 safety,
                 safety.possible_values.UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE,
+                safety.possible_values.SAFE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
             ),
         )
         primary = all_facts(
