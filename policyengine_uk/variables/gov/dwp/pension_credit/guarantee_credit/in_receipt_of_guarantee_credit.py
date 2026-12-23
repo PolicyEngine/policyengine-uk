@@ -21,6 +21,7 @@ class in_receipt_of_guarantee_credit(Variable):
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
+    current_law_read = True
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/16/section/1",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/2",
@@ -31,11 +32,8 @@ class in_receipt_of_guarantee_credit(Variable):
     def formula(benunit, period, parameters):
         paid = benunit("pension_credit", period) > 0
         freeze = parameters(period).gov.contrib.freeze_pension_credit
-        baseline = benunit.simulation.baseline
-        if freeze and baseline is not None:
-            return paid & baseline.populations["benunit"](
-                "in_receipt_of_guarantee_credit", period
-            )
+        if freeze and benunit.simulation.compares_with_current_law:
+            return paid & benunit.current_law("in_receipt_of_guarantee_credit", period)
         eligible = benunit("is_pension_credit_eligible", period)
         would_claim = benunit("would_claim_pc", period)
         guarantee_credit = benunit("guarantee_credit", period)
