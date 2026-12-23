@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from policyengine_core.parameters import Parameter
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.contrib.policyengine.pre_budget_change_household_benefits import (
     PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES,
 )
@@ -34,7 +34,8 @@ from policyengine_uk.variables.household.income.household_benefits import (
 )
 
 PACKAGE = Path(__file__).parents[2]
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 
 
 def duplicates(names):

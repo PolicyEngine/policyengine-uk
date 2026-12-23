@@ -45,13 +45,13 @@ from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 
 YEAR = 2026
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 EDUCATIONS = tuple(item.name for item in EducationType)
 SIXTEEN = "is_before_first_september_following_16th_birthday"
 NINETEEN = "is_before_first_september_following_19th_birthday"

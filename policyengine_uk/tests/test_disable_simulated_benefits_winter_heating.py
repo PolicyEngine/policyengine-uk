@@ -32,7 +32,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
+from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.data import UKMultiYearDataset
 from policyengine_uk.data.dataset_schema import UKSingleYearDataset
 from policyengine_uk.reforms.policyengine.disable_simulated_benefits import (
@@ -41,7 +42,8 @@ from policyengine_uk.reforms.policyengine.disable_simulated_benefits import (
 )
 from policyengine_uk.utils.scenario import Scenario
 
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 REFORM_ON = Scenario(
     applied_before_data_load=True,
     parameter_changes={"gov.contrib.policyengine.disable_simulated_benefits": True},

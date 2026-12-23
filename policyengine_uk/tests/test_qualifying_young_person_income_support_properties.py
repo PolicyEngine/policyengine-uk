@@ -64,13 +64,13 @@ from hypothesis import strategies as st
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import YEAR as YEAR_PERIOD
 from policyengine_uk.model_api import BenUnit, Variable
-from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 
 YEAR = 2025
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 EDUCATIONS = tuple(item.name for item in EducationType)
 SIXTEEN = "is_before_first_september_following_16th_birthday"
 INCOME_SUPPORT = "receives_income_support_in_own_right"

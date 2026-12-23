@@ -37,7 +37,8 @@ import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk import Simulation
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.programs import (
     REGISTRY_PATH,
     BudgetProgram,
@@ -57,7 +58,8 @@ from policyengine_uk.variables.household.income.household_benefits import (
     HOUSEHOLD_BENEFIT_VARIABLES,
 )
 
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 RAW = yaml.safe_load(REGISTRY_PATH.read_text())
 ABOLISH_COUNCIL_TAX = "gov.contrib.abolish_council_tax"
 LISTS = {"tax": HOUSEHOLD_TAX_VARIABLES, "benefit": HOUSEHOLD_BENEFIT_VARIABLES}

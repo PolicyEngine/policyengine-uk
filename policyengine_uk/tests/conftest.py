@@ -443,6 +443,16 @@ def pytest_collection_finish(session):
     _heap_frozen = True
 
 
+def pytest_sessionfinish(session, exitstatus):
+    # The shared read-only system (tests/shared_system.py) must end the
+    # session as it was built: a test that wrote to it would change what the
+    # other modules that share it read. The error is raised, not recorded in
+    # the exit status, so that it also fails a pytest-xdist worker's run.
+    shared = sys.modules.get("policyengine_uk.tests.shared_system")
+    if shared is not None:
+        shared.assert_unchanged()
+
+
 def pytest_unconfigure(config):
     # Undo the freeze and threshold for a process that runs pytest in-process
     # (an IDE, a REPL). gc.unfreeze() also unfreezes anything frozen before
