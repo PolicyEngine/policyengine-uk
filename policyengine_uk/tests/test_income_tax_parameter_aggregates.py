@@ -15,10 +15,21 @@ is £720. Subtracting £12,570 from the usual allowance leaves no deduction:
 £44,860 taxable: £37,700 at 20% plus £7,160 at 40% is £10,404. Higher-rate
 liability prevents the Marriage Allowance reduction under s. 55B(2)(b).
 
+The model elects only where giving up £1,260 of allowance lowers the couple's
+tax. In three of the reforms and inputs below it would not elect. Subtracting
+£12,570 leaves the partner no allowance to give up, so the model taxes them on
+the £1,260: the £252 cost cancels the £252 saved. A supplied total, or a sum
+without the personal allowance, does not fall when the partner gives allowance
+up, so the model cannot weigh the cost. Those cases supply the partner's
+election, which needs no tax saving (s. 55C(1)), so that the reduction and the
+tax still depend on the aggregate. They also check the recipient's rate test,
+which the model does not apply to a supplied election.
+
 Sources:
 https://www.legislation.gov.uk/ukpga/2007/3/section/25
 https://www.legislation.gov.uk/ukpga/2007/3/section/35
 https://www.legislation.gov.uk/ukpga/2007/3/section/55B
+https://www.legislation.gov.uk/ukpga/2007/3/section/55C
 https://www.gov.uk/income-tax-rates (2026-27 rates and allowances)
 """
 
@@ -38,7 +49,7 @@ PERSONAL_ALLOWANCE_PARAMETER = (
 MISSING_OPERAND = "test_missing_allowance_operand"
 
 
-def married_couple(pay=30_000, supplied_allowances=None):
+def married_couple(pay=30_000, supplied_allowances=None, partner_elects=False):
     recipient = {
         "age": {YEAR: 40},
         "marital_status": {YEAR: "MARRIED"},
@@ -47,15 +58,15 @@ def married_couple(pay=30_000, supplied_allowances=None):
     }
     if supplied_allowances is not None:
         recipient["allowances"] = {YEAR: supplied_allowances}
+    partner = {
+        "age": {YEAR: 40},
+        "marital_status": {YEAR: "MARRIED"},
+        "uses_property_allowance": {YEAR: False},
+    }
+    if partner_elects:
+        partner["makes_marriage_allowance_election"] = {YEAR: True}
     return {
-        "people": {
-            "recipient": recipient,
-            "partner": {
-                "age": {YEAR: 40},
-                "marital_status": {YEAR: "MARRIED"},
-                "uses_property_allowance": {YEAR: False},
-            },
-        },
+        "people": {"recipient": recipient, "partner": partner},
         "benunits": {
             "couple": {
                 "members": ["recipient", "partner"],
@@ -119,7 +130,7 @@ def test_scalar_parameter_allowances_reach_tax_outputs(
     parameter_held, operation, expected_allowances, expected_tax, output
 ):
     simulation = Simulation(
-        situation=married_couple(),
+        situation=married_couple(partner_elects=operation == "subtract"),
         reform=allowance_aggregate_reform(operation, parameter_held),
     )
     # Prove Core accepted the aggregate before the rate test reads its parts.
@@ -128,6 +139,9 @@ def test_scalar_parameter_allowances_reach_tax_outputs(
     assert simulation.calculate(output, YEAR)[0] == pytest.approx(
         expected, rel=0, abs=0.01
     )
+    # The rate test reads the same allowances: £4,860 or £30,000 of
+    # taxable pay is under the £37,700 basic rate limit.
+    assert simulation.calculate("meets_marriage_allowance_income_conditions", YEAR)[0]
 
 
 @pytest.mark.parametrize(
@@ -175,7 +189,8 @@ def test_invalid_allowance_operand_still_raises(operation, parameter_held):
 def test_supplied_allowances_override_parameter_containing_aggregate(input_source):
     simulation = Simulation(
         situation=married_couple(
-            supplied_allowances=20_000 if input_source == "situation" else None
+            supplied_allowances=20_000 if input_source == "situation" else None,
+            partner_elects=True,
         ),
         reform=allowance_aggregate_reform("add", parameter_held=True),
     )
@@ -187,6 +202,9 @@ def test_supplied_allowances_override_parameter_containing_aggregate(input_sourc
     assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
         1_748, rel=0, abs=0.01
     )
+    # The rate test reads the same allowances: £10,000 of taxable pay is
+    # under the £37,700 basic rate limit.
+    assert simulation.calculate("meets_marriage_allowance_income_conditions", YEAR)[0]
 
 
 @pytest.mark.parametrize(
@@ -231,7 +249,9 @@ def test_sole_scalar_parameter_allowances_keep_person_shape_and_rounding_bound(
 
             self.update_variable(allowances)
 
-    simulation = Simulation(situation=married_couple(), reform=sole_scalar_allowance)
+    simulation = Simulation(
+        situation=married_couple(partner_elects=True), reform=sole_scalar_allowance
+    )
     held = simulation.calculate("allowances", YEAR)
     assert held.shape == (2,)
     np.testing.assert_array_equal(held, np.full(2, amount, dtype=np.float32))
@@ -256,3 +276,6 @@ def test_sole_scalar_parameter_allowances_keep_person_shape_and_rounding_bound(
     np.testing.assert_allclose(
         tax, [(30_000 - amount) * 0.2 - 252, 0], rtol=0, atol=0.01
     )
+    # The rate test reads the same allowances: £17,429.99 of taxable pay
+    # is under the £37,700 basic rate limit.
+    assert simulation.calculate("meets_marriage_allowance_income_conditions", YEAR)[0]
