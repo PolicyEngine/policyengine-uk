@@ -94,6 +94,7 @@ gov.economic_assumptions.yoy_growth.obr.petrol_spending_litre_proxy:
 - petrol_spending
 gov.economic_assumptions.yoy_growth.obr.house_prices:
 - main_residence_value
+- main_residence_land_value
 - other_residential_property_value
 # The let part of other_residential_property_value grows with its total.
 - buy_to_let_property_value
