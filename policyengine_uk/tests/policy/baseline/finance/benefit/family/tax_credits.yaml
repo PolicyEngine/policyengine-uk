@@ -49,6 +49,8 @@
   period: 2020
   absolute_error_margin: 0
   input:
+    would_claim_uc: false
+    would_claim_uc_at_legacy_closure: false
     age: 35
     weekly_hours: 8
     working_tax_credit_reported: true

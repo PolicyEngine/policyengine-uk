@@ -1,0 +1,13 @@
+description: Gross weekly income above this amount is ignored for Schedule 1 before the relevant-other-child reduction.
+values:
+  2012-12-10: 3_000
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Child Maintenance Service gross weekly income cap
+  documentation: First applied on 10 December 2012 to specified new-scheme cases, with later 2013 extensions and savings for existing cases; this date does not establish historical scheme eligibility. The optional model component supports only 2026 snapshots.
+  reference:
+    - title: Child Support Act 1991, Schedule 1 paragraph 10
+      href: https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/10
+    - title: Child Maintenance and Other Payments Act 2008 (Commencement No. 10 and Transitional Provisions) Order 2012, articles 2 and 3
+      href: https://www.legislation.gov.uk/uksi/2012/3042/article/2/made

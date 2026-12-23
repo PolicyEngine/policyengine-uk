@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     other_family_non_dependants,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    uc_commercial_payer,
+)
 
 
 class lha_renter_has_non_dependant(Variable):
@@ -42,7 +45,7 @@ class lha_renter_has_non_dependant(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_uc_assessed_claimant", period)
         # A child or young person under either scheme (UC reg 5; HB reg 19)
         # is a dependant, not a non-dependant.
         age = person("age", period)
@@ -55,7 +58,9 @@ class lha_renter_has_non_dependant(Variable):
             | person("is_child_or_young_person_placed_with_family", period)
             | ((age >= 16) & (age < 17))
         )
-        within_benefit_unit = benunit.any(~claimant_or_partner & ~child_or_qyp)
+        within_benefit_unit = benunit.any(
+            ~claimant_or_partner & ~child_or_qyp & ~uc_commercial_payer(person, period)
+        )
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
         # relation to the renter". The people from other families whom the
         # counting claim treats as its non-dependants are those whose

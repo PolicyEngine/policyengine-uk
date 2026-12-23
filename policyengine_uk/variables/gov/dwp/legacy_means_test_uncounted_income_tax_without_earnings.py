@@ -1,9 +1,19 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
-    person_variable_with_inputs_zeroed,
+    NO_EARNINGS,
+    PRE_CHARGE_TAX,
+    earnings_sources,
+    person_variable_with_inputs,
 )
+
+
+def _excluded_tax(person, period):
+    return max_(
+        0,
+        person(PRE_CHARGE_TAX, period) - person("legacy_means_test_income_tax", period),
+    )
 
 
 class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
@@ -19,9 +29,13 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "dividends, and the other Step 7 charges. Rent from boarders, lodgers "
         "and sub-tenants in the home falls outside that list: the tests count "
         "it, so legacy_means_test_income_tax holds its tax "
-        "(rent_a_room_income_tax). It is that pre-charge tax "
-        "less legacy_means_test_income_tax, both on the branch without "
-        "earnings, floored at nil. Income Support, Housing Benefit, Pension "
+        "(rent_a_room_income_tax). Where nobody in the household has wages "
+        "or trade, subtract any supplied legacy_means_test_income_tax from "
+        "actual pre-charge tax, even if that tax is also supplied. Otherwise "
+        "calculate both taxes without wages or trade. Only their difference, "
+        "floored at nil, is excluded from actual tax. A supplied "
+        "earnings assessment does not change that difference. "
+        "Income Support, Housing Benefit, Pension "
         "Credit and council tax reduction treat income derived from capital "
         "as capital and disregard tax only on income they take into account "
         "(IS Regs 1987 Sch 9 paras 1 and 22; HB Regs 2006 Sch 5 paras 1 and "
@@ -43,19 +57,25 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
     )
 
     def formula(person, period, parameters):
-        income_tax = person("pension_credit_income_tax_without_earnings", period)
-        # Zero the same earnings as pension_credit_income_tax_without_earnings,
-        # so both taxes describe the same world without earnings.
-        sources = employed_earnings_sources(parameters, period) + [
-            "self_employment_income"
-        ]
-        if not any((person(source, period) != 0).any() for source in sources):
-            counted = person("legacy_means_test_income_tax", period)
-        else:
-            counted = person_variable_with_inputs_zeroed(
-                person.simulation,
-                period,
-                sources,
-                "legacy_means_test_income_tax",
-            )
-        return max_(0, income_tax - counted)
+        sources = earnings_sources(parameters, period, NO_EARNINGS)
+        earns = np.logical_or.reduce(
+            [person(source, period) != 0 for source in sources]
+        )
+        counted = supplied_tax_input(person, "legacy_means_test_income_tax", period)
+        if not earns.any() and (
+            counted is not None
+            or supplied_tax_input(person, PRE_CHARGE_TAX, period) is None
+        ):
+            return _excluded_tax(person, period)
+        calculated = person_variable_with_inputs(
+            person.simulation,
+            period,
+            dict.fromkeys(sources, np.zeros(person.count)),
+            _excluded_tax,
+            recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
+        )
+        if counted is None:
+            return calculated
+        return where(
+            person.household.any(earns), calculated, _excluded_tax(person, period)
+        )

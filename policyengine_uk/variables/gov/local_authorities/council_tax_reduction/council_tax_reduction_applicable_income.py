@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import ctr_part_2_income
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_applicant_is_uc_claimant,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -35,40 +40,47 @@ class council_tax_reduction_applicable_income(Variable):
         "Where the household head applies alone "
         "(council_tax_reduction_head_applies_alone), the benefit unit's own "
         "awards (Child Benefit, Income Support, income-based JSA, "
-        "income-related ESA, Universal Credit, tax credits, Pension Credit) "
-        "and its children belong to its claimant and partner, not to the "
-        "head, so none of them counts. Industrial injuries disablement "
+        "income-related ESA, tax credits, Pension Credit) and its children "
+        "belong to its claimant and partner, so they are outside the head's "
+        "assessment. English working-age schemes attribute Universal Credit "
+        "to its single or joint claimants. Merton, Newham and Kingston upon "
+        "Thames deduct the Schedule 7 working-age earnings disregard from "
+        "net earnings where paragraph 37's Universal Credit assessment "
+        "does not apply. Oxford's fallback before the "
+        "modelled Appendix 3 rules and other routes through this income "
+        "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
         "in every scheme, for the applicant and partner only, not for "
         "children or young persons. We disregard war pensions and Armed "
         "Forces Compensation Scheme payments in full: Scottish councils count "
         "none of them, and English and Welsh councils may relieve them beyond "
         "the prescribed £10 a week. "
-        "The formula counts no income derived from capital, such as rent "
-        "from property other than the home, interest and dividends. In each "
-        "pensioner scheme, a council disregards any actual income from "
-        "capital, except income from the capital that Part 2 of the capital "
-        "Schedule lists: life interests and liferents, rights to rent where "
-        "the applicant has no reversionary interest, annuities, and property "
-        "held under a trust that pays or may pay the applicant or partner. It "
-        "disregards that income too while such capital totals £10,000 or "
-        "less. The model has no input that marks capital as Part 2 capital, "
-        "and other_investment_income takes in interest from trusts and "
-        "settlements, so on the pensioner route the formula counts none of "
-        "the interest, other investment income, dividends or rent from "
-        "property, and council_tax_reduction_tax_deduction deducts no tax on "
-        "any of it. The model makes that general approximation of the income "
-        "rules: where Part 2 capital above £10,000 yields such income, a "
-        "council counts it and the model doesn't. The Welsh working-age "
-        "scheme and the English default scheme treat income from capital as "
+        "The English and pensioner general rules count miscellaneous "
+        "income outside Part 2 capital as other income. "
+        "On the national pensioner general routes, the formula disregards "
+        "ordinary investment income. It counts reported Part 2 capital income "
+        "once when the applicant's and partner's Part 2 capital totals more "
+        "than £10,000. At £10,000 or "
+        "less, it removes the reported Part 2 share of private pension "
+        "income. The Welsh scheme includes qualifying Equitable Life payment "
+        "capital in that total. Above £10,000, the formula adds Part 2 "
+        "income outside private pensions before tax and subtracts any "
+        "separate payment disregard for Council Tax Reduction. The tax "
+        "deduction includes the tax on counted receipts in their original "
+        "sources and excludes the calculated tax on a disregarded pension "
+        "share up to that person's otherwise deductible tax on other counted "
+        "income. The Welsh working-age scheme and the English default "
+        "scheme treat income from capital as "
         "capital; the Scottish working-age scheme counts only the unearned "
         "income it lists, which includes the assumed yield from capital but "
         "not actual rent, interest or dividends. Instead, the national "
         "schemes (England for pensioners, Wales and Scotland) count the "
         "tariff income they treat capital as yielding "
-        "(council_tax_reduction_tariff_income), and in the pensioner schemes "
-        "a council leaves Part 2 capital out of it. The English local schemes "
-        "for people under pension age add their own tariff income. "
+        "(council_tax_reduction_tariff_income). Councils leave Part 2 "
+        "capital out of pensioner tariff income. Scottish councils count "
+        "it towards the capital limit on the general pensioner route. The "
+        "English local schemes for people under pension age add their own "
+        "tariff income. "
         "Rent the applicant and partner receive for letting part of the home "
         "counts, less the sub-tenant disregard, on the schemes' own income "
         "rules (council_tax_reduction_home_letting_income), with rent from "
@@ -84,8 +96,13 @@ class council_tax_reduction_applicable_income(Variable):
         "only in Scotland's working-age scheme, on income taken into account "
         "in the pensioner schemes, and in the other schemes the income tax "
         "the legacy means tests deduct (legacy_means_test_deducted_income_tax), "
-        "less, on the Universal Credit route, the tax uncounted rent would "
-        "bear without earnings (rent_a_room_income_tax_without_earnings)."
+        "less the tax uncounted rent would bear without earnings "
+        "(rent_a_room_income_tax_without_earnings). This covers all home "
+        "letting on the Universal Credit route and disregarded payments from "
+        "non-dependants under the other working-age rules. Where the "
+        "London working-age disregard applies without Universal Credit, "
+        "paragraphs 61 and 62 replace the actual tax and contributions on "
+        "self-employed profit with notional amounts."
     )
     definition_period = YEAR
     unit = GBP
@@ -175,7 +192,6 @@ class council_tax_reduction_applicable_income(Variable):
             "income_support",
             "claimant_or_partner_jsa_income",
             "claimant_or_partner_esa_income",
-            "universal_credit",
         ]
         personal_benefits = [
             "carers_allowance",
@@ -283,18 +299,37 @@ class council_tax_reduction_applicable_income(Variable):
             | (country == Country.WALES)
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
+        # Newham paragraph 33 and the English default scheme paragraph 33
+        # count the applicant's and partner's income.
+        counts_universal_credit = where(
+            (country == Country.ENGLAND)
+            & ~pensioner
+            & ~uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
+            ctr_applicant_is_uc_claimant(benunit, period),
+            applicant_family,
+        )
+        benefits += counts_universal_credit * benunit("universal_credit", period)
         # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi)
         # and Scotland reg 27(1)(j)(vii) exclude this exact BenUnit award.
         # Remove it before the general-rules floor. SSP/SMP remain counted
         # in personal_benefits as earnings; working-age/NI income is unchanged.
-        # A head who applies alone counts none of the benefit unit's awards, so
-        # there is no Child Benefit to remove.
+        # A head who applies alone has no benefit-unit Child Benefit to remove.
         benefits -= where(
             pensioner & in_great_britain & applicant_family,
             add_for_members(benunit, period, ["child_benefit"], members),
             0,
         )
         income = add_for_members(benunit, period, income_components, members)
+        # Scotland and Wales assess working-age income separately.
+        income += ~benunit(
+            "council_tax_reduction_devolved_working_age", period
+        ) * benunit.sum(
+            person("legacy_benefits_miscellaneous_income", period) * members
+        )
+        counted, pension_disregard = ctr_part_2_income(benunit, period)
+        part_2_income_adjustment = benunit.sum(
+            sum(counted.values()) - pension_disregard
+        )
         personal_benefit_income = add_for_members(
             benunit, period, personal_benefits, members
         )
@@ -335,6 +370,7 @@ class council_tax_reduction_applicable_income(Variable):
         )
         increased_income = (
             income
+            + part_2_income_adjustment
             + personal_benefit_income
             + credits
             + benefits
@@ -392,17 +428,17 @@ class council_tax_reduction_applicable_income(Variable):
         pension_contributions = add_for_members(
             benunit, period, ["pension_contributions"], members
         ) * benunit("council_tax_reduction_pension_contribution_deduction_rate", period)
-        # The income tax and National Insurance each scheme allows: on earnings
-        # only in Scotland's working-age scheme, on income taken into account
-        # in the pensioner schemes, and in the other schemes what the legacy
-        # means tests deduct (council_tax_reduction_tax_deduction).
+        # The tax deduction includes the scheme's allowance for tax and
+        # National Insurance on self-employed profit.
         tax = benunit("council_tax_reduction_tax_deduction", period)
         # SI 2012/2885 Sch 1 para 17(9) and Sch 4; WSI 2013/3029 Sch 1 para
-        # 11(9) and Sch 3; SSI 2012/319 reg 31(8) and Sch 2: the pensioner
-        # earnings disregards, capped at net earnings. Zero for working-age
-        # families.
-        earnings_disregard = benunit(
-            "council_tax_reduction_pensioner_earnings_disregard", period
+        # 11(9) and Sch 3; SSI 2012/319 reg 31(8) and Sch 2 cover pensioners.
+        # Merton, Newham and Kingston paras 52(2) and 61(2) cover workers
+        # outside para 37. Scotland and Wales assess working-age income separately.
+        earnings_disregard = where(
+            (country == Country.ENGLAND) & ~pensioner & ~universal_credit_route,
+            benunit("council_tax_reduction_working_age_earnings_disregard", period),
+            benunit("council_tax_reduction_pensioner_earnings_disregard", period),
         )
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for
