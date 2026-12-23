@@ -757,3 +757,45 @@
         savings: 20_000
   output:
     council_tax_reduction_assessable_capital: [20_000, 20_000]
+
+# The report covers investments as well as cash. Person2 owns the GBP20,000 of
+# shares, worth GBP18,000 after 10% for the expenses of sale (Sch 1 para 32).
+- name: Case 20, another family's shares do not count against an English pensioner with a known-zero financial observation.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+        corporate_wealth: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [0, 18_000]
+    simulated_council_tax_reduction_benunit: [2_000, 0]
+    council_tax_reduction: 2_000

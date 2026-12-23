@@ -60,7 +60,10 @@
     is_uc_eligible: true
     council_tax_reduction_assessable_capital: 15_300
 
-- name: The council tax reduction household route omits corporate holdings
+- name: The council tax reduction household route counts corporate holdings less 10%
+  # The data don't itemise the 17,000, so all of it takes the deduction for the
+  # expenses of sale: 17,000 less 1,700 = 15,300, as with an award of Universal
+  # Credit above.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -70,7 +73,242 @@
     would_claim_uc: false
     corporate_wealth: 17_000
   output:
+    council_tax_reduction_assessable_capital: 15_300
+
+- name: The council tax reduction household route leaves out private pension wealth
+  # SI 2012/2885 Sch 6 para 24 and equivalents disregard pension rights.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    country: ENGLAND
+    region: LONDON
+    would_claim_uc: false
+    private_pension_wealth: 150_000
+  output:
     council_tax_reduction_assessable_capital: 0
+
+- name: Every national scheme counts shares, trusts and ISAs and their tariff income
+  # Shares 10,000 less 10% for the expenses of sale = 9,000. Trusts of 3,000
+  # and a stocks and shares ISA of 2,000 have none: 14,000 in all.
+  # Pensioners: 4,000 / 500 = 8, so 8 x 52 = 416 (SI 2012/2885 Sch 1 para 37;
+  # WSI 2013/3029 Sch 1 para 31; SSI 2012/319 reg 27). Working age in Wales and
+  # Scotland: 8,000 / 250 = 32, so 32 x 52 = 1,664 (WSI 2013/3029 Sch 6 para
+  # 33; SSI 2021/249 reg 63). English councils set their own working-age rule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      england_worker: {age: 40}
+      england_pensioner: {age: 70}
+      wales_worker: {age: 40}
+      wales_pensioner: {age: 70}
+      scotland_worker: {age: 40}
+      scotland_pensioner: {age: 70}
+    benunits:
+      england_worker:
+        members: [england_worker]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+      england_pensioner:
+        members: [england_pensioner]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+      wales_worker:
+        members: [wales_worker]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+      wales_pensioner:
+        members: [wales_pensioner]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+      scotland_worker:
+        members: [scotland_worker]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+      scotland_pensioner:
+        members: [scotland_pensioner]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      england_worker:
+        members: [england_worker]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+      england_pensioner:
+        members: [england_pensioner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+      wales_worker:
+        members: [wales_worker]
+        country: WALES
+        local_authority: CARDIFF
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+      wales_pensioner:
+        members: [wales_pensioner]
+        country: WALES
+        local_authority: CARDIFF
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+      scotland_worker:
+        members: [scotland_worker]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+      scotland_pensioner:
+        members: [scotland_pensioner]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 3_000
+        stocks_and_shares_isa: 2_000
+  output:
+    council_tax_reduction_pensioner: [false, true, false, true, false, true]
+    council_tax_reduction_assessable_capital: [14_000, 14_000, 14_000, 14_000, 14_000, 14_000]
+    council_tax_reduction_tariff_income: [0, 416, 1_664, 416, 1_664, 416]
+
+- name: The encoded English working-age schemes count shares
+  # The other income and the applicable amount are nil, so all the tariff
+  # income is excess income. In the first four, shares of 10,000 less 10% and
+  # trusts of 5,000 make 14,000. Merton, Kingston and Westminster count
+  # 8,000 / 250 = 32 a week, 1,664 a year, and take 20% of it, 332.80, off
+  # 2,000. Newham's limit is 6,000 from April 2025, so it pays nothing. In
+  # Oxford, shares of 20,000 less 10% make 18,000, over its 16,000 limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+      p5: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p4:
+        members: [p4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p5:
+        members: [p5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 5_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 5_000
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 2_000
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 5_000
+      p4:
+        members: [p4]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 5_000
+      p5:
+        members: [p5]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 2_000
+        directly_held_shares: 20_000
+        unit_and_investment_trusts: 0
+  output:
+    council_tax_reduction_assessable_capital: [14_000, 14_000, 14_000, 14_000, 18_000]
+    council_tax_reduction: [1_667.20, 1_667.20, 1_667.20, 0, 0]
+
+- name: A child's or another adult's stocks and shares ISA is not the applicant's capital
+  # Only the applicant's and partner's capital counts (SI 2012/2885 Sch 1 para
+  # 11; SSI 2021/249 reg 36). The parent holds 5,000, the child 9,000 and the
+  # lodger 20,000.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 40
+        is_household_head: true
+        stocks_and_shares_isa_balance: 5_000
+      child:
+        age: 10
+        stocks_and_shares_isa_balance: 9_000
+      lodger:
+        age: 30
+        is_household_head: false
+        stocks_and_shares_isa_balance: 20_000
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+      lodger_unit:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child, lodger]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+  output:
+    council_tax_reduction_assessable_capital: [5_000, 20_000]
 
 - name: Post-2022 Scottish working-age CTR deducts secured land debt even with a UC award
   period: 2026

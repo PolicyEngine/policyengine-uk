@@ -121,8 +121,11 @@ the claimant's and partner's cash and stocks and shares ISA balances in their
 own benefit unit, through `cash_isa_countable_capital` and
 `stocks_and_shares_isa_countable_capital` in its `person_sources`, and excludes
 a dependant's balance, a child's junior ISA among them. Council Tax Reduction
-uses these valuations only through its Universal Credit and Pension Credit
-routes; its own household route counts neither ISAs nor share-like capital.
+uses these valuations through its Universal Credit and Pension Credit
+routes. Its own household route counts share-like capital, with the same 10%
+off directly held shares and holdings a dataset doesn't itemise. It leaves out
+the stocks and shares ISA balances of members other than the applicant and
+their partner, and does not yet count cash ISAs.
 The formulas subtract a household's counted balances from `cash_isa`
 and from the part of `share_like_capital` that holds the household's stocks and
 shares ISAs before they allocate the remainder between benefit units, and value

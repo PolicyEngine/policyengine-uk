@@ -1,6 +1,14 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
+from policyengine_uk.utils.capital_valuation import (
+    SECURED_DEBT,
+    exact_amount,
+    precise_share_split,
+)
 from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
+from policyengine_uk.variables.gov.dwp._person_capital_pool import (
+    SHARE_PARTS,
+    household_sources,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -38,21 +46,27 @@ class council_tax_reduction_assessable_capital(Variable):
         "Jobseeker's Allowance or income-related Employment and Support "
         "Allowance; the English local schemes that do the same apply it in "
         "their own formulas. Otherwise the household's capital stands in for "
-        "the applicant's: savings, land and property other than the home "
-        "(gov.local_authorities.council_tax_reduction.capital.sources), with "
-        "land and property valued at market value less 10% for the expenses "
-        "of sale, then less any debt secured on that land or property (which "
-        "defaults to nil because the survey does not record it). "
+        "the applicant's: savings, shares and other share-like holdings, land "
+        "and property other than the home "
+        "(gov.local_authorities.council_tax_reduction.capital.sources). Land, "
+        "property and directly held shares are valued at market value less 10% "
+        "for the expenses of sale, and land and property then less any debt "
+        "secured on them (which defaults to nil because the survey does not "
+        "record it). Unit and investment trusts and stocks and shares ISAs "
+        "count at full value, as in the DWP capital assessments. Where the "
+        "data tie a stocks and shares ISA to a member who is neither the "
+        "applicant nor their partner, such as a child, it does not count. "
         "For pensioner claims in England, Wales or Scotland made by this "
         "benefit unit's claimant or partner, a recorded zero financial total "
-        "(benunit_reported_capital) replaces only the savings proxy. Positive, "
-        "unrecorded or nonfinite reports retain that proxy, as does a household "
-        "head who applies alone. Land and property retain the valuation above. "
-        "The schemes also "
-        "count shares and other investments, but this household route does not "
-        "yet count share_like_capital; older datasets may mix it with "
-        "disregarded pension wealth. The recalculation when capital rises above "
-        "the limit during an "
+        "(benunit_reported_capital) replaces the savings and share-like proxies. "
+        "Positive, unrecorded or nonfinite reports retain those proxies, as does "
+        "a household head who applies alone. Land and property retain the valuation above. "
+        "The schemes "
+        "disregard pension rights, so private_pension_wealth does not count; "
+        "datasets built before it was split out of corporate_wealth still "
+        "carry it in share_like_capital. The schemes also count cash ISAs and "
+        "Lifetime ISAs, which this household route does not yet count. The "
+        "recalculation when capital rises above the limit during an "
         "assessed income period is not modelled."
     )
     definition_period = YEAR
@@ -136,13 +150,36 @@ class council_tax_reduction_assessable_capital(Variable):
             scotland & p_scotland.disregards_passported_applicants_capital
         )
         p = parameters(period).gov.local_authorities.council_tax_reduction.capital
+        members = benunit.members(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        household = benunit.household
+        share_parts = precise_share_split(
+            household.reference_entity, period, parameters
+        )
+        # Only the applicant's and partner's capital counts (SI 2012/2885 Sch 1
+        # para 11 and equivalents), so leave out the stocks and shares ISAs the
+        # data tie to anyone else, such as a child.
+        isa = "stocks_and_shares_isa_countable_capital"
+        isa_balances = exact_amount(benunit.members(isa, period))
+        household_isas = household.transform_and_bubble_up(
+            household.reference_entity.sum(isa_balances)
+        )
+        other_members_isas = household_isas - benunit.sum(isa_balances * members)
+        holds_isas = household_sources(parameters(period))[isa]
         # Capital is valued at market value less 10% where there would be
         # expenses of sale, then less any encumbrance secured on it (SI
         # 2012/2885 Sch 1 para 32 and equivalents).
         household_capital = 0
         for source in p.sources:
-            value = max_(0, exact_amount(benunit.household(source, period)))
-            if source == "savings":
+            if source in SHARE_PARTS:
+                value = household.transform_and_bubble_up(share_parts[source])
+            else:
+                value = exact_amount(household(source, period))
+            if source == holds_isas:
+                value = value - other_members_isas
+            value = max_(0, value)
+            if source == "savings" or source in SHARE_PARTS:
                 value = where(known_zero_financial_capital, 0, value)
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
@@ -154,9 +191,6 @@ class council_tax_reduction_assessable_capital(Variable):
             household_capital = household_capital + value
         # Scottish councils count retained Equitable Life payments as ordinary
         # capital under reg 41 on the pensioner general route.
-        members = benunit.members(
-            "is_council_tax_reduction_applicant_or_partner", period
-        )
         household_capital += where(
             scotland & ~working_age,
             equitable_life_capital_total(benunit, period, members),

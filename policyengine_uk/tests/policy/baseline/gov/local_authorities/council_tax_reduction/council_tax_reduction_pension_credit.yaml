@@ -514,8 +514,7 @@
     # SI 2012/2885 Sch 1 para 31(1) counts "the whole of his capital", so the
     # second property counts as it does for the claimant above, valued less
     # 10% for the expenses of sale (para 32(a)): 10,000 + 7,000 x 0.9 =
-    # 16,300, over the 16,000 limit (reg 11(2)). Shares and other investments
-    # are still left out of the proxy (issue 1936).
+    # 16,300, over the 16,000 limit (reg 11(2)).
     council_tax_reduction_assessable_capital: 16_300
     # 13,500 - 186 tax ((13,500 - 12,570) x 20%) = 13,314, plus tariff income
     # (Sch 1 para 37) on capital up to 16,000: 12 x 52 = 624.
@@ -581,6 +580,66 @@
   output:
     council_tax_reduction_assessable_capital: 16_000.01
     council_tax_reduction: 0
+
+- name: A pensioner without Pension Credit is tested on shares and trusts, not on pension wealth
+  # Aged 72: State Pension age was reached in 2019, so the higher personal
+  # allowance applies (13,312) and savings credit does not. Income is 13,000
+  # less tax of 86 ((13,000 - 12,570) x 20%) = 12,914.
+  # pension_only: pension wealth is disregarded (Sch 6 para 24), so no capital
+  # and the whole 2,000.
+  # at_limit: 10,000 of shares less 10% (Sch 1 para 32(a)) + 7,000 of trusts =
+  # 16,000, not over the limit. Tariff income is 6,000 / 500 = 12 a week, 624.
+  # 12,914 + 624 = 13,538, and 2,000 - 0.2 x (13,538 - 13,312) = 1,954.80.
+  # over_limit: 10,001 less 10% = 9,000.90, + 7,000 = 16,000.90, over it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pension_only: {age: 72, state_pension: 13_000}
+      at_limit: {age: 72, state_pension: 13_000}
+      over_limit: {age: 72, state_pension: 13_000}
+    benunits:
+      pension_only:
+        members: [pension_only]
+        claims_all_entitled_benefits: true
+      at_limit:
+        members: [at_limit]
+        claims_all_entitled_benefits: true
+      over_limit:
+        members: [over_limit]
+        claims_all_entitled_benefits: true
+    households:
+      pension_only:
+        members: [pension_only]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+        private_pension_wealth: 20_000
+      at_limit:
+        members: [at_limit]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+        directly_held_shares: 10_000
+        unit_and_investment_trusts: 7_000
+      over_limit:
+        members: [over_limit]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+        directly_held_shares: 10_001
+        unit_and_investment_trusts: 7_000
+  output:
+    in_receipt_of_guarantee_credit: [false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false]
+    council_tax_reduction_assessable_capital: [0, 16_000, 16_000.90]
+    council_tax_reduction: [2_000, 1_954.80, 0]
 
 - name: Savings-credit-only Pension Credit capital of exactly 16,000 is within the limit
   period: 2026
