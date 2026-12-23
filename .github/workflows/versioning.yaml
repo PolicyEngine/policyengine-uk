@@ -5,6 +5,10 @@
 #
 # 1. Versioning makes the version commit on the latest main and pushes it,
 #    retrying if main moves (.github/prepare_release.py). One run at a time.
+#    While the merge queue is testing groups it waits, because a version
+#    commit makes GitHub start them all again; a later push or the schedule
+#    then releases everything together. It waits at most six hours after the
+#    last version commit. A dispatch or a re-run releases at once.
 # 2. Build checks out that exact commit, builds the wheel and sdist once, and
 #    checks that they hold exactly that commit's files
 #    (.github/release_artifacts.py check-dist). It attests their provenance.
@@ -41,6 +45,10 @@ on:
     paths:
       - changelog.d/**
       - pyproject.toml
+  # Releases what an earlier run left waiting for the merge queue, if no push
+  # follows it. With nothing to release it stops after Versioning.
+  schedule:
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
       release-sha:
@@ -179,9 +187,14 @@ jobs:
           else
             # The towncrier the lockfile pins, without installing the package.
             towncrier=$(uv export --frozen --extra dev --no-hashes --no-header | grep -E '^towncrier==' | cut -d' ' -f1)
+            hold=
+            if [ "$RUN_ATTEMPT" = 1 ] && [ "$EVENT" != workflow_dispatch ]; then
+              hold=--hold-for-queue=6
+            fi
             python3 .github/prepare_release.py \
               --towncrier "uvx --from $towncrier towncrier" \
-              --github-output "$RUNNER_TEMP/release.txt"
+              --github-output "$RUNNER_TEMP/release.txt" \
+              ${hold:+"$hold"}
             committed=$(grep '^committed=' "$RUNNER_TEMP/release.txt" | tail -n 1 | cut -d= -f2)
             {
               echo "release=$committed"

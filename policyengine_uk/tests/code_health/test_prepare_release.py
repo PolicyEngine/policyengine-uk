@@ -32,6 +32,11 @@ stand-in for towncrier, and hold them to:
    the release is not lost to a retry that finds a versioned tip.
 9. --verify accepts exactly a commit with one parent, the version subject
    and only versioning changes, whoever wrote it, and returns its version.
+10. With ``--hold-for-queue``, no version commit is made while the merge queue
+   is testing a group for this branch and the last version commit is younger
+   than the limit. A group already on main, another branch's group, or a
+   queue that cannot be listed never holds a release. The workflow holds on a
+   push or the schedule, and never on a dispatch or a re-run.
 """
 
 import importlib.util
@@ -497,6 +502,160 @@ def test_verify_accepts_exactly_version_commits(remote, tmp_path, capsys):
 # Invariant 7: the tag script.
 
 bash = shutil.which("bash")
+
+
+def merge_with_a_fragment(remote, work, name):
+    """Push one ordinary change to main, as a merge would."""
+    git(work, "fetch", "-q", "origin", "main")
+    git(work, "checkout", "-q", "-B", "main", "FETCH_HEAD")
+    (work / "changelog.d" / f"{name}.fixed.md").write_text(f"- Fixed {name}.\n")
+    git(work, "add", "-A")
+    git(work, "commit", "-qm", f"Merge {name}")
+    git(work, "push", "-q", "origin", "main")
+
+
+def queue_a_group(work, branch="main", name="pr-7-abc"):
+    """Leave a group GitHub is testing: a commit on main that main lacks."""
+    git(work, "checkout", "-q", "--detach")
+    git(work, "commit", "-q", "--allow-empty", "-m", "Merge pull request #7")
+    ref = f"refs/heads/gh-readonly-queue/{branch}/{name}"
+    git(work, "push", "-q", "origin", f"HEAD:{ref}")
+    return git(work, "rev-parse", "HEAD"), ref
+
+
+@pytest.fixture
+def released(remote, tmp_path):
+    """A remote with one release, then one unreleased merge. Returns the time too."""
+    assert run(clone(remote, tmp_path / "first"))["pushed"] == "true"
+    work = clone(remote, tmp_path / "people")
+    at = int(git(work, "log", "-1", "--format=%ct"))
+    merge_with_a_fragment(remote, work, "two")
+    return remote, work, at
+
+
+def test_a_release_waits_while_the_queue_tests_a_group(released, tmp_path, capsys):
+    remote, work, at = released
+    tip = git(remote, "rev-parse", "main")
+    queue_a_group(work)
+    held = run(
+        clone(remote, tmp_path / "held"), hold_hours=6, now=lambda: at + 6 * 3600 - 1
+    )
+    assert (held["committed"], held["pushed"], held["sha"]) == ("false", "false", tip)
+    assert git(remote, "rev-parse", "main") == tip
+    assert "Not releasing yet" in capsys.readouterr().err
+    # Without the option the same queue holds nothing.
+    assert run(clone(remote, tmp_path / "now"))["pushed"] == "true"
+
+
+def test_a_release_waits_no_longer_than_the_limit(released, tmp_path):
+    remote, work, at = released
+    queue_a_group(work)
+    result = run(
+        clone(remote, tmp_path / "late"), hold_hours=6, now=lambda: at + 6 * 3600
+    )
+    assert result["pushed"] == "true"
+
+
+def test_the_run_after_the_queue_empties_releases_every_fragment(released, tmp_path):
+    remote, work, at = released
+    _, ref = queue_a_group(work)
+    options = {"hold_hours": 6, "now": lambda: at + 60}
+    assert run(clone(remote, tmp_path / "held"), **options)["pushed"] == "false"
+    merge_with_a_fragment(remote, work, "three")
+    git(work, "push", "-q", "origin", f":{ref}")
+    later = run(clone(remote, tmp_path / "later"), **options)
+    assert later["pushed"] == "true"
+    changelog = git(remote, "show", "main:CHANGELOG.md")
+    assert "Fixed two." in changelog and "Fixed three." in changelog
+
+
+def test_groups_that_are_not_waiting_hold_nothing(released, tmp_path):
+    remote, work, at = released
+    # A group that has just merged, whose branch GitHub has not deleted yet.
+    group, _ = queue_a_group(work)
+    git(work, "push", "-q", "origin", f"{group}:main")
+    # A group for another protected branch.
+    queue_a_group(work, branch="other")
+    result = run(clone(remote, tmp_path / "go"), hold_hours=6, now=lambda: at + 60)
+    assert result["pushed"] == "true"
+
+
+def test_a_queue_that_cannot_be_listed_holds_nothing(released, tmp_path):
+    remote, work, at = released
+    queue_a_group(work)
+
+    class Unlistable(prepare.Git):
+        def run(self, *args, check=True):
+            if args[0] == "ls-remote":
+                return subprocess.CompletedProcess(args, 128, "", "no network")
+            return super().run(*args, check=check)
+
+    repo = clone(remote, tmp_path / "go")
+    result = run(repo, hold_hours=6, now=lambda: at + 60, git=Unlistable(repo))
+    assert result["pushed"] == "true"
+
+
+def test_the_first_release_never_waits(remote, tmp_path):
+    work = clone(remote, tmp_path / "people")
+    queue_a_group(work)
+    assert run(clone(remote, tmp_path / "go"), hold_hours=6)["pushed"] == "true"
+
+
+@pytest.mark.parametrize(
+    "event,attempt,holds",
+    [
+        ("push", "1", True),
+        ("schedule", "1", True),
+        ("workflow_dispatch", "1", False),
+        ("push", "2", False),
+        ("schedule", "2", False),
+    ],
+)
+def test_the_workflow_holds_only_unasked_releases(tmp_path, event, attempt, holds):
+    """Run the workflow's own step with stand-ins that record the command."""
+    import yaml
+
+    workflow = yaml.safe_load(
+        (GITHUB_DIR / "workflows" / "versioning.yaml").read_text(encoding="utf-8")
+    )
+    assert workflow[True]["schedule"], "the backstop for a held release"
+    (step,) = (
+        step
+        for step in workflow["jobs"]["Versioning"]["steps"]
+        if step.get("id") == "version"
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    # git fails, so a re-run finds no unpublished version commit to release.
+    stand_ins = {
+        "git": "exit 1\n",
+        "uv": "echo towncrier==25.8.0\n",
+        "python3": 'printf "%s\\n" "$@" > "$RUNNER_TEMP/command.txt"\n'
+        'printf "committed=false\\nsha=abc\\nversion=1.2.3\\n" '
+        '> "$RUNNER_TEMP/release.txt"\n',
+    }
+    for name, body in stand_ins.items():
+        (bin_dir / name).write_text("#!/bin/sh\n" + body)
+        (bin_dir / name).chmod(0o755)
+    output = tmp_path / "output.txt"
+    subprocess.run(
+        ["bash", "-c", step["run"]],
+        check=True,
+        cwd=tmp_path,
+        env={
+            "PATH": f"{bin_dir}:/usr/bin:/bin",
+            "EVENT": event,
+            "RELEASE_SHA": "",
+            "RUN_ATTEMPT": attempt,
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_OUTPUT": str(output),
+        },
+    )
+    command = (tmp_path / "command.txt").read_text().split("\n")
+    assert [part for part in command if part.startswith("--hold")] == (
+        ["--hold-for-queue=6"] if holds else []
+    )
+    assert "release=false" in output.read_text()
 
 
 def tag(work, *args):

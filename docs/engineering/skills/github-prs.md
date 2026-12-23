@@ -81,6 +81,10 @@ commit on the latest `main` with `.github/bump_version.py` and `towncrier build`
 builds the wheel and sdist once from that commit, and runs the full test suite
 on the installed wheel. It publishes those same files to PyPI only if every
 check passed, then tags the version commit.
+While the merge queue is testing groups, a release waits, because a version
+commit makes GitHub start those tests again. It goes out when the queue is
+empty, or once the last release is six hours old. To release at once, run the workflow
+from the Actions page.
 Do not manually edit `CHANGELOG.md` or bump `pyproject.toml` in an ordinary PR
 unless the user or maintainer explicitly asks. The type controls the inferred
 version bump: `breaking` is major, `added` and `removed` are minor, and other
