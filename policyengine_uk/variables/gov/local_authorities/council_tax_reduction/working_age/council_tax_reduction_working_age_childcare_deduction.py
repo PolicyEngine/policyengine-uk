@@ -73,7 +73,10 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "the formula deducts the charges, up to a weekly maximum, where a "
         "lone parent, or both members of a couple, work 16 hours or more a "
         "week (remunerative work). Wales deducts "
-        "them from earnings after the earnings disregards (never below zero); "
+        "them first from earnings after the earnings disregards, then from "
+        "the applicant family's counted Working Tax Credit and Child Tax "
+        "Credit, never reducing those amounts below zero or reducing other "
+        "income. "
         "Scotland deducts them from earnings plus unearned income "
         "(council_tax_reduction_working_age_applicable_income). From "
         "April 2022 there is no separate tax credit limb under regulations "
@@ -113,6 +116,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/42",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/77",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/78",
+        "https://www.legislation.gov.uk/wsi/2012/3144/schedule/6/paragraph/20/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/21",
     )
