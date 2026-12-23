@@ -1,3 +1,15 @@
+## [3.14.0] - 2026-12-23
+
+### Added
+
+- Added optional 2026 War Disablement Pension basic rates from certified facts, with separate weekly and yearly units and explicit support statuses.
+
+### Fixed
+
+- Preserved recorded birthday months beyond projected dataset years, preventing household sampling from redrawing retained people's birthdays and changing their State Pension.
+- Preserved stored employment, pension-contribution and bus-fare amounts when moving values across periods and branches.
+
+
 ## [3.13.0] - 2026-12-23
 
 ### Added
