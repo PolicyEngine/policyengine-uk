@@ -32,6 +32,13 @@ class DonorSimulation:
         self.baseline = None
         self.requests = []
 
+    @property
+    def compares_with_current_law(self):
+        return self.baseline is not None
+
+    def current_law_simulation(self):
+        return self if self.baseline is None else self.baseline
+
     def calculate(self, variable, period=None, **kwargs):
         self.requests.append((variable, period, kwargs.get("map_to")))
         if variable in ("region", "household_weight"):
