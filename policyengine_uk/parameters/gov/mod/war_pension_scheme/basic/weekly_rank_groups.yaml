@@ -1,0 +1,8 @@
+description: Statutory rank groups whose Article 6 scheduled basic pension is expressed as a weekly amount in Schedule 1 Part II.
+values:
+  2026-04-06: [10,11,12,13,14,15]
+metadata:
+  label: War Disablement Pension weekly rate statutory groups
+  reference:
+    - title: Service Pensions Order 2006, Article 42 and Schedule 1, as amended
+      href: https://www.legislation.gov.uk/uksi/2006/606/schedule/1

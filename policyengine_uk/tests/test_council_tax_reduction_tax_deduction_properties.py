@@ -16,8 +16,8 @@ the choice settled for Pension Credit on PolicyEngine/policyengine-uk#2019
 (option (a)): the tax on earnings is the extra tax the earnings cause, with
 the earnings as the top slice of income. council_tax_reduction_tax_deduction
 applies these rules, and council_tax_reduction_applicable_income deducts it.
-In the English and Welsh working-age schemes, the formula deducts what the
-legacy means tests deduct (legacy_means_test_deducted_income_tax).
+The working-age examples in North West England and Wales use the legacy
+means test deduction (legacy_means_test_deducted_income_tax).
 
 Each test builds households by hand in 2026, states its invariant in its
 docstring, and records the scheme of each household it draws as a Hypothesis
@@ -50,7 +50,6 @@ UNCOUNTED = [
     "savings_interest_income",
     "other_investment_income",
     "dividend_income",
-    "miscellaneous_income",
     "company_car_benefit",
 ]
 # The same with the profits of a property business, which the strategies below
@@ -141,6 +140,7 @@ def adult(draw, pensioner, earnings=True, self_employment=True):
         self_employment_income=draw(maybe(90_000)) if self_employment else 0.0,
         private_pension_income=draw(maybe(60_000)),
         property_income=draw(maybe(30_000)),
+        miscellaneous_income=draw(maybe(40_000)),
         **{v: draw(maybe(40_000)) for v in UNCOUNTED},
     )
     if pensioner:
@@ -628,7 +628,6 @@ UNCOUNTED_CASES = [
     ("savings_interest_income", 10_000.0),
     ("other_investment_income", 10_000.0),
     ("dividend_income", 10_000.0),
-    ("miscellaneous_income", 10_000.0),
     ("company_car_benefit", 10_000.0),
     ("property_income", 10_000.0),
 ]
@@ -717,7 +716,7 @@ def test_branch_takes_each_uncounted_income_out_of_income_tax():
     )
 )
 def test_other_schemes_deduct_the_legacy_means_test_measure(households):
-    """Invariant 8. In the English and Welsh working-age schemes, the
+    """Invariant 8. At working age in North West England and Wales, the
     deduction equals what the legacy means tests deduct: the applicant's and
     partner's legacy_means_test_deducted_income_tax, with the sum floored at
     nil, plus their National Insurance. So these schemes take no tax on the

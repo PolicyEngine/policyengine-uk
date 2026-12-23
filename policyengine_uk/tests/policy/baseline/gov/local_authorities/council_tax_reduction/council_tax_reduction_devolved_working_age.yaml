@@ -1482,9 +1482,48 @@
     council_tax_reduction_working_age_childcare_deduction: 9_100
     council_tax_reduction: 1_891.35
 
+- name: Scotland 2022-23 without UC, two children with charges take the weekly cap
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4)(b): the model applies the
+  # £300 weekly maximum to the whole childcare deduction. Both children
+  # have relevant charges: min(10,000 + 10,000, 300 x 52) = 15,600.
+  # The parent works 30 hours and earns enough to cover the deduction.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+      young_child:
+        age: 5
+        childcare_expenses: 10_000
+      older_child:
+        age: 10
+        childcare_expenses: 10_000
+    benunits:
+      benunit:
+        members: [parent, young_child, older_child]
+        would_claim_uc: false
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, young_child, older_child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 3_000
+        savings: 0
+  output:
+    council_tax_reduction_devolved_working_age: true
+    claims_universal_credit: false
+    universal_credit: 0
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+
 - name: Scotland without UC, the childcare cap counts only children with charges
-  # SSI 2021/249 reg 38(4): £175 a week where only one child has relevant
-  # childcare charges. Lone parent, children aged 5 and 10, £12,000 of
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4): £175 a week where only one
+  # child has relevant childcare charges. Lone parent, children aged 5 and 10, £12,000 of
   # charges on the five-year-old only: cap 175 x 52 = 9,100. Earnings
   # 32,254.53 after tax and NI; disregard (25 + 17.10) x 52 = 2,189.20;
   # income 32,254.53 - 2,189.20 - 9,100 = 20,965.33. Applicable amount
@@ -1669,3 +1708,70 @@
   output:
     council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1_800
+
+- name: Negative childcare expenses give no Welsh Council Tax Reduction deduction without UC
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        employment_income: 14_000
+        council_tax_benefit_reported: 100
+      child:
+        age: 4
+        childcare_expenses: -520
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 2_400
+  output:
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Scotland removes gross miscellaneous income when UC used payroll tax on wages alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.earned_taxable_income_exclusions:
+      - taxable_savings_interest_income
+      - taxable_dividend_income
+      - taxable_property_income
+      - received_allowances_earned_income
+      - taxable_miscellaneous_income
+    people:
+      parent:
+        age: 40
+        employment_income: 17_570
+        employment_income_tax_paid: 800
+        miscellaneous_income: 4_000
+        miscellaneous_income_trading_allowance_deduction: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    uc_individual_earned_income_before_mif: [20_370, 0]
+    universal_credit: 1_414.74
+    # Scotland counts the £4,000 separately under reg 57(1)(o).
+    # Only the £800 payroll tax and £400 Class 1 come off wages.
+    council_tax_reduction_working_age_person_earned_income: [16_370, 0]
+    council_tax_reduction: 926.37

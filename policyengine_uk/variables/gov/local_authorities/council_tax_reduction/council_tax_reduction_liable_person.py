@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    is_independent_ctr_joint_tenant,
+)
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class council_tax_reduction_liable_person(Variable):
@@ -10,15 +16,13 @@ class council_tax_reduction_liable_person(Variable):
         "council tax. Liability goes to the resident with the greatest "
         "interest in the dwelling, jointly where several hold the same "
         "interest, and to that person's resident spouse, civil partner or "
-        "cohabiting partner. A resident is aged 18 or over. The model takes "
-        "these as liable, each only if aged 18 or over: "
-        "the household head; "
-        "the head's partner, where the head is a claimant or partner of their "
-        "family; "
-        "and the claimant and partner of any family liable for a share of "
-        "the household's rent. "
-        "Other adults in the head's family, such as grown-up children or a "
-        "young couple living in a grandparent's family, are not liable."
+        "cohabiting partner. Only residents aged 18 or over count. The model "
+        "counts the household head and, when the head is their benefit unit's "
+        "claimant or partner, the head's partner. It counts the claimant and "
+        "partner of another unit if liable_for_share_of_household_rent is "
+        "set on that unit. An adult who is neither claimant nor partner "
+        "counts as an independent joint tenant if explicitly marked as "
+        "liable for household rent."
     )
     definition_period = YEAR
     reference = (
@@ -37,5 +41,7 @@ class council_tax_reduction_liable_person(Variable):
         head_is_claimant_or_partner = person.benunit.any(head & claimant_or_partner)
         head_family = person.benunit.any(head)
         heads_partner = head_family & head_is_claimant_or_partner & claimant_or_partner
-        sharer = person.benunit("liable_for_share_of_household_rent", period)
-        return adult & (head | heads_partner | (sharer & claimant_or_partner))
+        sharer = shares_rent_with_head(person.benunit, period)
+        return (
+            adult & (head | heads_partner | (sharer & claimant_or_partner))
+        ) | is_independent_ctr_joint_tenant(person, period)

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class uc_minimum_income_floor_income_tax(Variable):
@@ -11,7 +12,7 @@ class uc_minimum_income_floor_income_tax(Variable):
         "regulations leave it to the Secretary of State; the model takes the "
         "income tax the person would pay if the threshold were their only "
         "income: the threshold less the standard personal allowance, at the "
-        "person's own rest-of-UK or Scottish rates."
+        "person's applicable UK, Scottish or Welsh rates."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,8 +35,4 @@ class uc_minimum_income_floor_income_tax(Variable):
         income_tax = parameters(period).gov.hmrc.income_tax
         threshold = person("uc_minimum_income_floor_gross", period)
         taxable = max_(0, threshold - income_tax.allowances.personal_allowance.amount)
-        return where(
-            person("pays_scottish_income_tax", period),
-            income_tax.rates.scotland.rates.calc(taxable),
-            income_tax.rates.uk.calc(taxable),
-        )
+        return calc_main_income_tax(person, period, income_tax.rates, taxable)
