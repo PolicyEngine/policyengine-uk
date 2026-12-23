@@ -475,9 +475,10 @@
   # basic 2,600 + additional 1,040 + D 3,159 + age addition 13 = 6,812.
   # A conflicting reported split cannot replace the assessed additional pension.
   # For the unselected person, a reported 5,213 comprises 100 * 52 + 13;
-  # the supplied all-additional split preserves that total. The carer overlap
-  # still uses the cap split of the report, as on current main: 5,200, or
-  # 5,213 where the Scottish carer payment's age addition overlaps.
+  # the supplied all-additional split (100 a week, type BASIC) adds up to the
+  # report, so it applies and preserves that total. The carer overlap splits
+  # the report at the full rate instead: 5,200, or 5,213 where the Scottish
+  # carer payment's age addition overlaps.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -492,12 +493,14 @@
         state_pension_reported: 5_213
         state_pension_flat_share: 0
         state_pension_addon_weekly_base: 100
+        state_pension_split_type: BASIC
       person2:
         age: 82
         gender: MALE
         state_pension_reported: 5_213
         state_pension_flat_share: 0
         state_pension_addon_weekly_base: 100
+        state_pension_split_type: BASIC
     benunits:
       benunit1:
         members: [person1]
@@ -526,9 +529,10 @@
   # basic 2,600 + additional 1,040 + D 3,159 + age addition 13 = 6,812.
   # A conflicting reported split cannot replace the assessed additional pension.
   # For the unselected person, a reported 5,213 comprises 100 * 52 + 13;
-  # the supplied all-additional split preserves that total. The carer overlap
-  # still uses the cap split of the report, as on current main: 5,200, or
-  # 5,213 where the Scottish carer payment's age addition overlaps.
+  # the supplied all-additional split (100 a week, type BASIC) adds up to the
+  # report, so it applies and preserves that total. The carer overlap splits
+  # the report at the full rate instead: 5,200, or 5,213 where the Scottish
+  # carer payment's age addition overlaps.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -543,12 +547,14 @@
         state_pension_reported: 5_213
         state_pension_flat_share: 2
         state_pension_addon_weekly_base: 100
+        state_pension_split_type: BASIC
       person2:
         age: 82
         gender: MALE
         state_pension_reported: 5_213
         state_pension_flat_share: 0
         state_pension_addon_weekly_base: 100
+        state_pension_split_type: BASIC
     benunits:
       benunit1:
         members: [person1]
@@ -568,3 +574,33 @@
     state_pension: [6_812, 5_213]
     overlapping_state_pension: [5_759, 5_200]
     carer_support_payment_overlapping_state_pension: [5_772, 5_213]
+
+- name: Case 23, Northern Ireland pays the same Category D rate on the same test.
+  # SSCB(NI)A 1992 ss.78(3)-(4) and 79; SR (NI) 2026/59 Sch.1 Part III paras.7-8:
+  # £110.75 a week and a £0.25 age addition from 6 April 2026. With £43 a week
+  # of basic pension (2,236 a year), D = (110.75 - 43) * 52 = 67.75 * 52
+  # = 3,523, and the total is 2,236 + 3,523 + 13 = 5,772.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_236
+    benunits:
+      benunit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+  output:
+    basic_state_pension: 2_236
+    category_d_state_pension: 3_523
+    state_pension_age_addition: 13
+    state_pension: 5_772
+    social_security_income: 5_772
+    pension_credit_income: 5_772

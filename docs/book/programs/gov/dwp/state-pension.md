@@ -54,28 +54,43 @@ Five variables under `gov/dwp/`:
 ## Assessed Category D awards (from 2026–27)
 
 An optional household route calculates the financial Category D balance for
-complete assessed facts. It supports ordinary Great Britain cases with no other
-retirement pension or a Category A or B pension, with stable facts for all
-52 modelled weeks of the fiscal year, from 2026–27 onward. It does not infer
-entitlement from survey receipts.
+complete assessed facts. It supports ordinary cases in Great Britain and
+Northern Ireland with no other retirement pension or a Category A or B pension,
+with stable facts for all 52 modelled weeks of the fiscal year, from 2026–27
+onward. It does not infer entitlement from survey receipts.
 
 Set `state_pension_use_assessed_category_d` to true only when the pension
 components are known, including known zeros. Supply annual amounts for
 `category_d_state_pension_assessed_basic` (unincremented A/B basic pension) and
 `category_d_state_pension_assessed_additional` (additional pension and graduated
-retirement benefit). Both exclude D and the age addition.
+retirement benefit). Both exclude D and the age addition. Supply them for each
+year: an amount carried into a later year is not uprated, while the D rate is,
+which would overstate the D balance. A reform to the full basic rate does not
+change them either. Don't supply `basic_state_pension` or
+`additional_state_pension` directly in a simulation that also has an assessed
+person: the supplied column then sets that person's own amount to zero, and the
+total is too low.
 
 The separate `category_d_state_pension_assessed_conditions_met` input records an
 external assessment of prescribed residence, an effective claim or claim waiver,
-payment commencement, survival and stable full-year facts. Residence includes
-3,652 days within the prescribed continuous 20-year window and the
-ordinary-residence condition
+payment commencement, survival and stable full-year facts. Residence means at
+least 10 years in Great Britain within the prescribed continuous 20-year window
+and the ordinary-residence condition
 ([SI 1979/642 reg 10](https://www.legislation.gov.uk/uksi/1979/642/regulation/10)).
-The claim requirement is waived for someone ordinarily resident in GB on their
+The claim requirement is waived for someone ordinarily resident there on their
 80th birthday who is currently receiving another retirement pension; that receipt
 need not have begun by their birthday
 ([SI 1987/1968 reg 3(1)(b)](https://www.legislation.gov.uk/uksi/1987/1968/regulation/3)).
 An intention to claim does not establish payment.
+
+Northern Ireland has its own Act with the same test
+([SSCB(NI)A 1992 s78](https://www.legislation.gov.uk/ukpga/1992/7/section/78))
+and the same rates
+([SR (NI) 2026/59, Schedule 1](https://www.legislation.gov.uk/nisr/2026/59/schedule/1/made)).
+Its residence condition is in
+[SR (NI) 1979/243 reg 10](https://www.legislation.gov.uk/nisr/1979/243/contents/made).
+The model does not test residence, so the assessment must apply the rule for
+the place of claim.
 
 The model independently checks age 80 and State Pension age before 6 April 2016
 ([SSCBA 1992 s78](https://www.legislation.gov.uk/ukpga/1992/4/section/78)).
@@ -101,6 +116,8 @@ graduated retirement benefit do not reduce that balance within the supported ove
 ([SI 1979/597 reg 4](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)).
 The assessed components replace the reported allocation for that person.
 A reported total may already contain D and supplies no extra money in this mode.
+The model neither checks nor uses that person's report or supplied State Pension
+split; other people in the same simulation keep theirs.
 New State Pension is zero in this source contract.
 
 D stays separate as `category_d_state_pension`; `state_pension` includes it once

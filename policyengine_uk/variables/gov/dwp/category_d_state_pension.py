@@ -13,7 +13,8 @@ class category_d_state_pension(Variable):
     defined_for = "state_pension_use_assessed_category_d"
     documentation = (
         "The separate Category D balance for a complete externally assessed "
-        "ordinary GB claim from 2026-27, using projected rates in later years. "
+        "ordinary claim from 2026-27, using projected rates in later years. "
+        "Great Britain and Northern Ireland have the same test and rate. "
         "The annual model reads age on 6 October; "
         "the external full-year conditions must additionally establish age 80 "
         "before the first payable week. A zero in reported mode identifies no "
@@ -21,6 +22,7 @@ class category_d_state_pension(Variable):
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/1992/4/section/78",
+        "https://www.legislation.gov.uk/ukpga/1992/7/section/78",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/4",
         "https://www.legislation.gov.uk/uksi/2026/148/article/3/made",
         "https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made",

@@ -312,7 +312,7 @@ programs:
     category: Benefits
     agency: DWP
     status: partial
-    coverage: Great Britain
+    coverage: UK
     variable: category_d_state_pension
     parameter_prefix: gov.dwp.state_pension.category_d
     verified_start_year: 2026

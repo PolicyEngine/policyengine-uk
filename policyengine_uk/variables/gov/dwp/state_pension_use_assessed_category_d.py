@@ -9,7 +9,7 @@ class state_pension_use_assessed_category_d(Variable):
     default_value = False
     documentation = (
         "Select complete assessed pension components instead of reported receipts "
-        "for a stable 52-week ordinary Great Britain none/Category A/Category B "
+        "for a stable 52-week ordinary none/Category A/Category B "
         "case from 2026-27, using projected rates in later years. Monetary "
         "defaults then mean assessed zeros. Category C, "
         "GMP-linked or deferral increments, international residence provisions, "
