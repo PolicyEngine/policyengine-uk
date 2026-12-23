@@ -575,7 +575,9 @@ class Simulation(CoreSimulation):
         # with a reform, whose baseline is a separate current-law simulation,
         # or was changed after it was built (apply_reform,
         # drop_computed_arrays), when its baseline is the copy made here.
-        # Branches copy it.
+        # Branches copy it. Dropping the computed arrays of a branch sharing
+        # its parent's tax-benefit system marks it only where its parent is
+        # marked, and never removes a mark.
         self.changed_from_baseline = scenario is not None
         self.baseline.changed_from_baseline = False
         self.baseline._cgt_warning_enabled = False
@@ -675,7 +677,7 @@ class Simulation(CoreSimulation):
                 system.simulation = linked
         self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
-        if getattr(self, "baseline", None) is not None:
+        if self.compares_with_current_law:
             self.changed_from_baseline = True
 
     def _update_split_exports(self):
@@ -713,11 +715,24 @@ class Simulation(CoreSimulation):
         """Drop every calculated value, as core does, and mark a built
         simulation as changed from its baseline: core advises the drop after
         a change to a simulation's parameters, and policyengine.py drops
-        after each step that changes a built simulation (its _apply_step)."""
+        after each step that changes a built simulation (its _apply_step).
+
+        A branch sharing its parent's tax-benefit system has its parent's
+        rules, so the drop marks it only where its parent is marked. Formulas
+        drop the values of such branches to calculate with other inputs. The
+        drop never removes a mark: apply_reform on a branch changes the shared
+        system and marks only the branch. To change parameters on a branch,
+        make it with ``get_branch(name, clone_system=True)``; the drop marks a
+        branch with its own system."""
         dropped = super().drop_computed_arrays()
         self.__dict__.pop("_state_pension_split_decisions", None)
         self._forget_cgt_default_records()
-        if getattr(self, "baseline", None) is not None:
+        parent = getattr(self, "parent_branch", None)
+        if parent is not None and parent.tax_benefit_system is self.tax_benefit_system:
+            changed = getattr(parent, "changed_from_baseline", False)
+        else:
+            changed = self.compares_with_current_law
+        if changed:
             self.changed_from_baseline = True
         return dropped
 

@@ -288,7 +288,7 @@
         age: 72
         state_pension: 12_570
         miscellaneous_income: 2_000
-        pension_credit_income_tax_without_earnings: 350
+        income_tax_before_winter_fuel_payment_charge: 350
       saver:
         age: 72
         state_pension: 12_570
@@ -506,7 +506,7 @@
       pensioner:
         age: 72
         private_pension_income: 20_570
-        pension_credit_income_tax_without_earnings: 1_550
+        income_tax_before_winter_fuel_payment_charge: 1_550
       child:
         age: 10
         private_pension_income: 520

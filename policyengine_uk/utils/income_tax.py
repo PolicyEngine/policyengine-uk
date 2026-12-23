@@ -61,7 +61,8 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     return max_(0, np.ceil(allowance.amount - reduction))
 
 
-def _supplied_tax_input(person, name, period):
+def supplied_tax_input(person, name, period):
+    """Read a supplied tax input without triggering a formula calculation."""
     # A calculated aggregate, Personal Allowance or election may need tax
     # comparisons itself. Only inspect values supplied for this period.
     value = person.simulation.get_array(name, period)
@@ -71,7 +72,7 @@ def _supplied_tax_input(person, name, period):
 
 
 def _covered_supplied_allowances(person, period):
-    if _supplied_tax_input(person, "allowances", period) is not None:
+    if supplied_tax_input(person, "allowances", period) is not None:
         return cps_full_transfer_mask(person, period)
     return None
 
@@ -98,7 +99,7 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
         debit = np.full_like(zero, missing_debit)
 
     # A supplied Personal Allowance bypasses the debit formula for all rows.
-    if _supplied_tax_input(person, "personal_allowance", period) is not None:
+    if supplied_tax_input(person, "personal_allowance", period) is not None:
         if (covered & (debit > 0)).any():
             raise ValueError(
                 f"{debit_name} must be zero for covered rows of supplied "
@@ -107,13 +108,13 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
         return zero
 
     evidence = "marriage_allowance_relinquished"
-    relinquished = _supplied_tax_input(person, evidence, period)
+    relinquished = supplied_tax_input(person, evidence, period)
     if relinquished is None:
         evidence = "makes_marriage_allowance_election"
-        election = _supplied_tax_input(person, evidence, period)
+        election = supplied_tax_input(person, evidence, period)
         relinquished = zero
         if election is not None and (covered & election).any():
-            transferable = _supplied_tax_input(
+            transferable = supplied_tax_input(
                 person, "marriage_allowance_transferable_amount", period
             )
             if transferable is None:

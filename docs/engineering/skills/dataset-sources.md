@@ -230,6 +230,32 @@ to zero, so a change to an ISA limit changes nothing on such data.
 [Microcosm issue 1415](https://github.com/PolicyEngine/microcosm/issues/1415)
 covers imputing the subscriptions and balances.
 
+## Main-home land component
+
+A dataset may store two annual household columns: `main_residence_land_value`
+as a float64 GBP stock and `main_residence_land_value_supplied` as a Boolean.
+The value is land already included in `main_residence_value`, not an additional
+asset. Producers supply a nonnegative amount and a `True` flag for each covered
+household, including a covered zero. An uncovered household has value zero and
+flag `False`. Absent columns use those zero/`False` defaults. The flag is
+authoritative: an absent or false flag keeps the existing regional estimate
+even beside a positive value. No negative missing marker is needed.
+
+This paired contract supports partial coverage without imputing households
+from `local_authority`, whose engine default is Maidstone.
+`household_land_value` retains its regional and saved-residential-aggregate
+fallback where the flag is false. Other property components retain regional
+intensity, and directly owned domestic land continues to count in full.
+
+The dataset projector uses the same cumulative house-price-index ratio and
+storage precision as `main_residence_value`, holding the supplied land share
+constant. Beyond the materialized horizon the variable's house-price index
+continues that projection. This does not recalculate a residual land share
+when house prices and rebuild costs grow differently. The Boolean flag carries
+forward without uprating; producers supply later coverage changes explicitly.
+The component adds nothing to property wealth, total wealth or means-test
+capital sources.
+
 ## Defaults
 
 `policyengine_uk` does not silently choose a default dataset when no situation is
