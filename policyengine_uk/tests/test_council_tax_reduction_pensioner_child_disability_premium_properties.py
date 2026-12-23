@@ -13,7 +13,8 @@ condition where the nation's ministers name it for that person in that year
 (afip_routes).
 
 The test generates families in England, Wales and Scotland with children and
-young persons on the listed awards, and checks these invariants:
+young persons on the listed awards (PIP only from age 16), and checks these
+invariants:
 
 1. Working-age families, and a pensioner household head who applies alone,
    get no child disability premium.
@@ -103,18 +104,29 @@ AWARDS = {
 # school) and a 17-year-old out of education, who is neither.
 KINDS = ("child", "young_person", "not_counted")
 
-child_strategy = st.fixed_dictionaries(
-    {
-        "kind": st.sampled_from(KINDS),
-        "age": st.integers(0, 15),
-        # Two awards never set the same input.
-        "awards": st.lists(
-            st.sampled_from(list(AWARDS)),
-            max_size=2,
-            unique_by=lambda award: tuple(AWARDS[award][0]),
-        ),
-    }
-)
+
+def can_hold(kind, award):
+    """No one may claim PIP before 16 (SI 2013/387 reg 5(1)), so a child under
+    16 holds every other award."""
+    return kind != "child" or not award.startswith("pip")
+
+
+def child_of(kind):
+    return st.fixed_dictionaries(
+        {
+            "kind": st.just(kind),
+            "age": st.integers(0, 15),
+            # Two awards never set the same input.
+            "awards": st.lists(
+                st.sampled_from([award for award in AWARDS if can_hold(kind, award)]),
+                max_size=2,
+                unique_by=lambda award: tuple(AWARDS[award][0]),
+            ),
+        }
+    )
+
+
+child_strategy = st.sampled_from(KINDS).flatmap(child_of)
 pensioner_family = st.fixed_dictionaries(
     {
         "country": st.sampled_from(list(AUTHORITIES)),
@@ -348,6 +360,7 @@ def test_shared_enhanced_condition_implies_disabled_child_condition(children, ye
 def test_enhanced_without_disabled_child_premium_only_through_afip(
     country, year, kind, awards
 ):
+    assume(all(can_hold(kind, award) for award in awards))
     child = {"kind": kind, "age": 10, "awards": awards}
     families = [
         {
@@ -387,6 +400,7 @@ def test_applicable_amount_never_falls_when_a_child_gains_a_benefit(
     gained = dict(family)
     gained["children"] = [dict(child) for child in family["children"]]
     awards = gained["children"][index]["awards"]
+    assume(can_hold(gained["children"][index]["kind"], award))
     # The new award adds a benefit rather than replacing one the child has.
     assume(all(set(AWARDS[a][0]).isdisjoint(AWARDS[award][0]) for a in awards))
     gained["children"][index]["awards"] = awards + [award]

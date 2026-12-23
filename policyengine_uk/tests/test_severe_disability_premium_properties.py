@@ -97,7 +97,10 @@ BENEFITS = {
     "afip": ({"armed_forces_independence_payment": 1_000.0}, True),
     "afcs_other": ({"afcs_reported": 1_000.0}, False),
 }
-benefit = st.sampled_from(sorted(BENEFITS))
+# No one may claim PIP before 16 (SI 2013/387 reg 5(1); NI SR 2016/227 reg
+# 5(1)), so a child draws every other benefit.
+PIP_MINIMUM_AGE = 16
+BENEFITS_BELOW_PIP_AGE = sorted(b for b in BENEFITS if not b.startswith("pip"))
 # Adults aged 20 to 60 are the claimant and partner, and children under 16
 # their children; simulate() supplies those roles, since the age presumption
 # would read a partner 20 or more years younger as the claimant's child (18
@@ -107,9 +110,14 @@ ADULT_AGE = st.integers(20, 60)
 
 @st.composite
 def person(draw, age):
+    years = draw(age)
     return dict(
-        age=draw(age),
-        benefit=draw(benefit),
+        age=years,
+        benefit=draw(
+            st.sampled_from(
+                sorted(BENEFITS) if years >= PIP_MINIMUM_AGE else BENEFITS_BELOW_PIP_AGE
+            )
+        ),
         blind=draw(st.booleans()),
         # Carer benefits are rarer than not, so couples who both qualify with
         # no carer (the double rate) are generated as well.
@@ -385,19 +393,21 @@ def test_carer_benefit_never_increases_premium(units, index):
 @given(
     st.lists(households(), min_size=1, max_size=10),
     st.integers(0, 4),
-    st.sampled_from(["pip_standard", "blind"]),
+    st.sampled_from(["benefit", "blind"]),
 )
 def test_qualifying_benefit_or_blindness_never_reduces_premium(units, index, change):
+    def gain(p):
+        if change == "blind":
+            return dict(p, blind=True)
+        # A qualifying benefit the person is old enough to claim.
+        old_enough = p["age"] >= PIP_MINIMUM_AGE
+        return dict(p, benefit="pip_standard" if old_enough else "dla_middle")
+
     def apply(unit):
         family = family_members(unit)
         everyone = family + unit["others"]
         i = index % len(everyone)
-        changed = [
-            dict(p, **({"blind": True} if change == "blind" else {"benefit": change}))
-            if k == i
-            else p
-            for k, p in enumerate(everyone)
-        ]
+        changed = [gain(p) if k == i else p for k, p in enumerate(everyone)]
         return dict(
             with_family(unit, changed[: len(family)]), others=changed[len(family) :]
         )

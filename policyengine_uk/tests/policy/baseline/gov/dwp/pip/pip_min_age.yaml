@@ -2,6 +2,9 @@
 # made by a person who has not reached 16. Weekly rates from 6 April 2026
 # (Benefit and pension rates 2026 to 2027): daily living 76.70 / 114.60,
 # mobility 30.30 / 80.00. 52 weeks a year.
+# Scotland: SI 2013/387 also covers PIP there, and Adult Disability Payment,
+# which replaces it, starts at 16 too (SSI 2022/54 reg 22(1)(a)), at the same
+# 2026-27 weekly rates.
 
 - name: A 15-year-old with enhanced PIP categories gets no PIP
   period: 2026
@@ -14,6 +17,61 @@
     pip_m: 0
     pip: 0
     receives_enhanced_pip_dl: false
+    # So the category opens no other benefit.
+    has_enhanced_pip_dl_award: false
+    is_severely_disabled_for_carers_allowance: false
+    receives_severe_disability_addition_qualifying_benefit: false
+
+- name: A 15-year-old in Northern Ireland with enhanced PIP categories gets no PIP
+  period: 2026
+  input:
+    region: NORTHERN_IRELAND
+    age: 15
+    pip_dl_category: ENHANCED
+    pip_m_category: ENHANCED
+  output:
+    pip: 0
+    receives_enhanced_pip_dl: false
+
+- name: A 15-year-old in Scotland with PIP categories gets neither PIP nor ADP
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    pip_dl_category: ENHANCED
+    pip_m_category: ENHANCED
+  output:
+    pip: 0
+    adult_disability_payment: 0
+    receives_enhanced_pip_dl: false
+
+- name: A 16-year-old in Scotland with PIP categories gets ADP in place of PIP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    age: 16
+    pip_dl_category: ENHANCED
+    pip_m_category: ENHANCED
+  output:
+    pip: 0
+    # (114.60 + 80.00) x 52
+    adult_disability_payment: 10119.20
+    receives_enhanced_pip_dl: false
+
+# SI 2013/387 regs 3 and 17: a DLA award runs on past 16 until a PIP claim is
+# decided.
+- name: A 16-year-old still on DLA keeps it and gets no PIP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 16
+    dla_sc_category: HIGHER
+    dla_m_category: LOWER
+  output:
+    # (114.60 + 30.30) x 52
+    dla: 7534.80
+    pip: 0
 
 - name: A 16-year-old with enhanced PIP categories gets both enhanced rates
   period: 2026
@@ -52,3 +110,17 @@
   output:
     pip_dl: 0
     pip_m: 0
+
+- name: Raising the PIP minimum age leaves a 17-year-old's ADP alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.pip.min_age: 18
+    region: SCOTLAND
+    age: 17
+    pip_dl_category: STANDARD
+    pip_m_category: STANDARD
+  output:
+    pip: 0
+    # (76.70 + 30.30) x 52
+    adult_disability_payment: 5564

@@ -49,15 +49,24 @@ PROPERTY_SETTINGS = settings(
 DLA_CARE = ["NONE", "LOWER", "MIDDLE", "HIGHER"]
 ATTENDANCE_ALLOWANCE = ["NONE", "LOWER", "HIGHER"]
 PIP_DAILY_LIVING = ["NONE", "STANDARD", "ENHANCED"]
+# No one may claim PIP before 16 (SI 2013/387 reg 5(1); NI SR 2016/227 reg
+# 5(1)), so a child draws no PIP category. pip_min_age.yaml checks that one
+# pays nothing.
+PIP_MINIMUM_AGE = 16
 amounts = st.one_of(st.just(0.0), st.floats(1, 40_000))
 
 
 @st.composite
 def people(draw, ages):
+    age = draw(ages)
     return dict(
-        age=draw(ages),
+        age=age,
         dla_sc_category=draw(st.sampled_from(DLA_CARE)),
-        pip_dl_category=draw(st.sampled_from(PIP_DAILY_LIVING)),
+        pip_dl_category=(
+            draw(st.sampled_from(PIP_DAILY_LIVING))
+            if age >= PIP_MINIMUM_AGE
+            else "NONE"
+        ),
         aa_category=draw(st.sampled_from(ATTENDANCE_ALLOWANCE)),
         afcs_reported=draw(amounts),
         armed_forces_independence_payment=draw(
