@@ -1,3 +1,15 @@
+## [3.17.0] - 2026-12-23
+
+### Added
+
+- Added a sourced comparison of LSE's 2020 carbon-tax methods with PolicyEngine's formulation, with numerical validation still open.
+- Added a historical HMRC Child Benefit benchmark with financial-year costs and source assumptions.
+
+### Fixed
+
+- Applied the Carer's Allowance full-time education exclusion using an explicit programme-specific status input.
+
+
 ## [3.16.2] - 2026-12-23
 
 ### Changed
