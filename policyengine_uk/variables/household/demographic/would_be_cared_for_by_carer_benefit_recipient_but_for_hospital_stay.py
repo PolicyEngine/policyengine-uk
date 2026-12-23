@@ -14,12 +14,20 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "receipt or award, patient attribution and hospital condition for the "
         "modelled year. This adjudicated fact is not inferred from zero actual "
         "receipt, care hours or a disability-benefit hospital flag. It is used "
-        "only for the couple head of the Great Britain pension-age Housing "
-        "Benefit severe disability premium, under Sch 3 para 6(7)(b). It does "
+        "only for covered Housing Benefit couple heads: Great Britain pension-age "
+        "Schedule 3 paragraph 6(7)(b), GB working-age Schedule 3 paragraph "
+        "14(5)(b) and NI working-age Schedule 4 paragraph 14(5)(b). The caller "
+        "must establish a carer head active for that jurisdiction and year, "
+        "including any conditional UC commencement; no later head is "
+        "automatically backdated. It does "
         "not change actual carer-benefit receipt or attribution. This annual "
         "snapshot does not calculate hospital duration or within-year changes "
         "and defaults to false."
     )
     definition_period = YEAR
     default_value = False
-    reference = "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
+    )

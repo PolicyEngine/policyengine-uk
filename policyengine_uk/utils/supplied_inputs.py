@@ -154,6 +154,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "share_like_capital_without_sale_expenses",
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
+        "state_pension_split_type",
         "targeted_childcare_entitlement",
         "tenure_type",
         "trading_allowance_deduction",
@@ -248,49 +249,6 @@ def _engine_read_storage(holder, period: Period, branch_name: str):
                 return storage
             return None
     return None
-
-
-def supplied_store_sequence(simulation, key) -> Optional[int]:
-    """Identify the supplied store that Core would preserve during replay."""
-    if key not in (getattr(simulation, "_user_input_keys", None) or ()):
-        return None
-    name, branch, period = key
-    holder = simulation.get_holder(name)
-    storage = _supplied_value_storage(holder, period, branch)
-    if storage is None:
-        return None
-    separator = ":" if storage is holder._memory_storage else "_"
-    return storage._sequence_numbers.get(f"{branch}{separator}{period}")
-
-
-def reads_post_load_input(simulation, variable_name: str, period: Period) -> bool:
-    """Whether Core reads a replayable input written after the dataset loaded.
-
-    Core gives each input store a new sequence number, even for an equal
-    overwrite. Compare the currently visible store with the loader's snapshot.
-    """
-    dataset_inputs = getattr(simulation, "_state_pension_dataset_inputs", None)
-    if dataset_inputs is None:
-        return False
-    holder = simulation.get_holder(variable_name)
-    period = holder._storage_period(period)
-    branch = holder._branch_storing(period, simulation.branch_name)
-    if branch is None:
-        return False
-    key = (variable_name, branch, period)
-    sequence = supplied_store_sequence(simulation, key)
-    if (
-        sequence is None
-        or sequence == dataset_inputs.get(key)
-        or sequence != holder._stored_sequence_number(period, branch)
-    ):
-        return False
-    storage = _engine_read_storage(holder, period, branch)
-    if storage is None:
-        return False
-    return key not in (getattr(simulation, "_model_values", None) or {}) or (
-        not _is_model_value(simulation, key, storage.get(period, branch))
-    )
 
 
 def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
+    _working_age_hospital_scope,
+)
 
 WORKING_AGE_PREMIUMS = [
     "disability_premium",
@@ -71,8 +74,9 @@ class benefits_premiums(Variable):
         "schedule: the severe disability premium and the carer premium. "
         "Housing Benefit replaces the shared severe disability baseline with "
         "housing_benefit_severe_disability_premium, which applies the Great "
-        "Britain pension-age couple hospital rules. Otherwise the working-age "
-        "schedule. This is the switch the personal allowance uses. Council "
+        "Britain pension-age couple hospital rules and the covered GB/NI "
+        "working-age couple rules. Otherwise it retains the appropriate "
+        "shared schedule. This is the switch the personal allowance uses. Council "
         "Tax Reduction chooses the shared schedules separately with "
         "council_tax_reduction_pensioner, and Income Support uses the "
         "working-age schedule."
@@ -88,6 +92,16 @@ class benefits_premiums(Variable):
     )
 
     def formula(benunit, period, parameters):
+        shared_working_age = benunit("working_age_benefits_premiums", period)
+        shared_sdp = benunit("severe_disability_premium", period)
+        hb_sdp = benunit("housing_benefit_severe_disability_premium", period)
+        # Keep the original total exactly when HB changes no component.
+        working_age_hb = where(
+            _working_age_hospital_scope(benunit, period, parameters)
+            & (hb_sdp != shared_sdp),
+            shared_working_age - shared_sdp + hb_sdp,
+            shared_working_age,
+        )
         pension_age_premiums = (
             benunit("pension_age_benefits_premiums", period)
             - benunit("pension_age_severe_disability_premium", period)
@@ -96,5 +110,5 @@ class benefits_premiums(Variable):
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),
             pension_age_premiums,
-            benunit("working_age_benefits_premiums", period),
+            working_age_hb,
         )

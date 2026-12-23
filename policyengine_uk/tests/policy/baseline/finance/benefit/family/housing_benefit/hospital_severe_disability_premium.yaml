@@ -1458,3 +1458,202 @@
     severe_disability_premium: 4_474.60
     pension_age_severe_disability_premium: 4_474.60
     benefits_premiums: 0
+
+# GB/NI working-age current-instrument hospital rules; unchanged legacy cases above.
+- name: Working-age ENGLAND couple with one covered hospital partner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: STANDARD
+      person2:
+        age: 58
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    receives_severe_disability_premium_qualifying_benefit:
+    - true
+    - false
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 4474.6
+- name: Working-age NORTHERN_IRELAND couple with one covered hospital partner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: STANDARD
+      person2:
+        age: 58
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    receives_severe_disability_premium_qualifying_benefit:
+    - true
+    - false
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 4474.6
+- name: Working-age NI both ordinary hospital heads still give one rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: NONE
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      person2:
+        age: 58
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    receives_severe_disability_premium_qualifying_benefit:
+    - false
+    - false
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 4474.6
+- name: Working-age actual qualifying receipts remain actual beside hospital flags
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: STANDARD
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      person2:
+        age: 58
+        pip_dl_category: STANDARD
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    receives_severe_disability_premium_qualifying_benefit:
+    - true
+    - true
+    severe_disability_premium: 8949.2
+    housing_benefit_severe_disability_premium: 8949.2
+- name: Working-age singleton cannot use the couple-only hospital head
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: NONE
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: false
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 0
+- name: Working-age NI both patient-attributed deemed carers remove the premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      person2:
+        age: 58
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_cared_for_by_carer_benefit_recipient:
+    - false
+    - false
+    severe_disability_premium: 8949.2
+    housing_benefit_severe_disability_premium: 0
