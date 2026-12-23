@@ -40,8 +40,6 @@ ARM, X64 = "ubuntu-24.04-arm", "ubuntu-latest"
 COVERED = {
     ("test-suite.yaml", "YAML"): ("CI_RUNNER_ARM", ARM),
     ("test-suite.yaml", "Python"): ("CI_RUNNER_ARM", ARM),
-    ("test-suite.yaml", "Core-versions"): ("CI_RUNNER_ARM", ARM),
-    ("test-suite.yaml", "Core"): ("CI_RUNNER_ARM", ARM),
     ("test-suite.yaml", "Result"): ("CI_RUNNER_ARM", ARM),
     ("pr_code_changes.yaml", "Changes"): ("CI_RUNNER_ARM", ARM),
     ("pr_code_changes.yaml", "Python-Compat"): ("CI_RUNNER_X64", X64),

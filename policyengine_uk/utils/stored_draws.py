@@ -38,11 +38,10 @@ from policyengine_uk.utils.supplied_inputs import (
     _counted_input,
 )
 
-# The policyengine-core versions that policyengine-uk is tested on. The lowest is
-# the floor in pyproject.toml and the highest is the version in uv.lock. CI
-# tests every one of them; .github/core_qualification.py reads this set from the
-# source, so keep it a literal. See tests/code_health/test_core_version_gate.py
-# for how to add or drop a version.
+# The policyengine-core version that passed the UK stored-draw qualification
+# suite; pyproject.toml requires it as the floor. See
+# tests/code_health/test_core_version_gate.py for the test files and version
+# checks.
 QUALIFIED_CORE_VERSIONS = frozenset({"3.49.22"})
 
 # Core 3.34.9 cannot enumerate disk keys for branch names with underscores.

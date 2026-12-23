@@ -4,13 +4,10 @@
 # publish. All three run the same jobs in the same locked environment.
 #
 # Jobs: the YAML policy tests (which also list every Python test), the Python
-# tests split over ten runners, the core qualification tests on each qualified
-# policyengine-core version that uv.lock does not hold (Core versions lists
-# them, and one Core job runs for each), and Result, which fails unless every
-# listed Python test ran in exactly one shard and passed, apart from the
-# outcomes accepted in .github/test_outcome_allowlist.toml, and every Core job
-# passed. A caller that names its job Test gets the checks "Test / YAML",
-# "Test / Python K/10", "Test / Core <version>" and "Test / Result";
+# tests split over ten runners, and Result, which fails unless every listed
+# Python test ran in exactly one shard and passed, apart from the outcomes
+# accepted in .github/test_outcome_allowlist.toml. A caller that names its job
+# Test gets the checks "Test / YAML", "Test / Python K/10" and "Test / Result";
 # "Test / Result" is the one to require.
 #
 # Runners. These jobs, and the check jobs that pull requests, merge queue
@@ -312,85 +309,12 @@ jobs:
           fail_ci_if_error: false
           verbose: true
 
-  Core-versions:
-    # The qualified policyengine-core versions other than the one in uv.lock,
-    # which the Python shards test.
-    name: Core versions
-    if: ${{ !inputs.skip }}
-    runs-on: ${{ vars.CI_RUNNER_ARM != '' && (vars.CI_RUNNER_EVENTS == '' || contains(format(',{0},', vars.CI_RUNNER_EVENTS), format(',{0},', github.event_name))) && vars.CI_RUNNER_ARM || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 10
-    outputs:
-      others: ${{ steps.list.outputs.others }}
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ inputs.ref }}
-      - name: List the qualified core versions to test
-        id: list
-        run: |
-          others=$(python3 .github/core_qualification.py versions)
-          echo "$others"
-          echo "$others" >> "$GITHUB_OUTPUT"
-
-  Core:
-    # The qualification tests on each of those versions. None of them needs the
-    # dataset, so this job takes no credentials. In run 50226143797 the first
-    # eight files took 15 minutes of worker time, about 4 minutes on 4 workers.
-    name: Core ${{ matrix.core }}
-    needs: Core-versions
-    if: ${{ !inputs.skip && needs.Core-versions.outputs.others != '[]' }}
-    runs-on: ${{ vars.CI_RUNNER_ARM != '' && (vars.CI_RUNNER_EVENTS == '' || contains(format(',{0},', vars.CI_RUNNER_EVENTS), format(',{0},', github.event_name))) && vars.CI_RUNNER_ARM || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        core: ${{ fromJSON(needs.Core-versions.outputs.others) }}
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ inputs.ref }}
-      - name: Install the test environment
-        id: env
-        uses: ./.github/actions/test-environment
-        with:
-          dist-artifact: ${{ inputs.dist-artifact }}
-          wheel-sha256: ${{ inputs.wheel-sha256 }}
-      - name: Install the core version
-        env:
-          CORE: ${{ matrix.core }}
-        run: |
-          uv pip install --python "$(command -v python)" "policyengine-core==$CORE"
-          installed=$(python -c 'import importlib.metadata as m; print(m.version("policyengine-core"))')
-          echo "Installed policyengine-core $installed"
-          test "$installed" = "$CORE"
-      - name: Run the qualification tests
-        env:
-          TESTS: ${{ steps.env.outputs.tests }}
-          ROOTDIR: ${{ steps.env.outputs.rootdir }}
-          MODE: ${{ steps.env.outputs.mode }}
-        run: |
-          listing=$(python .github/core_qualification.py tests "$TESTS")
-          mapfile -t files <<< "$listing"
-          pytest "${files[@]}" --rootdir "$ROOTDIR" -c pyproject.toml \
-            --collect-only -q -p no:cacheprovider > collected-core.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/.github" pytest "${files[@]}" \
-            --rootdir "$ROOTDIR" -c pyproject.toml -p no:cacheprovider \
-            -p pytest_outcome_log --outcome-log=outcomes-core.jsonl \
-            -o xfail_strict=true --maxfail=0 -v -n 4 --dist worksteal
-          # A skip or an expected failure needs an allowlist entry here too.
-          python .github/check_test_shards.py --collected collected-core.txt \
-            --outcomes outcomes-core.jsonl \
-            --allowlist .github/test_outcome_allowlist.toml \
-            --mode "$MODE" --data absent
-
   Result:
     # One result for the whole suite. It fails if a test job failed, or if
     # the shards did not run every listed Python test exactly once with an
     # accepted outcome.
     name: Result
-    needs: [YAML, Python, Core-versions, Core]
+    needs: [YAML, Python]
     if: ${{ !cancelled() }}
     # The shards' runners, not ubuntu-latest: on 10 October this 5-second
     # job waited 32 minutes for an ubuntu-latest runner after the shards
@@ -407,21 +331,6 @@ jobs:
           echo "YAML: ${{ needs.YAML.result }}; Python: ${{ needs.Python.result }}"
           test "${{ needs.YAML.result }}" = success
           test "${{ needs.Python.result }}" = success
-      - name: Check that every qualified core version passed
-        if: ${{ !inputs.skip && !cancelled() }}
-        env:
-          VERSIONS_RESULT: ${{ needs.Core-versions.result }}
-          OTHERS: ${{ needs.Core-versions.outputs.others }}
-          CORE_RESULT: ${{ needs.Core.result }}
-        run: |
-          echo "Core versions: $VERSIONS_RESULT; to test: $OTHERS; Core: $CORE_RESULT"
-          test "$VERSIONS_RESULT" = success
-          # The Core job is skipped only when uv.lock holds the one version.
-          if [ "$OTHERS" = "[]" ]; then
-            test "$CORE_RESULT" = skipped
-          else
-            test "$CORE_RESULT" = success
-          fi
       - name: Checkout repo
         if: ${{ !inputs.skip && !cancelled() }}
         uses: actions/checkout@v6
