@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    uses_scottish_income_tax,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -79,23 +80,6 @@ class property_income_tax(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        rates = parameters(period).gov.hmrc.income_tax.rates
-        property_after_allowances = person(
-            "taxable_property_income_after_allowances", period
-        )
-        other_earned_taxable = max_(
-            0,
-            person("non_savings_income_after_allowances", period)
-            - property_after_allowances,
-        )
-        gross_gift = person("gift_aid_grossed_up", period)
-        return calc_income_tax_with_gift_aid(
-            rates.uk,
-            other_earned_taxable + property_after_allowances,
-            gross_gift,
-        ) - calc_income_tax_with_gift_aid(rates.uk, other_earned_taxable, gross_gift)
-
-    def formula_2017(person, period, parameters):
         """Before 2027-28, property income uses the applicable main scale."""
         rates = parameters(period).gov.hmrc.income_tax.rates
         property_after_allowances = person(
@@ -131,7 +115,7 @@ class property_income_tax(Variable):
             first_extended,
             len(rates.scotland.rates.thresholds),
         )
-        return where(person("pays_scottish_income_tax", period), scottish_tax, ruk_tax)
+        return where(uses_scottish_income_tax(person, period), scottish_tax, ruk_tax)
 
     def formula_2027(person, period, parameters):
         """

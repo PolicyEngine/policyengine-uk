@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import (
-    calc_income_tax_with_gift_aid,
-    calc_main_income_tax,
-)
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class earned_income_tax(Variable):
@@ -40,12 +37,6 @@ class earned_income_tax(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        rates = parameters(period).gov.hmrc.income_tax.rates
-        income = person("earned_taxable_income", period)
-        gross_gift = person("gift_aid_grossed_up", period)
-        return calc_income_tax_with_gift_aid(rates.uk, income, gross_gift)
-
-    def formula_2017(person, period, parameters):
         rates = parameters(period).gov.hmrc.income_tax.rates
         income = person("earned_taxable_income", period)
         gross_gift = person("gift_aid_grossed_up", period)

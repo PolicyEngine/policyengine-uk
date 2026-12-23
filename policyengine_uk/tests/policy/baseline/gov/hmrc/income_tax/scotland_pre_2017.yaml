@@ -13,7 +13,7 @@
 # https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2016-to-2017
 # For 2015-16, FA 2015 s. 1 sets 20%/40%/45%; FA 2014 s. 2 as amended
 # by FA 2015 s. 3 sets the personal allowance at 10,600 and the basic rate
-# limit at 31,785. The 31,600 tested here lies below that statutory limit.
+# limit at 31,785. Cases 1 and 4 stay below that limit; Case 11 crosses it.
 # https://www.legislation.gov.uk/ukpga/2015/11/section/1/enacted
 # https://www.legislation.gov.uk/ukpga/2014/26/section/2
 # https://www.legislation.gov.uk/ukpga/2015/11/section/3/enacted
@@ -216,7 +216,7 @@
     property_income_tax: [6_400, 6_400]
 
 - name: Case 7, existing Scottish and English routing remains in 2017-18.
-  # Pinned-main parameter/routing control, not a new 2017-18 legal audit.
+  # Scotland's own 31,500 limit applies from 2017-18 (motion S5M-03912).
   period: 2017
   absolute_error_margin: 0.01
   input:
@@ -253,7 +253,7 @@
     property_income_tax: [600, 300]
 
 - name: Case 8, country determines the Scottish flag before the 2016 start.
-  # Pinned-main geography/flag contract, not a 2015 Scottish-rate law claim.
+  # The flag follows the country in every year; the tax does not read it here.
   period: 2015
   input:
     people:
@@ -279,7 +279,7 @@
     pays_scottish_income_tax: [true, false]
 
 - name: Case 9, country determines the Scottish flag in 2016-17.
-  # Pinned-main geography/flag contract, separate from currency tolerances.
+  # The flag follows the country in every year; the tax does not read it here.
   period: 2016
   input:
     people:
@@ -343,3 +343,63 @@
     income_tax: [6_600, 6_600]
     personal_allowance: [11_000, 11_000]
     savings_allowance: [500, 500]
+
+- name: Case 11, Scottish and English pay above the UK basic limit in 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 42_500
+      person2:
+        age: 40
+        employment_income: 42_500
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # 42,500 - 10,600 = 31,900. The basic rate limit is 31,785 (FA 2014 s. 2).
+    # 31,785 x 20% = 6,357; the other 115 x 40% = 46. Total 6,403.
+    income_tax: [6_403, 6_403]
+    personal_allowance: [10_600, 10_600]
+    earned_taxable_income: [31_900, 31_900]
+    earned_income_tax: [6_403, 6_403]
+
+- name: Case 12, Universal Credit deducts the UK-band tax from Scottish pay in 2016-17.
+  # UC Regs 2013 reg. 55(5)(b) deducts the income tax paid on the employment.
+  # https://www.legislation.gov.uk/uksi/2013/376/regulation/55
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 43_000
+      person2:
+        age: 40
+        employment_income: 43_000
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # As in Case 2: 43,000 - 11,000 = 32,000; 32,000 x 20% = 6,400.
+    uc_income_tax_on_earnings: [6_400, 6_400]

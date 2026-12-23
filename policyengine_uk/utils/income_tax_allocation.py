@@ -322,6 +322,7 @@ from policyengine_uk.utils.income_tax import (
     listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
     statutory_marriage_allowance_value,
+    uses_scottish_income_tax,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -528,11 +529,7 @@ def _inputs(person, period, income_tax):
         pension=values("pension_contributions_relief"),
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
-        # Scotland used the UK non-savings bands before 2017-18.
-        scottish=(
-            np.asarray(person("pays_scottish_income_tax", period))
-            & (period.start.year >= 2017)
-        ),
+        scottish=np.asarray(uses_scottish_income_tax(person, period)),
         welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(

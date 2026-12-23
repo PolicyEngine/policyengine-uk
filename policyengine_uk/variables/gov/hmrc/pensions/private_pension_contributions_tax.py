@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     effective_income_tax_allowances,
+    uses_scottish_income_tax,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -35,6 +36,7 @@ class personal_pension_contributions_tax(Variable):
         "from 2017 and UK property rates from 2027 do not satisfy s. 192(4). A Scottish "
         "taxpayer pays the Scottish rates, with the Scottish basic rate on any "
         "slice within the Scottish basic rate limit (s. 227(4AA)). "
+        "Before 2017-18 a Scottish taxpayer's slices follow the UK limits. "
         "A Welsh taxpayer pays the Welsh basic, higher and additional rates "
         "on the corresponding slices within the UK bands (s. 227(4AB)). "
         "Personal contribution relief has a separate earnings limit "
@@ -50,6 +52,10 @@ class personal_pension_contributions_tax(Variable):
         dict(
             title="Finance Act 2004 s. 227, including Welsh rates under s. 227(4AB)",
             href="https://www.legislation.gov.uk/ukpga/2004/12/section/227",
+        ),
+        dict(
+            title="Finance Act 2004 s. 227(4A) as at 6 April 2016",
+            href="https://www.legislation.gov.uk/ukpga/2004/12/section/227/2016-04-06",
         ),
         dict(
             title="Income Tax Act 2007 s. 58",
@@ -185,7 +191,7 @@ class personal_pension_contributions_tax(Variable):
         )
 
         return where(
-            person("pays_scottish_income_tax", period),
+            uses_scottish_income_tax(person, period),
             scottish_charge,
             non_scottish_charge,
         )
