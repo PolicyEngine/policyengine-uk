@@ -5,6 +5,13 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
 )
 
 
+def _select_council_tax_benefit(
+    claimant, supported, simulated, reported_claim, not_claiming
+):
+    """Select the same final branch for awards and source diagnostics."""
+    return where(claimant, where(supported, simulated, reported_claim), not_claiming)
+
+
 class council_tax_benefit(Variable):
     value_type = float
     entity = BenUnit
@@ -68,6 +75,6 @@ class council_tax_benefit(Variable):
             reported,
         )
         not_claiming = where(household_simulates, 0, reported)
-        return where(
-            claimant, where(supported, simulated, reported_claim), not_claiming
+        return _select_council_tax_benefit(
+            claimant, supported, simulated, reported_claim, not_claiming
         )

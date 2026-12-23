@@ -1,3 +1,25 @@
+## [3.16.0] - 2026-12-23
+
+### Added
+
+- Add per-benefit-unit Council Tax Reduction source diagnostics and explicit baseline/reform source-switch comparisons.
+
+### Fixed
+
+- Corrected pensioner Council Tax Reduction savings assessments in England, Wales and Scotland when the applicant family's recorded financial capital is zero.
+- Corrected Scottish working-age Council Tax Reduction child tests for specified looked-after placements under the 2022 and 2024 rules.
+- Deducted remaining Welsh working-age Council Tax Reduction childcare charges from counted tax-credit income for historical claims through 2024–25. Supplied tax-credit inputs can still affect later-year calculations after tax credits ended on 5 April 2025.
+- Fixed Oxford Council Tax Reduction to apply its £15 weekly spousal maintenance disregard to working-age applicants without Universal Credit who have no child or young person.
+
+
+## [3.15.1] - 2026-12-23
+
+### Changed
+
+- Clarified that the over_16 label includes people aged exactly 16.
+- Updated historical sources and interpretation notes for Scottish working-age Council Tax Reduction childcare deductions and added a 2022 two-child cap guard.
+
+
 ## [3.15.0] - 2026-12-23
 
 ### Added
