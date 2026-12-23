@@ -20,8 +20,9 @@ equal its supplied source, or, with no supplied source, the holder's default.
 The check reads policyengine-core's private members: ``Holder._branch_storing``,
 ``Holder._memory_storage``, ``Holder._disk_storage``,
 ``Holder._stored_sequence_number`` and core's carry-over order
-``_latest_input_key``. Tests pin the behaviour it relies on for each
-qualified core version (see ``QUALIFIED_CORE_VERSIONS``).
+``_latest_input_key``. Tests pin the behaviour it relies on, and
+policyengine.py runs them on each core version before pinning it (see
+tests/code_health/test_core_approval_list.py).
 """
 
 from contextlib import contextmanager
@@ -37,12 +38,6 @@ from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _counted_input,
 )
-
-# The policyengine-core version that passed the UK stored-draw qualification
-# suite; pyproject.toml requires it as the floor. See
-# tests/code_health/test_core_version_gate.py for the test files and version
-# checks.
-QUALIFIED_CORE_VERSIONS = frozenset({"3.49.22"})
 
 # Core 3.34.9 cannot enumerate disk keys for branch names with underscores.
 # Core 3.34.10 fixed that parsing case. Stored-draw reads still require memory storage.
