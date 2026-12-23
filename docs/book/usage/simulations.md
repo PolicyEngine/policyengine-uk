@@ -471,7 +471,24 @@ print(f"Total UK income tax revenue: £{total_income_tax:.1f}bn")
 
 ## Microsimulation analysis
 
-The `Microsimulation` class extends `Simulation` with survey weights for population estimates:
+The `Microsimulation` class extends `Simulation` with survey weights for population estimates.
+
+When constructed from a dataset, `Microsimulation` emits one `UserWarning`
+listing omitted Boolean `would_claim_*` inputs that have no formula and default
+to `True`, such as `would_claim_uc` and `would_claim_carers_allowance`.
+These calculator defaults do not establish benefit eligibility or certify
+population take-up rates. Supply take-up assumptions appropriate to the dataset,
+or suppress the diagnostic explicitly:
+
+```python
+sim = Microsimulation(dataset=dataset, warn_on_missing_takeup_inputs=False)
+```
+
+The check counts an input as supplied if it has at least one genuine input
+period, including an explicit scenario override. It does not check every year
+or record, and it does not verify calibration. The warning leaves inputs and
+calculation results unchanged. Plain `Simulation` and situation-built
+`Microsimulation` do not emit this diagnostic.
 
 ```python
 from policyengine_uk import Microsimulation
@@ -540,6 +557,38 @@ scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0
 # The parameter change won't take effect unless you reset the cache:
 sim.tax_benefit_system.reset_parameter_caches()
 ```
+
+### Moving stored values
+
+`Simulation.move_values(source, target)` transfers stored values between variables
+on the same entity. Ordinary transfers select the source's physical default
+slots, including stored values hidden by neutralisation. Named branch overrides
+remain in place; a source with only named overrides produces no transfer.
+The method visits each distinct immediate registered simulation and then the
+calling simulation, writing to each simulation's current recipient branch.
+It does not recursively visit nested simulations.
+
+All selected amounts are snapshotted before recipient writes begin. Finite
+periods are replayed from shortest to longest, followed by eternity. Requests
+with the same calendar extent form one group. PolicyEngine Core handles the
+target's type conversion and period allocation, so a shorter observation can
+constrain the residual amount allocated from a longer observation.
+
+A group's source default slots are removed only after every request has a
+recorded, surviving recipient input. An ignored or cache-only recipient write
+raises an error and retains the unfinished group's source inputs. If a recipient
+handler raises after partially writing, accepted target writes remain; earlier
+completed groups also remain moved. This operation does not roll back arbitrary
+handler side effects or restore invalidated calculated caches.
+
+A failed automatic transfer during `Simulation` construction propagates its
+exception and prevents construction from returning a simulation. If you catch
+an error from a manual `move_values` call on an existing simulation, discard
+that simulation and rebuild it from the original inputs before calculating
+results. Accepted target writes and retained source inputs can otherwise
+coexist after the failure.
+
+Capital-gains transfers retain their separate provenance-aware path.
 
 ### Calculating multiple variables efficiently
 
@@ -624,6 +673,19 @@ sim.subsample(n=10_000, seed=0, time_period=2026)
 It draws `n` households with replacement, each with probability proportional to its weight in `time_period` (with the default `quantize_weights=True`), and keeps every household drawn at least once, with its benefit units and people. So the sample holds at most `n` households. A household's new weight is proportional to the number of times it was drawn, and the total household weight of every year is unchanged. The values the simulation was given are kept for the sampled records; results are calculated again on the sample, so population estimates then carry sampling error.
 
 The simulation's `baseline` and `dataset` are replaced with copies cut down to the same households; the objects they held before are left as they were. The `dataset` holds the rows of the dataset the simulation was built from, so it holds whole years only and does not include values set with `set_input` after the simulation was built. The same `seed` always draws the same households.
+
+### Recorded birthday months
+
+With the standard input carry-over settings, a population dataset's recorded
+`months_since_last_birthday` continues to apply beyond its projected years.
+Sampling households then preserves each retained person's recorded birthday
+position, including the value used to calculate their State Pension. A later
+input replaces the earlier observation; a future-only input does not apply
+backwards.
+
+The recorded value identifies the position within the year. `date_of_birth`
+also uses the person's modelled age for that year. Data without an applicable
+birthday observation retains the existing weighted birthday draw.
 
 ## Debugging simulations
 

@@ -462,34 +462,6 @@ jobs:
           python3 .github/release_artifacts.py pypi-state \
             --manifest "$RUNNER_TEMP/release-manifest.json" \
             --version "$VERSION" --require complete --wait 600
-      # Tell policyengine.py (workstream W4's certify-uk-release.yaml) that
-      # this version is on PyPI, so it qualifies the release. That workflow
-      # reads only the version, resolves the rest from PyPI's file hashes,
-      # and catches up every two hours, so a lost dispatch only costs time:
-      # neither step can fail the release.
-      - name: Generate a token for policyengine.py
-        id: dispatch-token
-        continue-on-error: true
-        timeout-minutes: 2
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          owner: PolicyEngine
-          repositories: policyengine.py
-          # A repository dispatch needs contents: write and nothing more.
-          permission-contents: write
-      - name: Tell policyengine.py the release is on PyPI
-        if: steps.dispatch-token.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token }}
-          VERSION: ${{ needs.Versioning.outputs.version }}
-        run: |
-          gh api --method POST repos/PolicyEngine/policyengine.py/dispatches \
-            -f event_type=policyengine-uk-release \
-            -f "client_payload[version]=$VERSION"
       - name: Tag the version commit
         env:
           VERSION: ${{ needs.Versioning.outputs.version }}
