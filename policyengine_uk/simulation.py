@@ -5,7 +5,7 @@ import warnings
 from calendar import isleap, leapdays
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Iterable, NamedTuple, Optional, Union, Type, List
+from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple, Type, Union
 
 # Third-party imports
 import numpy as np
@@ -15,13 +15,12 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
-from policyengine_core.periods import Period, period as period_
+from policyengine_core.periods import ETERNITY, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
-from policyengine_core.simulations.simulation import (
-    _uprating_index_value,
-)
+from policyengine_core.simulations.simulation import _uprating_index_value
+
 from policyengine_core.tools.hugging_face import (
     download_huggingface_dataset,
     parse_hf_url,
@@ -41,16 +40,22 @@ from policyengine_uk.utils.parameters import (
 
 # PolicyEngine UK imports
 from policyengine_uk.data.dataset_schema import (
+    check_firm_table_columns,
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
 from policyengine_uk.data.entity_contract import (
     align_years,
+    _check_int32,
     check_entity_tables,
     identifier_positions,
     whole_identifiers,
 )
-from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
+from policyengine_uk.utils.entity_ids import (
+    ENTITY_ID_VARIABLES,
+    FIRM_ID_VARIABLE,
+    check_entity_ids,
+)
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
@@ -298,6 +303,76 @@ def _current_law_uprating_fingerprint(capital_gains_projection) -> str:
             system.parameters
         )
     return _current_law_uprating_fingerprints[key]
+
+
+def _with_firm_ids(table):
+    """``table``, a firm table, with a ``firm_id`` column: a table without
+    one numbers its firms 0, 1, ... in the order it gives them, as
+    ``UKSingleYearDataset.from_simulation`` does. None stays None."""
+    if table is None or FIRM_ID_VARIABLE in table.columns:
+        return table
+    return table.assign(**{FIRM_ID_VARIABLE: np.arange(len(table))})
+
+
+def _check_firm_tables(dataset, system) -> None:
+    """Raise an error unless every year of ``dataset`` gives a valid firm
+    table, or none does: only firm variables (or columns naming no variable),
+    each firm once by a whole-number id that stays distinct when stored, and
+    the first year's firms in every year. Checked before any population or input is set, so a
+    rejected dataset changes nothing."""
+    with_firms = [year for year in dataset.years if dataset[year].firm is not None]
+    if not with_firms:
+        return
+    without = [year for year in dataset.years if year not in with_firms]
+    if without:
+        raise ValueError(
+            f"The dataset gives a firm table for {with_firms[0]} but no firm "
+            f"table for {without[0]}. Give one for every year, or none: the "
+            "first year's firm table sets the simulation's firms, and each "
+            "later year must give the same firms."
+        )
+    for year in with_firms:
+        table = dataset[year].firm
+        check_firm_table_columns(table, system)
+        ids = pd.Index(
+            whole_identifiers(
+                FIRM_ID_VARIABLE, _with_firm_ids(table)[FIRM_ID_VARIABLE], year
+            )
+        )
+        repeated = ids[ids.duplicated()].unique().tolist()
+        if repeated:
+            raise ValueError(
+                f"The firm table for {year} gives firm ids more than once: "
+                f"{', '.join(map(str, repeated[:5]))}. Give each firm one row."
+            )
+        _check_int32(FIRM_ID_VARIABLE, ids.to_numpy(), year)
+        if year == with_firms[0]:
+            first_ids = ids
+        elif set(ids.tolist()) != set(first_ids.tolist()):
+            raise ValueError(
+                "Each year's firm table must give the same firms, each once, as "
+                f"the first year's: the first year gives {len(first_ids)} firm(s), "
+                f"the table for {year} {len(ids)} row(s) with different firm ids."
+            )
+
+
+def _core_dataset_firm_ids(data, system):
+    """The firm ids of a core dataset's ``data`` (``{variable: {period:
+    values}}``): its ``firm_id`` values for their first period, or, without
+    them, 0, 1, ... for as many firms as its firm variables' first values
+    give. None if it has no firm variables."""
+    if FIRM_ID_VARIABLE in data:
+        values = data[FIRM_ID_VARIABLE]
+        return np.asarray(values[next(iter(values))])
+    for variable, values in data.items():
+        if variable not in system.variables or not values:
+            continue
+        if system.variables[variable].entity.key != "firm":
+            continue
+        first = np.asarray(values[next(iter(values))])
+        if first.ndim > 0:
+            return np.arange(len(first))
+    return None
 
 
 def get_default_dataset_url() -> str:
@@ -771,6 +846,10 @@ class Simulation(CoreSimulation):
         except KeyError:
             raise AttributeError("_user_input_keys") from None
 
+    def _partial_input_periods(self, variable: str) -> list:
+        """The periods some firms, and not others, supplied ``variable`` for."""
+        return self.get_holder(variable).get_partial_input_periods(self.branch_name)
+
     def delete_arrays(self, variable: str, period: Period = None) -> None:
         # Core removes the keys of inputs actually deleted, including on
         # branches. Deleting just a calculated value leaves the count intact.
@@ -790,6 +869,7 @@ class Simulation(CoreSimulation):
             )
         holder = self.get_holder(variable) if refresh else None
         stored_before = holder._stored_keys() if holder is not None else None
+        partly_supplied = self._partial_input_periods(variable)
         try:
             super().delete_arrays(variable, period)
         finally:
@@ -798,6 +878,13 @@ class Simulation(CoreSimulation):
             if (holder is not None and stored_before != holder._stored_keys()) or (
                 len(inputs) < input_count and not calculation_in_flight()
             ):
+                self._external_input_change_pending = True
+            if self._partial_input_periods(variable) != partly_supplied and (
+                not calculation_in_flight()
+            ):
+                # As for an input above: the values some firms supplied are not
+                # in core's record of inputs, and results calculated from them
+                # are stale.
                 self._external_input_change_pending = True
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
@@ -886,7 +973,11 @@ class Simulation(CoreSimulation):
             self._cgt_warned_unused = False
         self._capture_cgt_supplied_inputs()
 
-    def set_input(self, variable_name: str, period: Period, value) -> None:
+    def set_input(
+        self, variable_name: str, period: Period, value, supplied=None
+    ) -> None:
+        # ``supplied`` marks the records that supply the value (core's
+        # partial inputs); the others take the formula or the default.
         # Flat situations, data frames and later edits bypass
         # preprocess_situation.
         if variable_name in RECLAIM_VARIABLES:
@@ -937,7 +1028,10 @@ class Simulation(CoreSimulation):
                 else nullcontext(stored)
             )
             with recording as stored:
-                super().set_input(variable_name, period, value)
+                if supplied is None:
+                    super().set_input(variable_name, period, value)
+                else:
+                    super().set_input(variable_name, period, value, supplied=supplied)
         finally:
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
@@ -1636,9 +1730,14 @@ class Simulation(CoreSimulation):
         self._external_input_change_pending = False
 
     def get_known_variables(self):
+        """The variables with a stored value, or an input some records
+        supplied and the others leave to the formula (a partial input)."""
         variables = []
         for variable in self.tax_benefit_system.variables:
-            if len(self.get_holder(variable).get_known_periods()) > 0:
+            holder = self.get_holder(variable)
+            if holder.get_known_periods() or holder.get_partial_input_periods(
+                self.branch_name
+            ):
                 variables.append(variable)
         return variables
 
@@ -1697,7 +1796,12 @@ class Simulation(CoreSimulation):
         """Build simulation from a situation dictionary.
 
         Args:
-            situation: Dictionary describing household composition and characteristics
+            situation: Dictionary describing household composition and
+                characteristics. An optional ``firms`` entry, mapping each
+                firm's name to its inputs (``{variable: {period: value}}`` or
+                ``{variable: value}`` for the default period), gives the
+                simulation firms; without it the simulation has none. A
+                situation of firms alone has no people.
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
@@ -1705,8 +1809,12 @@ class Simulation(CoreSimulation):
             SimulationBuilder,
         )  # Import here to avoid circular dependency
 
+        # A copy: the caller's situation also builds a reform's baseline.
+        situation = dict(situation)
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
+        # Core builds the ``firms`` entry's firms too (a root entity), with or
+        # without people.
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
         self.has_axes = builder.has_axes
@@ -1981,6 +2089,8 @@ class Simulation(CoreSimulation):
                     "household_id",
                 ],
             ),
+            # Firms, if the dataset has any, in the order it gives them.
+            firm_id=_core_dataset_firm_ids(data, self.tax_benefit_system),
             year=period_(first_time_period).start.year,
         )
 
@@ -2106,14 +2216,21 @@ class Simulation(CoreSimulation):
         if not any(dataset[y]._enum_columns for y in dataset.years):
             dataset = _detached_from(dataset, source)
             _pre_encode_enum_columns(dataset, self.tax_benefit_system)
+        _check_firm_tables(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
+        first_firm_table = _with_firm_ids(first_year.firm)
         self.build_from_ids(
             first_year.person.person_id,
             first_year.person.person_benunit_id,
             first_year.person.person_household_id,
             first_year.benunit.benunit_id,
             first_year.household.household_id,
+            firm_id=(
+                None
+                if first_firm_table is None
+                else first_firm_table[FIRM_ID_VARIABLE].to_numpy()
+            ),
             year=dataset.years[0],
         )
         self._isa_income_contracts = {
@@ -2140,6 +2257,21 @@ class Simulation(CoreSimulation):
                         # does, the one the collision check checked.
                         values = whole_identifiers(variable, values, year)
                     self.set_input(variable, year, values)
+            if dataset[year].firm is not None:
+                # Core matches the rows to the firms by firm_id, and leaves a
+                # variable's missing values to its formula. Store the whole
+                # numbers the contract checked, as for the household side.
+                table = _with_firm_ids(dataset[year].firm)
+                table = table.assign(
+                    **{
+                        FIRM_ID_VARIABLE: whole_identifiers(
+                            FIRM_ID_VARIABLE, table[FIRM_ID_VARIABLE], year
+                        )
+                    }
+                )
+                # A missing value is a firm that did not supply the variable:
+                # its formula, or its default, gives it.
+                self.set_inputs_from_table("firm", table, year, missing="not_supplied")
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -2183,6 +2315,7 @@ class Simulation(CoreSimulation):
         person_household_id: np.ndarray,
         benunit_id: np.ndarray,
         household_id: np.ndarray,
+        firm_id: Optional[np.ndarray] = None,
         *,
         year: Optional[int] = None,
     ) -> None:
@@ -2194,6 +2327,8 @@ class Simulation(CoreSimulation):
             person_household_id: Array mapping persons to households
             benunit_id: Array of benefit unit IDs
             household_id: Array of household IDs
+            firm_id: Optional array of firm IDs. Firms have no members and
+                keep the order given. Without it the simulation has no firms.
             year: The year the arrays are taken from, which refusals name.
                 The dataset routes pass it. A rebuild from the simulation's
                 own populations (``subsample``) holds no one year's arrays
@@ -2240,6 +2375,10 @@ class Simulation(CoreSimulation):
             ),
         ):
             check_entity_ids(self.tax_benefit_system.variables[variable_name], ids)
+        if firm_id is not None:
+            check_entity_ids(
+                self.tax_benefit_system.variables[FIRM_ID_VARIABLE], firm_id
+            )
 
         builder = SimulationBuilder()
         builder.populations = self.tax_benefit_system.instantiate_entities()
@@ -2248,6 +2387,8 @@ class Simulation(CoreSimulation):
         builder.declare_person_entity("person", person_id)
         builder.declare_entity("benunit", np.unique(benunit_id))
         builder.declare_entity("household", np.unique(household_id))
+        if firm_id is not None:
+            builder.declare_root_entity("firm", np.asarray(firm_id))
 
         # Link persons to benefit units and households
         builder.join_with_persons(

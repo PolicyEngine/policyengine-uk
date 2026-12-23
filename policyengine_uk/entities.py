@@ -43,4 +43,19 @@ Person = build_entity(
     is_person=True,
 )
 
-entities = [Household, BenUnit, Person]
+# A firm is a root entity (policyengine-core's ``RootEntity``): a population
+# of its own, with its own count, ids, weight and dataset table, and no
+# members. People are not members of firms.
+Firm = build_entity(
+    key="firm",
+    plural="firms",
+    label="Firm",
+    doc=(
+        "A business: a company, sole trader or partnership. Firms form a "
+        "population of their own, with no members. A simulation built from a "
+        "household situation or dataset without firms has no firms."
+    ),
+    is_root=True,
+)
+
+entities = [Household, BenUnit, Person, Firm]

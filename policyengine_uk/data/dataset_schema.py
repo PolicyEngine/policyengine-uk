@@ -34,6 +34,7 @@ from policyengine_uk.data.savings_income_projection import (
     uniform_savings_income_projection,
     validate_savings_income_projection,
 )
+from policyengine_uk.utils.entity_ids import FIRM_ID_VARIABLE
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
@@ -44,6 +45,40 @@ from policyengine_uk.data.isa_income import (
     simulation_contract,
     validate_contract,
 )
+
+
+def _storable(firm: pd.DataFrame) -> pd.DataFrame:
+    """A firm table with each true or false column that has missing values as
+    numbers, since an HDF table cannot hold the two together. Loading casts
+    the values back."""
+    numbers = {
+        col: firm[col].astype(float)
+        for col in firm.columns
+        if firm[col].dtype == object
+        and firm[col].isna().any()
+        and firm[col].dropna().map(lambda value: isinstance(value, bool)).all()
+    }
+    return firm.assign(**numbers) if numbers else firm
+
+
+def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
+    """Raise an error naming any column of a firm table that is another
+    entity's variable: loading it would replace that entity's values. Columns
+    naming no variable are allowed, and loading skips them."""
+    variables = tax_benefit_system.variables
+    misplaced = {
+        col: variables[col].entity.key
+        for col in firm.columns
+        if col in variables and variables[col].entity.key != "firm"
+    }
+    if misplaced:
+        details = ", ".join(
+            f"'{col}' (a {entity} variable)" for col, entity in misplaced.items()
+        )
+        raise ValueError(
+            f"The firm table gives variables that are not firm variables: "
+            f"{details}. Give them in their own entity's table."
+        )
 
 
 def _split_for_export(simulation, year, *, for_rebuild=False):
@@ -136,6 +171,7 @@ class UKSingleYearDataset:
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
         isa_income_contract: dict | None = None,
         savings_income_projection: str | None = None,
+        firm: pd.DataFrame | None = None,
     ):
         basis = parse_energy_price_basis(energy_price_basis)
         file_path = str(file_path) if file_path else None
@@ -155,6 +191,8 @@ class UKSingleYearDataset:
                 self._person = f["person"]
                 self._benunit = f["benunit"]
                 self._household = f["household"]
+                # Optional: a dataset of households alone has no firm table.
+                self._firm = f["firm"] if "/firm" in f.keys() else None
                 self.time_period = str(f["time_period"].iloc[0])
             basis = merge_energy_price_basis(basis, read_energy_price_basis(file_path))
         else:
@@ -176,6 +214,7 @@ class UKSingleYearDataset:
             self._person = person
             self._benunit = benunit
             self._household = household
+            self._firm = firm
             self.time_period = str(fiscal_year)
 
         self._energy_price_basis = basis
@@ -189,7 +228,8 @@ class UKSingleYearDataset:
         )
         self.data_format = "arrays"
         # tables tuple points at the raw (int16) DataFrames used by the
-        # simulation engine internals - do not decode these.
+        # simulation engine internals - do not decode these. It holds the
+        # household-side tables only: the optional firm table is ``firm``.
         self.tables = (self._person, self._benunit, self._household)
         self.table_names = ("person", "benunit", "household")
         # Populated by _pre_encode_enum_columns in simulation.py after the
@@ -249,6 +289,19 @@ class UKSingleYearDataset:
         self._household = df
         self.tables = (self._person, self._benunit, self._household)
 
+    @property
+    def firm(self) -> pd.DataFrame | None:
+        """The firm table, one row per firm, or None for a dataset without
+        firms. Kept out of ``tables`` and ``table_names``, which hold the
+        household-side tables that uprating and subsampling read."""
+        if self._firm is None:
+            return None
+        return self._decode_enum_df(self._firm)
+
+    @firm.setter
+    def firm(self, df: pd.DataFrame | None):
+        self._firm = df
+
     def _person_for_export(self, columns=None):
         """Keep raw rebuild inputs in memory, but only save complete splits."""
         person = self.person
@@ -273,6 +326,11 @@ class UKSingleYearDataset:
             )
             f.put("benunit", self.benunit, format="table", data_columns=True)
             f.put("household", self.household, format="table", data_columns=True)
+            if self._firm is not None:
+                f.put("firm", _storable(self.firm), format="table", data_columns=True)
+            elif "/firm" in f.keys():
+                # The file may hold an earlier dataset's firms.
+                f.remove("firm")
             f.put("time_period", pd.Series([self.time_period]), format="table")
         write_energy_price_basis(file_path, self._energy_price_basis)
         with h5py.File(file_path, "a") as f:
@@ -283,7 +341,9 @@ class UKSingleYearDataset:
 
     def load(self):
         data = {}
-        for df in (self.person, self.benunit, self.household):
+        for df in (self.person, self.benunit, self.household, self.firm):
+            if df is None:
+                continue
             for col in df.columns:
                 data[col] = df[col].values
 
@@ -294,6 +354,7 @@ class UKSingleYearDataset:
             person=self.person.copy(),
             benunit=self.benunit.copy(),
             household=self.household.copy(),
+            firm=None if self._firm is None else self.firm.copy(),
             fiscal_year=self.time_period,
             energy_price_basis=self._energy_price_basis,
             isa_income_contract=validate_contract(self.isa_income_contract),
@@ -303,12 +364,33 @@ class UKSingleYearDataset:
         dataset._split_paired_rows = self._split_paired_rows
         return dataset
 
-    def validate(self):
+    def validate(self, tax_benefit_system=None):
+        """Check the tables hold no NaNs and the firm table, if any, gives
+        only firm variables (or columns naming no variable, which loading
+        skips). A firm variable's column may hold NaNs, which mark the firms
+        that do not supply it: loading runs the formula for those firms, or
+        without one gives them the default and records them as not supplied
+        (core's ``set_inputs_from_table``), as ``from_simulation`` writes
+        them. ``firm_id`` may not. ``tax_benefit_system`` defaults to the
+        baseline system."""
         # Check for NaNs in the tables
         for df in self.tables:
             for col in df.columns:
                 if df[col].isna().any():
                     raise ValueError(f"Column '{col}' contains NaN values.")
+        if self._firm is None:
+            return
+        if tax_benefit_system is None:
+            from policyengine_uk.tax_benefit_system import system
+
+            tax_benefit_system = system
+        check_firm_table_columns(self._firm, tax_benefit_system)
+        variables = tax_benefit_system.variables
+        for col in self._firm.columns:
+            if self._firm[col].isna().any() and not (
+                col in variables and col != FIRM_ID_VARIABLE
+            ):
+                raise ValueError(f"Column '{col}' contains NaN values.")
 
     @staticmethod
     def from_simulation(
@@ -348,10 +430,27 @@ class UKSingleYearDataset:
             if value is not None:
                 entity_dfs["person"][name] = value
 
+        # The firm table, only for a simulation with firms: one row per firm,
+        # in the population's order, with every firm input as of the year,
+        # including one given for an earlier year that carries to it. A value
+        # a firm's formula gives stays missing, so that loading the table runs
+        # the formula again. Core also writes later years' inputs as
+        # <variable>__<period> columns; this table is for one year, so they
+        # are left out.
+        firm = None
+        firm_population = getattr(simulation, "populations", {}).get("firm")
+        if firm_population is not None and firm_population.count > 0:
+            firm = simulation.to_entity_dataframe("firm", fiscal_year, projected=True)
+            firm = firm.drop(columns=[col for col in firm.columns if "__" in str(col)])
+            if not pd.api.types.is_numeric_dtype(firm["firm_id"]):
+                # A situation names its firms; a dataset numbers them.
+                firm["firm_id"] = np.arange(firm_population.count)
+
         dataset = UKSingleYearDataset(
             person=entity_dfs["person"],
             benunit=entity_dfs["benunit"],
             household=entity_dfs["household"],
+            firm=firm,
             fiscal_year=fiscal_year,
             energy_price_basis=energy_price_basis,
             isa_income_contract=simulation_contract(simulation, fiscal_year),
@@ -409,10 +508,13 @@ class UKMultiYearDataset:
                         person_df = f[year]
                         benunit_df = f[f"/benunit/{fiscal_year}"]
                         household_df = f[f"/household/{fiscal_year}"]
+                        firm_key = f"/firm/{fiscal_year}"
+                        firm_df = f[firm_key] if firm_key in f.keys() else None
                         self.datasets[fiscal_year] = UKSingleYearDataset(
                             person=person_df,
                             benunit=benunit_df,
                             household=household_df,
+                            firm=firm_df,
                             fiscal_year=fiscal_year,
                             isa_income_contract=contracts[fiscal_year],
                             savings_income_projection=stored_savings_rule,
@@ -478,6 +580,13 @@ class UKMultiYearDataset:
                     format="table",
                     data_columns=True,
                 )
+                if dataset.firm is not None:
+                    f.put(
+                        f"firm/{year}",
+                        _storable(dataset.firm),
+                        format="table",
+                        data_columns=True,
+                    )
                 f.put(
                     f"time_period/{year}",
                     pd.Series([year]),
@@ -549,7 +658,14 @@ class UKMultiYearDataset:
     def load(self):
         data = {}
         for year, dataset in self.datasets.items():
-            for df in (dataset.person, dataset.benunit, dataset.household):
+            for df in (
+                dataset.person,
+                dataset.benunit,
+                dataset.household,
+                dataset.firm,
+            ):
+                if df is None:
+                    continue
                 for col in df.columns:
                     if col not in data:
                         data[col] = {}

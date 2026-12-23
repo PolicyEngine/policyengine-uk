@@ -1,0 +1,95 @@
+# The firm entity and the code that reads policyengine-core internals,
+# tested against policyengine-core's root-populations branch
+# (PolicyEngine/policyengine-core#786) until a core release includes it.
+#
+# Firm is a core root entity (is_root=True): core gives it its population,
+# situations, tables, partial inputs and subsampling, and policyengine-uk
+# replaces no core method for it. The household side still reads private
+# Simulation and Holder attributes (as on main), so a core change can still
+# break it; this job runs those tests on the core under test.
+#
+# It is not a required check: a red run means #786's branch has moved, not that
+# the pull request is wrong. The core version gate
+# (tests/code_health/test_core_version_gate.py) is left out, because it fails
+# by design on any core it has not qualified. It runs on pull requests that
+# change code, every Monday, and by hand.
+
+name: Core master
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - policyengine_uk/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/core_master.yaml
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: core-master-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  Core-Master:
+    name: Firm and core-internals tests on policyengine-core root-populations
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+      - name: Install the locked environment
+        uses: ./.github/actions/test-environment
+      - name: Install policyengine-core from the root-populations branch
+        run: |
+          set -euo pipefail
+          uv pip install --python .venv/bin/python \
+            "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@root-populations"
+          python -c "import importlib.metadata as m; print('policyengine-core', m.version('policyengine-core'))"
+      - name: Smoke-import
+        run: python -c "import policyengine_uk; print('import OK')"
+      - name: Firm YAML tests
+        run: >-
+          policyengine-core test -c policyengine_uk
+          policyengine_uk/tests/policy/integration/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/corporation_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/business_rates/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/bank_surcharge
+          policyengine_uk/tests/policy/baseline/gov/hmrc/energy_profits_levy
+          policyengine_uk/tests/policy/baseline/firm
+          policyengine_uk/tests/policy/baseline/gov/dwp/auto_enrolment
+          policyengine_uk/tests/policy/baseline/gov/hmrc/apprenticeship_levy
+          policyengine_uk/tests/policy/baseline/gov/hmrc/digital_services_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/minimum_wage/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/national_insurance/employer/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/national_insurance/employment_allowance
+          policyengine_uk/tests/policy/baseline/gov/hmrc/plastic_packaging_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/residential_property_developer_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/soft_drinks_industry_levy
+          policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm
+      - name: Python tests
+        # Runs even if the YAML step fails, so both report.
+        if: ${{ !cancelled() }}
+        run: >-
+          pytest -n 4
+          policyengine_uk/tests/test_firm_entity.py
+          policyengine_uk/tests/test_firm_incidence.py
+          policyengine_uk/tests/test_firm_regression_gate.py
+          policyengine_uk/tests/test_firm_yaml_blocks.py
+          policyengine_uk/tests/test_entity_ids.py
+          policyengine_uk/tests/test_subsample.py
+          policyengine_uk/tests/test_input_dataframe_export.py
+          policyengine_uk/tests/test_dataframe_dataset.py
+          policyengine_uk/tests/test_supplied_inputs.py
+          policyengine_uk/tests/test_measurement_branches.py
+          policyengine_uk/tests/test_firm_additional_rules.py
+          policyengine_uk/tests/test_firm_microsimulation.py
+          policyengine_uk/tests/test_firm_docs_examples.py
+          policyengine_uk/tests/test_firm_microcosm_contract.py
+          policyengine_uk/tests/test_fiscal_year_parameters.py
+          policyengine_uk/tests/test_dated_reform_routes.py
+          policyengine_uk/tests/test_excise_schedules.py

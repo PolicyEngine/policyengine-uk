@@ -18,7 +18,7 @@ from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
 # PolicyEngine UK imports
-from policyengine_uk.entities import BenUnit, Household, Person
+from policyengine_uk.entities import BenUnit, Firm, Household, Person
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     add_capital_gains_projection,
@@ -282,7 +282,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     """UK-specific tax and benefit system implementation.
 
     This class defines the UK tax-benefit system with all relevant
-    variables, parameters, and entities (Person, BenUnit, Household).
+    variables, parameters, and entities (Person, BenUnit, Household, Firm).
     """
 
     basic_inputs: List[str] = [
@@ -571,7 +571,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     def __init__(self, capital_gains_projection: CapitalGainsProjection | None = None):
         """Initialize the UK tax-benefit system with entities and parameters."""
-        super().__init__(entities=[Person, BenUnit, Household])
+        # Firm is a root entity (see ``entities.py``): core gives it a
+        # population of its own, with no members.
+        super().__init__(entities=[Person, BenUnit, Household, Firm])
         self.capital_gains_projection = capital_gains_projection
 
         # Load all variables from the variables directory
@@ -721,6 +723,20 @@ def parameter_reads_calendar_years() -> Callable[[str], bool]:
             node = getattr(node, "parent", None)
         return False
 
+    def fiscal_year_start_of(path: str):
+        """Where a bare year starts on this parameter: 1 April for a
+        blended parameter with ``fiscal_year_start: "04-01"``, else 6 April."""
+        from policyengine_uk.utils.parameters import fiscal_year_start
+
+        try:
+            metadata = tree.get_child(path).metadata or {}
+        except Exception:
+            return (4, 6)
+        if not metadata.get("fiscal_year_blend", False):
+            return (4, 6)
+        return fiscal_year_start(metadata)
+
+    reads.fiscal_year_start = fiscal_year_start_of
     return reads
 
 

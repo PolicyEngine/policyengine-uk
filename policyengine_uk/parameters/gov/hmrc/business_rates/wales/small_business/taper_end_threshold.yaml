@@ -1,0 +1,21 @@
+description: Small business rates relief in Wales tapers from 100% to 0% at this rateable value.
+values:
+  2023-04-01: 12_000
+  2027-04-01:
+    value: 14_000
+    metadata:
+      note: Announced, not yet law. The Welsh Government will legislate early in 2027.
+      reference:
+        - title: Welsh Government written statement, Non-domestic rates support in 2027-28 (16 December 2026; full relief up to £8,000, partial relief up to £14,000, legislation to follow, to apply from 1 April 2027)
+          href: https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28
+metadata:
+  label: Wales SBRR taper end threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Welsh Government, Non-domestic rates collected by local councils, April 2024 to March 2025 (tapered 100% to 0% between £6,001 and £12,000)
+      href: https://gov.wales/non-domestic-rates-actuals-april-2024-march-2025-html
+    - title: Business Wales, Non-domestic rates small business rates relief (2026-27 liability)
+      href: https://businesswales.gov.wales/non-domestic-rates-small-business-rates-relief
+    - title: The Non-Domestic Rating (Small Business Relief) (Wales) Order 2017 (SI 2017/1229)
+      href: https://www.legislation.gov.uk/wsi/2017/1229/made

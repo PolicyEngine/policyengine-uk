@@ -80,6 +80,7 @@ from policyengine_core import periods
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
+from policyengine_core.populations import GroupPopulation
 from policyengine_core.simulations.simulation import _latest_input_key
 
 
@@ -108,6 +109,12 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
         "extended_childcare_entitlement_total_per_child",
+        "firm_class_1_earnings_above_secondary_threshold",
+        "firm_employees",
+        "firm_employer_ni_before_allowance",
+        "firm_flat_rate_scheme_eligible",
+        "firm_paybill",
+        "firm_prior_year_secondary_class_1_liabilities",
         "gas_consumption_kwh",
         "guarantee_credit",
         "housing_benefit_applicable_income",
@@ -365,6 +372,23 @@ def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
             if storage is not None and storage.has(period, name):
                 return not storage.is_derived(period, name)
     return False
+
+
+def firm_input_mask(simulation, variable_name: str, period: Period) -> np.ndarray:
+    """Which firms ``variable_name`` was supplied for, as an input for exactly
+    ``period``: not a default, a value carried over from an earlier year or a
+    formula's. One firm can supply a variable that another leaves to its
+    formula: core's ``Population.supplied`` says which."""
+    return simulation.populations["firm"].supplied(
+        variable_name, periods.period(period)
+    )
+
+
+def supplied_for_firms(firm, variable_name: str, period: Period) -> np.ndarray:
+    """``firm_input_mask`` for a formula, which may ask only about a variable
+    in ``SUPPLIED_INPUT_VARIABLES``."""
+    _check_registered(variable_name)
+    return firm_input_mask(firm.simulation, variable_name, period)
 
 
 # Variable attributes that describe a variable without changing what Core
@@ -812,9 +836,14 @@ def copy_other_populations(simulation, populations):
             simulation, share_arrays=True
         )
     for key in copied - {person_key}:
-        result[key] = populations[key].clone(
-            simulation, result[person_key], share_arrays=True
-        )
+        population = populations[key]
+        if isinstance(population, GroupPopulation):
+            result[key] = population.clone(
+                simulation, result[person_key], share_arrays=True
+            )
+        else:
+            # A root population (the firm's) has no members.
+            result[key] = population.clone(simulation, share_arrays=True)
     adopted = []
     for (key, name), record in records.items():
         population = result[key]
