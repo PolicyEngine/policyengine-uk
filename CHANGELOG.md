@@ -1,3 +1,11 @@
+## [3.15.1] - 2026-12-23
+
+### Changed
+
+- Clarified that the over_16 label includes people aged exactly 16.
+- Updated historical sources and interpretation notes for Scottish working-age Council Tax Reduction childcare deductions and added a 2022 two-child cap guard.
+
+
 ## [3.15.0] - 2026-12-23
 
 ### Added
