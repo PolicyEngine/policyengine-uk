@@ -11,8 +11,9 @@ policyengine_uk.programs. The tests check:
    total names the same terms as the registry.
 2. Differential: HOUSEHOLD_TAX_VARIABLES and HOUSEHOLD_BENEFIT_VARIABLES
    equal, in order, the lists the formula modules held as literals at commit
-   2da212abcf2086337fc088a4a1236f4ae7b6af63, and the council tax and
-   uprating rules match the ones those formulas applied.
+   2da212abcf2086337fc088a4a1236f4ae7b6af63, with the explicit issue #235
+   addition below; the council tax and uprating rules retain their stated
+   historical behavior, with that fixed one-off payment also excluded.
 3. budget_programs() returns the same records in a fresh interpreter,
    whichever module that interpreter imports first.
 4. Properties: every budget_programs() variable exists, none repeats, and
@@ -95,6 +96,7 @@ MAIN_HOUSEHOLD_TAX_VARIABLES = [
     "employer_ni_response_capital_incidence",
     "employer_ni_response_consumer_incidence",
     "student_loan_repayments",
+    "scottish_high_value_council_tax",
 ]
 
 MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
@@ -149,12 +151,22 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "nhs_spending",
     "dfe_education_spending",
     "dft_subsidy_spending",
-    "healthy_start_vouchers",
+    "healthy_start_vouchers_in_income",
     "two_child_limit_payment",
     "scottish_child_payment",
     "carer_support_payment",
     "scottish_carer_supplement",
     "disability_basic_income",
+    "adult_disability_payment",
+    "child_disability_payment",
+    "best_start_grant",
+    "best_start_foods",
+    "child_winter_heating_payment",
+    "winter_heating_payment",
+    "scottish_benefit_cap_mitigation",
+    "scottish_young_parent_top_up",
+    # Issue #235 adds this separate payment after the main-branch list.
+    "tax_credit_covid_support_payment",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
@@ -164,8 +176,14 @@ MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX = {
     "council_tax",
     "high_value_council_tax_surcharge",
     "council_tax_benefit",
+    "scottish_high_value_council_tax",
 }
-MAIN_UPRATING_EXCEPTIONS = {"state_pension": ("all",), "basic_income": ()}
+MAIN_UPRATING_EXCEPTIONS = {
+    "state_pension": ("all",),
+    "basic_income": (),
+    # Issue #235: the fixed historical GBP500 payment is not benefit-uprated.
+    "tax_credit_covid_support_payment": (),
+}
 
 
 def flagged(budget):

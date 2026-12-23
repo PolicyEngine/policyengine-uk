@@ -1,0 +1,9 @@
+description: Social Security Scotland pays Child Winter Heating Payment to eligible children and young people below this age during the qualifying week.
+values:
+  2020-04-01: 19
+metadata:
+  unit: year
+  label: Child Winter Heating Payment age limit
+  reference:
+    - title: The Winter Heating Assistance for Children and Young People (Scotland) Regulations 2020, regulation 2
+      href: https://www.legislation.gov.uk/ssi/2020/352/regulation/2

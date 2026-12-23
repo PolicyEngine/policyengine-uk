@@ -15,25 +15,33 @@ import sys
 from types import ModuleType
 
 import numpy as np
+import pandas as pd
 import pytest
 from policyengine_core.experimental.memory_config import MemoryConfig
 from policyengine_core.periods import period
+from policyengine_core.reforms import Reform
 
-from policyengine_uk import Simulation
+from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.utils import supplied_inputs
 from policyengine_uk.utils.aggregate_impact.guard import (
     _guard_snapshot,
     _restore,
     _set_guard_value,
     snapshot_inputs,
 )
-from policyengine_uk.utils import supplied_inputs
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.supplied_inputs import (
+    SUPPLIED_INPUT_VARIABLES,
     CalculatedValue,
+    is_model_value,
+    is_supplied_input,
+    reads_nonderived_value,
     record_model_value,
     same_array,
     set_model_value,
     stored_as_input,
+    stored_supplied_value,
     supplied_input,
 )
 
@@ -196,6 +204,91 @@ def test_rebuilt_populations_forget_the_inputs_they_replace():
     assert supplied_input(person, "adjusted_net_income", period(2026)) is None
 
 
+@pytest.mark.parametrize("model", [False, True], ids=["supplied", "model"])
+@pytest.mark.parametrize(
+    "subsampled",
+    [pytest.param(False, id="direct"), pytest.param(True, id="subsampled")],
+)
+def test_restoring_reform_can_replace_a_neutralized_input(model, subsampled):
+    """A write after restoration replaces the hidden value and its ownership."""
+    if subsampled:
+        dataset = UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [40],
+                    "employment_income": [30_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "region": ["LONDON"],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "rent": [0.0],
+                    "council_tax": [0.0],
+                }
+            ),
+            fiscal_year=2025,
+        )
+        simulation = Microsimulation(dataset=dataset)
+    else:
+        simulation = Simulation(situation={"age": 40, "employment_income": 30_000})
+    name = "adjusted_net_income"
+    input_period = period(2025)
+    original_variable = simulation.tax_benefit_system.get_variable(name).__class__
+    if model:
+        set_model_value(simulation, name, input_period, [10_000])
+    else:
+        simulation.set_input(name, input_period, [10_000])
+
+    class NeutralizeIncome(Reform):
+        def apply(self):
+            self.neutralize_variable(name)
+
+    class RestoreAndReplaceIncome(Reform):
+        def apply(self):
+            self.replace_variable(original_variable)
+            assert not self.get_variable(name).is_neutralized
+            assert self.get_variable(name).__class__ is original_variable
+            self.simulation.set_input(name, input_period, [20_000])
+            stored = stored_supplied_value(
+                self.simulation.get_holder(name),
+                input_period,
+                self.simulation.branch_name,
+            )
+            np.testing.assert_array_equal(stored, [20_000])
+            np.testing.assert_array_equal(
+                self.simulation.calculate(name, input_period), [20_000]
+            )
+            assert not is_model_value(self.simulation, name, input_period, stored)
+            np.testing.assert_array_equal(
+                supplied_input(
+                    self.simulation.populations["person"], name, input_period
+                ),
+                [20_000],
+            )
+
+    simulation.apply_reform(NeutralizeIncome)
+    if subsampled:
+        simulation.subsample(n=1, seed=0, time_period=2025)
+    simulation.apply_reform(RestoreAndReplaceIncome)
+
+    stored = stored_supplied_value(
+        simulation.get_holder(name), input_period, simulation.branch_name
+    )
+    np.testing.assert_array_equal(stored, [20_000])
+    np.testing.assert_array_equal(simulation.calculate(name, input_period), [20_000])
+    assert not is_model_value(simulation, name, input_period, stored)
+    np.testing.assert_array_equal(
+        supplied_input(simulation.populations["person"], name, input_period), [20_000]
+    )
+
+
 TWO_PEOPLE = {
     "people": {
         "first": {"age": {2026: 40}, "employment_income": {2026: 30_000}},
@@ -336,3 +429,27 @@ def test_the_aggregate_guard_matches_a_plain_snapshot_that_holds_a_nan():
     plain = {INCOME: [(YEAR, np.array([np.nan, 2_000.0], dtype=np.float32))]}
 
     assert _guard_snapshot(sim, plain, [INCOME]).origins[INCOME]
+
+
+def test_model_values_of_a_variable_outside_the_registry():
+    # set_model_value and record_model_value take any variable, and
+    # is_supplied_input answers for any.
+    name, values = "private_pension_income", np.array([1_000.0, 2_000.0])
+    assert name not in SUPPLIED_INPUT_VARIABLES
+    sim = Simulation(situation=TWO_PEOPLE)
+    person = sim.populations["person"]
+    holder = sim.get_holder(name)
+
+    sim.set_input(name, YEAR, values)
+    assert is_supplied_input(person, name, YEAR, values)
+    assert reads_nonderived_value(holder, YEAR, sim.branch_name)
+
+    # A value that stands for a calculation reads as calculated.
+    record_model_value(sim, name, YEAR, sim.branch_name, calculated=True)
+    assert not is_supplied_input(person, name, YEAR, values)
+    assert not reads_nonderived_value(holder, YEAR, sim.branch_name)
+
+    # The model's own value is an input, though no one supplied it.
+    set_model_value(sim, name, YEAR, values)
+    assert not is_supplied_input(person, name, YEAR, values)
+    assert reads_nonderived_value(holder, YEAR, sim.branch_name)

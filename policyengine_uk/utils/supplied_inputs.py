@@ -7,21 +7,44 @@ inputs. A holder's known periods include both. policyengine-core records each
 (variable, branch, period) that ``set_input`` stores in
 ``Simulation._user_input_keys``. From 3.32.27 (policyengine-core#561), core
 forgets the record of an input that ``Holder.delete_arrays`` deletes, and each
-clone gets its own copy of the record. The helpers also require a stored
-value, so missing arrays do not count as supplied inputs.
+clone gets its own copy of the record.
+
+The record can still outlive the value it names. A value cached over an input
+takes that storage tier (memory or disk) off the holder's record of where the
+input is (``Holder._user_input_storage``), but leaves the entry in
+``_user_input_keys``. So every helper here reads a supplied value only if it is
+still stored, and only from a tier in which ``Holder._stores_user_input``
+finds the input: one that the holder records the input in and that holds a
+value the engine did not calculate (see ``stored_supplied_value``). A missing
+value, or one carried over, calculated or cached into the same tier, is not
+supplied; an input stored on disk under a value cached in memory still is.
 
 ``Simulation.build_from_populations`` installs new populations, and so new
 holders, but core keeps the record of the values they replace
-(policyengine-core#605). The engine could then carry an earlier value into a
-period whose input the rebuild dropped, and the stale record would pass it off
-as supplied. So ``Simulation.build_from_populations`` keeps only the records of
-values the new holders store. It copies populations from another simulation,
+(policyengine-core#605). Core can refill the period with a derived value.
+Removing the obsolete key keeps the input record consistent with the current
+holders. ``Simulation.build_from_populations`` keeps only the records of values
+the new holders store. It copies populations from another simulation,
 with that simulation's records of the inputs they hold, rather than share them
 (``copy_other_populations``, ``keep_population_records``). ``Simulation.calculate``
 forgets the records of a variable in ``SUPPLIED_INPUT_VARIABLES`` whose stored
 value is gone before the engine can refill it, and the helpers only answer for
 those variables. ``Simulation.delete_arrays`` forgets such records too, for any
 variable it deletes.
+
+Stored draws ask a narrower question: not whether an input survives, but
+whether a calculation reads it. ``_counted_input`` answers it for
+``policyengine_uk.utils.stored_draws``. For a period, the engine reads the
+first branch, of this one and those it was made from, that stores a value,
+and in that branch memory before disk (``Holder._branch_storing``,
+``Holder._get_array_from_storage``). So ``_counted_input`` counts a recorded
+input only on that branch, and only while the tier the engine reads there
+holds it (``_engine_read_storage``). A child branch's value over a parent's
+input, or a value cached in memory over an input on disk, leaves the input
+supplied (``supplied_input`` returns it) but unread, and ``_counted_input``
+does not count it. For a variable that is not neutralised, an input
+``_counted_input`` counts is the value ``Holder.get_array`` reads, and
+``supplied_input`` returns it too.
 
 A scenario that stores a value the model calculated (``set_model_value``)
 records it as the model's, and the helpers do not return it. The record of
@@ -32,72 +55,142 @@ it), when ``delete_arrays`` removes it, and when a rebuild installs
 populations that do not hold it, and a clone or branch gets its own copy of
 the record.
 
+``supplied_input_arrays`` answers for every variable. It includes values
+``set_model_value`` stored, which ``is_model_value`` tells apart.
+
+``is_supplied_input`` also answers for every variable. It takes a value the
+engine has already returned and says whether that value is the input supplied
+for its period. It needs no entry in ``SUPPLIED_INPUT_VARIABLES``, because it
+cannot read a record whose value is gone as supplied. It reads the stored
+input as ``supplied_input`` does. policyengine-core, from the version
+pyproject.toml requires, stores every value the engine fills in (a formula
+result, or a carried-over, uprated or default value) as derived, and
+``stored_supplied_value`` never reads a derived value. And the stored input
+must equal the value the engine returned.
+
 A tool that stores a value the simulation calculated as an input, so that it
 stays put while something else changes, records it as a model value that
 stands for a calculation (``record_model_value`` with ``calculated=True``).
-``supplied_input`` does not return it, as for any model value, and
-``stored_as_input`` does not count it as an input either, so a formula that
-asks about it takes the same path as for the calculated value.
-utils/dependencies.py holds the values a target read this way.
+``supplied_input`` does not return it and ``is_supplied_input`` does not take
+it as supplied, as for any model value. ``stored_as_input`` and
+``reads_nonderived_value`` count it as calculated too, so a formula that asks
+about it takes the same path as for the calculated value. Any variable can hold
+one, in ``SUPPLIED_INPUT_VARIABLES`` or not. utils/dependencies.py holds the
+values a target read this way.
 """
 
-from typing import List, Optional
+import enum
+import sys
+from functools import cache
+from pathlib import Path
+from typing import List, Optional, Tuple
 
 import numpy as np
 from policyengine_core import periods
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
+from policyengine_core.simulations.simulation import _latest_input_key
 
 
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
+        "additional_state_pension",
         "adjusted_net_income",
+        "adp_daily_living_category",
+        "adp_mobility_category",
+        "basic_state_pension",
+        "benefit_cap_welfare_benefits",
+        "bus_fare_spending",
+        "bus_in_london_trips",
+        "carbon_consumption",
+        "carer_support_payment",
+        "carer_support_payment_pre_overlap",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
-        "carer_support_payment",
-        "carer_support_payment_pre_overlap",
-        "is_entitled_to_carer_benefit",
-        "receives_carer_benefit",
-        "receives_carers_allowance",
-        "receives_carer_support_payment",
-        "self_employment_income",
-        "bus_fare_spending",
-        "bus_in_london_trips",
+        "cdp_care_category",
+        "cdp_mobility_category",
+        "cps_baseline_marriage_allowance_debit",
         "current_education",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
+        "guarantee_credit",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
         "housing_benefit_childcare_earnings_limit",
+        "housing_benefit_pre_benefit_cap",
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
+        "household_uc_company_holding_pool_scale",
+        "household_uc_pool_company_holdings",
+        "household_uc_reported_financial_capital",
         "in_HE",
-        "other_local_bus_trips",
-        "pip_dl_category",
-        "pip_dl_points",
-        "pip_m_category",
-        "pip_m_points",
+        "is_entitled_to_carer_benefit",
+        "is_pension_credit_eligible",
+        "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "net_income",
+        "new_state_pension",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
-        "tenure_type",
+        "other_local_bus_trips",
+        "pays_scottish_income_tax",
+        "pays_welsh_income_tax",
+        "pension_credit",
+        "pension_credit_deemed_income",
+        "pension_credit_entitlement",
+        "personal_allowance",
+        "pip_dl_category",
+        "pip_dl_points",
+        "pip_m_category",
+        "pip_m_points",
+        "receives_carer_benefit",
+        "receives_carer_support_payment",
+        "receives_carers_allowance",
+        "savings_credit",
+        "self_employment_income",
+        "share_like_capital",
+        "share_like_capital_with_sale_expenses",
+        "share_like_capital_without_sale_expenses",
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
+        "state_pension_split_type",
         "targeted_childcare_entitlement",
+        "tenure_type",
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",
+        "uc_childcare_element",
         "uc_LCWRA_element",
+        "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
+        "universal_credit",
+        # Stored inputs the dataset build assigns. Their readers ask whether a
+        # dataset supplied them before they read them.
+        "pip_phase_in_draw",
+        "uc_new_claimant_health_element_draw",
+        "would_claim_student_loan",
+    }
+)
+
+# Stored inputs only a dataset or a user supplies: set_model_value refuses
+# them, so the model never stores its own value where the engine would read
+# one of these.
+REQUIRED_STORED_INPUTS = frozenset(
+    {
+        "pip_phase_in_draw",
+        "uc_new_claimant_health_element_draw",
+        "would_claim_student_loan",
     }
 )
 
@@ -112,15 +205,17 @@ def _check_registered(variable_name: str) -> None:
 
 
 def _visible_branch_names(simulation) -> List[str]:
-    """This branch, then the branches it was made from, then the default."""
+    """The branch names readable by Core's ``Holder.get_array``, in order."""
     names = []
     branch = simulation
+    if branch.branch_name == "default":
+        return ["default"]
     while branch is not None:
         names.append(branch.branch_name)
         branch = getattr(branch, "parent_branch", None)
     if "default" not in names:
         names.append("default")
-    return names
+    return list(dict.fromkeys(names))
 
 
 def drop_missing_supplied_inputs(simulation, variable_name: str) -> None:
@@ -142,9 +237,56 @@ def drop_missing_supplied_inputs(simulation, variable_name: str) -> None:
     )
 
 
+def _engine_read_storage(holder, period: Period, branch_name: str):
+    """The storage tier (memory or disk) the engine reads for ``period`` on
+    ``branch_name``, if it holds the input recorded there; otherwise None.
+
+    The engine reads memory before disk. That tier must hold a value the
+    engine did not calculate, the simulation must record the input
+    (``Simulation._user_input_keys``), and the holder's record of where the
+    input went (``Holder._user_input_storage``) must list the tier, as
+    ``policyengine_core.holders.helpers._is_input`` decides. A slot restored
+    with no such record uses its tier's mark instead. Unlike
+    ``_supplied_value_storage``, an input on disk under a value cached in
+    memory does not count: the engine reads the cache.
+    """
+    for storage_name, storage in (
+        ("memory", holder._memory_storage),
+        ("disk", holder._disk_storage),
+    ):
+        if storage is not None and storage.has(period, branch_name):
+            if _stored_as_input_in(holder, period, branch_name, storage_name):
+                return storage
+            return None
+    return None
+
+
+def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
+    """The value of the recorded input ``key`` if the engine reads it for its
+    period on this simulation's branch, and it is not the model's own value
+    (``set_model_value``); otherwise None.
+
+    ``stored_draws`` names a draw's source with this, so it counts only the
+    input a calculation reads (see the module docstring). ``supplied_input``
+    and the other general helpers count every recorded input that survives.
+    """
+    name, branch_name, period = key
+    if holder._branch_storing(period, simulation.branch_name) != branch_name:
+        return None
+    storage = _engine_read_storage(holder, period, branch_name)
+    if storage is None:
+        return None
+    value = storage.get(period, branch_name)
+    if value is None or _is_model_value(simulation, key, value):
+        return None
+    return value
+
+
 def supplied_input_periods(population, variable_name: str) -> List[Period]:
     """Periods for which ``variable_name`` was supplied as an input, on this
-    branch or one it was made from, earliest first."""
+    branch or one it was made from, and the supplied value is still stored,
+    earliest first. A period whose input a value carried over, calculated or
+    cached in its place has replaced is left out."""
     _check_registered(variable_name)
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
@@ -156,11 +298,10 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
             for name, branch_name, period in input_keys
             if name == variable_name
             and branch_name in branch_names
-            and holder._get_array_from_storage(period, branch_name) is not None
-            and not _is_model_value(
-                simulation,
-                (name, branch_name, period),
-                holder._get_array_from_storage(period, branch_name),
+            # Checked without reading the value, which may be on disk, unless
+            # the model stored a value for the period (set_model_value).
+            and _supplied_without_reading(
+                simulation, holder, (name, branch_name, period)
             )
         },
         key=lambda period: period.start,
@@ -170,14 +311,26 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
 def latest_supplied_input_period(
     population, variable_name: str, before: Period
 ) -> Optional[Period]:
-    """The latest period before ``before`` for which ``variable_name`` was
-    supplied as an input (see ``supplied_input_periods``), or None."""
+    """The latest period starting before ``before`` for which
+    ``variable_name`` was supplied as an input (see
+    ``supplied_input_periods``), or None. policyengine-core's carry-over
+    order picks the latest (``_latest_input_key``): a period of the
+    variable's own unit before one of another unit, then the one that starts
+    last, then the one that ends last, so two periods that start on the same
+    day never leave the choice to the order they were stored in."""
+    definition_period = population.simulation.tax_benefit_system.get_variable(
+        variable_name
+    ).definition_period
     earlier = [
         period
         for period in supplied_input_periods(population, variable_name)
         if period.start < before.start
     ]
-    return earlier[-1] if earlier else None
+    return max(
+        earlier,
+        key=lambda period: _latest_input_key(period, definition_period),
+        default=None,
+    )
 
 
 def supplied_by(population, variable_name: str, period: Period) -> bool:
@@ -206,33 +359,184 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     supplied there stays supplied, in this simulation and its clones and
     branches."""
     _check_registered(variable_name)
+    return _stored_as_input(population, variable_name, period)
+
+
+def _stored_as_input(population, variable_name: str, period: Period) -> bool:
+    """``stored_as_input``, for any variable."""
     simulation = population.simulation
     holder = population.get_holder(variable_name)
-    return any(
-        holder._is_input(period, branch_name)
+    branch_name = holder._branch_storing(period, simulation.branch_name)
+    return (
+        branch_name is not None
+        and holder._is_input(period, branch_name)
         and not _is_calculated_value(simulation, holder, branch_name, period)
-        for branch_name in _visible_branch_names(simulation)
     )
+
+
+def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
+    """Whether the exact value Core reads from storage is marked non-derived.
+
+    A model value that stands for a calculation (``record_model_value`` with
+    ``calculated=True``) counts as derived, as the calculated value would.
+    Use the storage keys directly through ``has`` and ``is_derived``. In particular,
+    a period reconstructed from a disk key can differ from the queried period
+    even when both resolve to the same slot.
+    """
+    for name in holder._readable_branches(branch_name):
+        for storage in (holder._memory_storage, holder._disk_storage):
+            if storage is not None and storage.has(period, name):
+                return not storage.is_derived(
+                    period, name
+                ) and not _is_calculated_value(holder.simulation, holder, name, period)
+    return False
+
+
+# Variable attributes that describe a variable without changing what Core
+# calculates for it.
+DESCRIPTIVE_ATTRIBUTES = frozenset(
+    {
+        "_explicit_attribute_names",
+        "baseline_variable",
+        "category",
+        "cerfa_field",
+        "documentation",
+        "hidden_input",
+        "index_in_module",
+        "label",
+        "metadata",
+        "module_name",
+        "reference",
+        "unit",
+    }
+)
+
+
+def _comparable(value):
+    """``value``, with an Enum class or member given by its name and members.
+    Core loads each variable file as a module of its own, so two systems, or
+    a system and an import of the file, hold different classes for the same
+    Enum."""
+    if isinstance(value, type) and issubclass(value, enum.Enum):
+        return (value.__name__, tuple((m.name, m.value) for m in value))
+    if isinstance(value, enum.Enum):
+        return (type(value).__name__, value.name, value.value)
+    return value
+
+
+def calculation_definition(variable, period: Period) -> dict:
+    """Every attribute Core calculates ``variable`` from for ``period``: all
+    but the descriptive ones, with the formula for the period, by its code,
+    in place of the formulas, the entity by its key, and Enums by their
+    members (``_comparable``)."""
+    definition = {
+        name: _comparable(value)
+        for name, value in vars(variable).items()
+        if name not in DESCRIPTIVE_ATTRIBUTES | {"entity", "formulas"}
+    }
+    formula = variable.get_formula(period)
+    definition["formula"] = None if formula is None else formula.__code__
+    definition["entity"] = variable.entity.key
+    return definition
+
+
+@cache
+def _model_variable(variable_class):
+    return variable_class()
+
+
+def redefines(population, variable_class, period: Period) -> bool:
+    """Whether the simulation's tax-benefit system defines the variable that
+    ``variable_class`` defines differently for ``period``. A reform can change
+    anything Core calculates it from: neutralize it, give it another formula
+    for the period or none, or change its default, its defined_for, what it
+    sums or its period."""
+    variable = population.simulation.tax_benefit_system.get_variable(
+        variable_class.__name__
+    )
+    return calculation_definition(variable, period) != calculation_definition(
+        _model_variable(variable_class), period
+    )
+
+
+def uses_outside_definition(population) -> bool:
+    """Whether any variable in the simulation's tax-benefit system comes from
+    a class defined outside the model's own code, as a structural reform's
+    does. Its formula can read any other variable, so a formula that relies on
+    what the model's own variables read has to allow for it. The model's
+    reforms and scenarios are its own code, and a neutralized variable keeps
+    its class and reads nothing."""
+    model = f"{Path(__file__).parents[1]}/"
+    tests = f"{model}tests/"
+    for variable in population.simulation.tax_benefit_system.variables.values():
+        module = sys.modules.get(type(variable).__module__)
+        source = getattr(module, "__file__", None) or ""
+        if not source.startswith(model) or source.startswith(tests):
+            return True
+    return False
+
+
+def replaces_definition(population, variable_class, period: Period) -> bool:
+    """Whether the simulation can give the variable that ``variable_class``
+    defines a value for ``period`` other than the one that definition
+    calculates: a reform redefines it (``redefines``), or a caller sets an
+    input for the period (``stored_as_input``), as a scenario does with its
+    own value (``set_model_value``). A cached formula result is not an input,
+    even in populations taken from another simulation or in their clones and
+    branches."""
+    if redefines(population, variable_class, period):
+        return True
+    return stored_as_input(population, variable_class.__name__, period)
 
 
 def supplied_input(
     population, variable_name: str, period: Period
 ) -> Optional[np.ndarray]:
     """The value of ``variable_name`` for ``period`` if it was supplied as an
-    input, on this branch or the nearest one it was made from; otherwise
-    None. A value the engine carried over from an earlier period, or cached
-    after a calculation, is not an input."""
+    input, on this branch or the nearest one it was made from, and is still
+    stored; otherwise None. A value the engine carried over from an earlier
+    period, or cached after a calculation, is not an input, including one
+    cached over the input."""
     _check_registered(variable_name)
+    return _supplied_value(population, variable_name, period)
+
+
+def is_supplied_input(population, variable_name: str, period: Period, value) -> bool:
+    """Whether ``value``, which the engine returned for ``variable_name`` and
+    ``period``, is the input supplied for that period (from a situation, a
+    dataset or ``Simulation.set_input``), on this branch or the nearest one it
+    was made from.
+
+    It is not where the engine worked the value out: from a formula, or by
+    carrying over or uprating another period's input. Nor is a value the model
+    stored itself (``set_model_value``), or the default a neutralized variable
+    reads as. With no record of inputs (policyengine-core's legacy mode), no
+    value counts as supplied.
+
+    This answers for any variable (see the module docstring). A caller that
+    walks variables named by parameters, which a reform can change, cannot
+    list them in ``SUPPLIED_INPUT_VARIABLES``."""
+    variable = population.simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized:
+        return False
+    supplied = _supplied_value(population, variable_name, period)
+    return supplied is not None and np.array_equal(supplied, value)
+
+
+def _supplied_value(population, variable_name: str, period: Period):
+    """``supplied_input``, for any variable."""
     simulation = population.simulation
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
     holder = population.get_holder(variable_name)
     for branch_name in _visible_branch_names(simulation):
         if (variable_name, branch_name, period) in input_keys:
             # Read the stored input itself: Holder.get_array would fall back
-            # to other branches' values, including cached calculations.
-            # A record can outlive its stored array (see above); a missing
-            # stored array must be ignored even if its key remains.
-            value = holder._get_array_from_storage(period, branch_name)
+            # to other branches' values, including cached calculations, and
+            # reads memory before disk whatever each holds. A record can
+            # outlive its input (see above); then look on the branch this one
+            # was made from, as policyengine-core's
+            # Simulation._get_recorded_input_array does.
+            value = stored_supplied_value(holder, period, branch_name)
             if value is not None:
                 # A value the model stored itself (set_model_value) is not
                 # supplied, though the engine keeps it like an input.
@@ -249,6 +553,69 @@ def supplied_input(
                     return holder.default_array()
                 return value
     return None
+
+
+def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
+    """Every value ``simulation`` was given as an input and still stores, on
+    its own branch, with its variable and the period it is stored for.
+
+    Ordered by variable and period, so that the same simulation always gives
+    the same list.
+    """
+    input_keys = getattr(simulation, "_user_input_keys", None) or ()
+    arrays = []
+    for variable_name, branch_name, period in input_keys:
+        if branch_name != simulation.branch_name:
+            continue
+        value = stored_supplied_value(
+            simulation.get_holder(variable_name), period, branch_name
+        )
+        if value is not None:
+            arrays.append((variable_name, period, value))
+    return sorted(arrays, key=lambda item: (item[0], item[1].start, str(item[1])))
+
+
+def stored_supplied_value(holder, period: Period, branch_name: str):
+    """The supplied value ``holder`` still stores for ``period``, or None.
+
+    A record can outlive its stored value (see above), and a value calculated
+    later can take its place in one tier while the input survives in the
+    other. So read only a tier in which ``Holder._stores_user_input`` finds
+    the input: one that the holder records the input in (either tier when it
+    records none) and that holds a value it did not calculate, memory first.
+    Reading memory before disk regardless could return a value cached over an
+    input stored on disk.
+    """
+    storage = _supplied_value_storage(holder, period, branch_name)
+    return None if storage is None else storage.get(period, branch_name)
+
+
+def _supplied_value_storage(holder, period: Period, branch_name: str):
+    """The storage (memory or disk) from which ``stored_supplied_value``
+    reads, or None if the supplied value is gone."""
+    for location, storage in (
+        ("memory", holder._memory_storage),
+        ("disk", holder._disk_storage),
+    ):
+        if storage is not None and holder._stores_user_input(
+            period, branch_name, location
+        ):
+            return storage
+    return None
+
+
+def _supplied_without_reading(simulation, holder, key) -> bool:
+    """Whether ``supplied_input`` finds a supplied value for ``key`` on its
+    own branch. Reads the value only if the model stored one for the period
+    (``set_model_value``), to tell the two apart."""
+    _, branch_name, period = key
+    storage = _supplied_value_storage(holder, period, branch_name)
+    if storage is None:
+        return False
+    model_values = getattr(simulation, "_model_values", None) or {}
+    if key not in model_values:
+        return True
+    return not _is_model_value(simulation, key, storage.get(period, branch_name))
 
 
 def same_array(a, b) -> bool:
@@ -301,11 +668,10 @@ def record_model_value(
     for the value it stores. With ``calculated``, record it as a value that
     stands for a calculation (``CalculatedValue``), which ``stored_as_input``
     does not count as an input. Records nothing if the holder stores no
-    value there.
+    value there. This works for any variable, as ``set_model_value`` does.
 
     The record lasts only while the value is the one stored, as for
     ``set_model_value``."""
-    _check_registered(variable_name)
     period = periods.period(period)
     holder = simulation.get_holder(variable_name)
     stored = holder._get_array_from_storage(period, branch_name)
@@ -319,6 +685,15 @@ def record_model_value(
     if calculated:
         value = value.view(CalculatedValue)
     model_values[(variable_name, branch_name, period)] = value
+
+
+def is_model_value(simulation, variable_name: str, period: Period, value) -> bool:
+    """Whether ``value``, stored for ``variable_name`` and ``period`` on this
+    simulation's branch, is the model's own value (``set_model_value``)
+    rather than a supplied one."""
+    return _is_model_value(
+        simulation, (variable_name, simulation.branch_name, period), value
+    )
 
 
 def set_model_value(simulation, variable_name: str, period, value) -> None:
@@ -336,11 +711,19 @@ def set_model_value(simulation, variable_name: str, period, value) -> None:
     do not hold it (see ``forget_replaced_model_values``,
     ``drop_missing_model_values`` and ``keep_population_records``). If the
     value was supplied before (a scenario adjusting a user's entry), the new
-    value stays supplied."""
-    _check_registered(variable_name)
+    value stays supplied.
+
+    This can hold a calculation for any variable except those in
+    ``REQUIRED_STORED_INPUTS``, which only a dataset or a user supplies."""
+    if variable_name in REQUIRED_STORED_INPUTS:
+        raise ValueError(
+            f"{variable_name} holds only values a dataset or a user supplies, "
+            "so set_model_value refuses it. Store a supplied value with "
+            "Simulation.set_input."
+        )
     period = periods.period(period)
     population = simulation.get_variable_population(variable_name)
-    already_supplied = supplied_input(population, variable_name, period) is not None
+    already_supplied = _supplied_value(population, variable_name, period) is not None
     simulation.set_input(variable_name, period, value)
     if already_supplied:
         return
