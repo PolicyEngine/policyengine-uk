@@ -28,7 +28,7 @@ dependencies = [
     # (policyengine_uk/tests/code_health/test_core_version_gate.py). 3.49.19 to
     # 3.49.21 drop true-or-false inputs on a family or household given without
     # members; 3.49.22 and later keep them (PolicyEngine/policyengine-core#829).
-    "policyengine-core>=3.49.38",
+    "policyengine-core>=3.49.46",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",
