@@ -871,3 +871,47 @@ the enum names above. Supported H5 files, copies, input frames and household ext
 retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
+
+## Comparing Council Tax Reduction sources
+
+The final `council_tax_benefit` award can use the simulated scheme, a reported
+reduction, or zero when another claim in the household is simulated. Inspect
+that choice per benefit unit with:
+
+```python
+from policyengine_uk.utils.council_tax_benefit_sources import (
+    council_tax_benefit_sources,
+    compare_council_tax_benefit_sources,
+)
+
+sources = council_tax_benefit_sources(simulation, 2026)
+comparison = compare_council_tax_benefit_sources(reform.baseline, reform, 2026)
+```
+
+The first frame contains `source` and the actual final `amount`, indexed by
+benefit-unit identifier. `SIMULATED` means a claimant uses its simulated scheme;
+`REPORTED` includes a claimant's report after any joint-liability cap, and a
+non-claimant's report where no household claim is simulated. `SUPPRESSED` means
+a non-claimant gets zero because a household claim is simulated. These labels
+describe the selected branch even when an amount is zero.
+
+The comparison contains `baseline_source`, `reform_source`, `source_changed`,
+`baseline_amount` and `reform_amount`. It flags equal-amount source switches;
+a cash change alone does not set the flag. Supply both simulations explicitly:
+the single-simulation helper makes no claim about a change. The two populations
+must have unique, identically ordered person, benefit-unit and household
+identifiers, memberships and roles. The helpers return detached frames and
+recompute the diagnostic on each call.
+
+These diagnostics support one calendar year and the standard final award
+formula, including Scottish selection and parameter reforms. They reject
+neutralized or replaced final formulas and any visible stored final-award input
+or override, including an earlier or future year's input and a readable parent
+branch's input. This includes reforms that disable simulated benefits by setting
+the final award directly. Ordinary `council_tax_benefit_reported` person inputs
+remain supported; dataset loaders preserve that column name. A dataset that
+instead supplies `council_tax_benefit` supplies an override and is rejected.
+
+The diagnostic identifies a computational source switch. It does not change
+the award, anchor a reform to reported cash, or establish that a cash difference
+is a policy effect.
