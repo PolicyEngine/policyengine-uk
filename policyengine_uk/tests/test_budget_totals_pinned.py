@@ -3,7 +3,11 @@
 household_tax and household_benefits read their terms from programs.yaml.
 EXPECTED holds the three totals for thirteen hand-built households in four
 years under four reforms, computed with the lists that the formula modules
-held as literals at commit 46a60678ff52d829253572393abdcc6a03ceb6a7. The
+held as literals at commit 46a60678ff52d829253572393abdcc6a03ceb6a7.
+
+For 2023, the 2% additional Class 1 rate reduces tax and increases net
+income by 1.25% of earnings over £50,270 for both high earners under
+every reform (Health and Social Care Levy (Repeal) Act 2022 s.2). The
 baseline and uprating totals for scottish_lone_parent instead include what
 Scotland's working-age Council Tax Reduction route pays (SSI 2021/249 regs 13,
 35, 42 and 57). In 2026 it pays £1,100 less 20% of £666.48, the income of
@@ -234,9 +238,9 @@ EXPECTED = {
     ),
     ("baseline", 2023, "northern_ireland_owner"): (8490.705078125, 600.0, 45109.296875),
     ("baseline", 2023, "high_earner_south_east"): (
-        71726.2265625,
+        70354.6015625,
         2275.800048828125,
-        90549.5703125,
+        91921.1953125,
     ),
     ("baseline", 2023, "unemployed_contributory_jsa"): (1459.0, 3201.0, 1742.0),
     ("baseline", 2023, "esa_and_reported_benefits"): (1359.0, 8701.0, 19342.0),
@@ -256,9 +260,9 @@ EXPECTED = {
         41116.39453125,
     ),
     ("baseline", 2023, "london_high_value_owner"): (
-        79902.2265625,
+        78280.6015625,
         201.0,
-        100298.7734375,
+        101920.3984375,
     ),
     ("baseline", 2025, "single_renter_london"): (5154.9033203125, 0.0, 19845.09765625),
     ("baseline", 2025, "couple_two_children_uc"): (
@@ -414,9 +418,9 @@ EXPECTED = {
         45109.296875,
     ),
     ("abolish_council_tax", 2023, "high_earner_south_east"): (
-        68526.2265625,
+        67154.6015625,
         2275.800048828125,
-        93749.5703125,
+        95121.1953125,
     ),
     ("abolish_council_tax", 2023, "unemployed_contributory_jsa"): (
         159.0,
@@ -444,9 +448,9 @@ EXPECTED = {
         43116.39453125,
     ),
     ("abolish_council_tax", 2023, "london_high_value_owner"): (
-        76102.2265625,
+        74480.6015625,
         201.0,
-        104098.7734375,
+        105720.3984375,
     ),
     ("abolish_council_tax", 2025, "single_renter_london"): (
         3654.903076171875,
@@ -658,9 +662,9 @@ EXPECTED = {
     ),
     ("uprating", 2023, "northern_ireland_owner"): (8490.705078125, 690.0, 45199.296875),
     ("uprating", 2023, "high_earner_south_east"): (
-        71726.2265625,
+        70354.6015625,
         2617.170166015625,
-        90890.9453125,
+        92262.5703125,
     ),
     ("uprating", 2023, "unemployed_contributory_jsa"): (
         1459.0,
@@ -688,9 +692,9 @@ EXPECTED = {
         41896.54296875,
     ),
     ("uprating", 2023, "london_high_value_owner"): (
-        79902.2265625,
+        78280.6015625,
         231.14999389648438,
-        100328.9296875,
+        101950.5546875,
     ),
     ("uprating", 2025, "single_renter_london"): (5154.9033203125, 0.0, 19845.09765625),
     ("uprating", 2025, "couple_two_children_uc"): (
@@ -854,9 +858,9 @@ EXPECTED = {
         49293.296875,
     ),
     ("abolish_uprating_basic_income", 2023, "high_earner_south_east"): (
-        68526.2265625,
+        67154.6015625,
         8606.83203125,
-        100080.6015625,
+        101452.2265625,
     ),
     ("abolish_uprating_basic_income", 2023, "unemployed_contributory_jsa"): (
         159.0,
@@ -884,9 +888,9 @@ EXPECTED = {
         47029.43359375,
     ),
     ("abolish_uprating_basic_income", 2023, "london_high_value_owner"): (
-        76102.2265625,
+        74480.6015625,
         2289.0400390625,
-        106186.8203125,
+        107808.4453125,
     ),
     ("abolish_uprating_basic_income", 2025, "single_renter_london"): (
         3654.903076171875,

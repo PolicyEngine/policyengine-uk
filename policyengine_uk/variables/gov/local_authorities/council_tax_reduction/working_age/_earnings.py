@@ -1,7 +1,16 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.uc_income_tax import earnings_tax_reductions
+from policyengine_uk.utils.uc_income_tax import (
+    earnings_tax_reductions,
+    uc_payroll_report,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    PRE_CHARGE_TAX,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_kingston_upon_thames_working_age,
+    is_merton_working_age,
+    is_newham_working_age,
     is_wales_scheme,
 )
 
@@ -17,9 +26,30 @@ STATUTORY_PAY = [
 NOT_COUNTED_TAXABLE_UNEARNED = ["scottish_carer_supplement"]
 
 
-def _self_employed_net_profit(person, period, parameters):
+def london_disregard_schemes(benunit, period, parameters):
+    """The same Schedule 7 must govern the earnings cap and the disregard."""
+    p = parameters(period).gov.local_authorities
+    merton, newham, kingston = (
+        council.council_tax_reduction.working_age.earnings_disregard
+        for council in (p.merton, p.newham, p.kingston_upon_thames)
+    )
+    area = benunit.household("local_authority", period)
+    country = benunit.household("country", period)
+    pensioner = benunit("council_tax_reduction_pensioner", period)
+    masks = (
+        is_merton_working_age(area, country, pensioner) & merton.in_effect,
+        is_newham_working_age(area, country, pensioner) & newham.in_effect,
+        is_kingston_upon_thames_working_age(area, country, pensioner)
+        & kingston.in_effect,
+    )
+    return masks, (merton, newham, kingston)
+
+
+def _self_employed_net_profit(person, period, parameters, london):
     """Net profit of a self-employed earner without Universal Credit, before
-    the pension deduction.
+    the pension deduction. London paragraph 62 allows the same personal
+    reliefs and contributions as Pension Credit. The devolved schemes use
+    the calculation below.
 
     The profit less an amount for income tax and contributions that the
     schemes prescribe, not the tax actually paid (SSI 2012/303 regs 37(3)(b)
@@ -70,7 +100,14 @@ def _self_employed_net_profit(person, period, parameters):
         * class_2.flat_rate
         * class_2_contribution_weeks(period.start.year)
     )
-    return max_(0, profit - notional_tax - notional_class_4 - notional_class_2)
+    # ITA 2007 Part 3 Chapters 2, 3 and 3A, including the blind person's
+    # allowance and marriage reliefs, as in pension-age CTR.
+    net = where(
+        london,
+        profit - person("pension_credit_self_employment_deductions", period),
+        profit - notional_tax - notional_class_4 - notional_class_2,
+    )
+    return max_(0, net)
 
 
 def _pay_and_miscellaneous_tax(person, period):
@@ -117,16 +154,17 @@ def working_age_earnings(person, period, parameters):
       tax and National Insurance paid in respect of them and relievable
       pension contributions, with no minimum income floor. Miscellaneous
       income, which the Universal Credit model counts as earnings, is
-      unearned income here (reg 57(1)(o)), so it comes out, net of its share
-      of the tax.
+      unearned income here (reg 57(1)(o)), so it comes out net of any tax
+      Universal Credit deducted on it.
     Without Universal Credit:
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
       the employment (SSI 2021/249 reg 50(3)(a); WSI 2013/3029 Sch 6 para
-      15(3)(a)). The tax is the model's Universal Credit split of the person's
-      income tax (earnings taken as the lowest slice of non-savings income),
-      less the part on any trade, shared pro rata with miscellaneous income
-      (_pay_and_miscellaneous_tax); Class 1 comes off in full;
+      15(3)(a)). Scotland and Wales use the Universal Credit tax on earnings
+      less the tax on any trade, shared pro rata with miscellaneous income
+      (_pay_and_miscellaneous_tax). For paragraph 52(3) in Merton, Newham
+      and Kingston the model uses the extra tax the pay adds to the
+      person's income tax, as in the income assessment.
     - self-employed earnings are the net profit with the prescribed notional
       tax and contributions (_self_employed_net_profit);
     - one half of pension contributions comes off
@@ -141,6 +179,10 @@ def working_age_earnings(person, period, parameters):
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    # A qualifying payroll report replaces the whole non-trade estimate.
+    # UC then deducted tax on pay alone, even if a reform excluded other income.
+    _, use_report = uc_payroll_report(person, period, parameters)
+    miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
         person("uc_individual_earned_income_before_mif", period)
@@ -148,8 +190,18 @@ def working_age_earnings(person, period, parameters):
     )
 
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    masks, _ = london_disregard_schemes(person.benunit, period, parameters)
+    london = np.logical_or.reduce(masks)
+    # Paragraph 52(3). The legacy means test attributes to pay the tax
+    # that would fall away without it. Leave tax on other income in place.
+    if london.any():
+        extra_tax = person(PRE_CHARGE_TAX, period) - person(
+            "pension_credit_income_tax_without_employment_income", period
+        )
+        pay_tax = where(london, max_(0, extra_tax), pay_tax)
+        class_1 = where(london, person("ni_class_1_employee", period), class_1)
     employed = max_(0, pay - pay_tax - class_1)
-    self_employed = _self_employed_net_profit(person, period, parameters)
+    self_employed = _self_employed_net_profit(person, period, parameters, london)
     pension_rate = person.benunit(
         "council_tax_reduction_pension_contribution_deduction_rate", period
     )

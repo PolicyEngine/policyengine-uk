@@ -24,7 +24,10 @@ class household_energy_payment(Variable):
         "discretionary funds and Northern Ireland's Home Heating Oil Support "
         "Scheme (no heating-fuel input). The optional Scottish reform sets its "
         "own amount and maximum Council Tax band, and can also pay Scottish "
-        "households that receive Council Tax Reduction in any band."
+        "households that receive Council Tax Reduction in any band. A reform "
+        "that abolishes council tax leaves the payment as it is under current "
+        "law, by either route. That is a modelling choice: neither scheme says "
+        "what would happen."
     )
     entity = Household
     definition_period = YEAR
@@ -49,11 +52,10 @@ class household_energy_payment(Variable):
             country_str, list(p.council_tax_reduction_countries)
         )
         eligible = in_country & in_band
-        if not gov.contrib.abolish_council_tax:
-            needs_reduction_check = pays_reduction_recipients & ~in_band
-            if p.amount and np.any(needs_reduction_check):
-                receives_reduction = household("council_tax_reduction", period) > 0
-                eligible |= needs_reduction_check & receives_reduction
+        needs_reduction_check = pays_reduction_recipients & ~in_band
+        if p.amount and np.any(needs_reduction_check):
+            receives_reduction = household("council_tax_reduction", period) > 0
+            eligible |= needs_reduction_check & receives_reduction
         payment = eligible * p.amount
 
         scotland = gov.contrib.scotland.household_energy_payment

@@ -32,23 +32,20 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 from policyengine_core.periods import Period, period as period_
-from policyengine_core.tracers import SimpleTracer
 
-try:
-    # How ``get_branch`` makes a clone that shares the cached arrays instead
-    # of copying them (policyengine-core 3.32.27 and later). See
-    # ``_copy_sharing_arrays``.
-    from policyengine_core.simulations.simulation import (
-        _BranchClone,
-        _branch_clone,
-    )
-except ImportError:  # pragma: no cover - a core without shared clones
-    _BranchClone = _branch_clone = None
+# How ``get_branch`` makes a clone that shares the cached arrays instead of
+# copying them. See ``_copy_sharing_arrays``.
+from policyengine_core.simulations.simulation import (
+    _BranchClone,
+    _branch_clone,
+)
+from policyengine_core.tracers import SimpleTracer
 
 from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
+from policyengine_uk.data.entity_contract import align_years
 from policyengine_uk.utils.supplied_inputs import (
     is_model_value,
     set_model_value,
@@ -217,10 +214,11 @@ def _subsample_single_year_dataset(
     benunit_household = person.groupby("person_benunit_id")[
         "person_household_id"
     ].first()
+    person_counts = draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)
         for table, table_counts in (
-            (person, draws_of(person["person_household_id"])),
+            (person, person_counts),
             (
                 benunit,
                 draws_of(benunit_household.reindex(benunit["benunit_id"].values)),
@@ -240,6 +238,9 @@ def _subsample_single_year_dataset(
         savings_income_projection=dataset.savings_income_projection,
     )
     subsample._enum_columns = dict(dataset._enum_columns)
+    subsample._split_excluded = dataset._split_excluded
+    if dataset._split_paired_rows is not None:
+        subsample._split_paired_rows = dataset._split_paired_rows[person_counts > 0]
     return subsample
 
 
@@ -256,8 +257,15 @@ def subsample_dataset(
         household_ids: The identifier of each household that could be drawn.
         counts: The number of times each of those households was drawn.
         quantize_weights: As for ``Simulation.subsample``.
+
+    Raises:
+        UKDatasetContractError: If a year of a multi-year dataset breaks the
+            identity contract of ``policyengine_uk.data.entity_contract``.
     """
     if isinstance(dataset, UKMultiYearDataset):
+        # Every year keeps the same households, so every year must hold the
+        # same ones; the sample keeps the first year's row order.
+        dataset = align_years(dataset)
         subsample = UKMultiYearDataset(
             datasets=[
                 _subsample_single_year_dataset(
@@ -434,11 +442,8 @@ def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":
     at once, so for a full-size baseline that doubles its memory for nothing.
     Announce the clone as ``get_branch`` does: the copy then reads views of
     the arrays and copies one only if it reads it, which it never does. The
-    simulation is not changed; with a core that cannot share, the arrays are
-    copied.
+    simulation is not changed.
     """
-    if _branch_clone is None:  # pragma: no cover - a core without shared clones
-        return simulation.clone(debug=simulation.debug, trace=simulation.trace)
     request = _BranchClone(simulation)
     token = _branch_clone.set(request)
     try:

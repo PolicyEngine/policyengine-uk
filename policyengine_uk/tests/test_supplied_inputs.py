@@ -23,10 +23,9 @@ made from and on the default branch, in memory or on disk:
    ``supplied_input_periods`` lists the period, and the list is sorted
    earliest first.
 3. Differential: for every recorded input, the helpers count it as supplied
-   exactly when policyengine-core's ``Holder._stores_user_input`` does. On
-   policyengine-core 3.33.1 and later, ``supplied_input`` returns what
-   ``Simulation._get_recorded_input_array`` returns, and from 3.33.2
-   ``supplied_input_periods`` lists the periods
+   exactly when policyengine-core's ``Holder._stores_user_input`` does,
+   ``supplied_input`` returns what ``Simulation._get_recorded_input_array``
+   returns, and ``supplied_input_periods`` lists the periods
    ``Simulation._get_set_input_periods`` does.
 4. Calculation: calculating, on the default branch and on a branch, leaves
    every supplied value of every variable in ``SUPPLIED_INPUT_VARIABLES``
@@ -76,6 +75,7 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
+    calculation_definition,
     _counted_input,
     _is_model_value,
     _visible_branch_names,
@@ -121,7 +121,7 @@ def read(population, variable, year):
 
 
 def recorded_input_array(simulation, variable, year):
-    """policyengine-core's own reading of the supplied value, from 3.33.1."""
+    """policyengine-core's own reading of the supplied value."""
     value = simulation._get_recorded_input_array(variable, period_(year))
     return None if value is None else np.asarray(value).tolist()
 
@@ -164,8 +164,7 @@ def test_a_value_cached_over_an_input_is_not_supplied(variable):
     assert supplied_input(population, variable, period) is None
     assert supplied_input_periods(population, variable) == []
     assert not holder._stores_user_input(period, "default")
-    if hasattr(sim, "_get_recorded_input_array"):
-        assert sim._get_recorded_input_array(variable, period) is None
+    assert sim._get_recorded_input_array(variable, period) is None
 
 
 def test_other_years_inputs_are_still_supplied():
@@ -200,8 +199,7 @@ def test_an_input_on_disk_under_a_value_cached_in_memory_is_supplied(tmp_path):
     assert read(population, "trading_loss", 2025) == [100.0]
     assert supplied_input_periods(population, "trading_loss") == [period_(2025)]
     assert holder._stores_user_input(period_(2025), "default")
-    if hasattr(sim, "_get_recorded_input_array"):
-        assert recorded_input_array(sim, "trading_loss", 2025) == [100.0]
+    assert recorded_input_array(sim, "trading_loss", 2025) == [100.0]
 
 
 def test_a_value_cached_over_an_input_on_disk_is_not_supplied(tmp_path):
@@ -257,8 +255,7 @@ def test_the_nearest_branch_still_storing_an_input_is_read():
     # policyengine-core reads it.
     assert read(population, "trading_loss", 2025) == [100.0]
     assert supplied_input_periods(population, "trading_loss") == [period_(2025)]
-    if hasattr(branch, "_get_recorded_input_array"):
-        assert recorded_input_array(branch, "trading_loss", 2025) == [100.0]
+    assert recorded_input_array(branch, "trading_loss", 2025) == [100.0]
 
     holder.put_in_cache(np.array([998.0]), period_(2025), "default")
     assert read(population, "trading_loss", 2025) is None
@@ -312,6 +309,10 @@ def assert_supplied(sim, expected):
         assert sim.get_holder(variable)._stores_user_input(period, branch_name)
 
 
+# This person reports no State Pension, so both monetary parts are zero.
+STATE_PENSION_SPLIT = {"state_pension_flat_share", "state_pension_addon_weekly_base"}
+
+
 def test_calculating_leaves_every_supplied_value_supplied():
     situation = {
         "self_employment_income": {year: 30_000 for year in range(2024, 2028)},
@@ -331,7 +332,9 @@ def test_calculating_leaves_every_supplied_value_supplied():
             if variable in situation:
                 continue
             period = stored_period(sim, variable, year)
-            value = value_of_type(sim, variable, number + year)
+            value = value_of_type(
+                sim, variable, 0 if variable in STATE_PENSION_SPLIT else number + year
+            )
             sim.set_input(variable, period, value)
             expected[variable, period] = value.tolist()
     branch = sim.get_branch("reform")
@@ -482,13 +485,11 @@ def test_only_inputs_still_stored_are_supplied(tmp_path_factory, steps):
             assert read(population, "trading_loss", year) == expected, (year, stored)
             if expected is not None:
                 supplied_years.append(year)
-            if hasattr(child, "_get_recorded_input_array"):
-                assert recorded_input_array(child, "trading_loss", year) == expected
+            assert recorded_input_array(child, "trading_loss", year) == expected
         # Invariant 2.
         periods = supplied_input_periods(population, "trading_loss")
         assert periods == [period_(year) for year in supplied_years]
-        if hasattr(child, "_get_set_input_periods"):
-            assert set(child._get_set_input_periods("trading_loss")) == set(periods)
+        assert set(child._get_set_input_periods("trading_loss")) == set(periods)
         # Invariant 3, for every recorded input of the variable.
         for variable, branch_name, period in child._user_input_keys:
             if variable == "trading_loss":
@@ -707,3 +708,25 @@ def test_a_neutralised_input_is_counted_but_reads_as_its_default():
         assert as_list(_counted_input(simulation, holder, key)) == [100.0]
         assert holder.get_array(period_(2025), simulation.branch_name).tolist() == [0.0]
         assert read(holder.population, "trading_loss", 2025) == [0.0]
+
+
+def test_two_systems_define_every_variable_alike():
+    """Core loads each variable file as a module of its own, so a second
+    system holds its own classes, Enums included. Every variable's
+    calculation definition is still the same in both, so ``redefines``
+    finds no reform where there is none."""
+    from policyengine_core.periods import period
+
+    from policyengine_uk.tax_benefit_system import CountryTaxBenefitSystem
+    from policyengine_uk.system import system
+
+    other = CountryTaxBenefitSystem()
+    assert set(other.variables) == set(system.variables)
+    for year in (2016, 2024, 2030):
+        for name, variable in system.variables.items():
+            assert calculation_definition(
+                variable, period(year)
+            ) == calculation_definition(other.variables[name], period(year)), (
+                name,
+                year,
+            )

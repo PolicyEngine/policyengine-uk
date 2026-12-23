@@ -1,0 +1,13 @@
+description: Maximum complete payable benefit weeks of contributory Jobseeker's Allowance
+  for one assessed National Insurance contribution-year pair.
+metadata:
+  economy: false
+  label: Maximum whole payable weeks for one contributory Jobseeker's Allowance entitlement pair
+  reference:
+    - title: Jobseekers Act 1995, section 5 (182 days for the same contribution years)
+      href: https://www.legislation.gov.uk/ukpga/1995/18/section/5
+  unit: week
+values:
+  # 182 days is 26 complete benefit weeks, not an annual entitlement reset.
+  # Start alongside the existing contributory JSA parameter series.
+  2015-04-01: 26
