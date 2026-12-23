@@ -22,6 +22,9 @@ values:
   - pension_credit_war_pension_income
   - state_pension
   - private_pension_income
+  # Reg 15(5)(f) includes royalties. The formula handles Part II receipts
+  # separately. Reg 9 leaves this income in qualifying income for Savings Credit.
+  - legacy_benefits_miscellaneous_income
   # DWP disregards ordinary property rent under Schedule IV para. 18 and
   # deems income from the property's value. The income formula adds reported
   # Part II capital income outside this list. DWP counts rent for part of the

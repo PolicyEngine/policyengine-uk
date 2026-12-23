@@ -1,6 +1,37 @@
 from policyengine_uk.model_api import *
 
 
+def ordinary_residential_sdlt(price, residential):
+    """Charge ordinary rates on the whole price, or on slices of it."""
+    scale = residential.purchase.main.subsequent
+    if not residential.purchase_charged_on_whole_price:
+        return scale.calc(price)
+    # The upper limit belongs to the lower band: s. 55 used "not more than",
+    # so a price must strictly exceed a threshold.
+    thresholds = np.array(scale.thresholds, dtype=float)
+    rates = np.array(scale.rates, dtype=float)
+    exceeds = np.asarray(price, dtype=float)[:, None] > thresholds[None, :]
+    band = exceeds.sum(axis=1) - 1
+    whole_price_rate = where(band >= 0, rates[max_(band, 0)], 0)
+    return whole_price_rate * price
+
+
+def main_residence_sdlt(price, first_home, residential):
+    """Apply the main-home schedule, retaining pence at the relief limit."""
+    if not residential.purchase_in_effect:
+        return np.zeros_like(price)
+    ordinary_tax = ordinary_residential_sdlt(price, residential)
+    first = residential.purchase.main.first
+    # The relief has no rate schedule before 22 November 2017.
+    if first.max <= 0:
+        return ordinary_tax
+    return where(
+        first_home & (price <= first.max),
+        first.rate.calc(price),
+        ordinary_tax,
+    )
+
+
 class sdlt_on_residential_property_transactions(Variable):
     label = "Stamp Duty on residential property"
     documentation = (
@@ -19,37 +50,15 @@ class sdlt_on_residential_property_transactions(Variable):
 
     def formula(household, period, parameters):
         residential = parameters(period).gov.hmrc.stamp_duty.residential
+        # The additional-dwelling parameters start after January 2003.
         if not residential.purchase_in_effect:
             return household.empty_array()
 
-        scale = residential.purchase.main.subsequent
-
-        def main_rates_tax(price):
-            if not residential.purchase_charged_on_whole_price:
-                return scale.calc(price)
-            # The upper limit belongs to the lower band: s. 55 used
-            # "not more than", so a price must strictly exceed a threshold.
-            thresholds = np.array(scale.thresholds, dtype=float)
-            rates = np.array(scale.rates, dtype=float)
-            exceeds = np.asarray(price, dtype=float)[:, None] > thresholds[None, :]
-            band = exceeds.sum(axis=1) - 1
-            whole_rate = where(band >= 0, rates[max_(band, 0)], 0)
-            return whole_rate * price
-
-        # Tax on main-home purchases
-        price_limit = residential.purchase.main.first.max
-        price = household("main_residential_property_purchased", period)
-        main_residential_purchase_tax = main_rates_tax(price)
-        # The relief's rate schedule is unavailable before its introduction.
-        if price_limit > 0:
-            residential_purchase_qualifies_as_first_buy = household(
-                "main_residential_property_purchased_is_first_home", period
-            ) & (price <= price_limit)
-            main_residential_purchase_tax = where(
-                residential_purchase_qualifies_as_first_buy,
-                residential.purchase.main.first.rate.calc(price),
-                main_residential_purchase_tax,
-            )
+        main_residential_purchase_tax = main_residence_sdlt(
+            household("main_residential_property_purchased", period),
+            household("main_residential_property_purchased_is_first_home", period),
+            residential,
+        )
         # Tax on second-home purchases: the higher rates for additional
         # dwellings once they apply, and the main rates before then.
         additional = residential.purchase.additional
@@ -60,5 +69,7 @@ class sdlt_on_residential_property_transactions(Variable):
             chargeable = where(second_home_price < additional.min, 0, second_home_price)
             additional_residential_purchase_tax = additional.rate.calc(chargeable)
         else:
-            additional_residential_purchase_tax = main_rates_tax(second_home_price)
+            additional_residential_purchase_tax = ordinary_residential_sdlt(
+                second_home_price, residential
+            )
         return main_residential_purchase_tax + additional_residential_purchase_tax

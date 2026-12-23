@@ -94,6 +94,8 @@ SALE_EXPENSE_ASSETS = {
     "owned_land",
     "other_residential_property_value",
     "non_residential_property_value",
+    "overseas_property_value",
+    "other_property_value",
     "share_like_capital_with_sale_expenses",
 }
 LEGAL_RATE = 0.1
@@ -104,6 +106,8 @@ ASSETS = [
     "corporate_wealth",
     "other_residential_property_value",
     "non_residential_property_value",
+    "overseas_property_value",
+    "other_property_value",
 ]
 # Ordinary savings and a cash ISA are both deposit balances, counted in full.
 CASH_ASSETS = ("savings", "cash_isa")
@@ -290,10 +294,13 @@ def expected_capital(unit, node, variable=None):
         for source in [
             "other_residential_property_value",
             "non_residential_property_value",
+            "overseas_property_value",
+            "other_property_value",
         ]:
             total += max(
                 0.0,
-                asset(unit, source) * (1 - LEGAL_RATE) - unit["debts"][DEBTS[source]],
+                asset(unit, source) * (1 - LEGAL_RATE)
+                - unit["debts"].get(DEBTS.get(source), 0.0),
             )
     for source in node.sources:
         value = asset(unit, source)
