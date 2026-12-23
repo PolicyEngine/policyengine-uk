@@ -11,7 +11,9 @@ The dated ordinary schedule includes the £175,000 nil-rate threshold from
 3 September 2008 through 31 December 2009, the 5% band above £1 million
 from 6 April 2011, and the 7% band above £2 million from 22 March 2012.
 Main and additional purchases use the same ordinary rates before the
-additional-dwelling higher rates begin on 1 April 2016.
+additional-dwelling higher rates begin on 1 April 2016. The charges on an
+assumed purchase of the main residence, `main_residence_sdlt_if_first_purchase`
+and `main_residence_sdlt_if_other_purchase`, follow the same dated rules.
 
 The model accepts annual purchase amounts, not individual transaction dates.
 Annual labels before 2015 read the parameters on 1 January. From 2015 onward

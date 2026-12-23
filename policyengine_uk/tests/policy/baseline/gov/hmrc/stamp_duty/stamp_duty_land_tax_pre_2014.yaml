@@ -176,3 +176,32 @@
     expected_sdlt: 0
     land_and_buildings_transaction_tax: 4_600
     expected_lbtt: 4_600
+
+# The charges on an assumed purchase of the main home follow the same Table A.
+# 200,000 x 1% = 2,000; 250,000 x 1% = 2,500; 300,000 x 3% = 9,000;
+# 2,500,000 x 7% = 175,000. No first-time buyers' relief applies in 2014, so
+# both charges match and the annualised charge is one eighth of either.
+- name: Case 20, assumed main-home purchases in 2014 pay one rate on the whole price.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON, LONDON, LONDON]
+    main_residence_value: [125_000, 200_000, 250_000, 300_000, 2_500_000]
+    main_residence_purchase_probability: [0.125, 0.125, 0.125, 0.125, 0.125]
+    main_residence_first_purchase_share: [0.25, 0.25, 0.25, 0.25, 0.25]
+  output:
+    main_residence_sdlt_if_first_purchase: [0, 2_000, 2_500, 9_000, 175_000]
+    main_residence_sdlt_if_other_purchase: [0, 2_000, 2_500, 9_000, 175_000]
+    annualised_main_residence_sdlt: [0, 250, 312.5, 1_125, 21_875]
+    stamp_duty_land_tax: [0, 0, 0, 0, 0]
+
+# FA 2003 s48(1)(a) charged SDLT on land anywhere in the United Kingdom.
+- name: Case 21, assumed main-home purchases pay SDLT in every country in 2014.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, WALES, NORTHERN_IRELAND]
+    main_residence_value: [300_000, 300_000, 300_000]
+  output:
+    main_residence_sdlt_if_first_purchase: [9_000, 9_000, 9_000]
+    main_residence_sdlt_if_other_purchase: [9_000, 9_000, 9_000]

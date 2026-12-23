@@ -21,6 +21,12 @@ from hypothesis import strategies as st
 from policyengine_core.parameters import ParameterNode
 
 import policyengine_uk
+from policyengine_uk.variables.gov.hmrc.main_residence_sdlt_if_first_purchase import (
+    main_residence_sdlt_if_first_purchase,
+)
+from policyengine_uk.variables.gov.hmrc.main_residence_sdlt_if_other_purchase import (
+    main_residence_sdlt_if_other_purchase,
+)
 from policyengine_uk.variables.gov.hmrc.sdlt_on_residential_property_transactions import (
     sdlt_on_residential_property_transactions,
 )
@@ -118,7 +124,7 @@ def reference_tax(effective_date, price):
 
 
 class PurchaseHouseholds:
-    """Only the three public inputs used by the production purchase formula."""
+    """Only the inputs that the production residential SDLT formulas read."""
 
     def __init__(self, prices, buyer):
         zero = np.zeros_like(prices)
@@ -132,6 +138,7 @@ class PurchaseHouseholds:
             "main_residential_property_purchased_is_first_home": np.full(
                 prices.shape, buyer == "first", dtype=bool
             ),
+            "main_residence_value": prices,
         }
         self.shape = prices.shape
 
@@ -142,13 +149,19 @@ class PurchaseHouseholds:
         return np.zeros(self.shape)
 
 
-def actual_formula(raw, effective_date, prices, buyer="main"):
+def actual_formula(
+    raw,
+    effective_date,
+    prices,
+    buyer="main",
+    variable=sdlt_on_residential_property_transactions,
+):
     residential = raw(effective_date.isoformat())
     stamp_duty = SimpleNamespace(residential=residential)
     parameters = SimpleNamespace(
         gov=SimpleNamespace(hmrc=SimpleNamespace(stamp_duty=stamp_duty))
     )
-    return sdlt_on_residential_property_transactions.formula(
+    return variable.formula(
         PurchaseHouseholds(prices, buyer), None, lambda _: parameters
     )
 
@@ -162,6 +175,27 @@ def test_each_operative_day_and_eve_runs_the_production_formula(
     expected = [reference_tax(effective_date, price) for price in prices]
     np.testing.assert_allclose(
         actual_formula(raw_residential, effective_date, prices, buyer),
+        expected,
+        rtol=1e-12,
+        atol=1e-8,
+    )
+
+
+@pytest.mark.parametrize("effective_date", CHANGE_DAYS, ids=str)
+@pytest.mark.parametrize(
+    "variable",
+    [main_residence_sdlt_if_first_purchase, main_residence_sdlt_if_other_purchase],
+    ids=["first", "other"],
+)
+def test_assumed_main_residence_purchases_pay_the_same_dated_charge(
+    raw_residential, effective_date, variable
+):
+    # Every date here precedes the November 2017 first-time buyers' relief, so
+    # both assumed purchases owe the ordinary charge.
+    prices = np.array(BOUNDARIES, dtype=float)
+    expected = [reference_tax(effective_date, price) for price in prices]
+    np.testing.assert_allclose(
+        actual_formula(raw_residential, effective_date, prices, variable=variable),
         expected,
         rtol=1e-12,
         atol=1e-8,
