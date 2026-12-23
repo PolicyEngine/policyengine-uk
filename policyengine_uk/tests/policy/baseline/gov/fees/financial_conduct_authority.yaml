@@ -366,3 +366,22 @@
     firm_fca_average_outstanding_electronic_money: [20_000_000]
   output:
     firm_fca_payment_services_and_e_money_fees: [0]
+
+- name: Case 43, an e-money issuer whose only payment services are issuing its own e-money is not a fee-paying payment service provider, so it pays G.10 only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: LARGE_ELECTRONIC_MONEY_ISSUER_ISSUANCE_ONLY
+    firm_fca_payment_services_relevant_income: [500_000]
+    firm_fca_average_outstanding_electronic_money: [20_000_000]
+  output:
+    # G.10: 2,063 + 43.40 x (20 - 5) = 2,714. No G.3, so relevant income is not used.
+    firm_fca_payment_services_and_e_money_fees: [2714]
+
+- name: Case 44, a small e-money institution that only issues its own e-money pays G.11 only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_ELECTRONIC_MONEY_INSTITUTION_ISSUANCE_ONLY
+  output:
+    firm_fca_payment_services_and_e_money_fees: [1432]
