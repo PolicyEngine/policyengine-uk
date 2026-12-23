@@ -90,6 +90,11 @@ That means:
   Welsh pension-age schemes, in the general income rules of the five English
   council schemes, in the Welsh working-age scheme for applicants without
   Universal Credit and in Scotland's working-age scheme before April 2022.
+  Before April 2022 Scotland took the £15 off only for applicants without
+  Universal Credit; the model also applies it to those years' Universal
+  Credit claims
+  ([SSI 2012/303 reg. 26](https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31)
+  and [Sch. 4 para. 20](https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/20/2022-03-31)).
   The pension-age savings-credit-only route counts it less £10, through
   Pension Credit's figure. For working-age applicants without Universal
   Credit, Wales also disregards income tax paid on the allowance. From
@@ -142,14 +147,17 @@ The BSP under the [Pensions Act 2014, Part 5][pa-2014-5] and the
 pays:
 
 - A **lump sum** of either £2,500 (standard rate) or £3,500 (higher
-  rate), paid only if the claim is made within 12 months of the death
-  (SI 2017/410 reg 3(2) and (5)).
+  rate), paid only if the claim is made within 12 months of the death,
+  with the special cohabiting-partner window below
+  ([SI 2017/410 reg. 3(2) and (5)][bsp-reg-3]).
 - Up to **18 monthly payments** of £100 (standard) or £350 (higher), all
-  18 only if the claim is made within 3 months of the death
-  ([GOV.UK](https://www.gov.uk/bereavement-support-payment/what-youll-get)),
-  for a death on or after 6 April 2017, when Pensions Act 2014 s. 30 came
-  fully into force. Someone who reaches State Pension age within 18
-  months of the death may get fewer.
+  18 only if the claim is made within 3 months of the death, except for
+  the special cohabiting-partner windows below
+  ([SI 2017/410 reg. 2](https://www.legislation.gov.uk/uksi/2017/410/regulation/2);
+  [GOV.UK](https://www.gov.uk/bereavement-support-payment/what-youll-get)).
+  These payments cover deaths on or after 6 April 2017, when Pensions
+  Act 2014 s. 30 came fully into force. Someone who reaches State
+  Pension age within the payment period may get fewer.
 
 The higher rate applies if the claimant was pregnant or entitled to
 Child Benefit when the partner died, or later became entitled to Child
@@ -159,10 +167,30 @@ before the death (SI 2017/410 reg 4). The
 (SI 2023/134) extended BSP and WPA to cohabiting partners with
 children, with effect back to 30 August 2018, after the Supreme Court's
 2018 McLaughlin judgment (on WPA) and the High Court's 2020 Jackson
-judgment (on BSP). It kept the 18-month maximum, but a cohabiting
-partner whose partner died between 6 April 2017 and 29 August 2018 gets
-18 monthly payments less one for each month that had passed by
-29 August 2018 (SI 2017/410 reg 2(7) to (11)).
+judgment (on BSP). The Order came into force on **9 February 2023**,
+the day after it was made
+([art. 1(2)](https://www.legislation.gov.uk/uksi/2023/134/article/1/made)).
+For cohabiting partners entitled as a result of that Order:
+
+- If the partner died from **30 August 2018 to 8 February 2023**, a claim
+  within 12 months of 9 February 2023 qualifies for the initial payment
+  and the full 18-month period starting on that date. A later claim,
+  made no more than three months after the date that 18-month period
+  finishes, starts the period three months before the claim. It still
+  finishes at the end of the 18-month period beginning with 9 February
+  2023 ([reg. 2(4) to (6)](https://www.legislation.gov.uk/uksi/2017/410/regulation/2);
+  [reg. 3(2)(b)][bsp-reg-3]).
+- If the partner died from **6 April 2017 to 29 August 2018**, there is no
+  initial payment. For a claim within 12 months of 9 February 2023,
+  the period starts on that date and lasts 18 months less the number
+  of monthly recurrences of the day of death after the death through
+  29 August 2018.
+  For a claim more than 12 but no more than 21 months after 9 February
+  2023, use the shorter of that period and 21 months less the number
+  of monthly recurrences of the 9th after 9 February 2023 through the
+  claim date
+  ([regs. 2(7) to (13)](https://www.legislation.gov.uk/uksi/2017/410/regulation/2);
+  [reg. 3(2)][bsp-reg-3]).
 
 To model this we need:
 
@@ -210,8 +238,9 @@ Benefits Act 1992 s. 39A][sscba-39a]) is paid for deaths before 6 April
 
 - Continues while the survivor is entitled to Child Benefit for a
   qualifying child (or is pregnant) and is under State Pension age, and
-  ends on remarriage or a new civil or cohabiting partnership
-  (s. 39A(4) and (5)).
+  ends when the survivor marries or forms a new civil or cohabiting
+  partnership ([s. 39A(4) to (4B)][sscba-39a]). It is not paid while
+  the survivor lives with someone as a couple (s. 39A(5)).
 - Is uprated each April (£156.65 a week from April 2026, SI 2026/148
   art 18).
 - Was replaced by BSP for deaths from 6 April 2017.
@@ -221,8 +250,8 @@ For historical analyses the model should:
 - Add `wpa_eligible` (Person, YEAR): the partner died before 6 April
   2017 (but not a woman's husband before 9 April 2001), the partner met
   the contribution conditions, and the survivor is under State Pension
-  age, has not remarried or formed a new partnership, and is entitled to
-  Child Benefit for a qualifying child or is pregnant (SSCBA 1992
+  age, has not married or formed a new partnership since the death,
+  and is entitled to Child Benefit for a qualifying child or is pregnant (SSCBA 1992
   s. 39A).
 - Replace the `adds` of `widowed_parents_allowance` (Person, YEAR) with
   a formula reading the WPA rate parameter (which would need
@@ -236,8 +265,9 @@ November 2024
 ([DWP, July 2025](https://www.gov.uk/government/publications/bereavement-benefit-remedial-order-uptake-february-2023-to-november-2024)).
 Existing awards continue while the surviving parent is entitled to Child
 Benefit and under State Pension age, so some recipients remain. In
-older datasets they sit inside `bsp_reported` (see above), so they are
-already counted in income. Datasets that fill
+older datasets they sit inside `bsp_reported` (see above), so the
+model treats them as BSP. They count in household net income, but not
+in income tax or the means-test rules that read WPA. Datasets that fill
 `widowed_parents_allowance_reported` distinguish those reported amounts
 from BSP; the gap left is a rule-based amount for reforms.
 
