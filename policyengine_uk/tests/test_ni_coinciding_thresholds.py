@@ -1,9 +1,10 @@
 """National Insurance when a reform starts two of a scale's bands together.
 
-Core refuses a scale with two bands at one threshold from 3.49.26
-(policyengine-core#766). Before, it added their rates together, so these
-tests check the amounts as well as that nothing is raised. Amounts are
-worked by hand.
+Cores before 3.49.26 added the two bands' rates together, and 3.49.26 to
+3.49.42 refuse a scale with two bands at one threshold
+(policyengine-core#766), so these tests check the amounts as well as that
+nothing is raised. From 3.49.43 core itself applies the upper band's rate
+from that threshold (policyengine-core#864). Amounts are worked by hand.
 """
 
 import pytest

@@ -90,8 +90,10 @@ class NIParameterScale(ParameterScale):
         ``create_threshold_indexation``), and no basic rate band moves the
         upper earnings and profits limits onto them. No earnings then fall in
         the lower band, so the upper band's rate alone applies from that
-        threshold. Core refuses two bands at one threshold from 3.49.26
-        (policyengine-core#766), and added their rates together before.
+        threshold. Cores before 3.49.26 added the two bands' rates together,
+        3.49.26 to 3.49.42 refuse two bands at one threshold
+        (policyengine-core#766), and from 3.49.43 core itself applies the upper
+        band's rate from that threshold (policyengine-core#864).
         """
         starts = [component.threshold for component in components]
         kept = [
