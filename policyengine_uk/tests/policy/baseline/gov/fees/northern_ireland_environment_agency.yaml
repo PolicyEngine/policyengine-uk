@@ -1,0 +1,130 @@
+# Worked cases for the Northern Ireland Environment Agency (DAERA) rows of the fee table.
+
+- name: Case 1, NI water abstraction or impoundment licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__abstraction_application: [3]
+  output:
+    # 3 x 214 = 642.
+    firm_fee__northern_ireland_environment_agency__abstraction_application: [642]
+
+- name: Case 2, NI water abstraction or impoundment licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__abstraction_application: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__abstraction_application: [0]
+
+- name: Case 3, NI water abstraction or impoundment licence application, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_environment_agency__abstraction_application: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__abstraction_application: [0]
+
+- name: Case 4, NI discharge consent application, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_application: [3]
+  output:
+    # 3 x 1,396 = 4,188.
+    firm_fee__northern_ireland_environment_agency__discharge_consent_application: [4188]
+
+- name: Case 5, NI discharge consent application, standard, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_application: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_application: [0]
+
+- name: Case 6, NI discharge consent application, standard, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_application: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_application: [0]
+
+- name: Case 7, NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_small_sewage: [3]
+  output:
+    # 3 x 376 = 1,128.
+    firm_fee__northern_ireland_environment_agency__discharge_consent_small_sewage: [1128]
+
+- name: Case 8, NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_small_sewage: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_small_sewage: [0]
+
+- name: Case 9, NI discharge consent application, sewage from non-domestic premises of 1 m3/day or less, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_small_sewage: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_small_sewage: [0]
+
+- name: Case 10, NI discharge consent application, site drainage, emergency overflow or review, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_reduced: [3]
+  output:
+    # 3 x 178 = 534.
+    firm_fee__northern_ireland_environment_agency__discharge_consent_reduced: [534]
+
+- name: Case 11, NI discharge consent application, site drainage, emergency overflow or review, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_reduced: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_reduced: [0]
+
+- name: Case 12, NI discharge consent application, site drainage, emergency overflow or review, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_environment_agency__discharge_consent_reduced: [3]
+  output:
+    firm_fee__northern_ireland_environment_agency__discharge_consent_reduced: [0]
+
+- name: Case 13, the variable row puts firm_niea_water_charges_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_niea_water_charges_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 14, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_niea_water_charges_paid: [1000]
+  output:
+    firm_fee_body__northern_ireland_environment_agency: [1000]

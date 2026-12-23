@@ -1,0 +1,745 @@
+description: "Land registration fees in Northern Ireland."
+metadata:
+  label: "Land and Property Services"
+# Fees from 8 September 2014, carried forward, not a forecast.
+scale_up_to_20k_paper:
+  description: "NI land registration scale fee, value £20,000 or less, paper: £100. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £20,000 or less, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £20,000 or less, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £20,000 or less, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £20,000 or less, paper."
+    values:
+      2014-09-08:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £20,000 or less, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_up_to_20k_electronic:
+  description: "NI land registration scale fee, value £20,000 or less, electronic: £80. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £20,000 or less, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £20,000 or less, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £20,000 or less, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £20,000 or less, electronic."
+    values:
+      2014-09-08:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £20,000 or less, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_20k_to_80k_paper:
+  description: "NI land registration scale fee, value £20,001 to £80,000, paper: £160. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £20,001 to £80,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £20,001 to £80,000, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £20,001 to £80,000, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £20,001 to £80,000, paper."
+    values:
+      2014-09-08:
+        value: 160
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £20,001 to £80,000, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_20k_to_80k_electronic:
+  description: "NI land registration scale fee, value £20,001 to £80,000, electronic: £120. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £20,001 to £80,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £20,001 to £80,000, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £20,001 to £80,000, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £20,001 to £80,000, electronic."
+    values:
+      2014-09-08:
+        value: 120
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £20,001 to £80,000, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_80k_to_100k_paper:
+  description: "NI land registration scale fee, value £80,001 to £100,000, paper: £220. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £80,001 to £100,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £80,001 to £100,000, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £80,001 to £100,000, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £80,001 to £100,000, paper."
+    values:
+      2014-09-08:
+        value: 220
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £80,001 to £100,000, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_80k_to_100k_electronic:
+  description: "NI land registration scale fee, value £80,001 to £100,000, electronic: £160. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £80,001 to £100,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £80,001 to £100,000, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £80,001 to £100,000, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £80,001 to £100,000, electronic."
+    values:
+      2014-09-08:
+        value: 160
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £80,001 to £100,000, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_100k_to_150k_paper:
+  description: "NI land registration scale fee, value £100,001 to £150,000, paper: £260. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £100,001 to £150,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £100,001 to £150,000, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £100,001 to £150,000, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £100,001 to £150,000, paper."
+    values:
+      2014-09-08:
+        value: 260
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £100,001 to £150,000, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_100k_to_150k_electronic:
+  description: "NI land registration scale fee, value £100,001 to £150,000, electronic: £220. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £100,001 to £150,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £100,001 to £150,000, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £100,001 to £150,000, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £100,001 to £150,000, electronic."
+    values:
+      2014-09-08:
+        value: 220
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £100,001 to £150,000, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_150k_to_200k_paper:
+  description: "NI land registration scale fee, value £150,001 to £200,000, paper: £370. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £150,001 to £200,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £150,001 to £200,000, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £150,001 to £200,000, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £150,001 to £200,000, paper."
+    values:
+      2014-09-08:
+        value: 370
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £150,001 to £200,000, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_150k_to_200k_electronic:
+  description: "NI land registration scale fee, value £150,001 to £200,000, electronic: £310. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £150,001 to £200,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £150,001 to £200,000, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £150,001 to £200,000, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £150,001 to £200,000, electronic."
+    values:
+      2014-09-08:
+        value: 310
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £150,001 to £200,000, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_200k_to_250k_paper:
+  description: "NI land registration scale fee, value £200,001 to £250,000, paper: £425. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £200,001 to £250,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £200,001 to £250,000, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £200,001 to £250,000, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £200,001 to £250,000, paper."
+    values:
+      2014-09-08:
+        value: 425
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £200,001 to £250,000, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_200k_to_250k_electronic:
+  description: "NI land registration scale fee, value £200,001 to £250,000, electronic: £355. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £200,001 to £250,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £200,001 to £250,000, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £200,001 to £250,000, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £200,001 to £250,000, electronic."
+    values:
+      2014-09-08:
+        value: 355
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £200,001 to £250,000, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_over_250k_paper:
+  description: "NI land registration scale fee, value £250,001 and over, paper: £535. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £250,001 and over, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £250,001 and over, applied for on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £250,001 and over, paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £250,001 and over, paper."
+    values:
+      2014-09-08:
+        value: 535
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £250,001 and over, paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+scale_over_250k_electronic:
+  description: "NI land registration scale fee, value £250,001 and over, electronic: £445. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee, value £250,001 and over, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £250,001 and over, applied for electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee, value £250,001 and over, electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI land registration scale fee, value £250,001 and over, electronic."
+    values:
+      2014-09-08:
+        value: 445
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee, value £250,001 and over, electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+first_registration_paper:
+  description: "NI first registration (Form 1), paper: £140. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI first registration (Form 1), paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "First registration applications on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI first registration (Form 1), paper in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI first registration (Form 1), paper."
+    values:
+      2014-09-08:
+        value: 140
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI first registration (Form 1), paper"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+first_registration_electronic:
+  description: "NI first registration (Form 1), electronic: £110. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  metadata:
+    label: "NI first registration (Form 1), electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "First registration applications made electronically"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI first registration (Form 1), electronic in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+  amount:
+    description: "NI first registration (Form 1), electronic."
+    values:
+      2014-09-08:
+        value: 110
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+            - title: "Department of Finance, land registration fees orders consultation"
+              href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+    metadata:
+      unit: currency-GBP
+      label: "NI first registration (Form 1), electronic"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+        - title: "Department of Finance, land registration fees orders consultation"
+          href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+fees_other:
+  description: "NI land registration fees not computed by a row, supplied by the firm (firm_ni_land_registration_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "NI land registration fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_ni_land_registration_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2014-09-08: true
+    metadata:
+      unit: bool
+      label: "NI land registration fees not computed by a row in force"
+      reference:
+        - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
+          href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1

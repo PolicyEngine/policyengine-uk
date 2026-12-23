@@ -1,0 +1,169 @@
+# Worked cases for the SuDS approving bodies rows of the fee table.
+
+- name: Case 1, SuDS approval application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__application: [3]
+  output:
+    # 3 x 350 = 1,050.
+    firm_fee__suds_approving_bodies__application: [1050]
+
+- name: Case 2, SuDS approval application fee, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__application: [3]
+  output:
+    firm_fee__suds_approving_bodies__application: [0]
+
+- name: Case 3, SuDS approval application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__application: [3]
+  output:
+    firm_fee__suds_approving_bodies__application: [0]
+
+- name: Case 4, SuDS approval fee per additional 0.1 ha, up to 0.5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_up_to_0_5ha: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__suds_approving_bodies__area_up_to_0_5ha: [210]
+
+- name: Case 5, SuDS approval fee per additional 0.1 ha, up to 0.5 ha, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_up_to_0_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_up_to_0_5ha: [0]
+
+- name: Case 6, SuDS approval fee per additional 0.1 ha, up to 0.5 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__area_up_to_0_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_up_to_0_5ha: [0]
+
+- name: Case 7, SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_0_5_to_1ha: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__suds_approving_bodies__area_0_5_to_1ha: [150]
+
+- name: Case 8, SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_0_5_to_1ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_0_5_to_1ha: [0]
+
+- name: Case 9, SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__area_0_5_to_1ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_0_5_to_1ha: [0]
+
+- name: Case 10, SuDS approval fee per additional 0.1 ha, 1 to 5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_1_to_5ha: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__suds_approving_bodies__area_1_to_5ha: [60]
+
+- name: Case 11, SuDS approval fee per additional 0.1 ha, 1 to 5 ha, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_1_to_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_1_to_5ha: [0]
+
+- name: Case 12, SuDS approval fee per additional 0.1 ha, 1 to 5 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__area_1_to_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_1_to_5ha: [0]
+
+- name: Case 13, SuDS approval fee per additional 0.1 ha, above 5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_over_5ha: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__suds_approving_bodies__area_over_5ha: [30]
+
+- name: Case 14, SuDS approval fee per additional 0.1 ha, above 5 ha, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__area_over_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_over_5ha: [0]
+
+- name: Case 15, SuDS approval fee per additional 0.1 ha, above 5 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__area_over_5ha: [3]
+  output:
+    firm_fee__suds_approving_bodies__area_over_5ha: [0]
+
+- name: Case 16, SuDS inspection fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__inspection: [3]
+  output:
+    # 3 x 168 = 504.
+    firm_fee__suds_approving_bodies__inspection: [504]
+
+- name: Case 17, SuDS inspection fee, nothing before 7 Jan 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__suds_approving_bodies__inspection: [3]
+  output:
+    firm_fee__suds_approving_bodies__inspection: [0]
+
+- name: Case 18, SuDS inspection fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__suds_approving_bodies__inspection: [3]
+  output:
+    firm_fee__suds_approving_bodies__inspection: [0]

@@ -1,0 +1,85 @@
+# Worked cases for the AccessNI rows of the fee table.
+
+- name: Case 1, AccessNI basic check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__basic_check: [3]
+  output:
+    # 3 x 16 = 48.
+    firm_fee__accessni__basic_check: [48]
+
+- name: Case 2, AccessNI basic check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__basic_check: [3]
+  output:
+    firm_fee__accessni__basic_check: [0]
+
+- name: Case 3, AccessNI basic check, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__accessni__basic_check: [3]
+  output:
+    firm_fee__accessni__basic_check: [0]
+
+- name: Case 4, AccessNI standard check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__standard_check: [3]
+  output:
+    # 3 x 16 = 48.
+    firm_fee__accessni__standard_check: [48]
+
+- name: Case 5, AccessNI standard check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__standard_check: [3]
+  output:
+    firm_fee__accessni__standard_check: [0]
+
+- name: Case 6, AccessNI standard check, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__accessni__standard_check: [3]
+  output:
+    firm_fee__accessni__standard_check: [0]
+
+- name: Case 7, AccessNI enhanced check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__enhanced_check: [3]
+  output:
+    # 3 x 32 = 96.
+    firm_fee__accessni__enhanced_check: [96]
+
+- name: Case 8, AccessNI enhanced check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__accessni__enhanced_check: [3]
+  output:
+    firm_fee__accessni__enhanced_check: [0]
+
+- name: Case 9, AccessNI enhanced check, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__accessni__enhanced_check: [3]
+  output:
+    firm_fee__accessni__enhanced_check: [0]

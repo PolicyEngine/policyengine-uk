@@ -1,0 +1,86 @@
+# Worked cases for the Medicines and Healthcare products Regulatory Agency rows of the fee table.
+
+- name: Case 1, MHRA medical device annual registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__device_registration_annual: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__mhra__device_registration_annual: [900]
+
+- name: Case 2, MHRA medical device annual registration fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__device_registration_annual: [3]
+  output:
+    firm_fee__mhra__device_registration_annual: [0]
+
+- name: Case 3, MHRA medical device first registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__device_registration_first: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__mhra__device_registration_first: [900]
+
+- name: Case 4, MHRA medical device first registration fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__device_registration_first: [3]
+  output:
+    firm_fee__mhra__device_registration_first: [0]
+
+- name: Case 5, E-cigarette product notification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_notification: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__mhra__ecig_notification: [450]
+
+- name: Case 6, E-cigarette product notification, nothing before 20 May 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_notification: [3]
+  output:
+    firm_fee__mhra__ecig_notification: [0]
+
+- name: Case 7, E-cigarette notification of a substantially modified product, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_notification_modified: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__mhra__ecig_notification_modified: [240]
+
+- name: Case 8, E-cigarette notification of a substantially modified product, nothing before 20 May 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_notification_modified: [3]
+  output:
+    firm_fee__mhra__ecig_notification_modified: [0]
+
+- name: Case 9, E-cigarette annual fee per notified product, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_annual: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__mhra__ecig_annual: [180]
+
+- name: Case 10, E-cigarette annual fee per notified product, nothing before 20 May 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__mhra__ecig_annual: [3]
+  output:
+    firm_fee__mhra__ecig_annual: [0]

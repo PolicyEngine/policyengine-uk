@@ -1,0 +1,298 @@
+description: "Licence fees the Human Tissue Authority charges establishments in England, Wales and Northern Ireland."
+metadata:
+  label: "Human Tissue Authority"
+# Main-site annual licence fees for 2026/27 by sector; the other HTA fees are an
+# amount the firm supplies.
+main_site_human_application:
+  description: "HTA annual licence fee, main site, human application: £9,075. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, human application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA human application licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, human application in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, human application."
+    values:
+      2026-04-01:
+        value: 9075
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, human application"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+main_site_post_mortem:
+  description: "HTA annual licence fee, main site, post mortem: £5,575. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, post mortem"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA post mortem licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, post mortem in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, post mortem."
+    values:
+      2026-04-01:
+        value: 5575
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, post mortem"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+main_site_research:
+  description: "HTA annual licence fee, main site, research: £4,425. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, research"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA research licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, research in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, research."
+    values:
+      2026-04-01:
+        value: 4425
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, research"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+main_site_anatomy:
+  description: "HTA annual licence fee, main site, anatomy: £3,250. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, anatomy"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA anatomy licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, anatomy in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, anatomy."
+    values:
+      2026-04-01:
+        value: 3250
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, anatomy"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+main_site_public_display:
+  description: "HTA annual licence fee, main site, public display: £1,800. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, public display"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA public display licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, public display in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, public display."
+    values:
+      2026-04-01:
+        value: 1800
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, public display"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+main_site_organ_donation:
+  description: "HTA annual licence fee, main site, organ donation and transplantation: £6,275. HTA fee year 2026/27, from 1 April 2026. Later years carry it forward until the 2027/28 fees are read (carried forward, not a forecast)."
+  metadata:
+    label: "HTA annual licence fee, main site, organ donation and transplantation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "HTA organ donation and transplantation licences held (main sites)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA annual licence fee, main site, organ donation and transplantation in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+  amount:
+    description: "HTA annual licence fee, main site, organ donation and transplantation."
+    values:
+      2026-04-01:
+        value: 6275
+        metadata:
+          reference:
+            - title: "HTA, fee items 2026/27"
+              href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+            - title: "HTA, fees and payments"
+              href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+    metadata:
+      unit: currency-GBP
+      label: "HTA annual licence fee, main site, organ donation and transplantation"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments
+other_fees:
+  description: "HTA fees not computed by a row, supplied by the firm (firm_hta_other_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "HTA fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_hta_other_fees_paid
+      total: firm_statutory_fees
+      payee: "Human Tissue Authority"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HTA fees not computed by a row in force"
+      reference:
+        - title: "HTA, fee items 2026/27"
+          href: https://www.hta.gov.uk/sites/default/files/2026-04/Fees%20for%202026-27.pdf
+        - title: "HTA, fees and payments"
+          href: https://www.hta.gov.uk/guidance-professionals/licences-inspections-and-fees/fees-and-payments

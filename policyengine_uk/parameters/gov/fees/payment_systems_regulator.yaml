@@ -29,3 +29,131 @@ app_fraud_reimbursement:
     metadata:
       unit: bool
       label: "APP fraud reimbursement in force"
+volume_share:
+  description: "The volume element of the Payment Systems Regulator fee: 80% of the £20.7m funding requirement shared by relevant transaction volume. The 2026-27 annual funding requirement of £20,700,000 is allocated 80% by share of relevant transaction volume and 20% by share of relevant transaction value (PS18/12 paras 4.18 to 4.21; FEES 9 Annex 1R). Later years carry the 2026-27 total and sector base forward (carried forward, not a forecast)."
+  metadata:
+    label: "PSR fee, volume element"
+    fee:
+      shape: share
+      total: firm_statutory_fees
+      payee: "Payment Systems Regulator"
+      nations: UK
+      units:
+        input:
+          label: "Relevant transactions the firm (a direct payment service provider) made across PSR-regulated payment systems in the previous calendar year"
+          unit: transaction
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSR fee, volume element in force"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+  total:
+    description: "80% of the PSR's 2026-27 annual funding requirement of £20,700,000: £16,560,000, derived here (not published as such)."
+    values:
+      2026-04-01:
+        value: 16_560_000
+        metadata:
+          reference:
+            - title: "PSR, regulatory fees 2026/27: fees figures"
+              href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+            - title: "PSR, PS18/12 fees policy statement"
+              href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+    metadata:
+      unit: currency-GBP
+      label: "PSR fee, volume element total"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+  sector_base:
+    description: "Total relevant transaction volume of all fee payers in the previous calendar year, as published for 2026-27."
+    values:
+      2026-04-01:
+        value: 102_813_950_633
+        metadata:
+          reference:
+            - title: "PSR, regulatory fees 2026/27: fees figures"
+              href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+            - title: "PSR, PS18/12 fees policy statement"
+              href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+    metadata:
+      unit: transaction
+      label: "PSR fee, volume element sector base"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+value_share:
+  description: "The value element of the Payment Systems Regulator fee: 20% of the £20.7m funding requirement shared by relevant transaction value. The 2026-27 annual funding requirement of £20,700,000 is allocated 80% by share of relevant transaction volume and 20% by share of relevant transaction value (PS18/12 paras 4.18 to 4.21; FEES 9 Annex 1R). Later years carry the 2026-27 total and sector base forward (carried forward, not a forecast)."
+  metadata:
+    label: "PSR fee, value element"
+    fee:
+      shape: share
+      total: firm_statutory_fees
+      payee: "Payment Systems Regulator"
+      nations: UK
+      units:
+        input:
+          label: "Value in pounds of the relevant transactions the firm made across PSR-regulated payment systems in the previous calendar year"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSR fee, value element in force"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+  total:
+    description: "20% of the PSR's 2026-27 annual funding requirement of £20,700,000: £4,140,000, derived here (not published as such)."
+    values:
+      2026-04-01:
+        value: 4_140_000
+        metadata:
+          reference:
+            - title: "PSR, regulatory fees 2026/27: fees figures"
+              href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+            - title: "PSR, PS18/12 fees policy statement"
+              href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+    metadata:
+      unit: currency-GBP
+      label: "PSR fee, value element total"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+  sector_base:
+    description: "Total relevant transaction value of all fee payers in the previous calendar year, as published for 2026-27."
+    values:
+      2026-04-01:
+        value: 193_979_905_294_347
+        metadata:
+          reference:
+            - title: "PSR, regulatory fees 2026/27: fees figures"
+              href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+            - title: "PSR, PS18/12 fees policy statement"
+              href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf
+    metadata:
+      unit: currency-GBP
+      label: "PSR fee, value element sector base"
+      reference:
+        - title: "PSR, regulatory fees 2026/27: fees figures"
+          href: https://www.psr.org.uk/publications/corporate-information/psr-regulatory-fees-202627-fees-figures/
+        - title: "PSR, PS18/12 fees policy statement"
+          href: https://www.psr.org.uk/media/lbjafkfv/ps-18-12-fees-policy-statement.pdf

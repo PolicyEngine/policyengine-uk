@@ -1,0 +1,904 @@
+description: "Electricity consent application fees firms pay the Scottish Ministers."
+metadata:
+  label: "Scottish Ministers"
+# Section 36 and 37 consent fees, SSI 2019/176 as substituted by SSI 2022/310 from
+# 13 December 2022, unchanged since. The property factor registration fee (c76)
+# is not coded: its base amounts were uprated by CPI from 1 April 2025 and the
+# uprated amounts were not read.
+s36_up_to_10mw:
+  description: "Section 36 consent application, not EIA development, up to 10 MW: £7,800. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, up to 10 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of up to 10 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, up to 10 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, up to 10 MW."
+    values:
+      2022-12-13:
+        value: 7800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, up to 10 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_10_to_50mw:
+  description: "Section 36 consent application, not EIA development, 10 to 50 MW: £30,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 10 to 50 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 10 to 50 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 10 to 50 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 10 to 50 MW."
+    values:
+      2022-12-13:
+        value: 30_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 10 to 50 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_50_to_100mw:
+  description: "Section 36 consent application, not EIA development, 50 to 100 MW: £84,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 50 to 100 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 50 to 100 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 50 to 100 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 50 to 100 MW."
+    values:
+      2022-12-13:
+        value: 84_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 50 to 100 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_100_to_300mw:
+  description: "Section 36 consent application, not EIA development, 100 to 300 MW: £120,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 100 to 300 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 100 to 300 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 100 to 300 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 100 to 300 MW."
+    values:
+      2022-12-13:
+        value: 120_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 100 to 300 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_300_to_500mw:
+  description: "Section 36 consent application, not EIA development, 300 to 500 MW: £180,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 300 to 500 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 300 to 500 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 300 to 500 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 300 to 500 MW."
+    values:
+      2022-12-13:
+        value: 180_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 300 to 500 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_500_to_750mw:
+  description: "Section 36 consent application, not EIA development, 500 to 750 MW: £216,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 500 to 750 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 500 to 750 MW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 500 to 750 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 500 to 750 MW."
+    values:
+      2022-12-13:
+        value: 216_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 500 to 750 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_750mw_to_1gw:
+  description: "Section 36 consent application, not EIA development, 750 MW to 1 GW: £264,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, 750 MW to 1 GW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 750 MW to 1 GW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, 750 MW to 1 GW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, 750 MW to 1 GW."
+    values:
+      2022-12-13:
+        value: 264_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, 750 MW to 1 GW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_over_1gw:
+  description: "Section 36 consent application, not EIA development, over 1 GW (base): £264,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, over 1 GW (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of over 1 GW (not EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, over 1 GW (base) in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, over 1 GW (base)."
+    values:
+      2022-12-13:
+        value: 264_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, over 1 GW (base)"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_each_500mw_over_1gw:
+  description: "Section 36 consent application, not EIA development, each extra 500 MW over 1 GW: £15,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, not EIA development, each extra 500 MW over 1 GW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 500 MW blocks above 1 GW on section 36 applications (not EIA development)"
+          unit: 500 MW
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, not EIA development, each extra 500 MW over 1 GW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, not EIA development, each extra 500 MW over 1 GW."
+    values:
+      2022-12-13:
+        value: 15_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, not EIA development, each extra 500 MW over 1 GW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_up_to_10mw:
+  description: "Section 36 consent application, EIA development, up to 10 MW: £8,400. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, up to 10 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of up to 10 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, up to 10 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, up to 10 MW."
+    values:
+      2022-12-13:
+        value: 8400
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, up to 10 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_10_to_50mw:
+  description: "Section 36 consent application, EIA development, 10 to 50 MW: £42,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 10 to 50 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 10 to 50 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 10 to 50 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 10 to 50 MW."
+    values:
+      2022-12-13:
+        value: 42_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 10 to 50 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_50_to_100mw:
+  description: "Section 36 consent application, EIA development, 50 to 100 MW: £150,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 50 to 100 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 50 to 100 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 50 to 100 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 50 to 100 MW."
+    values:
+      2022-12-13:
+        value: 150_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 50 to 100 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_100_to_300mw:
+  description: "Section 36 consent application, EIA development, 100 to 300 MW: £216,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 100 to 300 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 100 to 300 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 100 to 300 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 100 to 300 MW."
+    values:
+      2022-12-13:
+        value: 216_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 100 to 300 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_300_to_500mw:
+  description: "Section 36 consent application, EIA development, 300 to 500 MW: £336,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 300 to 500 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 300 to 500 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 300 to 500 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 300 to 500 MW."
+    values:
+      2022-12-13:
+        value: 336_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 300 to 500 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_500_to_750mw:
+  description: "Section 36 consent application, EIA development, 500 to 750 MW: £437,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 500 to 750 MW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 500 to 750 MW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 500 to 750 MW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 500 to 750 MW."
+    values:
+      2022-12-13:
+        value: 437_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 500 to 750 MW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_750mw_to_1gw:
+  description: "Section 36 consent application, EIA development, 750 MW to 1 GW: £548,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, 750 MW to 1 GW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of 750 MW to 1 GW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, 750 MW to 1 GW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, 750 MW to 1 GW."
+    values:
+      2022-12-13:
+        value: 548_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, 750 MW to 1 GW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_over_1gw:
+  description: "Section 36 consent application, EIA development, over 1 GW (base): £548,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, over 1 GW (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 36 applications for generating stations of over 1 GW (EIA development)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, over 1 GW (base) in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, over 1 GW (base)."
+    values:
+      2022-12-13:
+        value: 548_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, over 1 GW (base)"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s36_eia_each_500mw_over_1gw:
+  description: "Section 36 consent application, EIA development, each extra 500 MW over 1 GW: £30,000. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 36 consent application, EIA development, each extra 500 MW over 1 GW"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 500 MW blocks above 1 GW on section 36 applications (EIA development)"
+          unit: 500 MW
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 36 consent application, EIA development, each extra 500 MW over 1 GW in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 36 consent application, EIA development, each extra 500 MW over 1 GW."
+    values:
+      2022-12-13:
+        value: 30_000
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 36 consent application, EIA development, each extra 500 MW over 1 GW"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s37_up_to_500m:
+  description: "Section 37 overhead line consent, not EIA, up to 500 m: £430. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 37 overhead line consent, not EIA, up to 500 m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 37 applications for lines up to 500 m (not EIA)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 37 overhead line consent, not EIA, up to 500 m in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 37 overhead line consent, not EIA, up to 500 m."
+    values:
+      2022-12-13:
+        value: 430
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 37 overhead line consent, not EIA, up to 500 m"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s37_per_km:
+  description: "Section 37 overhead line consent, not EIA, per km (lines over 500 m): £720. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 37 overhead line consent, not EIA, per km (lines over 500 m)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Kilometres of lines over 500 m on section 37 applications (not EIA)"
+          unit: km
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 37 overhead line consent, not EIA, per km (lines over 500 m) in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 37 overhead line consent, not EIA, per km (lines over 500 m)."
+    values:
+      2022-12-13:
+        value: 720
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 37 overhead line consent, not EIA, per km (lines over 500 m)"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s37_over_15km:
+  description: "Section 37 overhead line consent, not EIA, over 15 km (base): £10,800. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 37 overhead line consent, not EIA, over 15 km (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 37 applications for lines over 15 km (not EIA)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 37 overhead line consent, not EIA, over 15 km (base) in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 37 overhead line consent, not EIA, over 15 km (base)."
+    values:
+      2022-12-13:
+        value: 10_800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 37 overhead line consent, not EIA, over 15 km (base)"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s37_eia_up_to_1km:
+  description: "Section 37 overhead line consent, EIA, up to 1 km: £1,800. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 37 overhead line consent, EIA, up to 1 km"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Section 37 EIA applications for lines up to 1 km"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 37 overhead line consent, EIA, up to 1 km in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 37 overhead line consent, EIA, up to 1 km."
+    values:
+      2022-12-13:
+        value: 1800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 37 overhead line consent, EIA, up to 1 km"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+s37_eia_per_km:
+  description: "Section 37 overhead line consent, EIA, per km (lines over 1 km): £1,800. SSI 2019/176 Schedule as substituted by SSI 2022/310, from 13 December 2022."
+  metadata:
+    label: "Section 37 overhead line consent, EIA, per km (lines over 1 km)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Kilometres of lines over 1 km on section 37 EIA applications"
+          unit: km
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-12-13: true
+    metadata:
+      unit: bool
+      label: "Section 37 overhead line consent, EIA, per km (lines over 1 km) in force"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made
+  amount:
+    description: "Section 37 overhead line consent, EIA, per km (lines over 1 km)."
+    values:
+      2022-12-13:
+        value: 1800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+              href: https://www.legislation.gov.uk/ssi/2022/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Section 37 overhead line consent, EIA, per km (lines over 1 km)"
+      reference:
+        - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
+          href: https://www.legislation.gov.uk/ssi/2022/310/made

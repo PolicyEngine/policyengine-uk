@@ -1,0 +1,186 @@
+# Worked cases for the Human Tissue Authority rows of the fee table.
+
+- name: Case 1, HTA annual licence fee, main site, human application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_human_application: [3]
+  output:
+    # 3 x 9,075 = 27,225.
+    firm_fee__human_tissue_authority__main_site_human_application: [27_225]
+
+- name: Case 2, HTA annual licence fee, main site, human application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_human_application: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_human_application: [0]
+
+- name: Case 3, HTA annual licence fee, main site, human application, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_human_application: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_human_application: [0]
+
+- name: Case 4, HTA annual licence fee, main site, post mortem, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_post_mortem: [3]
+  output:
+    # 3 x 5,575 = 16,725.
+    firm_fee__human_tissue_authority__main_site_post_mortem: [16_725]
+
+- name: Case 5, HTA annual licence fee, main site, post mortem, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_post_mortem: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_post_mortem: [0]
+
+- name: Case 6, HTA annual licence fee, main site, post mortem, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_post_mortem: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_post_mortem: [0]
+
+- name: Case 7, HTA annual licence fee, main site, research, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_research: [3]
+  output:
+    # 3 x 4,425 = 13,275.
+    firm_fee__human_tissue_authority__main_site_research: [13_275]
+
+- name: Case 8, HTA annual licence fee, main site, research, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_research: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_research: [0]
+
+- name: Case 9, HTA annual licence fee, main site, research, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_research: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_research: [0]
+
+- name: Case 10, HTA annual licence fee, main site, anatomy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_anatomy: [3]
+  output:
+    # 3 x 3,250 = 9,750.
+    firm_fee__human_tissue_authority__main_site_anatomy: [9750]
+
+- name: Case 11, HTA annual licence fee, main site, anatomy, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_anatomy: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_anatomy: [0]
+
+- name: Case 12, HTA annual licence fee, main site, anatomy, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_anatomy: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_anatomy: [0]
+
+- name: Case 13, HTA annual licence fee, main site, public display, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_public_display: [3]
+  output:
+    # 3 x 1,800 = 5,400.
+    firm_fee__human_tissue_authority__main_site_public_display: [5400]
+
+- name: Case 14, HTA annual licence fee, main site, public display, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_public_display: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_public_display: [0]
+
+- name: Case 15, HTA annual licence fee, main site, public display, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_public_display: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_public_display: [0]
+
+- name: Case 16, HTA annual licence fee, main site, organ donation and transplantation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_organ_donation: [3]
+  output:
+    # 3 x 6,275 = 18,825.
+    firm_fee__human_tissue_authority__main_site_organ_donation: [18_825]
+
+- name: Case 17, HTA annual licence fee, main site, organ donation and transplantation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__human_tissue_authority__main_site_organ_donation: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_organ_donation: [0]
+
+- name: Case 18, HTA annual licence fee, main site, organ donation and transplantation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__human_tissue_authority__main_site_organ_donation: [3]
+  output:
+    firm_fee__human_tissue_authority__main_site_organ_donation: [0]
+
+- name: Case 19, the variable row puts firm_hta_other_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hta_other_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 20, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hta_other_fees_paid: [1000]
+  output:
+    firm_fee_body__human_tissue_authority: [1000]

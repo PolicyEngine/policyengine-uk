@@ -1,0 +1,393 @@
+# Worked cases for the HM Courts and Tribunals Service rows of the fee table.
+
+- name: Case 1, Money claim issue fee, claim up to £300, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_up_to_300: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_up_to_300: [105]
+
+- name: Case 2, Money claim issue fee, claim up to £300, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_up_to_300: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_up_to_300: [0]
+
+- name: Case 3, Money claim issue fee, claim up to £300, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_up_to_300: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_up_to_300: [0]
+
+- name: Case 4, Money claim issue fee, £300.01 to £500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_300_to_500: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_300_to_500: [150]
+
+- name: Case 5, Money claim issue fee, £300.01 to £500, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_300_to_500: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_300_to_500: [0]
+
+- name: Case 6, Money claim issue fee, £300.01 to £500, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_300_to_500: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_300_to_500: [0]
+
+- name: Case 7, Money claim issue fee, £500.01 to £1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_500_to_1000: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_500_to_1000: [210]
+
+- name: Case 8, Money claim issue fee, £500.01 to £1,000, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_500_to_1000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_500_to_1000: [0]
+
+- name: Case 9, Money claim issue fee, £500.01 to £1,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_500_to_1000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_500_to_1000: [0]
+
+- name: Case 10, Money claim issue fee, £1,000.01 to £1,500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [240]
+
+- name: Case 11, Money claim issue fee, £1,000.01 to £1,500, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [0]
+
+- name: Case 12, Money claim issue fee, £1,000.01 to £1,500, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1000_to_1500: [0]
+
+- name: Case 13, Money claim issue fee, £1,500.01 to £3,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [3]
+  output:
+    # 3 x 115 = 345.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [345]
+
+- name: Case 14, Money claim issue fee, £1,500.01 to £3,000, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [0]
+
+- name: Case 15, Money claim issue fee, £1,500.01 to £3,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_1500_to_3000: [0]
+
+- name: Case 16, Money claim issue fee, £3,000.01 to £5,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [3]
+  output:
+    # 3 x 205 = 615.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [615]
+
+- name: Case 17, Money claim issue fee, £3,000.01 to £5,000, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [0]
+
+- name: Case 18, Money claim issue fee, £3,000.01 to £5,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_3000_to_5000: [0]
+
+- name: Case 19, Money claim issue fee, £5,000.01 to £10,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [3]
+  output:
+    # 3 x 455 = 1,365.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [1365]
+
+- name: Case 20, Money claim issue fee, £5,000.01 to £10,000, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [0]
+
+- name: Case 21, Money claim issue fee, £5,000.01 to £10,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_5000_to_10000: [0]
+
+- name: Case 22, Money claim issue fee, over £200,000 or unlimited, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_over_200000: [3]
+  output:
+    # 3 x 10,000 = 30,000.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_over_200000: [30_000]
+
+- name: Case 23, Money claim issue fee, over £200,000 or unlimited, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_over_200000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_over_200000: [0]
+
+- name: Case 24, Money claim issue fee, over £200,000 or unlimited, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_over_200000: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_over_200000: [0]
+
+- name: Case 25, Possession claim issue fee, High Court, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_high_court: [3]
+  output:
+    # 3 x 559 = 1,677.
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_high_court: [1677]
+
+- name: Case 26, Possession claim issue fee, High Court, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_high_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_high_court: [0]
+
+- name: Case 27, Possession claim issue fee, High Court, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_high_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_high_court: [0]
+
+- name: Case 28, Possession claim issue fee, county court, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_county_court: [3]
+  output:
+    # 3 x 415 = 1,245.
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_county_court: [1245]
+
+- name: Case 29, Possession claim issue fee, county court, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_county_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_county_court: [0]
+
+- name: Case 30, Possession claim issue fee, county court, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__possession_claim_county_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__possession_claim_county_court: [0]
+
+- name: Case 31, Other non-money claim issue fee, High Court, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_high_court: [3]
+  output:
+    # 3 x 663 = 1,989.
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_high_court: [1989]
+
+- name: Case 32, Other non-money claim issue fee, High Court, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_high_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_high_court: [0]
+
+- name: Case 33, Other non-money claim issue fee, High Court, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_high_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_high_court: [0]
+
+- name: Case 34, Other non-money claim issue fee, county court, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_county_court: [3]
+  output:
+    # 3 x 387 = 1,161.
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_county_court: [1161]
+
+- name: Case 35, Other non-money claim issue fee, county court, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_county_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_county_court: [0]
+
+- name: Case 36, Other non-money claim issue fee, county court, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__non_money_claim_county_court: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__non_money_claim_county_court: [0]
+
+- name: Case 37, Winding-up, creditor's bankruptcy or administration petition fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__insolvency_petition: [3]
+  output:
+    # 3 x 352 = 1,056.
+    firm_fee__hm_courts_and_tribunals_service__insolvency_petition: [1056]
+
+- name: Case 38, Winding-up, creditor's bankruptcy or administration petition fee, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__insolvency_petition: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__insolvency_petition: [0]
+
+- name: Case 39, Winding-up, creditor's bankruptcy or administration petition fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__insolvency_petition: [3]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__insolvency_petition: [0]
+
+- name: Case 40, Money claim issue fee, £10,000.01 to £200,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [50_000]
+  output:
+    # 50,000 x 0.05 = 2,500.
+    firm_fee__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [2500]
+
+- name: Case 41, Money claim issue fee, £10,000.01 to £200,000, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [50_000]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [0]
+
+- name: Case 42, Money claim issue fee, £10,000.01 to £200,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [50_000]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__money_claim_10000_to_200000: [0]

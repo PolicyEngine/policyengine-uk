@@ -1,0 +1,57 @@
+# Worked cases for the Keeper of the EPC register rows of the fee table.
+
+- name: Case 1, Domestic EPC lodgement fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__keeper_of_the_epc_register__domestic_epc_lodgement: [3]
+  output:
+    # 3 x 1.5 = 4.5.
+    firm_fee__keeper_of_the_epc_register__domestic_epc_lodgement: [4.5]
+
+- name: Case 2, Domestic EPC lodgement fee, nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__keeper_of_the_epc_register__domestic_epc_lodgement: [3]
+  output:
+    firm_fee__keeper_of_the_epc_register__domestic_epc_lodgement: [0]
+
+- name: Case 3, Domestic EPC lodgement fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__keeper_of_the_epc_register__domestic_epc_lodgement: [3]
+  output:
+    firm_fee__keeper_of_the_epc_register__domestic_epc_lodgement: [0]
+
+- name: Case 4, Non-domestic EPC, DEC or air-conditioning report lodgement fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__keeper_of_the_epc_register__non_domestic_lodgement: [3]
+  output:
+    # 3 x 1.7 = 5.1.
+    firm_fee__keeper_of_the_epc_register__non_domestic_lodgement: [5.1]
+
+- name: Case 5, Non-domestic EPC, DEC or air-conditioning report lodgement fee, nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__keeper_of_the_epc_register__non_domestic_lodgement: [3]
+  output:
+    firm_fee__keeper_of_the_epc_register__non_domestic_lodgement: [0]
+
+- name: Case 6, Non-domestic EPC, DEC or air-conditioning report lodgement fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__keeper_of_the_epc_register__non_domestic_lodgement: [3]
+  output:
+    firm_fee__keeper_of_the_epc_register__non_domestic_lodgement: [0]

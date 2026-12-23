@@ -1,0 +1,97 @@
+description: "AHDB levy rates as published by the Board: 2025/26 rates (unchanged from 2024/25) carried forward; no 2026/27 schedule found (not a forecast)."
+# AHDB rates from 1 April 2024, read on AHDB's page, which also gives the
+# rates they replaced (coded from 2008-04-01, when the Order came into force;
+# their start date was not read, so earlier years are back-filled with them,
+# so a levy that was charged does not show as 0). Each is within the maximum
+# in force in every year, including the lower sheep maxima before
+# 14 October 2023, so the cap never cuts them. The 2025/26 rates, effective 1 April
+# 2025, are unchanged from 2024/25 ("AHDB levy rates for 2025/26", the
+# Board's file linked from https://ahdb.org.uk/levy-information). 2025/26 rates (unchanged from 2024/25)
+# carried forward; no 2026/27 schedule found (not a forecast).
+metadata:
+  label: "AHDB levy: cereals and oilseeds rates"
+cereal_grower:
+  description: "AHDB levy: cereals and oilseeds rate per tonne, cereal grower, published by AHDB."
+  values:
+    2008-04-01: 0.46
+    2024-04-01: 0.58
+    2025-04-01: 0.58
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds rate, cereal grower"
+    reference:
+      - title: "AHDB, Levy increase April 2024"
+        href: https://ahdb.org.uk/levy-increase-april-2024
+      - title: "AHDB levy rates for 2025/26, effective 1 April 2025 (the Board's file, linked from the levy information page)"
+        href: https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20levy%20rates%20for%202025-26.pdf
+      - title: "AHDB, Levy information"
+        href: https://ahdb.org.uk/levy-information
+cereal_buyer:
+  description: "AHDB levy: cereals and oilseeds rate per tonne, cereal buyer, published by AHDB."
+  values:
+    2008-04-01: 0.038
+    2024-04-01: 0.048
+    2025-04-01: 0.048
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds rate, cereal buyer"
+    reference:
+      - title: "AHDB, Levy increase April 2024"
+        href: https://ahdb.org.uk/levy-increase-april-2024
+      - title: "AHDB levy rates for 2025/26, effective 1 April 2025 (the Board's file, linked from the levy information page)"
+        href: https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20levy%20rates%20for%202025-26.pdf
+      - title: "AHDB, Levy information"
+        href: https://ahdb.org.uk/levy-information
+cereal_processor_feed:
+  description: "AHDB levy: cereals and oilseeds rate per tonne, cereal processor feed, published by AHDB."
+  values:
+    2008-04-01: 0.046
+    2024-04-01: 0.058
+    2025-04-01: 0.058
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds rate, cereal processor feed"
+    reference:
+      - title: "AHDB, Levy increase April 2024"
+        href: https://ahdb.org.uk/levy-increase-april-2024
+      - title: "AHDB levy rates for 2025/26, effective 1 April 2025 (the Board's file, linked from the levy information page)"
+        href: https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20levy%20rates%20for%202025-26.pdf
+      - title: "AHDB, Levy information"
+        href: https://ahdb.org.uk/levy-information
+cereal_processor_other:
+  description: "AHDB levy: cereals and oilseeds rate per tonne, cereal processor other, published by AHDB."
+  values:
+    2008-04-01: 0.095
+    2024-04-01: 0.12
+    2025-04-01: 0.12
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds rate, cereal processor other"
+    reference:
+      - title: "AHDB, Levy increase April 2024"
+        href: https://ahdb.org.uk/levy-increase-april-2024
+      - title: "AHDB levy rates for 2025/26, effective 1 April 2025 (the Board's file, linked from the levy information page)"
+        href: https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20levy%20rates%20for%202025-26.pdf
+      - title: "AHDB, Levy information"
+        href: https://ahdb.org.uk/levy-information
+oilseed_grower:
+  description: "AHDB levy: cereals and oilseeds rate per tonne, oilseed grower, published by AHDB."
+  values:
+    2008-04-01: 0.75
+    2024-04-01: 0.94
+    2025-04-01: 0.94
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds rate, oilseed grower"
+    reference:
+      - title: "AHDB, Levy increase April 2024"
+        href: https://ahdb.org.uk/levy-increase-april-2024
+      - title: "AHDB levy rates for 2025/26, effective 1 April 2025 (the Board's file, linked from the levy information page)"
+        href: https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20levy%20rates%20for%202025-26.pdf
+      - title: "AHDB, Levy information"
+        href: https://ahdb.org.uk/levy-information

@@ -1,0 +1,925 @@
+description: "The annual fees the Care Quality Commission charges registered providers in England."
+metadata:
+  label: "Care Quality Commission"
+# 2024/25 tables under the 2019/20 scheme, carried forward, not a forecast.
+care_home_under_4:
+  description: "CQC annual fee, care or nursing home, fewer than 4 service users: £313. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, fewer than 4 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for fewer than 4 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, fewer than 4 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, fewer than 4 service users."
+    values:
+      2024-04-01:
+        value: 313
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, fewer than 4 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_4_to_10:
+  description: "CQC annual fee, care or nursing home, 4 to 10 service users: £816. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 4 to 10 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 4 to 10 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 4 to 10 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 4 to 10 service users."
+    values:
+      2024-04-01:
+        value: 816
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 4 to 10 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_11_to_15:
+  description: "CQC annual fee, care or nursing home, 11 to 15 service users: £1,643. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 11 to 15 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 11 to 15 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 11 to 15 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 11 to 15 service users."
+    values:
+      2024-04-01:
+        value: 1643
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 11 to 15 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_16_to_20:
+  description: "CQC annual fee, care or nursing home, 16 to 20 service users: £2,388. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 16 to 20 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 16 to 20 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 16 to 20 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 16 to 20 service users."
+    values:
+      2024-04-01:
+        value: 2388
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 16 to 20 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_21_to_25:
+  description: "CQC annual fee, care or nursing home, 21 to 25 service users: £3,268. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 21 to 25 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 21 to 25 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 21 to 25 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 21 to 25 service users."
+    values:
+      2024-04-01:
+        value: 3268
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 21 to 25 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_26_to_30:
+  description: "CQC annual fee, care or nursing home, 26 to 30 service users: £4,270. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 26 to 30 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 26 to 30 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 26 to 30 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 26 to 30 service users."
+    values:
+      2024-04-01:
+        value: 4270
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 26 to 30 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_31_to_35:
+  description: "CQC annual fee, care or nursing home, 31 to 35 service users: £5,023. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 31 to 35 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 31 to 35 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 31 to 35 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 31 to 35 service users."
+    values:
+      2024-04-01:
+        value: 5023
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 31 to 35 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_36_to_40:
+  description: "CQC annual fee, care or nursing home, 36 to 40 service users: £5,779. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 36 to 40 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 36 to 40 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 36 to 40 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 36 to 40 service users."
+    values:
+      2024-04-01:
+        value: 5779
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 36 to 40 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_41_to_45:
+  description: "CQC annual fee, care or nursing home, 41 to 45 service users: £6,533. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 41 to 45 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 41 to 45 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 41 to 45 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 41 to 45 service users."
+    values:
+      2024-04-01:
+        value: 6533
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 41 to 45 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_46_to_50:
+  description: "CQC annual fee, care or nursing home, 46 to 50 service users: £7,289. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 46 to 50 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 46 to 50 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 46 to 50 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 46 to 50 service users."
+    values:
+      2024-04-01:
+        value: 7289
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 46 to 50 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_51_to_55:
+  description: "CQC annual fee, care or nursing home, 51 to 55 service users: £8,037. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 51 to 55 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 51 to 55 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 51 to 55 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 51 to 55 service users."
+    values:
+      2024-04-01:
+        value: 8037
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 51 to 55 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_56_to_60:
+  description: "CQC annual fee, care or nursing home, 56 to 60 service users: £8,792. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 56 to 60 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 56 to 60 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 56 to 60 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 56 to 60 service users."
+    values:
+      2024-04-01:
+        value: 8792
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 56 to 60 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_61_to_65:
+  description: "CQC annual fee, care or nursing home, 61 to 65 service users: £10,048. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 61 to 65 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 61 to 65 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 61 to 65 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 61 to 65 service users."
+    values:
+      2024-04-01:
+        value: 10_048
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 61 to 65 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_66_to_70:
+  description: "CQC annual fee, care or nursing home, 66 to 70 service users: £11,050. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 66 to 70 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 66 to 70 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 66 to 70 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 66 to 70 service users."
+    values:
+      2024-04-01:
+        value: 11_050
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 66 to 70 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_71_to_75:
+  description: "CQC annual fee, care or nursing home, 71 to 75 service users: £12,058. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 71 to 75 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 71 to 75 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 71 to 75 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 71 to 75 service users."
+    values:
+      2024-04-01:
+        value: 12_058
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 71 to 75 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_76_to_80:
+  description: "CQC annual fee, care or nursing home, 76 to 80 service users: £13,062. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 76 to 80 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 76 to 80 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 76 to 80 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 76 to 80 service users."
+    values:
+      2024-04-01:
+        value: 13_062
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 76 to 80 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_81_to_90:
+  description: "CQC annual fee, care or nursing home, 81 to 90 service users: £14,069. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, 81 to 90 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for 81 to 90 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, 81 to 90 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, 81 to 90 service users."
+    values:
+      2024-04-01:
+        value: 14_069
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, 81 to 90 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+care_home_over_90:
+  description: "CQC annual fee, care or nursing home, more than 90 service users: £15,710. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, care or nursing home, more than 90 service users"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Care or nursing home locations registered for more than 90 service users at most"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, care or nursing home, more than 90 service users in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, care or nursing home, more than 90 service users."
+    values:
+      2024-04-01:
+        value: 15_710
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, care or nursing home, more than 90 service users"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+community_social_care_location:
+  description: "The £239 per location part of the CQC annual fee for community social care, added to £54.305 per service user (next row; at most £92,558 a location at 1,700 or more users). Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, community social care, per location"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Community social care locations"
+          unit: location
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, community social care, per location in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  amount:
+    description: "CQC annual fee, community social care, per location."
+    values:
+      2024-04-01:
+        value: 239
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, community social care, per location"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+community_social_care_users:
+  description: "The £54.305 per service user part of the CQC annual fee for community social care; a location pays at most £92,558 (at 1,700 or more users), so count no more than 1,700 a location. Amounts from CQC's 2024/25 tables under the 2019/20 fees scheme, which stays valid until further notice; no later schedule is found, so carried forward, not a forecast."
+  metadata:
+    label: "CQC annual fee, community social care, per service user"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Community social care service users, at most 1,700 a location (the £92,558 cap)"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fee, community social care, per service user in force"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+  rate:
+    description: "CQC annual fee, community social care, per service user."
+    values:
+      2024-04-01:
+        value: 54.305
+        metadata:
+          reference:
+            - title: "CQC, provider fees payable: care homes and community social care"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+            - title: "CQC, provider fees payable"
+              href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+    metadata:
+      unit: currency-GBP
+      label: "CQC annual fee, community social care, per service user rate"
+      reference:
+        - title: "CQC, provider fees payable: care homes and community social care"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable/care-community-social-care
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+fees_other:
+  description: "CQC annual fees not computed by a row, supplied by the firm (firm_cqc_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "CQC annual fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_cqc_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC annual fees not computed by a row in force"
+      reference:
+        - title: "CQC, provider fees payable"
+          href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable

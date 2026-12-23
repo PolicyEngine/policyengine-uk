@@ -1,0 +1,25 @@
+description: "Licence fees water and sewerage companies pay Ofwat."
+metadata:
+  label: "Water Services Regulation Authority (Ofwat)"
+# Set each year under licence conditions; the firm supplies the amount.
+licence_fees:
+  description: "Ofwat licence fees, supplied by the firm (firm_ofwat_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Ofwat licence fees"
+    fee:
+      shape: variable
+      variable: firm_ofwat_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Water Services Regulation Authority (Ofwat)"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      1900-01-01: false
+      1991-01-01: true
+    metadata:
+      unit: bool
+      label: "Ofwat licence fees in force"
+      reference:
+        - title: "Water Industry Act 1991, section 11"
+          href: https://www.legislation.gov.uk/ukpga/1991/56/section/11

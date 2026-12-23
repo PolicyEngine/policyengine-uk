@@ -1,0 +1,434 @@
+description: "Fees firms pay the UK Supreme Court on appeals and applications."
+metadata:
+  label: "The Supreme Court of the United Kingdom"
+# Fees from 1 April 2026 (SI 2026/241). No later change is published, so they carry
+# forward (carried forward, not a forecast).
+permission_to_appeal:
+  description: "Supreme Court application for permission to appeal: £1,470. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court application for permission to appeal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Applications for permission to appeal"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court application for permission to appeal in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court application for permission to appeal."
+    values:
+      2026-04-01:
+        value: 1470
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court application for permission to appeal"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+objection_to_permission:
+  description: "Supreme Court objection to permission: £230. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court objection to permission"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Objections to permission"
+          unit: objection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court objection to permission in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court objection to permission."
+    values:
+      2026-04-01:
+        value: 230
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court objection to permission"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+notice_to_proceed:
+  description: "Supreme Court notice of intention to proceed: £8,315. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court notice of intention to proceed"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Notices of intention to proceed"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court notice of intention to proceed in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court notice of intention to proceed."
+    values:
+      2026-04-01:
+        value: 8315
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court notice of intention to proceed"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+notice_of_appeal:
+  description: "Supreme Court notice of appeal: £9,500. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court notice of appeal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Notices of appeal"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court notice of appeal in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court notice of appeal."
+    values:
+      2026-04-01:
+        value: 9500
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court notice of appeal"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+reference_application:
+  description: "Supreme Court reference: £7,425. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court reference"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "References"
+          unit: reference
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court reference in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court reference."
+    values:
+      2026-04-01:
+        value: 7425
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court reference"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+respondent_acknowledgement:
+  description: "Supreme Court respondent's acknowledgement: £470. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court respondent's acknowledgement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Respondent's acknowledgements"
+          unit: acknowledgement
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court respondent's acknowledgement in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court respondent's acknowledgement."
+    values:
+      2026-04-01:
+        value: 470
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court respondent's acknowledgement"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+registrar_review:
+  description: "Supreme Court review of a Registrar's decision: £2,215. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court review of a Registrar's decision"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Registrar reviews"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court review of a Registrar's decision in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court review of a Registrar's decision."
+    values:
+      2026-04-01:
+        value: 2215
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court review of a Registrar's decision"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+permission_to_intervene:
+  description: "Supreme Court application for permission to intervene: £1,180. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court application for permission to intervene"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Applications to intervene"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court application for permission to intervene in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court application for permission to intervene."
+    values:
+      2026-04-01:
+        value: 1180
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court application for permission to intervene"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+procedural_application:
+  description: "Supreme Court other procedural application: £510. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court other procedural application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Other procedural applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court other procedural application in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court other procedural application."
+    values:
+      2026-04-01:
+        value: 510
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court other procedural application"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+procedural_objection:
+  description: "Supreme Court objection to a procedural application: £215. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court objection to a procedural application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "Objections to procedural applications"
+          unit: objection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court objection to a procedural application in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  amount:
+    description: "Supreme Court objection to a procedural application."
+    values:
+      2026-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Supreme Court objection to a procedural application"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+claim_for_costs:
+  description: "The fee on a claim for costs: 4% of the sum claimed. SI 2024/148 Schedule 1 as amended by SI 2026/241, from 1 April 2026. The earlier fees are not coded."
+  metadata:
+    label: "Supreme Court fee on a claim for costs"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "The Supreme Court of the United Kingdom"
+      nations: UK
+      units:
+        input:
+          label: "The sum the firm claims in its bills of costs in the Supreme Court"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supreme Court fee on a claim for costs in force"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+  rate:
+    description: "Supreme Court fee on a claim for costs."
+    values:
+      2026-04-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1
+    metadata:
+      unit: /1
+      label: "Supreme Court fee on a claim for costs rate"
+      reference:
+        - title: "The Supreme Court Fees Order 2024 (SI 2024/148), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2024/148/schedule/1

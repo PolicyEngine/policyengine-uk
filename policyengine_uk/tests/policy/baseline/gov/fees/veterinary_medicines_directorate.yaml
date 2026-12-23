@@ -1,0 +1,1042 @@
+# Worked cases for the Veterinary Medicines Directorate rows of the fee table.
+
+- name: Case 1, VMD annual fee, manufacturing authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__manufacturing_authorisation: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__veterinary_medicines_directorate__manufacturing_authorisation: [1725]
+
+- name: Case 2, VMD annual fee, manufacturing authorisation, nothing before 17 May 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__manufacturing_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__manufacturing_authorisation: [0]
+
+- name: Case 3, VMD annual fee, manufacturing authorisation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__manufacturing_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__manufacturing_authorisation: [0]
+
+- name: Case 4, VMD annual fee, wholesale dealer's authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__wholesale_dealer_authorisation: [3]
+  output:
+    # 3 x 427 = 1,281.
+    firm_fee__veterinary_medicines_directorate__wholesale_dealer_authorisation: [1281]
+
+- name: Case 5, VMD annual fee, wholesale dealer's authorisation, nothing before 17 May 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__wholesale_dealer_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__wholesale_dealer_authorisation: [0]
+
+- name: Case 6, VMD annual fee, wholesale dealer's authorisation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__wholesale_dealer_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__wholesale_dealer_authorisation: [0]
+
+- name: Case 7, VMD annual fee, feedingstuffs authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__feedingstuffs_authorisation: [3]
+  output:
+    # 3 x 122 = 366.
+    firm_fee__veterinary_medicines_directorate__feedingstuffs_authorisation: [366]
+
+- name: Case 8, VMD annual fee, feedingstuffs authorisation, nothing before 17 May 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__veterinary_medicines_directorate__feedingstuffs_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__feedingstuffs_authorisation: [0]
+
+- name: Case 9, VMD annual fee, feedingstuffs authorisation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__feedingstuffs_authorisation: [3]
+  output:
+    firm_fee__veterinary_medicines_directorate__feedingstuffs_authorisation: [0]
+
+- name: Case 10, Residues surveillance charge, bovine animals, England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_england: [1_000_000]
+  output:
+    # 1,000,000 x 1.0216 = 1,021,600.
+    firm_fee__veterinary_medicines_directorate__residues_bovine_england: [1_021_600]
+
+- name: Case 11, Residues surveillance charge, bovine animals, England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_england: [0]
+
+- name: Case 12, Residues surveillance charge, bovine animals, England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_england: [0]
+
+- name: Case 13, Residues surveillance charge, sheep and goats, England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.0886 = 88,600.
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_england: [88_600]
+
+- name: Case 14, Residues surveillance charge, sheep and goats, England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_england: [0]
+
+- name: Case 15, Residues surveillance charge, sheep and goats, England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_england: [0]
+
+- name: Case 16, Residues surveillance charge, solipeds, England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.5495 = 549,500.
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_england: [549_500]
+
+- name: Case 17, Residues surveillance charge, solipeds, England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_england: [0]
+
+- name: Case 18, Residues surveillance charge, solipeds, England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_england: [0]
+
+- name: Case 19, Residues surveillance charge, swine, England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.0867 = 86,700.
+    firm_fee__veterinary_medicines_directorate__residues_swine_england: [86_700]
+
+- name: Case 20, Residues surveillance charge, swine, England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_england: [0]
+
+- name: Case 21, Residues surveillance charge, swine, England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_england: [0]
+
+- name: Case 22, Residues surveillance charge, game (per tonne), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_england: [1_000_000]
+  output:
+    # 1,000,000 x 1.0461 = 1,046,100.
+    firm_fee__veterinary_medicines_directorate__residues_game_england: [1_046_100]
+
+- name: Case 23, Residues surveillance charge, game (per tonne), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_england: [0]
+
+- name: Case 24, Residues surveillance charge, game (per tonne), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_england: [0]
+
+- name: Case 25, Residues surveillance charge, poultry (per tonne), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.7584 = 758,400.
+    firm_fee__veterinary_medicines_directorate__residues_poultry_england: [758_400]
+
+- name: Case 26, Residues surveillance charge, poultry (per tonne), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_england: [0]
+
+- name: Case 27, Residues surveillance charge, poultry (per tonne), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_england: [0]
+
+- name: Case 28, Residues surveillance charge, eggs (per case of 360), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.0243 = 24,300.
+    firm_fee__veterinary_medicines_directorate__residues_eggs_england: [24_300]
+
+- name: Case 29, Residues surveillance charge, eggs (per case of 360), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_england: [0]
+
+- name: Case 30, Residues surveillance charge, eggs (per case of 360), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_england: [0]
+
+- name: Case 31, Residues surveillance charge, milk (per 1,000 litres), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_england: [1_000_000]
+  output:
+    # 1,000,000 x 0.0478 = 47,800.
+    firm_fee__veterinary_medicines_directorate__residues_milk_england: [47_800]
+
+- name: Case 32, Residues surveillance charge, milk (per 1,000 litres), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_england: [0]
+
+- name: Case 33, Residues surveillance charge, milk (per 1,000 litres), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_england: [0]
+
+- name: Case 34, Residues surveillance charge, fish other than trout (per tonne marketed), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_england: [1_000_000]
+  output:
+    # 1,000,000 x 2.7764 = 2,776,400.
+    firm_fee__veterinary_medicines_directorate__residues_fish_england: [2_776_400]
+
+- name: Case 35, Residues surveillance charge, fish other than trout (per tonne marketed), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_england: [0]
+
+- name: Case 36, Residues surveillance charge, fish other than trout (per tonne marketed), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_england: [0]
+
+- name: Case 37, Residues surveillance charge, trout (per tonne of fish food), England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_england: [1_000_000]
+  output:
+    # 1,000,000 x 3.3278 = 3,327,800.
+    firm_fee__veterinary_medicines_directorate__residues_trout_england: [3_327_800]
+
+- name: Case 38, Residues surveillance charge, trout (per tonne of fish food), England, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_england: [0]
+
+- name: Case 39, Residues surveillance charge, trout (per tonne of fish food), England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_england: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_england: [0]
+
+- name: Case 40, Residues surveillance charge, bovine animals, Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_wales: [1_000_000]
+  output:
+    # 1,000,000 x 1.0216 = 1,021,600.
+    firm_fee__veterinary_medicines_directorate__residues_bovine_wales: [1_021_600]
+
+- name: Case 41, Residues surveillance charge, bovine animals, Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.9964 = 996,400.
+    firm_fee__veterinary_medicines_directorate__residues_bovine_wales: [996_400]
+
+- name: Case 42, Residues surveillance charge, bovine animals, Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_wales: [0]
+
+- name: Case 43, Residues surveillance charge, bovine animals, Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_wales: [0]
+
+- name: Case 44, Residues surveillance charge, sheep and goats, Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0886 = 88,600.
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_wales: [88_600]
+
+- name: Case 45, Residues surveillance charge, sheep and goats, Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0864 = 86,400.
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_wales: [86_400]
+
+- name: Case 46, Residues surveillance charge, sheep and goats, Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_wales: [0]
+
+- name: Case 47, Residues surveillance charge, sheep and goats, Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_wales: [0]
+
+- name: Case 48, Residues surveillance charge, solipeds, Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.5495 = 549,500.
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_wales: [549_500]
+
+- name: Case 49, Residues surveillance charge, solipeds, Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.5359 = 535,900.
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_wales: [535_900]
+
+- name: Case 50, Residues surveillance charge, solipeds, Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_wales: [0]
+
+- name: Case 51, Residues surveillance charge, solipeds, Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_wales: [0]
+
+- name: Case 52, Residues surveillance charge, swine, Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0867 = 86,700.
+    firm_fee__veterinary_medicines_directorate__residues_swine_wales: [86_700]
+
+- name: Case 53, Residues surveillance charge, swine, Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0845 = 84,500.
+    firm_fee__veterinary_medicines_directorate__residues_swine_wales: [84_500]
+
+- name: Case 54, Residues surveillance charge, swine, Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_wales: [0]
+
+- name: Case 55, Residues surveillance charge, swine, Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_wales: [0]
+
+- name: Case 56, Residues surveillance charge, game (per tonne), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_wales: [1_000_000]
+  output:
+    # 1,000,000 x 1.0461 = 1,046,100.
+    firm_fee__veterinary_medicines_directorate__residues_game_wales: [1_046_100]
+
+- name: Case 57, Residues surveillance charge, game (per tonne), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_wales: [1_000_000]
+  output:
+    # 1,000,000 x 1.0461 = 1,046,100.
+    firm_fee__veterinary_medicines_directorate__residues_game_wales: [1_046_100]
+
+- name: Case 58, Residues surveillance charge, game (per tonne), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_wales: [0]
+
+- name: Case 59, Residues surveillance charge, game (per tonne), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_wales: [0]
+
+- name: Case 60, Residues surveillance charge, poultry (per tonne), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.7584 = 758,400.
+    firm_fee__veterinary_medicines_directorate__residues_poultry_wales: [758_400]
+
+- name: Case 61, Residues surveillance charge, poultry (per tonne), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.7397 = 739,700.
+    firm_fee__veterinary_medicines_directorate__residues_poultry_wales: [739_700]
+
+- name: Case 62, Residues surveillance charge, poultry (per tonne), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_wales: [0]
+
+- name: Case 63, Residues surveillance charge, poultry (per tonne), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_wales: [0]
+
+- name: Case 64, Residues surveillance charge, eggs (per case of 360), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0243 = 24,300.
+    firm_fee__veterinary_medicines_directorate__residues_eggs_wales: [24_300]
+
+- name: Case 65, Residues surveillance charge, eggs (per case of 360), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0237 = 23,700.
+    firm_fee__veterinary_medicines_directorate__residues_eggs_wales: [23_700]
+
+- name: Case 66, Residues surveillance charge, eggs (per case of 360), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_wales: [0]
+
+- name: Case 67, Residues surveillance charge, eggs (per case of 360), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_wales: [0]
+
+- name: Case 68, Residues surveillance charge, milk (per 1,000 litres), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0478 = 47,800.
+    firm_fee__veterinary_medicines_directorate__residues_milk_wales: [47_800]
+
+- name: Case 69, Residues surveillance charge, milk (per 1,000 litres), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_wales: [1_000_000]
+  output:
+    # 1,000,000 x 0.0466 = 46,600.
+    firm_fee__veterinary_medicines_directorate__residues_milk_wales: [46_600]
+
+- name: Case 70, Residues surveillance charge, milk (per 1,000 litres), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_wales: [0]
+
+- name: Case 71, Residues surveillance charge, milk (per 1,000 litres), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_wales: [0]
+
+- name: Case 72, Residues surveillance charge, fish other than trout (per tonne marketed), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_wales: [1_000_000]
+  output:
+    # 1,000,000 x 2.7764 = 2,776,400.
+    firm_fee__veterinary_medicines_directorate__residues_fish_wales: [2_776_400]
+
+- name: Case 73, Residues surveillance charge, fish other than trout (per tonne marketed), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_wales: [1_000_000]
+  output:
+    # 1,000,000 x 2.7078 = 2,707,800.
+    firm_fee__veterinary_medicines_directorate__residues_fish_wales: [2_707_800]
+
+- name: Case 74, Residues surveillance charge, fish other than trout (per tonne marketed), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_wales: [0]
+
+- name: Case 75, Residues surveillance charge, fish other than trout (per tonne marketed), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_wales: [0]
+
+- name: Case 76, Residues surveillance charge, trout (per tonne of fish food), Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_wales: [1_000_000]
+  output:
+    # 1,000,000 x 3.3278 = 3,327,800.
+    firm_fee__veterinary_medicines_directorate__residues_trout_wales: [3_327_800]
+
+- name: Case 77, Residues surveillance charge, trout (per tonne of fish food), Wales, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_wales: [1_000_000]
+  output:
+    # 1,000,000 x 3.2455 = 3,245,500.
+    firm_fee__veterinary_medicines_directorate__residues_trout_wales: [3_245_500]
+
+- name: Case 78, Residues surveillance charge, trout (per tonne of fish food), Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_wales: [0]
+
+- name: Case 79, Residues surveillance charge, trout (per tonne of fish food), Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_wales: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_wales: [0]
+
+- name: Case 80, Residues surveillance charge, bovine animals, Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 1.0216 = 1,021,600.
+    firm_fee__veterinary_medicines_directorate__residues_bovine_scotland: [1_021_600]
+
+- name: Case 81, Residues surveillance charge, bovine animals, Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_scotland: [0]
+
+- name: Case 82, Residues surveillance charge, bovine animals, Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_bovine_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_bovine_scotland: [0]
+
+- name: Case 83, Residues surveillance charge, sheep and goats, Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.0886 = 88,600.
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_scotland: [88_600]
+
+- name: Case 84, Residues surveillance charge, sheep and goats, Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_scotland: [0]
+
+- name: Case 85, Residues surveillance charge, sheep and goats, Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_sheep_goats_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_sheep_goats_scotland: [0]
+
+- name: Case 86, Residues surveillance charge, solipeds, Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.5495 = 549,500.
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_scotland: [549_500]
+
+- name: Case 87, Residues surveillance charge, solipeds, Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_scotland: [0]
+
+- name: Case 88, Residues surveillance charge, solipeds, Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_solipeds_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_solipeds_scotland: [0]
+
+- name: Case 89, Residues surveillance charge, swine, Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.0867 = 86,700.
+    firm_fee__veterinary_medicines_directorate__residues_swine_scotland: [86_700]
+
+- name: Case 90, Residues surveillance charge, swine, Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_scotland: [0]
+
+- name: Case 91, Residues surveillance charge, swine, Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_swine_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_swine_scotland: [0]
+
+- name: Case 92, Residues surveillance charge, game (per tonne), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 1.0461 = 1,046,100.
+    firm_fee__veterinary_medicines_directorate__residues_game_scotland: [1_046_100]
+
+- name: Case 93, Residues surveillance charge, game (per tonne), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_scotland: [0]
+
+- name: Case 94, Residues surveillance charge, game (per tonne), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_game_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_game_scotland: [0]
+
+- name: Case 95, Residues surveillance charge, poultry (per tonne), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.7584 = 758,400.
+    firm_fee__veterinary_medicines_directorate__residues_poultry_scotland: [758_400]
+
+- name: Case 96, Residues surveillance charge, poultry (per tonne), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_scotland: [0]
+
+- name: Case 97, Residues surveillance charge, poultry (per tonne), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_poultry_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_poultry_scotland: [0]
+
+- name: Case 98, Residues surveillance charge, eggs (per case of 360), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.0243 = 24,300.
+    firm_fee__veterinary_medicines_directorate__residues_eggs_scotland: [24_300]
+
+- name: Case 99, Residues surveillance charge, eggs (per case of 360), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_scotland: [0]
+
+- name: Case 100, Residues surveillance charge, eggs (per case of 360), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_eggs_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_eggs_scotland: [0]
+
+- name: Case 101, Residues surveillance charge, milk (per 1,000 litres), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 0.0478 = 47,800.
+    firm_fee__veterinary_medicines_directorate__residues_milk_scotland: [47_800]
+
+- name: Case 102, Residues surveillance charge, milk (per 1,000 litres), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_scotland: [0]
+
+- name: Case 103, Residues surveillance charge, milk (per 1,000 litres), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_milk_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_milk_scotland: [0]
+
+- name: Case 104, Residues surveillance charge, fish other than trout (per tonne marketed), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 2.7764 = 2,776,400.
+    firm_fee__veterinary_medicines_directorate__residues_fish_scotland: [2_776_400]
+
+- name: Case 105, Residues surveillance charge, fish other than trout (per tonne marketed), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_scotland: [0]
+
+- name: Case 106, Residues surveillance charge, fish other than trout (per tonne marketed), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_fish_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_fish_scotland: [0]
+
+- name: Case 107, Residues surveillance charge, trout (per tonne of fish food), Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_scotland: [1_000_000]
+  output:
+    # 1,000,000 x 3.3278 = 3,327,800.
+    firm_fee__veterinary_medicines_directorate__residues_trout_scotland: [3_327_800]
+
+- name: Case 108, Residues surveillance charge, trout (per tonne of fish food), Scotland, nothing before 29 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_scotland: [0]
+
+- name: Case 109, Residues surveillance charge, trout (per tonne of fish food), Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__veterinary_medicines_directorate__residues_trout_scotland: [1_000_000]
+  output:
+    firm_fee__veterinary_medicines_directorate__residues_trout_scotland: [0]
+
+- name: Case 110, the variable row puts firm_vmd_ma_annual_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_vmd_ma_annual_fee_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 111, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_vmd_ma_annual_fee_paid: [1000]
+  output:
+    firm_fee_body__veterinary_medicines_directorate: [1000]

@@ -1,0 +1,165 @@
+# Worked cases for the Bank of England rows of the fee table.
+
+- name: Case 1, Bank of England FMI supervision fee, UK central counterparty, category 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_ccp_category_1: [3]
+  output:
+    # 3 x 3,920,000 = 11,760,000.
+    firm_fee__bank_of_england__fmi_uk_ccp_category_1: [11_760_000]
+
+- name: Case 2, Bank of England FMI supervision fee, UK central counterparty, category 1, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_ccp_category_1: [3]
+  output:
+    firm_fee__bank_of_england__fmi_uk_ccp_category_1: [0]
+
+- name: Case 3, Bank of England FMI supervision fee, UK central counterparty, category 2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_ccp_category_2: [3]
+  output:
+    # 3 x 2,240,000 = 6,720,000.
+    firm_fee__bank_of_england__fmi_uk_ccp_category_2: [6_720_000]
+
+- name: Case 4, Bank of England FMI supervision fee, UK central counterparty, category 2, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_ccp_category_2: [3]
+  output:
+    firm_fee__bank_of_england__fmi_uk_ccp_category_2: [0]
+
+- name: Case 5, Bank of England FMI supervision fee, UK central securities depository, category 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_csd_category_1: [3]
+  output:
+    # 3 x 1,800,000 = 5,400,000.
+    firm_fee__bank_of_england__fmi_uk_csd_category_1: [5_400_000]
+
+- name: Case 6, Bank of England FMI supervision fee, UK central securities depository, category 1, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_uk_csd_category_1: [3]
+  output:
+    firm_fee__bank_of_england__fmi_uk_csd_category_1: [0]
+
+- name: Case 7, Bank of England FMI supervision fee, non-UK central counterparty, group B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_b: [3]
+  output:
+    # 3 x 149,070 = 447,210.
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_b: [447_210]
+
+- name: Case 8, Bank of England FMI supervision fee, non-UK central counterparty, group B, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_b: [3]
+  output:
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_b: [0]
+
+- name: Case 9, Bank of England FMI supervision fee, non-UK central counterparty, group C, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_c: [3]
+  output:
+    # 3 x 44,721 = 134,163.
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_c: [134_163]
+
+- name: Case 10, Bank of England FMI supervision fee, non-UK central counterparty, group C, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_c: [3]
+  output:
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_c: [0]
+
+- name: Case 11, Bank of England FMI supervision fee, non-UK central counterparty, group D, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_d: [3]
+  output:
+    # 3 x 9,000 = 27,000.
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_d: [27_000]
+
+- name: Case 12, Bank of England FMI supervision fee, non-UK central counterparty, group D, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_ccp_group_d: [3]
+  output:
+    firm_fee__bank_of_england__fmi_non_uk_ccp_group_d: [0]
+
+- name: Case 13, Bank of England FMI supervision fee, non-UK central securities depository, group A, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_csd_group_a: [3]
+  output:
+    # 3 x 119,000 = 357,000.
+    firm_fee__bank_of_england__fmi_non_uk_csd_group_a: [357_000]
+
+- name: Case 14, Bank of England FMI supervision fee, non-UK central securities depository, group A, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_csd_group_a: [3]
+  output:
+    firm_fee__bank_of_england__fmi_non_uk_csd_group_a: [0]
+
+- name: Case 15, Bank of England FMI supervision fee, non-UK central securities depository, group B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_csd_group_b: [3]
+  output:
+    # 3 x 6,000 = 18,000.
+    firm_fee__bank_of_england__fmi_non_uk_csd_group_b: [18_000]
+
+- name: Case 16, Bank of England FMI supervision fee, non-UK central securities depository, group B, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__bank_of_england__fmi_non_uk_csd_group_b: [3]
+  output:
+    firm_fee__bank_of_england__fmi_non_uk_csd_group_b: [0]
+
+- name: Case 17, the variable row puts firm_bank_of_england_levy into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_bank_of_england_levy: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 18, the variable rows put firm_boe_payment_system_fees_paid, firm_wholesale_cash_oversight_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_boe_payment_system_fees_paid: [1000]
+    firm_wholesale_cash_oversight_fee_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 19, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_bank_of_england_levy: [1000]
+    firm_boe_payment_system_fees_paid: [2000]
+    firm_wholesale_cash_oversight_fee_paid: [3000]
+  output:
+    firm_fee_body__bank_of_england: [6000]

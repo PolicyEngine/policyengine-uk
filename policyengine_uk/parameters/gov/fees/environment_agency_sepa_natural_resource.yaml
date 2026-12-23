@@ -1,0 +1,408 @@
+description: "Packaging producer registration fees paid to the UK environmental regulators."
+metadata:
+  label: "Packaging regulators (EA, SEPA, NRW, NIEA)"
+large_producer_direct:
+  description: "Packaging registration fee, large producer registering directly: £2,842. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration fee, large producer registering directly"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a large packaging producer registering directly"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration fee, large producer registering directly in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration fee, large producer registering directly."
+    values:
+      2027-01-01:
+        value: 2842
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration fee, large producer registering directly"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+large_producer_scheme:
+  description: "Packaging registration fee, large producer via a compliance scheme: £1,803. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration fee, large producer via a compliance scheme"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a large packaging producer registering through a compliance scheme"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration fee, large producer via a compliance scheme in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration fee, large producer via a compliance scheme."
+    values:
+      2027-01-01:
+        value: 1803
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration fee, large producer via a compliance scheme"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+small_producer_direct:
+  description: "Packaging registration fee, small producer registering directly: £1,303. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration fee, small producer registering directly"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a small packaging producer registering directly"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration fee, small producer registering directly in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration fee, small producer registering directly."
+    values:
+      2027-01-01:
+        value: 1303
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration fee, small producer registering directly"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+small_producer_scheme:
+  description: "Packaging registration fee, small producer via a compliance scheme: £696. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration fee, small producer via a compliance scheme"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a small packaging producer registering through a compliance scheme"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration fee, small producer via a compliance scheme in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration fee, small producer via a compliance scheme."
+    values:
+      2027-01-01:
+        value: 696
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration fee, small producer via a compliance scheme"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+group_subsidiary_first_20:
+  description: "Packaging group registration, per subsidiary (first 20): £690. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging group registration, per subsidiary (first 20)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "Subsidiaries 1 to 20 in the firm's group registration"
+          unit: subsidiary
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging group registration, per subsidiary (first 20) in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging group registration, per subsidiary (first 20)."
+    values:
+      2027-01-01:
+        value: 690
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging group registration, per subsidiary (first 20)"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+group_subsidiary_21_to_100:
+  description: "Packaging group registration, per subsidiary (21 to 100): £172. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging group registration, per subsidiary (21 to 100)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "Subsidiaries 21 to 100 in the firm's group registration"
+          unit: subsidiary
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging group registration, per subsidiary (21 to 100) in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging group registration, per subsidiary (21 to 100)."
+    values:
+      2027-01-01:
+        value: 172
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging group registration, per subsidiary (21 to 100)"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+online_marketplace:
+  description: "Packaging registration, online marketplace extra fee: £2,885. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration, online marketplace extra fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm registers as an online marketplace"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration, online marketplace extra fee in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration, online marketplace extra fee."
+    values:
+      2027-01-01:
+        value: 2885
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration, online marketplace extra fee"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+closed_loop:
+  description: "Packaging registration, closed loop data extra fee: £2,548. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration, closed loop data extra fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm reports closed loop recycling data"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration, closed loop data extra fee in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration, closed loop data extra fee."
+    values:
+      2027-01-01:
+        value: 2548
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration, closed loop data extra fee"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+late_registration:
+  description: "Packaging registration late fee: £386. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Packaging registration late fee"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency, SEPA, Natural Resources Wales or NIEA (packaging regulator)"
+      nations: UK
+      units:
+        input:
+          label: "Late packaging registrations"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging registration late fee in force"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+  amount:
+    description: "Packaging registration late fee."
+    values:
+      2027-01-01:
+        value: 386
+        metadata:
+          reference:
+            - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+              href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+            - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+              href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+    metadata:
+      unit: currency-GBP
+      label: "Packaging registration late fee"
+      reference:
+        - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
+          href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
+        - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
+          href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer

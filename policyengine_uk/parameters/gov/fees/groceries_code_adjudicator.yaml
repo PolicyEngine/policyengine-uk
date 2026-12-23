@@ -1,0 +1,80 @@
+description: "The levy designated large grocery retailers pay to fund the Groceries Code Adjudicator."
+metadata:
+  label: "Groceries Code Adjudicator"
+# 2026-27 levy of £3.5m, consented 9 March 2026: 75% shared equally among the 14
+# designated retailers (a share row) and 25% split by the Adjudicator (supplied).
+levy_equal_share:
+  description: "The 75% of the Groceries Code Adjudicator levy shared equally among the 14 designated retailers: 75% of the £3.5m total for 2026-27 (consented 9 March 2026) is £2,625,000, or £187,500 each. The other 25% is split by the Adjudicator's judgement and is in firm_gca_levy_discretionary_paid. No later levy is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Groceries Code Adjudicator levy, equal share"
+    fee:
+      shape: share
+      total: firm_statutory_levies
+      payee: "Groceries Code Adjudicator"
+      nations: UK
+      units:
+        input:
+          label: "1 if the firm is a designated large grocery retailer (pro rata for part of the year)"
+          unit: retailer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Groceries Code Adjudicator levy, equal share in force"
+      reference:
+        - title: "GOV.UK, GCA levy funding policy"
+          href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy
+  total:
+    description: "75% of the £3.5m GCA levy for 2026-27 (£3,110,147 for expenses plus £389,853 for the 2025-26 loan): £2,625,000, a figure derived here (own calculation)."
+    values:
+      2026-03-09:
+        value: 2_625_000
+        metadata:
+          reference:
+            - title: "GOV.UK, GCA levy funding policy"
+              href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy
+    metadata:
+      unit: currency-GBP
+      label: "Groceries Code Adjudicator levy, equal share total"
+      reference:
+        - title: "GOV.UK, GCA levy funding policy"
+          href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy
+  sector_base:
+    description: "Retailers designated under the Groceries (Supply Chain Practices) Market Investigation Order 2009."
+    values:
+      2026-03-09:
+        value: 14
+        metadata:
+          reference:
+            - title: "GOV.UK, GCA levy funding policy"
+              href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy
+    metadata:
+      unit: retailer
+      label: "Groceries Code Adjudicator levy, equal share sector base"
+      reference:
+        - title: "GOV.UK, GCA levy funding policy"
+          href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy
+levy_discretionary_part:
+  description: "Groceries Code Adjudicator levy, discretionary part, supplied by the firm (firm_gca_levy_discretionary_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "Groceries Code Adjudicator levy, discretionary part"
+    fee:
+      shape: variable
+      variable: firm_gca_levy_discretionary_paid
+      total: firm_statutory_levies
+      payee: "Groceries Code Adjudicator"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Groceries Code Adjudicator levy, discretionary part in force"
+      reference:
+        - title: "GOV.UK, GCA levy funding policy"
+          href: https://www.gov.uk/government/publications/gca-levy-funding-policy/gca-levy-funding-policy

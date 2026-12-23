@@ -1,0 +1,210 @@
+# Worked cases for the Crown Estate Scotland rows of the fee table.
+
+- name: Case 1, Crown Estate Scotland salmon farm production rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__salmon_production_rent: [1_000_000]
+  output:
+    # 1,000,000 x 0.015 = 15,000.
+    firm_fee__crown_estate_scotland__salmon_production_rent: [15_000]
+
+- name: Case 2, Crown Estate Scotland salmon farm production rent, the amount read in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__salmon_production_rent: [1_000_000]
+  output:
+    # 1,000,000 x 0.01 = 10,000.
+    firm_fee__crown_estate_scotland__salmon_production_rent: [10_000]
+
+- name: Case 3, Crown Estate Scotland salmon farm production rent, nothing before 1 Jan 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__salmon_production_rent: [1_000_000]
+  output:
+    firm_fee__crown_estate_scotland__salmon_production_rent: [0]
+
+- name: Case 4, Crown Estate Scotland salmon farm production rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__salmon_production_rent: [1_000_000]
+  output:
+    firm_fee__crown_estate_scotland__salmon_production_rent: [0]
+
+- name: Case 5, Crown Estate Scotland marine trout farm production rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__trout_production_rent: [1_000_000]
+  output:
+    # 1,000,000 x 0.0075 = 7,500.
+    firm_fee__crown_estate_scotland__trout_production_rent: [7500]
+
+- name: Case 6, Crown Estate Scotland marine trout farm production rent, the amount read in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__trout_production_rent: [1_000_000]
+  output:
+    # 1,000,000 x 0.005 = 5,000.
+    firm_fee__crown_estate_scotland__trout_production_rent: [5000]
+
+- name: Case 7, Crown Estate Scotland marine trout farm production rent, nothing before 1 Jan 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__trout_production_rent: [1_000_000]
+  output:
+    firm_fee__crown_estate_scotland__trout_production_rent: [0]
+
+- name: Case 8, Crown Estate Scotland marine trout farm production rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__trout_production_rent: [1_000_000]
+  output:
+    firm_fee__crown_estate_scotland__trout_production_rent: [0]
+
+- name: Case 9, Crown Estate Scotland mussel farm rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__mussel_rent: [3]
+  output:
+    # 3 x 0.205 = 0.61.
+    firm_fee__crown_estate_scotland__mussel_rent: [0.61]
+
+- name: Case 10, Crown Estate Scotland mussel farm rent, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__mussel_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__mussel_rent: [0]
+
+- name: Case 11, Crown Estate Scotland mussel farm rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__mussel_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__mussel_rent: [0]
+
+- name: Case 12, Crown Estate Scotland oyster farm rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__oyster_rent: [3]
+  output:
+    # 3 x 0.265 = 0.8.
+    firm_fee__crown_estate_scotland__oyster_rent: [0.8]
+
+- name: Case 13, Crown Estate Scotland oyster farm rent, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__oyster_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__oyster_rent: [0]
+
+- name: Case 14, Crown Estate Scotland oyster farm rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__oyster_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__oyster_rent: [0]
+
+- name: Case 15, Crown Estate Scotland scallop farm rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__scallop_rent: [3]
+  output:
+    # 3 x 0.055 = 0.17.
+    firm_fee__crown_estate_scotland__scallop_rent: [0.17]
+
+- name: Case 16, Crown Estate Scotland scallop farm rent, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__scallop_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__scallop_rent: [0]
+
+- name: Case 17, Crown Estate Scotland scallop farm rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__scallop_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__scallop_rent: [0]
+
+- name: Case 18, Crown Estate Scotland seaweed farm rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__seaweed_rent: [3]
+  output:
+    # 3 x 0.055 = 0.17.
+    firm_fee__crown_estate_scotland__seaweed_rent: [0.17]
+
+- name: Case 19, Crown Estate Scotland seaweed farm rent, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__crown_estate_scotland__seaweed_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__seaweed_rent: [0]
+
+- name: Case 20, Crown Estate Scotland seaweed farm rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__crown_estate_scotland__seaweed_rent: [3]
+  output:
+    firm_fee__crown_estate_scotland__seaweed_rent: [0]
+
+- name: Case 21, the variable rows put firm_crown_estate_scotland_option_fees_paid, firm_crown_estate_scotland_seabed_rents_paid, firm_crown_estate_scotland_aquaculture_rent_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_crown_estate_scotland_option_fees_paid: [1000]
+    firm_crown_estate_scotland_seabed_rents_paid: [2000]
+    firm_crown_estate_scotland_aquaculture_rent_other_paid: [3000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [6000]
+
+- name: Case 22, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_crown_estate_scotland_option_fees_paid: [1000]
+    firm_crown_estate_scotland_seabed_rents_paid: [2000]
+    firm_crown_estate_scotland_aquaculture_rent_other_paid: [3000]
+  output:
+    firm_fee_body__crown_estate_scotland: [6000]

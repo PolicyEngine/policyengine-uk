@@ -1,0 +1,32 @@
+description: London Low Emission Zone charge for heavy vehicles (lorries, heavy vans and specialist vehicles over 3.5 tonnes; buses, minibuses and coaches over 5 tonnes), per vehicle per day.
+metadata:
+  label: Low Emission Zone
+heavy_euro_iv:
+  description: LEZ daily charge for a heavy vehicle that meets Euro IV (PM) but not Euro VI (NOx and PM).
+  # From 1 March 2021, when the Euro VI standard replaced Euro IV (GLA press
+  # release of that date). Still £100 on the TfL payment page, 22 December 2026.
+  # Carried forward to 2027 (not a forecast).
+  values:
+    2021-03-01: 100
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: LEZ daily charge, heavy vehicle meeting Euro IV but not Euro VI
+    reference:
+      - title: TfL, How to pay a LEZ charge (read 22 December 2026)
+        href: https://tfl.gov.uk/modes/driving/low-emission-zone/make-a-payment
+      - title: Mayor of London press release, New tighter Low Emission Zone standards for HGVs introduced in London, 1 March 2021
+        href: https://www.london.gov.uk/press-releases/mayoral/new-tighter-lez-standards-for-hgvs-in-london
+heavy_pre_euro_iv:
+  description: LEZ daily charge for a heavy vehicle that does not meet Euro IV (PM).
+  values:
+    2021-03-01: 300
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: LEZ daily charge, heavy vehicle not meeting Euro IV
+    reference:
+      - title: TfL, How to pay a LEZ charge (read 22 December 2026)
+        href: https://tfl.gov.uk/modes/driving/low-emission-zone/make-a-payment
+      - title: Mayor of London press release, New tighter Low Emission Zone standards for HGVs introduced in London, 1 March 2021
+        href: https://www.london.gov.uk/press-releases/mayoral/new-tighter-lez-standards-for-hgvs-in-london

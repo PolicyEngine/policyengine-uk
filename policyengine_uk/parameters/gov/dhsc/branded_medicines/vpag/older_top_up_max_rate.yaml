@@ -1,0 +1,16 @@
+description: Highest VPAG top-up payment percentage on older medicines whose average selling price has fallen least against the reference price.
+# The scheme ends on 31 December 2028. Later years carry the last value forward
+# (carried forward, not a forecast): no successor scheme is published, and
+# sales outside a voluntary scheme fall under the statutory scheme.
+# The top-up runs from 1% to 25% on a sliding scale by price decline; the
+# firm supplies its sales-weighted average top-up rate, which is capped here.
+# The exact scale is in the scheme document (PDF, not read).
+values:
+  2024-01-01: 0.25
+metadata:
+  unit: /1
+  period: year
+  label: VPAG maximum older medicines top-up percentage
+  reference:
+    - title: 2024 VPAG - summary of the heads of agreement (affordability mechanism)
+      href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement

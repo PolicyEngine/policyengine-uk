@@ -1,0 +1,365 @@
+# Worked cases for the Building Safety Regulator rows of the fee table.
+
+- name: Case 1, Registered building inspector application (England), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__inspector_registration: [3]
+  output:
+    # 3 x 336 = 1,008.
+    firm_fee__building_safety_regulator__inspector_registration: [1008]
+
+- name: Case 2, Registered building inspector application (England), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__inspector_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__inspector_registration: [0]
+
+- name: Case 3, Registered building inspector application (England), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__inspector_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__inspector_registration: [0]
+
+- name: Case 4, Registered building inspector annual maintenance charge (England), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__inspector_annual_maintenance: [3]
+  output:
+    # 3 x 216 = 648.
+    firm_fee__building_safety_regulator__inspector_annual_maintenance: [648]
+
+- name: Case 5, Registered building inspector annual maintenance charge (England), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__inspector_annual_maintenance: [3]
+  output:
+    firm_fee__building_safety_regulator__inspector_annual_maintenance: [0]
+
+- name: Case 6, Registered building inspector annual maintenance charge (England), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__inspector_annual_maintenance: [3]
+  output:
+    firm_fee__building_safety_regulator__inspector_annual_maintenance: [0]
+
+- name: Case 7, Registered building control approver application (England), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_registration: [3]
+  output:
+    # 3 x 4,494 = 13,482.
+    firm_fee__building_safety_regulator__approver_registration: [13_482]
+
+- name: Case 8, Registered building control approver application (England), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_registration: [0]
+
+- name: Case 9, Registered building control approver application (England), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__approver_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_registration: [0]
+
+- name: Case 10, Building control approver assessment, per BSR hour (England), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_assessment_hours: [3]
+  output:
+    # 3 x 134 = 402.
+    firm_fee__building_safety_regulator__approver_assessment_hours: [402]
+
+- name: Case 11, Building control approver assessment, per BSR hour (England), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_assessment_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_assessment_hours: [0]
+
+- name: Case 12, Building control approver assessment, per BSR hour (England), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__approver_assessment_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_assessment_hours: [0]
+
+- name: Case 13, Registered building control approver annual maintenance charge (England), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_annual_maintenance: [3]
+  output:
+    # 3 x 3,439 = 10,317.
+    firm_fee__building_safety_regulator__approver_annual_maintenance: [10_317]
+
+- name: Case 14, Registered building control approver annual maintenance charge (England), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__approver_annual_maintenance: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_annual_maintenance: [0]
+
+- name: Case 15, Registered building control approver annual maintenance charge (England), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__approver_annual_maintenance: [3]
+  output:
+    firm_fee__building_safety_regulator__approver_annual_maintenance: [0]
+
+- name: Case 16, Inspections, audits and misconduct investigations of building control bodies, per BSR hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__oversight_hours: [3]
+  output:
+    # 3 x 134 = 402.
+    firm_fee__building_safety_regulator__oversight_hours: [402]
+
+- name: Case 17, Inspections, audits and misconduct investigations of building control bodies, per BSR hour, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__oversight_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__oversight_hours: [0]
+
+- name: Case 18, Inspections, audits and misconduct investigations of building control bodies, per BSR hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__oversight_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__oversight_hours: [0]
+
+- name: Case 19, Building Safety Regulator hourly charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__staff_hours: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__building_safety_regulator__staff_hours: [468]
+
+- name: Case 20, Building Safety Regulator hourly charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__staff_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__staff_hours: [0]
+
+- name: Case 21, Building Safety Regulator hourly charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__staff_hours: [3]
+  output:
+    firm_fee__building_safety_regulator__staff_hours: [0]
+
+- name: Case 22, Higher-risk building control approval or change control application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__building_control_application: [3]
+  output:
+    # 3 x 195 = 585.
+    firm_fee__building_safety_regulator__building_control_application: [585]
+
+- name: Case 23, Higher-risk building control approval or change control application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__building_control_application: [3]
+  output:
+    firm_fee__building_safety_regulator__building_control_application: [0]
+
+- name: Case 24, Higher-risk building control approval or change control application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__building_control_application: [3]
+  output:
+    firm_fee__building_safety_regulator__building_control_application: [0]
+
+- name: Case 25, Building Safety Regulator notification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__notification: [3]
+  output:
+    # 3 x 116 = 348.
+    firm_fee__building_safety_regulator__notification: [348]
+
+- name: Case 26, Building Safety Regulator notification, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__notification: [3]
+  output:
+    firm_fee__building_safety_regulator__notification: [0]
+
+- name: Case 27, Building Safety Regulator notification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__notification: [3]
+  output:
+    firm_fee__building_safety_regulator__notification: [0]
+
+- name: Case 28, Completion or partial completion certificate application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__completion_certificate: [3]
+  output:
+    # 3 x 234 = 702.
+    firm_fee__building_safety_regulator__completion_certificate: [702]
+
+- name: Case 29, Completion or partial completion certificate application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__completion_certificate: [3]
+  output:
+    firm_fee__building_safety_regulator__completion_certificate: [0]
+
+- name: Case 30, Completion or partial completion certificate application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__completion_certificate: [3]
+  output:
+    firm_fee__building_safety_regulator__completion_certificate: [0]
+
+- name: Case 31, Higher-risk building registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__hrb_registration: [3]
+  output:
+    # 3 x 251 = 753.
+    firm_fee__building_safety_regulator__hrb_registration: [753]
+
+- name: Case 32, Higher-risk building registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__hrb_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__hrb_registration: [0]
+
+- name: Case 33, Higher-risk building registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__hrb_registration: [3]
+  output:
+    firm_fee__building_safety_regulator__hrb_registration: [0]
+
+- name: Case 34, Building assessment certificate application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__building_assessment_certificate: [3]
+  output:
+    # 3 x 312 = 936.
+    firm_fee__building_safety_regulator__building_assessment_certificate: [936]
+
+- name: Case 35, Building assessment certificate application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__building_assessment_certificate: [3]
+  output:
+    firm_fee__building_safety_regulator__building_assessment_certificate: [0]
+
+- name: Case 36, Building assessment certificate application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__building_assessment_certificate: [3]
+  output:
+    firm_fee__building_safety_regulator__building_assessment_certificate: [0]
+
+- name: Case 37, Review or appeal request, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__review_or_appeal: [3]
+  output:
+    # 3 x 312 = 936.
+    firm_fee__building_safety_regulator__review_or_appeal: [936]
+
+- name: Case 38, Review or appeal request, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__building_safety_regulator__review_or_appeal: [3]
+  output:
+    firm_fee__building_safety_regulator__review_or_appeal: [0]
+
+- name: Case 39, Review or appeal request, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__building_safety_regulator__review_or_appeal: [3]
+  output:
+    firm_fee__building_safety_regulator__review_or_appeal: [0]

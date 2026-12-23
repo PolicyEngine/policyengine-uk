@@ -1,0 +1,666 @@
+description: "Forestry plant health fees in England and Scotland."
+metadata:
+  label: "Forestry Commission (England) or Scottish Forestry"
+wood_physical_check:
+  description: "Physical check of wood, per consignment up to 100 m3: £31.20. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Physical check of wood, per consignment up to 100 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Wood consignments physically checked"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Physical check of wood, per consignment up to 100 m3 in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Physical check of wood, per consignment up to 100 m3."
+    values:
+      2015-04-06:
+        value: 31.2
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Physical check of wood, per consignment up to 100 m3"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+wood_physical_check_extra_m3:
+  description: "Physical check of wood, each extra m3 over 100: £0.25. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Physical check of wood, each extra m3 over 100"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Cubic metres over 100 in wood consignments checked"
+          unit: m3
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Physical check of wood, each extra m3 over 100 in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Physical check of wood, each extra m3 over 100."
+    values:
+      2015-04-06:
+        value: 0.25
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Physical check of wood, each extra m3 over 100"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+bark_physical_check:
+  description: "Physical check of bark, chips or sawdust, per consignment up to 25,000 kg: £31.20. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Physical check of bark, chips or sawdust, per consignment up to 25,000 kg"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Bark, chip or sawdust consignments physically checked"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Physical check of bark, chips or sawdust, per consignment up to 25,000 kg in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Physical check of bark, chips or sawdust, per consignment up to 25,000 kg."
+    values:
+      2015-04-06:
+        value: 31.2
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Physical check of bark, chips or sawdust, per consignment up to 25,000 kg"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+bark_physical_check_extra_tonne:
+  description: "Physical check of bark, chips or sawdust, each extra 1,000 kg: £0.49. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Physical check of bark, chips or sawdust, each extra 1,000 kg"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Thousands of kg over 25,000 in those consignments"
+          unit: thousand kg
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Physical check of bark, chips or sawdust, each extra 1,000 kg in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Physical check of bark, chips or sawdust, each extra 1,000 kg."
+    values:
+      2015-04-06:
+        value: 0.49
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Physical check of bark, chips or sawdust, each extra 1,000 kg"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+documentary_check:
+  description: "Documentary check of controlled wood or bark: £7.20. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Documentary check of controlled wood or bark"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Consignments documentarily checked"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Documentary check of controlled wood or bark in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Documentary check of controlled wood or bark."
+    values:
+      2015-04-06:
+        value: 7.2
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Documentary check of controlled wood or bark"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+identity_check:
+  description: "Identity check of controlled wood or bark, per load: £7.20. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Identity check of controlled wood or bark, per load"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Loads identity checked (under 100 m3)"
+          unit: load
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Identity check of controlled wood or bark, per load in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Identity check of controlled wood or bark, per load."
+    values:
+      2015-04-06:
+        value: 7.2
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Identity check of controlled wood or bark, per load"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+identity_check_bulk:
+  description: "Identity check, bulk load of 100 m3 or more: £14.40. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Identity check, bulk load of 100 m3 or more"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Bulk loads identity checked"
+          unit: load
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Identity check, bulk load of 100 m3 or more in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Identity check, bulk load of 100 m3 or more."
+    values:
+      2015-04-06:
+        value: 14.4
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Identity check, bulk load of 100 m3 or more"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+approved_place_inspection:
+  description: "Inspection at an approved place, per visit: £30.00. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Inspection at an approved place, per visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Inspection visits at approved places"
+          unit: visit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Inspection at an approved place, per visit in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Inspection at an approved place, per visit."
+    values:
+      2015-04-06:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Inspection at an approved place, per visit"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+licence_application:
+  description: "Forestry plant health licence application: £305.00. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Forestry plant health licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Forestry plant health licence application in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Forestry plant health licence application."
+    values:
+      2015-04-06:
+        value: 305
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Forestry plant health licence application"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+licence_variation_technical:
+  description: "Forestry plant health licence variation with technical assessment: £100.00. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Forestry plant health licence variation with technical assessment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Variations with technical assessment"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Forestry plant health licence variation with technical assessment in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Forestry plant health licence variation with technical assessment."
+    values:
+      2015-04-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Forestry plant health licence variation with technical assessment"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+licence_simple_extension:
+  description: "Forestry plant health licence simple extension: £12.00. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Forestry plant health licence simple extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Simple extensions"
+          unit: extension
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Forestry plant health licence simple extension in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Forestry plant health licence simple extension."
+    values:
+      2015-04-06:
+        value: 12
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Forestry plant health licence simple extension"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+licence_inspection_first_hour:
+  description: "Forestry plant health licence inspection, first hour: £37.00. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Forestry plant health licence inspection, first hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Licence inspections (first hour)"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Forestry plant health licence inspection, first hour in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Forestry plant health licence inspection, first hour."
+    values:
+      2015-04-06:
+        value: 37
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Forestry plant health licence inspection, first hour"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+licence_inspection_quarter_hour:
+  description: "Forestry plant health licence inspection, each further 15 minutes: £9.25. SI 2015/350, from 6 April 2015; the amounts are unchanged in the revised text."
+  metadata:
+    label: "Forestry plant health licence inspection, each further 15 minutes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Forestry Commission (England) or Scottish Forestry"
+      nations: [ENGLAND, SCOTLAND]
+      units:
+        input:
+          label: "Further 15-minute periods of licence inspection"
+          unit: quarter hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-04-06: true
+    metadata:
+      unit: bool
+      label: "Forestry plant health licence inspection, each further 15 minutes in force"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+  amount:
+    description: "Forestry plant health licence inspection, each further 15 minutes."
+    values:
+      2015-04-06:
+        value: 9.25
+        metadata:
+          reference:
+            - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+            - title: "SI 2015/350, Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+            - title: "SI 2015/350, Schedule 4"
+              href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Forestry plant health licence inspection, each further 15 minutes"
+      reference:
+        - title: "The Plant Health (Fees) (Forestry) (England and Scotland) Regulations 2015 (SI 2015/350), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/2
+        - title: "SI 2015/350, Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/3
+        - title: "SI 2015/350, Schedule 4"
+          href: https://www.legislation.gov.uk/uksi/2015/350/schedule/4

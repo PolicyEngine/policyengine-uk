@@ -1,0 +1,326 @@
+# Worked cases for the Scottish Government rows of the fee table.
+
+- name: Case 1, Plant health physical check, cuttings and young plants up to 10,000 units, normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_physical_normal: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__scottish_government__cuttings_physical_normal: [90]
+
+- name: Case 2, Plant health physical check, cuttings and young plants up to 10,000 units, normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_physical_normal: [3]
+  output:
+    firm_fee__scottish_government__cuttings_physical_normal: [0]
+
+- name: Case 3, Plant health physical check, cuttings and young plants up to 10,000 units, normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__cuttings_physical_normal: [3]
+  output:
+    firm_fee__scottish_government__cuttings_physical_normal: [0]
+
+- name: Case 4, Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_physical_outside: [3]
+  output:
+    # 3 x 54 = 162.
+    firm_fee__scottish_government__cuttings_physical_outside: [162]
+
+- name: Case 5, Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_physical_outside: [3]
+  output:
+    firm_fee__scottish_government__cuttings_physical_outside: [0]
+
+- name: Case 6, Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__cuttings_physical_outside: [3]
+  output:
+    firm_fee__scottish_government__cuttings_physical_outside: [0]
+
+- name: Case 7, Plant health identity check, cuttings and young plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_identity: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__scottish_government__cuttings_identity: [18]
+
+- name: Case 8, Plant health identity check, cuttings and young plants, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_identity: [3]
+  output:
+    firm_fee__scottish_government__cuttings_identity: [0]
+
+- name: Case 9, Plant health identity check, cuttings and young plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__cuttings_identity: [3]
+  output:
+    firm_fee__scottish_government__cuttings_identity: [0]
+
+- name: Case 10, Plant health physical check, cuttings, each extra 1,000 units, normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_normal: [3]
+  output:
+    # 3 x 0.8 = 2.4.
+    firm_fee__scottish_government__cuttings_extra_1000_normal: [2.4]
+
+- name: Case 11, Plant health physical check, cuttings, each extra 1,000 units, normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_normal: [3]
+  output:
+    firm_fee__scottish_government__cuttings_extra_1000_normal: [0]
+
+- name: Case 12, Plant health physical check, cuttings, each extra 1,000 units, normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_normal: [3]
+  output:
+    firm_fee__scottish_government__cuttings_extra_1000_normal: [0]
+
+- name: Case 13, Plant health physical check, cuttings, each extra 1,000 units, outside normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_outside: [3]
+  output:
+    # 3 x 1.5 = 4.5.
+    firm_fee__scottish_government__cuttings_extra_1000_outside: [4.5]
+
+- name: Case 14, Plant health physical check, cuttings, each extra 1,000 units, outside normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_outside: [3]
+  output:
+    firm_fee__scottish_government__cuttings_extra_1000_outside: [0]
+
+- name: Case 15, Plant health physical check, cuttings, each extra 1,000 units, outside normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__cuttings_extra_1000_outside: [3]
+  output:
+    firm_fee__scottish_government__cuttings_extra_1000_outside: [0]
+
+- name: Case 16, Plant health physical check, trees and shrubs up to 1,000 units, normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_physical_normal: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__scottish_government__trees_physical_normal: [90]
+
+- name: Case 17, Plant health physical check, trees and shrubs up to 1,000 units, normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_physical_normal: [3]
+  output:
+    firm_fee__scottish_government__trees_physical_normal: [0]
+
+- name: Case 18, Plant health physical check, trees and shrubs up to 1,000 units, normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__trees_physical_normal: [3]
+  output:
+    firm_fee__scottish_government__trees_physical_normal: [0]
+
+- name: Case 19, Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_physical_outside: [3]
+  output:
+    # 3 x 54 = 162.
+    firm_fee__scottish_government__trees_physical_outside: [162]
+
+- name: Case 20, Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_physical_outside: [3]
+  output:
+    firm_fee__scottish_government__trees_physical_outside: [0]
+
+- name: Case 21, Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__trees_physical_outside: [3]
+  output:
+    firm_fee__scottish_government__trees_physical_outside: [0]
+
+- name: Case 22, Plant health identity check, trees and shrubs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_identity: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__scottish_government__trees_identity: [18]
+
+- name: Case 23, Plant health identity check, trees and shrubs, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_identity: [3]
+  output:
+    firm_fee__scottish_government__trees_identity: [0]
+
+- name: Case 24, Plant health identity check, trees and shrubs, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__trees_identity: [3]
+  output:
+    firm_fee__scottish_government__trees_identity: [0]
+
+- name: Case 25, Plant health physical check, trees and shrubs, each extra 100 units, normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_extra_100_normal: [3]
+  output:
+    # 3 x 0.5 = 1.5.
+    firm_fee__scottish_government__trees_extra_100_normal: [1.5]
+
+- name: Case 26, Plant health physical check, trees and shrubs, each extra 100 units, normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_extra_100_normal: [3]
+  output:
+    firm_fee__scottish_government__trees_extra_100_normal: [0]
+
+- name: Case 27, Plant health physical check, trees and shrubs, each extra 100 units, normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__trees_extra_100_normal: [3]
+  output:
+    firm_fee__scottish_government__trees_extra_100_normal: [0]
+
+- name: Case 28, Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_extra_100_outside: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__scottish_government__trees_extra_100_outside: [3]
+
+- name: Case 29, Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__trees_extra_100_outside: [3]
+  output:
+    firm_fee__scottish_government__trees_extra_100_outside: [0]
+
+- name: Case 30, Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__trees_extra_100_outside: [3]
+  output:
+    firm_fee__scottish_government__trees_extra_100_outside: [0]
+
+- name: Case 31, Plant health documentary check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__documentary_check: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__scottish_government__documentary_check: [18]
+
+- name: Case 32, Plant health documentary check, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__documentary_check: [3]
+  output:
+    firm_fee__scottish_government__documentary_check: [0]
+
+- name: Case 33, Plant health documentary check, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_government__documentary_check: [3]
+  output:
+    firm_fee__scottish_government__documentary_check: [0]
+
+- name: Case 34, the variable row puts firm_scottish_plant_health_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scottish_plant_health_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 35, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scottish_plant_health_fees_other_paid: [1000]
+  output:
+    firm_fee_body__scottish_government: [1000]

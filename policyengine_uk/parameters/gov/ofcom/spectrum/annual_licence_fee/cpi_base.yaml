@@ -1,0 +1,12 @@
+description: CPI (all items index, 2015=100) for September 2024, the base value CPI0 in the mobile spectrum annual licence fee formula.
+values:
+  2024-09-01: 134.2
+metadata:
+  unit: /1
+  period: year
+  label: Spectrum annual licence fee CPI base (September 2024)
+  reference:
+    - title: ONS CPI index 00 all items 2015=100 (D7BT)
+      href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+    - title: SI 2025/967 reg 3(2) (CPI0 is the CPI value for September 2024)
+      href: https://www.legislation.gov.uk/uksi/2025/967/regulation/3/made

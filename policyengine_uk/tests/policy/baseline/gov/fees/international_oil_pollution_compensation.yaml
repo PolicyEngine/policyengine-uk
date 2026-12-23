@@ -1,0 +1,103 @@
+# Worked cases for the International Oil Pollution Compensation Funds rows of the fee table.
+
+- name: Case 1, IOPC 1992 Fund General Fund contribution, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__general_fund: [1_000_000]
+  output:
+    # 1,000,000 x 0.005535 = 5,535.5.
+    firm_fee__international_oil_pollution_compensation__general_fund: [5535.5]
+
+- name: Case 2, IOPC 1992 Fund General Fund contribution, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__general_fund: [1_000_000]
+  output:
+    firm_fee__international_oil_pollution_compensation__general_fund: [0]
+
+- name: Case 3, IOPC Major Claims Fund contribution, Bow Jubail, worked amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_bow_jubail: [1_000_000]
+  output:
+    # 1,000,000 x 0.004201 = 4,200.6.
+    firm_fee__international_oil_pollution_compensation__major_claims_bow_jubail: [4200.6]
+
+- name: Case 4, IOPC Major Claims Fund contribution, Bow Jubail, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_bow_jubail: [1_000_000]
+  output:
+    firm_fee__international_oil_pollution_compensation__major_claims_bow_jubail: [0]
+
+- name: Case 5, IOPC Major Claims Fund contribution, Princess Empress, worked amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_princess_empress: [1_000_000]
+  output:
+    # 1,000,000 x 0.003459 = 3,458.6.
+    firm_fee__international_oil_pollution_compensation__major_claims_princess_empress: [3458.6]
+
+- name: Case 6, IOPC Major Claims Fund contribution, Princess Empress, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_princess_empress: [1_000_000]
+  output:
+    firm_fee__international_oil_pollution_compensation__major_claims_princess_empress: [0]
+
+- name: Case 7, IOPC Major Claims Fund contribution, Marine Honour, worked amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_marine_honour: [1_000_000]
+  output:
+    # 1,000,000 x 0.010413 = 10,412.6.
+    firm_fee__international_oil_pollution_compensation__major_claims_marine_honour: [10412.6]
+
+- name: Case 8, IOPC Major Claims Fund contribution, Marine Honour, nothing before 1 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_marine_honour: [1_000_000]
+  output:
+    firm_fee__international_oil_pollution_compensation__major_claims_marine_honour: [0]
+
+- name: Case 9, the variable row puts firm_iopc_contributions_other_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_iopc_contributions_other_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 10, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_iopc_contributions_other_paid: [1000]
+  output:
+    firm_fee_body__international_oil_pollution_compensation: [1000]
+
+- name: Case 11, a Major Claims Fund call is not carried into model year 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__major_claims_marine_honour: [1_000_000]
+  output:
+    # The call was for the payment due by 1 March 2026 only.
+    firm_fee__international_oil_pollution_compensation__major_claims_marine_honour: [0]
+
+- name: Case 12, no General Fund contribution at or below the 150,000-tonne line.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__international_oil_pollution_compensation__general_fund: [149_999, 1_000_000]
+  output:
+    # 149,999 t: 0; 1,000,000 x 0.0055355 = 5,535.50.
+    firm_fee__international_oil_pollution_compensation__general_fund: [0, 5535.5]

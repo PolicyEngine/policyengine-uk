@@ -1,0 +1,253 @@
+# Worked cases for the DVSA for the Traffic Commissioners rows of the fee table.
+
+- name: Case 1, Goods vehicle operator licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [3]
+  output:
+    # 3 x 257 = 771.
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [771]
+
+- name: Case 2, Goods vehicle operator licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [0]
+
+- name: Case 3, Goods vehicle operator licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_application: [0]
+
+- name: Case 4, Goods vehicle operator licence issue, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [3]
+  output:
+    # 3 x 401 = 1,203.
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [1203]
+
+- name: Case 5, Goods vehicle operator licence issue, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [0]
+
+- name: Case 6, Goods vehicle operator licence issue, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_issue: [0]
+
+- name: Case 7, Goods vehicle operator licence continuation (every 5 years), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [3]
+  output:
+    # 3 x 401 = 1,203.
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [1203]
+
+- name: Case 8, Goods vehicle operator licence continuation (every 5 years), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [0]
+
+- name: Case 9, Goods vehicle operator licence continuation (every 5 years), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_continuation: [0]
+
+- name: Case 10, Goods vehicle interim licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [3]
+  output:
+    # 3 x 68 = 204.
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [204]
+
+- name: Case 11, Goods vehicle interim licence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [0]
+
+- name: Case 12, Goods vehicle interim licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_interim: [0]
+
+- name: Case 13, Goods vehicle operator licence major change, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [3]
+  output:
+    # 3 x 257 = 771.
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [771]
+
+- name: Case 14, Goods vehicle operator licence major change, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [0]
+
+- name: Case 15, Goods vehicle operator licence major change, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__goods_vehicle_major_change: [0]
+
+- name: Case 16, PSV operator licence application, standard or restricted, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_application: [3]
+  output:
+    # 3 x 209 = 627.
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_application: [627]
+
+- name: Case 17, PSV operator licence application, standard or restricted, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_application: [0]
+
+- name: Case 18, PSV operator licence application, standard or restricted, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_application: [0]
+
+- name: Case 19, PSV special restricted (taxi) licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [3]
+  output:
+    # 3 x 61 = 183.
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [183]
+
+- name: Case 20, PSV special restricted (taxi) licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [0]
+
+- name: Case 21, PSV special restricted (taxi) licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_application: [0]
+
+- name: Case 22, PSV special restricted licence continuation (every 5 years), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [3]
+  output:
+    # 3 x 61 = 183.
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [183]
+
+- name: Case 23, PSV special restricted licence continuation (every 5 years), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [0]
+
+- name: Case 24, PSV special restricted licence continuation (every 5 years), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_special_restricted_continuation: [0]
+
+- name: Case 25, PSV operator licence change, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_change: [3]
+  output:
+    # 3 x 122 = 366.
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_change: [366]
+
+- name: Case 26, PSV operator licence change, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_change: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_change: [0]
+
+- name: Case 27, PSV operator licence change, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__psv_change: [3]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__psv_change: [0]

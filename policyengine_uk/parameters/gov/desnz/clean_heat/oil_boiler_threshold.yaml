@@ -1,0 +1,11 @@
+description: Number of qualifying sales of oil boilers in a scheme year below which no low-carbon heat target arises; the target applies to sales in excess of this number. Documentation and reform lever only.
+# Reg 12(2): "in excess of 999".
+values:
+  2025-04-01: 999
+metadata:
+  unit: /1
+  period: year
+  label: Clean Heat Market Mechanism oil boilers threshold
+  reference:
+    - title: The Clean Heat Market Mechanism Regulations 2025 (SI 2025/81), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2025/81

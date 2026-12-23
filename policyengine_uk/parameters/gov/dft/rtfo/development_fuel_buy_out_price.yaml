@@ -1,0 +1,16 @@
+description: Buy-out price per litre of a supplier's development fuel target shortfall for an obligation period.
+# Art 21(7) step 3: £0.80, in the text substituted from 15 April 2018 by
+# SI 2018/374 reg 22(6). No end date.
+# The development fuel buy-out is in art 21(7) as substituted from 15 April
+# 2018; no development fuel shortfall is charged in the text before that, so
+# 0 before (an inference from the amendment history, not a published zero).
+values:
+  2000-01-01: 0
+  2018-04-15: 0.80
+metadata:
+  unit: currency-GBP
+  period: year
+  label: RTFO development fuel buy-out price per litre
+  reference:
+    - title: The Renewable Transport Fuel Obligations Order 2007 (SI 2007/3072) article 21, latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2007/3072/article/21

@@ -1,0 +1,46 @@
+description: VPAG headline payment percentage charged on a scheme member's eligible net sales of newer medicines to the NHS.
+# The scheme ends on 31 December 2028. Later years carry the last value forward
+# (carried forward, not a forecast): no successor scheme is published, and
+# sales outside a voluntary scheme fall under the statutory scheme.
+# VPAG scheme years are calendar years and the rate is set each December for
+# the year ahead; each value is dated 1 January of its scheme year, so model
+# year 2026 reads the 2026 rate. The 2024 value is the rate for April to
+# December 2024; the transitional rate of 19.5% on all eligible sales for
+# January to March 2024 is not modelled. The 2028 rate is not yet published
+# (it is set in December 2027), so 2028 reads the 2027 value. The 15%
+# ceiling from 2026 (UK-US arrangement; scheme text of 2 June 2026) limits how
+# DHSC sets the rate and is not applied in the formula.
+values:
+  2024-01-01:
+    value: 0.151
+    metadata:
+      reference:
+        - title: VPAG payment percentage for 2027, table 3 (forecast used to set the April to December 2024 rate)
+          href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027
+  2025-01-01:
+    value: 0.229
+    metadata:
+      reference:
+        - title: VPAG payment percentage for 2027, table 3 (forecast used to set the 2025 rate)
+          href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027
+  2026-01-01:
+    value: 0.145
+    metadata:
+      reference:
+        - title: The 2024 voluntary scheme for branded medicines pricing, access and growth - payment percentage for 2026
+          href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2026
+  2027-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: The 2024 voluntary scheme for branded medicines pricing, access and growth - payment percentage for 2027
+          href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027
+metadata:
+  unit: /1
+  period: year
+  label: VPAG headline payment percentage (newer medicines)
+  reference:
+    - title: The 2024 voluntary scheme for branded medicines pricing, access and growth - payment percentage for 2027
+      href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027
+    - title: 2027 rate published as government saves from off-patent medicines (DHSC news, 17 December 2026)
+      href: https://www.gov.uk/government/news/2027-rate-published-as-government-saves-from-off-patent-medicines

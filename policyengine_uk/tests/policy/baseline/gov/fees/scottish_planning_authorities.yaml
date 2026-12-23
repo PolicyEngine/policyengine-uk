@@ -1,0 +1,272 @@
+# Worked cases for the Planning authorities (Scotland) rows of the fee table.
+
+- name: Case 1, Planning application fee (Scotland), each of the first 10 dwellings, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_first_10: [3]
+  output:
+    # 3 x 742 = 2,226.
+    firm_fee__scottish_planning_authorities__planning_dwellings_first_10: [2226]
+
+- name: Case 2, Planning application fee (Scotland), each of the first 10 dwellings, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_first_10: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_first_10: [0]
+
+- name: Case 3, Planning application fee (Scotland), each of the first 10 dwellings, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_first_10: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_first_10: [0]
+
+- name: Case 4, Planning application fee (Scotland), each dwelling from the 11th to the 49th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_11_to_49: [3]
+  output:
+    # 3 x 557 = 1,671.
+    firm_fee__scottish_planning_authorities__planning_dwellings_11_to_49: [1671]
+
+- name: Case 5, Planning application fee (Scotland), each dwelling from the 11th to the 49th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_11_to_49: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_11_to_49: [0]
+
+- name: Case 6, Planning application fee (Scotland), each dwelling from the 11th to the 49th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_11_to_49: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_11_to_49: [0]
+
+- name: Case 7, Planning application fee (Scotland), each dwelling above 49, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_over_49: [3]
+  output:
+    # 3 x 310 = 930.
+    firm_fee__scottish_planning_authorities__planning_dwellings_over_49: [930]
+
+- name: Case 8, Planning application fee (Scotland), each dwelling above 49, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_over_49: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_over_49: [0]
+
+- name: Case 9, Planning application fee (Scotland), each dwelling above 49, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_dwellings_over_49: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_dwellings_over_49: [0]
+
+- name: Case 10, Planning application fee (Scotland), non-residential floorspace up to 50 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [3]
+  output:
+    # 3 x 371 = 1,113.
+    firm_fee__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [1113]
+
+- name: Case 11, Planning application fee (Scotland), non-residential floorspace up to 50 sq m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [0]
+
+- name: Case 12, Planning application fee (Scotland), non-residential floorspace up to 50 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_up_to_50_sqm: [0]
+
+- name: Case 13, Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_per_100_sqm: [3]
+  output:
+    # 3 x 742 = 2,226.
+    firm_fee__scottish_planning_authorities__planning_non_residential_per_100_sqm: [2226]
+
+- name: Case 14, Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_per_100_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_per_100_sqm: [0]
+
+- name: Case 15, Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_per_100_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_per_100_sqm: [0]
+
+- name: Case 16, Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [3]
+  output:
+    # 3 x 369 = 1,107.
+    firm_fee__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [1107]
+
+- name: Case 17, Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [0]
+
+- name: Case 18, Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_non_residential_over_4000_sqm: [0]
+
+- name: Case 19, Planning application fee (Scotland), development with no buildings, per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_no_buildings: [3]
+  output:
+    # 3 x 742 = 2,226.
+    firm_fee__scottish_planning_authorities__planning_no_buildings: [2226]
+
+- name: Case 20, Planning application fee (Scotland), development with no buildings, per 0.1 ha, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_no_buildings: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_no_buildings: [0]
+
+- name: Case 21, Planning application fee (Scotland), development with no buildings, per 0.1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_no_buildings: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_no_buildings: [0]
+
+- name: Case 22, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [3]
+  output:
+    # 3 x 742 = 2,226.
+    firm_fee__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [2226]
+
+- name: Case 23, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [0]
+
+- name: Case 24, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_in_principle_up_to_2_5_ha: [0]
+
+- name: Case 25, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [3]
+  output:
+    # 3 x 371 = 1,113.
+    firm_fee__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [1113]
+
+- name: Case 26, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [0]
+
+- name: Case 27, Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [3]
+  output:
+    firm_fee__scottish_planning_authorities__planning_in_principle_over_2_5_ha: [0]
+
+- name: Case 28, the variable rows put firm_section_75_payments_paid, firm_scottish_planning_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_75_payments_paid: [1000]
+    firm_scottish_planning_fees_other_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 29, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_75_payments_paid: [1000]
+    firm_scottish_planning_fees_other_paid: [2000]
+  output:
+    firm_fee_body__scottish_planning_authorities: [3000]

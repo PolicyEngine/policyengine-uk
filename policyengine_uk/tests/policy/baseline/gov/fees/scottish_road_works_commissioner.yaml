@@ -1,0 +1,81 @@
+# Worked cases for the Scottish Road Works Commissioner rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (prescribed_amount_1_to_5_areas (from 2008-01-01), prescribed_amount_6_to_10_areas (from
+# 2008-01-01), prescribed_amount_over_10_areas (from 2008-01-01)): the model backdates
+# parameters only to 2015, so before such a date the amount has no value and the fee table
+# formula, which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, SRWR annual prescribed amount, apparatus in 1 to 5 council areas, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_1_to_5_areas: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_1_to_5_areas: [7500]
+
+- name: Case 2, SRWR annual prescribed amount, apparatus in 1 to 5 council areas, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_1_to_5_areas: [3]
+  output:
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_1_to_5_areas: [0]
+
+- name: Case 3, SRWR annual prescribed amount, apparatus in 6 to 10 council areas, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_6_to_10_areas: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_6_to_10_areas: [15_000]
+
+- name: Case 4, SRWR annual prescribed amount, apparatus in 6 to 10 council areas, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_6_to_10_areas: [3]
+  output:
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_6_to_10_areas: [0]
+
+- name: Case 5, SRWR annual prescribed amount, apparatus in more than 10 council areas, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_over_10_areas: [3]
+  output:
+    # 3 x 10,000 = 30,000.
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_over_10_areas: [30_000]
+
+- name: Case 6, SRWR annual prescribed amount, apparatus in more than 10 council areas, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_road_works_commissioner__prescribed_amount_over_10_areas: [3]
+  output:
+    firm_fee__scottish_road_works_commissioner__prescribed_amount_over_10_areas: [0]
+
+- name: Case 7, the variable row puts firm_srwr_prescribed_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_srwr_prescribed_fee_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 8, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_srwr_prescribed_fee_paid: [1000]
+  output:
+    firm_fee_body__scottish_road_works_commissioner: [1000]

@@ -1,0 +1,57 @@
+# Worked cases for the Food Standards Agency rows of the fee table.
+
+- name: Case 1, FSA official veterinarian time in meat premises, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__food_standards_agency__official_veterinarian_hours: [3]
+  output:
+    # 3 x 71.4 = 214.2.
+    firm_fee__food_standards_agency__official_veterinarian_hours: [214.2]
+
+- name: Case 2, FSA official veterinarian time in meat premises, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__food_standards_agency__official_veterinarian_hours: [3]
+  output:
+    firm_fee__food_standards_agency__official_veterinarian_hours: [0]
+
+- name: Case 3, FSA official veterinarian time in meat premises, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_agency__official_veterinarian_hours: [3]
+  output:
+    firm_fee__food_standards_agency__official_veterinarian_hours: [0]
+
+- name: Case 4, FSA meat hygiene inspector time in meat premises, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__food_standards_agency__meat_hygiene_inspector_hours: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__food_standards_agency__meat_hygiene_inspector_hours: [135]
+
+- name: Case 5, FSA meat hygiene inspector time in meat premises, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__food_standards_agency__meat_hygiene_inspector_hours: [3]
+  output:
+    firm_fee__food_standards_agency__meat_hygiene_inspector_hours: [0]
+
+- name: Case 6, FSA meat hygiene inspector time in meat premises, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_standards_agency__meat_hygiene_inspector_hours: [3]
+  output:
+    firm_fee__food_standards_agency__meat_hygiene_inspector_hours: [0]

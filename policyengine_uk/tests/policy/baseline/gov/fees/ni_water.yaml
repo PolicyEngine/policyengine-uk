@@ -1,0 +1,113 @@
+# Worked cases for the NI Water rows of the fee table.
+
+- name: Case 1, NI Water trade effluent charge, reception (R), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_reception: [1000]
+  output:
+    # 1,000 x 0.3722 = 372.2.
+    firm_fee__ni_water__trade_effluent_reception: [372.2]
+
+- name: Case 2, NI Water trade effluent charge, reception (R), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_reception: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_reception: [0]
+
+- name: Case 3, NI Water trade effluent charge, reception (R), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ni_water__trade_effluent_reception: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_reception: [0]
+
+- name: Case 4, NI Water trade effluent charge, volumetric (V), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_volumetric: [1000]
+  output:
+    # 1,000 x 0.4197 = 419.7.
+    firm_fee__ni_water__trade_effluent_volumetric: [419.7]
+
+- name: Case 5, NI Water trade effluent charge, volumetric (V), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_volumetric: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_volumetric: [0]
+
+- name: Case 6, NI Water trade effluent charge, volumetric (V), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ni_water__trade_effluent_volumetric: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_volumetric: [0]
+
+- name: Case 7, NI Water trade effluent charge, biological (B), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_biological: [1000]
+  output:
+    # 1,000 x 0.2778 = 277.8.
+    firm_fee__ni_water__trade_effluent_biological: [277.8]
+
+- name: Case 8, NI Water trade effluent charge, biological (B), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_biological: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_biological: [0]
+
+- name: Case 9, NI Water trade effluent charge, biological (B), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ni_water__trade_effluent_biological: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_biological: [0]
+
+- name: Case 10, NI Water trade effluent charge, sludge (S), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_sludge: [1000]
+  output:
+    # 1,000 x 0.3241 = 324.1.
+    firm_fee__ni_water__trade_effluent_sludge: [324.1]
+
+- name: Case 11, NI Water trade effluent charge, sludge (S), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ni_water__trade_effluent_sludge: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_sludge: [0]
+
+- name: Case 12, NI Water trade effluent charge, sludge (S), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ni_water__trade_effluent_sludge: [1000]
+  output:
+    firm_fee__ni_water__trade_effluent_sludge: [0]

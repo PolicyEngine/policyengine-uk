@@ -1,0 +1,19 @@
+description: 'SFGB debt advice levy, fee block CC.3 consumer credit lending: per £ million or part £ million of value of lending.'
+metadata:
+  label: 'SFGB debt advice levy rate, CC3 (per £m of lending)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 7A Annex 2 Part 4, SFGB debt advice levy for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7a/fees7as6
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 205.4072
+      metadata:
+        unit: currency-GBP

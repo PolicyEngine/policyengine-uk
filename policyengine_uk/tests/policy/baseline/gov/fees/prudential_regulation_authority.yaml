@@ -1,0 +1,139 @@
+# Worked cases for the Prudential Regulation Authority rows of the fee table.
+
+- name: Case 1, PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__authorisation_type_2: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__prudential_regulation_authority__authorisation_type_2: [15_000]
+
+- name: Case 2, PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent), nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__authorisation_type_2: [3]
+  output:
+    firm_fee__prudential_regulation_authority__authorisation_type_2: [0]
+
+- name: Case 3, PRA new authorisation fee, Type 3 (deposit-taker or insurer), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__authorisation_type_3: [3]
+  output:
+    # 3 x 28,150 = 84,450.
+    firm_fee__prudential_regulation_authority__authorisation_type_3: [84_450]
+
+- name: Case 4, PRA new authorisation fee, Type 3 (deposit-taker or insurer), nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__authorisation_type_3: [3]
+  output:
+    firm_fee__prudential_regulation_authority__authorisation_type_3: [0]
+
+- name: Case 5, PRA fee to vary a Part 4A permission to add a PRA-regulated activity, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission: [3]
+  output:
+    # 3 x 25,000 = 75,000.
+    firm_fee__prudential_regulation_authority__variation_of_permission: [75_000]
+
+- name: Case 6, PRA fee to vary a Part 4A permission to add a PRA-regulated activity, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission: [3]
+  output:
+    firm_fee__prudential_regulation_authority__variation_of_permission: [0]
+
+- name: Case 7, PRA variation of permission fee, credit union or friendly society, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission_credit_union: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__prudential_regulation_authority__variation_of_permission_credit_union: [4500]
+
+- name: Case 8, PRA variation of permission fee, credit union or friendly society, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission_credit_union: [3]
+  output:
+    firm_fee__prudential_regulation_authority__variation_of_permission_credit_union: [0]
+
+- name: Case 9, PRA variation of permission fee, ISPV or Lloyd's managing agent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission_ispv: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__prudential_regulation_authority__variation_of_permission_ispv: [15_000]
+
+- name: Case 10, PRA variation of permission fee, ISPV or Lloyd's managing agent, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__variation_of_permission_ispv: [3]
+  output:
+    firm_fee__prudential_regulation_authority__variation_of_permission_ispv: [0]
+
+- name: Case 11, PRA fee for a Part VII insurance business transfer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__insurance_business_transfer: [3]
+  output:
+    # 3 x 25,000 = 75,000.
+    firm_fee__prudential_regulation_authority__insurance_business_transfer: [75_000]
+
+- name: Case 12, PRA fee for a Part VII insurance business transfer, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__insurance_business_transfer: [3]
+  output:
+    firm_fee__prudential_regulation_authority__insurance_business_transfer: [0]
+
+- name: Case 13, PRA fee for a section 192Q holding company approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__holding_company_approval: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__prudential_regulation_authority__holding_company_approval: [7500]
+
+- name: Case 14, PRA fee for a section 192Q holding company approval, nothing before 13 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__prudential_regulation_authority__holding_company_approval: [3]
+  output:
+    firm_fee__prudential_regulation_authority__holding_company_approval: [0]
+
+- name: Case 15, the variable rows put firm_pra_periodic_fees, firm_pra_one_off_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_pra_periodic_fees: [1000]
+    firm_pra_one_off_fees_other_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 16, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_pra_periodic_fees: [1000]
+    firm_pra_one_off_fees_other_paid: [2000]
+  output:
+    firm_fee_body__prudential_regulation_authority: [3000]

@@ -1,0 +1,802 @@
+# Worked cases for the Department for Work and Pensions rows of the fee table.
+
+- name: Case 1, Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_2_to_11: [3]
+  output:
+    # 3 x 77 = 231.
+    firm_fee__department_for_work_and_pensions__general_levy_db_2_to_11: [231]
+
+- name: Case 2, Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_2_to_11: [0]
+
+- name: Case 3, Pensions Regulator general levy, defined benefit or hybrid scheme, 2 to 11 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_2_to_11: [0]
+
+- name: Case 4, Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_12_to_99: [1000]
+  output:
+    # 1,000 x 7.66 = 7,660.
+    firm_fee__department_for_work_and_pensions__general_levy_db_12_to_99: [7660]
+
+- name: Case 5, Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_12_to_99: [0]
+
+- name: Case 6, Pensions Regulator general levy, defined benefit or hybrid scheme, 12 to 99 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_12_to_99: [0]
+
+- name: Case 7, Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_100_to_999: [1000]
+  output:
+    # 1,000 x 5.53 = 5,530.
+    firm_fee__department_for_work_and_pensions__general_levy_db_100_to_999: [5530]
+
+- name: Case 8, Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_100_to_999: [0]
+
+- name: Case 9, Pensions Regulator general levy, defined benefit or hybrid scheme, 100 to 999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_100_to_999: [0]
+
+- name: Case 10, Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_1000_to_4999: [1000]
+  output:
+    # 1,000 x 4.3 = 4,300.
+    firm_fee__department_for_work_and_pensions__general_levy_db_1000_to_4999: [4300]
+
+- name: Case 11, Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_1000_to_4999: [0]
+
+- name: Case 12, Pensions Regulator general levy, defined benefit or hybrid scheme, 1,000 to 4,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_1000_to_4999: [0]
+
+- name: Case 13, Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_5000_to_9999: [1000]
+  output:
+    # 1,000 x 3.27 = 3,270.
+    firm_fee__department_for_work_and_pensions__general_levy_db_5000_to_9999: [3270]
+
+- name: Case 14, Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_5000_to_9999: [0]
+
+- name: Case 15, Pensions Regulator general levy, defined benefit or hybrid scheme, 5,000 to 9,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_5000_to_9999: [0]
+
+- name: Case 16, Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_10000_to_499999: [1000]
+  output:
+    # 1,000 x 2.28 = 2,280.
+    firm_fee__department_for_work_and_pensions__general_levy_db_10000_to_499999: [2280]
+
+- name: Case 17, Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_10000_to_499999: [0]
+
+- name: Case 18, Pensions Regulator general levy, defined benefit or hybrid scheme, 10,000 to 499,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_10000_to_499999: [0]
+
+- name: Case 19, Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_500000_plus: [1000]
+  output:
+    # 1,000 x 1.73 = 1,730.
+    firm_fee__department_for_work_and_pensions__general_levy_db_500000_plus: [1730]
+
+- name: Case 20, Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_500000_plus: [0]
+
+- name: Case 21, Pensions Regulator general levy, defined benefit or hybrid scheme, 500,000 or more members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_db_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_db_500000_plus: [0]
+
+- name: Case 22, Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_2_to_11: [3]
+  output:
+    # 3 x 53 = 159.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_2_to_11: [159]
+
+- name: Case 23, Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_2_to_11: [0]
+
+- name: Case 24, Pensions Regulator general levy, defined contribution scheme (not a master trust), 2 to 11 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_2_to_11: [0]
+
+- name: Case 25, Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_12_to_99: [1000]
+  output:
+    # 1,000 x 5.22 = 5,220.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_12_to_99: [5220]
+
+- name: Case 26, Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_12_to_99: [0]
+
+- name: Case 27, Pensions Regulator general levy, defined contribution scheme (not a master trust), 12 to 99 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_12_to_99: [0]
+
+- name: Case 28, Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_100_to_999: [1000]
+  output:
+    # 1,000 x 3.77 = 3,770.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_100_to_999: [3770]
+
+- name: Case 29, Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_100_to_999: [0]
+
+- name: Case 30, Pensions Regulator general levy, defined contribution scheme (not a master trust), 100 to 999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_100_to_999: [0]
+
+- name: Case 31, Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [1000]
+  output:
+    # 1,000 x 2.94 = 2,940.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [2940]
+
+- name: Case 32, Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [0]
+
+- name: Case 33, Pensions Regulator general levy, defined contribution scheme (not a master trust), 1,000 to 4,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_1000_to_4999: [0]
+
+- name: Case 34, Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [1000]
+  output:
+    # 1,000 x 2.23 = 2,230.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [2230]
+
+- name: Case 35, Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [0]
+
+- name: Case 36, Pensions Regulator general levy, defined contribution scheme (not a master trust), 5,000 to 9,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_5000_to_9999: [0]
+
+- name: Case 37, Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [1000]
+  output:
+    # 1,000 x 1.56 = 1,560.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [1560]
+
+- name: Case 38, Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [0]
+
+- name: Case 39, Pensions Regulator general levy, defined contribution scheme (not a master trust), 10,000 to 499,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_10000_to_499999: [0]
+
+- name: Case 40, Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_500000_plus: [1000]
+  output:
+    # 1,000 x 1.18 = 1,180.
+    firm_fee__department_for_work_and_pensions__general_levy_dc_500000_plus: [1180]
+
+- name: Case 41, Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_500000_plus: [0]
+
+- name: Case 42, Pensions Regulator general levy, defined contribution scheme (not a master trust), 500,000 or more members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_dc_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_dc_500000_plus: [0]
+
+- name: Case 43, Pensions Regulator general levy, master trust, 2 to 11 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [3]
+  output:
+    # 3 x 39 = 117.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [117]
+
+- name: Case 44, Pensions Regulator general levy, master trust, 2 to 11 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [0]
+
+- name: Case 45, Pensions Regulator general levy, master trust, 2 to 11 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_2_to_11: [0]
+
+- name: Case 46, Pensions Regulator general levy, master trust, 12 to 99 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [1000]
+  output:
+    # 1,000 x 3.79 = 3,790.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [3790]
+
+- name: Case 47, Pensions Regulator general levy, master trust, 12 to 99 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [0]
+
+- name: Case 48, Pensions Regulator general levy, master trust, 12 to 99 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_12_to_99: [0]
+
+- name: Case 49, Pensions Regulator general levy, master trust, 100 to 999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [1000]
+  output:
+    # 1,000 x 2.74 = 2,740.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [2740]
+
+- name: Case 50, Pensions Regulator general levy, master trust, 100 to 999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [0]
+
+- name: Case 51, Pensions Regulator general levy, master trust, 100 to 999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_100_to_999: [0]
+
+- name: Case 52, Pensions Regulator general levy, master trust, 1,000 to 4,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [1000]
+  output:
+    # 1,000 x 2.14 = 2,140.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [2140]
+
+- name: Case 53, Pensions Regulator general levy, master trust, 1,000 to 4,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [0]
+
+- name: Case 54, Pensions Regulator general levy, master trust, 1,000 to 4,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_1000_to_4999: [0]
+
+- name: Case 55, Pensions Regulator general levy, master trust, 5,000 to 9,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [1000]
+  output:
+    # 1,000 x 1.62 = 1,620.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [1620]
+
+- name: Case 56, Pensions Regulator general levy, master trust, 5,000 to 9,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [0]
+
+- name: Case 57, Pensions Regulator general levy, master trust, 5,000 to 9,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_5000_to_9999: [0]
+
+- name: Case 58, Pensions Regulator general levy, master trust, 10,000 to 499,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [1000]
+  output:
+    # 1,000 x 1.14 = 1,140.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [1140]
+
+- name: Case 59, Pensions Regulator general levy, master trust, 10,000 to 499,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [0]
+
+- name: Case 60, Pensions Regulator general levy, master trust, 10,000 to 499,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_10000_to_499999: [0]
+
+- name: Case 61, Pensions Regulator general levy, master trust, 500,000 or more members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [1000]
+  output:
+    # 1,000 x 0.86 = 860.
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [860]
+
+- name: Case 62, Pensions Regulator general levy, master trust, 500,000 or more members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [0]
+
+- name: Case 63, Pensions Regulator general levy, master trust, 500,000 or more members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_master_trust_500000_plus: [0]
+
+- name: Case 64, Pensions Regulator general levy, personal pension scheme, 2 to 11 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_2_to_11: [3]
+  output:
+    # 3 x 17 = 51.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_2_to_11: [51]
+
+- name: Case 65, Pensions Regulator general levy, personal pension scheme, 2 to 11 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_2_to_11: [0]
+
+- name: Case 66, Pensions Regulator general levy, personal pension scheme, 2 to 11 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_2_to_11: [3]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_2_to_11: [0]
+
+- name: Case 67, Pensions Regulator general levy, personal pension scheme, 12 to 99 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_12_to_99: [1000]
+  output:
+    # 1,000 x 1.51 = 1,510.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_12_to_99: [1510]
+
+- name: Case 68, Pensions Regulator general levy, personal pension scheme, 12 to 99 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_12_to_99: [0]
+
+- name: Case 69, Pensions Regulator general levy, personal pension scheme, 12 to 99 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_12_to_99: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_12_to_99: [0]
+
+- name: Case 70, Pensions Regulator general levy, personal pension scheme, 100 to 999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_100_to_999: [1000]
+  output:
+    # 1,000 x 1.06 = 1,060.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_100_to_999: [1060]
+
+- name: Case 71, Pensions Regulator general levy, personal pension scheme, 100 to 999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_100_to_999: [0]
+
+- name: Case 72, Pensions Regulator general levy, personal pension scheme, 100 to 999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_100_to_999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_100_to_999: [0]
+
+- name: Case 73, Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [1000]
+  output:
+    # 1,000 x 0.91 = 910.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [910]
+
+- name: Case 74, Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [0]
+
+- name: Case 75, Pensions Regulator general levy, personal pension scheme, 1,000 to 4,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_1000_to_4999: [0]
+
+- name: Case 76, Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [1000]
+  output:
+    # 1,000 x 0.6 = 600.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [600]
+
+- name: Case 77, Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [0]
+
+- name: Case 78, Pensions Regulator general levy, personal pension scheme, 5,000 to 9,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_5000_to_9999: [0]
+
+- name: Case 79, Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [1000]
+  output:
+    # 1,000 x 0.46 = 460.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [460]
+
+- name: Case 80, Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [0]
+
+- name: Case 81, Pensions Regulator general levy, personal pension scheme, 10,000 to 499,999 members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_10000_to_499999: [0]
+
+- name: Case 82, Pensions Regulator general levy, personal pension scheme, 500,000 or more members, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_500000_plus: [1000]
+  output:
+    # 1,000 x 0.34 = 340.
+    firm_fee__department_for_work_and_pensions__general_levy_personal_500000_plus: [340]
+
+- name: Case 83, Pensions Regulator general levy, personal pension scheme, 500,000 or more members, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_500000_plus: [0]
+
+- name: Case 84, Pensions Regulator general levy, personal pension scheme, 500,000 or more members, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_work_and_pensions__general_levy_personal_500000_plus: [1000]
+  output:
+    firm_fee__department_for_work_and_pensions__general_levy_personal_500000_plus: [0]
+
+- name: Case 85, Diffuse Mesothelioma Payment Scheme levy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_for_work_and_pensions__mesothelioma_levy: [0.05]
+  output:
+    # 24,000,000 x 0.05 / 1 = 1,200,000.
+    firm_fee__department_for_work_and_pensions__mesothelioma_levy: [1_200_000]
+
+- name: Case 86, Diffuse Mesothelioma Payment Scheme levy, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_for_work_and_pensions__mesothelioma_levy: [0.05]
+  output:
+    firm_fee__department_for_work_and_pensions__mesothelioma_levy: [0]

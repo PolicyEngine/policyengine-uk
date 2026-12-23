@@ -1,0 +1,505 @@
+# Worked cases for the Bar Standards Board rows of the fee table.
+
+- name: Case 1, BSB authorised body annual renewal, single person, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_single: [3]
+  output:
+    # 3 x 506 = 1,518.
+    firm_fee__bar_standards_board__authorised_renewal_single: [1518]
+
+- name: Case 2, BSB authorised body annual renewal, single person, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_single: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_single: [0]
+
+- name: Case 3, BSB authorised body annual renewal, single person, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_renewal_single: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_single: [0]
+
+- name: Case 4, BSB authorised body annual renewal, 2 to 5 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_2_to_5: [3]
+  output:
+    # 3 x 1,386 = 4,158.
+    firm_fee__bar_standards_board__authorised_renewal_2_to_5: [4158]
+
+- name: Case 5, BSB authorised body annual renewal, 2 to 5 persons, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_2_to_5: [0]
+
+- name: Case 6, BSB authorised body annual renewal, 2 to 5 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_renewal_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_2_to_5: [0]
+
+- name: Case 7, BSB authorised body annual renewal, 6 to 15 persons, simple, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_simple: [3]
+  output:
+    # 3 x 2,010 = 6,030.
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_simple: [6030]
+
+- name: Case 8, BSB authorised body annual renewal, 6 to 15 persons, simple, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_simple: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_simple: [0]
+
+- name: Case 9, BSB authorised body annual renewal, 6 to 15 persons, simple, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_simple: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_simple: [0]
+
+- name: Case 10, BSB authorised body annual renewal, 6 to 15 persons, complex, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_complex: [3]
+  output:
+    # 3 x 2,772 = 8,316.
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_complex: [8316]
+
+- name: Case 11, BSB authorised body annual renewal, 6 to 15 persons, complex, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_complex: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_complex: [0]
+
+- name: Case 12, BSB authorised body annual renewal, 6 to 15 persons, complex, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_renewal_6_to_15_complex: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_6_to_15_complex: [0]
+
+- name: Case 13, BSB authorised body annual renewal, more than 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_over_15: [3]
+  output:
+    # 3 x 4,019 = 12,057.
+    firm_fee__bar_standards_board__authorised_renewal_over_15: [12_057]
+
+- name: Case 14, BSB authorised body annual renewal, more than 15 persons, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_renewal_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_over_15: [0]
+
+- name: Case 15, BSB authorised body annual renewal, more than 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_renewal_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_renewal_over_15: [0]
+
+- name: Case 16, BSB licensed body annual renewal, 2 to 5 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_2_to_5: [3]
+  output:
+    # 3 x 2,374 = 7,122.
+    firm_fee__bar_standards_board__licensed_renewal_2_to_5: [7122]
+
+- name: Case 17, BSB licensed body annual renewal, 2 to 5 persons, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_2_to_5: [0]
+
+- name: Case 18, BSB licensed body annual renewal, 2 to 5 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_renewal_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_2_to_5: [0]
+
+- name: Case 19, BSB licensed body annual renewal, 6 to 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_6_to_15: [3]
+  output:
+    # 3 x 4,026 = 12,078.
+    firm_fee__bar_standards_board__licensed_renewal_6_to_15: [12_078]
+
+- name: Case 20, BSB licensed body annual renewal, 6 to 15 persons, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_6_to_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_6_to_15: [0]
+
+- name: Case 21, BSB licensed body annual renewal, 6 to 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_renewal_6_to_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_6_to_15: [0]
+
+- name: Case 22, BSB licensed body annual renewal, more than 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_over_15: [3]
+  output:
+    # 3 x 5,774 = 17,322.
+    firm_fee__bar_standards_board__licensed_renewal_over_15: [17_322]
+
+- name: Case 23, BSB licensed body annual renewal, more than 15 persons, nothing before 8 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_renewal_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_over_15: [0]
+
+- name: Case 24, BSB licensed body annual renewal, more than 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_renewal_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_renewal_over_15: [0]
+
+- name: Case 25, BSB new authorised body, single person (application and authorisation), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_single: [3]
+  output:
+    # 3 x 818 = 2,454.
+    firm_fee__bar_standards_board__authorised_new_single: [2454]
+
+- name: Case 26, BSB new authorised body, single person (application and authorisation), nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_single: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_single: [0]
+
+- name: Case 27, BSB new authorised body, single person (application and authorisation), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_new_single: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_single: [0]
+
+- name: Case 28, BSB new authorised body, 2 to 5 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_2_to_5: [3]
+  output:
+    # 3 x 2,218 = 6,654.
+    firm_fee__bar_standards_board__authorised_new_2_to_5: [6654]
+
+- name: Case 29, BSB new authorised body, 2 to 5 persons, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_2_to_5: [0]
+
+- name: Case 30, BSB new authorised body, 2 to 5 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_new_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_2_to_5: [0]
+
+- name: Case 31, BSB new authorised body, 6 to 15 persons, simple, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_simple: [3]
+  output:
+    # 3 x 3,049 = 9,147.
+    firm_fee__bar_standards_board__authorised_new_6_to_15_simple: [9147]
+
+- name: Case 32, BSB new authorised body, 6 to 15 persons, simple, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_simple: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_6_to_15_simple: [0]
+
+- name: Case 33, BSB new authorised body, 6 to 15 persons, simple, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_simple: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_6_to_15_simple: [0]
+
+- name: Case 34, BSB new authorised body, 6 to 15 persons, complex, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_complex: [3]
+  output:
+    # 3 x 4,089 = 12,267.
+    firm_fee__bar_standards_board__authorised_new_6_to_15_complex: [12_267]
+
+- name: Case 35, BSB new authorised body, 6 to 15 persons, complex, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_complex: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_6_to_15_complex: [0]
+
+- name: Case 36, BSB new authorised body, 6 to 15 persons, complex, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_new_6_to_15_complex: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_6_to_15_complex: [0]
+
+- name: Case 37, BSB new authorised body, more than 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_over_15: [3]
+  output:
+    # 3 x 5,891 = 17,673.
+    firm_fee__bar_standards_board__authorised_new_over_15: [17_673]
+
+- name: Case 38, BSB new authorised body, more than 15 persons, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__authorised_new_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_over_15: [0]
+
+- name: Case 39, BSB new authorised body, more than 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__authorised_new_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__authorised_new_over_15: [0]
+
+- name: Case 40, BSB new licensed body, 2 to 5 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_2_to_5: [3]
+  output:
+    # 3 x 3,647 = 10,941.
+    firm_fee__bar_standards_board__licensed_new_2_to_5: [10_941]
+
+- name: Case 41, BSB new licensed body, 2 to 5 persons, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_2_to_5: [0]
+
+- name: Case 42, BSB new licensed body, 2 to 5 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_new_2_to_5: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_2_to_5: [0]
+
+- name: Case 43, BSB new licensed body, 6 to 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_6_to_15: [3]
+  output:
+    # 3 x 6,194 = 18,582.
+    firm_fee__bar_standards_board__licensed_new_6_to_15: [18_582]
+
+- name: Case 44, BSB new licensed body, 6 to 15 persons, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_6_to_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_6_to_15: [0]
+
+- name: Case 45, BSB new licensed body, 6 to 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_new_6_to_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_6_to_15: [0]
+
+- name: Case 46, BSB new licensed body, more than 15 persons, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_over_15: [3]
+  output:
+    # 3 x 8,878 = 26,634.
+    firm_fee__bar_standards_board__licensed_new_over_15: [26_634]
+
+- name: Case 47, BSB new licensed body, more than 15 persons, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__licensed_new_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_over_15: [0]
+
+- name: Case 48, BSB new licensed body, more than 15 persons, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__licensed_new_over_15: [3]
+  output:
+    firm_fee__bar_standards_board__licensed_new_over_15: [0]
+
+- name: Case 49, BSB litigation authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__litigation_authorisation: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__bar_standards_board__litigation_authorisation: [270]
+
+- name: Case 50, BSB litigation authorisation, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__litigation_authorisation: [3]
+  output:
+    firm_fee__bar_standards_board__litigation_authorisation: [0]
+
+- name: Case 51, BSB litigation authorisation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__litigation_authorisation: [3]
+  output:
+    firm_fee__bar_standards_board__litigation_authorisation: [0]
+
+- name: Case 52, BSB material change application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__material_change: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__bar_standards_board__material_change: [270]
+
+- name: Case 53, BSB material change application, nothing before 4 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bar_standards_board__material_change: [3]
+  output:
+    firm_fee__bar_standards_board__material_change: [0]
+
+- name: Case 54, BSB material change application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bar_standards_board__material_change: [3]
+  output:
+    firm_fee__bar_standards_board__material_change: [0]

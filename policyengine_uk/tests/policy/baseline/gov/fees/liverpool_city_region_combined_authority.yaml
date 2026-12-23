@@ -1,0 +1,18 @@
+# Worked cases for the Liverpool City Region Combined Authority (Merseytravel) rows of the fee table.
+
+- name: Case 1, the variable row puts firm_mersey_tunnels_tolls into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mersey_tunnels_tolls: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mersey_tunnels_tolls: [1000]
+  output:
+    firm_fee_body__liverpool_city_region_combined_authority: [1000]

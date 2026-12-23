@@ -1,0 +1,25 @@
+description: "Infrastructure charges for new water and sewer connections in England and Wales."
+metadata:
+  label: "Water and sewerage undertakers"
+# Each undertaker sets its charges, so the firm supplies the amount it paid.
+new_connection_infrastructure_charges:
+  description: "Water and sewer infrastructure charges for new connections, supplied by the firm (firm_water_infrastructure_charges_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Water and sewer infrastructure charges for new connections"
+    fee:
+      shape: variable
+      variable: firm_water_infrastructure_charges_paid
+      total: firm_statutory_fees
+      payee: "Water and sewerage undertaker"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      1900-01-01: false
+      1991-01-01: true
+    metadata:
+      unit: bool
+      label: "Water and sewer infrastructure charges for new connections in force"
+      reference:
+        - title: "Water Industry Act 1991, section 144ZA"
+          href: https://www.legislation.gov.uk/ukpga/1991/56/section/144ZA

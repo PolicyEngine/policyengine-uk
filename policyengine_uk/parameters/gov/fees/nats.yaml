@@ -1,0 +1,42 @@
+description: "The UK Airspace Design Service charge aircraft operators pay NERL."
+metadata:
+  label: "NATS (En Route) plc (NERL)"
+airspace_design_service_units:
+  description: "UK Airspace Design Service charge: £1.74 a service unit. A new charge from 1 June 2026, so first read in model year 2027. Paid by aircraft operators to NERL. The 2027-28 rate is not published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "UK Airspace Design Service charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "NATS (En Route) plc (NERL)"
+      nations: UK
+      units:
+        input:
+          label: "Service units the firm's aircraft flew in the UK FIR (distance factor times weight factor)"
+          unit: service unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "UK Airspace Design Service charge in force"
+      reference:
+        - title: "The Gazette, Civil Aviation Authority (UK Airspace Design Service Charge) Specification 2026"
+          href: https://www.thegazette.co.uk/notice/5159116
+  amount:
+    description: "UK Airspace Design Service charge."
+    values:
+      2026-06-01:
+        value: 1.74
+        metadata:
+          reference:
+            - title: "The Gazette, Civil Aviation Authority (UK Airspace Design Service Charge) Specification 2026"
+              href: https://www.thegazette.co.uk/notice/5159116
+    metadata:
+      unit: currency-GBP
+      label: "UK Airspace Design Service charge"
+      reference:
+        - title: "The Gazette, Civil Aviation Authority (UK Airspace Design Service Charge) Specification 2026"
+          href: https://www.thegazette.co.uk/notice/5159116

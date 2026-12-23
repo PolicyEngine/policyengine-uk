@@ -1,0 +1,113 @@
+# Worked cases for the Hazardous substances authorities (England) rows of the fee table.
+
+- name: Case 1, Hazardous substances consent, new consent (s13(1)), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__new_consent: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__hazardous_substances_authorities__new_consent: [600]
+
+- name: Case 2, Hazardous substances consent, new consent (s13(1)), nothing before 1 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__new_consent: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__new_consent: [0]
+
+- name: Case 3, Hazardous substances consent, new consent (s13(1)), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hazardous_substances_authorities__new_consent: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__new_consent: [0]
+
+- name: Case 4, Hazardous substances consent, other application over twice the controlled quantity, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity: [3]
+  output:
+    # 3 x 400 = 1,200.
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity: [1200]
+
+- name: Case 5, Hazardous substances consent, other application over twice the controlled quantity, nothing before 1 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity: [0]
+
+- name: Case 6, Hazardous substances consent, other application over twice the controlled quantity, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity: [0]
+
+- name: Case 7, Hazardous substances consent, all other applications, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__other_application: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__hazardous_substances_authorities__other_application: [750]
+
+- name: Case 8, Hazardous substances consent, all other applications, nothing before 1 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__other_application: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application: [0]
+
+- name: Case 9, Hazardous substances consent, all other applications, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hazardous_substances_authorities__other_application: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application: [0]
+
+- name: Case 10, Hazardous substances consent continuation (s17(1)), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__continuation: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__hazardous_substances_authorities__continuation: [600]
+
+- name: Case 11, Hazardous substances consent continuation (s17(1)), nothing before 1 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hazardous_substances_authorities__continuation: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__continuation: [0]
+
+- name: Case 12, Hazardous substances consent continuation (s17(1)), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hazardous_substances_authorities__continuation: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__continuation: [0]

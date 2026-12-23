@@ -1,0 +1,47 @@
+description: "Offshore wind option fees and seabed rents firms pay The Crown Estate."
+metadata:
+  label: "The Crown Estate"
+# Contract payments set by auction or lease, so amounts supplied by the firm; in_force dated
+# 2026-04-01 (first value year).
+offshore_wind_option_fees:
+  description: "The Crown Estate offshore wind option fees (Round 4), supplied by the firm (firm_crown_estate_option_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "The Crown Estate offshore wind option fees (Round 4)"
+    fee:
+      shape: variable
+      variable: firm_crown_estate_option_fees_paid
+      total: firm_statutory_fees
+      payee: "The Crown Estate"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "The Crown Estate offshore wind option fees (Round 4) in force"
+      reference:
+        - title: "The Crown Estate, The Crown Estate reports strong results"
+          href: https://www.thecrownestate.co.uk/news/the-crown-estate-reports-strong-results
+offshore_wind_seabed_rents:
+  description: "The Crown Estate offshore wind farm seabed rents, supplied by the firm (firm_crown_estate_seabed_rents_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "The Crown Estate offshore wind farm seabed rents"
+    fee:
+      shape: variable
+      variable: firm_crown_estate_seabed_rents_paid
+      total: firm_statutory_fees
+      payee: "The Crown Estate"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "The Crown Estate offshore wind farm seabed rents in force"
+      reference:
+        - title: "The Crown Estate, The Crown Estate reports strong results"
+          href: https://www.thecrownestate.co.uk/news/the-crown-estate-reports-strong-results

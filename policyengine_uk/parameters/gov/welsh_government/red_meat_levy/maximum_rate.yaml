@@ -1,0 +1,93 @@
+description: "Maximum rates per head of the Welsh red meat levy (Hybu Cig Cymru) (Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6). The levy body sets the actual rate within these maxima; the model caps the coded rate at them, so a reform cannot lift a rate above the law."
+# Sch 2 paras 5 and 6, substituted from 1 April 2012 by SI 2011/2946 art 2;
+# Sch 2 in force 1 April 2012 (SI 2011/2802). No value before then.
+metadata:
+  label: "Welsh red meat levy (Hybu Cig Cymru) maximum rates"
+cattle_producer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, cattle producer."
+  values:
+    2012-04-01: 6.91
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, cattle producer"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+cattle_slaughterer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, cattle slaughterer or exporter."
+  values:
+    2012-04-01: 2.12
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, cattle slaughterer or exporter"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+calves_producer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, calves producer."
+  values:
+    2012-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, calves producer"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+calves_slaughterer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, calves slaughterer or exporter."
+  values:
+    2012-04-01: 0.5
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, calves slaughterer or exporter"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+sheep_producer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, sheep producer."
+  values:
+    2012-04-01: 1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, sheep producer"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+sheep_slaughterer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, sheep slaughterer or exporter."
+  values:
+    2012-04-01: 0.32
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, sheep slaughterer or exporter"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+pigs_producer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, pigs producer."
+  values:
+    2012-04-01: 1.67
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, pigs producer"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1
+pigs_slaughterer:
+  description: "Maximum Welsh red meat levy (Hybu Cig Cymru) rate per head, pigs slaughterer or exporter."
+  values:
+    2012-04-01: 0.4
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "Welsh red meat levy (Hybu Cig Cymru) maximum rate, pigs slaughterer or exporter"
+    reference:
+      - title: Red Meat Industry (Wales) Measure 2010 Sch 2 paras 5 and 6, latest available revised text
+        href: https://www.legislation.gov.uk/mwa/2010/3/schedule/2/part/1

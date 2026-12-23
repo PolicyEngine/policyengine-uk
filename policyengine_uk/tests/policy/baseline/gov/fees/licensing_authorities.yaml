@@ -1,0 +1,299 @@
+# Worked cases for the Licensing authorities (councils, England and Wales) rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (premises_application_band_a (from 2005-02-07), premises_application_band_b (from
+# 2005-02-07), premises_application_band_c (from 2005-02-07), premises_application_band_d
+# (from 2005-02-07), premises_application_band_e (from 2005-02-07),
+# premises_application_band_d_on_trade (from 2005-02-07),
+# premises_application_band_e_on_trade (from 2005-02-07), premises_annual_band_a (from
+# 2005-02-07), premises_annual_band_b (from 2005-02-07), premises_annual_band_c (from
+# 2005-02-07), premises_annual_band_d (from 2005-02-07), premises_annual_band_e (from
+# 2005-02-07), premises_annual_band_d_on_trade (from 2005-02-07),
+# premises_annual_band_e_on_trade (from 2005-02-07)): the model backdates parameters only
+# to 2015, so before such a date the amount has no value and the fee table formula, which
+# reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Premises licence or club certificate application or variation fee, band A, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_a: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__licensing_authorities__premises_application_band_a: [300]
+
+- name: Case 2, Premises licence or club certificate application or variation fee, band A, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_a: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_a: [0]
+
+- name: Case 3, Premises licence or club certificate application or variation fee, band B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_b: [3]
+  output:
+    # 3 x 190 = 570.
+    firm_fee__licensing_authorities__premises_application_band_b: [570]
+
+- name: Case 4, Premises licence or club certificate application or variation fee, band B, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_b: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_b: [0]
+
+- name: Case 5, Premises licence or club certificate application or variation fee, band C, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_c: [3]
+  output:
+    # 3 x 315 = 945.
+    firm_fee__licensing_authorities__premises_application_band_c: [945]
+
+- name: Case 6, Premises licence or club certificate application or variation fee, band C, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_c: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_c: [0]
+
+- name: Case 7, Premises licence or club certificate application or variation fee, band D, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_d: [3]
+  output:
+    # 3 x 450 = 1,350.
+    firm_fee__licensing_authorities__premises_application_band_d: [1350]
+
+- name: Case 8, Premises licence or club certificate application or variation fee, band D, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_d: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_d: [0]
+
+- name: Case 9, Premises licence or club certificate application or variation fee, band E, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_e: [3]
+  output:
+    # 3 x 635 = 1,905.
+    firm_fee__licensing_authorities__premises_application_band_e: [1905]
+
+- name: Case 10, Premises licence or club certificate application or variation fee, band E, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_e: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_e: [0]
+
+- name: Case 11, Premises licence application or variation fee, band D, mainly on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_d_on_trade: [3]
+  output:
+    # 3 x 900 = 2,700.
+    firm_fee__licensing_authorities__premises_application_band_d_on_trade: [2700]
+
+- name: Case 12, Premises licence application or variation fee, band D, mainly on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_d_on_trade: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_d_on_trade: [0]
+
+- name: Case 13, Premises licence application or variation fee, band E, mainly on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_application_band_e_on_trade: [3]
+  output:
+    # 3 x 1,905 = 5,715.
+    firm_fee__licensing_authorities__premises_application_band_e_on_trade: [5715]
+
+- name: Case 14, Premises licence application or variation fee, band E, mainly on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_application_band_e_on_trade: [3]
+  output:
+    firm_fee__licensing_authorities__premises_application_band_e_on_trade: [0]
+
+- name: Case 15, Premises licence or club certificate annual fee, band A, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_a: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__licensing_authorities__premises_annual_band_a: [210]
+
+- name: Case 16, Premises licence or club certificate annual fee, band A, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_a: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_a: [0]
+
+- name: Case 17, Premises licence or club certificate annual fee, band B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_b: [3]
+  output:
+    # 3 x 180 = 540.
+    firm_fee__licensing_authorities__premises_annual_band_b: [540]
+
+- name: Case 18, Premises licence or club certificate annual fee, band B, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_b: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_b: [0]
+
+- name: Case 19, Premises licence or club certificate annual fee, band C, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_c: [3]
+  output:
+    # 3 x 295 = 885.
+    firm_fee__licensing_authorities__premises_annual_band_c: [885]
+
+- name: Case 20, Premises licence or club certificate annual fee, band C, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_c: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_c: [0]
+
+- name: Case 21, Premises licence or club certificate annual fee, band D, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_d: [3]
+  output:
+    # 3 x 320 = 960.
+    firm_fee__licensing_authorities__premises_annual_band_d: [960]
+
+- name: Case 22, Premises licence or club certificate annual fee, band D, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_d: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_d: [0]
+
+- name: Case 23, Premises licence or club certificate annual fee, band E, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_e: [3]
+  output:
+    # 3 x 350 = 1,050.
+    firm_fee__licensing_authorities__premises_annual_band_e: [1050]
+
+- name: Case 24, Premises licence or club certificate annual fee, band E, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_e: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_e: [0]
+
+- name: Case 25, Premises licence annual fee, band D, mainly on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_d_on_trade: [3]
+  output:
+    # 3 x 640 = 1,920.
+    firm_fee__licensing_authorities__premises_annual_band_d_on_trade: [1920]
+
+- name: Case 26, Premises licence annual fee, band D, mainly on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_d_on_trade: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_d_on_trade: [0]
+
+- name: Case 27, Premises licence annual fee, band E, mainly on-site alcohol sales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__licensing_authorities__premises_annual_band_e_on_trade: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__licensing_authorities__premises_annual_band_e_on_trade: [3150]
+
+- name: Case 28, Premises licence annual fee, band E, mainly on-site alcohol sales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_authorities__premises_annual_band_e_on_trade: [3]
+  output:
+    firm_fee__licensing_authorities__premises_annual_band_e_on_trade: [0]
+
+- name: Case 29, the variable rows put firm_licensing_act_premises_fees_other_paid, firm_gambling_premises_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_licensing_act_premises_fees_other_paid: [1000]
+    firm_gambling_premises_licence_fees_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 30, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_licensing_act_premises_fees_other_paid: [1000]
+    firm_gambling_premises_licence_fees_paid: [2000]
+  output:
+    firm_fee_body__licensing_authorities: [3000]

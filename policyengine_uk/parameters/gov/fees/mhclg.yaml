@@ -1,0 +1,42 @@
+description: "The private rented sector database fee landlords in England pay."
+metadata:
+  label: "Ministry of Housing, Communities and Local Government"
+private_rented_sector_database:
+  description: "The private rented sector database fee: £65 a let property a year, no VAT. Registration rolls out from 15 December 2026, but days before 15 November 2027 are free, so the row is dated from 15 November 2027 and first read in model year 2028."
+  metadata:
+    label: "Private rented sector database fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ministry of Housing, Communities and Local Government"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Privately let properties in England the firm registers (assured or regulated tenancies)"
+          unit: property
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-11-15: true
+    metadata:
+      unit: bool
+      label: "Private rented sector database fee in force"
+      reference:
+        - title: "GOV.UK, Register your rental property service: guidance for landlords"
+          href: https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords
+  amount:
+    description: "Private rented sector database fee."
+    values:
+      2027-11-15:
+        value: 65
+        metadata:
+          reference:
+            - title: "GOV.UK, Register your rental property service: guidance for landlords"
+              href: https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords
+    metadata:
+      unit: currency-GBP
+      label: "Private rented sector database fee"
+      reference:
+        - title: "GOV.UK, Register your rental property service: guidance for landlords"
+          href: https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords

@@ -1,0 +1,39 @@
+description: Tyne Tunnels tolls per passage, the maximum tolls the North East Combined Authority may demand under the River Tyne (Tunnels) Order 2005, as revised by order each May.
+metadata:
+  label: Tyne Tunnels tolls
+# SI 2025/449 from 1 May 2025 and SI 2026/403 from 1 May 2026. Annual
+# parameters are read at 30 April, so model year 2026 has the 2025 tolls and
+# 2027 the 2026 tolls. Earlier years read the 2025 tolls. No later order at 22
+# December 2026: carried forward (not a forecast). The 10% permit discount
+# (£2.34 and £4.68 from May 2026) is not modelled; motorcycles (class 1) pay
+# nothing.
+light:
+  description: Class 2 toll per passage, a vehicle (other than a motorcycle) with a maximum weight not exceeding 3.5 tonnes.
+  values:
+    2025-05-01: 2.50
+    2026-05-01: 2.60
+  metadata:
+    unit: currency-GBP
+    label: Tyne Tunnels class 2 toll (up to 3.5 tonnes)
+    reference:
+      - title: The River Tyne (Tunnels) (Revision of Toll) Order 2025 (SI 2025/449) Schedule
+        href: https://www.legislation.gov.uk/uksi/2025/449/made
+      - title: The River Tyne (Tunnels) (Revision of Tolls) Order 2026 (SI 2026/403) Schedule
+        href: https://www.legislation.gov.uk/uksi/2026/403/made
+      - title: TT2, Toll charges (read 22 December 2026)
+        href: https://www.tt2.co.uk/toll-charges/
+heavy:
+  description: Class 3 toll per passage, a vehicle over 3.5 tonnes.
+  values:
+    2025-05-01: 5.00
+    2026-05-01: 5.20
+  metadata:
+    unit: currency-GBP
+    label: Tyne Tunnels class 3 toll (over 3.5 tonnes)
+    reference:
+      - title: The River Tyne (Tunnels) (Revision of Toll) Order 2025 (SI 2025/449) Schedule
+        href: https://www.legislation.gov.uk/uksi/2025/449/made
+      - title: The River Tyne (Tunnels) (Revision of Tolls) Order 2026 (SI 2026/403) Schedule
+        href: https://www.legislation.gov.uk/uksi/2026/403/made
+      - title: TT2, Toll charges (read 22 December 2026)
+        href: https://www.tt2.co.uk/toll-charges/

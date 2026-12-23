@@ -1,0 +1,19 @@
+description: Buy-out price per litre of a supplier's main obligation shortfall (renewable transport fuel not evidenced by RTF certificates) for an obligation period.
+# Art 21(7) step 4: £0.30 for obligation periods ending on or before
+# 31 December 2020 and £0.50 for any other (words substituted 31.12.2020 by
+# SI 2020/1541 art 2(2)); art 21(7) itself substituted from 15 April 2018 by
+# SI 2018/374 reg 22(6). No end date; obligation percentages run to 2032 and
+# "subsequent obligation periods" (art 4(6C)).
+# Values before 2018 rest on the current text only: step 4(a) gives £0.30
+# for every obligation period ending on or before 31 December 2020. Earlier
+# versions of art 21(7) were not read.
+values:
+  2015-01-01: 0.30
+  2021-01-01: 0.50
+metadata:
+  unit: currency-GBP
+  period: year
+  label: RTFO main obligation buy-out price per litre
+  reference:
+    - title: The Renewable Transport Fuel Obligations Order 2007 (SI 2007/3072) article 21, latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2007/3072/article/21

@@ -1,0 +1,373 @@
+# Worked cases for the Private toll bridge undertakers rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (clifton_motor_vehicle (from 2014-03-31), kingsland_motor_vehicle (from 2011-02-01)):
+# the model backdates parameters only to 2015, so before such a date the amount has no
+# value and the fee table formula, which reads the amount before checking in_force, raises
+# an error.
+
+- name: Case 1, Warburton toll bridge, per crossing, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__warburton_crossing: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__warburton_crossing: [3]
+
+- name: Case 2, Warburton toll bridge, per crossing, nothing before 5 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__warburton_crossing: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__warburton_crossing: [0]
+
+- name: Case 3, Warburton toll bridge, per crossing, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__warburton_crossing: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__warburton_crossing: [0]
+
+- name: Case 4, Dunham bridge toll, car, small van or minibus, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_car: [3]
+  output:
+    # 3 x 0.58 = 1.74.
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_car: [1.74]
+
+- name: Case 5, Dunham bridge toll, car, small van or minibus, nothing before 1 Aug 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_car: [0]
+
+- name: Case 6, Dunham bridge toll, car, small van or minibus, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_car: [0]
+
+- name: Case 7, Dunham bridge toll, 4-wheel lorry, van over 509 kg, coach or vehicle with trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [3]
+  output:
+    # 3 x 1.25 = 3.75.
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [3.75]
+
+- name: Case 8, Dunham bridge toll, 4-wheel lorry, van over 509 kg, coach or vehicle with trailer, nothing before 1 Aug 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [0]
+
+- name: Case 9, Dunham bridge toll, 4-wheel lorry, van over 509 kg, coach or vehicle with trailer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_lorry_or_trailer: [0]
+
+- name: Case 10, Dunham bridge toll, agricultural vehicle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_agricultural: [3]
+  output:
+    # 3 x 1.67 = 5.01.
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_agricultural: [5.01]
+
+- name: Case 11, Dunham bridge toll, agricultural vehicle, nothing before 1 Aug 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_agricultural: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_agricultural: [0]
+
+- name: Case 12, Dunham bridge toll, agricultural vehicle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_agricultural: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_agricultural: [0]
+
+- name: Case 13, Dunham bridge toll, vehicle with 6 or more wheels, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [3]
+  output:
+    # 3 x 3.33 = 9.99.
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [9.99]
+
+- name: Case 14, Dunham bridge toll, vehicle with 6 or more wheels, nothing before 1 Aug 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [0]
+
+- name: Case 15, Dunham bridge toll, vehicle with 6 or more wheels, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__dunham_six_wheels: [0]
+
+- name: Case 16, Aldwark bridge toll, car or passenger vehicle up to 3,500 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+
+- name: Case 17, Aldwark bridge toll, car or passenger vehicle up to 3,500 kg, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+
+- name: Case 18, Aldwark bridge toll, car or passenger vehicle up to 3,500 kg, nothing before 10 Sep 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_car: [0]
+
+- name: Case 19, Aldwark bridge toll, car or passenger vehicle up to 3,500 kg, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_car: [0]
+
+- name: Case 20, Aldwark bridge toll, vehicle with trailer or over 3,500 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [3]
+  output:
+    # 3 x 2 = 6.
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [6]
+
+- name: Case 21, Aldwark bridge toll, vehicle with trailer or over 3,500 kg, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [3]
+  output:
+    # 3 x 2 = 6.
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [6]
+
+- name: Case 22, Aldwark bridge toll, vehicle with trailer or over 3,500 kg, nothing before 10 Sep 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [0]
+
+- name: Case 23, Aldwark bridge toll, vehicle with trailer or over 3,500 kg, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__aldwark_heavy_or_trailer: [0]
+
+- name: Case 24, Whitney-on-Wye bridge toll, goods vehicle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [3]
+
+- name: Case 25, Whitney-on-Wye bridge toll, goods vehicle, nothing before 29 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [0]
+
+- name: Case 26, Whitney-on-Wye bridge toll, goods vehicle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_goods_vehicle: [0]
+
+- name: Case 27, Whitney-on-Wye bridge toll, car or passenger vehicle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_car: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_car: [3]
+
+- name: Case 28, Whitney-on-Wye bridge toll, car or passenger vehicle, nothing before 29 Jun 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_car: [0]
+
+- name: Case 29, Whitney-on-Wye bridge toll, car or passenger vehicle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitney_car: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitney_car: [0]
+
+- name: Case 30, Clifton Suspension Bridge toll, motor vehicle or motorcycle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__clifton_motor_vehicle: [3]
+  output:
+    # 3 x 1 = 3.
+    firm_fee__bridge_undertakers_under_their_own_acts__clifton_motor_vehicle: [3]
+
+- name: Case 31, Clifton Suspension Bridge toll, motor vehicle or motorcycle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__clifton_motor_vehicle: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__clifton_motor_vehicle: [0]
+
+- name: Case 32, Whitchurch bridge toll, vehicle up to 3.5 tonnes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [3]
+  output:
+    # 3 x 0.6 = 1.8.
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [1.8]
+
+- name: Case 33, Whitchurch bridge toll, vehicle up to 3.5 tonnes, nothing before 30 Jul 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [0]
+
+- name: Case 34, Whitchurch bridge toll, vehicle up to 3.5 tonnes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_up_to_3_5t: [0]
+
+- name: Case 35, Whitchurch bridge toll, vehicle over 3.5 tonnes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [3]
+  output:
+    # 3 x 4 = 12.
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [12]
+
+- name: Case 36, Whitchurch bridge toll, vehicle over 3.5 tonnes, nothing before 30 Jul 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [0]
+
+- name: Case 37, Whitchurch bridge toll, vehicle over 3.5 tonnes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__whitchurch_over_3_5t: [0]
+
+- name: Case 38, Kingsland bridge (Shrewsbury) toll, motor vehicle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__kingsland_motor_vehicle: [3]
+  output:
+    # 3 x 0.3 = 0.9.
+    firm_fee__bridge_undertakers_under_their_own_acts__kingsland_motor_vehicle: [0.9]
+
+- name: Case 39, Kingsland bridge (Shrewsbury) toll, motor vehicle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__bridge_undertakers_under_their_own_acts__kingsland_motor_vehicle: [3]
+  output:
+    firm_fee__bridge_undertakers_under_their_own_acts__kingsland_motor_vehicle: [0]

@@ -1,0 +1,238 @@
+description: "Sustainable drainage approval fees in Wales."
+metadata:
+  label: "SuDS approving bodies"
+# Carried forward, not a forecast.
+application:
+  description: "SuDS approval application fee: £350. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS approval application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "SuDS approval applications in Wales"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS approval application fee in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS approval application fee."
+    values:
+      2019-01-07:
+        value: 350
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS approval application fee"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+area_up_to_0_5ha:
+  description: "SuDS approval fee per additional 0.1 ha, up to 0.5 ha: £70. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS approval fee per additional 0.1 ha, up to 0.5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "Additional 0.1 ha of construction area up to 0.5 ha"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS approval fee per additional 0.1 ha, up to 0.5 ha in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS approval fee per additional 0.1 ha, up to 0.5 ha."
+    values:
+      2019-01-07:
+        value: 70
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS approval fee per additional 0.1 ha, up to 0.5 ha"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+area_0_5_to_1ha:
+  description: "SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha: £50. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "Additional 0.1 ha of construction area from 0.5 to 1 ha"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha."
+    values:
+      2019-01-07:
+        value: 50
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS approval fee per additional 0.1 ha, 0.5 to 1 ha"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+area_1_to_5ha:
+  description: "SuDS approval fee per additional 0.1 ha, 1 to 5 ha: £20. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS approval fee per additional 0.1 ha, 1 to 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "Additional 0.1 ha of construction area from 1 to 5 ha"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS approval fee per additional 0.1 ha, 1 to 5 ha in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS approval fee per additional 0.1 ha, 1 to 5 ha."
+    values:
+      2019-01-07:
+        value: 20
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS approval fee per additional 0.1 ha, 1 to 5 ha"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+area_over_5ha:
+  description: "SuDS approval fee per additional 0.1 ha, above 5 ha: £10. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS approval fee per additional 0.1 ha, above 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "Additional 0.1 ha of construction area above 5 ha (the whole fee is at most £7,500)"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS approval fee per additional 0.1 ha, above 5 ha in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS approval fee per additional 0.1 ha, above 5 ha."
+    values:
+      2019-01-07:
+        value: 10
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS approval fee per additional 0.1 ha, above 5 ha"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+inspection:
+  description: "SuDS inspection fee: £168. Since 7 January 2019 (commencement not confirmed on legislation.gov.uk); no change announced, so carried forward, not a forecast."
+  metadata:
+    label: "SuDS inspection fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "SuDS approving bodies"
+      nations: WALES
+      units:
+        input:
+          label: "SuDS inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-01-07: true
+    metadata:
+      unit: bool
+      label: "SuDS inspection fee in force"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees
+  amount:
+    description: "SuDS inspection fee."
+    values:
+      2019-01-07:
+        value: 168
+        metadata:
+          reference:
+            - title: "Welsh Government, sustainable drainage application fees"
+              href: https://www.gov.wales/sustainable-drainage-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "SuDS inspection fee"
+      reference:
+        - title: "Welsh Government, sustainable drainage application fees"
+          href: https://www.gov.wales/sustainable-drainage-application-fees

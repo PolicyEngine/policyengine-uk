@@ -1,0 +1,364 @@
+description: "NICE technology appraisal charges."
+metadata:
+  label: "National Institute for Health and Care Excellence"
+# 2026-27 and published 2027-28 charges; later years carried forward, not a forecast.
+sta_hst_large:
+  description: "NICE's charge for a single technology or highly specialised technology appraisal, large company: £186,100 in 2026-27 and £204,300 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, single technology or highly specialised technology appraisal, large company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "STA or HST appraisals of the firm's technologies (not a small company)"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, single technology or highly specialised technology appraisal, large company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, single technology or highly specialised technology appraisal, large company."
+    values:
+      2026-04-01:
+        value: 186_100
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 204_300
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, single technology or highly specialised technology appraisal, large company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+sta_hst_small:
+  description: "NICE's charge for a single technology or highly specialised technology appraisal, small company: £46,525 in 2026-27 and £51,075 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, single technology or highly specialised technology appraisal, small company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "STA or HST appraisals for a small company (Companies Act 2006 s382(3))"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, single technology or highly specialised technology appraisal, small company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, single technology or highly specialised technology appraisal, small company."
+    values:
+      2026-04-01:
+        value: 46_525
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 51_075
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, single technology or highly specialised technology appraisal, small company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+cost_comparison_large:
+  description: "NICE's charge for a cost comparison or rapid review, large company: £130,300 in 2026-27 and £143,000 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, cost comparison or rapid review, large company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Cost comparison or rapid review appraisals (not a small company)"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, cost comparison or rapid review, large company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, cost comparison or rapid review, large company."
+    values:
+      2026-04-01:
+        value: 130_300
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 143_000
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, cost comparison or rapid review, large company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+cost_comparison_small:
+  description: "NICE's charge for a cost comparison or rapid review, small company: £32,575 in 2026-27 and £35,750 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, cost comparison or rapid review, small company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Cost comparison or rapid review appraisals for a small company"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, cost comparison or rapid review, small company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, cost comparison or rapid review, small company."
+    values:
+      2026-04-01:
+        value: 32_575
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 35_750
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, cost comparison or rapid review, small company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+change_fee_large:
+  description: "NICE's charge for a change fee, large company: £9,305 in 2026-27 and £10,215 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, change fee, large company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Change requests (not a small company)"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, change fee, large company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, change fee, large company."
+    values:
+      2026-04-01:
+        value: 9305
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 10_215
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, change fee, large company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+change_fee_small:
+  description: "NICE's charge for a change fee, small company: £2,326 in 2026-27 and £2,554 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, change fee, small company"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Change requests for a small company"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, change fee, small company in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, change fee, small company."
+    values:
+      2026-04-01:
+        value: 2326
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 2554
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, change fee, small company"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+mta_standard:
+  description: "NICE's charge for a multiple technology appraisal, standard (up to 3 technologies), split between companies: £279,200 in 2026-27 and £306,500 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "The firm's share of standard multiple technology appraisals (a fraction for each)"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies."
+    values:
+      2026-04-01:
+        value: 279_200
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 306_500
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+mta_complex:
+  description: "NICE's charge for a multiple technology appraisal, complex, split between companies: £372,200 in 2026-27 and £408,600 from 1 April 2027. 2026-27 charges and the 2027-28 charges NICE has published for 1 April 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "NICE charge, multiple technology appraisal, complex, split between companies"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "National Institute for Health and Care Excellence"
+      nations: ENGLAND
+      units:
+        input:
+          label: "The firm's share of complex multiple technology appraisals (a fraction for each)"
+          unit: appraisal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NICE charge, multiple technology appraisal, complex, split between companies in force"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+  amount:
+    description: "NICE charge, multiple technology appraisal, complex, split between companies."
+    values:
+      2026-04-01:
+        value: 372_200
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+      2027-04-01:
+        value: 408_600
+        metadata:
+          reference:
+            - title: "NICE, fees for technology appraisals and highly specialised technologies"
+              href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies
+    metadata:
+      unit: currency-GBP
+      label: "NICE charge, multiple technology appraisal, complex, split between companies"
+      reference:
+        - title: "NICE, fees for technology appraisals and highly specialised technologies"
+          href: https://www.nice.org.uk/what-nice-does/our-guidance/about-technology-appraisal-guidance/fees-for-technology-appraisals-and-highly-specialised-technologies

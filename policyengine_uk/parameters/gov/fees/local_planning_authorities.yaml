@@ -1,0 +1,340 @@
+description: "Planning application fees and planning obligation payments firms make to local planning authorities."
+metadata:
+  label: "Local planning authorities (England and Wales)"
+# Planning fees in England: national scale from 8 December 2026 (first shown in model year 2027),
+# carried forward, not a forecast. Planning obligations are negotiated, so the firm supplies them.
+section_106_obligations:
+  description: "Section 106 planning obligation payments, supplied by the firm (firm_section_106_payments_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Section 106 planning obligation payments"
+    fee:
+      shape: variable
+      variable: firm_section_106_payments_paid
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Section 106 planning obligation payments in force"
+      reference:
+        - title: "GOV.UK, planning obligations guidance"
+          href: https://www.gov.uk/guidance/planning-obligations
+section_106_monitoring_fees:
+  description: "Section 106 monitoring fees, supplied by the firm (firm_section_106_monitoring_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Section 106 monitoring fees"
+    fee:
+      shape: variable
+      variable: firm_section_106_monitoring_fees_paid
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2019-09-01: true
+    metadata:
+      unit: bool
+      label: "Section 106 monitoring fees in force"
+      reference:
+        - title: "GOV.UK, planning obligations guidance"
+          href: https://www.gov.uk/guidance/planning-obligations
+planning_dwellings_1_to_9:
+  description: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling: £752. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "New dwellings in full applications for 1 to 9 dwellings"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling."
+    values:
+      2026-12-08:
+        value: 752
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_dwellings_10_to_49:
+  description: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling: £818. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "New dwellings in full applications for 10 to 49 dwellings"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling."
+    values:
+      2026-12-08:
+        value: 818
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_non_residential_up_to_40_sqm:
+  description: "Planning application fee (England), non-residential building up to 40 sq m: £357. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning application fee (England), non-residential building up to 40 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Full applications for non-residential buildings with gross floorspace up to 40 sq m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (England), non-residential building up to 40 sq m in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning application fee (England), non-residential building up to 40 sq m."
+    values:
+      2026-12-08:
+        value: 357
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (England), non-residential building up to 40 sq m"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_non_residential_40_to_999_sqm:
+  description: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m: £705. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Units of 75 sq m (or part) of gross floorspace in applications for non-residential buildings of 40 to 999 sq m"
+          unit: 75 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m."
+    values:
+      2026-12-08:
+        value: 705
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_non_residential_1000_to_3750_sqm:
+  description: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m: £759. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Units of 75 sq m (or part) of gross floorspace in applications for non-residential buildings of 1,000 to 3,750 sq m"
+          unit: 75 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m."
+    values:
+      2026-12-08:
+        value: 759
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_prior_approval:
+  description: "Planning fee (England), certain prior approval applications: £310. National scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The 1 April 2027 indexation is not published on HTML, so these carry forward, not a forecast."
+  metadata:
+    label: "Planning fee (England), certain prior approval applications"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Prior approval applications charged £310"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning fee (England), certain prior approval applications in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+  amount:
+    description: "Planning fee (England), certain prior approval applications."
+    values:
+      2026-12-08:
+        value: 310
+        metadata:
+          reference:
+            - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+              href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+            - title: "GOV.UK, planning application fees"
+              href: https://www.gov.uk/government/publications/planning-application-fees
+    metadata:
+      unit: currency-GBP
+      label: "Planning fee (England), certain prior approval applications"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees
+planning_application_fees_other:
+  description: "Planning application fees (England) not computed by a row, supplied by the firm (firm_planning_application_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Planning application fees (England) not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_planning_application_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Planning application fees (England) not computed by a row in force"
+      reference:
+        - title: "London Borough of Hounslow, planning fees and charges (national scale from 8 December 2026)"
+          href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
+        - title: "GOV.UK, planning application fees"
+          href: https://www.gov.uk/government/publications/planning-application-fees

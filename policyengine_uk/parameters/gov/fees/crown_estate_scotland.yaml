@@ -1,0 +1,403 @@
+description: "Offshore wind option fees and seabed rents, and aquaculture rents, firms pay Crown Estate Scotland."
+metadata:
+  label: "Crown Estate Scotland"
+# Aquaculture rents are lease terms, not law; salmon 1% to December 2025 and 1.5% from
+# January 2026, carried forward, not a forecast. Wind payments are
+# contract amounts supplied by the firm.
+offshore_wind_option_fees:
+  description: "Crown Estate Scotland offshore wind option fees (ScotWind and INTOG), supplied by the firm (firm_crown_estate_scotland_option_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Crown Estate Scotland offshore wind option fees (ScotWind and INTOG)"
+    fee:
+      shape: variable
+      variable: firm_crown_estate_scotland_option_fees_paid
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland offshore wind option fees (ScotWind and INTOG) in force"
+      reference:
+        - title: "Crown Estate Scotland, ScotWind leasing round"
+          href: https://www.crownestatescotland.com/scotlands-property/offshore-wind/scotwind-leasing-round
+        - title: "Crown Estate Scotland, FOI 382 ScotWind revenue"
+          href: https://www.crownestatescotland.com/news/foi-382scotwind-revenue
+offshore_wind_seabed_rents:
+  description: "Crown Estate Scotland offshore wind seabed rents, supplied by the firm (firm_crown_estate_scotland_seabed_rents_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Crown Estate Scotland offshore wind seabed rents"
+    fee:
+      shape: variable
+      variable: firm_crown_estate_scotland_seabed_rents_paid
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland offshore wind seabed rents in force"
+      reference:
+        - title: "Crown Estate Scotland, ScotWind leasing round"
+          href: https://www.crownestatescotland.com/scotlands-property/offshore-wind/scotwind-leasing-round
+        - title: "Crown Estate Scotland, FOI 382 ScotWind revenue"
+          href: https://www.crownestatescotland.com/news/foi-382scotwind-revenue
+salmon_production_rent:
+  description: "Crown Estate Scotland salmon farm production rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release; the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland salmon farm production rent"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notional turnover of salmon harvested from the firm's Crown Estate Scotland seabed leases (gutted weight times the Fish Pool Index price, in pounds)"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland salmon farm production rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  rate:
+    description: "Crown Estate Scotland salmon farm production rent."
+    values:
+      2023-01-01:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+      2026-01-01:
+        value: 0.015
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: /1
+      label: "Crown Estate Scotland salmon farm production rent rate"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+trout_production_rent:
+  description: "Crown Estate Scotland marine trout production rent, 50% of the salmon rent. Production rent on notional turnover (gutted weight harvested times the Fish Pool Index price, converted at HMRC rates): 1% for rent periods from January 2023 to December 2025 and 1.5% from January 2026, per the landlord's rent illustration and its 2022 review release; the rents page read on 22 December 2026 still shows 1% and is out of date on its face. Rent is set by lease, not law: this is the published standard term and a lease may differ. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland marine trout farm production rent"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notional turnover of marine trout harvested from the firm's Crown Estate Scotland seabed leases, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland marine trout farm production rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  rate:
+    description: "Crown Estate Scotland marine trout farm production rent."
+    values:
+      2023-01-01:
+        value: 0.005
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+      2026-01-01:
+        value: 0.0075
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: /1
+      label: "Crown Estate Scotland marine trout farm production rent rate"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+mussel_rent:
+  description: "Crown Estate Scotland mussel farm rent: £0.205 a metre a year. Per metre of deployed equipment a year, payable in advance on 1 January, as on the rents page read 22 December 2026 (no change date given; dated from January 2026). The yearly minimum rents are not applied by the row. Carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland mussel farm rent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Metres of deployed mussel farming equipment on the firm's leases"
+          unit: metre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland mussel farm rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  amount:
+    description: "Crown Estate Scotland mussel farm rent."
+    values:
+      2026-01-01:
+        value: 0.205
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: currency-GBP
+      label: "Crown Estate Scotland mussel farm rent"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+oyster_rent:
+  description: "Crown Estate Scotland oyster farm rent: £0.265 a metre a year. Per metre of deployed equipment a year, payable in advance on 1 January, as on the rents page read 22 December 2026 (no change date given; dated from January 2026). The yearly minimum rents are not applied by the row. Carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland oyster farm rent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Metres of deployed oyster farming equipment on the firm's leases"
+          unit: metre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland oyster farm rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  amount:
+    description: "Crown Estate Scotland oyster farm rent."
+    values:
+      2026-01-01:
+        value: 0.265
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: currency-GBP
+      label: "Crown Estate Scotland oyster farm rent"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+scallop_rent:
+  description: "Crown Estate Scotland scallop farm rent: £0.055 a metre a year. Per metre of deployed equipment a year, payable in advance on 1 January, as on the rents page read 22 December 2026 (no change date given; dated from January 2026). The yearly minimum rents are not applied by the row. Carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland scallop farm rent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Metres of deployed scallop farming equipment on the firm's leases"
+          unit: metre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland scallop farm rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  amount:
+    description: "Crown Estate Scotland scallop farm rent."
+    values:
+      2026-01-01:
+        value: 0.055
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: currency-GBP
+      label: "Crown Estate Scotland scallop farm rent"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+seaweed_rent:
+  description: "Crown Estate Scotland seaweed farm rent: £0.055 a metre a year. Per metre of deployed equipment a year, payable in advance on 1 January, as on the rents page read 22 December 2026 (no change date given; dated from January 2026). The yearly minimum rents are not applied by the row. Carried forward, not a forecast."
+  metadata:
+    label: "Crown Estate Scotland seaweed farm rent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Metres of deployed seaweed farming equipment on the firm's leases"
+          unit: metre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland seaweed farm rent in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+  amount:
+    description: "Crown Estate Scotland seaweed farm rent."
+    values:
+      2026-01-01:
+        value: 0.055
+        metadata:
+          reference:
+            - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+              href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+            - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+              href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+            - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+              href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+    metadata:
+      unit: currency-GBP
+      label: "Crown Estate Scotland seaweed farm rent"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete
+aquaculture_rent_other:
+  description: "Crown Estate Scotland aquaculture rents not computed by a row, supplied by the firm (firm_crown_estate_scotland_aquaculture_rent_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Crown Estate Scotland aquaculture rents not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_crown_estate_scotland_aquaculture_rent_other_paid
+      total: firm_statutory_fees
+      payee: "Crown Estate Scotland"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "Crown Estate Scotland aquaculture rents not computed by a row in force"
+      reference:
+        - title: "Crown Estate Scotland, aquaculture rents and charges (read 22 December 2026; still shows 1%)"
+          href: https://www.crownestatescotland.com/scotlands-property/aquaculture/rents-and-charges
+        - title: "Crown Estate Scotland, finfish production rent illustration (August 2023)"
+          href: https://www.crownestatescotland.com/sites/default/files/2023-08/finfish-production-rent-illustration.pdf
+        - title: "Crown Estate Scotland, root and branch review of aquaculture leasing complete"
+          href: https://crownestatescotland.com/news/root-and-branch-review-of-aquaculture-leasing-complete

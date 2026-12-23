@@ -1,0 +1,29 @@
+description: 'SFGB pensions guidance levy, fee block A.1: per £ million of modified eligible liabilities above £10 million.'
+metadata:
+  label: 'SFGB pensions guidance levy rate, A1 (per £m of MELs)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 7A Annex 3, SFGB pensions guidance levy for the period 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7a/fees7as7
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 10
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 2.143
+      metadata:
+        unit: currency-GBP

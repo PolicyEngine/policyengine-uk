@@ -1,0 +1,94 @@
+description: "Hazardous waste consignment fees in Northern Ireland."
+metadata:
+  label: "Northern Ireland Environment Agency"
+# Carried forward, not a forecast.
+hazardous_waste_consignment:
+  description: "NI hazardous waste consignment fee: £24. Since 16 July 2005, unamended, so carried forward, not a forecast."
+  metadata:
+    label: "NI hazardous waste consignment fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hazardous waste consignment or carrier's round codes requested (not exempt)"
+          unit: code
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-07-16: true
+    metadata:
+      unit: bool
+      label: "NI hazardous waste consignment fee in force"
+      reference:
+        - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+          href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+        - title: "DAERA, hazardous waste"
+          href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+  amount:
+    description: "NI hazardous waste consignment fee."
+    values:
+      2005-07-16:
+        value: 24
+        metadata:
+          reference:
+            - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+              href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+            - title: "DAERA, hazardous waste"
+              href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+    metadata:
+      unit: currency-GBP
+      label: "NI hazardous waste consignment fee"
+      reference:
+        - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+          href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+        - title: "DAERA, hazardous waste"
+          href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+hazardous_waste_consignment_batteries:
+  description: "NI hazardous waste consignment fee, lead acid batteries only: £10. Since 16 July 2005, unamended, so carried forward, not a forecast."
+  metadata:
+    label: "NI hazardous waste consignment fee, lead acid batteries only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Consignment codes for loads of lead acid batteries only"
+          unit: code
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-07-16: true
+    metadata:
+      unit: bool
+      label: "NI hazardous waste consignment fee, lead acid batteries only in force"
+      reference:
+        - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+          href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+        - title: "DAERA, hazardous waste"
+          href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+  amount:
+    description: "NI hazardous waste consignment fee, lead acid batteries only."
+    values:
+      2005-07-16:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+              href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+            - title: "DAERA, hazardous waste"
+              href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+    metadata:
+      unit: currency-GBP
+      label: "NI hazardous waste consignment fee, lead acid batteries only"
+      reference:
+        - title: "The Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300), regulation 36"
+          href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
+        - title: "DAERA, hazardous waste"
+          href: https://www.daera-ni.gov.uk/articles/hazardous-waste

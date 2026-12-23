@@ -1,0 +1,35 @@
+description: Total Flood Re Levy 1 ("TL") shared among relevant insurers for each financial year, in proportion to each insurer's home insurance gross written premium for the preceding calendar year.
+# The levy for each financial year is due on 1 April (reg 9(1)); firm rules
+# are read at 30 April of the model year, so model year 2026 gets the levy for
+# the financial year from 1 April 2026. The total is fixed in the regulations,
+# not by Flood Re, and stands until amended. There was no levy before the
+# financial year from 1 April 2016 (reg 8(1)).
+values:
+  2015-01-01: 0
+  2016-04-01:
+    value: 180_000_000
+    metadata:
+      reference:
+        - title: SI 2015/1902 reg 8, as made
+          href: https://www.legislation.gov.uk/uksi/2015/1902/regulation/8/made
+  2022-04-01:
+    value: 135_000_000
+    metadata:
+      reference:
+        - title: The Flood Reinsurance (Amendment) Regulations 2022 (SI 2022/383) reg 3
+          href: https://www.legislation.gov.uk/uksi/2022/383/made
+  2025-04-01:
+    value: 160_000_000
+    metadata:
+      reference:
+        - title: The Flood Reinsurance (Amendment) Regulations 2025 (SI 2025/373) reg 2
+          href: https://www.legislation.gov.uk/uksi/2025/373/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Flood Re Levy 1 total
+  reference:
+    - title: The Flood Reinsurance (Scheme Funding and Administration) Regulations 2015 (SI 2015/1902) reg 8(2)(a)
+      href: https://www.legislation.gov.uk/uksi/2015/1902/regulation/8
+    - title: SI 2015/1902 reg 9 (levy due on 1 April)
+      href: https://www.legislation.gov.uk/uksi/2015/1902/regulation/9

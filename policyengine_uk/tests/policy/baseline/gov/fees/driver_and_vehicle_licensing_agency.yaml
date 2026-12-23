@@ -1,0 +1,115 @@
+# Worked cases for the Driver and Vehicle Licensing Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (tachograph_company_card (from 2014-10-31), tachograph_company_card_renewal (from
+# 2005-06-01), tachograph_company_card_replacement (from 2005-06-01)): the model backdates
+# parameters only to 2015, so before such a date the amount has no value and the fee table
+# formula, which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Tachograph company card, first or additional, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card: [3]
+  output:
+    # 3 x 32 = 96.
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card: [96]
+
+- name: Case 2, Tachograph company card, first or additional, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card: [0]
+
+- name: Case 3, Tachograph company card renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card_renewal: [3]
+  output:
+    # 3 x 19 = 57.
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card_renewal: [57]
+
+- name: Case 4, Tachograph company card renewal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card_renewal: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card_renewal: [0]
+
+- name: Case 5, Tachograph company card replacement, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card_replacement: [3]
+  output:
+    # 3 x 19 = 57.
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card_replacement: [57]
+
+- name: Case 6, Tachograph company card replacement, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_licensing_agency__tachograph_company_card_replacement: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__tachograph_company_card_replacement: [0]
+
+- name: Case 7, Commercial trailer first registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_first_registration: [3]
+  output:
+    # 3 x 26 = 78.
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_first_registration: [78]
+
+- name: Case 8, Commercial trailer first registration, nothing before 28 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_first_registration: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_first_registration: [0]
+
+- name: Case 9, Trailer registration document for a new keeper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_new_keeper_document: [3]
+  output:
+    # 3 x 21 = 63.
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_new_keeper_document: [63]
+
+- name: Case 10, Trailer registration document for a new keeper, nothing before 28 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_new_keeper_document: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_new_keeper_document: [0]
+
+- name: Case 11, Trailer registration document replacement, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_replacement_document: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_replacement_document: [30]
+
+- name: Case 12, Trailer registration document replacement, nothing before 28 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_licensing_agency__trailer_replacement_document: [3]
+  output:
+    firm_fee__driver_and_vehicle_licensing_agency__trailer_replacement_document: [0]

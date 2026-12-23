@@ -1,0 +1,186 @@
+description: "The general levy and case fees the Financial Ombudsman Service charges firms and professional representatives."
+metadata:
+  label: "Financial Ombudsman Service"
+# The general levy is a variable row (firm_fos_levy, in policyengine_uk/variables/
+# firm/sector_levies/finance), not switched by in_force or nations. Case fees are
+# flat rows at the 2026-27 amounts on the Service's page, from 1 April 2026; earlier
+# years are not coded and give 0, and later years carry the 2026-27 amounts
+# forward (carried forward, not a forecast). The first £2,000 of case fees each
+# financial year is waived: count only cases charged after that allowance.
+general_levy:
+  description: "FOS compulsory jurisdiction general levy, computed by firm_fos_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "FOS compulsory jurisdiction general levy"
+    fee:
+      shape: variable
+      variable: firm_fos_levy
+      total: firm_statutory_levies
+      payee: "Financial Ombudsman Service (collected by the FCA)"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FOS compulsory jurisdiction general levy in force"
+      reference:
+        - title: "FCA Handbook, FEES 5 Annex 1R"
+          href: https://handbook.fca.org.uk/handbook/fees5/fees5s10
+case_fee:
+  description: "The case fee a firm pays for each complaint the Financial Ombudsman Service resolves against it, whatever the outcome: £680 in 2026-27."
+  metadata:
+    label: "FOS case fee for a firm"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Ombudsman Service"
+      nations: UK
+      units:
+        input:
+          label: "Cases against the firm resolved by the Service and charged at the full fee, after the yearly allowance"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FOS case fee for a firm in force"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+  amount:
+    description: "FOS case fee for a firm."
+    values:
+      2026-04-01:
+        value: 680
+        metadata:
+          reference:
+            - title: "Financial Ombudsman Service, case fees"
+              href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+    metadata:
+      unit: currency-GBP
+      label: "FOS case fee for a firm"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+case_fee_reduced:
+  description: "The reduced case fee of £500 (£680 less £180) a firm pays where a professional representative referred the complaint and it was not found for the complainant, was outside jurisdiction, or was dismissed, withdrawn or abandoned."
+  metadata:
+    label: "FOS case fee for a firm, reduced"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Ombudsman Service"
+      nations: UK
+      units:
+        input:
+          label: "Cases referred by a professional representative and not found for the complainant (or outside jurisdiction, dismissed, withdrawn or abandoned), after the yearly allowance"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FOS case fee for a firm, reduced in force"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+  amount:
+    description: "FOS case fee for a firm, reduced."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Financial Ombudsman Service, case fees"
+              href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+    metadata:
+      unit: currency-GBP
+      label: "FOS case fee for a firm, reduced"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+professional_representative_case_fee:
+  description: "The case fee a professional representative (a claims management company or law firm acting for a fee) pays for each case it refers that is closed: £260 in 2026-27, for cases referred from 1 April 2025."
+  metadata:
+    label: "FOS case fee for a professional representative"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Ombudsman Service"
+      nations: UK
+      units:
+        input:
+          label: "Cases the firm referred as a professional representative and closed, charged at the full fee, after the yearly allowance"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FOS case fee for a professional representative in force"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+  amount:
+    description: "FOS case fee for a professional representative."
+    values:
+      2026-04-01:
+        value: 260
+        metadata:
+          reference:
+            - title: "Financial Ombudsman Service, case fees"
+              href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+    metadata:
+      unit: currency-GBP
+      label: "FOS case fee for a professional representative"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+professional_representative_case_fee_reduced:
+  description: "The reduced case fee of £80 a professional representative pays where the outcome is more favourable to the client than the firm's final response, the firm makes a new offer the client accepts, or the case is settled proactively."
+  metadata:
+    label: "FOS case fee for a professional representative, reduced"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Financial Ombudsman Service"
+      nations: UK
+      units:
+        input:
+          label: "Cases the firm referred as a professional representative and closed with an outcome better for the client than the firm's final response, a new accepted offer or a proactive settlement, after the yearly allowance"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FOS case fee for a professional representative, reduced in force"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+  amount:
+    description: "FOS case fee for a professional representative, reduced."
+    values:
+      2026-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "Financial Ombudsman Service, case fees"
+              href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees
+    metadata:
+      unit: currency-GBP
+      label: "FOS case fee for a professional representative, reduced"
+      reference:
+        - title: "Financial Ombudsman Service, case fees"
+          href: https://www.financial-ombudsman.org.uk/businesses/resolving-complaint/case-fees

@@ -1,0 +1,273 @@
+# Worked cases for the Department of Agriculture, Environment and Rural Affairs (Northern Ireland) rows of the fee table.
+
+- name: Case 1, Carrier bag levy (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy: [3]
+  output:
+    # 3 x 0.25 = 0.75.
+    firm_fee__daera__carrier_bag_levy: [0.75]
+
+- name: Case 2, Carrier bag levy (Northern Ireland), nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy: [3]
+  output:
+    firm_fee__daera__carrier_bag_levy: [0]
+
+- name: Case 3, Carrier bag levy (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__carrier_bag_levy: [3]
+  output:
+    firm_fee__daera__carrier_bag_levy: [0]
+
+- name: Case 4, Marine construction licence application fee (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__daera__marine_construction_licence: [1, 1, 1, 1]
+    firm_daera_marine_project_cost: [2499, 2500, 1_000_000, 60_000_000]
+  output:
+    # tier 1: 1 x 67 = 67; tier 2: 1 x 210 = 210; tier 8: 1 x 14,596 = 14,596; tier 12: 1 x 57,378 = 57,378.
+    firm_fee__daera__marine_construction_licence: [67, 210, 14_596, 57_378]
+
+- name: Case 5, Marine construction licence application fee (Northern Ireland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__daera__marine_construction_licence: [1, 1, 1, 1]
+    firm_daera_marine_project_cost: [2499, 2500, 1_000_000, 60_000_000]
+  output:
+    firm_fee__daera__marine_construction_licence: [0, 0, 0, 0]
+
+- name: Case 6, Marine construction licence application fee (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__daera__marine_construction_licence: [1, 1, 1, 1]
+    firm_daera_marine_project_cost: [2499, 2500, 1_000_000, 60_000_000]
+  output:
+    firm_fee__daera__marine_construction_licence: [0, 0, 0, 0]
+
+- name: Case 7, Plant health import documentary check (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_documentary_check: [3]
+  output:
+    # 3 x 6.61 = 19.83.
+    firm_fee__daera__plant_documentary_check: [19.83]
+
+- name: Case 8, Plant health import documentary check (Northern Ireland), nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_documentary_check: [3]
+  output:
+    firm_fee__daera__plant_documentary_check: [0]
+
+- name: Case 9, Plant health import documentary check (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_documentary_check: [3]
+  output:
+    firm_fee__daera__plant_documentary_check: [0]
+
+- name: Case 10, Plant health check, cuttings or young plants up to 10,000 units, daytime, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_daytime: [3]
+  output:
+    # 3 x 16.52 = 49.56.
+    firm_fee__daera__plant_check_cuttings_daytime: [49.56]
+
+- name: Case 11, Plant health check, cuttings or young plants up to 10,000 units, daytime, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_daytime: [0]
+
+- name: Case 12, Plant health check, cuttings or young plants up to 10,000 units, daytime, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_cuttings_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_daytime: [0]
+
+- name: Case 13, Plant health check, cuttings or young plants up to 10,000 units, outside daytime, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_non_daytime: [3]
+  output:
+    # 3 x 24.78 = 74.34.
+    firm_fee__daera__plant_check_cuttings_non_daytime: [74.34]
+
+- name: Case 14, Plant health check, cuttings or young plants up to 10,000 units, outside daytime, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_non_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_non_daytime: [0]
+
+- name: Case 15, Plant health check, cuttings or young plants up to 10,000 units, outside daytime, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_cuttings_non_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_non_daytime: [0]
+
+- name: Case 16, Plant health check, cuttings or young plants, each extra 1,000 units, daytime, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_daytime: [3]
+  output:
+    # 3 x 0.66 = 1.98.
+    firm_fee__daera__plant_check_cuttings_extra_daytime: [1.98]
+
+- name: Case 17, Plant health check, cuttings or young plants, each extra 1,000 units, daytime, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_extra_daytime: [0]
+
+- name: Case 18, Plant health check, cuttings or young plants, each extra 1,000 units, daytime, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_extra_daytime: [0]
+
+- name: Case 19, Plant health check, cuttings or young plants, each extra 1,000 units, outside daytime, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_non_daytime: [3]
+  output:
+    # 3 x 0.99 = 2.97.
+    firm_fee__daera__plant_check_cuttings_extra_non_daytime: [2.97]
+
+- name: Case 20, Plant health check, cuttings or young plants, each extra 1,000 units, outside daytime, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_non_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_extra_non_daytime: [0]
+
+- name: Case 21, Plant health check, cuttings or young plants, each extra 1,000 units, outside daytime, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_cuttings_extra_non_daytime: [3]
+  output:
+    firm_fee__daera__plant_check_cuttings_extra_non_daytime: [0]
+
+- name: Case 22, Plant health check, isolated bark up to 25,000 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_bark: [3]
+  output:
+    # 3 x 16.52 = 49.56.
+    firm_fee__daera__plant_check_bark: [49.56]
+
+- name: Case 23, Plant health check, isolated bark up to 25,000 kg, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_bark: [3]
+  output:
+    firm_fee__daera__plant_check_bark: [0]
+
+- name: Case 24, Plant health check, isolated bark up to 25,000 kg, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_bark: [3]
+  output:
+    firm_fee__daera__plant_check_bark: [0]
+
+- name: Case 25, Plant health check, isolated bark, each extra 1,000 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_bark_extra: [3]
+  output:
+    # 3 x 0.66 = 1.98.
+    firm_fee__daera__plant_check_bark_extra: [1.98]
+
+- name: Case 26, Plant health check, isolated bark, each extra 1,000 kg, nothing before 29 Mar 2019.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__plant_check_bark_extra: [3]
+  output:
+    firm_fee__daera__plant_check_bark_extra: [0]
+
+- name: Case 27, Plant health check, isolated bark, each extra 1,000 kg, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__daera__plant_check_bark_extra: [3]
+  output:
+    firm_fee__daera__plant_check_bark_extra: [0]
+
+- name: Case 28, the variable row puts firm_daera_marine_licence_other_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_daera_marine_licence_other_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 29, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_daera_marine_licence_other_fees_paid: [1000]
+  output:
+    firm_fee_body__daera: [1000]

@@ -1,0 +1,1174 @@
+description: "Certification charges for wood fuel, manufactured solid fuel and fireplaces in England."
+metadata:
+  label: "Approved certification and assessment bodies"
+# From 1 April 2025, carried forward, not a forecast.
+wood_initial_charitable:
+  description: "Wood fuel certification, initial application, charitable or not-for-profit: £215.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel certification, initial application, charitable or not-for-profit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Initial applications by charitable or not-for-profit suppliers"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel certification, initial application, charitable or not-for-profit in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel certification, initial application, charitable or not-for-profit."
+    values:
+      2025-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel certification, initial application, charitable or not-for-profit"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_initial_smaller_forester:
+  description: "Wood fuel certification, initial application, smaller forester: £268.75. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel certification, initial application, smaller forester"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Initial applications by smaller foresters"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel certification, initial application, smaller forester in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel certification, initial application, smaller forester."
+    values:
+      2025-04-01:
+        value: 268.75
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel certification, initial application, smaller forester"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_initial_other:
+  description: "Wood fuel certification, initial application, group scheme or other: £455.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel certification, initial application, group scheme or other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Initial applications by group schemes or other suppliers"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel certification, initial application, group scheme or other in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel certification, initial application, group scheme or other."
+    values:
+      2025-04-01:
+        value: 455
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel certification, initial application, group scheme or other"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_recert_charitable:
+  description: "Wood fuel recertification, charitable or not-for-profit: £215.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel recertification, charitable or not-for-profit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Recertifications of charitable or not-for-profit suppliers"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel recertification, charitable or not-for-profit in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel recertification, charitable or not-for-profit."
+    values:
+      2025-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel recertification, charitable or not-for-profit"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_recert_smaller_forester:
+  description: "Wood fuel recertification, smaller forester: £268.75. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel recertification, smaller forester"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Recertifications of smaller foresters"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel recertification, smaller forester in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel recertification, smaller forester."
+    values:
+      2025-04-01:
+        value: 268.75
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel recertification, smaller forester"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_recert_group:
+  description: "Wood fuel recertification, group scheme: £345.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel recertification, group scheme"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Recertifications of group schemes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel recertification, group scheme in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel recertification, group scheme."
+    values:
+      2025-04-01:
+        value: 345
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel recertification, group scheme"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_recert_other:
+  description: "Wood fuel recertification, other: £345.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel recertification, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Other recertifications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel recertification, other in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel recertification, other."
+    values:
+      2025-04-01:
+        value: 345
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel recertification, other"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_up_to_2000:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3: £125.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying up to 2,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3."
+    values:
+      2025-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_up_to_2000:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3: £250.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying up to 2,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3."
+    values:
+      2025-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_2001_to_3500:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3: £215.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying 2,001 to 3,500 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3."
+    values:
+      2025-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_2001_to_3500:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3: £430.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying 2,001 to 3,500 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3."
+    values:
+      2025-04-01:
+        value: 430
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_3501_to_8500:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3: £505.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying 3,501 to 8,500 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3."
+    values:
+      2025-04-01:
+        value: 505
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_3501_to_8500:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3: £1,010.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying 3,501 to 8,500 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3."
+    values:
+      2025-04-01:
+        value: 1010
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_8501_to_20000:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3: £730.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying 8,501 to 20,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3."
+    values:
+      2025-04-01:
+        value: 730
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_8501_to_20000:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3: £1,460.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying 8,501 to 20,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3."
+    values:
+      2025-04-01:
+        value: 1460
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_20001_to_40000:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3: £1,125.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying 20,001 to 40,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3."
+    values:
+      2025-04-01:
+        value: 1125
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_20001_to_40000:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3: £2,250.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying 20,001 to 40,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3."
+    values:
+      2025-04-01:
+        value: 2250
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_40001_to_80000:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3: £2,120.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying 40,001 to 80,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3."
+    values:
+      2025-04-01:
+        value: 2120
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_40001_to_80000:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3: £3,532.50. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying 40,001 to 80,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3."
+    values:
+      2025-04-01:
+        value: 3532.5
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_direct_over_80000:
+  description: "Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3: £3,600.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Direct standard suppliers supplying above 80,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3."
+    values:
+      2025-04-01:
+        value: 3600
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_compliance_indirect_over_80000:
+  description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3: £6,000.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Indirect standard suppliers supplying above 80,000 m3 a year"
+          unit: supplier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3 in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3."
+    values:
+      2025-04-01:
+        value: 6000
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_nonstandard_check_direct:
+  description: "Wood fuel non-standard supplier compliance check, direct: £125.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel non-standard supplier compliance check, direct"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Compliance checks on direct non-standard suppliers"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel non-standard supplier compliance check, direct in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel non-standard supplier compliance check, direct."
+    values:
+      2025-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel non-standard supplier compliance check, direct"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+wood_nonstandard_check_indirect:
+  description: "Wood fuel non-standard supplier compliance check, indirect: £250.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Wood fuel non-standard supplier compliance check, indirect"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Compliance checks on indirect non-standard suppliers"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Wood fuel non-standard supplier compliance check, indirect in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Wood fuel non-standard supplier compliance check, indirect."
+    values:
+      2025-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Wood fuel non-standard supplier compliance check, indirect"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+msf_new_fuel:
+  description: "Manufactured solid fuel certification, new fuel: £950.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Manufactured solid fuel certification, new fuel"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "New manufactured solid fuel applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Manufactured solid fuel certification, new fuel in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Manufactured solid fuel certification, new fuel."
+    values:
+      2025-04-01:
+        value: 950
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Manufactured solid fuel certification, new fuel"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+msf_brand:
+  description: "Manufactured solid fuel certification, new brand, rebrand or recertification: £475.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Manufactured solid fuel certification, new brand, rebrand or recertification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Brand, rebrand or recertification applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Manufactured solid fuel certification, new brand, rebrand or recertification in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Manufactured solid fuel certification, new brand, rebrand or recertification."
+    values:
+      2025-04-01:
+        value: 475
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Manufactured solid fuel certification, new brand, rebrand or recertification"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+msf_audit:
+  description: "Manufactured solid fuel certification audit: £750.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Manufactured solid fuel certification audit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Certification audits (at most one charge of £750 per 36 months)"
+          unit: audit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Manufactured solid fuel certification audit in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Manufactured solid fuel certification audit."
+    values:
+      2025-04-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Manufactured solid fuel certification audit"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+caa_fuel_new:
+  description: "Clean Air Act solid fuel assessment, new fuel: £950.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Clean Air Act solid fuel assessment, new fuel"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "New solid fuel assessments"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Air Act solid fuel assessment, new fuel in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Clean Air Act solid fuel assessment, new fuel."
+    values:
+      2025-04-01:
+        value: 950
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Clean Air Act solid fuel assessment, new fuel"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+caa_fuel_brand:
+  description: "Clean Air Act solid fuel assessment, brand, rebrand or recertification: £475.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Clean Air Act solid fuel assessment, brand, rebrand or recertification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Brand, rebrand or recertification assessments"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Air Act solid fuel assessment, brand, rebrand or recertification in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Clean Air Act solid fuel assessment, brand, rebrand or recertification."
+    values:
+      2025-04-01:
+        value: 475
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Clean Air Act solid fuel assessment, brand, rebrand or recertification"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+fireplace_initial:
+  description: "Fireplace assessment, initial: £1,610.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Fireplace assessment, initial"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Initial fireplace model assessments"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Fireplace assessment, initial in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Fireplace assessment, initial."
+    values:
+      2025-04-01:
+        value: 1610
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Fireplace assessment, initial"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+fireplace_subsequent:
+  description: "Fireplace assessment, subsequent: £470.00. From 1 April 2025, excluding VAT; no amending instrument, so carried forward, not a forecast."
+  metadata:
+    label: "Fireplace assessment, subsequent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Approved certification and assessment bodies"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Subsequent fireplace assessments"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Fireplace assessment, subsequent in force"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287
+  amount:
+    description: "Fireplace assessment, subsequent."
+    values:
+      2025-04-01:
+        value: 470
+        metadata:
+          reference:
+            - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+              href: https://www.legislation.gov.uk/uksi/2025/287
+    metadata:
+      unit: currency-GBP
+      label: "Fireplace assessment, subsequent"
+      reference:
+        - title: "The Certification of Fuels and Fireplaces (Charges) (England) Regulations 2025 (SI 2025/287)"
+          href: https://www.legislation.gov.uk/uksi/2025/287

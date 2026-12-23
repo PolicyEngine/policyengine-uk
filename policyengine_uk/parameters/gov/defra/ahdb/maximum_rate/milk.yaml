@@ -1,0 +1,19 @@
+description: "Maximum rates per litre of the AHDB levy: milk (Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 21(3)). The levy body sets the actual rate within these maxima; the model caps the coded rate at them, so a reform cannot lift a rate above the law."
+# Sch 3 para 21(3), substituted 14 October 2023 by SI 2023/1055 art 7(7).
+# The point-in-time text at 13 October 2023 gives the same 0.08p per litre
+# (then para 21(4)), so one value runs from 1 April 2008.
+metadata:
+  label: "AHDB levy: milk maximum rates"
+milk:
+  description: "Maximum AHDB levy: milk rate per litre, milk."
+  values:
+    2008-04-01: 0.0008
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: milk maximum rate, milk"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 21(3), latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/5
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3, point-in-time text at 13 October 2023
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/2023-10-13

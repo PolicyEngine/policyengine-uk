@@ -1,0 +1,182 @@
+description: "The Pension Protection Fund levies on defined benefit schemes and the fraud compensation levy."
+metadata:
+  label: "Pension Protection Fund"
+# Zero conventional PPF levy for 2026-27 and 2027-28; fraud compensation levy at its maxima.
+# Carried forward, not a forecast.
+ppf_levy:
+  description: "The Pension Protection Fund levy on conventional defined benefit schemes. The PPF set a zero levy for 2026-27 and says conventional schemes will not be charged in 2027-28, so the total is £0; the row exists so a reform can set a total. Carried forward, not a forecast."
+  metadata:
+    label: "PPF levy, conventional defined benefit schemes"
+    fee:
+      shape: share
+      total: firm_statutory_levies
+      payee: "Pension Protection Fund"
+      nations: UK
+      units:
+        input:
+          label: "The scheme's share of the total PPF levy (a fraction)"
+          unit: /1
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PPF levy, conventional defined benefit schemes in force"
+      reference:
+        - title: "PPF, PPF confirms zero levy for 2026/27"
+          href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+        - title: "PPF, levy payers"
+          href: https://www.ppf.co.uk/levy-payers
+  total:
+    description: "The total PPF levy on conventional DB schemes: £0 for 2026-27 and 2027-28."
+    values:
+      2026-04-01:
+        value: 0
+        metadata:
+          reference:
+            - title: "PPF, PPF confirms zero levy for 2026/27"
+              href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+            - title: "PPF, levy payers"
+              href: https://www.ppf.co.uk/levy-payers
+    metadata:
+      unit: currency-GBP
+      label: "PPF levy, conventional defined benefit schemes total"
+      reference:
+        - title: "PPF, PPF confirms zero levy for 2026/27"
+          href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+        - title: "PPF, levy payers"
+          href: https://www.ppf.co.uk/levy-payers
+  sector_base:
+    description: "The whole levy base, 1: the scheme enters its own share."
+    values:
+      2026-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "PPF, PPF confirms zero levy for 2026/27"
+              href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+            - title: "PPF, levy payers"
+              href: https://www.ppf.co.uk/levy-payers
+    metadata:
+      unit: /1
+      label: "PPF levy, conventional defined benefit schemes sector base"
+      reference:
+        - title: "PPF, PPF confirms zero levy for 2026/27"
+          href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+        - title: "PPF, levy payers"
+          href: https://www.ppf.co.uk/levy-payers
+fraud_compensation_levy:
+  description: "Fraud compensation levy, occupational scheme (not a master trust): £1.80 a member. Maximum rates from 1 April 2022 (SI 2022/259), charged in full for the 2026 levy year per TPR; no later rate published, so carried forward, not a forecast."
+  metadata:
+    label: "Fraud compensation levy, occupational scheme (not a master trust)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Pension Protection Fund"
+      nations: UK
+      units:
+        input:
+          label: "Members of occupational pension schemes that are not master trusts, on the reference day"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Fraud compensation levy, occupational scheme (not a master trust) in force"
+      reference:
+        - title: "The Pensions Regulator, levy"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+        - title: "SI 2006/558, regulation 3"
+          href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+  amount:
+    description: "Fraud compensation levy, occupational scheme (not a master trust)."
+    values:
+      2022-04-01:
+        value: 1.8
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+            - title: "SI 2006/558, regulation 3"
+              href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Fraud compensation levy, occupational scheme (not a master trust)"
+      reference:
+        - title: "The Pensions Regulator, levy"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+        - title: "SI 2006/558, regulation 3"
+          href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+fraud_compensation_levy_master_trust:
+  description: "Fraud compensation levy, authorised master trust: £0.65 a member. Maximum rates from 1 April 2022 (SI 2022/259), charged in full for the 2026 levy year per TPR; no later rate published, so carried forward, not a forecast."
+  metadata:
+    label: "Fraud compensation levy, authorised master trust"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Pension Protection Fund"
+      nations: UK
+      units:
+        input:
+          label: "Members of authorised master trusts, on the reference day"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Fraud compensation levy, authorised master trust in force"
+      reference:
+        - title: "The Pensions Regulator, levy"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+        - title: "SI 2006/558, regulation 3"
+          href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+  amount:
+    description: "Fraud compensation levy, authorised master trust."
+    values:
+      2022-04-01:
+        value: 0.65
+        metadata:
+          reference:
+            - title: "The Pensions Regulator, levy"
+              href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+            - title: "SI 2006/558, regulation 3"
+              href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Fraud compensation levy, authorised master trust"
+      reference:
+        - title: "The Pensions Regulator, levy"
+          href: https://www.thepensionsregulator.gov.uk/trustees/submit-reports-payments-and-requests-to-us/levy
+        - title: "SI 2006/558, regulation 3"
+          href: https://www.legislation.gov.uk/uksi/2006/558/regulation/3
+acs_levy:
+  description: "PPF levy on alternative covenant schemes, supplied by the firm (firm_ppf_acs_levy_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "PPF levy on alternative covenant schemes"
+    fee:
+      shape: variable
+      variable: firm_ppf_acs_levy_paid
+      total: firm_statutory_levies
+      payee: "Pension Protection Fund"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PPF levy on alternative covenant schemes in force"
+      reference:
+        - title: "PPF, PPF confirms zero levy for 2026/27"
+          href: https://ppf.co.uk/press-releases/PPF-confirms-zero-levy-202627
+        - title: "PPF, levy payers"
+          href: https://www.ppf.co.uk/levy-payers

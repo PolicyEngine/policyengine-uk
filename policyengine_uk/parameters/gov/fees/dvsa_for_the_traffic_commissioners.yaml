@@ -1,0 +1,355 @@
+description: "Goods vehicle and PSV operator licence fees paid to DVSA for the traffic commissioners."
+metadata:
+  label: "DVSA for the Traffic Commissioners"
+# Current GOV.UK rates, dated from 2026-27, carried forward, not a forecast.
+goods_vehicle_application:
+  description: "Goods vehicle operator licence application: £257. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Goods vehicle operator licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence application in force"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+  amount:
+    description: "Goods vehicle operator licence application."
+    values:
+      2026-04-01:
+        value: 257
+        metadata:
+          reference:
+            - title: "GOV.UK, fees for goods vehicle licences"
+              href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence application"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+goods_vehicle_issue:
+  description: "Goods vehicle operator licence issue: £401. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence issue"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Goods vehicle operator licences issued"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence issue in force"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+  amount:
+    description: "Goods vehicle operator licence issue."
+    values:
+      2026-04-01:
+        value: 401
+        metadata:
+          reference:
+            - title: "GOV.UK, fees for goods vehicle licences"
+              href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence issue"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+goods_vehicle_continuation:
+  description: "Goods vehicle operator licence continuation (every 5 years): £401. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence continuation (every 5 years)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Goods vehicle operator licences continued (each 5 years; 0.2 a year spreads it)"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence continuation (every 5 years) in force"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+  amount:
+    description: "Goods vehicle operator licence continuation (every 5 years)."
+    values:
+      2026-04-01:
+        value: 401
+        metadata:
+          reference:
+            - title: "GOV.UK, fees for goods vehicle licences"
+              href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence continuation (every 5 years)"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+goods_vehicle_interim:
+  description: "Goods vehicle interim licence: £68. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle interim licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Interim goods vehicle licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle interim licence in force"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+  amount:
+    description: "Goods vehicle interim licence."
+    values:
+      2026-04-01:
+        value: 68
+        metadata:
+          reference:
+            - title: "GOV.UK, fees for goods vehicle licences"
+              href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle interim licence"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+goods_vehicle_major_change:
+  description: "Goods vehicle operator licence major change: £257. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence major change"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Major change applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence major change in force"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+  amount:
+    description: "Goods vehicle operator licence major change."
+    values:
+      2026-04-01:
+        value: 257
+        metadata:
+          reference:
+            - title: "GOV.UK, fees for goods vehicle licences"
+              href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence major change"
+      reference:
+        - title: "GOV.UK, fees for goods vehicle licences"
+          href: https://www.gov.uk/being-a-goods-vehicle-operator/fees-for-goods-vehicle-licences
+psv_application:
+  description: "PSV operator licence application, standard or restricted: £209. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "PSV operator licence application, standard or restricted"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Standard or restricted PSV operator licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSV operator licence application, standard or restricted in force"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+  amount:
+    description: "PSV operator licence application, standard or restricted."
+    values:
+      2026-04-01:
+        value: 209
+        metadata:
+          reference:
+            - title: "GOV.UK, how to apply for a PSV licence"
+              href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+    metadata:
+      unit: currency-GBP
+      label: "PSV operator licence application, standard or restricted"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+psv_special_restricted_application:
+  description: "PSV special restricted (taxi) licence application: £61. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "PSV special restricted (taxi) licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Special restricted PSV licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSV special restricted (taxi) licence application in force"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+  amount:
+    description: "PSV special restricted (taxi) licence application."
+    values:
+      2026-04-01:
+        value: 61
+        metadata:
+          reference:
+            - title: "GOV.UK, how to apply for a PSV licence"
+              href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+    metadata:
+      unit: currency-GBP
+      label: "PSV special restricted (taxi) licence application"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+psv_special_restricted_continuation:
+  description: "PSV special restricted licence continuation (every 5 years): £61. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "PSV special restricted licence continuation (every 5 years)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Special restricted PSV licences continued"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSV special restricted licence continuation (every 5 years) in force"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+  amount:
+    description: "PSV special restricted licence continuation (every 5 years)."
+    values:
+      2026-04-01:
+        value: 61
+        metadata:
+          reference:
+            - title: "GOV.UK, how to apply for a PSV licence"
+              href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+    metadata:
+      unit: currency-GBP
+      label: "PSV special restricted licence continuation (every 5 years)"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+psv_change:
+  description: "PSV operator licence change: £122. Current GOV.UK rates; the date of the last change is not shown, so the row is dated from 2026-27, its first value year. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "PSV operator licence change"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "DVSA for the Traffic Commissioners"
+      nations: GB
+      units:
+        input:
+          label: "Changes to a PSV operator licence"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "PSV operator licence change in force"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+  amount:
+    description: "PSV operator licence change."
+    values:
+      2026-04-01:
+        value: 122
+        metadata:
+          reference:
+            - title: "GOV.UK, how to apply for a PSV licence"
+              href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence
+    metadata:
+      unit: currency-GBP
+      label: "PSV operator licence change"
+      reference:
+        - title: "GOV.UK, how to apply for a PSV licence"
+          href: https://www.gov.uk/psv-operator-licences/how-to-apply-for-a-psv-licence

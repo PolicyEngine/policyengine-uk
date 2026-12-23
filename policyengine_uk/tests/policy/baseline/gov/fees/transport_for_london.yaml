@@ -1,0 +1,194 @@
+# Worked cases for the Transport for London rows of the fee table.
+
+- name: Case 1, Pedicab vehicle licence application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_application: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__transport_for_london__pedicab_vehicle_licence_application: [180]
+
+- name: Case 2, Pedicab vehicle licence application fee, nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_application: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_vehicle_licence_application: [0]
+
+- name: Case 3, Pedicab vehicle licence application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_application: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_vehicle_licence_application: [0]
+
+- name: Case 4, Pedicab vehicle licence grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_grant: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__transport_for_london__pedicab_vehicle_licence_grant: [120]
+
+- name: Case 5, Pedicab vehicle licence grant fee, nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_grant: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_vehicle_licence_grant: [0]
+
+- name: Case 6, Pedicab vehicle licence grant fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_vehicle_licence_grant: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_vehicle_licence_grant: [0]
+
+- name: Case 7, Pedicab operator licence application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_application: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__transport_for_london__pedicab_operator_licence_application: [900]
+
+- name: Case 8, Pedicab operator licence application fee, nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_application: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operator_licence_application: [0]
+
+- name: Case 9, Pedicab operator licence application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_application: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operator_licence_application: [0]
+
+- name: Case 10, Pedicab operator licence grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_grant: [3]
+  output:
+    # 3 x 450 = 1,350.
+    firm_fee__transport_for_london__pedicab_operator_licence_grant: [1350]
+
+- name: Case 11, Pedicab operator licence grant fee, nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_grant: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operator_licence_grant: [0]
+
+- name: Case 12, Pedicab operator licence grant fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_operator_licence_grant: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operator_licence_grant: [0]
+
+- name: Case 13, Pedicab operator licence variation fee (change or add an operating centre), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_variation: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__transport_for_london__pedicab_operating_centre_variation: [900]
+
+- name: Case 14, Pedicab operator licence variation fee (change or add an operating centre), nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_variation: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operating_centre_variation: [0]
+
+- name: Case 15, Pedicab operator licence variation fee (change or add an operating centre), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_variation: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operating_centre_variation: [0]
+
+- name: Case 16, Pedicab operator licence variation fee (remove an operating centre), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_removal: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__transport_for_london__pedicab_operating_centre_removal: [150]
+
+- name: Case 17, Pedicab operator licence variation fee (remove an operating centre), nothing before 9 Mar 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_removal: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operating_centre_removal: [0]
+
+- name: Case 18, Pedicab operator licence variation fee (remove an operating centre), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__transport_for_london__pedicab_operating_centre_removal: [3]
+  output:
+    firm_fee__transport_for_london__pedicab_operating_centre_removal: [0]
+
+- name: Case 19, the variable rows put firm_london_congestion_charge, firm_ulez_charge, firm_london_lez_charge, firm_blackwall_silvertown_tunnels_charge, firm_tfl_private_hire_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_london_congestion_charge: [1000]
+    firm_ulez_charge: [2000]
+    firm_london_lez_charge: [3000]
+    firm_blackwall_silvertown_tunnels_charge: [4000]
+    firm_tfl_private_hire_licence_fees_paid: [5000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [15_000]
+
+- name: Case 20, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_london_congestion_charge: [1000]
+    firm_ulez_charge: [2000]
+    firm_london_lez_charge: [3000]
+    firm_blackwall_silvertown_tunnels_charge: [4000]
+    firm_tfl_private_hire_licence_fees_paid: [5000]
+  output:
+    firm_fee_body__transport_for_london: [15_000]

@@ -1,0 +1,30 @@
+description: 'FCA A.0 minimum fee for a credit union, by its modified eligible liabilities in £ million: up to £0.5m, over £0.5m to £2.0m, over £2.0m (FEES 4 Annex 2A Part 2(b)). It replaces the £1,100 PRA-authorised minimum.'
+metadata:
+  label: 'FCA minimum fee, credit unions'
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+    - title: 'FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026, FEES 4 Annex 2A Part 2, pages 12 to 13'
+      href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf
+brackets:
+  - threshold:
+      values:
+        2026-04-01: -.inf
+    amount:
+      values:
+        2026-04-01: 109
+  - threshold:
+      values:
+        2026-04-01: 0.5
+    amount:
+      values:
+        2026-04-01: 369
+  - threshold:
+      values:
+        2026-04-01: 2
+    amount:
+      values:
+        2026-04-01: 682

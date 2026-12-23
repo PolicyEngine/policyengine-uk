@@ -1,0 +1,590 @@
+description: "Plant health import inspection fees in Scotland."
+metadata:
+  label: "Scottish Government"
+# From 30 April 2024, carried forward, not a forecast.
+cuttings_physical_normal:
+  description: "Plant health physical check, cuttings and young plants up to 10,000 units, normal hours: £30.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, cuttings and young plants up to 10,000 units, normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments of third-country cuttings or young plants (up to 10,000 units) physically checked in normal hours"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, cuttings and young plants up to 10,000 units, normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, cuttings and young plants up to 10,000 units, normal hours."
+    values:
+      2024-04-30:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, cuttings and young plants up to 10,000 units, normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+cuttings_physical_outside:
+  description: "Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours: £54.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Such consignments checked outside normal hours"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours."
+    values:
+      2024-04-30:
+        value: 54
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, cuttings and young plants up to 10,000 units, outside normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+cuttings_identity:
+  description: "Plant health identity check, cuttings and young plants: £6.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health identity check, cuttings and young plants"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Identity checks on such consignments"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health identity check, cuttings and young plants in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health identity check, cuttings and young plants."
+    values:
+      2024-04-30:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health identity check, cuttings and young plants"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+cuttings_extra_1000_normal:
+  description: "Plant health physical check, cuttings, each extra 1,000 units, normal hours: £0.80. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, cuttings, each extra 1,000 units, normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 1,000 units above 10,000 in consignments checked in normal hours (the check at most £168)"
+          unit: 1,000 units
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, cuttings, each extra 1,000 units, normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, cuttings, each extra 1,000 units, normal hours."
+    values:
+      2024-04-30:
+        value: 0.8
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, cuttings, each extra 1,000 units, normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+cuttings_extra_1000_outside:
+  description: "Plant health physical check, cuttings, each extra 1,000 units, outside normal hours: £1.50. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, cuttings, each extra 1,000 units, outside normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 1,000 units checked outside normal hours (the check at most £318)"
+          unit: 1,000 units
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, cuttings, each extra 1,000 units, outside normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, cuttings, each extra 1,000 units, outside normal hours."
+    values:
+      2024-04-30:
+        value: 1.5
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, cuttings, each extra 1,000 units, outside normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+trees_physical_normal:
+  description: "Plant health physical check, trees and shrubs up to 1,000 units, normal hours: £30.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, trees and shrubs up to 1,000 units, normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments of third-country trees and shrubs (up to 1,000 units) physically checked in normal hours"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, trees and shrubs up to 1,000 units, normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, trees and shrubs up to 1,000 units, normal hours."
+    values:
+      2024-04-30:
+        value: 30
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, trees and shrubs up to 1,000 units, normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+trees_physical_outside:
+  description: "Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours: £54.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Such consignments checked outside normal hours"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours."
+    values:
+      2024-04-30:
+        value: 54
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, trees and shrubs up to 1,000 units, outside normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+trees_identity:
+  description: "Plant health identity check, trees and shrubs: £6.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health identity check, trees and shrubs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Identity checks on such consignments"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health identity check, trees and shrubs in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health identity check, trees and shrubs."
+    values:
+      2024-04-30:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health identity check, trees and shrubs"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+trees_extra_100_normal:
+  description: "Plant health physical check, trees and shrubs, each extra 100 units, normal hours: £0.50. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, trees and shrubs, each extra 100 units, normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 100 units above 1,000 checked in normal hours"
+          unit: 100 units
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, trees and shrubs, each extra 100 units, normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, trees and shrubs, each extra 100 units, normal hours."
+    values:
+      2024-04-30:
+        value: 0.5
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, trees and shrubs, each extra 100 units, normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+trees_extra_100_outside:
+  description: "Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours: £1.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Extra 100 units checked outside normal hours"
+          unit: 100 units
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours."
+    values:
+      2024-04-30:
+        value: 1
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health physical check, trees and shrubs, each extra 100 units, outside normal hours"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+documentary_check:
+  description: "Plant health documentary check: £6.00. Schedule 1 from 30 April 2024 (SSI 2024/123); no later instrument found, so carried forward, not a forecast."
+  metadata:
+    label: "Plant health documentary check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments given a documentary check"
+          unit: consignment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Plant health documentary check in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+  amount:
+    description: "Plant health documentary check."
+    values:
+      2024-04-30:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+              href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+            - title: "SSI 2014/338, regulation 4"
+              href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+            - title: "SSI 2024/294"
+              href: https://www.legislation.gov.uk/ssi/2024/294/made
+    metadata:
+      unit: currency-GBP
+      label: "Plant health documentary check"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made
+plant_health_fees_other:
+  description: "Scottish plant health import fees not computed by a row, supplied by the firm (firm_scottish_plant_health_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Scottish plant health import fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_scottish_plant_health_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Scottish plant health import fees not computed by a row in force"
+      reference:
+        - title: "The Plant Health (Import Inspection Fees) (Scotland) Regulations 2014 (SSI 2014/338), Schedule 1"
+          href: https://www.legislation.gov.uk/ssi/2014/338/schedule/1
+        - title: "SSI 2014/338, regulation 4"
+          href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
+        - title: "SSI 2024/294"
+          href: https://www.legislation.gov.uk/ssi/2024/294/made

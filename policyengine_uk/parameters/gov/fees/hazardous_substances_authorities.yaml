@@ -1,0 +1,159 @@
+description: "Hazardous substances consent fees in England."
+metadata:
+  label: "Hazardous substances authorities (England)"
+new_consent:
+  description: "Hazardous substances consent, new consent (s13(1)): £200. SI 2015/627 reg 21, from 1 June 2015, unamended."
+  metadata:
+    label: "Hazardous substances consent, new consent (s13(1))"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications for new hazardous substances consent"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-06-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, new consent (s13(1)) in force"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+  amount:
+    description: "Hazardous substances consent, new consent (s13(1))."
+    values:
+      2015-06-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+              href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, new consent (s13(1))"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+over_twice_controlled_quantity:
+  description: "Hazardous substances consent, other application over twice the controlled quantity: £400. SI 2015/627 reg 21, from 1 June 2015, unamended."
+  metadata:
+    label: "Hazardous substances consent, other application over twice the controlled quantity"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Other applications where the maximum quantity exceeds twice the controlled quantity"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-06-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, other application over twice the controlled quantity in force"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+  amount:
+    description: "Hazardous substances consent, other application over twice the controlled quantity."
+    values:
+      2015-06-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+              href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, other application over twice the controlled quantity"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+other_application:
+  description: "Hazardous substances consent, all other applications: £250. SI 2015/627 reg 21, from 1 June 2015, unamended."
+  metadata:
+    label: "Hazardous substances consent, all other applications"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "All other hazardous substances consent applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-06-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, all other applications in force"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+  amount:
+    description: "Hazardous substances consent, all other applications."
+    values:
+      2015-06-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+              href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, all other applications"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+continuation:
+  description: "Hazardous substances consent continuation (s17(1)): £200. SI 2015/627 reg 21, from 1 June 2015, unamended."
+  metadata:
+    label: "Hazardous substances consent continuation (s17(1))"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications for continuation of consent"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-06-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent continuation (s17(1)) in force"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+  amount:
+    description: "Hazardous substances consent continuation (s17(1))."
+    values:
+      2015-06-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+              href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent continuation (s17(1))"
+      reference:
+        - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
+          href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21

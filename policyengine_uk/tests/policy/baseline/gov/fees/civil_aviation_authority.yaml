@@ -1,0 +1,445 @@
+# Worked cases for the Civil Aviation Authority rows of the fee table.
+
+- name: Case 1, CAA air operator licensing charge per passenger-kilometre, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_operator_passenger_km: [1_000_000_000]
+  output:
+    # 1,000,000,000 x 0.000008 = 8,500.
+    firm_fee__civil_aviation_authority__air_operator_passenger_km: [8500]
+
+- name: Case 2, CAA air operator licensing charge per passenger-kilometre, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_operator_passenger_km: [1_000_000_000]
+  output:
+    firm_fee__civil_aviation_authority__air_operator_passenger_km: [0]
+
+- name: Case 3, CAA air operator licensing charge per cargo tonne-kilometre, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_operator_cargo_tonne_km: [100_000_000]
+  output:
+    # 100,000,000 x 0.000043 = 4,300.
+    firm_fee__civil_aviation_authority__air_operator_cargo_tonne_km: [4300]
+
+- name: Case 4, CAA air operator licensing charge per cargo tonne-kilometre, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_operator_cargo_tonne_km: [100_000_000]
+  output:
+    firm_fee__civil_aviation_authority__air_operator_cargo_tonne_km: [0]
+
+- name: Case 5, CAA aerodrome licence or certificate charge per Work Load Unit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__aerodrome_work_load_unit: [1_000_000]
+  output:
+    # 1,000,000 x 0.0202 = 20,200.
+    firm_fee__civil_aviation_authority__aerodrome_work_load_unit: [20_200]
+
+- name: Case 6, CAA aerodrome licence or certificate charge per Work Load Unit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__aerodrome_work_load_unit: [1_000_000]
+  output:
+    firm_fee__civil_aviation_authority__aerodrome_work_load_unit: [0]
+
+- name: Case 7, CAA air traffic control (ANSP ATS) charge per Work Load Unit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_traffic_control_work_load_unit: [1_000_000]
+  output:
+    # 1,000,000 x 0.019 = 19,000.
+    firm_fee__civil_aviation_authority__air_traffic_control_work_load_unit: [19_000]
+
+- name: Case 8, CAA air traffic control (ANSP ATS) charge per Work Load Unit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__air_traffic_control_work_load_unit: [1_000_000]
+  output:
+    firm_fee__civil_aviation_authority__air_traffic_control_work_load_unit: [0]
+
+- name: Case 9, CAA directed aerodrome security charge per departing passenger, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__directed_aerodrome_security: [1_000_000]
+  output:
+    # 1,000,000 x 0.0759 = 75,900.
+    firm_fee__civil_aviation_authority__directed_aerodrome_security: [75_900]
+
+- name: Case 10, CAA directed aerodrome security charge per departing passenger, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__directed_aerodrome_security: [1_000_000]
+  output:
+    firm_fee__civil_aviation_authority__directed_aerodrome_security: [0]
+
+- name: Case 11, ATOL renewal fee, Small Franchise, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_early: [3]
+  output:
+    # 3 x 630 = 1,890.
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_early: [1890]
+
+- name: Case 12, ATOL renewal fee, Small Franchise, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_early: [0]
+
+- name: Case 13, ATOL renewal fee, Small Franchise, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_february: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_february: [2250]
+
+- name: Case 14, ATOL renewal fee, Small Franchise, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_february: [0]
+
+- name: Case 15, ATOL renewal fee, Small Franchise, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_late: [3]
+  output:
+    # 3 x 869 = 2,607.
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_late: [2607]
+
+- name: Case 16, ATOL renewal fee, Small Franchise, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_franchise_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_franchise_late: [0]
+
+- name: Case 17, ATOL renewal fee, Large Franchise, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_early: [3]
+  output:
+    # 3 x 1,373 = 4,119.
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_early: [4119]
+
+- name: Case 18, ATOL renewal fee, Large Franchise, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_early: [0]
+
+- name: Case 19, ATOL renewal fee, Large Franchise, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_february: [3]
+  output:
+    # 3 x 1,931 = 5,793.
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_february: [5793]
+
+- name: Case 20, ATOL renewal fee, Large Franchise, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_february: [0]
+
+- name: Case 21, ATOL renewal fee, Large Franchise, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_late: [3]
+  output:
+    # 3 x 2,240 = 6,720.
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_late: [6720]
+
+- name: Case 22, ATOL renewal fee, Large Franchise, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_large_franchise_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_large_franchise_late: [0]
+
+- name: Case 23, ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_early: [3]
+  output:
+    # 3 x 798 = 2,394.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_early: [2394]
+
+- name: Case 24, ATOL renewal fee, Small Business ATOL with both direct debits, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_early: [0]
+
+- name: Case 25, ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_february: [3]
+  output:
+    # 3 x 1,225 = 3,675.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_february: [3675]
+
+- name: Case 26, ATOL renewal fee, Small Business ATOL with both direct debits, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_february: [0]
+
+- name: Case 27, ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_late: [3]
+  output:
+    # 3 x 1,421 = 4,263.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_late: [4263]
+
+- name: Case 28, ATOL renewal fee, Small Business ATOL with both direct debits, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_dd_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_dd_late: [0]
+
+- name: Case 29, ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_early: [3]
+  output:
+    # 3 x 962 = 2,886.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_early: [2886]
+
+- name: Case 30, ATOL renewal fee, Small Business ATOL without both direct debits, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_early: [0]
+
+- name: Case 31, ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_february: [3]
+  output:
+    # 3 x 1,329 = 3,987.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_february: [3987]
+
+- name: Case 32, ATOL renewal fee, Small Business ATOL without both direct debits, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_february: [0]
+
+- name: Case 33, ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_late: [3]
+  output:
+    # 3 x 1,542 = 4,626.
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_late: [4626]
+
+- name: Case 34, ATOL renewal fee, Small Business ATOL without both direct debits, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_small_business_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_small_business_late: [0]
+
+- name: Case 35, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_early: [3]
+  output:
+    # 3 x 1,211 = 3,633.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_early: [3633]
+
+- name: Case 36, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_early: [0]
+
+- name: Case 37, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_february: [3]
+  output:
+    # 3 x 1,690 = 5,070.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_february: [5070]
+
+- name: Case 38, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_february: [0]
+
+- name: Case 39, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_late: [3]
+  output:
+    # 3 x 1,960 = 5,880.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_late: [5880]
+
+- name: Case 40, ATOL renewal fee, Standard or Standard Trade ATOL with both direct debits, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_dd_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_dd_late: [0]
+
+- name: Case 41, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_early: [3]
+  output:
+    # 3 x 1,373 = 4,119.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_early: [4119]
+
+- name: Case 42, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted on or before 1 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_early: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_early: [0]
+
+- name: Case 43, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_february: [3]
+  output:
+    # 3 x 1,931 = 5,793.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_february: [5793]
+
+- name: Case 44, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted 2 to 28 February, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_february: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_february: [0]
+
+- name: Case 45, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_late: [3]
+  output:
+    # 3 x 2,240 = 6,720.
+    firm_fee__civil_aviation_authority__atol_renewal_standard_late: [6720]
+
+- name: Case 46, ATOL renewal fee, Standard or Standard Trade ATOL without both direct debits, submitted from 1 March, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__atol_renewal_standard_late: [3]
+  output:
+    firm_fee__civil_aviation_authority__atol_renewal_standard_late: [0]
+
+- name: Case 47, CAA orbital operator licence application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__orbital_operator_licence: [3]
+  output:
+    # 3 x 6,500 = 19,500.
+    firm_fee__civil_aviation_authority__orbital_operator_licence: [19_500]
+
+- name: Case 48, CAA orbital operator licence application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__orbital_operator_licence: [3]
+  output:
+    firm_fee__civil_aviation_authority__orbital_operator_licence: [0]
+
+- name: Case 49, the variable row puts firm_caa_charges_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_caa_charges_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 50, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_caa_charges_other_paid: [1000]
+  output:
+    firm_fee_body__civil_aviation_authority: [1000]
+
+- name: Case 51, the directed aerodrome per-passenger charge is not due below 100,000 departing passengers.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__directed_aerodrome_security: [99_999, 100_000]
+  output:
+    # 99,999 is under 100,000: 0; 100,000 x 0.0759 = 7,590.
+    firm_fee__civil_aviation_authority__directed_aerodrome_security: [0, 7590]
+
+- name: Case 52, an aerodrome holding both the licence and the air traffic control approval pays both Work Load Unit charges.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__civil_aviation_authority__aerodrome_work_load_unit: [500_000]
+    firm_fee_units__civil_aviation_authority__air_traffic_control_work_load_unit: [500_000]
+  output:
+    # 500,000 x 0.0202 = 10,100 plus 500,000 x 0.019 = 9,500.
+    firm_fee_body__civil_aviation_authority: [19_600]

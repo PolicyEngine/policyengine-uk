@@ -1,0 +1,649 @@
+# Worked cases for the Medicines and Healthcare products Regulatory Agency rows of the fee table.
+
+- name: Case 1, MHRA periodic fee, new active substance authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_new_active_substance: [3]
+  output:
+    # 3 x 11,627 = 34,881.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_new_active_substance: [34_881]
+
+- name: Case 2, MHRA periodic fee, new active substance authorisation, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_new_active_substance: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_new_active_substance: [0]
+
+- name: Case 3, MHRA periodic fee, derivative by a different route or complex abridged authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_derivative_complex: [3]
+  output:
+    # 3 x 11,627 = 34,881.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_derivative_complex: [34_881]
+
+- name: Case 4, MHRA periodic fee, derivative by a different route or complex abridged authorisation, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_derivative_complex: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_derivative_complex: [0]
+
+- name: Case 5, MHRA periodic fee, other derivative authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_other_derivative: [3]
+  output:
+    # 3 x 7,847 = 23,541.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_other_derivative: [23_541]
+
+- name: Case 6, MHRA periodic fee, other derivative authorisation, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_other_derivative: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_other_derivative: [0]
+
+- name: Case 7, MHRA periodic fee, prescription-only medicine, standard, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_standard: [3]
+  output:
+    # 3 x 2,908 = 8,724.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_standard: [8724]
+
+- name: Case 8, MHRA periodic fee, prescription-only medicine, standard, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_standard: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_standard: [0]
+
+- name: Case 9, MHRA periodic fee, prescription-only medicine, reduced, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_reduced: [3]
+  output:
+    # 3 x 1,450 = 4,350.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_reduced: [4350]
+
+- name: Case 10, MHRA periodic fee, prescription-only medicine, reduced, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_reduced: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_reduced: [0]
+
+- name: Case 11, MHRA periodic fee, prescription-only medicine, maintenance, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_maintenance: [3]
+  output:
+    # 3 x 368 = 1,104.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_maintenance: [1104]
+
+- name: Case 12, MHRA periodic fee, prescription-only medicine, maintenance, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_pom_maintenance: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_pom_maintenance: [0]
+
+- name: Case 13, MHRA periodic fee, P, GSL, parallel import and other authorisations, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_p_gsl_plpi_other: [3]
+  output:
+    # 3 x 368 = 1,104.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_p_gsl_plpi_other: [1104]
+
+- name: Case 14, MHRA periodic fee, P, GSL, parallel import and other authorisations, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_p_gsl_plpi_other: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_p_gsl_plpi_other: [0]
+
+- name: Case 15, MHRA periodic fee, herbal, homeopathic and THMPD registrations, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_herbal_homeopathic: [3]
+  output:
+    # 3 x 92 = 276.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_herbal_homeopathic: [276]
+
+- name: Case 16, MHRA periodic fee, herbal, homeopathic and THMPD registrations, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_herbal_homeopathic: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_herbal_homeopathic: [0]
+
+- name: Case 17, MHRA periodic fee, manufacturer's licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_manufacturer_licence: [3]
+  output:
+    # 3 x 561 = 1,683.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_manufacturer_licence: [1683]
+
+- name: Case 18, MHRA periodic fee, manufacturer's licence, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_manufacturer_licence: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_manufacturer_licence: [0]
+
+- name: Case 19, MHRA periodic fee, wholesale dealer's licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_licence: [3]
+  output:
+    # 3 x 346 = 1,038.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_licence: [1038]
+
+- name: Case 20, MHRA periodic fee, wholesale dealer's licence, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_licence: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_licence: [0]
+
+- name: Case 21, MHRA periodic fee, wholesale dealer's licence, reduced or GSL only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_reduced: [3]
+  output:
+    # 3 x 206 = 618.
+    firm_fee__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_reduced: [618]
+
+- name: Case 22, MHRA periodic fee, wholesale dealer's licence, reduced or GSL only, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_reduced: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__periodic_wholesale_dealer_reduced: [0]
+
+- name: Case 23, MHRA major national marketing authorisation application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__application_major_national_ma: [3]
+  output:
+    # 3 x 124,194 = 372,582.
+    firm_fee__medicines_and_healthcare_products_regula__application_major_national_ma: [372_582]
+
+- name: Case 24, MHRA major national marketing authorisation application, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__application_major_national_ma: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__application_major_national_ma: [0]
+
+- name: Case 25, MHRA inspection daily rate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__inspection_day: [3]
+  output:
+    # 3 x 5,251 = 15,753.
+    firm_fee__medicines_and_healthcare_products_regula__inspection_day: [15_753]
+
+- name: Case 26, MHRA inspection daily rate, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__inspection_day: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__inspection_day: [0]
+
+- name: Case 27, Approved or conformity assessment body designation application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_designation: [3]
+  output:
+    # 3 x 41,337 = 124,011.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_designation: [124_011]
+
+- name: Case 28, Approved or conformity assessment body designation application, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_designation: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_designation: [0]
+
+- name: Case 29, Approved body designation resubmission after rejection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_resubmission: [3]
+  output:
+    # 3 x 10,335 = 31,005.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_resubmission: [31_005]
+
+- name: Case 30, Approved body designation resubmission after rejection, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_resubmission: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_resubmission: [0]
+
+- name: Case 31, Approved body scope variation, existing Part, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_scope_existing: [3]
+  output:
+    # 3 x 14,568 = 43,704.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_scope_existing: [43_704]
+
+- name: Case 32, Approved body scope variation, existing Part, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_scope_existing: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_scope_existing: [0]
+
+- name: Case 33, Approved body scope variation, new tasks needing assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_scope_new: [3]
+  output:
+    # 3 x 21,105 = 63,315.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_scope_new: [63_315]
+
+- name: Case 34, Approved body scope variation, new tasks needing assessment, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_scope_new: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_scope_new: [0]
+
+- name: Case 35, Approved body initial inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_initial_inspection: [3]
+  output:
+    # 3 x 67,606 = 202,818.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_initial_inspection: [202_818]
+
+- name: Case 36, Approved body initial inspection, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_initial_inspection: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_initial_inspection: [0]
+
+- name: Case 37, Approved body other inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_other_inspection: [3]
+  output:
+    # 3 x 52,929 = 158,787.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_other_inspection: [158_787]
+
+- name: Case 38, Approved body other inspection, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_other_inspection: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_other_inspection: [0]
+
+- name: Case 39, Approved body surveillance inspection (reg 45(7)(b)), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_surveillance_inspection: [3]
+  output:
+    # 3 x 11,672 = 35,016.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_surveillance_inspection: [35_016]
+
+- name: Case 40, Approved body surveillance inspection (reg 45(7)(b)), nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_surveillance_inspection: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_surveillance_inspection: [0]
+
+- name: Case 41, Approved body inspection site time, per half day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_site_half_day: [3]
+  output:
+    # 3 x 732 = 2,196.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_site_half_day: [2196]
+
+- name: Case 42, Approved body inspection site time, per half day, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_site_half_day: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_site_half_day: [0]
+
+- name: Case 43, Approved body inspection travel time, per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_travel_hour: [3]
+  output:
+    # 3 x 198 = 594.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_travel_hour: [594]
+
+- name: Case 44, Approved body inspection travel time, per hour, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_travel_hour: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_travel_hour: [0]
+
+- name: Case 45, Approved body renewal application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_renewal: [3]
+  output:
+    # 3 x 41,337 = 124,011.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_renewal: [124_011]
+
+- name: Case 46, Approved body renewal application, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_renewal: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_renewal: [0]
+
+- name: Case 47, Approved body renewal audit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_renewal_audit: [3]
+  output:
+    # 3 x 67,606 = 202,818.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_renewal_audit: [202_818]
+
+- name: Case 48, Approved body renewal audit, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_renewal_audit: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_renewal_audit: [0]
+
+- name: Case 49, Approved body Art 5 assessment, clinical data only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_art5_clinical_data: [3]
+  output:
+    # 3 x 21,535 = 64,605.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_art5_clinical_data: [64_605]
+
+- name: Case 50, Approved body Art 5 assessment, clinical data only, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_art5_clinical_data: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_art5_clinical_data: [0]
+
+- name: Case 51, Approved body Art 5 assessment, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_art5_other: [3]
+  output:
+    # 3 x 26,408 = 79,224.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_art5_other: [79_224]
+
+- name: Case 52, Approved body Art 5 assessment, other, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_art5_other: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_art5_other: [0]
+
+- name: Case 53, Approved body summary evaluation report, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_summary_report: [3]
+  output:
+    # 3 x 1,503 = 4,509.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_summary_report: [4509]
+
+- name: Case 54, Approved body summary evaluation report, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_summary_report: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_summary_report: [0]
+
+- name: Case 55, Approved body subsidiary on-site assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_subsidiary_assessment: [3]
+  output:
+    # 3 x 26,408 = 79,224.
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_subsidiary_assessment: [79_224]
+
+- name: Case 56, Approved body subsidiary on-site assessment, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__approved_body_subsidiary_assessment: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__approved_body_subsidiary_assessment: [0]
+
+- name: Case 57, Clinical investigation notice, Group A device, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_group_a: [3]
+  output:
+    # 3 x 15,309 = 45,927.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_group_a: [45_927]
+
+- name: Case 58, Clinical investigation notice, Group A device, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_group_a: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_group_a: [0]
+
+- name: Case 59, Clinical investigation notice, Group B device, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_group_b: [3]
+  output:
+    # 3 x 32,016 = 96,048.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_group_b: [96_048]
+
+- name: Case 60, Clinical investigation notice, Group B device, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_group_b: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_group_b: [0]
+
+- name: Case 61, Clinical investigation resubmission after refusal, Group A, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_a: [3]
+  output:
+    # 3 x 11,701 = 35,103.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_a: [35_103]
+
+- name: Case 62, Clinical investigation resubmission after refusal, Group A, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_a: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_a: [0]
+
+- name: Case 63, Clinical investigation resubmission after refusal, Group B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_b: [3]
+  output:
+    # 3 x 22,678 = 68,034.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_b: [68_034]
+
+- name: Case 64, Clinical investigation resubmission after refusal, Group B, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_b: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_resubmission_b: [0]
+
+- name: Case 65, Clinical investigation amendment, Group A, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_amendment_a: [3]
+  output:
+    # 3 x 226 = 678.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_amendment_a: [678]
+
+- name: Case 66, Clinical investigation amendment, Group A, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_amendment_a: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_amendment_a: [0]
+
+- name: Case 67, Clinical investigation amendment, Group B, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_amendment_b: [3]
+  output:
+    # 3 x 361 = 1,083.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_amendment_b: [1083]
+
+- name: Case 68, Clinical investigation amendment, Group B, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_amendment_b: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_amendment_b: [0]
+
+- name: Case 69, Pre-investigation regulatory advice meeting, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_advice_meeting: [3]
+  output:
+    # 3 x 987 = 2,961.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_advice_meeting: [2961]
+
+- name: Case 70, Pre-investigation regulatory advice meeting, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_advice_meeting: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_advice_meeting: [0]
+
+- name: Case 71, Clinical investigation statistical review meeting, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_statistical_meeting: [3]
+  output:
+    # 3 x 852 = 2,556.
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_statistical_meeting: [2556]
+
+- name: Case 72, Clinical investigation statistical review meeting, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__clinical_investigation_statistical_meeting: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__clinical_investigation_statistical_meeting: [0]
+
+- name: Case 73, Regulatory advice meeting (reg 56E), per hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__regulatory_advice_meeting_hour: [3]
+  output:
+    # 3 x 987 = 2,961.
+    firm_fee__medicines_and_healthcare_products_regula__regulatory_advice_meeting_hour: [2961]
+
+- name: Case 74, Regulatory advice meeting (reg 56E), per hour, nothing before 16 Jul 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__medicines_and_healthcare_products_regula__regulatory_advice_meeting_hour: [3]
+  output:
+    firm_fee__medicines_and_healthcare_products_regula__regulatory_advice_meeting_hour: [0]
+
+- name: Case 75, the variable rows put firm_mhra_medicines_fees_other_paid, firm_mhra_device_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mhra_medicines_fees_other_paid: [1000]
+    firm_mhra_device_fees_other_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 76, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mhra_medicines_fees_other_paid: [1000]
+    firm_mhra_device_fees_other_paid: [2000]
+  output:
+    firm_fee_body__medicines_and_healthcare_products_regula: [3000]

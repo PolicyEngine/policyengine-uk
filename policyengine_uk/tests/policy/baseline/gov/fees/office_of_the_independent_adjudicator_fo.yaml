@@ -1,0 +1,108 @@
+# Worked cases for the Office of the Independent Adjudicator for Higher Education rows of the fee table.
+
+- name: Case 1, OIA core subscription, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST, NORTH_EAST, NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__core_subscription: [1, 1, 1]
+    firm_oia_student_numbers: [200, 201, 150_000]
+  output:
+    # tier 1: 1 x 586 = 586; tier 2: 1 x 1,210 = 1,210; tier 10: 1 x 146,994 = 146,994.
+    firm_fee__office_of_the_independent_adjudicator_fo__core_subscription: [586, 1210, 146_994]
+
+- name: Case 2, OIA core subscription, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST, NORTH_EAST, NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__core_subscription: [1, 1, 1]
+    firm_oia_student_numbers: [200, 201, 150_000]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__core_subscription: [0, 0, 0]
+
+- name: Case 3, OIA core subscription, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__core_subscription: [1, 1, 1]
+    firm_oia_student_numbers: [200, 201, 150_000]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__core_subscription: [0, 0, 0]
+
+- name: Case 4, OIA case element per point over the band threshold, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__case_element: [3]
+  output:
+    # 3 x 265 = 795.
+    firm_fee__office_of_the_independent_adjudicator_fo__case_element: [795]
+
+- name: Case 5, OIA case element per point over the band threshold, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__case_element: [3]
+  output:
+    # 3 x 260 = 780.
+    firm_fee__office_of_the_independent_adjudicator_fo__case_element: [780]
+
+- name: Case 6, OIA case element per point over the band threshold, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__case_element: [3]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__case_element: [0]
+
+- name: Case 7, OIA case element per point over the band threshold, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__case_element: [3]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__case_element: [0]
+
+- name: Case 8, OIA subscription, SCITT, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__scitt_subscription: [3]
+  output:
+    # 3 x 341 = 1,023.
+    firm_fee__office_of_the_independent_adjudicator_fo__scitt_subscription: [1023]
+
+- name: Case 9, OIA subscription, SCITT, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__scitt_subscription: [3]
+  output:
+    # 3 x 333 = 999.
+    firm_fee__office_of_the_independent_adjudicator_fo__scitt_subscription: [999]
+
+- name: Case 10, OIA subscription, SCITT, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__scitt_subscription: [3]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__scitt_subscription: [0]
+
+- name: Case 11, OIA subscription, SCITT, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__office_of_the_independent_adjudicator_fo__scitt_subscription: [3]
+  output:
+    firm_fee__office_of_the_independent_adjudicator_fo__scitt_subscription: [0]
