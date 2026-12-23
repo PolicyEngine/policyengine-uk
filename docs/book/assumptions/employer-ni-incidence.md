@@ -42,9 +42,9 @@ wage response. The example below demonstrates an override with `set_input` after
 construction and before calculation. Dataset and other input routes should be
 checked for which earnings holder they populate.
 
-The [wage formula](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py),
-[earnings components](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/input/employment_income.py)
-and [constructor remapping](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/simulation.py)
+The [wage formula](https://github.com/PolicyEngine/policyengine-uk/blob/1a67b37d4848afeaf3eb396255dacf2af6780dc2/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py),
+[earnings components](https://github.com/PolicyEngine/policyengine-uk/blob/1a67b37d4848afeaf3eb396255dacf2af6780dc2/policyengine_uk/variables/input/employment_income.py)
+and [constructor remapping](https://github.com/PolicyEngine/policyengine-uk/blob/1a67b37d4848afeaf3eb396255dacf2af6780dc2/policyengine_uk/simulation.py#L573)
 provide the implementation details.
 
 ## Consumer and capital channels
@@ -74,8 +74,8 @@ employer-NI incidence channels. This does not disable unrelated labor-supply or
 other behavioral responses.
 
 The response amounts enter `household_tax`; those same variables are not added to
-`gov_tax`. See the [consumer](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_consumer_incidence.py)
-and [capital](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_capital_incidence.py)
+`gov_tax`. See the [consumer](https://github.com/PolicyEngine/policyengine-uk/blob/1a67b37d4848afeaf3eb396255dacf2af6780dc2/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_consumer_incidence.py)
+and [capital](https://github.com/PolicyEngine/policyengine-uk/blob/1a67b37d4848afeaf3eb396255dacf2af6780dc2/policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_response_capital_incidence.py)
 allocation formulas.
 
 ## Secondary Class 1 and Class 1A
