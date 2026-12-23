@@ -78,11 +78,17 @@ Invariants, for any generated population of families:
    the home and not with anyone else's.
 """
 
+from itertools import combinations
+
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.simulations import SimulationBuilder
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 PROPERTY_SETTINGS = settings(
     max_examples=8,
@@ -260,6 +266,514 @@ EARNINGS_DISREGARDS = {
     ),
 }
 EARNINGS = ["employment_income", "self_employment_income"]
+
+
+ACTUAL = "income_tax_before_winter_fuel_payment_charge"
+NO_WAGES = "pension_credit_income_tax_without_employment_income"
+NO_EARNINGS = "pension_credit_income_tax_without_earnings"
+ASSESSMENTS = (ACTUAL, NO_WAGES, NO_EARNINGS)
+TAX_RESULTS = [
+    *ASSESSMENTS,
+    "legacy_means_test_uncounted_income_tax_without_earnings",
+    "pension_credit_self_employment_income_tax",
+    "pension_credit_employment_income_tax",
+    "pension_credit_self_employment_deductions",
+    "legacy_means_test_deducted_income_tax",
+    "national_insurance",
+    "housing_benefit_net_earnings",
+    "income_support_net_earnings",
+    "esa_exempt_work_earnings",
+    "council_tax_reduction_income_tax_on_other_counted_income",
+    "council_tax_reduction_tax_deduction",
+    "rent_a_room_income_tax_without_earnings",
+    "pension_credit",
+    "housing_benefit",
+    "council_tax_reduction",
+    "income_support",
+] + MEANS_TEST_INCOMES
+
+
+@st.composite
+def tax_unit(draw, supplied=()):
+    age = PENSION_AGE if draw(st.booleans()) else WORKING_AGE
+    fields = dict(
+        age=age,
+        employment_income=st.integers(0, 20_000),
+        self_employment_income=st.one_of(st.just(0), st.integers(1, 16_000)),
+        private_pension_income=st.integers(0, 20_000),
+        savings_interest_income=st.one_of(st.just(0), st.integers(1, 8_000)),
+        dividend_income=st.integers(0, 8_000),
+        property_income=st.integers(0, 8_000),
+        sublet_income=st.sampled_from([0, 3_751, 7_500, 8_000, 12_000]),
+    )
+    if supplied:
+        fields.update({name: st.integers(0, 4_000) for name in supplied})
+        fields["rent_a_room_income_tax_after_reductions"] = st.integers(0, 1_000)
+    return draw(st.lists(st.fixed_dictionaries(fields), min_size=1, max_size=2))
+
+
+@st.composite
+def tax_households(draw):
+    # Core accepts one array per input. Both households supply the same
+    # assessments, or both leave the model to calculate them.
+    unit = tax_unit(draw(st.lists(st.sampled_from(ASSESSMENTS), unique=True)))
+    return draw(unit), draw(unit)
+
+
+@pytest.fixture(scope="module")
+def tax_results():
+    # Share only the rules. Each comparison builds fresh populations and holders.
+    system = CountryTaxBenefitSystem()
+
+    def results(
+        *units, year=2026, shared=False, assessments=None, variables=TAX_RESULTS
+    ):
+        inputs = situation(
+            [
+                dict(
+                    members=[
+                        ("adult" if person["age"] >= 18 else "child", person)
+                        for person in people
+                    ],
+                    region="SOUTH_EAST",
+                    tenure="RENT_FROM_COUNCIL",
+                    rent=7_000,
+                    savings=0,
+                    reported=True,
+                    universal_credit=0,
+                )
+                for people in units
+            ],
+            year,
+        )
+        for unit in inputs["benunits"].values():
+            unit["claims_all_entitled_benefits"] = {year: True}
+        if shared:
+            homes = inputs["households"]
+            homes["h0"]["members"] = homes["h0"]["members"] + homes.pop("h1")["members"]
+            inputs["benunits"]["b0"]["would_claim_pc"] = {year: True}
+            inputs["benunits"]["b1"]["would_claim_pc"] = {year: False}
+        for home in inputs["households"].values():
+            home["council_tax"] = {year: 2_000}
+            home["local_authority"] = {year: "MAIDSTONE"}
+        for person in inputs["people"].values():
+            person.pop("marriage_allowance", None)
+            if 18 <= person["age"][year] < 65:
+                person["care_hours"] = {year: 35}
+                person["would_claim_carers_allowance"] = {year: False}
+        builder = SimulationBuilder()
+        builder.set_default_period(year)
+        try:
+            sim = builder.build_from_dict(system, inputs)
+            for name, values in (assessments or {}).items():
+                sim.set_input(name, year, values.copy())
+            return {
+                name: np.array(sim.calculate(name, year), copy=True)
+                for name in variables
+            }
+        finally:
+            # Core links the system back to its most recent simulation.
+            system.simulation = None
+
+    return results
+
+
+EMPLOYEE = dict(age=72, employment_income=500, private_pension_income=14_070)
+CHILD_BENEFIT = [
+    dict(age=70, private_pension_income=25_000, savings_interest_income=45_000),
+    dict(age=44, self_employment_income=80_000),
+    dict(age=3),
+]
+SHARED_HOME = (
+    [
+        dict(age=70, is_benunit_head=True, self_employment_income=40_000),
+        dict(age=85, is_benunit_head=False),
+    ],
+    [
+        dict(
+            age=85,
+            is_benunit_head=True,
+            private_pension_income=32_000,
+            property_rental_income=3_500,
+            property_income=3_300,
+            property_finance_costs=1_675,
+        )
+    ],
+)
+MARRIED = [
+    dict(
+        age=72,
+        private_pension_income=12_000,
+        savings_interest_income=6_000,
+        would_claim_marriage_allowance=True,
+    ),
+    dict(age=72, private_pension_income=14_070, would_claim_marriage_allowance=True),
+]
+
+
+@st.composite
+def tax_population(draw):
+    # Vectorise the families so each subset needs just one simulation.
+    def pensioner():
+        return dict(
+            age=draw(st.integers(68, 85)),
+            employment_income=draw(st.integers(1, 20_000)),
+            self_employment_income=draw(st.integers(1, 16_000)),
+            private_pension_income=draw(st.integers(1, 20_000)),
+            savings_interest_income=draw(st.integers(1, 8_000)),
+            dividend_income=draw(st.integers(1, 8_000)),
+            property_income=draw(st.integers(1, 8_000)),
+        )
+
+    # Exercise the transfer of the Child Benefit charge, Marriage
+    # Allowance and a partner with no earnings in every population.
+    family = [
+        dict(
+            CHILD_BENEFIT[0], savings_interest_income=draw(st.integers(36_000, 54_000))
+        ),
+        dict(CHILD_BENEFIT[1], age=68),
+        CHILD_BENEFIT[2],
+    ]
+    return (
+        [dict(age=72, employment_income=12_571)],
+        [pensioner()],
+        [pensioner(), pensioner()],
+        draw(tax_unit()),
+        CHILD_BENEFIT,
+        family,
+        MARRIED,
+        [pensioner(), MARRIED[1]],
+    )
+
+
+@settings(max_examples=2, deadline=None, derandomize=True)
+@given(tax_population(), st.just(False))
+@example(([dict(age=72, employment_income=12_571)],), False)
+@example(SHARED_HOME, True)
+def test_tax_assessments_round_trip(tax_results, units, shared):
+    """Every complete subset of the model's assessments reproduces the original run."""
+    options = dict(year=2025 if shared else 2026, shared=shared)
+    reference = tax_results(*units, **options)
+    for size in range(1, len(ASSESSMENTS) + 1):
+        for names in combinations(ASSESSMENTS, size):
+            supplied = {name: reference[name] for name in names}
+            result = tax_results(*units, **options, assessments=supplied)
+            for name in TAX_RESULTS:
+                np.testing.assert_allclose(
+                    result[name],
+                    reference[name],
+                    atol=0.01,
+                    rtol=0,
+                    err_msg=f"{name} with {names}",
+                )
+
+
+@st.composite
+def assessed_pensioners(draw):
+    excluded = draw(st.booleans())
+    people = []
+    for i in range(draw(st.integers(1, 2))):
+        person = dict(
+            age=72,
+            employment_income=draw(st.integers(1 if i == 0 else 0, 10_000)),
+            self_employment_income=draw(st.one_of(st.just(0), st.integers(1, 16_000))),
+            private_pension_income=draw(st.integers(12_570, 20_000)),
+        )
+        if excluded:
+            for name in (
+                "savings_interest_income",
+                "dividend_income",
+                "property_income",
+            ):
+                person[name] = draw(st.integers(0, 8_000))
+        people.append(person)
+    return people, draw(st.integers(0, 100)), draw(st.booleans())
+
+
+@settings(max_examples=4, deadline=None, derandomize=True)
+@given(assessed_pensioners())
+@example(([dict(age=72, employment_income=12_571)], 50, False))
+@example(([EMPLOYEE], 90, False))
+@example(([EMPLOYEE, dict(age=72, private_pension_income=14_070)], 25, True))
+@example(([dict(EMPLOYEE, self_employment_income=14_000)], 60, True))
+def test_tax_deductions_bounded_by_claim_tax(tax_results, case):
+    people, percentage, supply_actual = case
+    reference = tax_results(people, variables=ASSESSMENTS)
+    wages = np.array([p.get("employment_income", 0) > 0 for p in people])
+    actual = reference[ACTUAL]
+    supplied = {}
+    if supply_actual:
+        # Vary actual tax on wages, holding a non-earner's assessment
+        # fixed even when another person trades.
+        actual = actual + 100 * wages
+        supplied[ACTUAL] = actual
+    profits = np.array([p.get("self_employment_income", 0) > 0 for p in people])
+    trade = profits.any()
+    if trade:
+        # Keep each assessment between its neighbours even when only
+        # one is supplied and the other is calculated.
+        without = reference[NO_WAGES] * (percentage / 100)
+        wages_removed = np.maximum(reference[NO_EARNINGS], without)
+    else:
+        without = actual * (percentage / 100)
+        wages_removed = without
+    # Neither Marriage Allowance nor the Child Benefit charge applies
+    # here. Removing wages leaves a partner with no wages unaffected.
+    wages_removed = np.where(wages, wages_removed, actual)
+    without = np.where(wages | profits, without, actual)
+    for assessments in (
+        {NO_EARNINGS: without},
+        {NO_WAGES: wages_removed},
+        {NO_EARNINGS: without, NO_WAGES: wages_removed if trade else actual - without},
+    ):
+        result = tax_results(
+            people,
+            assessments={**supplied, **assessments},
+            variables=[
+                "council_tax_reduction_tax_deduction",
+                "legacy_means_test_deducted_income_tax",
+                "pension_credit_employment_income_tax",
+                "pension_credit_self_employment_income_tax",
+                "pension_credit_self_employment_deductions",
+            ],
+        )
+        # All adults in these claims are counted by both schemes. There
+        # are no payroll reports, Part 2 receipts or non-dependant payments.
+        # Pensioners pay no Class 1. CTR replaces tax on profit with a
+        # separate notional deduction. Restore the actual profit tax to
+        # check the full split against the claim's liability.
+        ctr = (
+            result["council_tax_reduction_tax_deduction"][0]
+            - result["pension_credit_self_employment_deductions"].sum()
+            + result["pension_credit_self_employment_income_tax"][0]
+        )
+        hb = max(0, result["legacy_means_test_deducted_income_tax"].sum())
+        assert -0.01 <= ctr <= actual.sum() + 0.01, assessments
+        assert 0 <= hb <= actual.sum() + 0.01, assessments
+        if not any(
+            person.get(source, 0)
+            for person in people
+            for source in (
+                "savings_interest_income",
+                "dividend_income",
+                "property_income",
+            )
+        ):
+            assert hb == pytest.approx(actual.sum(), abs=0.01)
+            assert ctr == pytest.approx(actual.sum(), abs=0.01)
+        if not trade:
+            assert result["pension_credit_self_employment_income_tax"][0] == 0
+            assert result["pension_credit_employment_income_tax"][0] == pytest.approx(
+                (actual - without).sum(), abs=0.01
+            )
+
+
+@settings(max_examples=3, deadline=None, derandomize=True)
+@given(tax_households(), st.none())
+@example(
+    (
+        [
+            dict(
+                age=72,
+                employment_income=500,
+                private_pension_income=14_070,
+                savings_interest_income=1,
+                legacy_benefits_miscellaneous_income=4_000,
+                pension_credit_income_tax_without_employment_income=350,
+                rent_a_room_income_tax_after_reductions=100,
+            )
+        ],
+        [
+            dict(
+                age=72,
+                self_employment_income=1,
+                other_investment_income=1,
+                part_2_capital_income=1,
+                sublet_income=9_000,
+                pension_credit_income_tax_without_employment_income=0,
+                rent_a_room_income_tax_after_reductions=300,
+            )
+        ],
+    ),
+    # No trade, no tax on the £1 interest. £350 on the pension and
+    # £50 on wages. The rent tax is supplied even without receipts.
+    dict(
+        pension_credit_self_employment_income_tax=0,
+        council_tax_reduction_income_tax_on_other_counted_income=350,
+        council_tax_reduction_tax_deduction=400,
+        rent_a_room_income_tax_without_earnings=100,
+    ),
+)
+@example(
+    (
+        [dict(age=72, private_pension_income=14_070, sublet_income=8_000)],
+        [dict(age=40, employment_income=20_000)],
+    ),
+    # The pension uses the allowance. Rent tax is 20% × (£8,000 - £7,500).
+    dict(rent_a_room_income_tax_without_earnings=100),
+)
+def test_other_households_cannot_change_deductions_or_awards(
+    tax_results, households, expected
+):
+    first, second = households
+    a, b = tax_results(first), tax_results(second)
+    for name, value in (expected or {}).items():
+        np.testing.assert_allclose(a[name], [value], atol=0.01, rtol=0, err_msg=name)
+    for left, right, units in ((a, b, (first, second)), (b, a, (second, first))):
+        joined = tax_results(*units)
+        for name in TAX_RESULTS:
+            np.testing.assert_array_equal(
+                joined[name], np.concatenate([left[name], right[name]]), err_msg=name
+            )
+
+
+@pytest.mark.parametrize(
+    "assessments, excluded",
+    [
+        ({"legacy_means_test_income_tax": [500, 500, 0]}, 100),
+        ({ACTUAL: [700, 700, 0]}, 0),
+        ({ACTUAL: [700, 700, 0], "legacy_means_test_income_tax": [500, 500, 0]}, 200),
+    ],
+)
+def test_supplied_counted_tax_without_household_earnings(
+    tax_results, assessments, excluded
+):
+    # HB (SPC) Regs 2006 reg 33(12) allows tax on counted income. The
+    # pension alone bears £600. Only the first household's supplied split
+    # still applies after removing the partner's wages in the second.
+    pensioner = dict(age=72, private_pension_income=15_570)
+    variable = "legacy_means_test_uncounted_income_tax_without_earnings"
+    result = tax_results(
+        [pensioner],
+        [pensioner, dict(age=72, employment_income=500)],
+        assessments=assessments,
+        variables=[variable],
+    )
+    np.testing.assert_array_equal(result[variable], [excluded, 0, 0])
+
+
+def test_missing_assessment_for_an_earner_counts_as_zero(tax_results):
+    employee = [
+        dict(
+            age=72,
+            private_pension_income=14_070,
+            employment_income=500,
+            savings_interest_income=1,
+        )
+    ]
+    trader = [
+        dict(
+            age=72,
+            self_employment_income=1,
+            pension_credit_income_tax_without_employment_income=0,
+        )
+    ]
+    # Core fills the employee's missing entry with zero. With wages to
+    # remove, this is indistinguishable from supplying zero deliberately.
+    # £400 of tax on wages leaves just £100 of the £260 disregard usable.
+    alone = tax_results(employee)
+    together = tax_results(employee, trader)
+    for name, calculated, missing in (
+        ("pension_credit_income_tax_without_earnings", 300, 0),
+        ("pension_credit_employment_income_tax", 100, 400),
+        ("pension_credit_income", 13_910, 14_070),
+    ):
+        assert alone[name][0] == calculated
+        assert together[name][0] == missing
+
+
+def test_missing_assessment_for_a_partner_without_earnings(tax_results):
+    pensioner = dict(age=72, private_pension_income=14_070)
+    employee = dict(pensioner, employment_income=1_000, **{NO_EARNINGS: 300})
+    partner = dict(pensioner, savings_interest_income=1)
+    # Core puts zero in the missing entry. The partner's £300 pension
+    # tax changes the joint award by 20% × £300.
+    for person, deduction, award in (
+        (partner, 500, 362.84),
+        (dict(partner, **{NO_EARNINGS: 300}), 800, 422.84),
+    ):
+        result = tax_results([employee, person])
+        assert result["council_tax_reduction_tax_deduction"][0] == deduction
+        assert result["council_tax_reduction"][0] == pytest.approx(award, abs=0.01)
+
+
+def test_unsupplied_tax_and_awards_match_main(tax_results):
+    """Frozen results from 4144ce7131 without tax inputs."""
+    pensioner = dict(age=72, private_pension_income=14_070)
+    results = tax_results(
+        [dict(pensioner, savings_interest_income=8_000)],
+        [
+            dict(age=70, private_pension_income=16_500, savings_interest_income=53_500),
+            dict(age=44, self_employment_income=80_000),
+            dict(age=3),
+        ],
+        [
+            dict(
+                pensioner,
+                miscellaneous_income=4_000,
+                legacy_benefits_miscellaneous_income=0,
+            ),
+            dict(pensioner, other_investment_income=1, part_2_capital_income=1),
+        ],
+        MARRIED,
+        [
+            dict(pensioner, self_employment_income=1_100),
+            dict(pensioner, employment_income=1_000, dividend_income=5_500),
+        ],
+        [dict(pensioner, sublet_income=8_000)],
+    )
+    expected = {
+        "pension_credit_income_tax_without_earnings": [
+            1_000,
+            15_821,
+            0,
+            0,
+            1_100,
+            300,
+            0,
+            300,
+            300,
+            837.50,
+            400,
+        ],
+        "pension_credit_employment_income_tax": [0, 0, 0, 0, 200, 0],
+        "pension_credit_self_employment_income_tax": [0, 0, 0, 0, 220, 0],
+        "council_tax_reduction_income_tax_on_other_counted_income": [
+            300,
+            786,
+            0,
+            0,
+            300,
+            300,
+            138,
+            48,
+            300,
+            300,
+            400,
+        ],
+        "council_tax_reduction_tax_deduction": [300, 786, 600, 186, 800, 400],
+        "rent_a_room_income_tax_without_earnings": [0] * 10 + [100],
+        "pension_credit": [0] * 6,
+        "housing_benefit": [6_702.30, 3_312.55, 2_576.23, 3_206.73, 1_302.23, 2_243.30],
+        "council_tax_reduction": [1_908.40, 1_729.60, 478.84, 810.04, 202.84, 536.40],
+        "income_support": [0] * 6,
+    }
+    for name, values in expected.items():
+        np.testing.assert_allclose(
+            results[name], values, atol=0.01, rtol=0, err_msg=name
+        )
+    child = tax_results(CHILD_BENEFIT)
+    np.testing.assert_array_equal(child[ACTUAL], [15_332, 20_838, 0])
+    np.testing.assert_array_equal(child[NO_EARNINGS], [16_035, 0, 0])
+    np.testing.assert_array_equal(child["council_tax_reduction_tax_deduction"], [2_486])
+    assert child["council_tax_reduction"][0] == pytest.approx(615.95, abs=0.01)
+
+    home = tax_results(*SHARED_HOME, year=2025, shared=True)
+    np.testing.assert_array_equal(home[ACTUAL], [5_234, 0, 4_211])
+    np.testing.assert_array_equal(home[NO_EARNINGS], [0, 0, 4_386])
+    np.testing.assert_array_equal(
+        home["council_tax_reduction_tax_deduction"], [5_234, 3_886]
+    )
 
 
 def calculate_with_taxes(units, year, variables, **kwargs):

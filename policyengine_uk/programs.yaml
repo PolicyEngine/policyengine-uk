@@ -52,19 +52,6 @@ programs:
     verified_start_year: 2017
     notes: Annual qualifying-payment bonus and gross-withdrawal charge, including individual first-home conditions and the 20% charge for purchases above the price cap from 29 October 2026 (fiscal 2027-28 in the model). Assumes valid account opening and transaction qualification; does not update balances. Late-March 2020 withdrawals are outside the annual timing resolution.
 
-  - id: isa_cash_interest_charge
-    name: Non-cash ISA cash-interest charge
-    full_name: Final charge on cash interest in stocks-and-shares and innovative finance ISAs
-    category: Taxes
-    agency: HMRC
-    status: partial
-    coverage: UK
-    variable: isa_cash_interest_flat_rate_charge
-    budget: tax
-    parameter_prefix: gov.hmrc.isa.cash_interest_charge
-    verified_start_year: 2027
-    notes: Separate final manager charge at the savings basic rate from 6 April 2027. Requires the cash-interest component as an input; subscription-limit compliance is not modelled.
-
   - id: isa_subscription_limits
     name: ISA subscription limits
     full_name: Individual Savings Account annual and cash subscription limits
@@ -74,7 +61,7 @@ programs:
     coverage: UK
     variable: isa_subscriptions_above_limit
     verified_start_year: 2015
-    notes: The annual limit (gov.hmrc.isa.annual_subscription_limit), and a cash limit for people under an age at the end of the tax year (gov.hmrc.isa.cash) that current law leaves unset, as Budget 2026 retains £20,000 for cash; a reform can restore SI 2026/1018's £12,000 for under-65s. Reports subscriptions above each limit from per-person subscription inputs, not where they go. Innovative finance and Junior ISAs are not modelled.
+    notes: The annual limit (gov.hmrc.isa.annual_subscription_limit), and a cash limit for people under an age at the end of the tax year (gov.hmrc.isa.cash) that current law leaves unset; a reform can set the £12,000 for under-65s of SI 2026/1018, which SI 2026/1218 revokes. Reports subscriptions above each limit from per-person subscription inputs, not where they go. Innovative finance and Junior ISAs are not modelled.
 
   - id: income_tax
     name: Income tax
@@ -354,7 +341,7 @@ programs:
     variable: jsa
     parameter_prefix: gov.dwp.JSA
     verified_start_year: 2022
-    notes: Income-based and contribution-based
+    notes: Income-based awards use the existing reported-claim model. Contribution-based awards default to reported values, with an optional assessed ordinary whole-week financial component; NI and claim-history adjudication are not modelled.
 
   - id: esa
     name: ESA
@@ -442,6 +429,29 @@ programs:
     verified_start_year: 2022
     notes: HMRC administered Working Tax Credit and Child Tax Credit until they ended on 5 April 2025
 
+  - id: tax_credit_covid_support_payment
+    name: Tax credit Covid-19 support payment
+    full_name: "Covid-19 support scheme: working households receiving tax credits"
+    category: Benefits
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: tax_credit_covid_support_payment
+    budget: benefit
+    budget_uprating: []
+    parameter_prefix: gov.hmrc.tax_credit_covid_support_payment
+    verified_start_year: 2021
+    verified_end_year: 2022
+    notes: >-
+      One-off £500 per historical single or joint tax-credit claim, separate
+      from ordinary Working Tax Credit and Child Tax Credit. Requires supplied
+      verified initial/extension eligibility facts and one fiscal payment year;
+      no historical award, fraud, termination or family-change inference.
+      Initial payments belong to 2021-22; extension payments can belong to
+      2021-22 or 2022-23, without a second payment for initial entitlement.
+      Modelled HBAI-style inclusion follows the general state-support definition,
+      not verified payment-specific survey imputation or weekly allocation.
+
   - id: sda
     name: SDA
     full_name: Severe Disablement Allowance
@@ -466,6 +476,19 @@ programs:
     verified_start_year: 2022
     notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
 
+  - id: bsp
+    name: Bereavement Support Payment
+    full_name: Bereavement Support Payment
+    category: Benefits
+    agency: DWP and Department for Communities
+    status: partial
+    coverage: UK
+    variable: bsp
+    budget: benefit
+    parameter_prefix: gov.dwp.bsp
+    verified_start_year: 2017
+    notes: Reported cash plus explicitly disjoint, opt-in calculated cash for one independently qualified award. No automatic entitlement, claim calendar, producer split or population imputation; later initial-payment adjustments are excluded.
+
   - id: ssmg
     name: Sure Start Maternity Grant
     full_name: Sure Start Maternity Grant
@@ -489,6 +512,19 @@ programs:
     budget: benefit
     verified_start_year: 2022
 
+  - id: child_maintenance_service
+    name: Child Maintenance Service
+    full_name: GB 2012-scheme Child Maintenance Service basic-rate component
+    category: Other
+    agency: DWP
+    status: partial
+    coverage: Great Britain
+    variable: child_maintenance_service_basic_rate_weekly_component
+    parameter_prefix: gov.dwp.child_maintenance_service
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: Optional unrounded weekly basic/basic-plus component from explicit assessed route, income and child-count facts for 2026 snapshots only. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+
   - id: education_maintenance_allowance
     name: Education Maintenance Allowance
     full_name: Education Maintenance Allowance
@@ -509,6 +545,8 @@ programs:
       Scottish councils, colleges, home and action-plan routes are unsupported.
       Legacy child_ema/adult_ema and producer mappings are unchanged. No automatic
       multi-academic-year, monthly, immigration or application-history ledger.
+      The parameter prefix holds only the shared dates. Rates and limits are under
+      gov.welsh_government, gov.scottish_government and gov.northern_ireland.dfe.
 
   # --- DfE programs ---
   - id: universal_childcare_entitlement
@@ -750,14 +788,25 @@ programs:
     full_name: Household Energy Payment (£100 council tax rebate)
     category: Benefits
     agency: Treasury
-    status: complete
-    coverage: England
+    status: partial
+    coverage: England and Wales
     variable: household_energy_payment
     budget: benefit
     parameter_prefix: gov.treasury.household_energy_payment
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: One-off £100 for households in council tax bands A to D in England, paid by local authorities from January 2027 (Budget 2026). The devolved governments' Barnett share and the £100 million local-authority discretionary fund are not modelled.
+    notes: >-
+      One-off £100 paid by local authorities from January 2027 to households in
+      council tax bands A to D in England (Budget 2026) and to households in
+      bands A to D or receiving Council Tax Reduction in any band in Wales
+      (Welsh Government Household Energy Payment Scheme). The model has no
+      input for disabled band reduction (Wales Condition C) or council tax
+      exemptions (England covers most exempt households, while Wales excludes
+      exempt dwellings from its main scheme, so the model overstates Welsh
+      recipients slightly). It also omits local-authority discretionary funds
+      (£100 million in England and £8 million in Wales), Northern Ireland's
+      Home Heating Oil Support Scheme (no heating-fuel input) and Scotland's
+      optional reform at baseline.
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee
@@ -912,6 +961,25 @@ programs:
     verified_start_year: 2022
     notes: Uses annual benefit and household circumstances as a proxy for the November qualifying week.
 
+  # --- MOD components ---
+  - id: war_disablement_pension_basic_rates
+    name: War Disablement Pension basic rates
+    full_name: War Pension Scheme Article 6 scheduled basic rate component
+    category: Other
+    agency: MOD
+    status: partial
+    coverage: UK
+    variable: war_disablement_pension_basic_weekly_rate
+    parameter_prefix: gov.mod.war_pension_scheme.basic
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: >-
+      Optional scheduled basic rates from certified Article 6 facts for model
+      year 2026. The native weekly output covers statutory rank groups 10–15;
+      a separate native yearly output covers groups 1–9. Excludes supplements,
+      abatements and final payments. Reported receipts remain unchanged, and
+      this component is not included in budget totals.
+
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,
 # some a programme the list doesn't carry yet, some no programme. `kind`
@@ -968,6 +1036,12 @@ budget_terms:
     budget: tax
     kind: programme
     notes: Northern Ireland's domestic rates. Not yet in the coverage list.
+
+  - variable: isa_cash_interest_flat_rate_charge
+    name: Final charge on cash interest in non-cash ISAs
+    budget: tax
+    kind: reform_measure
+    notes: Zero unless a reform sets gov.hmrc.isa.cash_interest_charge.in_effect. SI 2026/1018 would have introduced it from 6 April 2027, but SI 2026/1218 revokes those regulations from the same day. Needs the cash-interest component as an input.
 
   - variable: wealth_tax
     name: Wealth tax
@@ -1096,12 +1170,6 @@ budget_terms:
     budget: benefit
     kind: programme
     notes: Reported amounts. Not yet in the coverage list.
-
-  - variable: bsp
-    name: Bereavement Support Payment
-    budget: benefit
-    kind: programme
-    notes: Not yet in the coverage list.
 
   - variable: war_widows_pension
     name: War Widow's or Widower's Pension
@@ -1355,4 +1423,5 @@ budget_order:
     - winter_heating_payment
     - scottish_benefit_cap_mitigation
     - scottish_young_parent_top_up
+    - tax_credit_covid_support_payment
     - education_maintenance_allowance
