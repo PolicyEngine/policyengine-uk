@@ -1,3 +1,19 @@
+## [3.15.0] - 2026-12-23
+
+### Added
+
+- Added a single, optional warning when dataset-built microsimulations omit formula-less take-up inputs that default to true, without changing calculation results or household simulation behavior.
+
+### Changed
+
+- Extended shard-assignment property tests to cover up to 16 shards, including the ten used by CI.
+- Removed the obsolete policyengine.py release dispatch and its GitHub App token step.
+
+### Fixed
+
+- Rejected trailing newlines in certified dataset pin repository ids, revisions and SHA-256 hashes.
+
+
 ## [3.14.0] - 2026-12-23
 
 ### Added
