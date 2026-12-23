@@ -53,6 +53,13 @@ route, other prescribed year groups, nursery extensions, local schemes and
 routes in Scotland, Wales and Northern Ireland. The broad free-school-meals
 issue therefore remains open.
 
+Two of these routes started on 17 August 2026 for families on Universal
+Credit. Section 512ZB(4D) covers a registered pupil of any age at a maintained
+school or pupil referral unit in England. SI 2026/706 treats a registered pupil
+at a maintained nursery school in England as within section 512ZB(4A) when
+their parent receives Universal Credit. A false result here says nothing about
+either.
+
 ## Sources
 
 - [Education Act 1996, section 512ZB(2), (4A)-(4C)](https://www.legislation.gov.uk/ukpga/1996/56/section/512ZB).
@@ -61,3 +68,5 @@ issue therefore remains open.
 - [SI 2014/889, article 7(d)](https://www.legislation.gov.uk/uksi/2014/889/article/7).
 - [Children's Wellbeing and Schools Act 2026, section 31(1)](https://www.legislation.gov.uk/ukpga/2026/21/section/31).
 - [Children's Wellbeing and Schools Act 2026, section 78(2)(c)](https://www.legislation.gov.uk/ukpga/2026/21/section/78).
+- [Children's Wellbeing and Schools Act 2026, section 32](https://www.legislation.gov.uk/ukpga/2026/21/section/32), started by [SI 2026/803, regulation 4](https://www.legislation.gov.uk/uksi/2026/803/regulation/4).
+- [SI 2026/706, article 3](https://www.legislation.gov.uk/uksi/2026/706/article/3/made).
