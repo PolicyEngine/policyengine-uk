@@ -75,7 +75,20 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "week (remunerative work). Wales deducts "
         "them from earnings after the earnings disregards (never below zero); "
         "Scotland deducts them from earnings plus unearned income "
-        "(council_tax_reduction_working_age_applicable_income). A Scottish "
+        "(council_tax_reduction_working_age_applicable_income). From "
+        "April 2022 there is no separate tax credit limb under regulations "
+        "38(2)(d) and (3), or 42(2)(c) and (3), because that income base "
+        "already includes Working Tax Credit and Child Tax Credit. "
+        "The model does not separately implement the pre-April 2022 "
+        "Scottish low-earnings tax-credit deduction in SSI 2012/303 "
+        "regulation 27(1)(c) and (2) (#2937). Where earnings are below the "
+        "lower of relevant childcare charges and the applicable maximum "
+        "deduction, and the applicant or partner receives Working Tax "
+        "Credit or Child Tax Credit, those provisions deduct charges from "
+        "earnings plus the appropriate credit, subject to the family "
+        "maximum. The model applies its post-April 2022 Scottish "
+        "income-base treatment to earlier years. "
+        "A Scottish "
         "applicant with Universal Credit deducts the Universal Credit "
         "childcare costs element grossed up to the full cost. The calculation "
         "rounds weekly charges to the nearest penny, halves up, before "
@@ -94,6 +107,8 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/27/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/28/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/38",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/42",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/77",
@@ -145,6 +160,11 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
                 wales.childcare.maximum_one_child,
             ),
         )
+        # Scotland, from 1 April 2022: the model applies the reg 38(4)
+        # maximum to the whole ordinary reg 38(2)(c) deduction. Although
+        # (4) names (2)(d), that head borrows "deducting" from (c), and
+        # (3)(a) retains a (c) cross-reference. This reading keeps the
+        # whole-deduction cap in SSI 2012/303 reg 27(1)(c) and (3).
         legacy = where(
             (children > 0) & all_claimants_in_work,
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
