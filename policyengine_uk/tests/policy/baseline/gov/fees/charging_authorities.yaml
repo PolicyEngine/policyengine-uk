@@ -15,3 +15,21 @@
     firm_cil_paid: [1000]
   output:
     firm_fee_body__charging_authorities: [1000]
+
+- name: Case 3, the building safety levy row puts firm_building_safety_levy_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_building_safety_levy_paid: [2500]
+  output:
+    firm_statutory_levies: [2500]
+
+- name: Case 4, the body memo adds the levy and CIL.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cil_paid: [1000]
+    firm_building_safety_levy_paid: [2500]
+  output:
+    firm_statutory_levies: [3500]
+    firm_fee_body__charging_authorities: [3500]

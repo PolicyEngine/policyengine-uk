@@ -1,0 +1,1 @@
+Building safety levy, vehicle excise duty on heavy goods vehicles and vehicle excise duty on business cars as amounts supplied by the firm (firm_building_safety_levy_paid in firm_statutory_levies; firm_hgv_vehicle_excise_duty in firm_tax and firm_only_tax; firm_car_vehicle_excise_duty in firm_tax only).
