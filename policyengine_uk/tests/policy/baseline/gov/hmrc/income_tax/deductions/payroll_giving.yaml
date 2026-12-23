@@ -429,3 +429,181 @@
     legacy_means_test_uncounted_income_tax_without_earnings: [0, 0]
     legacy_means_test_deducted_income_tax: [72_828, 27_432]
     guarantee_credit: [0, 0]
+
+# The donation is withheld from pay (ITEPA 2003 s. 713), so without pay there
+# is no donation to come off the company car benefit.
+# Tax with pay: 10,000 - 1,200 + 5,000 + 7,000 + 6,000 = 26,800;
+# (26,800 - 12,570) x 20% = 2,846.
+# Tax without pay: 5,000 + 7,000 + 6,000 = 18,000; (18,000 - 12,570) x 20% =
+# 1,086. The car and pension use 12,000 of the allowance, so all of it is tax
+# on the rent, which Pension Credit does not count.
+# Pay adds 2,846 - 1,086 = 1,760, which is 20% x (10,000 - 1,200).
+# Pension Credit income: 10,000 + 7,000 - 1,760 - 5 x 52 = 14,980.
+# If the donation stayed, tax without pay would be 846 and pay would add 2,000.
+# https://www.legislation.gov.uk/uksi/2002/1792/regulation/17
+# https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV
+- name: Case 13, tax without pay leaves the company car benefit whole.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_000
+        property_income: 6_000
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    income_tax_before_winter_fuel_payment_charge: 2_846
+    pension_credit_income_tax_without_employment_income: 1_086
+    pension_credit_income_tax_without_earnings: 1_086
+    pension_credit_employment_income_tax: 1_760
+    legacy_means_test_uncounted_income_tax_without_earnings: 1_086
+    legacy_means_test_deducted_income_tax: 1_760
+    pension_credit_income: 14_980
+
+# As Case 13, but 1,500 of the rent comes from a Part 2 trust, which Pension
+# Credit counts (SPC Regs 2002 Sch. IV para. 18). Reg. 17(10)(a) then allows
+# the tax on that 1,500. Without pay: 5,000 + 7,000 + 1,500 = 13,500;
+# (13,500 - 12,570) x 20% = 186.
+# Pension Credit income: 10,000 + 7,000 + 1,500 - (1,760 + 186) - 260 = 16,294.
+# If the donation stayed, 12,300 would be within the allowance and the 1,500
+# would bear no tax.
+- name: Case 14, tax on trust rent leaves the company car benefit whole.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_000
+        property_income: 6_000
+        part_2_capital_income: 1_500
+        part_2_capital_value: 12_000
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    legacy_means_test_deducted_income_tax: 1_760
+    pension_credit_income: 16_294
+
+# The employee's tax without pay is supplied: 5,000 + 7,900 = 12,900;
+# (12,900 - 12,570) x 20% = 66. With pay: 12,900 + 10,000 - 1,200 = 21,700;
+# (21,700 - 12,570) x 20% = 1,826. Pay adds 1,760.
+# Nothing is supplied for the partner, so the model works out what the
+# employee's pay adds to the partner's tax. Both incomes exceed the personal
+# allowance with and without the pay, so a Marriage Allowance transfer saves
+# nothing (ITA 2007 ss. 55B and 55C). The partner's tax stays at
+# (14,070 - 12,570) x 20% = 300 and the pay adds nil.
+# If the donation stayed, the employee's 11,700 without pay would make a
+# transfer worthwhile, and 252 would count as tax on the employee's pay.
+- name: Case 15, a donation does not create a Marriage Allowance transfer when pay is removed.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_900
+        state_pension: 0
+        pension_credit_income_tax_without_employment_income: 66
+      person2:
+        age: 70
+        private_pension_income: 14_070
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1, person2]
+        is_married: true
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: LONDON
+  output:
+    income_tax_before_winter_fuel_payment_charge: [1_826, 300]
+    pension_credit_employment_income_tax: 1_760
+
+# PAYE deducts student loan repayments from earnings for Class 1 National
+# Insurance (SI 2009/470 regs. 41 and 44). The employer takes the donation
+# after National Insurance, so it does not reduce repayments:
+# 9% x (40,000 - 28,470) = 1,037.70, not 9% x (38,800 - 28,470) = 929.70.
+# Self Assessment uses total income after the donation (reg. 29(4)); the model
+# does not know who repays that way.
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/41
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/44
+# https://www.gov.uk/payroll-giving
+- name: Case 16, payroll giving does not reduce student loan repayments under PAYE.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        payroll_giving: 1_200
+        student_loan_plan: PLAN_2
+  output:
+    taxable_employment_income: 38_800
+    net_income: 38_800
+    student_loan_repayment: 1_037.70
+
+# The 5,000 company car benefit is taxed but is not Class 1 earnings, so
+# repayments still fall on pay of 40,000.
+- name: Case 17, student loan repayments leave out a company car but not the donation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        student_loan_plan: PLAN_2
+  output:
+    net_income: 43_800
+    student_loan_repayment: 1_037.70
+
+# Plan 2 interest uses the same Class 1 earnings for a PAYE borrower (SI
+# 2009/470 reg. 21A(11)(b)). Pay of 60,000 is above the higher threshold, so
+# the rate is RPI of about 4.33% plus 3%. The 25,000 left after the donation
+# is below the lower threshold and would bear RPI alone.
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/21A
+- name: Case 18, payroll giving does not reduce the Plan 2 interest rate.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 60_000
+        payroll_giving: 35_000
+        student_loan_plan: PLAN_2
+  output:
+    plan_2_interest_rate: 0.0733

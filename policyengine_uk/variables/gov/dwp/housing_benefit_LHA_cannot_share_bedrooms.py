@@ -5,6 +5,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms impo
     housing_benefit_couple_weights,
     housing_benefit_occupiers_total,
 )
+from policyengine_uk.variables.gov.dwp.is_child_who_cannot_share_bedroom import (
+    children_qualifying_for_own_bedroom,
+)
 
 
 class housing_benefit_LHA_cannot_share_bedrooms(Variable):
@@ -12,22 +15,17 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
     entity = BenUnit
     label = "Housing Benefit bedrooms for children and couples who cannot share"
     documentation = (
-        "Bedrooms in the Housing Benefit size criteria beyond those the "
-        "claimant would have if every occupier could share. Each occupier "
-        "child who cannot share a bedroom because of disability (see "
-        "is_child_who_cannot_share_bedroom) has a room of their own and the "
-        "other children share as usual, so there is no extra room where such "
-        "a child would not otherwise share. A couple of occupiers, the "
-        "claimant's own or another family's, has a bedroom each instead of "
-        "one between them if either member cannot share with the other (see "
-        "is_member_of_couple_who_cannot_share_bedroom). These bedrooms count "
-        "only so far as the dwelling has bedrooms beyond the claimant's "
-        "entitlement if everyone could share, including the additional "
-        "bedrooms for overnight care and qualifying parents or carers. The "
-        "dwelling's bedrooms are read from num_bedrooms; where that is 0, "
-        "meaning not reported (the Family Resources Survey records at least "
-        "one bedroom for every household, and the released enhanced FRS does "
-        "not carry it), the model assumes the dwelling has the bedrooms."
+        "Housing Benefit allows a separate bedroom for a child who cannot "
+        "share because of disability. This rule started on 4 December 2013 "
+        "in Great Britain and 20 February 2017 in Northern Ireland. These "
+        "dates apply only when the model calculates the child's qualification. "
+        "Other children share as usual. There is no increase if the child would "
+        "already qualify for a separate room. A couple gets two bedrooms "
+        "if either partner cannot share because of disability. This applies "
+        "to every couple counted in the claim. The model counts only rooms "
+        "available after allowing for the usual bedrooms, overnight care "
+        "and qualifying parents or carers. If num_bedrooms is zero, the "
+        "bedroom count is unknown and the model assumes enough rooms."
     )
     definition_period = YEAR
     reference = (
@@ -35,15 +33,27 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2013/2828/made",
+        "https://www.legislation.gov.uk/nisr/2016/326/made",
+        "https://www.legislation.gov.uk/nisr/2016/432/regulation/7/made",
         "https://www.legislation.gov.uk/uksi/2017/213/made",
     )
 
     def formula(benunit, period, parameters):
         person = benunit.members
         occupiers_total = housing_benefit_occupiers_total(benunit, period)
-        # HB Regs 2006 reg 13D(3)(ba): a child who cannot share a bedroom is
-        # a category of their own, ahead of the pairs in (c) and (d).
-        cannot_share = person("is_child_who_cannot_share_bedroom", period)
+        # GB reg 13D(3)(ba) and NI reg 14D(3)(ba) count children who
+        # cannot share before pairing the other children in (c) and (d).
+        country = person.household("country", period)
+        child = parameters(period).gov.dwp.LHA.cannot_share_bedroom.child
+        child_rule_applies = where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            child.housing_benefit_northern_ireland,
+            child.in_effect,
+        )
+        cannot_share = children_qualifying_for_own_bedroom(
+            person, period, child_rule_applies
+        )
         child_rooms = housing_benefit_child_bedrooms(
             benunit, period, cannot_share
         ) - housing_benefit_child_bedrooms(benunit, period)
