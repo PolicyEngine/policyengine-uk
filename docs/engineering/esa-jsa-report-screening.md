@@ -14,6 +14,87 @@ screen passes. The couple's part stays £2,792. A working outside reporter canno
 raise the total; failure of the couple's own screen cannot erase another eligible
 person's separate award. These examples presume separate preassessed claims.
 
+When the claimant or partner has reached State Pension age, the model normally
+limits the couple's income-related ESA to the gap between their applicable
+amount and their income, with a floor of zero. Pension Credit still bars
+payment. The limit applies to the couple's award after the tariff deduction
+and before the adjustment for part of a year. It leaves separate claims and
+the reports of working-age families unchanged
+([Welfare Reform Act 2007 section 4](https://www.legislation.gov.uk/ukpga/2007/5/section/4)
+and [Schedule 1 paragraph 6](https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6)).
+
+The limit counts each partner's ordinary maintenance support and excludes
+children's income ([ESA Regulations 2008, regulation 83](https://www.legislation.gov.uk/uksi/2008/794/regulation/83)).
+The model assumes each student reports the maximum loan available, so a
+zero report means no loan is available. It assumes no postgraduate loan,
+assessed contribution, covenant income or other income used to assess support.
+Without a loan, the student deducts the allowances for travel, books and
+equipment from the grant spread over its payment period
+([regulation 132](https://www.legislation.gov.uk/uksi/2008/794/regulation/132)).
+With a loan, the grant counts in full. The model deducts those costs from
+the loan and disregards £10 for each of 43 benefit weeks. It assumes a
+continuing year with the first benefit week starting on 1 September and
+counts complete weeks ending by 30 June
+([regulation 137](https://www.legislation.gov.uk/uksi/2008/794/regulation/137)).
+
+A paid claimant with a directly entered work exemption keeps the screened
+report less tariff income without the shortfall limit. The model cannot
+distinguish councillor earnings from other exempt work. Councillor earnings
+share a £20 weekly disregard under [Schedule 7 paragraph 7](https://www.legislation.gov.uk/uksi/2008/794/schedule/7)
+because councillor duties fall under [regulation 40(2)(a)](https://www.legislation.gov.uk/uksi/2008/794/regulation/40).
+
+The applicable amount includes the couple allowance, pensioner premium and
+any severe disability and carer premiums. The pensioner premium falls by
+the amount of the support or work-related activity component, so the total
+is the same with either component or neither. The enhanced disability
+premium cannot accompany the pensioner premium. The model omits housing
+costs and the special cases in regulations 68 to 70
+([ESA Regulations 2008 regulation 67](https://www.legislation.gov.uk/uksi/2008/794/regulation/67)
+and [Schedule 4](https://www.legislation.gov.uk/uksi/2008/794/schedule/4)).
+It has no input for transitional additions preserved by
+[SI 2010/1907 Schedule 2 paragraph 4A](https://www.legislation.gov.uk/uksi/2010/1907/schedule/2).
+The cap uses each member's own State Pension age, so reaching Pension Credit
+age earlier did not by itself bring a man within the cap.
+
+Only the younger member can claim ESA. A blind partner without a qualifying
+benefit can be treated as absent for the severe disability premium under
+[Schedule 4 paragraph 6(3)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/6).
+The same exception cannot make the blind claimant absent.
+If either member qualifies only because a hospital stay suspended a disability
+benefit, the couple can get one severe disability rate under
+[Schedule 4 paragraphs 6(5) and 11(2)](https://www.legislation.gov.uk/uksi/2008/794/schedule/4).
+
+For ESA, a commercial lodger paying the claimant or partner does not block
+the premium. The same applies to a resident landlord the couple pays and
+to members of either the lodger's or the landlord's household, and to a
+qualifying young person in another family. A close relative of the
+claimant or partner still counts
+([regulation 71(2)(b) and (3)](https://www.legislation.gov.uk/uksi/2008/794/regulation/71)).
+The relationship input is to the household head only, so the model counts
+a close relative of the head but leaves out a lodger related only to the
+other member of the couple. The model uses the benefit unit for each such
+household. It assumes a
+commercial agreement between unrelated people when a lodging payment
+is recorded without more information. The relationship and agreement
+inputs can override those assumptions.
+
+`esa_income_mixed_age_limit` counts the couple's pensions, benefits, spousal
+maintenance, rent from letting part of their home, other income and ESA
+tariff income. It treats positive miscellaneous receipts as countable once,
+including annuities, because the inputs do not identify all exempt receipts.
+It calculates tax using the contributory ESA and JSA awards it counts and
+excludes tax caused by benefits in kind. It deducts tax on counted income
+before applying the zero floor
+([regulations 104 and 105](https://www.legislation.gov.uk/uksi/2008/794/regulation/104)
+and [Schedule 8](https://www.legislation.gov.uk/uksi/2008/794/schedule/8)).
+
+ESA disregards the claimant's permitted earnings and up to £20 a week of
+the partner's net earnings, limited by the unused permitted-work allowance
+where [Schedule 7 paragraph 6](https://www.legislation.gov.uk/uksi/2008/794/schedule/7)
+applies. Where the schemes have the same limit and count the same income,
+both awards reach zero at that limit. Pension Credit can count more of
+the claimant's earnings, leaving an ESA shortfall when Pension Credit ends.
+
 The Secretary of State appointed 1 July 2026 for the abolition of income-related
 ESA to reach every remaining award in Great Britain, and the Department for
 Communities appointed 1 October 2026 in Northern Ireland (SI 2025/1148 art. 3A;

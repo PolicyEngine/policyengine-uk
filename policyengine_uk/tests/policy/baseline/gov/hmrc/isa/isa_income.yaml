@@ -1,5 +1,6 @@
 # ISA Regulations1998 reg22; additive current household-input convention.
-# SI2026/1018 regs1/15 and FinanceAct2026 s5 for the separate final charge.
+# SI 2026/1218 reg 12 revokes the final charge on cash interest in non-cash ISAs
+# (SI 2026/1018 reg 15) from 6 April 2027, so the charge is tested as a reform.
 
 - name: Additive ISA income is market income without cancelling unrelated taxable interest
   period: 2026
@@ -40,7 +41,7 @@
     taxable_savings_interest_income: 2_000
     capital_income: 2_000
 
-- name: Noncash ISA cash-interest detail defaults the ISA total but has no charge before fiscal2027
+- name: Noncash ISA cash-interest detail defaults the ISA total and has no charge in fiscal2026
   period: 2026
   input:
     age: 35
@@ -52,7 +53,7 @@
     market_income: 100
     isa_cash_interest_flat_rate_charge: 0
 
-- name: The2027 manager charge applies despite unused income-tax allowances
+- name: Current law has no charge on noncash ISA cash interest in fiscal2027
   period: 2027
   input:
     age: 35
@@ -63,13 +64,41 @@
     income_tax: 0
     capital_income: 100
     market_income: 100
-    # SI 2026/1018 reg. 15 (new reg. 22A(3)): the savings basic rate, 24% in
+    isa_cash_interest_flat_rate_charge: 0
+
+- name: Current law still has no charge on noncash ISA cash interest in fiscal2030
+  period: 2030
+  input:
+    age: 35
+    non_cash_isa_cash_interest: 100
+  output:
+    individual_savings_account_interest_income: 100
+    taxable_savings_interest_income: 0
+    income_tax: 0
+    capital_income: 100
+    market_income: 100
+    isa_cash_interest_flat_rate_charge: 0
+
+- name: A reform's manager charge applies despite unused income-tax allowances
+  period: 2027
+  input:
+    gov.hmrc.isa.cash_interest_charge.in_effect: true
+    age: 35
+    non_cash_isa_cash_interest: 100
+  output:
+    individual_savings_account_interest_income: 100
+    taxable_savings_interest_income: 0
+    income_tax: 0
+    capital_income: 100
+    market_income: 100
+    # SI 2026/1018 reg. 15 (its reg. 22A(3)): the savings basic rate, 24% in
     # 2027-28, on 100.
     isa_cash_interest_flat_rate_charge: 24
 
 - name: Noncash cash interest is an of-which detail of an explicitly supplied ISA total
   period: 2027
   input:
+    gov.hmrc.isa.cash_interest_charge.in_effect: true
     age: 35
     individual_savings_account_interest_income: 500
     non_cash_isa_cash_interest: 100

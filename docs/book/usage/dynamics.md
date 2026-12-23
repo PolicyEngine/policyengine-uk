@@ -198,7 +198,8 @@ Separately from `apply_dynamics`, a reform can set
 `employment_income_behavioral_response` is then their employment income before
 responses times the substitution elasticity times `relative_wage_change`, plus
 the income elasticity times `relative_income_change`. Both changes compare the
-reform with its baseline (`simulation.baseline`), each measured with every
+reform with its baseline, the current-law simulation
+(`simulation.current_law_simulation()`), each measured with every
 behavioural response switched off and at the reform's earnings and capital
 gains before responses: `relative_wage_change` is the relative change in one minus
 the marginal tax rate, and `relative_income_change` the relative change in
@@ -206,10 +207,10 @@ household net income. The changes are capped at
 `gov.simulation.labour_supply_responses.bounds`. The response is part of
 `employment_income`, so it feeds into every result that depends on it.
 
-Two things follow from measuring against `simulation.baseline`:
+Two things follow from measuring against the current-law simulation:
 
-- **The baseline is current law.** `simulation.baseline` is built without the
-  reform, whatever policy a comparison treats as its baseline. When two
+- **The baseline is current law.** It is built without the reform, whatever
+  policy a comparison treats as its baseline. When two
   simulations are compared and the elasticities are set on the reform side
   only, the reform's response also answers the comparison's baseline policy.
   For a single earner on £30,000 in 2026, the response to a 22% basic rate is
