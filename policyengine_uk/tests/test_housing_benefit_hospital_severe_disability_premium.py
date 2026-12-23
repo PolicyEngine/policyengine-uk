@@ -1009,6 +1009,51 @@ def test_working_age_hospital_premium_reaches_a_natural_2025_paid_award_delta():
     ) == pytest.approx(2_802.02, abs=0.01)
 
 
+def test_working_age_hospital_premium_raises_the_earnings_disregard_in_the_award():
+    """SI 2006/213 Sch 4 para 3(1)-(2): £20 a week off earnings, not £10.
+
+    Applicable amount: (144.65 couple + 82.90 premium) * 52 = 11,832.60.
+    Income: 12,000 earnings - 20 * 52 + 6,000 pension = 16,960.
+    Award: 20,800 rent - 65% * (16,960 - 11,832.60) = 17,467.19.
+    A £10 disregard would give 17,129.19, which is £6.50 a week less.
+    Both incomes are below the personal allowance and the earnings are below
+    the primary threshold, so there is no tax or National Insurance.
+
+    The claimant, person2, has limited capability for work, so Sch 3 para 13(9)
+    gives no disability premium. The model has no input for that rule. The
+    earner works 15 hours, so Sch 4 para 17 adds no further disregard.
+    """
+    year = 2025
+    situation = _working_age_situation(year=year)
+    situation["people"]["person1"].pop("pip_dl_category")
+    situation["people"]["person1"].update(
+        {"employment_income": {year: 12_000}, "weekly_hours": {year: 15}}
+    )
+    situation["people"]["person2"]["private_pension_income"] = {year: 6_000}
+    for person in situation["people"].values():
+        person[HOSPITAL_FLAGS[1]] = {year: True}
+    situation["benunits"]["benunit"]["claims_all_entitled_benefits"] = {year: False}
+    situation["households"]["household"]["rent"] = {year: 20_800}
+    simulation = Simulation(situation=situation)
+
+    def value(variable):
+        return np.asarray(simulation.calculate(variable, year))[0]
+
+    assert not value("housing_benefit_pension_age_regulations_apply")
+    assert not value("housing_benefit_on_passporting_benefit")
+    assert value("disability_premium") == 0
+    assert value("severe_disability_premium") == 0
+    for variable, expected in {
+        "housing_benefit_severe_disability_premium": 4_310.80,
+        "housing_benefit_applicable_amount": 11_832.60,
+        "housing_benefit_net_earnings": 12_000,
+        "housing_benefit_applicable_income_disregard": 1_040,
+        "housing_benefit_applicable_income": 16_960,
+        "housing_benefit": 17_467.19,
+    }.items():
+        assert value(variable) == pytest.approx(expected, abs=0.01), variable
+
+
 @pytest.mark.parametrize(
     "country,flag_index,year,covered",
     [

@@ -59,8 +59,17 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
-        working = (benunit("disability_premium", period) > 0) | (
-            benunit("severe_disability_premium", period) > 0
+        # Working-age para. 3(2) asks whether the applicable amount includes
+        # the disability premium or the severe disability premium. Housing
+        # Benefit's own severe disability premium also covers a couple who
+        # qualify through a hospital stay (Sch. 3 para. 14(5)). Where carers
+        # reduce it to nil, a couple with the shared premium still receive a
+        # qualifying benefit, which gives the disability premium
+        # (para. 13(1)(a)), so the shared premium keeps its place here.
+        working = (
+            (benunit("disability_premium", period) > 0)
+            | (benunit("severe_disability_premium", period) > 0)
+            | (benunit("housing_benefit_severe_disability_premium", period) > 0)
         )
         person = benunit.members
         qualifying_receipt = (
