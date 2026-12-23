@@ -1643,6 +1643,7 @@
         country: SCOTLAND
         council_tax: 1_800
         savings: 0
+        household_energy_payment: 0
   output:
     council_tax_reduction_working_age_earned_income: 5_000
     council_tax_reduction_working_age_earnings_disregard: 1_300

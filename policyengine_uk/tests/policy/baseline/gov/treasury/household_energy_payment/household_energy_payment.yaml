@@ -1,8 +1,9 @@
 # Household Energy Payment (Budget 2026, paragraph 6.24; Welsh Government,
-# Household Energy Payment Scheme for Wales 2026): £100 for households in
-# council tax bands A to D in England and Wales, plus Welsh Council Tax
-# Reduction recipients in any band (A to I), delivered from January 2027,
-# so in model year 2026 (6 April 2026 to 5 April 2027).
+# Household Energy Payment Scheme for Wales 2026; Scottish Government, Local
+# government finance circular 11/2026): £100 for households in council tax
+# bands A to D in England, Wales and Scotland, plus Council Tax Reduction
+# recipients in any band in Wales (A to I) and Scotland (A to H), delivered in
+# 2026-27, so in model year 2026 (6 April 2026 to 5 April 2027).
 
 - name: Band A household in England gets £100 in 2026-27
   period: 2026
@@ -95,14 +96,49 @@
     council_tax_reduction: 0
     household_energy_payment: 0
 
-- name: Band B household in Scotland gets nothing at baseline
+- name: Scottish households qualify in bands A to D and in any band with Council Tax Reduction
   period: 2026
   absolute_error_margin: 0
   input:
-    region: SCOTLAND
-    council_tax_band: B
+    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    council_tax_band: [A, B, D, E, E, H, H]
+    council_tax_reduction: [0, 0, 500, 0, 1, 0, 500]
   output:
-    household_energy_payment: 0
+    household_energy_payment: [100, 100, 100, 0, 100, 0, 100]
+
+# With no income, the first adult's income is below the applicable amount, so
+# Council Tax Reduction is due (SSI 2021/249). The second does not claim it.
+- name: A Scottish band F household qualifies only if it claims Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claims:
+        age: 40
+      does_not_claim:
+        age: 40
+    benunits:
+      claiming_unit:
+        members: [claims]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      other_unit:
+        members: [does_not_claim]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      claiming_household:
+        members: [claims]
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_400
+      other_household:
+        members: [does_not_claim]
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_400
+  output:
+    household_energy_payment: [100, 0]
 
 - name: Household in Northern Ireland gets nothing
   period: 2026
@@ -112,25 +148,25 @@
   output:
     household_energy_payment: 0
 
-- name: No payment in 2025-26 in England or Wales
+- name: No payment in 2025-26 in England, Wales or Scotland
   period: 2025
   absolute_error_margin: 0
   input:
-    region: [NORTH_WEST, WALES, WALES]
-    council_tax_band: [A, A, F]
-    council_tax_reduction: [0, 0, 500]
+    region: [NORTH_WEST, WALES, WALES, SCOTLAND, SCOTLAND]
+    council_tax_band: [A, A, F, A, F]
+    council_tax_reduction: [0, 0, 500, 0, 500]
   output:
-    household_energy_payment: [0, 0, 0]
+    household_energy_payment: [0, 0, 0, 0, 0]
 
-- name: No payment in 2027-28 in England or Wales
+- name: No payment in 2027-28 in England, Wales or Scotland
   period: 2027
   absolute_error_margin: 0
   input:
-    region: [NORTH_WEST, WALES, WALES]
-    council_tax_band: [A, A, F]
-    council_tax_reduction: [0, 0, 500]
+    region: [NORTH_WEST, WALES, WALES, SCOTLAND, SCOTLAND]
+    council_tax_band: [A, A, F, A, F]
+    council_tax_reduction: [0, 0, 500, 0, 500]
   output:
-    household_energy_payment: [0, 0, 0]
+    household_energy_payment: [0, 0, 0, 0, 0]
 
 - name: Removing Wales from countries stops both band and reduction routes in Wales
   period: 2026
@@ -179,7 +215,7 @@
     household_benefits: 100
     gov_spending: 100
 
-- name: The payment counts in household benefits and government spending in England and Wales
+- name: The payment counts in household benefits and government spending in each country that pays it
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -191,6 +227,9 @@
       welsh_adult:
         age: 40
         employment_income: 100_000
+      scottish_adult:
+        age: 40
+        employment_income: 100_000
     households:
       english_household:
         members: [english_adult]
@@ -200,7 +239,11 @@
         members: [welsh_adult]
         region: WALES
         council_tax_band: C
+      scottish_household:
+        members: [scottish_adult]
+        region: SCOTLAND
+        council_tax_band: C
   output:
-    household_energy_payment: [100, 100]
-    household_benefits: [100, 100]
-    gov_spending: [100, 100]
+    household_energy_payment: [100, 100, 100]
+    household_benefits: [100, 100, 100]
+    gov_spending: [100, 100, 100]
