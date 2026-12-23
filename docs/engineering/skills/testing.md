@@ -113,6 +113,13 @@ exactly one shard and passed. The exceptions are outcomes accepted in
   names its issue. Keep entries narrow, and remove them when they are no
   longer needed; the check warns about entries that matched nothing.
 
+The shards install the policyengine-core version in `uv.lock`. policyengine-uk
+can qualify several core versions (`QUALIFIED_CORE_VERSIONS` in
+`policyengine_uk/utils/stored_draws.py`), and one `Test / Core <version>` job
+runs the test files listed in `.github/core_qualification.py` on each of the
+others. `Test / Result` requires those jobs too. To add or drop a version, see
+`policyengine_uk/tests/code_health/test_core_version_gate.py`.
+
 To reproduce CI's check locally on the whole suite, run `make test-ci`.
 
 - To rerun what one CI shard ran, pass the same `--shard K/N` locally.
