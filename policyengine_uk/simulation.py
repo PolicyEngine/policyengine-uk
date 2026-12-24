@@ -2746,10 +2746,12 @@ class Simulation(CoreSimulation):
             value = value_without_input(self, variable, holder, period)
         finally:
             filling.discard((variable_name, period))
-        if value is None:
-            return None
-        if stored is not None:
-            value = fill_rows(missing, value, stored)
+        if stored is None:
+            if value is None:
+                return None
+        else:
+            # Without a value to fill in, the default stored there stands.
+            value = stored if value is None else fill_rows(missing, value, stored)
         # The holder keeps the input as entered, so only the fast cache holds
         # this. What reads it is stored after it, and it can depend on any
         # input, so a later input drops both.
