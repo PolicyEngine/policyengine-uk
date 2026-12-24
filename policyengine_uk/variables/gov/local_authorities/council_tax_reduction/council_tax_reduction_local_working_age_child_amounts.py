@@ -24,18 +24,19 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "still pays it to new applicants. "
         "Kingston upon Thames leaves out the weekly amount for a third or "
         "later child born after 1 April 2017, and names no exceptions. Newham "
-        "left it out from 2017-18 to 2025-26 for a third or later child born "
-        "on or after 6 April 2017, unless a Child Tax Credit exception "
-        "applied. Its para 26(1)(bb) also kept the amount for a child in a "
-        "family with not more than one other. From 28 November 2018 one of "
-        "the exceptions it takes (Child Tax Credit Regulations 2002, reg "
-        "9(1)(b)) covers every first and second child, so their amounts stay "
-        "in a larger family. Before that date the exception was narrower, and "
-        "the model assumes the same result for 2017-18 and 2018-19. "
+        "left it out from 2017-18 to 2025-26 for a child born on or after 6 "
+        "April 2017, unless (para 26(1)(bb)) the family had not more than one "
+        "other child or young person, or a Child Tax Credit exception "
+        "applied. From 28 November 2018 the exceptions (Child Tax Credit "
+        "Regulations 2002, reg 9(1)) cover every first and second child in "
+        "that credit's order, and a later child in some cases. Before that "
+        "date the exception for a first or second child was narrower, and the "
+        "model assumes the same result for 2017-18 and 2018-19. "
         "Neither limit removes a premium. Merton and Westminster set "
         "no limit. "
-        "The limits count only children in the applicant's family for Council "
-        "Tax Reduction, oldest first, so a child placed for adoption takes no "
+        "Kingston upon Thames's order, oldest first, and Newham's family size "
+        "count only children and young persons in the applicant's family for "
+        "Council Tax Reduction, so there a child placed for adoption takes no "
         "place. Newham's exceptions are Child Tax Credit's own, which count "
         "the children in that credit's family. "
         "It does not model the protection each council gave existing "
@@ -80,16 +81,30 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
 
         child = person("is_child_or_young_person_for_council_tax_reduction", period)
         born = birth_day(person, period)
-        # Of children born on the same day, one with a Child Tax Credit exception
-        # of its own comes last, as in ctc_child_limit_position.
-        order = born + 0.5 * person("is_CTC_child_limit_own_exception", period)
-        position = person.get_rank(benunit, order, condition=child) + 1
+        # Kingston upon Thames, para 26(1)(b)(i): the third and later children.
+        position = person.get_rank(benunit, born, condition=child) + 1
+        counted_in_kingston = (position <= kingston.child_limit) | (
+            born < kingston.child_limit_born_from
+        )
 
-        # In Newham the first and second child keep their amounts in a family of
-        # three or more by the exception in reg 9(1)(b) of the Child Tax Credit
-        # Regulations, which para 26(1)(bb)(ii) of its scheme takes in.
-        def within_limit(p):
-            return (position <= p.child_limit) | (born < p.child_limit_born_from)
+        # Newham, para 26(1)(bb)(i): the family contains not more than one other
+        # child or young person.
+        small_family = benunit.project(benunit.sum(child)) <= newham.child_limit
+        # Newham, para 26(1)(bb)(ii): a Child Tax Credit exception. That credit's
+        # family can differ from this one, so its own order decides who is a first
+        # or second child (reg 9(1)(b) of the Child Tax Credit Regulations).
+        # is_CTC_child_limit_exception covers the children after them (reg 9(1)(a)).
+        # Both read that credit's child limit, so a reform of it moves this limb too.
+        ctc_child_limit = parameters(
+            period
+        ).gov.dwp.tax_credits.child_tax_credit.limit.child_count
+        ctc_position = person("ctc_child_limit_position", period)
+        ctc_exception = ((ctc_position > 0) & (ctc_position <= ctc_child_limit)) | (
+            person("is_CTC_child_limit_exception", period)
+        )
+        counted_in_newham = (
+            (born < newham.child_limit_born_from) | small_family | ctc_exception
+        )
 
         disabled, _ = child_disability_premium_benefit_conditions(person, period)
         # Newham's Sch 3 para 13(d) adds a young person, but not a child,
@@ -131,12 +146,11 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             [
                 weekly_amount(merton, True, disabled, enhanced),
                 weekly_amount(
-                    kingston, within_limit(kingston), disabled, kingston_enhanced
+                    kingston, counted_in_kingston, disabled, kingston_enhanced
                 ),
                 weekly_amount(
                     newham,
-                    within_limit(newham)
-                    | person("is_CTC_child_limit_exception", period),
+                    counted_in_newham,
                     newham_disabled,
                     enhanced,
                 ),
