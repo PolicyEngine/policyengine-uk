@@ -201,3 +201,116 @@
     carer_support_payment: [0, 4_495.40]
     uc_carer_element: 5_024.16
     universal_credit: 8_532.40
+
+- name: The education input changes nothing for a reported award that earnings end
+  # £11,000 a year is £211.54 a week, over the limit of £204, so the younger
+  # partner of each couple has no entitlement with or without the bar, and the
+  # couple have one carer element. 10,608.52 is 52 x 204.01, the first excluded
+  # penny. Pairs differ only in the input. Each elder partner is on a part-time
+  # course, so the couple exception in reg 13(2)(e) does not apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      barred_19: &over_limit_barred
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        employment_income: 11_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder_1: &elder
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+      not_barred_19:
+        <<: *over_limit_barred
+        is_barred_from_carer_support_payment_by_education: false
+      elder_2: *elder
+      barred_20:
+        <<: *over_limit_barred
+        age: 20
+      elder_3: *elder
+      not_barred_20:
+        <<: *over_limit_barred
+        age: 20
+        is_barred_from_carer_support_payment_by_education: false
+      elder_4: *elder
+      barred_first_penny_over:
+        <<: *over_limit_barred
+        employment_income: 10_608.52
+      elder_5: *elder
+    benunits:
+      couple_1: {members: [barred_19, elder_1]}
+      couple_2: {members: [not_barred_19, elder_2]}
+      couple_3: {members: [barred_20, elder_3]}
+      couple_4: {members: [not_barred_20, elder_4]}
+      couple_5: {members: [barred_first_penny_over, elder_5]}
+    households:
+      home_1: {members: [barred_19, elder_1], region: SCOTLAND}
+      home_2: {members: [not_barred_19, elder_2], region: SCOTLAND}
+      home_3: {members: [barred_20, elder_3], region: SCOTLAND}
+      home_4: {members: [not_barred_20, elder_4], region: SCOTLAND}
+      home_5: {members: [barred_first_penny_over, elder_5], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true, true, true, true]
+    carer_support_payment: [0, 4_495.40, 0, 4_495.40, 0, 4_495.40, 0, 4_495.40, 0, 4_495.40]
+    uc_carer_element: [2_512.08, 2_512.08, 2_512.08, 2_512.08, 2_512.08]
+
+- name: At the earnings limit only education ends the award, so it still counts
+  # 52 x 204 = 10,608 is within the limit. The elder partner is on a part-time
+  # course, so the couple exception in reg 13(2)(e) does not apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        employment_income: 10_608
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [0, 4_495.40]
+    uc_carer_element: 5_024.16
+
+- name: At 20 both awards stand whatever the education input says
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 20
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [4_495.40, 4_495.40]
+    uc_carer_element: 5_024.16
