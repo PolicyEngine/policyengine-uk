@@ -1,5 +1,15 @@
 description: Annual Exempt Amount for individuals. This parameter is under active development and reforms including it should not be cited.
 values:
+  2015-01-01:
+    value: 11_100
+    reference:
+      - title: Finance Act 2014 s. 9
+        href: https://www.legislation.gov.uk/ukpga/2014/26/section/9
+  2017-01-01:
+    value: 11_300
+    reference:
+      - title: The Capital Gains Tax (Annual Exempt Amount) Order 2017
+        href: https://www.legislation.gov.uk/uksi/2017/377/made
   2018-01-01:
     value: 11_700
     reference:
