@@ -8,6 +8,7 @@ from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
+    trust_payment_tax,
 )
 
 # Rebuild dependent bases on both sides of a comparison, even if supplied.
@@ -92,6 +93,13 @@ def _capital_tax(person, period):
     return legacy_means_test_tax_split(person, period)["capital_after_reductions"]
 
 
+def _tax_on_counted_income(person, period):
+    """The tests disregard payments from discretionary trusts and their tax."""
+    return person("legacy_means_test_income_tax", period) - trust_payment_tax(
+        person, period
+    )
+
+
 def part_2_legacy_income_tax(
     benunit, period, parameters, members, counted, pension, miscellaneous
 ):
@@ -116,7 +124,7 @@ def part_2_legacy_income_tax(
         "miscellaneous_income": miscellaneous * members,
     }
     removed = tax_on_disregarded_income(
-        person, period, inputs, excluded, deductible, "legacy_means_test_income_tax"
+        person, period, inputs, excluded, deductible, _tax_on_counted_income
     )
     total -= max_(0, benunit.sum(removed * members))
 

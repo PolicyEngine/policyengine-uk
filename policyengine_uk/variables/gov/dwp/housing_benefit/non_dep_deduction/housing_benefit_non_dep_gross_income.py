@@ -59,7 +59,7 @@ class housing_benefit_non_dep_gross_income(Variable):
                 "dividend_income",
                 "individual_savings_account_dividend_income",
                 "miscellaneous_income_before_trading_allowance",
-                "discretionary_trust_payments",
+                "discretionary_trust_payments_received",
                 "maternity_allowance",
                 "iidb",
                 "sda",
