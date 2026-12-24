@@ -21,7 +21,7 @@ ORIGINAL = [
     "widowed_parents_allowance",
     "uc_student_income",
     "uc_unearned_miscellaneous_income",
-    "discretionary_trust_payments",
+    "discretionary_trust_payments_received",
 ]
 
 

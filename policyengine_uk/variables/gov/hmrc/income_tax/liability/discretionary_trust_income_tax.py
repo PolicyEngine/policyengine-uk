@@ -11,7 +11,8 @@ class discretionary_trust_income_tax(Variable):
         "discretionary_trust_income, taken as the top slice of the person's "
         "non-savings income other than property income. The means tests that "
         "disregard the payments leave this tax out of the tax they take off "
-        "other income. The tax lost with any Personal Allowance the income "
+        "other income, with any tax the payments cause on rent from letting "
+        "part of the home (legacy_means_test_tax_split). The tax lost with any Personal Allowance the income "
         "tapers away stays with the other income."
     )
     definition_period = YEAR
