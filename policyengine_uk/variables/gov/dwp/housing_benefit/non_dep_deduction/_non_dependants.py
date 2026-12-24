@@ -89,6 +89,32 @@ def is_on_legacy_income_related_benefit(person, period):
     )
 
 
+def in_renters_own_family(person, period):
+    """Whether the person is the claimant or partner of a family liable for the
+    household's rent, or that family's own child: anyone under 18 or a
+    qualifying young person. None of them is that family's non-dependant."""
+    liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
+    own_family = (
+        person("is_claimant_or_partner", period)
+        | (person("age", period) < 18)
+        | person("is_child_or_qualifying_young_person_for_child_benefit", period)
+        | person("is_qualifying_young_person_for_universal_credit", period)
+    )
+    return liable_family & own_family
+
+
+def is_long_term_patient(person, period):
+    """Whether someone listed in the household has been a hospital patient for
+    more than 52 weeks (is_hospital_patient_for_over_52_weeks). The input is
+    for non-dependants, so it does nothing for the renter's own family: their
+    own absence rules (HB Regs 2006 reg 7(16)-(17); UC Regs 2013 regs 4(7) and
+    Sch 4 para 11(2)-(3)) are not modelled."""
+    patient = person("is_hospital_patient_for_over_52_weeks", period)
+    if not patient.any():
+        return patient
+    return patient & ~in_renters_own_family(person, period)
+
+
 def lives_elsewhere(person, period):
     """Whether someone listed in the household has their home somewhere else.
     A patient for more than 52 weeks is "not residing with" the claimant (HB
@@ -96,10 +122,12 @@ def lives_elsewhere(person, period):
     stay there while their "normal home is elsewhere" (reg 74(7)(a); para
     8(7)(a)). Neither normally lives in the accommodation (UC Regs 2013 Sch 4
     paras 9(2) and 11(6)). No deduction is due for them, and they need no
-    bedroom."""
-    return person("is_hospital_patient_for_over_52_weeks", period) | person(
-        "has_normal_home_elsewhere", period
-    )
+    bedroom. has_normal_home_elsewhere, like the patient input, does nothing
+    for the renter's own family."""
+    visitor = person("has_normal_home_elsewhere", period)
+    if visitor.any():
+        visitor = visitor & ~in_renters_own_family(person, period)
+    return is_long_term_patient(person, period) | visitor
 
 
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):
