@@ -7,11 +7,11 @@ class dependants_grants_partner_income(Variable):
     label = "Partner's income for the grants for dependants"
     documentation = (
         "The residual income of the person's partner, as Student Finance "
-        "England counts it for Childcare Grant and the household "
-        "contribution. A partner counts if the couple are married or in a "
-        "civil partnership, or if the student is 25 or over. The income of a "
-        "partner who is also a student counts in full. The law takes £1,130 "
-        "off it if that partner holds a statutory award."
+        "England counts it for Childcare Grant. A partner counts if the "
+        "couple are married or in a civil partnership, or if the student is "
+        "25 or over. The income of a partner who is also a student counts in "
+        "full. The law takes £1,130 off it if that partner holds a statutory "
+        "award."
     )
     definition_period = YEAR
     unit = GBP

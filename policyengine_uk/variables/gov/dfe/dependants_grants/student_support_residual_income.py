@@ -8,8 +8,9 @@ class student_support_residual_income(Variable):
     documentation = (
         "Taxable income less relieved pension contributions, as Student "
         "Finance England counts it for a student's partner. The law uses the "
-        "tax year two before the academic year (or the year before, if income "
-        "has fallen by 15% or more). The model uses the model year's income. "
+        "tax year two before the academic year. If income has since fallen by "
+        "15% or more, the student can ask for the current year's to be used. "
+        "The model uses the model year's income. "
         "Termination payments below the tax-free limit are not included."
     )
     definition_period = YEAR

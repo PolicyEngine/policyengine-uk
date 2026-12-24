@@ -115,7 +115,7 @@
     childcare_grant: [2_914.48, 0, 0, 0]
 
 - name: Case 6, a lone parent's own income does not reduce the grant.
-  # 85% of 10,000 = 8,500. The dividends are below the contribution threshold.
+  # 85% of 10,000 = 8,500.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -134,7 +134,6 @@
         members: [student, child]
         country: ENGLAND
   output:
-    dependants_grants_contribution: [0, 0]
     childcare_grant: [8_500, 0]
 
 - name: Case 7, child maintenance paid to the student counts as the child's income.
@@ -175,3 +174,138 @@
     households: *couple_household
   output:
     childcare_grant: [13_914.48, 0, 0, 0]
+
+- name: Case 9, a child's profit counts even where the trading allowance covers it.
+  # Reg 42(2): income from all sources. 9,700 + 900 = 10,600.
+  # 10,380.24 - (10,600 - 9,727) = 9,507.24, below 85% of 15,000 (12,750).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        maintenance_income: 9_700
+      child:
+        age: 13
+        childcare_expenses: 15_000
+        self_employment_income: 900
+        self_employment_gross_receipts: 900
+    benunits: *lone_parent_benunit
+    households: *lone_parent_household
+  output:
+    childcare_grant_estimated_dependants_income: [10_600, 0]
+    childcare_grant: [9_507.24, 0]
+
+- name: Case 10, the income of another adult dependant counts.
+  # 9,000 + 3,000 = 12,000. 10,380.24 - (12,000 - 9,727) = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        maintenance_income: 9_000
+        adult_dependants_grant_has_other_adult_dependant: true
+        adult_dependants_grant_other_adult_income: 3_000
+      child:
+        age: 4
+        childcare_expenses: 15_000
+    benunits: *lone_parent_benunit
+    households: *lone_parent_household
+  output:
+    childcare_grant: [8_107.24, 0]
+
+- name: Case 11, a figure entered for one family leaves the estimate for others.
+  # Entered 11,000: 10,380.24 - (11,000 - 9,727) = 9,107.24. An entered zero:
+  # 10,380.24. Estimated from a spouse's 12,000: 10,380.24 - 2,273 = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student_estimated: *student
+      partner_estimated:
+        <<: *partner
+        employment_income: 12_000
+      child_estimated: &costly_child
+        age: 4
+        childcare_expenses: 15_000
+      student_entered:
+        <<: *student
+        childcare_grant_household_income: 11_000
+      partner_entered: *partner
+      child_entered: *costly_child
+      student_zero:
+        <<: *student
+        childcare_grant_household_income: 0
+      partner_zero: *partner
+      child_zero: *costly_child
+    benunits:
+      estimated:
+        members: [student_estimated, partner_estimated, child_estimated]
+      entered:
+        members: [student_entered, partner_entered, child_entered]
+      zero:
+        members: [student_zero, partner_zero, child_zero]
+    households:
+      home_estimated:
+        members: [student_estimated, partner_estimated, child_estimated]
+        country: ENGLAND
+      home_entered:
+        members: [student_entered, partner_entered, child_entered]
+        country: ENGLAND
+      home_zero:
+        members: [student_zero, partner_zero, child_zero]
+        country: ENGLAND
+  output:
+    childcare_grant: [8_107.24, 0, 0, 9_107.24, 0, 0, 10_380.24, 0, 0]
+
+- name: Case 12, a child too old for childcare leaves the one-child maximum and limits.
+  # Student Finance England sets both by the number of children who need
+  # childcare (Grants for Dependants 2026/27, pages 45, 50 and 51).
+  # 10,380.24 - (15,000 - 9,727) = 5,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      partner:
+        <<: *partner
+        employment_income: 15_000
+      child_1:
+        age: 13
+        childcare_expenses: 10_000
+      child_2:
+        age: 16
+    benunits: *couple_benunit
+    households: *couple_household
+  output:
+    childcare_grant: [5_107.24, 0, 0, 0]
+
+- name: Case 13, a child's wages and tax-free savings count, and incapacity benefits and sick pay do not.
+  # 10,000 of wages, 500 of ISA interest. 10,500 is below every tax threshold.
+  # 10,380.24 - (10,500 - 9,727) = 9,607.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      child_1:
+        age: 4
+        childcare_expenses: 15_000
+      child_2:
+        age: 17
+        current_education: UPPER_SECONDARY
+        employment_income: 10_000
+        tax_free_savings_income: 500
+        esa_contrib_reported: 1_000
+        statutory_sick_pay: 300
+    benunits:
+      family:
+        members: [student, child_1, child_2]
+    households:
+      home:
+        members: [student, child_1, child_2]
+        country: ENGLAND
+  output:
+    childcare_grant_estimated_dependants_income: [10_500, 10_500, 0]
+    childcare_grant: [9_607.24, 0, 0]
