@@ -231,9 +231,10 @@
     hbai_benefits: 2_400
     household_gross_income: 3_120
     household_net_income: 3_120
-    # HBAI income sums the raw cash receipt.
-    hbai_household_net_income_before_reset_to_zero: 2_400
-    hbai_household_net_income: 2_400
+    # The household receives the uprated amount, so HBAI income counts it too:
+    # 2,400 + 240 + 480.
+    hbai_household_net_income_before_reset_to_zero: 3_120
+    hbai_household_net_income: 3_120
     # Government pays what the household receives, uprating included:
     # 2,400 + 240 + 480.
     gov_spending: 3_120

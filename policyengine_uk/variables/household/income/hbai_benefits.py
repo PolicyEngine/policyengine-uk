@@ -58,4 +58,8 @@ class hbai_benefits(Variable):
         "carer_support_payment",
         "scottish_carer_supplement",
         "armed_forces_independence_payment",
+        "scottish_child_payment",
+        # Zero unless a reform sets their amounts.
+        "basic_income",
+        "disability_basic_income",
     ]

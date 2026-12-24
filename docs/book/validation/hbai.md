@@ -28,7 +28,7 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | Income from occupational and private pensions |`private_pension_income` (includes occupational pension income)|
 | Investment income |`dividend_income`, `savings_interest_income`, `other_investment_income`, `property_income_after_finance_costs`|
 | Maintenance payments |`maintenance_income`, `spousal_maintenance_income`|
-| Income from educational grants and scholarships (including, for students, student loans and parental contributions) |`student_payments`|
+| Income from educational grants and scholarships (including, for students, student loans and parental contributions) |`parents_learning_allowance`, `adult_dependants_grant`, `travel_grant`, `bursary_fund_16_to_19`, `education_maintenance_allowance`. The survey counts grants paid direct to the student, so `childcare_grant` (paid to the childcare provider) and `disabled_students_allowance` (mostly paid to suppliers) are not in the total. The grants and loans that the survey reports (`student_payments`, `student_loans`) are not in it either |
 | The cash value of certain forms of income in kind (free school meals, free school breakfast, free school milk, free school fruit and vegetables, Healthy Start vouchers and free TV licences for those aged 75 and over who receive Pension Credit) |`free_school_meals`, `free_school_fruit_veg`, `free_school_milk`, `healthy_start_vouchers`, `free_tv_licence_value`|
 | **Subtractions** | |
 | Income tax payments |`income_tax`|
@@ -44,6 +44,10 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | Mortgage interest payments | `mortgage_interest_repayment`|
 | Structural insurance premiums (for owner occupiers) | `structural_insurance_payments` |
 | Ground rent and service charges |`housing_service_charges`|
+
+## Reform payments
+
+A basic income (`basic_income`, `disability_basic_income`) counts as state support, so a reform that pays one raises HBAI income. The benefit uprating reform (`gov.contrib.benefit_uprating`) raises HBAI income by the rate times each benefit it covers, as it does `household_benefits`. `hbai_benefits` is the sum before that uprating, and it includes `childcare_grant` and `disabled_students_allowance`, which HBAI income leaves out.
 
 ## Property income
 

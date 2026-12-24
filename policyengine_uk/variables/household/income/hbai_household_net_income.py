@@ -99,6 +99,22 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
+    # HBAI counts "income from educational grants and scholarships", and the
+    # FRS adds up the grants a student receives directly (its derived
+    # variable TOTGRANT). These four are paid to the student. The Childcare
+    # Grant and most of Disabled Students' Allowance go to providers and
+    # suppliers instead, so both stay out.
+    # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
+    # https://doc.ukdataservice.ac.uk/doc/6523/mrdoc/pdf/frs_2008_09_derived_variables.pdf#page=413
+    # https://doc.ukdataservice.ac.uk/doc/9563/mrdoc/pdf/9563_frs_2024-25_question_instructions_final.pdf#page=154
+    "parents_learning_allowance",
+    "adult_dependants_grant",
+    "travel_grant",
+    "bursary_fund_16_to_19",
+    # A basic income is a benefit, and HBAI counts all benefits. Both are
+    # zero unless a reform sets their amounts.
+    "basic_income",
+    "disability_basic_income",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [

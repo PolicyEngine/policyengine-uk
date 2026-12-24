@@ -1,0 +1,256 @@
+# HBAI income counts all state support and "income from educational grants and
+# scholarships", so a benefit or grant paid to the household raises
+# hbai_household_net_income by the amount paid:
+# https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
+#
+# 2025-26 weekly rates: Personal Independence Payment standard daily living
+# component £73.90, full new State Pension £230.25:
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: 2025 an employee has no basic income under current law
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 10_000
+    benunits:
+      unit:
+        members: [worker]
+        would_claim_uc: false
+    households:
+      household:
+        members: [worker]
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    basic_income: 0
+    # Pay below the £12,570 allowance: no income tax or National Insurance.
+    hbai_household_net_income: 10_000
+
+- name: 2025 a flat basic income raises HBAI income by the amount paid
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.amount.flat: 100
+    people:
+      worker:
+        age: 40
+        employment_income: 10_000
+    benunits:
+      unit:
+        members: [worker]
+        would_claim_uc: false
+    households:
+      household:
+        members: [worker]
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    # 100 x 52.
+    basic_income: 5_200
+    household_benefits: 5_200
+    hbai_benefits: 5_200
+    # 10,000 + 5,200. Before 10,000.
+    hbai_household_net_income: 15_200
+
+- name: 2025 a disability basic income raises HBAI income by the amount paid
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.disability_basic_income.amount: 100
+    people:
+      claimant:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      unit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    # 73.90 x 52.
+    pip: 3_842.80
+    disability_basic_income: 5_200
+    hbai_benefits: 9_042.80
+    # 3,842.80 + 5,200. Before 3,842.80.
+    hbai_household_net_income: 9_042.80
+
+- name: 2025 both uprating rates reach HBAI income and leave out what they do not cover
+  # A pensioner living alone on the full new State Pension, which is above
+  # Pension Credit's £227.10 guarantee, with the £200 Winter Fuel Payment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.benefit_uprating.all: 0.05
+    gov.contrib.benefit_uprating.non_sp: 0.1
+    gov.contrib.ubi_center.basic_income.amount.flat: 100
+    people:
+      pensioner:
+        age: 70
+        state_pension_reported: 11_973
+    benunits:
+      unit:
+        members: [pensioner]
+        pension_credit: 0
+    households:
+      household:
+        members: [pensioner]
+        country: ENGLAND
+        council_tax: 0
+        tv_licence: 0
+        household_energy_payment: 0
+  output:
+    winter_fuel_allowance: 200
+    basic_income: 5_200
+    # The State Pension takes the 5% only, the Winter Fuel Payment 5% and 10%,
+    # and the basic income neither:
+    # 11,973 x 1.05 + 200 x 1.15 + 5,200. Before 12,173.
+    hbai_household_net_income: 18_001.65
+    household_benefits: 18_001.65
+
+- name: 2025 uprating does not bring back Council Tax Reduction when council tax is abolished
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.abolish_council_tax: true
+    gov.contrib.benefit_uprating.all: 0.1
+    people:
+      claimant:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      unit:
+        members: [claimant]
+        would_claim_uc: false
+        council_tax_benefit: 300
+    households:
+      household:
+        members: [claimant]
+        council_tax: 1_500
+        household_energy_payment: 0
+  output:
+    # 3,842.80 x 1.1, with nothing for the £300 reduction or the £1,500 bill.
+    hbai_household_net_income: 4_227.08
+
+- name: 2025 grants paid to the student count in HBAI income, and those paid to others do not
+  # Each grant is entered directly, in a household of its own, at or below the
+  # 2025-26 maximum. The survey counts grants "received directly". The
+  # Childcare Grant pays the childcare provider and most of Disabled Students'
+  # Allowance goes to suppliers:
+  # https://doc.ukdataservice.ac.uk/doc/6523/mrdoc/pdf/frs_2008_09_derived_variables.pdf#page=413
+  # https://www.gov.uk/childcare-grant/what-youll-get
+  # https://www.gov.uk/disabled-students-allowance-dsa/what-youll-get
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      childcare_grant_student:
+        age: 30
+        childcare_grant: 4_250
+      child_1:
+        age: 3
+      parent_student:
+        age: 30
+        parents_learning_allowance: 2_024
+      child_2:
+        age: 3
+      student_with_partner:
+        age: 30
+        adult_dependants_grant: 3_545
+      partner:
+        age: 30
+      student_on_placement:
+        age: 22
+        travel_grant: 400
+      disabled_student:
+        age: 22
+        disabled_students_allowance: 1_800
+      care_leaver_in_sixth_form:
+        age: 18
+        bursary_fund_16_to_19: 1_200
+    benunits:
+      unit_1:
+        members: [childcare_grant_student, child_1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+      unit_2:
+        members: [parent_student, child_2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+      unit_3:
+        members: [student_with_partner, partner]
+        would_claim_uc: false
+      unit_4:
+        members: [student_on_placement]
+        would_claim_uc: false
+      unit_5:
+        members: [disabled_student]
+        would_claim_uc: false
+      unit_6:
+        members: [care_leaver_in_sixth_form]
+        would_claim_uc: false
+    households:
+      household_1:
+        members: [childcare_grant_student, child_1]
+        council_tax: 0
+        household_energy_payment: 0
+      household_2:
+        members: [parent_student, child_2]
+        council_tax: 0
+        household_energy_payment: 0
+      household_3:
+        members: [student_with_partner, partner]
+        council_tax: 0
+        household_energy_payment: 0
+      household_4:
+        members: [student_on_placement]
+        council_tax: 0
+        household_energy_payment: 0
+      household_5:
+        members: [disabled_student]
+        council_tax: 0
+        household_energy_payment: 0
+      household_6:
+        members: [care_leaver_in_sixth_form]
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    # The two single parents also get Child Benefit, 26.05 x 52 = 1,354.60.
+    child_benefit: [1_354.60, 1_354.60, 0, 0, 0, 0]
+    # 1,354.60 + 4,250 and 1,354.60 + 2,024, then each grant alone.
+    hbai_benefits: [5_604.60, 3_378.60, 3_545, 400, 1_800, 1_200]
+    # Without the Childcare Grant and Disabled Students' Allowance. Before,
+    # Child Benefit alone for the first two and 0 for the rest.
+    hbai_household_net_income: [1_354.60, 3_378.60, 3_545, 400, 0, 1_200]
+
+- name: 2026 the Scottish Child Payment counts in hbai_benefits
+  # The household of gov_spending.yaml's first case.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+    benunits:
+      benunit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    # 28.20 x 52.
+    scottish_child_payment: [0, 1_466.40]
+    # Universal Credit 8,746.08 + Child Benefit 1,406.60 + 1,466.40. Before
+    # 10,152.68. The £62 Winter Heating Payment is miscellaneous income.
+    hbai_benefits: 11_619.08
