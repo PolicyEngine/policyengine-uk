@@ -82,7 +82,7 @@
     housing_benefit_non_dep_deductions: [6_232.20, 0]
     housing_benefit: [3_647.80, 0]
 
-- name: Northern Ireland exempts the son in 2017-18, after the rule began
+- name: Northern Ireland exempts the son in 2017-18, the first full year of the rule
   period: 2017
   absolute_error_margin: 0.01
   input: &belfast
@@ -113,7 +113,9 @@
     housing_benefit_non_dep_deduction_exempt: [false, true]
     household_benefits_individual_non_dep_deduction: [0, 0]
 
-- name: Northern Ireland has no exemption in 2016-17, before the rule began
+- name: Northern Ireland has no exemption in 2016-17, when the rule covers only the last weeks
+  # The rule began on 20 February 2017, and the model takes one value for the
+  # whole year.
   # 360 a week is in the 2016-17 band from 338: 86.10 * 52 = 4,477.20.
   period: 2016
   absolute_error_margin: 0.01
@@ -238,3 +240,46 @@
   output:
     council_tax_reduction_non_dep_deduction_exempt: [false, false]
     council_tax_reduction_non_dep_deductions: [873.60, 0]
+
+- name: A partner who stays at home is still charged for
+  # The son is away and exempt. His partner earns 300 a week. A couple's band
+  # goes by their joint income (reg 74(4); pension-age reg 55(4)), 840 a week,
+  # so the deduction for the partner is the highest: 131.45 * 52 = 6,835.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 22
+        is_claimant_or_partner: true
+        employment_income: 28_080
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        is_away_on_armed_forces_operations: true
+      partner:
+        age: 22
+        is_claimant_or_partner: true
+        employment_income: 15_600
+        weekly_hours: 30
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      son_unit:
+        <<: *son_unit
+        members: [son, partner]
+        is_couple: true
+    households:
+      home:
+        members: [claimant, son, partner]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 9_880
+  output:
+    housing_benefit_non_dep_deduction_exempt: [false, true, false]
+    housing_benefit_non_dep_deductions: [6_835.40, 0]
