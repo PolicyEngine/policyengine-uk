@@ -58,6 +58,23 @@
     council_tax_reduction_local_working_age_child_amounts: [4_569.76, 4_569.76]
     council_tax_reduction_working_age_earnings_disregard: [520, 1_409.20]
 
+- name: A disabled worker in Merton keeps the 17.10 without a protected premium
+  # Sch 7 para 18(2)(b)(iv) and Sch 3 para 10. The disability premium brings
+  # the 20 of Sch 7 para 4: 52 x (20 + 17.10) = 1,929.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 38, employment_income: 11_000, weekly_hours: 16, pip_dl_category: STANDARD, is_disabled_for_benefits: true}
+      partner: {age: 39}
+      child: {age: 12}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_929.20
+
 - name: A protected claim loses the premium when no child is left in the family
   # Merton Sch 3 para 4A(2)(a). Sch 7 para 8 leaves 520.
   period: 2026
