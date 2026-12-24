@@ -6,6 +6,9 @@ suitable schools and targeted free school meals: eligible under Education Act
 1996 Schedule 35B paragraph 11.
 """
 
+from datetime import date
+from functools import lru_cache
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -137,20 +140,257 @@ def test_another_inputs_saved_position_off_the_list_is_refused():
 )
 def test_a_position_too_large_for_storage_is_invalid(field):
     # In 16 bits these would become positions 0, 1 and 0.
+    simulation = _children(*[FACTS] * 4)
+    assert _status(simulation, 2026) == [YES] * 4
+    simulation.set_input(PREFIX + field, 2026, np.array([65_536, 65_537, -65_536, 0]))
+    assert _status(simulation, 2026) == [INVALID] * 3 + [YES]
+
+
+def _children(*children):
     people = {
-        f"child_{i}": {PREFIX + k: {2026: _text(v)} for k, v in FACTS.items()}
-        for i in range(4)
+        f"child_{i}": {PREFIX + k: {2026: _text(v)} for k, v in facts.items()}
+        for i, facts in enumerate(children)
     }
-    simulation = Simulation(
+    return Simulation(
         situation={
             "people": people,
             "benunits": {"benunit": {"members": list(people)}},
             "households": {"household": {"members": list(people)}},
         }
     )
-    assert _status(simulation, 2026) == [YES] * 4
-    simulation.set_input(PREFIX + field, 2026, np.array([65_536, 65_537, -65_536, 0]))
-    assert _status(simulation, 2026) == [INVALID] * 3 + [YES]
+
+
+def _child():
+    return _children(FACTS)
+
+
+CHOICES = [name for name, value in FACTS.items() if isinstance(value, str)]
+BAD_CHOICES = [0.5, -0.5, 1.9, True, False, float("nan"), "0", "yes", "YES "]
+
+
+def test_a_choice_that_is_not_on_the_list_is_refused_when_set():
+    simulation = _child()
+    for field in CHOICES:
+        for value in [
+            *BAD_CHOICES,
+            float("inf"),
+            None,
+            [0],
+            pd.Timestamp("2026-06-15"),
+        ]:
+            as_object = np.empty(1, dtype=object)
+            as_object[0] = value
+            for values in ([value], np.array([value]), as_object):
+                with pytest.raises((ValueError, TypeError)):
+                    simulation.set_input(PREFIX + field, 2026, values)
+        # Positions given as decimals are refused, even a whole one.
+        with pytest.raises(ValueError):
+            simulation.set_input(PREFIX + field, 2026, np.array([0.0]))
+    # What was there before stays.
+    assert _status(simulation, 2026) == [YES]
+
+
+ROUTES = ["set", "frame", "dataset", "saved"]
+
+
+@lru_cache
+def _frame():
+    return Microsimulation(dataset=_dataset(2026, **FACTS)).to_input_dataframe()
+
+
+def _given(route, tmp_path, **facts):
+    """The child of FACTS with some facts changed by one of the ways in."""
+    if route == "set":
+        simulation = _child()
+        for field, value in facts.items():
+            simulation.set_input(PREFIX + field, 2026, [value])
+        return simulation
+    if route == "frame":
+        frame = _frame().copy()
+        for field, value in facts.items():
+            frame[f"{PREFIX}{field}__2026"] = [value]
+        return Simulation(dataset=frame)
+    dataset = _dataset(2026, **FACTS | facts)
+    if route == "saved":
+        dataset.save(tmp_path / "saved.h5")
+        dataset = UKSingleYearDataset(tmp_path / "saved.h5")
+    return Microsimulation(dataset=dataset)
+
+
+@pytest.mark.parametrize("route", ROUTES[1:])
+@pytest.mark.parametrize(
+    "field, value",
+    [("financial_basis", value) for value in BAD_CHOICES]
+    + [(field, 0.5) for field in CHOICES if field != "financial_basis"],
+)
+def test_a_choice_that_is_not_on_the_list_is_refused_when_loaded(
+    tmp_path, route, field, value
+):
+    with pytest.raises(ValueError):
+        _given(route, tmp_path, **{field: value})
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_the_facts_are_kept_on_every_way_in(tmp_path, route):
+    assert _status(_given(route, tmp_path), 2026) == [YES]
+
+
+def test_a_value_from_another_list_is_refused():
+    # Position 0 is a yes on one list and targeted free school meals on another.
+    simulation = _child()
+    variables = simulation.tax_benefit_system.variables
+    school = variables[PREFIX + "qualifying_school"].possible_values
+    basis = PREFIX + "financial_basis"
+    own = variables[basis].possible_values
+    values = [school.YES, own.UNKNOWN]
+    for given in (np.array(values[:1]), school.encode(np.array(["YES"]))):
+        with pytest.raises(ValueError, match="must belong to SchoolTravelFinancial"):
+            simulation.set_input(basis, 2026, given)
+    for mixed in (values[::-1], [own.UNKNOWN, "UNKNOWN"], ["UNKNOWN", own.UNKNOWN]):
+        with pytest.raises(ValueError, match="must belong to SchoolTravelFinancial"):
+            own.encode(np.array(mixed, dtype=object))
+    assert _status(simulation, 2026) == [YES]
+    simulation.set_input(basis, 2026, np.array(values[1:]))
+    assert _status(simulation, 2026) == ["MISSING_FACTS"]
+
+
+def test_true_beside_a_position_is_refused():
+    # numpy makes the list [True, 0] into [1, 0].
+    people = _children(FACTS, FACTS)
+    for field in CHOICES:
+        for values in ([True, 0], (0, False), [np.True_, 1]):
+            with pytest.raises(ValueError, match=f"{field} takes a name or a position"):
+                people.set_input(PREFIX + field, 2026, values)
+    assert _status(people, 2026) == [YES] * 2
+
+
+DATES = ["assessment_date", "verified_date_of_birth"]
+MEASURES = ["walking_distance", "road_distance", "nearer_suitable_school_count"]
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_the_day_of_the_eleventh_birthday_decides(tmp_path, route):
+    # Two nearer schools open the secondary route only from the birthday.
+    for assessed, born, expected in (
+        ("2026-06-14", "2015-06-15", NO),
+        ("2026-06-15", "2015-06-15", YES),
+        ("2026-06-15", "2015-06-16", NO),
+        ("2026-06", "2015-06-15", None),
+        ("2026-06-15", "2015-06", None),
+    ):
+        dates = dict(zip(DATES, (assessed, born)))
+        if expected is None:
+            with pytest.raises(ValueError, match="Give the year, month and day"):
+                _given(route, tmp_path, **dates)
+        else:
+            assert _status(_given(route, tmp_path, **dates), 2026) == [expected]
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        (DATES[0], "2026"),
+        (DATES[1], "today"),
+        (DATES[0], "2026-02-29"),
+        (DATES[1], " 2014-01-15"),
+        (DATES[0], 2026),
+        (DATES[1], 20140115.0),
+        (DATES[0], True),
+        (DATES[1], pd.Timestamp("2014-01-15 10:00")),
+    ],
+)
+def test_a_date_without_a_full_day_is_refused_on_every_way_in(
+    tmp_path, route, field, value
+):
+    with pytest.raises(ValueError, match=f"{field}. Give the year, month and day"):
+        _given(route, tmp_path, **{field: value})
+
+
+@pytest.mark.parametrize("field", DATES)
+def test_an_array_of_months_or_bytes_is_checked_too(field):
+    simulation = _child()
+    for values in (
+        np.array(["2026-06"], dtype="datetime64[M]"),
+        np.array(["2026"], dtype="datetime64[Y]"),
+        np.array([b"2026-06"]),
+        np.array([20_000]),
+        np.datetime64("2026-06"),
+        "2026-06",
+        [["2026-06-15"]],
+    ):
+        with pytest.raises(ValueError, match="Give the year, month and day"):
+            simulation.set_input(PREFIX + field, 2026, values)
+    assert _status(simulation, 2026) == [YES]
+    day = _text(FACTS[field])
+    for values in (
+        np.array([day], dtype="datetime64[D]"),
+        np.array([day], dtype="datetime64[ns]"),
+        np.array([day.encode()]),
+        pd.Series([pd.Timestamp(day)]),
+        [date.fromisoformat(day)],
+        day,
+    ):
+        simulation.set_input(PREFIX + field, 2026, values)
+        assert _status(simulation, 2026) == [YES]
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize("field", DATES)
+def test_a_missing_date_is_a_missing_fact_on_every_way_in(tmp_path, route, field):
+    for value in ("0001-01-01", pd.NaT):
+        simulation = _given(route, tmp_path, **{field: value})
+        assert _status(simulation, 2026) == ["MISSING_FACTS"]
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize("field", MEASURES)
+def test_a_measurement_that_is_not_a_number_is_refused_on_every_way_in(
+    tmp_path, route, field
+):
+    for value in (True, "two", pd.Timestamp("2026-06-15")):
+        with pytest.raises(ValueError, match=f"{field}. Give one number"):
+            _given(route, tmp_path, **{field: value})
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize(
+    "field, value", zip(MEASURES, map(float, ("nan", "inf", "-inf")))
+)
+def test_a_measurement_that_is_not_finite_gets_no_firm_answer(
+    tmp_path, route, field, value
+):
+    try:
+        simulation = _given(route, tmp_path, **{field: value})
+    except ValueError:
+        return
+    assert _status(simulation, 2026) == [INVALID]
+
+
+def test_true_beside_a_distance_is_refused():
+    people = _children(FACTS, FACTS)
+    for field in MEASURES:
+        for values in ([True, 2.5], (2.5, False), np.array([2.5, True], dtype=object)):
+            with pytest.raises(ValueError, match=f"{field}. Give one number"):
+                people.set_input(PREFIX + field, 2026, values)
+        people.set_input(PREFIX + field, 2026, [str(FACTS[field]), FACTS[field]])
+        assert _status(people, 2026) == [YES] * 2
+
+
+def test_a_child_without_facts_stays_missing_when_saved_beside_another(tmp_path):
+    earlier = FACTS | {"assessment_date": pd.Timestamp("2025-06-01")}
+    original = _children(FACTS, {}, earlier)
+    expected = [YES, "MISSING_FACTS", "UNSUPPORTED_DATE"]
+    assert _status(original, 2026) == expected
+    dataset = UKSingleYearDataset.from_simulation(original, fiscal_year=2026)
+    simulation = Microsimulation(dataset=dataset)
+    assert _status(simulation, 2026) == expected
+    dataset.save(tmp_path / "saved.h5")
+    dataset = UKSingleYearDataset(tmp_path / "saved.h5")
+    assert _status(Microsimulation(dataset=dataset), 2026) == expected
+    assert _status(simulation.clone(), 2026) == expected
+    frame = simulation.to_input_dataframe()
+    assert _status(Simulation(dataset=frame), 2026) == expected
 
 
 def _text(value):
