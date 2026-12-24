@@ -2893,9 +2893,11 @@ the regulations leave unclear; and the 25% early reduction of the Northern Irela
 dilapidation penalty, which applies only where the notice says so. Not yet built:
 interest on late Scottish devolved taxes and the visitor levy (the rate formula is
 published as an image), the Northern Ireland police, roadside prohibition and taxi
-seizure charge tables, the Northern Ireland offender levy and street trading penalty,
+seizure charge tables,
 Farm Sustainability Payment reductions, and the Northern Ireland four-week floor on the
 unfair dismissal basic award, which needs each employee's award.
+| `offender_levy_ni.fine` | Department of Justice (Northern Ireland) | flat | input: sentences in Northern Ireland courts that are or include a fine and no custodial or community sentence | UK | 2012-06-06 | Justice Act (Northern Ireland) 2011 s.6(1)(d), revised text read 24 December 2026; in operation 6 June 2012 (SR 2012/214) |
+| `district_councils.street_trading_fixed_penalty` | District councils (Northern Ireland) | flat | input: street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence) | Northern Ireland | 2026-12-24 | Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; Fines and Penalties (Northern Ireland) Order 1984 art 5 |
 
 ## Adding a row
 

@@ -816,3 +816,12 @@
     firm_fee_units__district_councils__dilapidation_fixed_penalty: [2]
   output:
     firm_fee__district_councils__dilapidation_fixed_penalty: [1000]
+
+- name: district_councils.street_trading_fixed_penalty, 2 units at 50 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__street_trading_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__street_trading_fixed_penalty: [100]
