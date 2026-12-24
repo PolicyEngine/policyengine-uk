@@ -6,7 +6,13 @@ class adp_daily_living_category(Variable):
     label = "Adult Disability Payment daily living award category"
     documentation = (
         "When supplied, this award category takes precedence over the legacy "
-        "disability benefit inputs for this component, including a category of None."
+        "disability benefit inputs for this component, including a category of None. "
+        "The exception is a person with PIP activity descriptors for this or an "
+        "earlier year, which Adult Disability Payment also uses. A category given "
+        "for one person is stored for everyone, with None for anyone not given one, "
+        "so for that person None counts as not given, and their latest evidence "
+        "decides. To say that such a person has no award, enter total points of 0 "
+        "(`pip_dl_points`)."
     )
     entity = Person
     definition_period = YEAR
