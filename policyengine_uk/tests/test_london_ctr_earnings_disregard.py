@@ -50,7 +50,9 @@ def test_london_tax_deduction_with_and_without_a_trade(households):
     pensions = claim.calculate("private_pension_income", YEAR)
     claim.set_input("private_pension_income", YEAR, pensions + (age == 38) * 15_340)
     legacy = claim.clone(clone_tax_benefit_system=False)
-    legacy.set_input("local_authority", YEAR, ["WESTMINSTER"] * len(COUNCILS))
+    legacy.set_input("local_authority", YEAR, ["MAIDSTONE"] * len(COUNCILS))
+    westminster = claim.clone(clone_tax_benefit_system=False)
+    westminster.set_input("local_authority", YEAR, ["WESTMINSTER"] * len(COUNCILS))
 
     deduction = "council_tax_reduction_tax_deduction"
     actual = claim.calculate(deduction, YEAR)
@@ -60,6 +62,10 @@ def test_london_tax_deduction_with_and_without_a_trade(households):
     # with nil. The pension alone uses the full personal allowance.
     np.testing.assert_array_equal(actual[:2], legacy_deduction[:2])
     assert actual[2] == pytest.approx(legacy_deduction[2] - 260, abs=0.01)
+    # Westminster mirrors the default scheme's paras 52, 61 and 62. Nobody
+    # here has the blind person's or marriage reliefs, which para 62 of the
+    # default scheme leaves out, so the four councils deduct the same.
+    np.testing.assert_array_equal(westminster.calculate(deduction, YEAR), actual)
 
 
 @settings(
