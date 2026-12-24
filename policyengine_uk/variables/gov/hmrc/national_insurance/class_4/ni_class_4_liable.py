@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
+from policyengine_uk.utils.dates import (
+    MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR,
+    add_months_to_yyyymmdd,
+    birth_day,
+)
 
 
 class ni_class_4_liable(Variable):
@@ -10,8 +14,10 @@ class ni_class_4_liable(Variable):
         "Whether the person is liable for Class 4 contributions for the tax "
         "year by their age. A person over State Pension age at the beginning of "
         "the tax year (6 April) is excepted; a person who reaches it during the "
-        "year stays liable for the whole year. People under 16 are treated as "
-        "excepted, as they can be on application under regulation 93. The model "
+        "year stays liable for the whole year. People under 16 at the beginning "
+        "of the tax year are treated as excepted for that year, as they can be "
+        "on application under regulation 93; a person who turns 16 on 6 April "
+        "is not under 16 at its beginning. The model "
         "also excepts someone reaching State Pension age on 6 April itself. "
         "With default whole-number household ages, the inferred birthday is "
         "6 April, so entering an integer State Pension age makes this boundary "
@@ -42,4 +48,15 @@ class ni_class_4_liable(Variable):
             person("months_since_state_pension_age", period)
             >= MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
         )
-        return person("over_16", period) & ~over_pension_age_at_start_of_year
+        # Reg 93(6): the exception is for "any person who at the beginning of
+        # the year of assessment is under the age of 16", so turning 16 during
+        # the year does not end it. An age is attained at the commencement of
+        # the birthday (Family Law Reform Act 1969 s.9(1)).
+        year_start = 10_000 * period.start.year + 406
+        sixteenth_birthday = add_months_to_yyyymmdd(birth_day(person, period), 12 * 16)
+        under_16_at_start_of_year = sixteenth_birthday > year_start
+        return (
+            person("over_16", period)
+            & ~under_16_at_start_of_year
+            & ~over_pension_age_at_start_of_year
+        )
