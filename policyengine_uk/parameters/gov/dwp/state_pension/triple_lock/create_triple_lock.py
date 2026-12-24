@@ -21,17 +21,18 @@ With ``active`` false there is no triple lock, only the statutory minimum
 from the review under Social Security Administration Act 1992 s150A as it
 stands: the pension rises by earnings growth, and not at all when earnings
 fall. The one-year modifications of s150A for April 2021 and April 2022 are
-not applied, and ``include_earnings``, ``include_inflation`` and
-``minimum_rate`` are ignored.
+not applied, and ``include_earnings``, ``include_inflation``,
+``minimum_rate`` and ``earnings_path_guarantee`` are ignored.
 
 Years with a published rate that the rule cannot reproduce are overridden in
 ``triple_lock/outturn.yaml``. Only April 2011, when the basic State Pension
 rose by RPI during the switch to CPI, needs one; the April 2022 suspension of
 the earnings element is expressed through ``include_earnings``.
 
-In each year ``earnings_path_guarantee`` applies, the pension also rises at
-least enough to stay on an earnings path started from its level in the year
-before the guarantee first applied.
+In each year ``active`` and ``earnings_path_guarantee`` are both true, the
+pension also rises at least enough to stay on an earnings path started from
+its level in the year before the guarantee first applied. A rate in
+``triple_lock/outturn.yaml`` is paid without that top-up.
 
 The output parameter ``gov.economic_assumptions.yoy_growth.triple_lock`` holds
 the rate taking effect in April of each year, keyed to 1 January as the other
@@ -127,8 +128,9 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
     applies, it anchors an earnings path at the pension's level in the year
     before; each guaranteed year the path grows by that year's earnings input,
     and the rate is raised, rounding up, to keep the pension on or above it.
-    The path is dropped in any year the guarantee is off and re-anchored if it
-    returns.
+    The guarantee is part of the triple lock, so it is off in any year
+    ``active`` is false. The path is dropped in any year the guarantee is off
+    and re-anchored if it returns.
     """
     rates = {}
     level = 1.0
@@ -136,7 +138,7 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
     for year in sorted(years):
         inputs = years[year]
         rate = inputs.outturn if inputs.outturn is not None else rule_rate(inputs)
-        if inputs.earnings_path_guarantee:
+        if inputs.active and inputs.earnings_path_guarantee:
             if earnings_path is None:
                 earnings_path = level
             earnings_path *= 1 + inputs.earnings
