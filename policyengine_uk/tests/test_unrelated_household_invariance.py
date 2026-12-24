@@ -134,6 +134,14 @@ NEIGHBOURS = [
 ]
 
 
+@pytest.fixture(scope="module", autouse=True)
+def release_caches():
+    # Drop the cached system and results once this module's tests are done.
+    yield
+    variables.cache_clear()
+    with_nothing_entered.cache_clear()
+
+
 @cache
 def variables():
     return CountryTaxBenefitSystem().variables
