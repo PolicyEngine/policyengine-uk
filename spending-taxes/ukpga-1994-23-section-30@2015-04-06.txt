@@ -1,0 +1,91 @@
+https://www.legislation.gov.uk/ukpga/1994/23/section/30/2015-04-06
+Part II
+Reliefs, exemptions and repayments
+Reliefs etc. generally available
+Zero-rating.
+(30)
+(1)
+Where a taxable person supplies goods or services and the supply is zero-rated, then, whether or not VAT would be chargeable on the supply apart from this
+section—
+(a)
+no VAT shall be charged on the supply; but
+(b)
+it shall in all other respects be treated as a taxable supply;
+and accordingly the rate at which VAT is treated as charged on the supply shall be nil.
+(2)
+A supply of goods or services is zero-rated by virtue of this subsection if the goods or services are of a description for the time being specified in Schedule 8 or the
+supply is of a description for the time being so specified.
+2A)
+A supply by a person of services which consist of applying a treatment or process to another person’s goods is zero-rated by virtue of this subsection if by doing so
+he produces goods, and either—
+a)
+those goods are of a description for the time being specified in Schedule 8; or
+b)
+a supply by him of those goods to the person to whom he supplies the services would be of a description so specified.
+(3)
+Where goods of a description for the time being specified in that Schedule, or of a description forming part of a description of supply for the time being so specified, are
+acquired in the United Kingdom from another member State or imported from a place outside the member States, no VAT shall be chargeable on their acquisition or importation, except
+as otherwise provided in that Schedule.
+(4)
+The Treasury may by order vary Schedule 8 by adding to or deleting from it any description or by varying any description for the time being specified in it.
+5)
+The export of any goods by a charity to a place outside the member States shall for the purposes of this Act be treated as a supply made by the charity—
+a)
+in the United Kingdom, and
+b)
+in the course or furtherance of a business carried on by the charity.
+(6)
+A supply of goods is zero-rated by virtue of this subsection if the Commissioners are satisfied that the person supplying the goods—
+(a)
+has exported them to a place outside the member States; or
+(b)
+has shipped them for use as stores on a voyage or flight to an eventual destination outside the United Kingdom, or as merchandise for sale by retail to persons carried on
+such a voyage or flight in a ship or aircraft,
+and in either case if such other conditions, if any, as may be specified in regulations or the Commissioners may impose are fulfilled.
+(7)
+Subsection (6)(b) above shall not apply in the case of goods shipped for use as stores on a voyage or flight to be made by the person to whom the goods
+were supplied and to be made for a purpose which is private.
+(8)
+Regulations may provide for the zero-rating of supplies of goods, or of such goods as may be specified in the regulations, in cases where—
+(a)
+the Commissioners are satisfied that the goods have been or are to be exported to a place outside the member States or that the supply in question involves
+both—
+(i)
+the removal of the goods from the United Kingdom; and
+(ii)
+their acquisition in another member State by a person who is liable for VAT on the acquisition in accordance with provisions of the law of that member State corresponding,
+in relation to that member State, to the provisions of section 10; and
+(b)
+such other conditions, if any, as may be specified in the regulations or the Commissioners may impose are fulfilled.
+8A)
+Regulations may provide for the zero-rating of supplies of goods, or of such goods as may be specified in regulations, in cases where—
+a)
+the Commissioners are satisfied that the supply in question involves both—
+i)
+the removal of the goods from a fiscal warehousing regime within the meaning of section 18F(2); and
+ii)
+their being placed in a warehousing regime in another member State, or in such member State or States as may be prescribed, where that regime is established by provisions of
+the law of that member State corresponding, in relation to that member State, to the provisions of sections 18A and 18B; and
+b)
+such other conditions, if any, as may be specified in the regulations or the Commissioners may impose are fulfilled.
+(9)
+Regulations may provide for the zero-rating of a supply of services which is made where goods are let on hire and the Commissioners are satisfied that the goods have been or
+are to be removed from the United Kingdom during the period of the letting, and such other conditions, if any, as may be specified in the regulations or the Commissioners may
+impose are fulfilled.
+(10)
+Where the supply of any goods has been zero-rated by virtue of subsection (6) above or in pursuance of regulations made under subsection
+(8), (8A) or (9) above and—
+(a)
+the goods are found in the United Kingdom after the date on which they were alleged to have been or were to be exported or shipped or otherwise removed from the United
+Kingdom; or
+(b)
+any condition specified in the relevant regulations under subsection (6), (8), (8A) or
+(9) above or imposed by the Commissioners is not complied with,
+and the presence of the goods in the United Kingdom after that date or the non-observance of the condition has not been authorised for the purposes of this subsection by the
+Commissioners, the goods shall be liable to forfeiture under the Management Act and the VAT that would have been chargeable on the supply but for the zero-rating shall become
+payable forthwith by the person to whom the goods were supplied or by any person in whose possession the goods are found in the United Kingdom; but the Commissioners may, if they
+think fit, waive payment of the whole or part of that VAT.
+S. 30(2A) inserted (29.4.1996 with effect as mentioned in s. 29(5) of the amending Act) by 1996 c. 8, s. 29(2)(5)
+S. 30(5) substituted (1.5.1995 with effect as mentioned in s. 28(2) of the amending Act) by 1995 c. 4, s. 28(1)
+S. 30(8A) inserted (29.4.1996 for specified purposes and otherwise 1.6.1996 with application to any acquisition of goods from another member State and any supply taking place on or after 1.6.1996) by 1996 c. 8, ss. 25, 26, Sch. 3 para. 7; S.I. 1996/1249, art. 2
+Words in s. 30(10) substituted (1.6.1996 with application to any acquisition of goods from another member State and any supply taking place on or after that day) by 1996 c. 8, ss. 25, 26, Sch. 3 para. 7; S.I. 1996/1249, art. 2

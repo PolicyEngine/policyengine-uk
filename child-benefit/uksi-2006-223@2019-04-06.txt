@@ -1,0 +1,947 @@
+https://www.legislation.gov.uk/uksi/2006/223/2019-04-06
+2006 No. 223
+SOCIAL SECURITY
+The Child Benefit (General) Regulations 2006
+Made
+2nd February 2006
+Laid before Parliament
+3rd February 2006
+Coming into force
+10th April 2006
+The Treasury, in exercise of the powers conferred by sections 142(2) 143(3)(c), (4) and (5),
+144(1), 145A(1) , 146(3) , 147(1) , (2) and (4) to (6), 175(3) to (5) of, and paragraphs 1, 2(2) and 3 of Schedule 9 to, the Social Security Contributions and Benefits Act 1992 , sections 138(2) , 139(4), and (5), 140(1), 141(1), 141A(1) , 142(3) , 143(1) , (2), (4), (5) and (6) and 171(3), (4) and (5) of, and paragraphs 1, 2(2) and 3 of Schedule 9 to, the Social Security Contributions and Benefits (Northern Ireland) Act 1992 and section 133(1) of the Finance Act 1999 and the Commissioners for Her Majesty's Revenue and Customs in exercise of the powers conferred by section 175(5) of, and paragraphs 5 and 6(1) of Schedule 10 to the Social Security Contributions and Benefits Act 1992 section 13(1C) of the Social Security Administration Act 1992 , section 171(5) of, and paragraphs 5 and 6(1) of Schedule 10 to the Social Security Contributions and Benefits (Northern Ireland) Act 1992 , section 11(1C) of the Social Security Administration (Northern Ireland) Act 1992 , and section 133(1) of the Finance Act 1999, and, in each case, now exercisable by them, make the following Regulations:
+PART 1
+Introductory
+Citation, commencement and interpretation
+(1)
+(1)
+These Regulations may be cited as the Child Benefit (General) Regulations 2006 and shall come into force on 10th April 2006 immediately after the Child Benefit Act 2005.
+(2)
+In these Regulations—
+“the 1989 Act” means the Children Act 1989 ;
+“the 1995 Act” means the Children (Scotland) Act 1995 ;
+“the 1995 Order” means the Children (Northern Ireland) Order 1995 ;
+“SSCBA” means the Social Security Contributions and Benefits Act 1992;
+“SSCB(NI)A” means the Social Security Contributions and Benefits (Northern Ireland) Act 1992.
+(3)
+In these Regulations—
+“advanced education” means full-time education for the purposes of—
+a course in preparation for a degree, a diploma of higher education, a higher national certificate, a higher national diploma, or a teaching qualification; or
+any other course which is of a standard above ordinary national diploma, a national diploma or national certificate of Edexcel, a general certificate of education (advanced level), or Scottish national qualifications at higher or advanced higher level;
+“an appropriate office” means—
+Waterview Park, Washington, Tyne and Wear; or
+any other office specified in writing by the Commissioners.
+“approved training” means arrangements made by the Government—
+...
+in relation to Wales, known as ... “Traineeships” or “Foundation Apprenticeships”;
+in relation to Scotland, known as “Employability Fund activity”; or
+in relation to Northern Ireland, known as “PEACE IV Children and Young People 2.1” or “Training for Success”
+“arrangements made by the Government” means arrangements—
+in relation to England and Wales, made by the Secretary of State under section 2 of the Employment and Training Act 1973 ;
+in relation to Scotland, made—
+by the Scottish Ministers under section 2 of the Employment and Training Act 1973 ;
+by Scottish Enterprise or Highlands and Islands Enterprise under section 2 of the Enterprise and New Towns (Scotland) Act 1990 ; or
+in relation to Northern Ireland, made by the Department for Communities or the Department for the Economy under sections 1 and 3 of the Employment and Training Act (Northern Ireland) 1950 ;
+“the Careers Service” means—
+in England and Wales, a person with whom the Secretary of State or the National Assembly of Wales has made arrangements under section 10(1) of the Employment and Training Act 1973, and a local authority to whom the Secretary of State or the National Assembly of Wales has given a direction under section 10(2) of that Act;
+in Scotland, a person with whom the Scottish Ministers have made arrangements under section 10(1) of the Employment and Training Act 1973 and any education authority to which a direction has been given by the Scottish Ministers under section 10(2) of that Act; ...
+...
+“child benefit” has the meaning given in section 141 of SSCBA and section 137 of SSCB(NI)A (child benefit);
+“civil partnership” means two people of the same sex who are civil partners of each other and are neither—
+separated under a court order; nor
+separated in circumstances where the separation is likely to be permanent;
+“cohabiting same sex couple” means two people of the same sex who are not civil partners of each other but are living together as if they were civil partners;
+“the Commissioners” means the Commissioners for Her Majesty's Revenue and Customs (see section 1 of the Commissioners for Revenue and Customs Act 2005);
+“the Connexions Service” means a person of any description with whom the Secretary of State has made an arrangement under section 114(2)(a) of the Learning and Skills Act 2000 and section 10(1) of the Employment and Training Act 1973, and any person to whom he has given a direction under section 114(2)(b) of the former, or section 10(2) of the latter, Act;
+“couple” means two people—
+of opposite sexes who are—
+spouses residing together; or
+living together as if they were married to each other; or
+of the same sex who are—
+civil partners in a civil partnership; or
+a cohabiting same-sex couple;
+“court” means any court in the United Kingdom, the Channel Islands or the Isle of Man;
+“Crown servant posted overseas” has the meaning given in regulation 30(2);
+“EEA State” means —
+a member State, other than the United Kingdom, or
+Norway, Iceland or Liechtenstein;
+“full-time education” except in regulation 3(2)(ab)—
+is education undertaken in pursuit of a course, where the average time spent during term time in receiving tuition, engaging in practical work, or supervised study, or taking examinations exceeds 12 hours per week; and
+in calculating the time spent in pursuit of the course, no account shall be taken of time occupied by meal breaks or spent on unsupervised study.
+“hospital or similar institution” means a place in which persons suffering from mental disorders are or may be received for care or treatment but does not include a prison, a young offenders institution, Secure Training Centre, Local Authority Secure Unit, Juvenile Justice Centre, Young Offenders Centre or, if outside the United Kingdom, any comparable place;
+“mental disorder” shall be construed as including references to any mental disorder within the meaning of the Mental Health Acts;
+“the Mental Health Acts” means the Mental Health Act 1983 , the Mental Health (Care and Treatment) (Scotland) Act 2003 or the Mental Health (Northern Ireland) Order 1986 ;
+“partner” means, in relation to a person who is a member of a couple, the other member of that couple;
+“penalty” means, in the case of any court in Great Britain or Northern Ireland—
+in England and Wales, a sentence of a detention and training order under section 100 of the Powers of Criminal Courts (Sentencing) Act 2000 or detention in a young offenders institution, and a sentence of detention under sections 90, 91, 92 and 93 of the Powers of Criminal Courts (Sentencing) Act 2000;
+in Scotland, a sentence of detention under sections 44, 205, 207, 208 or 216(7) of the Criminal Procedure (Scotland) Act 1995 ;
+in Northern Ireland, a sentence of imprisonment, or detention under Article 39, 41, 45 or 54 of, or paragraph 6 of Schedule 2 to, the Criminal Justice (Children) (Northern Ireland) Order 1998 , or an order for detention in a juvenile justice centre or young offenders centre,
+and in the case of any court outside the United Kingdom, any comparable sentence or order;
+“relevant education” means education which is—
+full-time; and
+not advanced education;
+“remunerative work” means work of not less than 24 hours a week—
+in respect of which payment is made; or
+which is done in expectation of payment;
+“section 67 leave” means leave to remain in the United Kingdom granted by the Secretary of State to a person who has been relocated to the United Kingdom pursuant to arrangements made by the Secretary of State under section 67 of the Immigration Act 2016.
+“the Taxes Act” means the Income and Corporation Taxes Act 1988 ;
+“writing” includes writing produced by electronic communications used in accordance with regulation 39.
+(4)
+For the purposes of these Regulations, two people of the same sex are to be regarded as living together as if they were civil partners if, but only if, they would be regarded as living together as husband and wife were they instead two people of the opposite sex.
+PART 2
+Qualifying young persons: prescribed conditions
+Introduction
+(2)
+(1)
+Regulations 3 to 7 prescribe—
+(a)
+the age which a person must not have attained, and
+(b)
+the conditions which are to be satisfied,
+for a person to be a qualifying young person.
+(2)
+Where more than one of those regulations apply to a person, he is a qualifying young person until the last of them ceases to be satisfied.
+(3)
+Regulations 3 to 7 are subject to the following qualifications.
+(4)
+Regulation 8 prescribes an additional condition which must be satisfied for a person to be a qualifying young person in respect of a week.
+(5)
+No-one who had attained the age of 19 before 10th April 2006 is a qualifying young person.
+Education and training condition
+(3)
+(1)
+This regulation applies in the case of a person who has not attained the age of 20.
+(2)
+The condition is that the person—
+(a)
+is undertaking a course of full-time education, which is not advanced education and which is not provided by virtue of his employment or any office held by him—
+(i)
+which is provided at a school or college; or
+(ii)
+which is provided elsewhere but is approved by the Commissioners;
+ab)
+is being provided with “appropriate full-time education” in England within section 4 (appropriate full-time education or training) of the Education and Skills Act 2008, which is not—
+i)
+a course in preparation for a degree, a diploma of higher education, a higher national certificate, a higher national diploma, a teaching qualification, any other course which is of a standard above ordinary national diploma, a national diploma or national certificate of Edexcel, a general certificate of education (advanced level), or Scottish national qualifications at higher or advanced higher level;
+ii)
+provided by virtue of his employment or any office held by him;
+(b)
+having undertaken such a course as is mentioned in paragraph (a) or (ab) has been accepted or is enrolled to undertake a further such course;
+(c)
+is undertaking approved training that is not provided by means of a contract of employment; or
+d)
+having undertaken a course mentioned in paragraph (a) or approved training mentioned in paragraph (c), has been accepted or is enrolled to undertake such approved training
+(3)
+A person is not a qualifying young person by virtue of paragraph (2)(a)(ii) unless he was receiving the education referred to in that paragraph as a child.
+(4)
+A person who is aged 19 is only a qualifying young person by virtue of paragraph (2)(a), (2)(ab) or (2)(c) if he began the education or training (as the case may be) referred to in that sub-paragraph, or was accepted or enrolled to undertake that education or training, before attaining that age.
+Continuation of entitlement until 31st August: 16 year olds
+(4)
+(1)
+Subject to paragraph (3), this regulation applies in the case of a person who has not attained the age of 17 and who has left relevant education or training.
+(2)
+The condition is that the 31st August next following the person's 16th birthday has not passed.
+3)
+In the case of a person who attains the age of 16 on 31 August in any year, the condition is that the 1st September immediately following has not passed.
+Extension period: 16 and 17 year olds
+(5)
+(1)
+This regulation applies in the case of a person who has not attained the age of 18.
+(2)
+The condition is that—
+(a)
+the person has ceased to be in education or training;
+(b)
+the person is registered for work, education or for training with a qualifying body;
+(c)
+the person is not engaged in remunerative work;
+(d)
+the extension period which applies in the case of that person has not expired;
+(e)
+immediately before the extension period begins, the person who is responsible for him is entitled to child benefit in respect of him without regard to this regulation; and
+f)
+the individual who is responsible for that person, within three months of that person’s ceasing education or training, has made a request for the payment of child benefit during the extension period to the Commissioners, in writing, or by such other means as the Commissioners may accept.
+(3)
+For the purposes of paragraph (2) the extension period—
+(a)
+begins on the first day of the week after that in which the person ceased to be in education or training; and
+(b)
+ends 20 weeks after it started.
+(4)
+In this regulation “qualifying body” means—
+(a)
+the Careers Service or Connexions Service;
+(b)
+the Ministry of Defence;
+(c)
+in Northern Ireland, the Department for Communities, the Department for the Economy or the Education Authority; or
+(d)
+for the purposes of applying Council Regulation (EEC) No. 1408/71 or Regulation (EC) No 883/2004 of the European Parliament and of the Council, any corresponding body in another member State.
+Interruptions
+(6)
+(1)
+This regulation applies in the case of a person who has not attained the age of 20.
+(2)
+If, immediately before the commencement of an interruption specified in paragraph (3)(a) or (b), a person was a qualifying young person by virtue of any other provision of these Regulations, he is such a person throughout a period of interruption during which he satisfies the condition specified in that sub-paragraph.
+(3)
+The periods of interruption are—
+(a)
+one of up to six months (whether beginning before or after the person concerned became 16) but only to the extent to which, in the opinion of the Commissioners, that the interruption is reasonable; and
+(b)
+one attributable to the illness or disability of mind or body of the person concerned for such period as is reasonable in the opinion of the Commissioners.
+This is subject to the following qualification.
+(4)
+Paragraph (3) does not apply to an interruption which is, or is likely to be, followed immediately by a period during which—
+(a)
+provision is made for training of that person which is not approved training;
+(b)
+he is receiving advanced education;
+(c)
+he is receiving education by virtue of his employment or of any office held by him.
+Qualifying young person: terminal dates
+(7)
+(1)
+This regulation applies in the case of a person who has not attained the age of 20.
+(2)
+The condition is that the period found in accordance with Cases 1 and 2 has not expired in his case.
+Case 1
+ 
+(1)
+The period is from the date on which he ceases to receive relevant education or approved training, up to and including—
+(a)
+the week including the terminal date, or
+(b)
+if he attains the age of 20 on or before that date, the week including the last Monday before he attains that age.
+(1)
+For the purposes of this Case the “terminal date” means—
+(a)
+the last day in February,
+(b)
+the last day in May,
+(c)
+the last day in August,
+(d)
+the last day in November,
+whichever first occurs after the date on which the person's relevant education or approved training ceased (but subject to paragraph 1.3 of this Case).
+(1)
+In the case of a person in Scotland who—
+(a)
+undertakes the Higher Certificate or Advanced Higher Certificate immediately before ceasing relevant education, and
+(b)
+ceases relevant education on a date earlier than he would have done had he undertaken the comparable examination in England and Wales,
+the terminal date shall be reckoned by reference to the date on which the cessation would have occurred had he undertaken the comparable examination.
+Case 2
+ 
+(2)
+Where a person's name is entered as a candidate for any external examination in connection with relevant education which he is receiving at that time, so long as his name continues to be so entered before ceasing to receive such education, the prescribed period is—
+(a)
+from the later of—
+(i)
+date when that person ceased to receive relevant education, or
+(ii)
+the date on which he attained the age of 16,
+(b)
+up to and including—
+(i)
+whichever of the dates in paragraph 1.2 (as modified by paragraph 1.3 where appropriate) first occurs after the conclusion of the examination (or the last of the examinations if the person is entered for more than one), or
+(ii)
+the expiry of the week which includes the last Monday before his 20th birthday,
+whichever is the earlier.
+This paragraph is subject to the following qualification.
+(3)
+Child benefit is not payable in respect of a qualifying young person by virtue of this regulation for any week in which he is engaged in remunerative work.
+Child benefit not payable in respect of qualifying young person: other financial support
+(8)
+(1)
+This regulation applies in the case of a person who has not attained the age of 20 years.
+(2)
+The condition is that the person is not in receipt, in a week, of—
+(a)
+income support,
+(b)
+income-based jobseeker's allowance within the meaning of section 1(4) of the Jobseekers Act 1995 or Article 3(4) of the Jobseekers (Northern Ireland) Order 1995,
+(c)
+incapacity benefit by virtue of being a person to whom section 30A(1)(b) of SSCBA or section 30A(1)(b) of SSCB(NI)A applies, ...
+(d)
+tax credit under the Tax Credits Act 2002, ...
+e)
+employment and support allowance payable under Part 1 of the Welfare Reform Act 2007 or Part 1 of the Welfare Reform Act (Northern Ireland) 2007 ;or
+f)
+universal credit under Part 1 of the Welfare Reform Act 2012 or Part 2 of the Welfare Reform (Northern Ireland) Order 2015.
+PART 3
+Person responsible for child or qualifying young person
+Child or qualifying young person in residential accommodation in prescribed circumstances
+(9)
+For the purposes of section 143(3)(c) of SSCBA and section 139(3)(c) of SSCB(NI)A (absence of child or qualifying young person in residential accommodation), the prescribed circumstances are that the residential accommodation has been provided solely—
+(a)
+because of the disability of the child or qualifying young person, or
+(b)
+because the child or qualifying young person's health would be likely to be significantly impaired, or further impaired, unless such accommodation were provided.
+Days disregarded in determining whether child or qualifying young person living with someone
+(10)
+(1)
+For the purpose of section 143(4) of SSCBA and section 139(4) of SSCB(NI)A (number of days that may be disregarded), the prescribed number of days is 84 consecutive days, calculated in accordance with paragraph (2).
+(2)
+Two or more distinct relevant periods separated by one or more intervals each not exceeding 28 days are treated as a continuous period equal in duration to the total of such distinct periods and ending on the last day of the latter or last of such periods.
+(3)
+In paragraph (2) “relevant periods” means periods to which—
+(a)
+section 143(3)(b) of SSCBA or section 139(3)(b) of SSCB(NI)A (absence of a child or qualifying young person undergoing medical or other treatment) applies;
+(b)
+section 143(3)(c) of SSCBA or section 139(3)(c) of SSCB(NI)A (absence of a child or qualifying young person in residential accommodation) applies.
+Prescribed circumstances relating to contributions and expenditure in respect of child or qualifying young person
+(11)
+(1)
+For the purposes of section 143(5)(a) of SSCBA and section 139(5)(a) of SSCB(NI)A (contributing to the cost of providing for a child or qualifying young person) the prescribed circumstances are that—
+(a)
+two or more persons are contributing to the cost of providing for the same child or qualifying young person;
+(b)
+the aggregate weekly amount of their contributions equals or exceeds, but the weekly amount of each of their individual contributions is less than, the weekly rate of child benefit which would be payable in respect of that child or qualifying young person had the aggregate weekly amount of their contributions been contributed by one only of them; and
+(c)
+they by agreement nominate in writing or, in default of such agreement, the Commissioners in their discretion determine, that the aggregate weekly amount of their contributions is to be treated as having been made by the person so nominated or determined.
+This paragraph is subject to paragraph (3).
+(2)
+The contribution subject to the nomination or determination made under paragraph (1) shall be treated as made by the person nominated or determined.
+(3)
+Where pursuant to a nomination or determination made under paragraph (1) a person is awarded child benefit, the nomination or determination ceases to have effect in the week following that in which child benefit is awarded to that person (and accordingly thereafter the person shall be required to contribute to the maintenance of the child or qualifying young person at a rate which equals or exceeds the rate of child benefit payable in respect of that child or qualifying young person).
+(4)
+Where spouses or civil partners are residing together a contribution made or expenditure incurred by one of them in respect of a child or qualifying young person shall if they agree, or in default of such agreement if the Commissioners in their discretion so determine, be treated as made or incurred by the other.
+PART 4
+Exclusions and priority
+Child benefit not payable: qualifying young person living with another as member of couple
+(12)
+(1)
+Child benefit is not payable to any person (“the claimant”) in respect of a qualifying young person for any week in which the qualifying young person is living with another—
+(a)
+as if they were spouses, or
+(b)
+as a member of a cohabiting same-sex couple,
+unless paragraph (2) applies.
+The person with whom the qualifying young person is living is referred to in paragraph (2) as “the cohabitee”.
+(2)
+This paragraph applies if—
+(a)
+the cohabitee is receiving relevant education or approved training; and
+(b)
+the claimant is not the cohabitee.
+Qualifying young person in a relevant relationship
+(13)
+(1)
+A person (“the claimant”) shall be entitled to child benefit in respect of a qualifying young person in a relevant relationship by virtue of paragraph 3 of Schedule 9 to SSCBA or paragraph 3 of Schedule 9 to SSCB(NI)A (entitlement: children or qualifying young persons who are married or civil partners) only if—
+(a)
+the claimant is not the spouse or civil partner of that qualifying young person; and
+(b)
+the qualifying young person is not residing with his spouse or civil partner, or, if he is, the spouse or civil partner is receiving relevant education or approved training.
+(2)
+In paragraph (1) “relevant relationship” means a marriage or a civil partnership.
+Election under Schedule 10 to SSCBA and Schedule 10 to SSCB(NI)A
+(14)
+(1)
+An election under Schedule 10 to SSCBA and Schedule 10 to SSCB(NI)A (any election under that Schedule to be made in the prescribed manner) shall be made by giving notice in writing to the Commissioners at an appropriate office on a form approved by the Commissioners or by telephone to an officer of Revenue and Customs at an appropriate office or in such other manner being in writing as the Commissioners may accept as sufficient in the circumstances of any particular case or class of cases.
+(2)
+An election is not effective to confer entitlement to child benefit in respect of a child or qualifying young person for any week earlier than the week following that in which it is made if the earlier week is one in respect of which child benefit has been paid in respect of that child or qualifying young person and has not been required to be repaid or voluntarily repaid or recovered.
+(3)
+An election may be superseded by a subsequent election made in accordance with this regulation.
+Modification of priority between persons entitled to child benefit
+(15)
+(1)
+If a person entitled to child benefit in respect of a child or qualifying young person in priority to another person gives the Commissioners notice in writing at an appropriate office or gives an officer of Revenue and Customs notice by telephone at such an office that he does not wish to have such priority, the provisions of Schedule 10 to SSCBA and Schedule 10 to SSCB(NI)A (priority between persons entitled) have effect with the modification that that person does not have such priority.
+(2)
+A notice under paragraph (1)—
+(a)
+is not effective in relation to any week, before the date on which the election becomes effective, for which child benefit in respect of that child or qualifying young person is paid to the person who made the election or to another person on his behalf; and
+(b)
+ceases to have effect if the person who gave it makes a further claim to child benefit in respect of that child or qualifying young person.
+Child or qualifying young persons in detention, care etc.
+(16)
+(1)
+Paragraph 1 of Schedule 9 to SSCBA and paragraph 1 of Schedule 9 to SSCB(NI)A do not apply to disentitle a person to child benefit in respect of a child or qualifying young person for any week—
+(a)
+unless that week is the 9th or a subsequent week in a series of consecutive weeks in which either of those paragraphs has applied to that child or qualifying young person; or
+(b)
+notwithstanding paragraph (a), if—
+(i)
+that week is one in which falls the first day in a period of seven consecutive days in which the child or qualifying young person lives with that person for at least a part of the first day and throughout the following six days;
+(ii)
+that week is one in which falls the first day in a period of seven consecutive days throughout which the child or qualifying young person lives with that person, being a period of seven consecutive days which immediately follows either a similar period of seven consecutive days or the period of seven consecutive days referred to in head (i) above;
+(iii)
+that week is one in which falls the day, or the first day in a period of less than seven consecutive days, throughout which the child or qualifying young person lives with that person, being a day or days which immediately follow the period of seven consecutive days referred to in head (i) above or a period of seven consecutive days referred to in head (ii), or
+(iv)
+as at that week that person establishes that he is a person with whom the child or qualifying young person ordinarily lives throughout at least one day in each week.
+This paragraph is subject to the following qualifications.
+(2)
+For the purposes of paragraph (1), a person shall not be regarded as having a child or qualifying young person living with him throughout any day or week unless he actually has that child or qualifying young person living with him throughout that day or week.
+(3)
+Paragraph (1) does not apply for any day in any week to a person (“the carer”) with whom a child or qualifying young person—
+a)
+is placed by a local authority in Great Britain in the carer’s home in accordance with the provisions of—
+i)
+the Placement of Children (Wales) Regulations 2007,
+ii)
+the Review of Children’s Cases (Wales) Regulations 2007,
+iii)
+the Care Planning, Placement and Case Review (England) Regulations 2010,
+iv)
+the Looked After Children (Scotland) Regulations 2009,
+v)
+the Fostering Services (England) Regulations 2011,...
+vi)
+the Fostering Services (Wales) Regulations 2003, or
+vii)
+Parts 4 and 6 of the Social Services and Well-being (Wales) Act 2014 and any regulations made under those parts,
+and that authority is making a payment, in respect of either the child or qualifying young person’s accommodation or maintenance or both, under section 22C(10) ... of the 1989 Act or under regulation 33 of the Looked After Children (Scotland) Regulations 2009 or under section 81(13) of the Social Services and Well-being (Wales) Act 2014;
+(b)
+is placed by an authority in Northern Ireland, in the carer's home in accordance with the provisions of the Foster Placement (Children) Regulations (Northern Ireland) 1996 where the authority has a duty to provide accommodation and maintenance for the child under the Arrangements for Placement of Children (General) Regulations (Northern Ireland) 1996 .
+(4)
+Paragraph (1) does not apply in respect of any child or qualifying young person who—
+(a)
+is being looked after by a local authority in Great Britain or by an authority in Northern Ireland, and
+(b)
+has been placed for adoption by that authority in the home of a person proposing to adopt him,
+provided that the local authority or authority is making a payment in respect of either the child or qualifying young person's accommodation or maintenance or both, under section 22C(10) ... of the 1989 Act, under regulation 33 of the Looked After Children (Scotland) Regulations 2009, under Article 27 of the 1995 Order or under section 81(13) of the Social Services and Well-being (Wales) Act 2014.
+(5)
+For the purposes of paragraph (4), placing for adoption means placing for adoption in accordance with—
+a)
+the Adoption Agencies Regulations 2005,
+aa)
+the Adoption Agencies (Wales) Regulations 2005,
+b)
+the Adoption Agencies (Scotland) Regulations 2009, or
+(c)
+the Adoption Agencies Regulations (Northern Ireland) 1989 .
+Child or qualifying young person undergoing imprisonment or detention in legal custody
+(17)
+(1)
+For the purposes of paragraph 1(a) of Schedule 9 to SSCBA and paragraph 1(1)(a) of Schedule 9 to SSCB(NI)A, a child or qualifying young person is not regarded as undergoing imprisonment or detention in legal custody in any week unless—
+(a)
+in connection with a charge brought or intended to be brought against him in criminal proceedings at the conclusion of those proceedings, or
+(b)
+in the case of default of payment of a sum adjudged to be paid on conviction, in respect of such default,
+a court imposes a penalty upon him.
+(2)
+Subject to paragraph (3), paragraph 1(a) of Schedule 9 to SSCBA and paragraph 1(1)(a) of Schedule 9 to SSCB(NI)A do not apply to a child or qualifying young person in respect of any week in which that child or qualifying young person is liable to be detained in a hospital or similar institution in Great Britain or Northern Ireland as a person suffering from a mental disorder.
+(3)
+Subject to paragraph (5), paragraph (2) does not apply where subsequent to the imposition of a penalty, the child or qualifying young person was removed to the hospital or similar institution while still liable to be detained as a result of that penalty and, in the case of a person who is liable to be detained in the hospital or similar institution by virtue of any provisions of the Mental Health Acts, a direction restricting his discharge has been given under any of those Acts and is still in force.
+(4)
+In paragraph (3) a person who is liable to be detained by virtue of any provision of the Mental Health Acts shall be treated as if a direction restricting his discharge had been given under those Acts if he is to be so treated for the purposes of any of them.
+(5)
+Where a certificate given by or on behalf of the Secretary of State shows the earliest date on which the child or qualifying young person would have been expected to be discharged from detention pursuant to the penalty if he had not been transferred to a hospital or similar institution, paragraph (3) shall not apply from the day following that date.
+Child or qualifying young person in care
+(18)
+For the purposes of paragraph 1(c) of Schedule 9 to SSCBA and paragraph 1(c) of Schedule 9 to SSCB(NI)A (child or qualifying young person in care in such circumstances as may be prescribed), the prescribed circumstances are that—
+(a)
+the child or qualifying young person is provided with, or placed in, accommodation under Part 3 of the 1989 Act, under Part 4 or 6 of the Social Services and Well-being (Wales) Act 2014, under Part 2 of the 1995 Act, by virtue of a requirement in a child assessment order within the meaning of section 35 of the Children’s Hearings (Scotland) Act 2011, a child protection order within the meaning of section 37 of that Act, a compulsory supervision order within the meaning of section 83 of that Act or an interim compulsory supervision order within the meaning of section 86 of that Act, or under Part 4 of the 1995 Order and the cost of that child or qualifying young person's accommodation or maintenance is borne wholly or partly out of local authority funds, authority funds or any other public funds, and
+(b)
+the child or qualifying young person is not in residential accommodation in the circumstances prescribed in regulation 9.
+Interpretation of facts existing in a week
+(19)
+Where paragraph 1 of Schedule 9 to SSCBA or paragraph 1 of Schedule 9 to SSCB(NI)A applies, section 147(2) of SSCBA and section 143(2) of SSCB(NI)A (references to any condition being satisfied or any facts existing in a week to be construed as references to the condition being satisfied or the facts existing at the beginning of that week) has effect as if the words “at the beginning of that week” were substituted by “
+throughout any day in that week
+”.
+PART 5
+Entitlement after death of child or qualifying young person
+Entitlement after death of child or qualifying young person
+(20)
+The prescribed period for the purposes of section 145A of SSCBA and section 141A of SSCB(NI)A (entitlement after death of child or qualifying young person) is—
+(a)
+in the case of a child, eight weeks, and
+(b)
+in the case of a qualifying young person the shorter of—
+(i)
+the period of eight weeks; and
+(ii)
+the period commencing the week in which his death occurred and finishing on the Monday in the week following the week in which the qualifying young person would have attained the age of 20.
+PART 6
+Residence
+Circumstances in which a child or qualifying young person treated as being in Great Britain
+(21)
+(1)
+For the purposes of section 146(1) of SSCBA, a child or qualifying young person who is temporarily absent from Great Britain shall be treated as being in Great Britain during—
+(a)
+the first 12 weeks of any period of absence;
+(b)
+any period during which that person is absent by reason only of—
+(i)
+his receiving full-time education by attendance at a school or college in an EEA State or in Switzerland; or
+(ii)
+his being engaged in an educational exchange or visit made with the written approval of the school or college which he normally attends;
+(c)
+any period as is determined by the Commissioners during which the child or qualifying young person is absent for the specific purpose of being treated for an illness or physical or mental disability which commenced before his absence began; or
+(d)
+any period when he is in Northern Ireland.
+(2)
+For the purposes of section 146(1) of SSCBA, where a child is born while his mother is absent from Great Britain in accordance with regulation 24, he shall be treated as being in Great Britain during such period of absence after his birth as is within 12 weeks of the date on which his mother became absent from Great Britain.
+Application of regulation 24 where the person is in Northern Ireland
+(22)
+If a person who is in Northern Ireland is treated as being in Great Britain in accordance with regulation 24, he is treated as not being in Northern Ireland for the purposes of section 142 of SSCB(NI)A.
+Circumstances in which person treated as not being in Great Britain
+(23)
+(1)
+A person shall be treated as not being in Great Britain for the purposes of section 146(2) of SSCBA if he is not ordinarily resident in the United Kingdom.
+(2)
+Paragraphs (1) and (5) do not apply to a Crown servant posted overseas or his partner.
+(3)
+A person who is in Great Britain as a result of his deportation, expulsion or other removal by compulsion of law from another country to Great Britain shall be treated as being ordinarily resident in the United Kingdom and paragraph (5) shall not apply.
+(4)
+A person shall be treated as not being in Great Britain for the purposes of section 146(2) of SSCBA where he makes a claim for child benefit on or after 1st May 2004 and
+a)
+does not have a right to reside in the United Kingdom; or
+b)
+has a right to reside by virtue of paragraph (1) of regulation 16 of the Immigration (European Economic Area) Regulations 2016, but only in a case where a right exists under that regulation because that person satisfies the criteria in paragraph (5) of that regulation.
+4A)
+Paragraph (4)(b) does not apply to a person who is lawfully working in Great Britain and is a national of a State with which the European Union has concluded an agreement under Article 217 of the Treaty on the Functioning of the European Union providing, in the field of social security, for the equal treatment of workers who are nationals of the signatory State and their families.
+5)
+Subject to paragraph (6), a person is to be treated as being in Great Britain for the purposes of section 146(2) of SSCBA only if that person has been living in the United Kingdom for 3 months ending on the first day of the week referred to in that section.
+6)
+Paragraph (5) does not apply where the person—
+a)
+most recently entered the United Kingdom before 1st July 2014;
+b)
+is a worker or a self-employed person in the United Kingdom for the purposes of regulation 4(1)(a) or (b) of the Immigration (European Economic Area) Regulations 2016 ;
+c)
+retains the status of a worker or self-employed person in the United Kingdom pursuant to regulation 6(2) or (4) of the Immigration (European Economic Area) Regulations 2016;
+d)
+is treated as a worker in the United Kingdom pursuant to regulation 5 of the Accession of Croatia (Immigration and Worker Authorisation) Regulations 2013 (right of residence of a Croatian who is an “accession State national subject to worker authorisation”);
+e)
+is a family member of a person referred to in sub-paragraphs (b), (c), (d) or (i);
+f)
+is a person to whom regulation 24 applies (persons temporarily absent from Great Britain) and who returns to Great Britain within 52 weeks starting from the first day of the temporary absence;
+g)
+returns to the United Kingdom after a period abroad of less than 52 weeks where immediately before departing from the United Kingdom that person had been ordinarily resident in the United Kingdom for a continuous period of 3 months;
+h)
+returns to Great Britain otherwise than as a worker or self-employed person after a period abroad and where, otherwise than for a period of up to 3 months ending on the day of returning, that person has paid either Class 1 or Class 2 contributions by virtue of regulation 114, 118, 146 or 147 of the Social Security (Contributions) Regulations 2001 or pursuant to an Order in Council having effect under section 179 of the Social Security Administration Act 1992;
+i)
+is not a national of an EEA State and would be a worker or self-employed person in the United Kingdom for the purposes of the Immigration (European Economic Area) Regulations 2016 if that person were a national of an EEA State;
+j)
+is a refugee as defined in Article 1 of the Convention relating to the Status of Refugees done at Geneva on 28th July 1951, as extended by Article 1(2) of the Protocol relating to the Status of Refugees done at New York on 31st January 1967;
+k)
+has been granted leave, or is deemed to have been granted leave, outside the rules made under section 3(2) of the Immigration Act 1971 where the leave is —
+i)
+granted by the Secretary of State with recourse to public funds, or
+ii)
+deemed to have been granted by virtue of regulation 3 of the Displaced Persons (Temporary Protection) Regulations 2005;
+l)
+has been granted leave to remain in the United Kingdom by the Secretary of State pending an application for indefinite leave to remain as a victim of domestic violence;
+m)
+has been granted humanitarian protection by the Secretary of State under rule 339C of Part 11 of the rules made under section 3(2) of the Immigration Act 1971;
+n)
+has been granted section 67 leave.
+7)
+In this regulation, a “family member” means a person who is defined as a family member of another person in regulation 7 of the Immigration (European Economic Area) Regulations 2016.
+Persons temporarily absent from Great Britain
+(24)
+(1)
+A person who is ordinarily resident in the United Kingdom and is temporarily absent from Great Britain shall be treated as being in Great Britain during the first—
+(a)
+8 weeks of any period of absence; or
+(b)
+12 weeks of any period of absence where that period of absence, or any extension to that period of absence, is in connection with—
+(i)
+the treatment of his illness or physical or mental disability;
+(ii)
+the treatment of his partner's illness or physical or mental disability;
+(iii)
+the death of a person who, immediately prior to the date of death, was his partner;
+(iv)
+the death, or the treatment of the illness or physical or mental disability, of a child or qualifying young person for whom either he or his partner is, or both of them are, responsible; or
+(v)
+the death, or the treatment of the illness or physical or mental disability, of his or his partner's relative.
+Here “relative” means brother, sister, forebear or lineal descendant.
+(2)
+A person is temporarily absent from Great Britain if at the beginning of the period of absence his absence is unlikely to exceed 52 weeks.
+Circumstances in which a child or qualifying young person treated as being in Northern Ireland
+(25)
+(1)
+For the purposes of section 142(1) of SSCB(NI)A a child or qualifying young person who is temporarily absent from Northern Ireland shall be treated as being in Northern Ireland during—
+(a)
+the first 12 weeks of any period of absence;
+(b)
+any period during which the child or qualifying young person is absent by reason only of—
+(i)
+his receiving full-time education by attendance at a school or college in an EEA State or in Switzerland; or
+(ii)
+his being engaged in an educational exchange or visit made with the written approval of the school or college which he normally attends;
+(c)
+any period as is determined by the Commissioners during which the child or qualifying young person is absent for the specific purpose of being treated for an illness or physical or mental disability which commenced before his absence began; or
+(d)
+any period when he is in Great Britain.
+(2)
+For the purposes of section 142(1) of SSCB(NI)A, where a child is born while his mother is absent from Northern Ireland in accordance with regulation 28, he shall be treated as being in Northern Ireland during such period of absence after his birth as is within 12 weeks of the date on which his mother became absent from Northern Ireland.
+Application of regulation 28 where person in Great Britain
+(26)
+Where a person who is in Great Britain is treated as being in Northern Ireland in accordance with regulation 28, he is treated as not being in Great Britain for the purposes of section 146 of SSCBA.
+Circumstances in which person treated as not being in Northern Ireland
+(27)
+(1)
+A person shall be treated as not being in Northern Ireland for the purposes of section 142(2) of SSCB(NI)A if he is not ordinarily resident in the United Kingdom.
+(2)
+A person who is in Northern Ireland as a result of his deportation, expulsion or other removal by compulsion of law from another country to Northern Ireland shall be treated as being ordinarily resident in the United Kingdom and paragraph (4) shall not apply.
+(3)
+A person shall be treated as not being in Northern Ireland for the purposes of section 142(2) of SSCB(NI)A where he makes a claim for child benefit on or after 1st May 2004 and
+a)
+does not have a right to reside in the United Kingdom; or
+b)
+has a right to reside in the United Kingdom by virtue of paragraph (1) of regulation 16 of the Immigration (European Economic Area) Regulations 2016, but only in a case where a right exists under that regulation because that person satisfies the criteria in paragraph (5) of that regulation.
+3A)
+Paragraph (3)(b) does not apply to a person who is lawfully working in Northern Ireland and is a national of a State with which the European Union has concluded an agreement under Article 217 of the Treaty on the Functioning of the European Union providing, in the field of social security, for the equal treatment of workers who are nationals of the signatory State and their families.
+4)
+Subject to paragraph (5), a person is to be treated as being in Northern Ireland for the purposes of section 142(2) of SSCB(NI)A only if that person has been living in the United Kingdom for 3 months ending on the first day of the week referred to in that section.
+5)
+Paragraph (4) does not apply where the person—
+a)
+most recently entered the United Kingdom before 1st July 2014;
+b)
+is a worker or a self-employed person in the United Kingdom for the purposes of regulation 4(1)(a) or (b) of the Immigration (European Economic Area) Regulations 2016;
+c)
+retains the status of a worker or self-employed person in the United Kingdom pursuant to regulation 6(2) or (4) of the Immigration (European Economic Area) Regulations 2016;
+d)
+is treated as a worker in the United Kingdom pursuant to regulation 5 of the Accession of Croatia (Immigration and Worker Authorisation) Regulations 2013 (right of residence of a Croatian who is an “accession State national subject to worker authorisation”);
+e)
+is a family member of a person referred to in sub-paragraphs (b), (c), (d) or (i);
+f)
+is a person to whom regulation 28 applies (persons temporarily absent from Northern Ireland) and who returns to Northern Ireland within 52 weeks starting from the first day of the temporary absence;
+g)
+returns to the United Kingdom after a period abroad of less than 52 weeks where immediately before departing from the United Kingdom that person had been ordinarily resident in the United Kingdom for a continuous period of 3 months;
+h)
+returns to Northern Ireland otherwise than as a worker or self-employed person after a period abroad and where, otherwise than for a period of up to 3 months ending on the day of returning, that person has paid either Class 1 or Class 2 contributions by virtue of regulation 114, 118, 146 or 147 of the Social Security (Contributions) Regulations 2001 or pursuant to an Order in Council having effect under section 179 of the Social Security Administration Act 1992;
+i)
+is not a national of an EEA State and would be a worker or self-employed person in the United Kingdom for the purposes of the Immigration (European Economic Area) Regulations 2016 if that person were a national of an EEA State;
+j)
+is a refugee as defined in Article 1 of the Convention relating to the Status of Refugees done at Geneva on 28th July 1951, as extended by Article 1(2) of the Protocol relating to the Status of Refugees done at New York on 31st January 1967;
+k)
+has been granted leave, or is deemed to have been granted leave, outside the rules made under section 3(2) of the Immigration Act 1971 where that leave is—
+i)
+granted by the Secretary of State with recourse to public funds, or
+ii)
+deemed to have been granted by virtue of regulation 3 of the Displaced Persons (Temporary Protection) Regulations 2005;
+l)
+has been granted leave to remain in the United Kingdom by the Secretary of State pending an application for indefinite leave to remain as a victim of domestic violence;
+m)
+has been granted humanitarian protection by the Secretary of State under Rule 339C of Part 11 of the rules made under section 3(2) of the Immigration Act 1971;
+n)
+has been granted section 67 leave.
+6)
+In this regulation, a “family member” means a person who is defined as a family member of another person in regulation 7 of the Immigration (European Economic Area) Regulations 2016.
+Persons temporarily absent from Northern Ireland
+(28)
+(1)
+A person who is ordinarily resident in the United Kingdom and is temporarily absent from Northern Ireland shall be treated as being in Northern Ireland during the first—
+(a)
+8 weeks of any period of absence; or
+(b)
+12 weeks of any period of absence where that period of absence, or any extension to that period of absence, is in connection with—
+(i)
+the treatment of his illness or physical or mental disability;
+(ii)
+the treatment of his partner's illness or physical or mental disability;
+(iii)
+the death of a person who, immediately prior to the date of death, was his partner;
+(iv)
+the death, or the treatment of the illness or physical or mental disability, of a child for whom either he or his partner is, or both of them are, responsible; or
+(v)
+the death, or the treatment of the illness or physical or mental disability, of his or his partner's relative.
+Here “relative” has the same meaning as in regulation 24.
+(2)
+A person is temporarily absent from Northern Ireland if, at the beginning of the period of absence, his absence is unlikely to exceed 52 weeks.
+Overlap of entitlement to child benefit under both the legislation of Northern Ireland and Great Britain
+(29)
+(1)
+Where by virtue of these Regulations two or more persons would be entitled to child benefit in respect of the same child or qualifying young person for the same week under both the legislation of Northern Ireland and Great Britain, one of them only shall be so entitled.
+(2)
+Where the child is in Great Britain (except where regulation 25(1)(d) applies) or is treated as being in Great Britain, the question of which of the persons is entitled shall be determined in accordance with the legislation applying to Great Britain.
+(3)
+Where the child is in Northern Ireland (except where regulation 21(1)(d) applies) or is treated as being in Northern Ireland, the question of which of the persons is entitled shall be determined in accordance with the legislation applying to Northern Ireland.
+Crown servants posted overseas
+(30)
+(1)
+For the purposes of section 146(2) of the Social Security and Contributions and Benefits Act, a Crown servant posted overseas shall be treated as being in Great Britain.
+(2)
+A Crown servant posted overseas is a person performing overseas (but not in Northern Ireland) the duties of any office or employment under the Crown in right of the United Kingdom—
+(a)
+who is, or was, immediately prior to his posting or his first of consecutive postings, ordinarily resident in the United Kingdom; or
+(b)
+who, immediately prior to his posting or his first of consecutive postings, was in the United Kingdom in connection with that posting.
+Partners of Crown servants posted overseas
+(31)
+(1)
+For the purposes of section 146(2) of the Social Security and Contributions and Benefits Act the partner of a Crown servant posted overseas who is accompanying the Crown servant posted overseas shall be treated as being in Great Britain when the partner is either—
+(a)
+in the country where the Crown servant is posted, or
+(b)
+absent from that country in accordance with regulation 24 as modified by paragraphs (3) and (4).
+(2)
+Regulations 22 and 24 apply to the partner of a Crown servant posted overseas with the modifications set out in paragraphs (3) and (4).
+(3)
+References to “Great Britain” in the phrase “temporarily absent from Great Britain” in paragraphs (1) and (2) of regulation 24 shall be construed as references to the country where the Crown servant is posted and regulation 21(2) shall apply, where appropriate, accordingly.
+(4)
+In regulation 24 omit the words “
+ordinarily resident in the United Kingdom and is
+”.
+Child or qualifying young persons normally living with Crown servants posted overseas
+(32)
+(1)
+For the purposes of section 146(1) of the Social Security and Contributions and Benefits Act a child or qualifying young person who normally lives with a Crown servant posted overseas shall be treated as being in Great Britain when he is either—
+(a)
+in the country where the Crown servant is posted, or
+(b)
+absent from that country in accordance with regulation 21 as modified by paragraph (2).
+(2)
+The reference to “Great Britain” in paragraph (1) of that regulation shall be construed as a reference to the country where the Crown servant is posted.
+Transitional provisions for Part 6
+(33)
+(1)
+In relation to a period of temporary absence which commenced before 7th April 2003, and continues after the coming into force of these Regulations, regulations 24 and 28 shall have effect subject to the modifications in paragraphs (2) and (3) respectively.
+(2)
+For regulation 24(2) substitute—
+(2)
+A person is temporarily absent from Great Britain if at the beginning of the period of absence his absence was intended to be temporary and has throughout continued to be so intended.
+.
+(3)
+For regulation 28(2) substitute—
+(2)
+A person is temporarily absent from Northern Ireland if at the beginning of the period of absence his absence was intended to be temporary and has throughout continued to be so intended.
+.
+PART 7
+General and supplementary provisions
+Persons treated as residing together
+(34)
+For the purposes of Part 9 of SSCBA and Part 9 of SSCB(NI)A, the prescribed circumstances in which persons are treated as residing together are that spouses, two persons who are civil partners of each other, or two persons who are parents of a child or qualifying young person are absent from one another—
+(a)
+where such absence is not likely to be permanent; or
+(b)
+by reason only of the fact that either of them is, or they both are, undergoing medical or other treatment as an in-patient in a hospital or similar institution whether such absence is temporary or not.
+Polygamous marriages
+(35)
+(1)
+For the purposes of Part 9 of SSCBA and Part 9 of SSCB(NI)A, a polygamous marriage is treated as having the same consequences as a monogamous marriage for any day, but only for any day, throughout which the polygamous marriage is in fact monogamous.
+(2)
+In paragraph (1)—
+(a)
+“monogamous marriage” means a marriage celebrated under a law which does not permit polygamy;
+(b)
+“polygamous marriage” means a marriage celebrated under a law which, as it applies to the particular ceremony and to the parties in question, permits polygamy;
+(c)
+a polygamous marriage is referred to as being in fact monogamous when neither party to it has any spouse additional to the other; and
+(d)
+the day on which a polygamous marriage is contracted, or on which it terminates for any reason, shall be treated as a day throughout which that marriage was in fact monogamous if at all times on that day after the time at which it was contracted, or as the case may be, before it terminated, it was in fact monogamous.
+Right to child benefit of voluntary organisations
+(36)
+(1)
+Subject to paragraph (4) and (5), for the purposes of section 147(6) of SSCBA and section 143(6) of SSCB(NI)A (right to child benefit of voluntary organisations), a voluntary organisation is regarded as the only person with whom a child is living for any week in which that child is—
+(a)
+living in premises which are provided or managed by the voluntary organisation, being premises which are required to be registered with a Government Department or local authority or which are otherwise regulated under or by virtue of any enactment relating to England and Wales, Scotland, or Northern Ireland; or
+(b)
+placed by the voluntary organisation in the home of any person in accordance with the provisions of the Fostering Services (England) Regulations 2011, the Fostering Services (Wales) Regulations 2003, the Looked After Children (Scotland) Regulations 2009 or the Foster Placement (Children) Regulations (Northern Ireland) 1996 .
+(2)
+A voluntary organisation shall not be regarded as having ceased to have a child living with it by reason only of any temporary absence of that child—
+(a)
+if the child is undergoing medical or other treatment as an in-patient in a hospital, until such absence has lasted for more than 84 days; or
+(b)
+if the child is temporarily absent for any other reason, until such absence has lasted for more than 56 days.
+(3)
+In calculating the period of 84 days for the purposes of paragraph (2)(a), two or more distinct periods of temporary absence separated by one or more intervals each not exceeding 28 days shall be treated as a continuous period equal in duration to the total of such distinct periods and ending on the last day of the latter or last of such periods.
+(4)
+A voluntary organisation shall not be regarded as a person with whom a child or qualifying young person is living in any week if in that week—
+(a)
+that individual is in residential accommodation in the circumstances prescribed in regulation 3; or
+(b)
+paragraph 1 of Schedule 9 to SSCBA or paragraph 1 of Schedule 9 to SSCB(NI)A applies to that individual.
+(5)
+Where immediately before the week in which paragraph (1) applies to a child or qualifying young person, that individual was living with a person who was then entitled to child benefit in respect of him, paragraph (1) shall have effect in relation to that person as if the words “the only person” were omitted for so long as the child or qualifying young person is treated as continuing to live with that person by virtue of section 143(2) of SSCBA or section 139(2) of SSCB(NI)A.
+(6)
+Section 143(1)(b) of SSCBA and section 139(1)(b) of SSCB(NI)A (person to be treated as responsible for a child in any week if he is contributing to the cost of providing for the qualifying individual at a weekly rate not less than the weekly rate of child benefit payable in respect of the child or qualifying young person for that week) and regulation 16(1) (child or qualifying young person in detention) shall not apply to a voluntary organisation).
+No requirement to state national insurance number
+(37)
+For the purposes of section 147(6) of SSCBA and section 143(6) of SSCB(NI)A, section 13(1A) of the Social Security Administration Act 1992 and section 11(1A) of the Social Security Administration (Northern Ireland) Act 1992 (requirement to state national insurance number) shall not apply to a claim for child benefit in respect of a child or qualifying young person who is treated as living with a voluntary organisation by virtue of regulation 36.
+Exception to rules preventing duplicate payment
+(38)
+(1)
+A person is not disentitled to child benefit in respect of a child or qualifying young person by virtue of section 13(2) of the Social Security Administration Act 1992 and section 11(2) of the Social Security Administration (Northern Ireland) Act 1992 (persons not entitled to benefit for any week if benefit already paid for that week to another person, whether or not that other person was entitled to it) if in respect of that week—
+(a)
+the determining authority has decided that the Commissioners are entitled to recover the child benefit paid in respect of that child or qualifying young person from a person in consequence of his misrepresentation of, or his failure to disclose, any material fact and, where that determining authority is one from whose decision an appeal lies, the time limit for appealing has expired and no appeal has been made; or
+(b)
+the child benefit paid to the other person has been voluntarily repaid to, or recovered by, the Commissioners in a case where the determining authority has decided under section 9 or 10 of the Social Security Act 1998 or under Article 10 or 11 of the Social Security (Northern Ireland) Order 1998 either—
+(i)
+that, while there was no entitlement to benefit, it is not recoverable, or
+(ii)
+that there was no entitlement to benefit but has made no decision as to its recoverability.
+(2)
+In this regulation “determining authority” means, as the case may require—
+(a)
+the Commissioners;
+(b)
+an appeal tribunal constituted under ... or Article 8 of the Social Security (Northern Ireland) Act 1998;
+(c)
+the Chief or any other Social Security Commissioner, or a tribunal consisting of any three or more such Commissioners constituted in accordance with ... Article 16(7) of the Social Security (Northern Ireland) Act 1998.
+d)
+the First-tier Tribunal;
+e)
+the Upper Tribunal.
+Use of electronic communications
+(39)
+Schedule 2 to the Child Benefit and Guardian's Allowance (Administration) Regulations 2003 (use of electronic communications) applies to the delivery of information to or by the Commissioners which is authorised or required by these Regulations in the same manner as it applies to the delivery of information to or by the Commissioners which is authorised or required by those Regulations.
+References in this regulation to the delivery of information shall be construed in accordance with section 132(8) of the Finance Act 1999 .
+PART 8
+Revocations
+Revocations
+(40)
+The instruments specified in column 1 of the Table below are revoked to the extent specified in column 2.
+(1) S.I.2003/493.
+|
+(2) S.I. 2004/1244.
+|
+(3) S.I. 2005/2078 (S. 9).
+|
+(4) S.I. 2005/2919.
+|
+Instrument | Extent of revocation |
+The Child Benefit (General )Regulations 2003(1) | The whole of the Regulations. |
+The Child Benefit (General)
+(Amendment) Regulations 2004(2) | The whole of the Regulations. |
+The Mental Health (Care and Treatment)
+(Scotland) Act 2003 (Consequential Provisions) Order 2005(3) | In Schedule 2, paragraph 23. |
+The Civil Partnership Act 2004 (Tax Credits, etc.)
+(Consequential Amendments) Order 2005(4) | Article 10 |
+Gillian MerronVernon CoakerTwo of the Lords Commissioners of Her Majesty's TreasuryDavid VarneyPaul GrayTwo of the Commissioners for Her Majesty's Revenue and Customs
+(This note is not part of the Regulations)
+These Regulations make general provisions relating to child benefit, including provisions concerning residence, and consolidate the provisions contained in the Child Benefit (General) Regulations 2003 (S.I. 2003/493) with amendments reflecting the extension of child benefit authorised by the Child Benefit Act 2005 (c. 6).
+Part 1 contains regulation 1. This provides for citation, commencement and interpretation.
+Part 2 (regulations 2 to 8) contains provisions specifying the age which a person must not have attained, and the conditions which must be satisfied, in order to be a qualifying young person.
+Part 3 (regulations 9 to11) contains provisions determining who is the person responsible for a child or qualifying young person for the purposes of entitlement to child benefit.
+Part 4 (regulations 12 to 19) contains provisions relating to exclusions from entitlement to child benefit and priority between persons entitled to child benefit.
+Part 5 contains regulation 20. This deals with entitlement to child benefit after the death of a child.
+Part 6 (regulations 21 to 33) prescribe circumstances in which a person is to be treated as being, or as not being, in Great Britain or in Northern Ireland.
+Part 7 (regulations 34 to 39) contains general and supplementary provisions. Regulation 34 prescribes circumstances in which persons are treated as residing together. Regulation 35 provides when a polygamous marriage is treated as having the same consequences as a monogamous marriage. Regulation 36 makes provisions relating to the right of voluntary organisations to child benefit. Regulation 37 disapplies section 13(1A) of Social Security Administration Act 1992 (c. 5) and section 11(1A) of the Social Security Administration (Northern Ireland) Act 1992 (c. 8)
+(requirement to state national insurance number) where a child is treated as living with a voluntary organisation. Regulation 38 provides an exception to section 13(2) of the Social Security Administration Act 1992 and section 11(2) of the Social Security Administration (Northern Ireland) Act 1992 (person not entitled to child benefit for any week if benefit has already been paid to another person). Regulation 39 makes provision for use of electronic communications.
+Part 8 contains regulation 40. This revokes provisions re-enacted by these Regulations.
+A regulatory impact assessment has not been prepared for this instrument as it has no impact on businesses, charities or voluntary bodies. However, a full Regulatory Impact Assessment was produced for the draft indicative regulations that set out the Government's intended extensions to the scope of child benefit entitlement and which were published by HM Treasury on 10 January 2005. A copy of that Regulatory Impact Assessment has been placed in the Library of each House and is available on the website of HM Treasury at: www.hm–treasury.gov.uk/consultations_and_legislation/child_benefit/child_benefit.cfm.
+Section 142 is substituted by section 1(2) of the Child Benefit Act 2005 (c. 6: “the 2005 Act”).
+Section 145A was inserted by section 55 of the Tax Credits Act 2002 (c. 21: the 2002 Act“), and amended by paragraph 48 of Part 3 of Schedule 24 to the Civil Partnership Act 2004 (c. 33: “the 2004 Act”) and paragraph 12 of Schedule 1 to the 2005 Act.
+Section 146 was substituted by section 56 of the 2002 Act.
+Section 147(1) is cited because of the definition of “prescribe”.
+1992 c. 4. There are amendments to section 175 which are not relevant for present purposes. The functions of the Secretary of State under Part 9 of the Act (other than those contained in paragraphs 5 and 6(1) of Schedule 10) were transferred to the Treasury by section 49(1) of the 2002 Act.
+Section 138 is substituted by section 2(2) of the 2005 Act.
+Section 141A was inserted by section 55 of the 2002 Act and amended by paragraph 101 of Part 5 of Schedule 24 to the 2004 Act and paragraph 38 of Schedule 1 to the 2005 Act.
+Section 142 was substituted by section 56 of the 2002 Act.
+Section 143(1) is cited because of the definition of “prescribe”.
+1992 c. 7. There are amendments to section 171 which are not relevant for present purposes. The functions of the Department of Health and Social Services for Northern Ireland were transferred to the Department for Social Development by Article 8(b) of, and Part 2 of Schedule 6 to, the Departments (Transfer and Assignment of Functions) Order (Northern Ireland 1999 (S.R. 1999 No.481). The functions of that Department under Part 9 of the Act (other than those contained in paragraphs 5 and 6(1) of Schedule 10) were transferred to the Treasury by section 49(2) of the 2002 Act.
+1999 c. 16.
+The functions of the Secretary of State in respect of paragraphs 5 and 6 of Schedule 10 were transferred to the Commissioners of Inland Revenue by section 50(1) and (2)(a) of the 2002 Act. The Commissioners of Inland Revenue were abolished, and their functions transferred to the Commissioners for Her Majesty's Revenue and Customs, by section 5(2) of the Commissioners for Revenue and Customs Act 2005 (c. 11). Section 50 of that Act provides that insofar as it is appropriate in consequence of section 5 a reference, however expressed, to the Commissioners of Inland Revenue is to be read as a reference to the Commissioners for Her Majesty's Revenue and Customs.
+Subsections (1A) to (1C) were inserted by section 69 of the Welfare Reform and Pensions Act 1999 (c. 30). Subsection (1C) is amended by paragraph 20(2) of Part 1 of Schedule 1 to the 2005 Act. The functions of the Secretary of State were transferred to the Commissioners of Inland Revenue by section 50(1) and (2)(b) of the 2002 Act. As to the subsequent transfer of the functions of those Commissioners see the preceding footnote.
+1992 c. 5.
+The functions of the Department for Social Development in respect of paragraphs 5 and 6 of Schedule 10 were transferred to the Commissioners of Inland Revenue by section 50(1) and (2)(c) of the 2002 Act. As to the further transfer of these functions to the Commissioners for Her Majesty's Revenue and Customs, see footnote (l) above.
+Subsections (1A) to (1C) were inserted by article 66 of the Welfare Reform and Pensions (Northern Ireland) Order 1999 (S.I. 1999/3147 (N.I. 11). Subsection (1C) is amended by paragraph 46(2) of Schedule 1 to the 2005 Act. The functions of the Department of Health and Social Services for Northern Ireland were transferred to the Department for Social Development by Article 8(b) of, and Part 2 of Schedule 6 to, the Departments (Transfer and Assignment of Functions) Order (Northern Ireland 1999 (S.R. 1999 No.481). The functions of that Department under section 11 were transferred to the Commissioners of Inland Revenue by section 50(1) and (2)(d) of the 2002 Act. As to the further transfer of these functions to the Commissioners for Her Majesty's Revenue and Customs see footnote (l) above.
+1992 c. 8.
+1989 c. 41.
+1995 c. 36.
+S.I. 1995/755 (N.I. 2).
+1973 c. 50. Section 2 was substituted by section 25(1) of the Employment Act 1988 (c. 19).
+The functions of the Secretary of State as respects education and training in Scotland were transferred to the Scottish Ministers by virtue of section 53 of the Scotland Act 1998 (c. 46). Section 117(1) of that Act provides that so far as may be necessary in consequence of the exercise of a function by a member of the Scottish Executive within devolved competence a pre-commencement enactment is to be read as if references to a Minister of the Crown were references to the Scottish Ministers.
+1990 c. 35. Section 2 was amended by sections 47 and 51 of, and Schedule 10 to the Trade Union Reform and Employment Rights Act 1993 (c. 19).
+1950 c. 29 (N.I). Section 1 has been amended by S.I. 1974/2144 (N.I. 7), 1988/1087 (N.I. 10) and 1990/1200 (N.I. 8).
+2000 c. 21.
+1983 c. 20.
+2003 asp13.
+S.I. 1986/595 (N.I. 4).
+2000 c. 6.
+1995 c. 46.
+S.I. 1998/1504 (N.I. 9).
+1988 c. 1.
+Section 30A was inserted by section 1(1) of the Social Security (Incapacity for Work) Act 1994 (c. 18) and amended by section 64 of the Welfare Reform and Pensions Act 1999 (c. 30).
+Section 30A was inserted by Article 1(1) of the Social Security (Incapacity for Work) (N.I.) Order 1994 (S.I. 1994/1898 (N.I. 12)) and amended by Article 61(1) of the Welfare Reform and Pensions (N.I.) Order 1999 (S.I. 1999/3147 (N.I. 11)).
+Paragraph3 has been amended by paragraph 17 of Part 1 of Schedule 1 to the Child Benefit Act
+S.R. 1996 No. 467.
+S.R. 1996 No. 453.
+S.R. 1989 No. 253.
+Section 145A inserted by section 55 of the Tax Credits Act 2002 (c. 21).
+Section 141A inserted by section 55 of the Tax Credits Act 2002 (c. 21).
+Section 142 of the Social Security Contributions and Benefits (Northern Ireland) Act (c.4) was substituted by section 56 of the Tax Credits Act 2002 (c. 21) and is further substituted, with effect from 10th April 2006, by section 2(2) of the Child Benefit Act 2005 (c. 6).
+Section 146 of the Social Security Contributions and Benefits Act 1992 (c. 4) was substituted by section 56 of the Tax Credits Act 2002 (c. 21).
+S.R. 1996 No. 467.
+1992 c. 5. Section 13(1A) was inserted by section 69 of the Welfare Reform and Pensions Act 1999 (c. 30).
+1992 c. 8. Section 11(1A) was inserted by Article 66 of the Welfare Reform and Pensions (NI) Order 1999 (S.I. 1999/3147 (N.I. 11)).
+1998 c. 14.
+S.I. 1998/1506 (N.I. 10).
+S.I. 2003/ 492. Schedule 2 was amended by paragraph 23(1)(e) of Part 5 of Schedule 1 to S.I. 2003/2155.
+1999 c. 16.
+Reg. 3(2)(d) and preceding word inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 4(b)
+Words in reg. 3(2)(b) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 4(a)
+Words in reg. 3(4) inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 4(c)
+Words in reg. 14(1) inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 5
+Words in reg. 15(1) inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 6
+Words in reg. 21(1)(b) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 7
+Words in reg. 23(4) inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 8
+Words in reg. 25(1)(b) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 9
+Words in reg. 27(3) inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 10
+Word in reg. 30(1) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 11(1)
+Word in reg. 31(1) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 11(2)
+Word in reg. 32(1) substituted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 11(3)
+Words in reg. 34 inserted (16.8.2007) by The Child Benefit (General) (Amendment) Regulations 2007 (S.I. 2007/2150), regs. 1, 12
+Word in reg. 8(2)(c) omitted (27.10.2008) by virtue of The Employment and Support Allowance (Consequential Provisions) (No. 3) Regulations 2008 (S.I. 2008/1879), regs. 1(1), 24(a)
+Reg. 8(2)(e) and word added (27.10.2008) by The Employment and Support Allowance (Consequential Provisions) (No. 3) Regulations 2008 (S.I. 2008/1879), regs. 1(1), 24(b)
+Reg. 38(2)(d)(e) inserted (3.11.2008) by The Tribunals, Courts and Enforcement Act 2007 (Transitional and Consequential Provisions) Order 2008 (S.I. 2008/2683), art. 1, Sch. 1 para. 308(c)
+Words in reg. 38(2)(b) omitted (3.11.2008) by virtue of The Tribunals, Courts and Enforcement Act 2007 (Transitional and Consequential Provisions) Order 2008 (S.I. 2008/2683), art. 1, Sch. 1 para. 308(a)
+Words in reg. 38(2)(c) omitted (3.11.2008) by virtue of The Tribunals, Courts and Enforcement Act 2007 (Transitional and Consequential Provisions) Order 2008 (S.I. 2008/2683), art. 1, Sch. 1 para. 308(b)
+Words in reg. 1(3) substituted (1.1.2010) by The Child Benefit and Guardians Allowance (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/3268), regs. 1, 5(2)
+Reg. 4(3) added (1.1.2010) by The Child Benefit and Guardians Allowance (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/3268), regs. 1, 5(5)
+Words in reg. 4(2) inserted (1.1.2010) by The Child Benefit and Guardians Allowance (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/3268), regs. 1, 5(4)
+Reg. 5(2)(f) substituted (1.1.2010) by The Child Benefit and Guardians Allowance (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/3268), regs. 1, 5(6)
+Words in reg. 1(3) substituted (5.5.2010) by The Local Education Authorities and Children's Services Authorities (Integration of Functions) (Local and Subordinate Legislation) Order 2010 (S.I. 2010/1172), art. 1(1), Sch. 3 para. 66
+Reg. 16(5)(b) substituted (15.7.2011) by The Adoption and Children (Scotland) Act 2007 (Consequential Modifications) Order 2011 (S.I. 2011/1740), art. 1(2), Sch. 1 para. 43
+Words in reg. 1(3) inserted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 3
+Words in reg. 1(3) substituted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 4(b)
+Words in reg. 1(3) substituted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 5
+Word in reg. 1(3) omitted (6.4.2012) by virtue of The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 6(a)
+Words in reg. 1(3) omitted (6.4.2012) by virtue of The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 6(b)
+Words in reg. 5(4)(d) inserted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 7
+Reg. 16(5)(a)(aa) substituted for reg. 16(5)(a) (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 10
+Reg. 16(3)(a) substituted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 8
+Words in reg. 16(4) substituted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 9
+Words in reg. 36(1)(b) substituted (6.4.2012) by The Child Benefit (General) (Amendment) Regulations 2012 (S.I. 2012/818), regs. 1, 11
+Words in reg. 23(4) substituted (8.11.2012) by The Child Benefit and Child Tax Credit (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/2612), regs. 1, 3
+Words in reg. 27(3) substituted (8.11.2012) by The Child Benefit and Child Tax Credit (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/2612), regs. 1, 4
+Word in reg. 8(2) omitted (29.4.2013) by virtue of The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 84
+Reg. 8(2)(f) and word inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 84
+Words in reg. 18(a) inserted (24.6.2013) by The Children's Hearings (Scotland) Act 2011 (Consequential and Transitional Provisions and Savings) Order 2013 (S.I. 2013/1465), art. 1(2), Sch. 1 para. 25
+Words in reg. 1(3) substituted (4.6.2014) by The Child Benefit (General) and Child Tax Credit (Amendment) Regulations 2014 (S.I. 2014/1231), regs. 1, 2(2)(a)(i)
+Words in reg. 1(3) inserted (4.6.2014) by The Child Benefit (General) and Child Tax Credit (Amendment) Regulations 2014 (S.I. 2014/1231), regs. 1, 2(2)(b)
+Reg. 3(2)(ab) inserted (4.6.2014) by The Child Benefit (General) and Child Tax Credit (Amendment) Regulations 2014 (S.I. 2014/1231), regs. 1, 2(3)(a)
+Words in reg. 3(2)(b) substituted (4.6.2014) by The Child Benefit (General) and Child Tax Credit (Amendment) Regulations 2014 (S.I. 2014/1231), regs. 1, 2(3)(b)
+Words in reg. 3(4) substituted (4.6.2014) by The Child Benefit (General) and Child Tax Credit (Amendment) Regulations 2014 (S.I. 2014/1231), regs. 1, 2(4)
+Reg. 23(5)-(7) inserted (1.7.2014) by The Child Benefit (General) and the Tax Credits (Residence) (Amendment) Regulations 2014 (S.I. 2014/1511), regs. 1, 3(4)
+Words in reg. 23(2) substituted (1.7.2014) by The Child Benefit (General) and the Tax Credits (Residence) (Amendment) Regulations 2014 (S.I. 2014/1511), regs. 1, 3(2)
+Words in reg. 23(3) inserted (1.7.2014) by The Child Benefit (General) and the Tax Credits (Residence) (Amendment) Regulations 2014 (S.I. 2014/1511), regs. 1, 3(3)
+Reg. 27(4)-(6) inserted (1.7.2014) by The Child Benefit (General) and the Tax Credits (Residence) (Amendment) Regulations 2014 (S.I. 2014/1511), regs. 1, 4(3)
+Words in reg. 27(2) inserted (1.7.2014) by The Child Benefit (General) and the Tax Credits (Residence) (Amendment) Regulations 2014 (S.I. 2014/1511), regs. 1, 4(2)
+Words in reg. 3(2)(ab)(i) inserted (28.11.2014) by The Child Benefit (General) and Tax Credits (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/2924), regs. 1, 2
+Words in reg. 1(3) omitted (31.8.2015) by virtue of The Child Benefit (General) (Amendment) Regulations 2015 (S.I. 2015/1512), regs. 1, 2(a)
+Word in reg. 1(3) omitted (6.4.2016) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(2)
+Reg. 16(3)(a)(vii) inserted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(a)(iii)
+Words in reg. 16(3)(a) omitted (6.4.2016) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(a)(iv)
+Words in reg. 16(3)(a) inserted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(a)(v)
+Words in reg. 16(4) omitted (6.4.2016) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(b)(i)
+Words in reg. 16(4) substituted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(b)(ii)
+Words in reg. 16(4) inserted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(b)(iii)
+Word in reg. 16(3)(a)(v) omitted (6.4.2016) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(a)(i)
+Word in reg. 16(3)(a)(vi) inserted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(3)(a)(ii)
+Words in reg. 18(a) inserted (6.4.2016) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2016 (S.I. 2016/360), regs. 1, 6(4)
+Words in reg. 1(3) substituted (1.6.2017) by The Child Benefit (General) (Amendment) Regulations 2017 (S.I. 2017/607), regs. 1, 2(2)
+Words in reg. 8(2)(f) inserted (27.9.2017 immediately after S.R. 2016/216 comes into force) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations (Northern Ireland) 2016 (S.R. 2016/236), regs. 1(1), 60
+Words in reg. 1 inserted (20.7.2018) by The Child Benefit, Tax Credits and Childcare Payments (Section 67 Immigration Act 2016 Leave) (Amendment) Regulations 2018 (S.I. 2018/788), regs. 1, 2(2)
+Reg. 23(6)(n) inserted (20.7.2018) by The Child Benefit, Tax Credits and Childcare Payments (Section 67 Immigration Act 2016 Leave) (Amendment) Regulations 2018 (S.I. 2018/788), regs. 1, 2(3)
+Reg. 27(5)(n) inserted (20.7.2018) by The Child Benefit, Tax Credits and Childcare Payments (Section 67 Immigration Act 2016 Leave) (Amendment) Regulations 2018 (S.I. 2018/788), regs. 1, 2(4)
+Words in reg. 1(3) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(2)
+Words in reg. 5(4)(c) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(3)
+Reg. 23(4A) inserted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(b)
+Words in reg. 23(7) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(d)
+Reg. 23(4)(b) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(a)
+Words in reg. 23(6)(b) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(c)(i)
+Words in reg. 23(6)(c) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(c)(ii)
+Words in reg. 23(6)(i) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(4)(c)(iii)
+Reg. 27(3A) inserted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(b)
+Words in reg. 27(6) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(d)
+Reg. 27(3)(b) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(a)
+Words in reg. 27(5)(b) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(c)(i)
+Words in reg. 27(5)(c) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(c)(ii)
+Words in reg. 27(5)(i) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 11(5)(c)(iii)
+Words in reg. 8(2)(e) inserted (27.10.2008) by The Employment and Support Allowance (Consequential Provisions No. 2) Regulations (Northern Ireland) 2008 (S.R. 2008/412), regs. 1, 11

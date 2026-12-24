@@ -1,0 +1,124 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/253/2026-04-06
+Part VII
+Other property, businesses, investments etc.
+Debts
+Relief for loans to traders.
+253)
+(1)
+In this section “a qualifying loan” means a loan in the case of which—
+(a)
+the money lent is used by the borrower wholly for the purposes of a trade carried on by him, not being a trade which consists of or includes the lending of money, and
+(b)
+if the loan is made before 24 January 2019, the borrower is resident in the United Kingdom, and
+(c)
+the borrower’s debt is not a debt on a security as defined in section 132;
+and for the purposes of paragraph (a) above money used by the borrower for setting up a trade which is subsequently carried on by him shall be treated as used for the purposes of that trade.
+(2)
+In subsection (1) above references to a trade include references to a profession or vocation; and where money lent to a company is lent by it to another company in the same group, being a trading company, that subsection shall apply to the money lent to the first-mentioned company as if it had used it for any purpose for which it is used by the other company while a member of the group.
+(3)
+Where a person who has made a qualifying loan makes a claim and at that time—
+(a)
+any outstanding amount of the principal of the loan has become irrecoverable, and
+(b)
+the claimant has not assigned his right to recover that amount, and
+(c)
+the claimant and the borrower were not each other’s spouses or civil partners, or companies in the same group, when the loan was made or at any subsequent time,
+then, to the extent that that amount is not an amount which, in the case of the claimant, falls to be brought into account as a debit given for the purposes of Part 5 of CTA 2009 (loan relationships), this Act shall have effect as if an allowable loss equal to that amount had accrued to the claimant at the time of the claim or (subject to subsection (3A) below) any earlier time specified in the claim.
+3A)
+For the purposes of subsection (3) above, an earlier time may be specified in the claim if:
+a)
+the amount to which that subsection applies was also irrecoverable at the earlier time; and either
+b)
+for capital gains tax purposes the earlier time falls not more than two years before the beginning of the year of assessment in which the claim is made; or
+c)
+for corporation tax purposes the earlier time falls on or after the first day of the earliest accounting period ending not more than two years before the time of the claim.
+4)
+Where a person who has guaranteed the repayment of a loan which is, or but for subsection (1)(c) above would be, a qualifying loan makes a claim and at that time—
+(a)
+any outstanding amount of, or of interest in respect of, the principal of the loan has become irrecoverable from the borrower, and
+(b)
+the claimant has made a payment under the guarantee (whether to the lender or a co-guarantor) in respect of that amount, and
+(c)
+the claimant has not assigned any right to recover that amount which has accrued to him (whether by operation of law or otherwise) in consequence of his having made the payment, and
+(d)
+the lender and the borrower were not each other’s spouses or civil partners, or companies in the same group, when the loan was made or at any subsequent time and the claimant and the borrower were not each other’s spouses or civil partners, and the claimant and the lender were not companies in the same group, when the guarantee was given or at any subsequent time,
+this Act shall have effect as if an allowable loss had accrued to the claimant when the payment was made; and the loss shall be equal to the payment made by him in respect of the amount mentioned in paragraph (a) above less any contribution payable to him by any co-guarantor in respect of the payment so made.
+4A)
+A claim under subsection (4) above shall be made—
+a)
+for the purposes of capital gains tax, not more than 4 years after the end of the year of assessment in which the payment was made;
+b)
+for the purposes of corporation tax, within 4 years after the end of the accounting period in which the payment was made.
+(5)
+Where an allowable loss has been treated under subsection (3) or (4) above as accruing to any person and the whole or any part of the outstanding amount mentioned in subsection (3)(a) or, as the case may be, subsection (4)(a) is at any time recovered by him, this Act shall have effect as if there had accrued to him at that time a chargeable gain equal to so much of the allowable loss as corresponds to the amount recovered.
+(6)
+Where—
+(a)
+an allowable loss has been treated under subsection (4) above as accruing to any person, and
+(b)
+the whole or any part of the amount of the payment mentioned in subsection (4)(b) is at any time recovered by him,
+this Act shall have effect as if there had accrued to him at that time a chargeable gain equal to so much of the allowable loss as corresponds to the amount recovered.
+7)
+Where—
+(a)
+an allowable loss has been treated under subsection (3) above as accruing to a company (“the first company”), and
+(b)
+the whole or any part of the outstanding amount mentioned in subsection (3)(a) is at any time recovered by a company (“the second company”) in the same group as the first company,
+this Act shall have effect as if there had accrued to the second company at that time a chargeable gain equal to so much of the allowable loss as corresponds to the amount recovered.
+8)
+Where—
+(a)
+an allowable loss has been treated under subsection (4) above as accruing to a company (“the first company”), and
+(b)
+the whole or any part of the outstanding amount mentioned in subsection (4)(a), or the whole or any part of the amount of the payment mentioned in subsection (4)(b), is at any time recovered by a company (“the second company”) in the same group as the first company,
+this Act shall have effect as if there had accrued to the second company at that time a chargeable gain equal to so much of the allowable loss as corresponds to the amount recovered.
+9)
+For the purposes of subsections (5) to (8) above, a person shall be treated as recovering an amount if he (or any other person by his direction) receives any money or money’s worth in satisfaction of his right to recover that amount or in consideration of his assignment of the right to recover it; and where a person assigns such a right otherwise than by way of a bargain made at arm’s length he shall be treated as receiving money or money’s worth equal to the market value of the right at the time of the assignment.
+10)
+No amount shall be treated under this section as giving rise to an allowable loss or chargeable gain in the case of any person if it falls to be taken into account in computing his income for the purposes of income tax or corporation tax.
+(11)
+Where an allowable loss has been treated as accruing to a person under subsection (4) above by virtue of a payment made by him at any time under a guarantee—
+(a)
+no chargeable gain shall accrue to him otherwise than under subsection (5) above, and
+(b)
+no allowable loss shall accrue to him under this Act,
+on his disposal of any rights that have accrued to him (whether by operation of law or otherwise) in consequence of his having made any payment under the guarantee at or after that time.
+(12)
+References in this section to an amount having become irrecoverable do not include references to cases where the amount has become irrecoverable in consequence of the terms of the loan, of any arrangements of which the loan forms part, or of any act or omission by the lender or, in a case within subsection (4) above, the guarantor.
+13)
+For the purposes of subsections (7) and (8) above, 2 companies are in the same group if they were in the same group when the loan was made or have been in the same group at any subsequent time.
+(14)
+In this section—
+(a)
+“spouses” means spouses who are living together (construed in accordance with section 288(3)),
+aa)
+“civil partners” means civil partners who are living together (construed in accordance with section 288(3)),
+(b)
+“trading company” has the same meaning as in section 165 (see section 165A), and
+(c)
+“group” shall be construed in accordance with section 170.
+(15)
+Subsection (3) above does not apply where the loan was made before 12th April 1978 and subsection (4) above does not apply where the guarantee was given before that date.
+Ss. 253, 254 modified (11.1.1994 retrospective) by Finance Act 1994 (c. 9), s. 252(3), Sch. 24 para. 9(3)(4)
+Words in s. 253(3) inserted (with effect in accordance with s. 105(1) of the amending Act) by Finance Act 1996 (c. 8), Sch. 14 para. 65 (with Sch. 15)
+S. 253(4A) inserted (with effect in accordance with s. 135(2) of the amending Act) by Finance Act 1996 (c. 8), Sch. 21 para. 40
+S. 253(3A) inserted (with effect in accordance with Sch. 39 para. 8(5) of the amending Act) by Finance Act 1996 (c. 8), Sch. 39 para. 8(3)
+Words in s. 253(3) substituted (with effect in accordance with s. 1329(1) of the amending Act) by Corporation Tax Act 2009 (c. 4), s. 1329(1), Sch. 1 para. 382 (with Sch. 2 Pts. 1, 2)
+S. 253(14)(aa) inserted (5.12.2005) by The Tax and Civil Partnership Regulations 2005 (S.I. 2005/3229), regs. 1(1), 120(4)
+Words in s. 253(4) substituted (with effect in accordance with Sch. 39 para. 8(5) of the amending Act) by Finance Act 1996 (c. 8), Sch. 39 para. 8(4)
+Words in s. 253(4)(d) inserted (5.12.2005) by The Tax and Civil Partnership Regulations 2005 (S.I. 2005/3229), regs. 1(1), 120(3)
+Words in s. 253(3) substituted (with effect in accordance with Sch. 39 para. 8(5) of the amending Act) by Finance Act 1996 (c. 8), Sch. 39 para. 8(2)(b)
+S. 253(4) modified (retrospective to 11.1.1994) by Finance Act 1994 (c. 9), s. 252(3), Sch. 24 para. 9(2)(5)
+Words in s. 253(4A)(b) substituted (1.4.2010) by Finance Act 2008 (c. 9), s. 118(2), Sch. 39 para. 30(b); S.I. 2009/403, art. 2(2) (with art. 10)
+Words in s. 253(4A)(a) substituted (1.4.2010) by Finance Act 2008 (c. 9), s. 118(2), Sch. 39 para. 30(a); S.I. 2009/403, art. 2(2) (with art. 10)
+S. 253(13) applied (19.9.1994) by Coal industry Act 1994 (c. 21), s. 68(4), Sch. 4 para. 9(7) (with Sch. 4 para. 14); S.I. 1994/2189, art. 2, Sch.
+S. 253(4) modified (8.11.1995) by Atomic Energy Authority Act 1995 (c. 37), Sch. 3 para. 6(2)
+Words in s. 253(14)(b) substituted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by Finance Act 2008 (c. 9), Sch. 2 para. 38
+Words in s. 253(3) substituted (with effect in accordance with Sch. 39 para. 8(5) of the amending Act) by Finance Act 1996 (c. 8), Sch. 39 para. 8(2)(a)
+S. 253(9) modified (19.9.1994) by Coal industry Act 1994 (c. 21), s. 68(4), Sch. 4 para. 9(5) (with Sch. 4 para. 14); S.I. 1994/2189, art. 2, Sch.
+Words in s. 253(3)(c) inserted (5.12.2005) by The Tax and Civil Partnership Regulations 2005 (S.I. 2005/3229), regs. 1(1), 120(2)
+S. 253(7)(8) excluded (11.1.1994 retrospective) by Finance Act 1994 (c. 9), s. 252(3), Sch. 24 para. 9(9)
+Ss. 253, 254 modified (19.9.1994) by Coal industry Act 1994 (c. 21), s. 68(4), Sch. 4 para. 9(2)(3) (with Sch. 4 para. 9(3)(5), 14); S.I. 1994/2189, art. 2, Sch.
+Ss. 253, 254 restricted (11.1.1994 retrospective) by Finance Act 1994 (c. 9), s. 252(3), Sch. 24 para. 9(5)
+S. 253(10) modified (19.9.1994) by Coal industry Act 1994 (c. 21), s. 68(4), Sch. 4 para. 9(6) (with Sch. 4 para. 14); S.I. 1994/2189, art. 2, Sch.
+Words in s. 253(1)(b) inserted (11.3.2020) by Finance Act 2020 (c. 14), s. 27

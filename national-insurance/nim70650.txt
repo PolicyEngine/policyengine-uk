@@ -1,0 +1,10 @@
+https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim70650
+Public updated: 2022-07-06T13:48:12+01:00
+Section 15 of the Social Security Contributions and Benefits Act (SSCBA) 1992 
+Chapter 2 of Part 2 of the Income Tax (Trading and Other Income) (ITTOIA) Act 2005
+Self-employed earners, whose profits or gains are derived from the carrying on or exercise of one or more trades, professions or vocations and which are chargeable to income tax under Chapter 2 of Part 2 of ITTOIA 2005 (formerly Cases I and II of Schedule D of the Income and Corporation Taxes Act 1988) pay Class 4 NICs. Class 4 NICs are already assessed and collected (along with income tax) through the Self Assessment system.
+From the 2015 to 2016 tax year, the profits used to determine whether a Class 2 NICs liability exists are those profits which are already used for Class 4 NICs purposes under section 15 SCCBA 1992.
+Class 4 NICs are payable in addition to any Class 2 NICs due.
+Autumn Statement 2023
+From 6 April 2024 the Class 2 Lower Profits Threshold was removed which means that liability to pay Class 2 NICs no longer exists from tax year 2024 to 2025 onwards. A self-employed earner with profits equal to or above the SPT is treated as having actually paid Class 2 NICs. A self-employed earner with profits below the SPT can still choose to pay Class 2 voluntarily. The Class 4 position remains as outlined above. 
+Class 2 National Insurance contributions: General Information: Class 4 liability – section 15 of the Social Security Contributions and Benefits Act 1992 (SSCBA)

@@ -1,0 +1,41 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/4/2015-04-06
+Part I
+Capital gains tax and corporation tax on chargeable gains
+Capital gains tax
+Rates of capital gains tax
+4)
+1)
+This section makes provision about the rates at which capital gains tax is charged, but is subject to section 169N (rate in case of claim for entrepreneurs' relief).
+2)
+Subject to the following provisions of this section, the rate of capital gains tax in respect of gains accruing to a person in a tax year is 18%.
+3)
+The rate of capital gains tax in respect of gains accruing to—
+a)
+the trustees of a settlement, or
+b)
+the personal representatives of a deceased person,
+in a tax year is 28%.
+3A)
+The rate of capital gains tax in respect of gains chargeable under section 2B accruing to a person in a tax year is 28%.
+3B)
+The rate of capital gains tax is 20% in respect of—
+a)
+gains chargeable under section 14D accruing to a company in a tax year, and
+b)
+gains chargeable under section 188D accruing in a tax year to the relevant body of an NRCGT group (as defined in that section).
+4)
+If income tax is chargeable at the higher rate, the Scottish higher rate or the dividend upper rate in respect of any part of the income of an individual for a tax year, the rate of capital gains tax in respect of gains accruing to the individual in the year is 28%.
+5)
+If no income tax is chargeable at the higher rate, the Scottish higher rate or the dividend upper rate in respect of the income of an individual for a tax year, but the amount on which the individual is chargeable to capital gains tax exceeds the unused part of the individual's basic rate band, the rate of capital gains tax on the excess is 28%.
+6)
+For the purposes of subsection (5), gains which are chargeable to capital gains tax at the rate in section 169N(3) are to be treated as forming the lowest part of the amount on which an individual is chargeable to capital gains tax.
+7)
+The reference in subsection (5) to the unused part of an individual's basic rate band is a reference to the amount by which the basic rate limit exceeds the individual's Step 3 income.
+8)
+For the purposes of this section, “the Step 3 income” of an individual means the individual's net income less allowances deducted at Step 3 of the calculation in section 23 of ITA 2007 for the purpose of calculating the individual's income tax liability.
+9)
+Section 989 of ITA 2007 (the definitions) applies for the purposes of this section as it applies for income tax purposes.
+S. 4(3B) inserted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 6
+S. 4(3A) inserted (with effect in accordance with Sch. 25 para. 20 of the amending Act) by Finance Act 2013 (c. 29), Sch. 25 para. 5
+Ss. 4, 4A substituted (with effect in accordance with Sch. 1 para. 12 of the amending Act) for s. 4 by Finance (No. 2) Act 2010 (c. 31), Sch. 1 para. 2 (with Sch. 1 para. 18)
+Words in s. 4(4)(5) inserted (with effect in accordance with Sch. 38 para. 15(4) of the amending Act) by Finance Act 2014 (c. 26), Sch. 38 para. 15(2)

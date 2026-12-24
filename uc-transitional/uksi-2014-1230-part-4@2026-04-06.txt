@@ -1,0 +1,501 @@
+https://www.legislation.gov.uk/uksi/2014/1230/part/4/2026-04-06
+PART 4
+MANAGED MIGRATION TO UNIVERSAL CREDIT
+The Migration Process
+Migration notice
+44)
+1)
+The Secretary of State may, at any time, issue a notice (“a migration notice”) to a person who is entitled to an award of an existing benefit—
+a)
+informing the person that all awards of any existing benefits to which they are entitled are to terminate and that they will need to make a claim for universal credit; and
+b)
+specifying a day (“the deadline day”) by which a claim for universal credit must be made.
+2)
+The migration notice may contain such other information as the Secretary of State considers appropriate.
+3)
+Subject to paragraphs (3A) , (3B) and (3E), the deadline day must not be within the period of three months beginning with the day on which the migration notice is issued.
+3A)
+... Where a migration notice is issued after cancellation of a previous migration notice or after cancellation of a tax credit closure notice the deadline day may be within such shorter period as the Secretary of State considers appropriate.
+3B)
+Where a migration notice is—
+a)
+issued to a person who is entitled to an award of a tax credit; and
+b)
+issued on or after 27th January 2025 and before 6th April 2025,
+the deadline day may be 6th April 2025.
+3C)
+Paragraph (3E) applies where—
+a)
+a migration notice is issued to a claimant who is entitled to an award of income-based jobseeker’s allowance, income-related employment and support allowance or income support, and
+b)
+the deadline day specified in the notice would be after the appointed day for section 33(1)(a), (b) or (c) of the Act to come into force in relation to the award.
+3D)
+Paragraph (3E) also applies where—
+a)
+a migration notice is issued to a claimant who is entitled to an award of housing benefit but not to an award of a benefit to which paragraph (3C)(a) refers, and
+b)
+the deadline day specified in the notice would be after the appointed day for section 33(1)(d) of the Act to come into force in relation to the award.
+3E)
+Where this paragraph applies, the deadline day may be the appointed day.
+3F)
+In paragraphs (3C) and (3D), the ‘appointed day’ in relation to an award is a day specified in an order made under section 150(3) of the Act which is not dependent on the making of a claim for universal credit, ignoring any provision in the order that has the effect that the appointed day does not apply when the day that would otherwise be the appointed day falls within a run-on period.
+3G)
+In paragraph (3F)—
+a)
+a reference to a claim for universal credit includes a reference to an award of universal credit made without a claim where an order under section 150(3) of the Act provides for that award to result in the appointment of a day for the coming into force of section 33(1)(a) or (b) in relation to the case of the award, and
+b)
+‘run-on period’ means the two-week period mentioned in regulation 8(2A) or 46(1)(a) or in regulation 5(1) of the Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019.
+4)
+If the person who is entitled to an award of an existing benefit is, for the purposes of that award, a member of a couple or a member of a polygamous marriage, the Secretary of State must also issue the migration notice to the other member (or members).
+5)
+The Secretary of State may cancel a migration notice issued to any person—
+a)
+if it has been issued in error; or
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+c)
+in any other circumstances where the Secretary State considers it necessary to do so in the interests of the person, or any class of person, or to safeguard the efficient administration of universal credit.
+5A)
+In a case referred to in paragraph (5)(a) the Secretary of State may, instead of cancelling the migration notice, treat that notice as if it were a tax credit closure notice issued to that person and may treat the deadline day in the migration notice as if it were the deadline day in a tax credit closure notice.
+6)
+A “notified person” is a person to whom a migration notice has been issued.
+Extension of the deadline day
+45)
+1)
+The Secretary of State may determine that the deadline day should be changed to a later day either—
+a)
+on the Secretary of State’s own initiative; or
+b)
+if a notified person requests such a change before the deadline day,
+where there is a good reason to do so.
+2)
+The Secretary of State must inform the notified person or persons of the new deadline day.
+Termination of existing benefits if no claim before the deadline
+46)
+1)
+Where a notified person has not made a claim for universal credit on or before the deadline day, all awards of any existing benefits to which the person is entitled terminate—
+a)
+in the case of housing benefit, income support, income-based jobseeker’s allowance or income-related employment and support allowance, on the last day of the period of two weeks beginning with the deadline day; and
+b)
+in the case of a tax credit, on the day before the deadline day.
+2)
+An award of housing benefit to which a claimant is entitled in respect of specified accommodation or temporary accommodation does not terminate by virtue of this regulation.
+3)
+Where paragraph (1) applies and the notified person makes a claim for universal credit—
+a)
+after the deadline day; and
+b)
+on or before the final deadline specified in paragraph (4),
+then, notwithstanding anything in regulation 26 of the Claims and Payments Regulations (time within which a claim for universal credit is to be made) as modified by regulation 15 of these Regulations, the award is to commence on the deadline day.
+4)
+The final deadline is the day that would be the last day of the first assessment period in relation to an award commencing on the deadline day.
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Notified persons who claim as a different benefit unit
+47)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Transitional Protection
+Meaning of “qualifying claim”
+48)
+A “qualifying claim” is a claim for universal credit by a single claimant who is a notified person or by joint claimants, both of whom are notified persons, where the claim is made on or before the final deadline (see regulation 46(4)).
+Meaning of “migration day”
+49)
+“Migration day”, in relation to a qualifying claim, means the day before the first day on which the claimant is entitled to universal credit in connection with that claim.
+Secretary of State to determine whether transitional protection applies
+50)
+1)
+Before making a decision on a qualifying claim the Secretary of State must first determine whether—
+a)
+a transitional capital disregard is to apply; or
+b)
+a transitional element is to be included,
+(or both) in the calculation of the award.
+2)
+But the Secretary of State is not to determine whether a transitional element is to be included in a case where—
+a)
+notified persons who were a couple for the purposes of an award of an existing benefit when the migration notice was issued are single persons or members of a different couple for the purposes of a claim for universal credit; or
+b)
+notified persons who were single for the purposes of an award of an existing benefit when the migration notice was issued are a couple for the purposes of a claim for universal credit; or
+c)
+notified persons who were members of a polygamous marriage for the purposes of an award of an existing benefit when the migration notice was issued are a couple or single persons for the purposes of a claim for universal credit.
+3)
+A person who makes a claim for universal credit as a single person by virtue of regulation 3(3) of the Universal Credit Regulations is a single person for the purposes of paragraph (2)(a) and a member of a couple for the purposes of paragraph (2)(b).
+The transitional capital disregard
+51)
+1)
+A transitional capital disregard is to apply where, on the migration day, the claimant—
+a)
+is entitled to an award of a tax credit; and
+b)
+has capital exceeding £16,000.
+2)
+Where a transitional capital disregard applies, any capital exceeding £16,000 is to be disregarded for the purposes of—
+a)
+determining whether the financial condition in section 5(1)(a) or 5(2)(a) of the Act (capital limit) is met; and
+b)
+calculating the amount of an award of universal credit (including the indicative UC amount).
+3)
+Where a transitional capital disregard has been applied in the calculation of an award of universal credit but, in any assessment period, the claimant no longer has (or joint claimants no longer have) capital exceeding £16,000, the transitional capital disregard is not to apply in any subsequent assessment period.
+4)
+A transitional capital disregard is not to apply for more than 12 assessment periods.
+The transitional element
+52)
+1)
+A transitional element is to be included in the calculation of an award if the total amount of any awards of existing benefits determined in accordance with regulation 53 (“the total legacy amount”) is greater than the amount of an award of universal credit determined in accordance with regulation 54 (“the indicative UC amount”).
+2)
+Where a transitional element is to be included in the calculation of an award, the amount of that element is to be treated, for the purposes of section 8 of the Act (calculation of awards), as if it were an additional amount to be included in the maximum amount under section 8(2) before the deduction of income under section 8(3).
+The transitional element - total legacy amount
+53)
+1)
+The total legacy amount is the sum of the representative monthly rates of all awards of any existing benefits to which a claimant is, or joint claimants are, entitled on the migration day.
+Tax credits
+2)
+To calculate the representative monthly rate of an award of working tax credit or child tax credit—
+a)
+take the figure for the daily rate of the award on the migration day provided by HMRC and calculated on the basis of the information as to the claimant’s circumstances held by HMRC on that day; and
+b)
+convert to a monthly figure by multiplying by 365 and dividing by 12.
+3)
+For the purposes of paragraph (2)(a) “the daily rate” is—
+a)
+in a case where section 13(1) of the 2002 Act applies (relevant income does not exceed the income threshold or the claimant is entitled to a prescribed social security benefit), the maximum rate of each element to which the claimant is entitled on the migration day divided by 365; and
+b)
+in any other case, the rate that would be produced by applying regulations 6 to 9 of the Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002 as if the migration day were a relevant period of one day.
+IS, JSA(IB) and ESA(IR)
+4)
+To calculate the representative monthly rate of an award of income support, income-based jobseeker’s allowance or income-related employment and support allowance—
+a)
+take the weekly rate on the migration day calculated in accordance with—
+i)
+in the case of income support, Part 7 of the Social Security Contributions and Benefits Act 1992 and the Income Support (General) Regulations 1987,
+ii)
+in the case of income-based jobseeker’s allowance, Part 1 of the Jobseekers Act 1995 and the Jobseeker’s Allowance Regulations 1996, or
+iii)
+in the case of income-related employment and support allowance, Part 1 of the 2007 Act, the Employment and Support Allowance Regulations 2008 and the Employment and Support Allowance (Transitional Provisions, Housing Benefit and Council Tax Benefit) (Existing Awards) (No.2) Regulations 2010,
+on the basis of the information held by the Secretary of State on that day; and
+b)
+convert to a monthly figure by multiplying by 52 and dividing by 12.
+5)
+The amount of an award of income-related employment and support allowance or income-based jobseeker’s allowance is to be calculated before any reduction for a sanction.
+6)
+Where—
+a)
+a claimant who is entitled to income-based jobseeker’s allowance is also entitled to contribution-based jobseeker’s allowance; or
+b)
+a claimant who is entitled to income-related employment and support allowance is also entitled to a contributory allowance,
+then, notwithstanding section 4(8) to (11) of the Jobseekers Act 1995 and section 6(3) to (7) of the 2007 Act (excess over the contributory allowance to be treated as attributable to the income-based, or income-related, allowance) the weekly rate in paragraph (4) is to be calculated as the applicable amount less the claimant’s income (if any).
+Housing benefit
+7)
+To calculate the representative monthly rate of an award of housing benefit—
+a)
+take the weekly rate on the migration day calculated in accordance with Part 7 of the Social Security Contributions and Benefits Act 1992 and the Housing Benefit Regulations 2006, on the basis of the information held by the Secretary of State on that day, and convert to a monthly figure by multiplying by 52 and dividing by 12; or
+b)
+in a case where the claimant has rent free periods, calculate the annual rate by multiplying the weekly rate (as above) by the number of weeks in the year in respect of which the claimant is liable to pay rent, and convert to a monthly figure by dividing by 12.
+8)
+For the purposes of paragraph (7), if the migration day falls in a rent free period, the weekly rate of housing benefit is to be calculated by reference to the amount of rent for the last complete week that was not a rent free period.
+9)
+In paragraphs (7) and (8) “rent free period” has the meaning in regulation 81 of the Housing Benefit Regulations 2006.
+10)
+In a case where regulation 8(3) (continuation of housing benefit in respect of specified accommodation or temporary accommodation) applies, no amount is to be included in the total legacy amount for housing benefit in respect of specified or temporary accommodation.
+The benefit cap
+11)
+Where—
+a)
+the existing benefits do not include an award of housing benefit, or they include an award of housing benefit that has been reduced to the minimum amount by virtue of Part 8A of the Housing Benefit Regulations 2006 (the benefit cap);
+b)
+Part 7 of the Universal Credit Regulations (the benefit cap) applies in the calculation of the indicative UC amount; and
+c)
+the claimant’s total entitlement to welfare benefits (as defined in section 96(10) of the Act) on the migration day is greater than the relevant amount,
+the total legacy amount is reduced by the excess (minus the amount for childcare costs referred to regulation 54(2)(b) where applicable) over the relevant amount.
+12)
+For the purposes of paragraph (11)—
+a)
+the amount of each welfare benefit is the monthly equivalent calculated in the manner set out in regulation 73 (unearned income calculated monthly) of the Universal Credit Regulations; and
+b)
+the “relevant amount” is the amount referred to in regulation 80A of those Regulations which is applicable to the claimant.
+The transitional element - indicative UC amount
+54)
+1)
+The indicative UC amount is the amount to which a claimant would be entitled if an award of universal credit were calculated in accordance with section 8 of the Act by reference to the claimant’s circumstances on the migration day, applying the assumptions in paragraph (2).
+2)
+The assumptions are—
+a)
+if the claimant is entitled to an award of child tax credit, the claimant is responsible for any child or qualifying young person in respect of whom the individual element of child tax credit is payable;
+b)
+if the claimant is entitled to an award of working tax credit that includes the childcare element, the indicative UC amount includes the childcare costs element and, for the purposes of calculating the amount of that element, the amount of the childcare costs is equal to the relevant weekly childcare charges included in the calculation of the daily rate referred to in regulation 53(2), converted to a monthly amount by multiplying by 52 and dividing by 12;
+c)
+the amount of the claimant’s earned income is—
+i)
+if the claimant is entitled to an award of a tax credit, the annual amount of any employment income or trading income, as defined by regulation 4 or 6 respectively of the Tax Credits (Definition and Calculation of Income) Regulations 2002, by reference to which the representative monthly rate of that tax credit is calculated for the purposes of regulation 53(2) converted to a net monthly amount by—
+aa)
+dividing by 12, and
+bb)
+deducting such amount for income tax and national insurance contributions as the Secretary of State considers appropriate,
+ii)
+if paragraph (i) does not apply and the claimant is entitled to an award of income support, income-based jobseeker’s allowance or income-related employment and support allowance, the amount of earnings by reference to which the representative monthly rate of that benefit was calculated for the purposes of regulation 53(4) to (6) (including nil if none were taken into account) converted to a monthly amount by multiplying by 52 and dividing by 12, or
+iii)
+if paragraphs (i) and (ii) do not apply, but the claimant had an award of housing benefit, the amount of earnings by reference to which the representative monthly rate of that benefit was calculated for the purposes of regulation 53(7) to (10) (including nil if none were taken into account) converted to a monthly amount by multiplying by 52 and dividing by 12.
+3)
+If the claimant would not meet the financial condition in section 5(1)(b) of the Act (or, in the case of joint claimants, they would not meet the condition in section 5(2)(b) of the Act) the claimant is to be treated, for the purposes of calculating the indicative UC amount, as if they were entitled to an award of universal credit of a nil amount.
+4)
+If a transitional capital disregard is to apply, the claimant is to be treated as having met the financial condition in section 5(1)(a) or 5(2)(a) of the Act (capital limit).
+5)
+The indicative UC amount is to be calculated after any reduction under Part 7 of the Universal Credit Regulations (the benefit cap) but before any reduction under section 26 (higher-level sanctions) or 27 (other sanctions) of the Act.
+6)
+But there is to be no reduction for the benefit cap under that Part where the amount of the claimant’s earned income (or, in the case of a couple their combined earned income) on the migration day, calculated in accordance with paragraph (2)(c), is equal to or exceeds the amount specified in paragraph (1)(a) of regulation 82 (exceptions – earnings) of the Universal Credit Regulations.
+7)
+The calculation of the indicative UC amount is to be based on the information that is used for the purposes of calculating the total legacy amount, supplemented as necessary by such further information or evidence as the Secretary of State requires.
+The transitional element – initial amount and adjustment where other elements increase
+55)
+1)
+The initial amount of the transitional element is—
+a)
+if the indicative UC amount is greater than nil, the amount by which the total legacy amount exceeds the indicative UC amount; or
+b)
+if the indicative UC amount is nil, the total legacy amount plus any amount by which the income which fell to be deducted in accordance with section 8(3) of the Act exceeded the maximum amount.
+2)
+The amount of the transitional element to be included in the calculation of an award is—
+a)
+for the first assessment period, the initial amount;
+b)
+for the second assessment period, the initial amount reduced by the sum of any relevant increases in that assessment period;
+c)
+for the third and each subsequent assessment period, the amount that was included for the previous assessment period reduced by the sum of any relevant increases (as in sub-paragraph (b)).
+3)
+If the amount of the transitional element is reduced to nil in any assessment period, a transitional element is not to apply in the calculation of the award for any subsequent assessment period.
+4)
+A “relevant increase” is , subject to paragraphs (5) and (5A), an increase in any of the amounts that are included in the maximum amount under sections 9 to 12 of the Act (including any of those amounts that is included for the first time , or included again following a change of circumstances), apart from the childcare costs element.
+5)
+In cases where the LCW element is replaced by the LCWRA element, the “relevant increase” is to be treated as the difference between the amounts of those elements.
+5A)
+There is to be no “relevant increase” with respect to the inclusion of a housing costs element in a case where the claimant was entitled to an award of housing benefit in respect of specified accommodation or temporary accommodation within the month ending with the first day of the assessment period in which the housing costs element is included.
+6)
+In this regulation, “housing costs element”, “LCW element” and “LCWRA element” have the same meaning as in regulation 2 of the Universal Credit Regulations.
+Ending of transitional protection
+Circumstances in which transitional protection ceases
+56)
+1)
+A transitional capital disregard or a transitional element does not apply in any assessment period to which paragraph (2) , (3A) or (4) applies, or in any subsequent assessment period.
+Cessation of employment or sustained drop in earnings
+2)
+This paragraph applies to an assessment period other than an assessment period in relation to an award of universal credit mentioned in regulation 60A(1) (waiver of upper age limit for claimants migrated from tax credits) if the following condition is met—
+a)
+in the case of a single claimant—
+i)
+it is the assessment period after the third consecutive assessment period in which the claimant’s earned income is less than the amount specified in regulation 99(6)(a) of the Universal Credit Regulations (“the single administrative threshold”), and
+ii)
+in the first assessment period of the award, the claimant’s earned income was equal to or more than that threshold; or
+b)
+in the case of joint claimants—
+i)
+it is the assessment period after the third consecutive assessment period in which their combined earned income is less than the amount specified in regulation 99(6)(b) of the Universal Credit Regulations (“the couple administrative threshold”), and
+ii)
+in the first assessment period of the award, their combined earned income was equal to or more than that threshold.
+3)
+For the purposes of paragraph (2)—
+a)
+references to the amount specified in regulation 99(6)(a) and 99(6)(b) respectively of the Universal Credit Regulations are to the amount that was applicable on the first day of the award; and
+b)
+a claimant is to be treated as having earned income that is equal to or more than the single administrative threshold and the couple administrative threshold respectively in any assessment period in respect of which regulation 62 (minimum income floor) of the Universal Credit Regulations applies to that claimant or would apply but for regulation 62(5) of those Regulations (minimum income floor not to apply in a start-up period).
+3A)
+This paragraph applies to an assessment period in relation to an award of universal credit mentioned in regulation 60A(1) (waiver of upper age limit for claimants migrated from tax credits) which—
+a)
+is not one of the first 12 assessment periods; and
+b)
+is the assessment period after the third consecutive assessment period in which the claimant’s earned income, (or, if the claimant is a member of a couple the couple’s combined earned income) is less than the amount that a person would be paid at the hourly rate set out in regulation 4 of the National Minimum Wage Regulations for 16 hours a week converted to a monthly amount by multiplying by 52 and dividing by 12.
+Couple separating or forming
+4)
+This paragraph applies to an assessment period in which—
+a)
+joint claimants cease to be a couple or become members of a different couple; or
+b)
+a single claimant becomes a member of a couple, unless it is a case where the person may, by virtue of regulation 3(3) of the Universal Credit Regulations (claimant with an ineligible partner), claim as a single person.
+Application of transitional protection to a subsequent award
+57)
+1)
+Where—
+a)
+a transitional capital disregard is applied, or a transitional element is included, in the calculation of an award, and that award terminates; or
+b)
+the Secretary State determines (in accordance with regulation 50) that a transitional capital disregard is to apply, or a transitional element is to be included in the calculation of an award, but the decision on the qualifying claim is that there is no entitlement to an award,
+no transitional capital disregard is to apply and no transitional element is to be included in the calculation of any subsequent award unless paragraph (2) applies.
+2)
+This paragraph applies if—
+a)
+the reason for the previous award terminating or, as the case may be, there being no entitlement to an award, was that the claimant (or joint claimants) had earned income on account of which the financial condition in section 5(1)(b) or 5(2)(b) of the Act (income is such that the amount payable is at least 1p) was not met; and
+b)
+the claimant becomes entitled to an award within the period of three months beginning with—
+i)
+where paragraph (1)(a) applies, the last day of the month that would have been the final assessment period of the previous award (had it not terminated), or
+ii)
+where paragraph (1)(b) applies, the day that would have been the last day of the first assessment period had there been entitlement to an award.
+3)
+Where paragraph (2) applies in a case where a previous award has terminated, the new award is to be treated for the purposes of regulation 51 (transitional capital disregard), 55 (transitional element – initial amount and adjustment where other elements increase) and 56 (circumstances in which transitional protection ceases) as if it were a continuation of that award.
+Miscellaneous
+Qualifying claim – Secretary of State may set later commencement day
+58)
+Where the Secretary of State decides a qualifying claim, and it is not a case where the award is to commence before the date of claim by virtue of regulation 46(3) ... (claim made by the final deadline) or regulation 26 of the Claims and Payments Regulations (time within which a claim for universal credit is to be made) as modified by regulation 15 of these Regulations, the Secretary of State may determine a day on which the award of universal credit is to commence that is after, but no more than one month after, the date of claim.
+Minimum income floor not to apply for first 12 months
+59)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Protection for full-time students until course completed
+60)
+1)
+Where a person who has made a qualifying claim does not meet the basic condition in section 4(1)(d) of the Act (not receiving education) on the migration day because the person is undertaking a full-time course (see regulation 12(2) and 13 of the Universal Credit Regulations), that condition is not to apply in relation to the person while they are continuing to undertake that course.
+2)
+Paragraph (1) does not apply to any assessment period in respect of which a transitional element or transitional capital disregard would (if the claimant had been entitled to that element or that disregard) have ceased to apply by virtue of regulation 56 (circumstances in which transitional protection ceases) or regulation 57 (application of transitional protection to a subsequent award).
+Waiver of upper age limit for claimants migrated from tax credits
+60A)
+1)
+Where a qualifying claim is made by—
+a)
+a single claimant who, at the time the migration notice is issued—
+i)
+has reached the qualifying age for state pension credit;
+ii)
+is entitled to an award of working tax credit; and
+iii)
+is not entitled to an award of state pension credit; or
+b)
+joint claimants both of whom satisfy the criteria in sub-paragraph (a)(i) to (iii) at the time the migration notice is issued,
+then, subject to paragraphs (2) and (3), the condition in section 4(1)(b) of the Act (claimant has not reached the qualifying age for state pension credit) is not to apply for the purposes of determining entitlement to universal credit in respect of the qualifying claim or any award made in respect of that claim.
+2)
+The reference in paragraph (1) to a person who is entitled to an award of working tax credit includes a person who meets the entitlement conditions for both that credit and child tax credit.
+3)
+Paragraph (1) ceases to apply in respect of an award of universal credit mentioned in paragraph (1) in an assessment period in which—
+a)
+a transitional element or transitional capital disregard would cease to apply by virtue of regulation 56 (circumstances in which transitional protection ceases) or regulation 57 (application of transitional protection to a subsequent award); or
+b)
+a person who is entitled to an award of universal credit by virtue of paragraph (1) makes a claim for state pension credit.
+Deferral of retirement pension income
+60B)
+1)
+Where, at the time a migration notice is issued, the notified person—
+a)
+has reached the qualifying age for state pension credit;
+b)
+is entitled to an award of a tax credit; and
+c)
+has not made an application for retirement pension income to which they might expect to be entitled,
+regulation 74 (notional unearned income) of the Universal Credit Regulations is not, subject to paragraph (2), to apply in relation to that person for the purpose of calculating the amount of an award of universal credit (including the indicative UC amount) until the assessment period following the first 12 assessment periods of an award made in respect of a qualifying claim by that person.
+2)
+This regulation ceases to apply in an assessment period in which a transitional element or transitional capital disregard would cease to apply by virtue of regulation 56 (circumstances in which transitional protection ceases) or regulation 57 (application of transitional protection to a subsequent award).
+3)
+In this regulation “retirement pension income” has the same meaning as in regulation 67 of the Universal Credit Regulations.
+Exemption from the benefit cap
+60C)
+Where a qualifying claim is made by a single claimant who has, or joint claimants both of whom have, reached the qualifying age for state pension credit, regulation 79 (circumstances where the benefit cap applies) of the Universal Credit Regulations is not to apply for the purpose of calculating the amount of an award of universal credit (including the indicative UC amount).
+Rounding
+61)
+Regulation 6 of the Universal Credit Regulations (rounding) applies for the purposes of calculating any amount under this Part.
+Effect of revision, appeal etc. of an award of an existing benefit
+62)
+1)
+Nothing in regulation 53 (total legacy amount) or 54 (indicative UC amount) requiring a calculation in relation to the transitional element to be made on the basis of information held on the migration day prevents the Secretary of State from revising or superseding a decision in relation to a claim for, or an award of, universal credit where—
+a)
+in the opinion of the Secretary of State, the information held on that day was inaccurate or incomplete in some material respect because of—
+i)
+a misrepresentation by a claimant,
+ii)
+a failure to report information that a claimant was required to report where that failure was advantageous to the claimant, or
+iii)
+an official error; or
+b)
+a decision has been made on or after the migration day on—
+i)
+an application made before migration day to revise or supersede a decision in relation to an award of an existing benefit (including the report of a change of circumstances), or
+ii)
+an appeal in relation to such an application.
+2)
+In this regulation “official error” means an error that—
+a)
+was made by an officer of, or an employee of a body acting on behalf of, the Department for Work and Pensions, HMRC or a local authority that administers housing benefit; and
+b)
+was not caused, or materially contributed to, by any person outside that body or outside the Department, HMRC or local authority,
+but excludes any error of law which is shown to have been such by a subsequent decision of the Upper Tribunal or of a court as defined in section 27(7) of the Social Security Act 1998.
+Claimants previously entitled to a severe disability premium
+63)
+Schedules 2 and 3 contain provision in respect of certain claimants who have been entitled to a benefit which included a severe disability premium.
+Claimants who have lost certain transitional protection because of error
+63A)
+1)
+Paragraph (2) applies to a person who—
+a)
+made a qualifying claim that did not result in an award because the Secretary of State could not verify their identity,
+b)
+despite the qualifying claim, continued to receive old style ESA, and
+c)
+has been awarded universal credit, having made a subsequent claim within a period of one month beginning with the day on which the Secretary of State notified them that they could do so for the purposes of this sub-paragraph.
+2)
+The Secretary of State may, for the purposes of regulation 19(1)(a) or 20(1)(a), treat the person as having been entitled to old style ESA on the date on which the subsequent claim was made or treated as made.
+3)
+Paragraph (4) applies to a person who—
+a)
+made a qualifying claim that did not result in an award because the Secretary of State could not verify their identity,
+b)
+despite the qualifying claim, continued to receive an award of income support, income-based jobseeker’s allowance, or income-related employment and support allowance, that included a severe disability premium, and
+c)
+has been awarded universal credit, having made a subsequent claim within a period of one month beginning with the day on which the Secretary of State notified them that they could do so for the purposes of this sub-paragraph.
+4)
+The Secretary of State may, for the purposes of paragraph 3(a) of Schedule 2, treat the person as having been entitled to an award of income support, income-based jobseeker’s allowance or income-related employment and support allowance that included a severe disability premium within the month immediately preceding the first day of the award of universal credit.
+5)
+Paragraph (6) applies to a person who—
+a)
+made a qualifying claim that did not result in an award because the Secretary of State could not verify their identity,
+b)
+despite the qualifying claim, continued to receive an award of income support, income-based jobseeker’s allowance, or income-related employment and support allowance, that included an enhanced disability premium, a disability premium or a disabled child premium, and
+c)
+has been awarded universal credit, having made a subsequent claim within a period of one month beginning with the day on which the Secretary of State notified them that they could do so for the purposes of this sub-paragraph.
+6)
+The Secretary of State may—
+a)
+for the purposes of paragraph 4(a) of Schedule 3, treat the person as having been entitled to an award of income support, income-based jobseeker’s allowance or income-related employment and support allowance that included an enhanced disability premium,
+b)
+for the purposes of paragraph 4(b) of Schedule 3, treat the person as having been entitled to an award of income support or income-based jobseeker’s allowance that included a disability premium, and
+c)
+for the purposes of paragraph 4(c) of Schedule 3, treat the person as having been entitled to an award of income support or income-based jobseeker’s allowance that included a disabled child premium,
+within the month immediately preceding the first day of the award of universal credit.
+Discretionary hardship payments
+64)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Pt. 4 inserted (24.7.2019) by The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019 (S.I. 2019/1152), regs. 1(2), 3(7) (with reg. 2)
+Reg. 54 modified (temp.) (with effect in accordance with reg. 3(2) of the amending S.I. (as amended)) by The Social Security (Coronavirus) (Further Measures) Regulations 2020 (S.I. 2020/371), regs. 1(1), 3(3); S.I. 2020/397, 2(1)
+Reg. 55 modified (temp.) (with effect in accordance with reg. 3(2) of the amending S.I. (as amended by S.I. 2020/397), regs. 1, 2(1)) by The Social Security (Coronavirus) (Further Measures) Regulations 2020 (S.I. 2020/371), regs. 1(1), 3(3)
+Words in reg. 46(1)(a) inserted (22.7.2020) by The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019 (S.I. 2019/1152), regs. 1(3), 4(5)(a)
+Words in reg. 46(1)(b) substituted (22.7.2020) by The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019 (S.I. 2019/1152), regs. 1(3), 4(5)(b)
+Reg. 59 revoked (23.9.2020) by The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019 (S.I. 2019/1152), regs. 1(4), 6(2)
+Word in reg. 44(5)(a) inserted (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), reg. 1(1), Sch. para. 1(7)(a)
+Reg. 44(5)(b) omitted (25.7.2022) by virtue of The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), reg. 1(1), Sch. para. 1(7)(b)
+Reg. 46(5) omitted (25.7.2022) by virtue of The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), reg. 1(1), Sch. para. 1(8)
+Reg. 47 revoked (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 6(1)
+Words in reg. 50(2) substituted (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 6(2)
+Words in reg. 55(4) inserted (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 7(2)
+Reg. 55(5)(6) inserted (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 7(3)
+Words in reg. 58 omitted (25.7.2022) by virtue of The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), reg. 1(1), Sch. para. 1(9)
+Reg. 60 renumbered as reg. 60(1) (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 8
+Reg. 60(2) inserted (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 8
+Reg. 64 revoked (25.7.2022) by The Universal Credit (Transitional Provisions) Amendment Regulations 2022 (S.I. 2022/752), regs. 1(1), 9
+Reg. 56(3) substituted (30.1.2023) by The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2023 (S.I. 2023/7), regs. 1(1), 3
+Words in reg. 53(10) substituted (29.6.2023) by The Social Security and Universal Credit (Miscellaneous Amendments) Regulations 2023 (S.I. 2023/543), regs. 1(1), 6(4)
+Words in reg. 63 substituted (14.2.2024) by The Universal Credit (Transitional Provisions) (Amendment) Regulations 2023 (S.I. 2023/1238), regs. 1(1), 2(2)
+Regs. 60A-60C inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(5)
+Reg. 56(3A) inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(4)(c)
+Word in reg. 56(1) inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(4)(a)
+Words in reg. 56(2) inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(4)(b)
+Reg. 44(3A) inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(3)(a)
+Reg. 44(5A) inserted (8.6.2024) by The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (S.I. 2024/611), regs. 1(1), 2(3)(b)
+Reg. 44(3B) inserted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(6)(c)
+Word in reg. 44(3A) omitted (27.1.2025) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(6)(b)
+Words in reg. 44(3) inserted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(6)(a)
+Reg. 50(3) inserted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(7)
+Words in reg. 60(1) substituted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(9)(a)
+Words in reg. 60(1) substituted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(9)(b)
+Word in reg. 60(1) substituted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(9)(c)
+Word in reg. 60B(1) inserted (27.1.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(2), 6(10)
+Reg. 55(5A) inserted (1.6.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(4), 6(8)(b)
+Words in reg. 55(4) substituted (1.6.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(4), 6(8)(a)(i)
+Words in reg. 55(4) inserted (1.6.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(4), 6(8)(a)(ii)
+Words in reg. 55(6) inserted (1.6.2025) by The Social Security (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/3), regs. 1(4), 6(8)(c)
+Reg. 63A inserted (29.1.2026) by The Universal Credit (Transitional Provisions) (Amendment) Regulations 2026 (S.I. 2026/6), regs. 1(1), 2(3)
+Reg. 44(3C)-(3G) inserted (29.1.2026) by The Universal Credit (Transitional Provisions) (Amendment) Regulations 2026 (S.I. 2026/6), regs. 1(1), 2(2)(b)
+Words in reg. 44(3) substituted (29.1.2026) by The Universal Credit (Transitional Provisions) (Amendment) Regulations 2026 (S.I. 2026/6), regs. 1(1), 2(2)(a)

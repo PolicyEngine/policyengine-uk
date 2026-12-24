@@ -1,0 +1,163 @@
+https://www.legislation.gov.uk/uksi/2002/2006/regulation/4/2015-04-06
+PART 2
+Income for the purposes of tax credits
+CHAPTER 2
+Employment Income
+Employment income
+(4)
+1)
+In these regulations “employment income” means—
+(a)
+any earnings from an office or employment received in the tax year;
+(b)
+so much of any payment made to a claimant in that year in respect of expenses as is chargeable to income tax by virtue of section 62 or section 72 of ITEPA;
+(c)
+the cash equivalent of any non-cash voucher received by the claimant in that year and chargeable to income tax under section 87 of ITEPA;
+(d)
+the cash equivalent of any credit-token received by the claimant in that year and chargeable to income tax under section 94 of ITEPA;
+(e)
+the cash equivalent of any cash voucher received by the claimant in that year and chargeable to income tax under section 81 of ITEPA;
+f)
+any amount chargeable to tax under Chapter 3 of Part 6 of ITEPA;
+(g)
+so much of a payment of statutory sick pay, received by the claimant during the year, as is subject to income tax by virtue of section 660 of ITEPA;
+h)
+the amount (if any) by which a payment of statutory maternity pay, statutory paternity pay, statutory shared parental pay or statutory adoption pay exceeds £100 per week;
+(i)
+any amount charged to income tax for that year under section 120 or section 149 of ITEPA;
+j)
+any sum to which section 225 of ITEPA applies;
+(k)
+any amount paid in that year by way of strike pay to the claimant as a member of a trade union.
+l)
+any amount charged to income tax for that year under Part 7 of ITEPA.
+m)
+any amount paid to a person serving a custodial sentence or remanded in custody awaiting trial or sentence, for work done while serving the sentence or remanded in custody.
+For the purposes of this paragraph, references to the receipt of a payment of any description are references to its receipt by or on behalf of the claimant, or in the case of a joint claim of either of the claimants, in any part of the world.
+This paragraph is subject to the following qualifications.
+(2)
+Employment income does not include pension income.
+2A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+This paragraph applies if (apart from section 64 of ITEPA) the same benefit would give rise to two amounts (“A” and “B”)—
+a)
+“A” being an amount of earnings from a claimant’s employment as defined in section 62 of ITEPA, and
+b)
+“B” being an amount to be treated as earnings under any provision of Chapter 10 of Part 3 of ITEPA.
+In such a case, the amount to be taken into account in computing the claimant’s employment income is the greater of A and B, and the lesser amount shall be disregarded.
+4)
+In calculating employment income, the payments and benefits listed in Table 1 shall be disregarded.
+Table 1
+Payments and benefits disregarded in the calculation of employment income
+1. Any payment in respect of qualifying removal expenses, or the provision of any qualifying removal benefit, within the meaning of Chapter 7 of Part 4 of ITEPA.
+2A. The payment or reimbursement of expenses incurred in the provision of transport to a disabled employee (as defined in section 246(4) of ITEPA) by his employer, if no liability to income tax arises in respect of that payment or reimbursement (as the case may be) by virtue of section 246 of ITEPA.
+2B. The provision to a disabled employee (as defined in section 246(4) of ITEPA) by his employer of a car, the provision of fuel for the car, or the reimbursement of expenses incurred in connection with the car, if no liability to income tax arises in respect of that provision or reimbursement (as the case may be) by virtue of section 247 of ITEPA.
+2C. The payment or reimbursement of expenses incurred on transport, if no liability to income tax arises in respect of that payment or reimbursement (as the case may be) by virtue of section 248 of ITEPA.
+3. Travel facilities provided for the claimant as a member of the naval, military or air forces of the Crown for the purpose of going on, or returning from, leave.
+3A. The payment by the Secretary of State for Defence of an operational allowance to a member of Her Majesty’s forces in respect of service in an operational area specified under a Royal Warrant made under section 333 of the Armed Forces Act 2006.
+3B. A payment designated by the Secretary of State for Defence as Council Tax Relief and made under a Royal Warrant made under section 333 of the Armed Forces Act 2006 to a member of Her Majesty’s forces.
+3C.The payment under a Royal Warrant made under section 333 of the Armed Forces Act 2006, of the Continuity of Education Allowance to or in respect of members of the armed forces of the Crown during their employment under the Crown or after their deaths.
+4. Payment or reimbursement of expenses in connection with the provision for, or use by, the claimant as a person holding an office or employment of a car parking space at or near his place of work.
+5. Any benefit or non-cash voucher provided to the claimant, or to any member of his family or household, in respect of which no liability to income tax arises by virtue of Chapter 5 of Part 4 of ITEPA.
+6. Any payment of incidental overnight expenses in respect of which no liability to income tax arises by virtue of section 240 of ITEPA.
+7. Food, drink and mess allowances for the armed forces and training allowances payable to members of the reserve forces in respect of which no liability to income tax arises by virtue of section 297 or 298 of ITEPA.
+8. The value of meal vouchers issued to the claimant as an employee, if section 89 of ITEPA applies to the vouchers.
+9. Any cash payment received by the claimant as a miner in lieu of free coal, or the provision of the coal itself, in respect of which no liability to income tax arises by virtue of section 306 of ITEPA.
+10. An award made to the claimant as a director or employee by way of a testimonial to mark long service, if, or to the extent that, no liability to income tax arises in respect of it by virtue of section 323 of ITEPA.
+11. Payment of a daily subsistence allowance in respect of which no liability to income tax arises by virtue of section 304 of ITEPA.
+11A. The payment or reimbursement of reasonable expenses incurred by an employee who has a permanent workplace at an offshore installation, on transfer transport, related accommodation and subsistence or local transport, if no liability to income tax arises in respect of that payment or reimbursement (as the case may be) by virtue of section 305 of ITEPA.
+For the purposes of this item, expressions which are defined in section 305 of ITEPA have the same meaning here as they do there.
+11B. Payment of an allowance to a person in employment under the Crown in respect of which no liability to income tax arises by virtue of section 299 of ITEPA.
+11C. The payment or reimbursement to an employee of any sum in connection with work-related training, or individual learning account training (as respectively defined in sections 251 and 256 of ITEPA) if no liability to income tax arises in respect of that payment or reimbursement (as the case may be) by virtue of any provision of Chapter 4 of Part 4 of ITEPA.
+11D. The provision for an employee of a non-cash voucher or a credit-token, to the extent that liability to income tax does not arise in respect of that voucher or credit-token (as the case may be), under Chapter 4 of Part 3 of ITEPA, by virtue of any provision of Chapter 6 of Part 4 of ITEPA.
+11E. The provision for an employee of free or subsidised meal vouchers or tokens (within the meaning of section 317(5) of ITEPA), if no liability to income tax arises in respect of that provision by virtue of section 317 of ITEPA.
+11F. The provision of one mobile telephone for an employee in respect of which no liability to income tax arises by virtue of section 319 of ITEPA.
+12. An award made to the claimant under a Staff Suggestion Scheme, if the conditions specified in sections 321 and 322 of ITEPA are satisfied.
+13. Travelling and subsistence allowances paid to or on behalf of the claimant by his employer in respect of which no liability to income tax arises by virtue of section 245 of ITEPA.
+14. Any gift consisting of goods, or a voucher or token to obtain goods, in respect of which no liability to income tax arises by virtue of section 270 or 324 of ITEPA.
+14A. Any payment or reimbursement of expenses incurred in connection with an employment-related asset transfer (as defined in section 326(2) of ITEPA), if no liability to income tax arises in respect of that payment or reimbursement (as the case may be) by virtue of section 326 of ITEPA.
+14B. Any payment of expenses incurred by an employee in connection with a taxable car if no liability to income tax arises in respect of the payment by virtue of section 239(2) of ITEPA.
+14C.The discharge of any liability of an employee in connection with a taxable car if no liability to income tax arises by virtue of section 239(1) of ITEPA.
+14D.A benefit connected with a taxable car if no liability to income tax arises by virtue of section 239(4) of ITEPA.
+15. A cash voucher, non-cash voucher or credit-token to the extent that it is used by the recipient for the provision of child care, the costs of which if borne by the recipient would be relevant child care charges within the meaning of regulation 14 of the Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002 .
+16. A payment made by the Department for Work and Pensions under section 2 of the Employment Act—
+by way of In-Work Credit , Better Off In-Work Credit, Job Grant or Return to Work Credit, ...
+under the Employment Retention and Advancement Scheme or the Working Neighbourhoods Pilot
+under the City Strategy Pathfinder Pilots,
+by way of an In-Work Emergency Discretion Fund payment pursuant to arrangements made by the Secretary of State, ...
+by way of an Up-front Childcare Fund payment pursuant to arrangements made by the Secretary of State., or
+under the Future Capital pilot scheme.
+16A. A payment made by the Department for Employment and Learning in Northern Ireland under section 1 of the Employment and Training Act (Northern Ireland) 1950 by way of Return to Work Credit.
+16B. Any In-Work Emergency Fund payment made to a person pursuant to arrangements made by the Department of Economic Development under section 1 of the Employment and Training Act (Northern Ireland) 1950.
+17.The payment or reimbursement of reasonable additional household expenses incurred by an employee who works from home, within the meaning of section 316A of ITEPA.
+18.The payment or reimbursement of retraining course expenses within the meaning of section 311 of ITEPA.
+19. Provision of computer equipment in respect of which no liability to income tax arises by virtue of section 320 of ITEPA.
+20. Pay As You Earn (PAYE) settlement agreements made under Part 6 of the Income Tax (PAYE) Regulations (“the PAYE Regulations”) 2003.
+For the purposes of this item the special arrangements under regulation 141 of the PAYE Regulations also apply.
+21.The payment or reimbursement of a fee within section 326A(1) of ITEPA (fees relating to vulnerable persons’ monitoring schemes).
+22. The payment of a qualifying bonus within section 312A of ITEPA (limited exemption for qualifying bonus payments).
+|
+5)
+From the amount of employment income, calculated in accordance with the preceding provisions of this regulation, there shall be deducted the amount of any deduction permitted in calculating earnings by virtue of any provision of sections 231 to 232, 336 to 344, or section 346, 347, 351, 352, 362, 363, 367, 368, 370, 371, 373, 374, 376, 377 or 713 of ITEPA.
+S.I. 2002/2005.
+Reg. 4(1)(h) substituted (5.4.2015) by The Social Security and Tax Credits (Miscellaneous Amendments) Regulations 2015 (S.I. 2015/175), regs. 2(2)(3), 7 (with reg. 9)
+Reg. 4(4) Table 1 Item 20 inserted (1.9.2008) by The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2008 (S.I. 2008/2169), regs. 1, 4(c)
+Words in reg. 4(1)(d) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(d)(ii)
+Reg. 4(4) Table 1 Item 19 inserted (3.11.2004) by The Tax Credits (Miscellaneous Amendments No. 3) Regulations 2004 (S.I. 2004/2663), regs. 1, 2(2)
+Words in reg. 4(1)(e) inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(e)(i)
+Reg. 4(3) substituted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(3)
+Reg. 4(1)(m) inserted (6.4.2007) by The Tax Credits (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/824), regs. 1, 10(2)
+Reg. 4 Table 1 Item 7 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(f)
+Words in reg. 4(1)(c) inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(c)(i)
+Words in reg. 4 Table 1 Item 8 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(g)
+Reg. 4(1)(l) added (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(2)
+Reg. 4 Table 1 Items 2A-2C substituted for Item 2 (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(c)
+Reg. 4 Table 1 Items 14C, 14D inserted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(4)(b)
+Reg. 4(1) modified (E.W.S.) (29.4.2013) by The Universal Credit (Transitional Provisions) Regulations 2013 (S.I. 2013/386), regs. 1(2), 17, Sch. para. 18(a)(h)
+Words in reg. 4 Table 1 Item 6 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(e)
+Reg. 4(4) Table 1 Item 21 inserted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 3(2)
+Words in reg. 4(1)(c) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(c)(ii)
+Reg. 4 Table 1 Items 14A, 14B inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(o)
+Reg. 4(2A)(2B) omitted (6.4.2006) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 9(2)
+Reg. 4 Table 1 Items 17, 18 inserted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(4)(d)
+Reg. 4 Table 1 Item 11F inserted (6.4.2007) by The Tax Credits (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/824), regs. 1, 10(3)(b)
+Words in reg. 4(4) Table 1 Item 12 inserted (6.4.2004) by The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 14(3)(a)
+Reg. 4 Table 1 Item 16A inserted (6.4.2006) by The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 9(3)
+Word in reg. 4(4) Table 1 Item 16 omitted (1.9.2008) by virtue of The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2008 (S.I. 2008/2169), regs. 1, 4(a)(i)
+Reg. 4(1)(j) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(j)
+Words in reg. 4(1)(i) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(i)
+Reg. 4(4) modified (E.W.S.) (29.4.2013) by The Universal Credit (Transitional Provisions) Regulations 2013 (S.I. 2013/386), regs. 1(2), 17, Sch. para. 18(i)
+Words in reg. 4(1)(b) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(b)
+Words in reg. 4(5) inserted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(5)
+Reg. 4(5) modified (E.W.S.) (29.4.2013) by The Universal Credit (Transitional Provisions) Regulations 2013 (S.I. 2013/386), regs. 1(2), 17, Sch. para. 18(j)
+Reg. 4(4) Table 1 Item 16 substituted (6.4.2004) by The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 14(3)(b)
+Words in reg. 4(4) Table 1 Item 16 inserted (1.9.2008) by The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2008 (S.I. 2008/2169), regs. 1, 4(a)(ii)
+Words in reg. 4 Table 1 Item 9 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(h)
+Words in reg. 4(4) Table 1 Items 3A, 3B substituted (6.4.2014) by The Tax Credits (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/658), regs. 1, 4(5)
+Words in reg. 4 Table 1 Item 13 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(m)
+Words in reg. 4(1)(d) inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(d)(i)
+Words in reg. 4 Table 1 heading inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(a)
+Words in reg. 4 Table 1 Item 11D substituted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 5(4)(a)
+Word in reg. 4(1)(a) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(a)
+Words in reg. 4(5) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(5)
+Reg. 4 Table 1 Items 11A-11E inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(k)
+Words in reg. 4 Table 1 Item 10 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(i)
+Words in reg. 4(1)(g) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(g)
+Words in reg. 4 Table 1 Item 11 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(j)
+Words in reg. 4(4) Table 1 Item 16 inserted (1.9.2008) by The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2008 (S.I. 2008/2169), regs. 1, 4(a)(i)
+Reg. 4 Table 1 Item 3A inserted (6.4.2007) by The Tax Credits (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/824), regs. 1, 10(3)(a)
+Words in reg. 4(1)(e) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(e)(ii)
+Words in reg. 4(4) Table 1 Item 22 inserted (28.11.2014) by The Child Benefit (General) and Tax Credits (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/2924), regs. 1, 5
+Words in reg. 4(4) Table 1 Item 16 inserted (21.11.2009) by The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2009 (S.I. 2009/2887), regs. 1(a), 6(b)
+Words in reg. 4 Table 1 Item 5 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(d)
+Reg. 4(1)(f) substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(2)(f)
+Reg. 4(4) Table 1 Item 16B inserted (1.9.2008) by The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2008 (S.I. 2008/2169), regs. 1, 4(b)
+Reg. 4 Table 1 Item 3B inserted (1.4.2008) by The Tax Credits (Miscellaneous Amendments) Regulations 2008 (S.I. 2008/604), regs. 1(a), 2(2)
+Reg. 4(4) Table 1 Item 3C inserted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 3(1)
+Words in reg. 4 Table 1 Item 1 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(b)
+Words in reg. 4 Table 1 Item 14 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(n)
+Word in reg. 4(4) Table 1 Item 16 omitted (21.11.2009) by virtue of The Tax Credits (Miscellaneous Amendments) (No. 2) Regulations 2009 (S.I. 2009/2887), regs. 1(a), 6(a)
+Words in reg. 4 Table 1 Item 12 substituted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 6(4)(l)

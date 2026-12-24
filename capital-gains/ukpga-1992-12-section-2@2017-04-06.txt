@@ -1,0 +1,88 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/2/2017-04-06
+Part I
+Capital gains tax and corporation tax on chargeable gains
+Capital gains tax
+Persons and gains chargeable to capital gains tax, and allowable losses.
+(2)
+1)
+Subject to any exceptions provided by this Act, and without prejudice to sections 10 and 276, a person shall be chargeable to capital gains tax in respect of chargeable gains accruing to him in a year of assessment if the residence condition is met.
+1A)
+The residence condition is—
+a)
+in the case of an individual, that the individual is resident in the United Kingdom for the year in question,
+b)
+in the case of personal representatives of a deceased person, that the single and continuing body mentioned in section 62(3) is resident in the United Kingdom,
+c)
+in the case of the trustees of a settlement, that the single person mentioned in section 69(1) is resident in the United Kingdom during any part of the year in question, and
+d)
+in any other case, that the person is resident in the United Kingdom when the gain accrues.
+1B)
+If the year is a split year as respects an individual, the individual is not chargeable to capital gains tax in respect of any chargeable gains accruing to the individual in the overseas part of that year.
+1C)
+But subsection (1B)—
+a)
+does not apply to chargeable gains in respect of which the individual would have been chargeable to capital gains tax under section 10, had the individual been not resident in the UK for the year, and
+b)
+is without prejudice to section 10A.
+2)
+Capital gains tax shall be charged on the total amount of chargeable gains accruing to the person chargeable in the year of assessment or, where subsection (1B) applies, the UK part of that year, after deducting—
+(a)
+any allowable losses accruing to that person in that year of assessment or that part (as the case may be), and
+(b)
+so far as they have not been allowed as a deduction from chargeable gains accruing in any previous year of assessment, any allowable losses accruing to that person in any previous year of assessment (not earlier than the year 1965-66).
+2A)
+Where subsection (1B) applies, the amounts that may be deducted under subsection (2)(a) include any allowable NRCGT losses accruing to the person in the overseas part of the tax year concerned (see section 14B(4)).
+2B)
+The amounts that may be deducted under subsection (2)(b) include any allowable NRCGT losses (other than group losses, as defined in section 188E(4)) accruing to the person in a tax year (“year P”) previous to the year mentioned in subsection (2)(a) (so far as those losses have not been allowed as a deduction from chargeable gains accruing in year P or any previous year).
+(3)
+Except as provided by section 62, an allowable loss accruing in a year of assessment shall not be allowable as a deduction from chargeable gains accruing in any earlier year of assessment, and relief shall not be given under this Act more than once in respect of any loss or part of a loss, and shall not be given under this Act if and so far as relief has been or may be given in respect of it under the Income Tax Acts.
+4)
+If chargeable gains are treated by virtue of section 87 or 89(2) as accruing to a person in a tax year (“the relevant deemed gains”)—
+a)
+subsection (2) has effect as if the relevant deemed gains had not accrued, and
+b)
+the amount on which the person is charged to capital gains tax for that year is the sum of—
+i)
+the amount given by subsection (2) as it has effect by virtue of paragraph (a), and
+ii)
+the amount of the relevant deemed gains.
+5)
+In subsection (4) the reference to section 87 or 89(2) is to that section read, where appropriate, with section 10A.
+7)
+Where in any year of assessment—
+a)
+there are amounts treated as accruing to a person by virtue of section ... 86,
+b)
+two or more of those amounts, or elements of them—
+i)
+relate to different settlements, ...
+ii)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+c)
+losses are deductible from the amounts or elements mentioned in paragraph (b) above ... but are not enough to exhaust them all,
+the deduction applicable to each of the ... amounts shall be the appropriate proportion of the aggregate of those losses.
+The “appropriate proportion” is that given by dividing the ... amount in question by the total of the ... amounts.
+7A)
+Nothing in this section applies in relation to an ATED-related gain chargeable to, or an ATED-related loss allowable for the purposes of, capital gains tax by virtue of section 2B.
+7B)
+Except where otherwise specified (see subsections (2A) and (2B)), nothing in this section applies in relation to an NRCGT gain chargeable to, or an NRCGT loss allowable for the purposes of, capital gains tax by virtue of section 14D or 188D.
+8)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+S. 2(6)-(8) inserted (with effect in accordance with Sch. 11 paras. 7, 8 of the amending Act) by Finance Act 2002 (c. 23), Sch. 11 para. 2(4)
+S. 2(4)(5) substituted for s. 2(4)-(6) (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by Finance Act 2008 (c. 9), Sch. 2 para. 24(2)
+S. 2(7)(b)(ii) and preceding word omitted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 24(3)(a)
+Words in s. 2(7)(c) omitted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 24(3)(b)
+Words in s. 2(7) omitted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 24(3)(c)
+S. 2(8) omitted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 24(4)
+Words in s. 2(7)(a) omitted (with effect in accordance with Sch. 2 para. 22 of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 2
+S. 2(1) applied (with effect in accordance with art. 1(2)(3), Sch. 1 of the amending S.I.) by The Offshore Funds (Tax) Regulations 2009 (S.I. 2009/3001), regs. 1(1), 22(1)(a)
+S. 2(1) extended by The Authorised Investment Funds (Tax) Regulations 2006 (S.I. 2006/964), reg. 85O (as inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by S.I. 2010/294, regs. 1(1), 21)
+S. 2(7A) inserted (with effect in accordance with Sch. 25 para. 20 of the amending Act) by Finance Act 2013 (c. 29), Sch. 25 para. 3
+Words in s. 2(1) substituted (with effect in accordance with Sch. 46 para. 112 of the amending Act) by Finance Act 2013 (c. 29), Sch. 46 para. 75(2)
+S. 2(1A) inserted (with effect in accordance with Sch. 46 para. 112 of the amending Act) by Finance Act 2013 (c. 29), Sch. 46 para. 75(3)
+S. 2(1B)(1C) inserted (with effect in accordance with Sch. 45 para. 153(2) of the amending Act) by Finance Act 2013 (c. 29), Sch. 45 para. 93(2)
+Words in s. 2(2) inserted (with effect in accordance with Sch. 45 para. 153(2) of the amending Act) by Finance Act 2013 (c. 29), Sch. 45 para. 93(3)(a)
+Words in s. 2(2)(a) inserted (with effect in accordance with Sch. 45 para. 153(2) of the amending Act) by Finance Act 2013 (c. 29), Sch. 45 para. 93(3)(b)
+S. 2(2A)(2B) inserted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 3(2)
+S. 2(7B) inserted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 3(3)
+S. 2(2)-(2B) excluded (with effect in accordance with Sch. 18 para. 63 of the amending Act) by Finance Act 2016 (c. 24), Sch. 18 para. 20(11)

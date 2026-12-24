@@ -1,0 +1,58 @@
+https://www.legislation.gov.uk/ukpga/1992/14/section/5/2005-04-01
+Part I
+Council Tax: England and Wales
+Chapter I
+Main provisions
+Chargeable dwellings
+Different amounts for dwellings in different valuation bands.
+(5)
+(1)
+The amounts of council tax payable in respect of dwellings situated in the same billing authority’s area (or the same part of such an area) and listed in different valuation bands shall be in the proportion—
+6: 7: 8: 9: 11: 13: 15: 18
+where 6 is for dwellings listed in valuation band A, 7 is for dwellings listed in valuation band B, and so on.
+1A)
+For the purposes of the application of subsection (1) to dwellings situated in Wales, for the purposes of financial years beginning on or after 1st April 2005, for the proportion specified in that subsection there is substituted the following proportion:
+6: 7: 8: 9: 11: 13: 15: 18: 21
+(2)
+The valuation bands for dwellings in England are set out in the following Table—
+Range of values | Valuation band |
+Values not exceeding £40,000 | A |
+Values exceeding £40,000 but not exceeding £52,000 | B |
+Values exceeding £52,000 but not exceeding £68,000 | C |
+Values exceeding £68,000 but not exceeding £88,000 | D |
+Values exceeding £88,000 but not exceeding £120,000 | E |
+Values exceeding £120,000 but not exceeding £160,000 | F |
+Values exceeding £160,000 but not exceeding £320,000 | G |
+Values exceeding £320,000 | H |
+(3)
+The valuation bands for dwellings in Wales are set out in the following Table—
+Range of values | Valuation band |
+Values not exceeding £44,000 | A |
+Values exceeding £44,000 but not exceeding £65,000 | B |
+Values exceeding £65,000 but not exceeding £91,000 | C |
+Values exceeding £91,000 but not exceeding £123,000 | D |
+Values exceeding £123,000 but not exceeding £162,000 | E |
+Values exceeding £162,000 but not exceeding £223,000 | F |
+Values exceeding £223,000 but not exceeding £324,000 | G |
+Values exceeding £324,000 but not exceeding £424,000 | H |
+Values exceeding £424,000 | I |
+(4)
+The Secretary of State may by order, as regards financial years beginning on or after such date as is specified in the order—
+(a)
+substitute another proportion for that which is for the time being effective for the purposes of subsection (1) above;
+(b)
+substitute other valuation bands for those which are for the time being effective for the purposes of subsection (2) or (3) above.
+4A)
+The power under subsection (4)(b) above includes power to make provision for a different number of valuation bands from those which are for the time being effective for the purposes of subsection (2) or (3) above.
+(5)
+No order under subsection (4) above shall be made unless a draft of the order has been laid before and approved by resolution of the House of Commons.
+(6)
+Any reference in this Part to dwellings listed in a particular valuation band shall be construed as a reference to dwellings to which that valuation band is shown as applicable in the billing authority’s valuation list.
+S. 5(1A) inserted (30.11.2003) by The Council Tax (Valuation Bands) (Wales) Order 2003 (S.I. 2003/3046), art. 2(2)
+S. 5(3): table substituted (30.11.2003 as regards financial years beginning on or after 1.4.2005) by The Council Tax (Valuation Bands) (Wales) Order 2003 (S.I. 2003/3046), art. 2(3)
+S. 5(4A) inserted (18.11.2003) by Local Government Act 2003 (c. 26), ss. 78, 128
+Pt. I Chapter I amended (28.11.1994) by S.I. 1994/2825, regs. 44, 49
+Pt. I (ss. 1-69) modified (6.3.1992) by Local Government Act 1992 (c. 19), s. 18(1)(a)(b).
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/549, art.3.
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/550, arts. 3, 4
+Pt. I (ss. 1-69) modified (28.11.1994) by S.I. 1994/2825, reg. 3

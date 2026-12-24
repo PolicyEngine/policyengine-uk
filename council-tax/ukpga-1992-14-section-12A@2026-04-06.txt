@@ -1,0 +1,68 @@
+https://www.legislation.gov.uk/ukpga/1992/14/section/12A/2026-04-06
+Part I
+Council Tax: England and Wales
+Chapter I
+Main provisions
+Amounts of tax payable
+Higher amount for long-term empty dwellings: Wales
+12A)
+1)
+For any financial year, a billing authority in Wales may determine in relation to its area, or such part of its area as it may specify, that if on any day a dwelling is a long-term empty dwelling the amount of council tax payable in respect of the dwelling and the day is increased by such percentage of not more than 300 as it may specify in the determination.
+1A)
+Where a determination is made in accordance with subsection (1) and a discount applies, the authority must calculate the amount of council tax payable by first adding the percentage increase mentioned in subsection (1) and then subtracting the discount.
+2)
+A billing authority may specify different percentages for different dwellings based on the length of time for which they have been long-term empty dwellings.
+3)
+In exercising its functions under this section a billing authority must have regard to any guidance issued by the Welsh Ministers.
+4)
+The Welsh Ministers may, by regulations, prescribe one or more classes of dwelling in relation to which a billing authority may not make a determination under this section.
+5)
+A class of dwellings may be prescribed under subsection (4) by reference to such factors as the Welsh Ministers think fit and may, amongst other factors, be prescribed by reference to—
+a)
+the physical characteristics of, or other matters relating to, dwellings;
+b)
+the circumstances of, or other matters relating to, any person who is liable to the amount of council tax concerned.
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7)
+A billing authority may make a determination varying or revoking a determination under this section for a financial year, but only before the beginning of the year.
+8)
+Where a billing authority makes a determination under this section it must publish a notice of the determination in at least one newspaper circulating in its area.
+9)
+The notice must be published before the end of the period of 21 days beginning with the date of the determination.
+10)
+The validity of a determination is not affected by a failure to comply with subsection (8) or (9).
+11)
+For the purposes of this section, a dwelling is a “long-term empty dwelling” on any day if for a continuous period of at least 1 year ending with that day—
+a)
+it has been unoccupied, and
+b)
+it has been substantially unfurnished.
+12)
+In determining whether a dwelling is a long-term empty dwelling, no account is to be taken of—
+a)
+any period which pre-dates the coming into force of this section;
+b)
+any one or more periods of not more than 6 weeks during which one or both of the conditions in subsection (11) are not met.
+13)
+The Welsh Ministers may by regulations—
+a)
+substitute a different percentage limit for the limit which is for the time being specified in subsection (1)(b);
+b)
+substitute a different period, of not less than 1 year, for the period which is for the time being specified in subsection (11);
+c)
+substitute a different period, of not less than 6 weeks, for the period which is for the time being specified in subsection (12)(b).
+14)
+A statutory instrument containing regulations made under subsection (13)(a) or (b) may not be made unless a draft of the instrument has been laid before, and approved by resolution of, the National Assembly for Wales.
+15)
+Any other statutory instrument containing regulations made under this section is subject to annulment in pursuance of a resolution of the National Assembly for Wales.
+Pt. I Chapter I amended (28.11.1994) by S.I. 1994/2825, regs. 44, 49
+Pt. I (ss. 1-69) modified (6.3.1992) by Local Government Act 1992 (c. 19), s. 18(1)(a)(b).
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/549, art.3.
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/550, arts. 3, 4
+Pt. I (ss. 1-69) modified (28.11.1994) by S.I. 1994/2825, reg. 3
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 7
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 8
+Ss. 12A, 12B inserted (16.12.2015 for the insertion of s. 12B, 1.4.2016 for the insertion of s. 12A) by Housing (Wales) Act 2014 (anaw 7), ss. 139(2), 145(3); S.I. 2015/2046, art. 2
+S. 12A(1)(1A) substituted for s. 12A(1) (1.4.2026) by Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(7)(a), 23(7); W.S.I. 2026/14, art. 2
+S. 12A(6) omitted (1.4.2026) by virtue of Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(7)(b), 23(7); W.S.I. 2026/14, art. 2

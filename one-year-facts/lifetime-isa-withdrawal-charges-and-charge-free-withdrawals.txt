@@ -1,0 +1,59 @@
+https://www.gov.uk/guidance/lifetime-isa-withdrawal-charges-and-charge-free-withdrawals
+Public updated: 2026-10-28T17:58:14+00:00
+If you're a Lifetime ISA manager, find out when you need to calculate withdrawal charges, how much it will be and what happens if an investor appeals a charge. 
+When investors can withdraw funds
+Investors can access their Lifetime ISA funds at any time subject to the accounts terms and conditions set by their ISA manager.
+It is your responsibility as a Lifetime ISA manager to calculate and deduct the correct withdrawal charge from funds withdrawn from a Lifetime ISA. You can ask HMRC for advice about withdrawal charges when funds are withdrawn from an account.
+An investor should be able to withdraw their Lifetime ISA savings and investments within 30 days of an instruction to their ISA manager. These rules do not apply to withdrawals for a first time residential purchase.
+Find out more about managing withdrawals from an ISA.
+When you can make a charge-free withdrawal
+Withdrawals that are not subject to a withdrawal charge include:
+first time residential purchases where the property costs £450,000 or less
+when an investor has reached the age of 60 — any subsequent growth or interest earned by their Lifetime ISA will continue to be tax free
+the death or terminal illness of the investor
+payments removed from an invalid account
+management fees charged by, and paid directly to an ISA manager in line with its terms and conditions
+when a Lifetime ISA manager is declared in default by either the Financial Conduct Authority (FCA) or the Financial Services Compensation Scheme (FSCS)
+an act, omission or circumstance not caused by an investor
+recoupment and repayment of an incorrect government bonus to HMRC
+When you need to make a withdrawal charge
+Withdrawals made on or after 29 October 2026 for properties that costs more than £450,000 are subject to a 20% withdrawal charge. Find out about withdrawals for a first time residential purchase.
+Any other amount withdrawn from a Lifetime ISA that is not the result of a life event is subject to a 25% withdrawal charge. You should deduct this from the funds withdrawn by the investor.
+In limited circumstances it is not possible to apply the withdrawal charge before the withdrawal has taken place. For example, if the amount withdrawn was for a house purchase that later failed but the funds were not returned to the Lifetime ISA withdrawal charge must be applied retrospectively. In these circumstances, if the withdrawal amount is £4,000, the withdrawal charge is one third of the total amount withdrawn. The withdrawal charge due will be £1,333.33. This is 25% of £5,333.33, which would allow for the net withdrawal of £4,000.
+After making a withdrawal
+Withdrawals for properties that costs more than £450,000
+You must:
+get a declaration from the investor and the conveyancer
+deduct the 20% withdrawal charge before releasing the remaining funds to the conveyancer
+pay the withdrawal charge into a non-ISA account, such as a control account, held by the Lifetime ISA manager until it’s collected by HMRC
+keep a record of the withdrawal charge and property purchase - HMRC may ask to see any records
+You can read more about HMRC’s processing of withdrawal charges.
+If the property purchase does not complete, the funds (including any withdrawal charges taken) must be returned to the investor’s Lifetime ISA.
+Withdrawals not the result of a life event
+You must:
+notify HMRC of a withdrawal from a Lifetime ISA, and any withdrawal charges that are due to HMRC, on the same monthly claim
+pay the withdrawal charge into a non-ISA account, such as a control account, held by the Lifetime ISA manager until it’s collected by HMRC
+make payment of withdrawal charges to HMRC no later than 28 days after the end of the claim period in which the chargeable withdrawal occurred
+A claim period runs from the sixth day of a month to the fifth day of the next calendar month.
+When an investor makes a withdrawal but a charge was not applied, and it should have been, HMRC must receive an amount equal to the withdrawal charge.
+When a withdrawal charge is due both the investor and you are jointly and severally liable for the charge due.
+You are liable when they hold enough funds in an investor’s account to cover the payment of the withdrawal charge due.
+You can legally remove these funds from their investor’s account.
+You can read more about HMRC’s processing of withdrawal charges.
+When an investor appeals a withdrawal charge
+An investor can make a written request to you for:
+a statement giving details of the gross amount of the withdrawal
+the amount of charge deducted
+the net amount actually paid
+You must provide this statement within 30 days from the day after receiving the written request from the investor.
+Where an investor considers that a withdrawal charge has been wrongly made, they can apply to HMRC for a refund within 4 years. This includes:
+after investors notify you that they have a terminal illness
+the transfer of funds between Lifetime ISAs
+where funds are not returned to a Lifetime ISA after the failure of a first time residential purchase
+You do not need to support the investor’s application. HMRC will notify the investor directly of its decision.
+If an investor’s application is successful, HMRC may instruct the Lifetime ISA manager to:
+reverse a withdrawal charge that they’ve applied
+amend their Lifetime ISA claim for the month
+You cannot reverse a withdrawal charge that was wrongly made without an instruction from HMRC.
+HMRC can collect charges that remain due but unpaid at the end of the period described above in the same way as tax charged on a formal tax assessment.
+Making Lifetime ISA withdrawal charges and charge-free withdrawals

@@ -1,0 +1,233 @@
+https://www.legislation.gov.uk/uksi/2001/1004/schedule/3/part/VI/2015-04-06
+SCHEDULE 3
+PAYMENTS TO BE DISREGARDED IN THE CALCULATION OF EARNINGS FOR THE PURPOSES OF EARNINGS-RELATED CONTRIBUTIONS
+PART VI
+PENSIONS AND PENSION CONTRIBUTIONS
+Pension payments and pension contributions disregarded
+1)
+The payments mentioned in this Part are disregarded in the calculation of earnings for the purposes of earnings-related contributions.
+Contributions to, and benefits from, registered pension schemes
+2)
+A payment—
+a)
+by way of employer’s contribution towards a registered pension scheme to which section 308... of ITEPA 2003 (exemption of contributions to registered pension scheme) applies;
+b)
+by way of any benefit pursuant to a registered pension scheme to which—
+i)
+section 204(1) (authorised pensions and lump sums) of, and Schedule 31 (taxation of benefits under registered pension schemes) to, the Finance Act 2004 applies; or
+ii)
+section 208 or 209 of that Act (unauthorised payments) applies.
+Migrant member relief and corresponding relief etc.
+3)
+1)
+A payment by way of—
+a)
+an employer’s contribution to which paragraph 2 of Schedule 33 of the Finance Act 2004 (relief for employers' contributions) applies and any benefit referable to that contribution;
+b)
+an employer’s contribution to which article 15(2) of the Taxation of Pension Schemes (Transitional Provisions) Order 2006 (employers with pre-commencement entitlement to corresponding relief) applies and any benefit referable to that contribution; ...
+ba)
+an employer’s contribution to a pension scheme established by a government outside the United Kingdom for the benefit of its employees or primarily for their benefit, and any benefit referable to such a contribution (whenever made);
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+d)
+benefits from a pension scheme which are referable to contributions made before 6th April 2006, provided that section 386 of ITEPA 2003 did not apply to those contributions by virtue of section 390 of that Act; or
+e)
+benefits subject to the unauthorised payment charge imposed by section 208 of the Finance Act 2004 as applied to a relevant non-UK scheme by virtue of paragraph 1 of Schedule 34 to that Act.
+2)
+Expressions defined in Schedule 34 to the Finance Act 2004 have the same meaning in this paragraph as they have there.
+Funded unapproved retirement benefit schemes.
+(4)
+A payment by way of relevant benefits pursuant to a retirement benefits scheme which has not been approved by the Board for the purposes of Chapter I of Part XIV of the Taxes Act and attributable to payments prior to 6th April 1998.
+Here “relevant benefits” has the meaning given in section 612 of the Taxes Act.
+Payments to pension previously taken into account in calculating earnings
+(5)
+A payment by way of any benefit pursuant to a retirement benefits scheme which has not been approved by the Board for the purposes of Chapter I of Part XIV of the Taxes Act and attributable to payments on or after 6th April 1998 and before 6th April 2006 which have previously been included in a person’s earnings for the purpose of the assessment of his liability for earnings-related contributions.
+Payments in good faith to scheme solely for providing approved benefits.
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Payments to and benefits from pension schemes exempt from UK taxation under double taxation agreements
+(7)
+(1)
+A payment to a pension scheme which is afforded relief from taxation by virtue of any of the following provisions, and any benefit referable to that payment—
+(a)
+Article 25(8) of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income) (France) Order 1968;
+(b)
+Article 17A of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income) (Republic of Ireland) Order 1976;
+bb)
+Article 27(2) of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income) (Canada) Order 1980;
+(c)
+Article 28(3) of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income)(Denmark) Order 1980.
+d)
+Article 18 of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income)
+(The United States of America) Order 2002.
+e)
+Article 17(3) of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income) (South Africa) Order 2002;
+f)
+Article 17(3) of the Convention set out in the Schedule to the Double Taxation Relief (Taxes on Income) (Chile) Order 2003.
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Contributions to, and benefits from, employer-financed retirement benefits schemes
+8)
+A payment by way of—
+a)
+an employer’s contribution towards an employer-financed retirement benefits scheme; and
+b)
+benefits, pursuant to an employer-financed retirement benefits scheme, to which paragraph 10 applies.
+Here and in paragraph 10 “employer-financed retirement benefits scheme” has the meaning given in section 393A of ITEPA 2003.
+Contributions to, and pension payments from, employer-financed pension only schemes
+9)
+1)
+A payment by way of—
+a)
+an employer’s contribution towards an employer-financed pension only scheme; and
+b)
+a pension, pursuant to an employer-financed pension only scheme, which is income charged to tax pursuant to Part 9 of ITEPA 2003 to which paragraph 10 applies.
+2)
+In this paragraph “employer-financed pension only scheme” means a scheme—
+a)
+financed by payments made by or on behalf of the secondary contributor, and
+b)
+providing only a pension (and which is accordingly not an employer-financed retirement benefits scheme because it does not provide relevant benefits).
+Here “relevant benefits” has the meaning given in section 393B of ITEPA 2003.
+Payments from employer-financed retirement benefits schemes and employer-financed pension only schemes
+10)
+1)
+This paragraph applies to payments in paragraphs 8(b) and 9(1)(b) which—
+a)
+if the scheme had been a registered pension scheme—
+i)
+would have been authorised member payments under any of the provisions of section 164 of the Finance Act 2004 (authorised member payments) listed in sub-paragraph (4); and
+ii)
+would satisfy any of the conditions in sub-paragraph (5); and
+b)
+are made after the employment of the employed earner by—
+i)
+the secondary contributor,
+ii)
+a subsidiary of the secondary contributor, or
+iii)
+a person connected with the secondary contributor or a subsidiary of the secondary contributor,
+has ceased.
+For the purposes of this sub-paragraph—
+“subsidiary” has the meaning given in section 838 of the Taxes Act 1988; and
+an employer is connected with any of the persons with respect to whom he would be a connected person by virtue of section 839 of that Act.
+2)
+In the following provisions of this paragraph—
+a)
+“the Act” means the Finance Act 2004;
+b)
+a reference to a numbered section or Schedule (without more) is a reference to the section or Schedule bearing that number in the Act; and
+b)
+any reference to a numbered pension rule is to the pension rule contained in section 165 bearing that number.
+3)
+In applying any provision of the Act for the purposes of this paragraph, a reference to the scheme administrator is to be read as a reference to—
+a)
+the responsible person, within the meaning of section 399A of ITEPA 2003, in relation to the employer-financed retirement benefits scheme, or
+b)
+the person who would be the responsible person if the scheme were an employer-financed retirement benefits scheme.
+4)
+The provisions referred to in sub-paragraph (1)(a)(i) are—
+a)
+section 164(a) section 164(1)(a) (pensions permitted by the pension rules (see section 165)),
+b)
+section 164(b) section 164(1)(b) (lump sums permitted by the lump sum rule (see section 166)),
+c)
+section 164(e) section 164(1)(e) (payments pursuant to a pension sharing order or provision), and
+d)
+section 164(f) section 164(1)(f) (payments of a description prescribed by regulations made by the Commissioners for Revenue and Customs).
+5)
+The conditions referred to in sub-paragraph (1)(a)(ii) are that, if the scheme had been a registered pension scheme—
+a)
+any pension payable under its rules would have satisfied pension rules 1, 3 and 4;
+b)
+in relation to any lump sum payable under its rules, section 166(1)(a) (pension commencement lump sum) and paragraphs 1 to 3 of Schedule 29, as modified by sub-paragraph (6) below, would have been satisfied;
+c)
+in relation to any lump sum payable under its rules, section 166(1)(b) (serious ill-health lump sum) and paragraph 4 of Schedule 29, as modified by sub-paragraph (6) below, would have been satisfied; and
+d)
+any pension is payable until the member’s death in instalments at least annually.
+6)
+The amount to be disregarded shall be computed in accordance with Part 1 of Schedule 29 (lump sum rule) as if that Part were modified as follows—
+a)
+in paragraph 1 (pension commencement lump sum)—
+i)
+paragraphs (b) and (f) of sub-paragraph (1) were omitted,
+ii)
+for sub-paragraph (2) there were substituted—
+2)
+But if a lump sum falling within sub-paragraph (1) exceeds the permitted lump sum, no part of it shall be disregarded.
+;
+iii)
+sub-paragraph (4) were omitted; and
+iv)
+for sub-paragraph (5) there were substituted—
+5)
+Paragraph 2 defines the permitted lump sum.
+;
+b)
+for paragraph 2 there were substituted—
+2)
+The permitted lump sum is the higher of—
+MVF4andLS+(MAP×20)4
+where—
+MVF is the market value of the employee’s employer-financed retirement benefits scheme fund at the time the benefit is paid to the individual,
+LS is the amount of the lump sum, and
+MAP is the maximum annual pension which could be paid to the member under the arrangement.
+;
+c)
+paragraph 3 were omitted;
+d)
+in paragraph 4, paragraphs (b) and (c) of sub-paragraph (1) and sub-paragraph (2) sub-paragraphs (2) and (3) were omitted.
+7)
+No payment by way of benefits shall be disregarded by virtue of this paragraph if they are payable in respect of a period during which an earner is—
+a)
+engaged as a self-employed earner under a contract for services with, or
+b)
+re-employed as an employed earner by,
+the secondary contributor from employment with whom the benefits were derived.
+Armed forces early departure scheme payments
+10A)
+A payment under a scheme established by the Armed Forces Early Departure Payments Scheme Order 2005 (S.I. 2005/437) or by the Armed Forces Early Departure Payments Scheme Regulations 2014 (S.I. 2014/2328).
+Superannuation funds to which section 615(3) of the Taxes Act applies
+11)
+A payment by way of employer’s contribution to a superannuation fund to which section 615(3) of the Taxes Act applies, and a payment by way of a pension or an annuity paid by such a fund ....
+Independent advice in respect of conversions and transfers of pension scheme benefits
+12)
+A payment or reimbursement to which no liability to income tax arises by virtue of section 308B of ITEPA 2003 (independent advice in respect of conversions and transfers of pension scheme benefits).
+S.I. 1968/1869: paragraph (8) was added to Article 25 by Article 16 of the Protocol set out in the Schedule to S.I. 1987/2055.
+S.I. 1976/2151: Article 17A was added by Article 1 of the Protocol set out in the Schedule to S.I. 1995/764.
+S.I. 1980/1960: Paragraph (3) was substituted by Article X(2) of the Protocol set out in Part I of the Schedule in S.I. 1996/3165.
+Words in Sch. 3 Pt. VI para. 10(6)(d) substituted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(c)(vi)
+Words in Sch. 3 Pt. VI para. 10(4)(b) substituted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(c)(ii)
+Words in Sch. 3 Pt. VI para. 5 inserted (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(4)
+Words in Sch. 3 Pt. VI para. 1 substituted (6.4.2015) by The Social Security (Contributions) (Amendment) Regulations 2015 (S.I. 2015/543), regs. 1, 3
+Word in Sch. 3 Pt. VI para. 3 heading added (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(2)
+Sch. 3 Pt. VI para. 7(2) omitted (6.4.2006) by virtue of The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(6)(b)
+Words in Sch. 3 Pt. VI para. 7 heading inserted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(a)
+Sch. 3 Pt. VI para. 3(1): sch. 3 Pt. 6 para. 3 renumbered as sch. 3 Pt. 6 para. 3(1) (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(3)
+Words in Sch. 3 Pt. VI para. 10(4)(a) substituted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(c)(i)
+Words in Sch. 3 Pt. VI para. 3(1)(a) added (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(a)
+Sch. 3 Pt. VI para. 3(2) added (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(5)
+Sch. 3 Pt. VI para. 12 inserted (6.4.2015) by The Social Security (Contributions) (Amendment) Regulations 2015 (S.I. 2015/543), regs. 1, 4
+Sch. 3 Pt. VI paras. 8-11 added (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(7)
+Words in Sch. 3 Pt. VI para. 10(4)(d) substituted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(c)(iv)
+Words in Sch. 3 Pt. VI para. 11 omitted (16.11.2006) by virtue of The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 4(3)
+Sch. 3 Pt. VI paras. 2 3 substituted (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(3)
+Words in Sch. 3 Pt. VI para. 7 heading substituted (6.4.2005) by The Social Security (Contributions) (Amendment No. 3) Regulations 2005 (S.I. 2005/778), regs. 1(1), 9(3)(a)
+Words in Sch. 3 Pt. VI para. 11 inserted (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 4(2)
+Sch. 3 Pt. VI para. 10A extended (13.3.2014) by National Insurance Contributions Act 2014 (c. 7), s. 16
+Words in Sch. 3 para. 10A inserted (1.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(2), 21(2)
+Word in Sch. 3 Pt. VI para. 3(1)(b) omitted (16.11.2006) by virtue of The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(c)
+Words in Sch. 3 Pt. VI para. 3(1)(b) added (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(b)
+Sch. 3 Pt. VI para. 1(d)(e) added (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(e)
+Words in Sch. 3 Pt. VI para. 10(4)(c) substituted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(c)(iii)
+Sch. 3 Pt. VI para. 1 substituted (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(2)
+Sch. 3 Pt. VI para. 10A inserted (with application in accordance with reg. 1(2) of the amending S.I.) by The Social Security (Contributions) (Amendment and Application of Schedule 38 to the Finance Act 2012) Regulations 2013 (S.I. 2013/622), regs. 1, 40(b)
+Sch. 3 Pt. VI para. 6 omitted (6.4.2006) by virtue of The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(5)
+Words in Sch. 3 Pt. VI para. 7(1) inserted (E.W.S.) (6.12.2011) by The Social Security (Contributions) (Amendment No. 5) Regulations 2011 (S.I. 2011/2700), regs. 1(1), 6(b)
+Sch. 3 Pt. VI para. 3(1)(ba) inserted (16.11.2006) by The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(c)
+Sch. 3 Pt. VI para. 7(d) inserted (6.4.2005) by The Social Security (Contributions) (Amendment No. 3) Regulations 2005 (S.I. 2005/778), regs. 1(1), 9(3)(b)
+Sch. 3 Pt. VI para. 3(1)(c) omitted (16.11.2006) by virtue of The Social Security (Contributions) (Amendment No. 5) Regulations 2006 (S.I. 2006/2829), regs. 1, 3(4)(d)
+Words in Sch. 3 Pt. VI para. 10(5)(a) substituted (6.4.2012) by The Social Security (Contributions) (Amendment No. 2) Regulations 2012 (S.I. 2012/817), regs. 1(1), 6(b) (with reg. 11)
+Sch. 3 Pt. VI added (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(6)(a)(ii)
+Sch. 3 Pt. VI para. 7(1)(bb) inserted (6.4.2006) by The Social Security (Contributions) (Amendment No. 2) Regulations 2006 (S.I. 2006/576), regs. 1, 8(6)(a)(i)
+Word in Sch. 3 Pt. VI para. 2(a) omitted (6.4.2012) by virtue of The Social Security (Contributions) (Amendment No. 2) Regulations 2012 (S.I. 2012/817), regs. 1(1), 6(a) (with reg. 11)

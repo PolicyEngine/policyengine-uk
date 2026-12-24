@@ -1,0 +1,106 @@
+https://www.legislation.gov.uk/uksi/2022/1134/regulation/16
+PART 3
+Determinations as to qualifying children of working parents
+Conditions relating to parent and partner of parent
+Qualifying paid work requirement: employee
+16)
+(1)
+A person who is an employee is in qualifying paid work if the person—
+(a)
+holds a national insurance number (unless paragraph (2) applies), and
+(b)
+meets the minimum income requirement in regulation 18 (unless paragraph (3) applies).
+(2)
+Despite paragraph (1)(a), a person is not required to hold a national insurance number if the person is—
+(a)
+a resident of an EEA State or Switzerland, and
+(b)
+not an employee in the United Kingdom.
+(3)
+Despite paragraph (1)(b), a person is not required to meet the minimum income requirement during any of the following—
+a)
+any period the person is—
+i)
+a foster parent, ...or
+ii)
+on specified leave other than leave of the kind mentioned in sub-paragraph (b);
+b)
+in the case of a person on specified leave that—
+i)
+is not specified leave of the kind mentioned in sub-paragraph (a)(vi), (a)(vii), (b)(iv) or (b)(vii) of the definition in paragraph (4), and
+ii)
+was started because of the birth or adoption of a child in respect of whom a declaration is being made,
+the applicable period.
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3A)
+In the case of a person in an EEA State or Switzerland, the references in paragraph (3)(a) and (b) to a person on specified leave of a particular kind mean any period the person is, under the law of that EEA State or Switzerland, on leave of a kind substantially similar to that kind of specified leave.
+(4)
+In this regulation—
+...
+“applicable period” means, in relation to a person (“P”) who returns to work from specified leave on a date in the period specified in the first column of the table, the period beginning with the date specified in the corresponding second column of the table and ending with the day before the day on which P returns to work.
+P returns to work from specified leave on a date in the period— | Applicable period begins with— |
+i)
+beginning with 1st February and ending with the next 30th April
+| 1st January immediately preceding the start of the period specified in the first column |
+ii)
+beginning with 1st May and ending with the next 30th September
+| 1st April immediately preceding the start of the period specified in the first column |
+iii)
+beginning with 1st October and ending with the next 31st January
+| 1st September immediately preceding the start of the period specified in the first column; |
+“employment rights enactment” means any of the following—
+the Employment Rights Act 1996;
+the Employment Rights (Northern Ireland) Order 1996;
+“national insurance number” means a national insurance number allocated under any of the following—
+the National Insurance Act 1965;
+the National Insurance Act (Northern Ireland) 1966;
+the Social Security Act 1975;
+the Social Security (Northern Ireland) Act 1975;
+“the Social Security Contributions and Benefits Act” means either of the following—
+the Social Security Contributions and Benefits Act 1992;
+the Social Security Contributions and Benefits (Northern Ireland) Act 1992
+“specified leave” means, in relation to a person, any of the following—
+a period the person is, under an employment rights enactment, absent from work during any of the following—
+ordinary or additional maternity leave;
+ordinary or additional adoption leave;
+shared parental leave;
+parental leave;
+paternity leave;
+parental bereavement leave;
+carer’s leave;
+neonatal care leave;
+a period the person is, under the Social Security Contributions and Benefits Act, receiving any of the following—
+state maternity allowance;
+statutory adoption pay;
+statutory maternity pay;
+statutory parental bereavement pay;
+statutory paternity pay;
+statutory shared parental pay;
+statutory sick pay;
+statutory neonatal care pay.
+1996 c. 18.
+S.I. 1996/1919 (N.I. 16).
+1965 c. 51.
+1966 c. 6 (N.I.).
+1975 c. 14.
+1975 c. 15.
+Reg. 16(3)(a) substituted (30.3.2023) by The Childcare and Inspection of Education, Children’s Services and Skills (Fees) (Amendments) Regulations 2023 (S.I. 2023/276), regs. 1(2), 16(a)
+Words in reg. 16(4) omitted (1.1.2024) by virtue of The Childcare (Free of Charge for Working Parents) (England) (Amendment and Transitional Provision) Regulations 2023 (S.I. 2023/1330), regs. 1(2), 2(6)(b)
+Reg. 16(3A) inserted (6.4.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(3)
+Word in reg. 16(3)(a)(i) inserted (6.4.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(2)(a)
+Words in reg. 16(4) inserted (30.3.2023) by The Childcare and Inspection of Education, Children’s Services and Skills (Fees) (Amendments) Regulations 2023 (S.I. 2023/276), regs. 1(2), 16(b)(ii)
+Words in reg. 16(4) substituted (30.3.2023) by The Childcare and Inspection of Education, Children’s Services and Skills (Fees) (Amendments) Regulations 2023 (S.I. 2023/276), regs. 1(2), 16(b)(iv)
+Words in reg. 16(4) inserted (12.5.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) (No. 2) Regulations 2024 (S.I. 2024/527), regs. 1(b), 2(3)(b)(i)
+Words in reg. 16(4) inserted (6.4.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(4)
+Reg. 16(3)(c) omitted (6.4.2024) by virtue of The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(2)(d)
+Reg. 16(3)(b) substituted (6.4.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(2)(c)
+Reg. 16(3)(b) substituted (1.1.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment and Transitional Provision) Regulations 2023 (S.I. 2023/1330), regs. 1(2), 2(6)(a)(ii)
+Reg. 16 in force at 1.12.2022, see reg. 1(b)
+Words in reg. 16(4) substituted (30.3.2023) by The Childcare and Inspection of Education, Children’s Services and Skills (Fees) (Amendments) Regulations 2023 (S.I. 2023/276), regs. 1(2), 16(b)(iii)
+Reg. 16(3)(a)(ii) substituted for reg. 16(3)(a)(ii)-(iv) (6.4.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/369), regs. 1(b), 2(2)(b)
+Word in reg. 16(3)(a)(i) omitted (1.1.2024) by virtue of The Childcare (Free of Charge for Working Parents) (England) (Amendment and Transitional Provision) Regulations 2023 (S.I. 2023/1330), regs. 1(2), 2(6)(a)(i)(aa)
+Words in reg. 16(3)(b) substituted (12.5.2024) by The Childcare (Free of Charge for Working Parents) (England) (Amendment) (No. 2) Regulations 2024 (S.I. 2024/527), regs. 1(b), 2(3)(a)
+Reg. 16(4)(viii) inserted (6.4.2025) by The Neonatal Care Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2025 (S.I. 2025/201), regs. 1(2), 30(2)(a)
+Reg. 16(4)(b)(vii): semicolon substituted for full stop (6.4.2025) by The Neonatal Care Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2025 (S.I. 2025/201), regs. 1(2), 30(2)(b)
+Reg. 16(4)(b)(viii) inserted (6.4.2025) by The Neonatal Care Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2025 (S.I. 2025/201), regs. 1(2), 30(2)(c)

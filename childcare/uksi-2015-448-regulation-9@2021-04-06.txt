@@ -1,0 +1,78 @@
+https://www.legislation.gov.uk/uksi/2015/448/regulation/9/2021-04-06
+The requirement to be in qualifying paid work
+(9)
+(1)
+For the purposes of the Act, a person is in qualifying paid work if the person or any partner holds a National Insurance Number (“NINo”) and—
+(a)
+the person is in paid work as an employed person whose expected income from the work in the period specified in paragraph (4) is greater than or equal to the relevant threshold; or
+(b)
+the person is in paid work as a self-employed person and either—
+(i)
+the person's expected income from the work in the period specified in paragraph (4) is greater than or equal to the relevant threshold; or
+(ii)
+the person's expected income from the work in the period specified in paragraph (5) is greater than or equal to ... the threshold specified in paragraph (5A) ; or
+c)
+the person is in paid work as an employed person and as a self-employed person and the person’s expected income from the work in the period specified in paragraph (4) is greater than or equal to the relevant threshold ; or,
+c)
+the person is in paid work as either an employed or self-employed person, the person’s expected income does not meet the requirements of sub-paragraph (a) or (b) due to coronavirus, and the person—
+i)
+is receiving payments under a coronavirus support scheme; or
+ii)
+has made a claim for and is reasonably anticipating receiving payments under a coronavirus support scheme; or
+iii)
+is intending to make a claim under a coronavirus support scheme, with the reasonable expectation of the claim being agreed; or
+iv)
+where the person is employed, their employer is claiming a grant under a coronavirus support scheme to cover a proportion of the person’s normal earnings
+1A)
+The requirement to hold a NINo in paragraph (1) does not apply to a person’s partner who is resident and in paid work in another EEA state.
+(2)
+For the purposes of this regulation—
+(a)
+a person is to be treated as in paid work as an employed person if the person—
+(i)
+has accepted an offer of work on or before the date of the declaration of eligibility; and
+(ii)
+expects the work to start within 31 days of that day; and
+(b)
+a person is to be treated as in paid work as an employed person if the person—
+(i)
+is absent from work on unpaid leave on the date of the declaration of eligibility; and
+(ii)
+expects to return to work within 31 days of that day.
+(3)
+A person's “expected income” is the income which the person has a reasonable expectation of receiving, calculated in accordance with regulation 10.
+(4)
+The period specified in this paragraph is—
+(a)
+the period of 3 months beginning with the date of the declaration of eligibility; or
+(b)
+if paragraph (2)(a) or (2)(b) applies, the period of 3 months beginning with the day on which the work is expected to start or the person is expected to return to work.
+(5)
+The period specified in this paragraph is, in relation to a declaration of eligibility, the tax year in which the date of the declaration falls.
+5A)
+The threshold specified in this paragraph is the product of the calculation—
+MxW
+where
+M is the minimum weekly income based on the person’s age on the ... 6th April of the tax year in which the declaration of eligibility was made; and
+W is 52.
+(6)
+In this regulation, “the relevant threshold” is the product of the calculation—
+M
+×
+W
+where—
+M is the minimum weekly income based on the hourly rate applicable to the person at the date of the declaration of eligibility; and
+W is the number of weeks in the period specified in paragraph (4).
+Reg. 9(1A) inserted (14.11.2016) by The Childcare Payments (Eligibility) (Amendment No. 2) Regulations 2016 (S.I. 2016/1021), regs. 1, 3(3)
+Reg. 9(5A) inserted (14.11.2016) by The Childcare Payments (Eligibility) (Amendment No. 2) Regulations 2016 (S.I. 2016/1021), regs. 1, 3(4)
+Words in reg. 9(1) inserted (14.11.2016) by The Childcare Payments (Eligibility) (Amendment No. 2) Regulations 2016 (S.I. 2016/1021), regs. 1, 3(2)(a)
+Words in reg. 9(1)(b)(ii) substituted (14.11.2016) by The Childcare Payments (Eligibility) (Amendment No. 2) Regulations 2016 (S.I. 2016/1021), regs. 1, 3(2)(b)
+Words in reg. 9(6) substituted (14.11.2016) by The Childcare Payments (Eligibility) (Amendment No. 2) Regulations 2016 (S.I. 2016/1021), regs. 1, 3(5)
+Word in reg. 9(1) substituted (7.12.2017) by The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(a)
+Words in reg. 9(1)(b)(ii) omitted (7.12.2017) by virtue of The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(b)
+Reg. 9(1)(c) and word inserted (7.12.2017) by The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(c)
+Words in reg. 9(1A) substituted (7.12.2017) by The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(d)
+Word in reg. 9(2)(a)(ii) substituted (7.12.2017) by The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(e)
+Word in reg. 9(2)(b)(ii) substituted (7.12.2017) by The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(e)
+Word in reg. 9(5A) omitted (7.12.2017) by virtue of The Childcare Payments (Eligibility) (Amendment) Regulations 2017 (S.I. 2017/1101), regs. 1, 3(f)
+Reg. 9(1)(c) and word inserted (14.1.2021) by The Tax Credits, Childcare Payments and Childcare (Extended Entitlement) (Coronavirus and Miscellaneous Amendments) Regulations 2020 (S.I. 2020/1515), regs. 1(2), 4(3)

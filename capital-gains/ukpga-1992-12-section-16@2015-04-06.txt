@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/16/2015-04-06
+Part II
+General Provisions relating to computation of gains and acquisitions and disposals of assets
+Chapter I
+Introductory
+Computation of losses.
+16)
+(1)
+Subject to sections 261B, 261D and 263ZA and except as otherwise expressly provided, the amount of a loss accruing on a disposal of an asset shall be computed in the same way as the amount of a gain accruing on a disposal is computed.
+(2)
+Except as otherwise expressly provided, all the provisions of this Act which distinguish gains which are chargeable gains from those which are not, or which make part of a gain a chargeable gain, and part not, shall apply also to distinguish losses which are allowable losses from those which are not, and to make part of a loss an allowable loss, and part not; and references in this Act to an allowable loss shall be construed accordingly.
+2A)
+A loss accruing to a person in a year of assessment shall not be an allowable loss for the purposes of this Act unless, in relation to that year, he gives a notice to an officer of the Board quantifying the amount of that loss; and sections 42 and 43 of the Management Act shall apply in relation to such a notice as if it were a claim for relief.
+(3)
+A loss accruing to a person in a year of assessment where the residence condition is not met (see section 2(1A)) shall not be an allowable loss for the purposes of this Act unless, under section 2B, 10, 10B, 14D or 188D he would be chargeable to tax in respect of a chargeable gain if there had been a gain instead of a loss on that occasion.
+3A)
+If the person is an individual and the year is a split year as respects that individual, subsection (3) also applies to a loss accruing to the individual in the overseas part of that year.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Words in s. 16(3) substituted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 12
+S. 16 excluded (with effect in accordance with art. 1(2)(3), Sch. 1 of the amending S.I.) by The Offshore Funds (Tax) Regulations 2009 (S.I. 2009/3001), regs. 1(1), 42(2)
+S. 16(2A) inserted (with effect in accordance with s. 103(7) of the amending Act) by Finance Act 1995 (c. 4), s. 113(1)
+Word in s. 16(3) inserted (with effect in accordance with Sch. 25 para. 20 of the amending Act) by Finance Act 2013 (c. 29), Sch. 25 para. 8
+S. 16(3A) inserted (with effect in accordance with Sch. 45 para. 153(2) of the amending Act) by Finance Act 2013 (c. 29), Sch. 45 para. 97
+Words in s. 16(3) substituted (with effect in accordance with Sch. 46 para. 112 of the amending Act) by Finance Act 2013 (c. 29), Sch. 46 para. 78
+Words in s. 16(1) substituted (6.4.2007) by Income Tax Act 2007 (c. 3), s. 1034(1), Sch. 1 para. 298 (with Sch. 2)
+S. 16 excluded by The Authorised Investment Funds (Tax) Regulations 2006 (S.I. 2006/964), reg. 85Z4 (as inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by S.I. 2010/294, regs. 1(1), 21)
+S. 16(4) omitted (with effect in accordance with Sch. 7 para. 81 of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 7 para. 61

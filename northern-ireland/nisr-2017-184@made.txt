@@ -1,0 +1,852 @@
+https://www.legislation.gov.uk/nisr/2017/184/made
+2017 No. 184
+Rates
+The Rate Relief Regulations (Northern Ireland) 2017
+Made
+11th September 2017
+Coming into operation
+27th September 2017
+The Department of Finance makes the following Regulations in exercise of the powers conferred by Article 30A of the Rates (Northern Ireland) Order 1977
+PART 1
+General
+Citation and commencement
+(1)
+These Regulations may be cited as the Rate Relief Regulations (Northern Ireland) 2017 and shall come into operation on 27th September 2017.
+Interpretation
+(2)
+(1)
+In these Regulations—
+“the Administration Act” means the Social Security Administration (Northern Ireland) Act 1992;
+“the Contributions and Benefits Act” means the Social Security Contributions and Benefits (Northern Ireland) Act 1992
+“the 1977 Order” means the Rates (Northern Ireland) Order 1977;
+“the 2003 Order” means the Health and Personal Social Services (Quality, Improvement and Regulation) (Northern Ireland) Order 2003
+“the Universal Credit Regulations” means the Universal Credit Regulations (Northern Ireland) 2016;
+“the Welfare Reform Order” means the Welfare Reform (Northern Ireland) Order 2015;
+“attribution period” means a period of one month—
+initially beginning from and including the date of claim to the day before the corresponding date in the following month or if that date does not exist the closest date before that date had it existed; and
+in subsequent months from and including the day following the last day of the previous attribution period to the day before that date in the following month or if that date does not exist the closest date before that date had it existed,
+as the case may require;
+“claim” means a claim under regulation 3;
+“claimant” means a person making a claim under regulation 3 or 4;
+“close relative” means a parent, parent-in-law, son, son-in-law, daughter, daughter-in-law, step-parent, step-son, step-daughter, brother, sister, or if any of the preceding persons is one member of a couple, the other member of that couple;
+“couple” means—
+a man and woman who are married to each other and are members of the same household;
+a man and woman who are not married to each other but are living together as husband and wife;
+2 people of the same sex who are civil partners of each other and are members of the same household; or
+2 people of the same sex who are not civil partners of each other but are living together as if they were civil partners,
+and for the purposes of (d), 2 people of the same sex are to be regarded as living together as if they were civil partners if, but only if, they would be regarded as living together as husband and wife were they instead 2 people of the opposite sex;
+“Department” means the Department of Finance;
+“Department for Communities” has the same meaning as in section 1 of the Departments Act (Northern Ireland) 2016
+“dwelling occupied as the home” means the dwelling together with any garage, garden and outbuildings normally occupied by the claimant as his home, including any part thereof not so occupied which it is impracticable or unreasonable to sell separately, together with—
+any agricultural land adjoining that dwelling; and
+any land not adjoining that dwelling which it is impracticable or unreasonable to sell separately;
+“electronic communication” has the same meaning given in section 4(1) of the Electronic Communications Act (Northern Ireland) 2001;
+“entitled to universal credit” shall include awards that are reduced to nil by the application of the deductions in regulation 10(6)(b) and (c).
+“family member” means—
+a couple;
+a couple and a member of the same household who is a close relative;
+“housing benefit” means housing benefit under section 129 of the Contributions and Benefits Act and for the purposes of these regulations any low income rate relief;
+“income” shall be construed in accordance with regulation 10(6);
+“independent hospital” has the meaning assigned to it by Article 2(2) of the 2003 Order;
+“liable for rates” means chargeable to occupied rates in accordance with Part II (Rating) of the 1977 Order as modified by regulation 11 for the purposes of these regulations;
+“low income rate relief” means a rate relief in accordance with the Rate Relief (General) Regulations (Northern Ireland) 2007 or the Rate Relief (Qualifying Age) Regulations (Northern Ireland) 2007;
+“maximum amount” means the maximum amount applied to the universal credit award in accordance with Article 13(2) of the Welfare Reform Order extant on the relevant date;
+“nursing home” has the same meaning as in Article 11 of the 2003 Order;
+“official computer system” means a computer system maintained by or on behalf of the Department to—
+send or receive any claim or information; or
+process or store any claim or information;
+“overpayment” means any payment by way of rate relief to which there is no entitlement under these regulations (whether on initial decision or as subsequently revised or further revised);
+“payment” includes crediting an account;
+“rate relief” means rate relief in accordance with these regulations except within the term “low income rate relief”;
+“relevant authority” means the authority administering rate relief on behalf of the Department in accordance with these regulations;
+“relevant date” means, subject to regulation 9—
+in the first instance the date of the claim in accordance with regulation 5;
+every year thereafter on the anniversary of that date of claim: and
+where the date of claim is 29th February, the anniversary dates will be 28th February every year thereafter;
+“residential care home” has the same meaning as in Article 10 of the 2003 Order;
+“universal credit” means universal credit under Part 2 of The Welfare Reform (Northern Ireland) Order 2015;
+“universal credit award” shall be construed in accordance with regulation 10(6);
+“universal credit information” means the universal credit award, income and maximum amount figures determined in accordance with these regulations.
+“writing” includes writing produced as a result of electronic communications used in accordance with the Schedule.
+(2)
+For the purposes of these regulations any apportionment made to any of the figures in the universal credit information in accordance with regulation 24 of the universal credit regulations (apportionment where re-claim is delayed after loss of employment) shall be ignored.
+(3)
+Subject to paragraph (3), the Interpretation Act (Northern Ireland) 1954 shall apply to these Regulations as it applies to an Act of the Northern Ireland Assembly
+(4)
+For the purposes of these Regulations and notwithstanding section 39(2) of the Interpretation Act (Northern Ireland) 1954, where a period of time is expressed to begin on, or to be reckoned from, a particular day, that day shall be included in this period.
+PART 2
+Claims
+Claim for rate relief
+(3)
+(1)
+A claim must be made to the Department for rate relief in accordance with these regulations.
+(2)
+Except as provided in paragraph (3), a claim for rate relief must be made by means of an electronic communication in accordance with the provisions set out in the Schedule and completed in accordance with any instructions given by the relevant authority for that purpose.
+(3)
+Where the Department is of the view that the process referred to in paragraph (1) needs to be facilitated it shall make available support arrangements for a claimant.
+(4)
+In the case of a couple or members of a polygamous marriage a claim shall be made by whichever one of them they agree should so claim or, in default of agreement, by such one of them as the relevant authority shall determine.
+(5)
+In paragraph (4) “polygamous marriage” means a marriage during which a party to it is married to more than one person and which took place under the laws of a country which permits polygamy.
+Person unable to act
+(4)
+(1)
+Where a person is unable for the time being to act, and—
+(a)
+a controller has been appointed by the High Court under Part 8 of the Mental Health (Northern Ireland) Order 1986 with power to claim, or as the case may be, receive social security benefits on his behalf; or
+(b)
+an attorney with a general power or a power to claim or, as the case may be, receive social security benefits, has been appointed by that person under the Powers of Attorney Act (Northern Ireland) 1971 or the Enduring Powers of Attorney (Northern Ireland) Order 1987,
+that controller or attorney, as the case may be, may make a claim for rate relief on behalf of that person.
+(2)
+Where paragraph (1) does not apply and a person who is liable for rates is for the time being unable to act and the Department for Communities has appointed a person to act on his behalf for the purposes of regulation 52(1) of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Claims and Payments) Regulations (Northern Ireland) 2016 the relevant authority may, if that person agrees, treat him as if he had been appointed by them under paragraph (3).
+(3)
+Subject to paragraph (4), the relevant authority may upon receipt of a written application made by a person appoint that person (“the appointee”) to act on behalf of the claimant and to exercise on behalf of the claimant any right to which the claimant might be entitled under these regulations and to receive and deal with any rate rebate sums payable to the claimant.
+(4)
+Paragraph (3) is subject to the condition that a person applying to be appointed as an appointee must be aged 18 years or over.
+(5)
+Subject to paragraph (6), an appointment under paragraphs (2) or (3) comes to an end if—
+(a)
+the relevant authority at any time revokes it by notice in writing;
+(b)
+the appointee resigns their appointment by giving four weeks’ notice in writing to the relevant authority of an intention to resign; or
+(c)
+the relevant authority is notified that a controller or an attorney has been appointed.
+(6)
+Anything required by these regulations to be done by or to a claimant who is for the time being unable to act may be done by or to a controller, an attorney, an appointee or any person treated as the appointee under this regulation and the receipt of any such person so appointed shall be a good discharge to the relevant authority for any sum paid.
+Time within which a claim for rate relief is to be made
+(5)
+(1)
+Subject to the provisions of these regulations, where a claim for rate relief is received or treated as received within three months of the date the first payment of universal credit is issued, following the initial decision to award universal credit, the date of claim will be the first day of entitlement to such universal credit claim.
+(2)
+Where a claimant is entitled to universal credit but was precluded from rate relief by virtue of regulation 10(1)(c) and housing benefit subsequently ceases—
+(a)
+the day following this cessation will be treated as the first day of entitlement of universal credit; and
+(b)
+the first payment of universal credit issued following cessation shall be treated as the first payment of universal credit.
+(3)
+For the purposes of paragraph (1) where a claim is not received within the times specified in paragraph (1) or (2) but is received within one month of the date of issue of the next rate bill following the death of a former partner who was, at the date of his death entitled to rate relief in respect of the same dwelling, the date of claim or claims will be the first day of entitlement to any universal credit claim made on or after that date of death until the claim for rate relief is determined.
+(4)
+Where a claim for rate relief is not received, or treated as received within a time specified in paragraphs (1) to (3), the date of claim will be—
+(a)
+3 months before the date it was received or treated as received if there is entitlement to universal credit on that date.
+(b)
+where there is no entitlement to universal credit on the date specified in sub-paragraph (a), the first day of entitlement of any universal credit claim made between that date and the date the claim for rate relief is determined.
+(5)
+Where a claimant is unable to make a claim by means of an electronic communication in accordance with the Schedule due to a failure of the official computer system, on the last day of the time specified within paragraphs (1) to (3), the claim will be treated as made on that day provided it is made within 48 hours of the system becoming available again.
+(6)
+A claim for rate relief made by means of an electronic communication in accordance with the provisions set out in the Schedule is defective if it is not completed in accordance with the instructions of the relevant authority.
+(7)
+A claim made in accordance with regulation 3(3) shall be properly completed if the relevant authority is provided with all the information requested and the claim is defective if all the information is not so provided.
+(8)
+If a claim for rate relief is defective the relevant authority must inform the claimant of the defect.
+(9)
+The relevant authority shall treat the claim as properly made in the first instance if–
+(a)
+in the case of a claim for rate relief made in accordance with regulation 3(3), the person corrects the defect; or
+(b)
+in the case of a claim for rate relief made by means of an electronic communication, the claim is completed in accordance with any instructions of the relevant authority,
+within one month from the date on which the claimant is first informed of the defect.
+(10)
+A claim for rate relief that is not properly made is not a claim for the purposes of these regulations.
+(11)
+In the case of a claim for rate relief where the defect is not rectified in accordance with paragraph (9), the claim for rate relief will be treated as received on the date that the defect is rectified.
+(12)
+Where a claimant makes a claim for rate relief and there are any periods where there is no entitlement to universal credit before the claim for rate relief has been determined, that claim for rate relief shall be treated as a multiple claim for each new universal credit award up to the date of determination of that rate relief claim and the date of claim for each of those claims will be the date of first entitlement of each of the universal credit awards within that period.
+(13)
+For a date of claim to apply in accordance with this regulation, the claimant must otherwise be entitled to rate relief.
+(14)
+Where this regulation does not apply because the claimant is not otherwise entitled to rate relief the date of claim will be the first date that the claimant becomes otherwise entitled.
+Date of first entitlement to rate relief
+(6)
+A claimant who makes a claim for rate relief shall be entitled to it from the date of claim for rate relief in accordance with regulation 5.
+Amendment of claim
+(7)
+(1)
+A claimant who has made a claim for rate relief may amend it at any time before a determination has been made on the claim for rate relief.
+(2)
+Any claim amended in accordance with paragraph (1) may be treated as if it had been so amended in the first instance.
+Withdrawal of rate relief claim
+(8)
+(1)
+A claimant who has made a rate relief claim may withdraw it at any time before a determination has been made on it by notice in writing received by electronic communication, by telephone call to a telephone number specified by the relevant authority or in such other manner as the relevant authority may decide or accept.
+(2)
+Any notice of withdrawal given in accordance with paragraph (1) has effect when it is received.
+Opting to end an award of rate relief
+(9)
+(1)
+Subject to paragraph (2) a person may opt to end an award of rate relief at any time by notice in writing received by electronic communication, by telephone call to a telephone number specified by the relevant authority or in such other manner as the relevant authority may decide or accept.
+(2)
+Any notice of opting to end an award given in accordance with paragraph (1) has effect from the date specified by the claimant or where no date is specified, from the day the notice is received.
+(3)
+Where a claimant gives notice of ending an award before a decision has been given on the claim, which is not a withdrawal in accordance with regulation 8, and an award is later made the notice shall be accepted and treated as if an award had been made at the time the notice was received.
+(4)
+Once an award has ended in accordance with this regulation it cannot be reinstated.
+(5)
+Subject to paragraph (7) where a claimant opts to end an award of rate relief in accordance with paragraph (1) any new claim which has a date of claim before the date that the next relevant date would have been due on the award had it not so ended, will have entitlement calculated using the universal credit information that would have applied had the award not so ended.
+(6)
+Where a new claim is received in accordance with paragraph (5) the next relevant date shall be the date that would have been the next relevant date had the previous award not ended in accordance with this regulation.
+(7)
+Paragraphs (5) and (6) shall cease to apply where entitlement to universal credit ceases at any time after the claimant opts to end an award.
+PART 3
+Entitlement
+Entitlement
+(10)
+(1)
+Subject to the provisions of these regulations, a person is entitled to rate relief if at the relevant date—
+(a)
+he is liable for rates in respect of a dwelling in Northern Ireland which he occupies as his home and remains so liable;
+(b)
+he has eligible rates calculated in accordance with regulation 11;
+(c)
+subject to paragraph (2) he is not entitled to housing benefit;
+(d)
+he is entitled to universal credit; and
+(e)
+either, for the attribution period—
+(i)
+his income does not exceed the maximum amount; or
+(ii)
+his income exceeds that amount, but only by so much that there is an amount remaining if the deduction for which paragraph (3)(b) provides is made.
+(2)
+Where Part 10 of these regulations applies and entitlement to housing benefit is only by virtue of regulation 3(2)(a) of the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 (housing benefit in respect of specified accommodation) then if the claimant is otherwise entitled to rate relief he shall be entitled to rate relief for the other dwelling occupied as his home as if the claimant was not in such specified accommodation, or entitled to housing benefit in respect of it, for the purposes of those regulations.
+(3)
+Where a person is entitled to rate relief, then—
+(a)
+if his income does not exceed the maximum amount, the amount of the rate relief shall be the amount which is the appropriate eligible rates in his case; and
+(b)
+if his income exceeds the maximum amount, the amount of the rate relief shall be what remains after the deduction from the appropriate eligible rates of 15 per cent, of the excess of his income over the maximum amount.
+(4)
+Where the relevant authority receives information from the Department for Communities that information shall be accepted without seeking verification from other sources.
+(5)
+Notwithstanding paragraph (4) a relevant authority may delay making a decision in relation to rate relief if an issue arises as to whether the universal credit information is correct.
+(6)
+For the purposes of this regulation “universal credit award” shall include payments on account made to the claimant in accordance with Part 2 of the Social Security (Payments on Account of Benefit) Regulations (Northern Ireland) 2016 as if universal credit was awarded without the application of that Part and—
+(a)
+shall exclude any payment made under—
+(i)
+Part 3 of the Social Security (Payments on Account of Benefit) Regulations (Northern Ireland) 2016 (budgeting advances);
+(ii)
+the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 (transitional protection);
+(iii)
+Part 8, Chapter 3 of the Universal Credit Regulations (hardship payment);
+(iv)
+payments made in accordance with Article 137 of the Welfare Reform Order (payments to persons suffering financial disadvantage);
+(b)
+where deductions are made in accordance with—
+(i)
+Part 8, Chapter 2 of the Universal Credit Regulations (sanctions);
+(ii)
+Part 5 of the Social Security (Overpayments and Recovery) Regulations (Northern Ireland) 2016 (recovery of overpayments);
+(iii)
+The Social Security (Payments on Account, Overpayments and Recovery) Regulations (Northern Ireland) 1988;
+(iv)
+regulation 8 of the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 (treatment of overpayments);
+(v)
+section 69ZH of the Administration Act (recovery of hardship payments);
+(vi)
+regulation 55, of and Schedules 5 and 6 of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Claims and Payments) Regulations (Northern Ireland) 2016 (deduction from benefit and direct payment to third parties and in respect of child support maintenance and payment to persons with care);
+(vii)
+the Social Security (Loss of Benefit) Regulations (Northern Ireland) 2002;
+(viii)
+the Social Security (Payments on Account of Benefit) Regulations (Northern Ireland) 2016 (recovery of payments),
+the award shall be as if these deductions had not been made; and
+(c)
+where deductions are made in accordance with Article 101 of the Welfare Reform Order (the benefit cap) the award shall be the award after this deduction has been made.
+(7)
+For the purposes of this regulation “income” means income as assessed for universal credit in accordance with Part 6, Chapters 2 and 3 of the Universal Credit Regulations as adjusted by regulation 29(7) of those Regulations, that was applied to the universal credit award extant on the relevant date with the following modifications—
+(a)
+income from earnings shall be adjusted to the net earnings as assessed for universal credit in accordance with Part 6, Chapter 2 of the Universal Credit Regulations less half of the universal credit work allowance determined in accordance with regulation 23(2) of the Universal Credit Regulations;
+(b)
+where the amount of half of the universal credit work allowance exceeds the amount of net earnings only the amount equivalent to the net earnings shall be deducted; and
+(c)
+the amount of the universal credit award in accordance with paragraph (6) at the relevant date shall be added as income.
+Eligible rates
+(11)
+(1)
+Subject to these regulations, and any apportionment in accordance with Article 19 of the 1977 Order, the eligible rates shall be the amount of the payments by way of rates payable in respect of the hereditament occupied as his home.
+(2)
+Where a rateable unit consists partly of a hereditament in the capital list and partly of a hereditament in the NAV list, only such proportion of the rates payable for the part of the hereditament in the capital value list shall count as the appropriate eligible rates for the purpose of these regulations.
+(3)
+Subject to paragraph (4) where more than one person is liable to make payments by way of rates in respect of a dwelling, the rates payable in respect of that dwelling shall be apportioned by the relevant authority for the purposes of calculating the appropriate eligible rates for each such person having regard to all circumstances, in particular the number of such persons and the proportion of rates paid by each such person.
+(4)
+For the purpose of these regulations a person shall be treated as if he were not liable for rates where—
+(a)
+he or his partner is a close relative of the owner or landlord of the dwelling where the owner or landlord also resides in that dwelling;
+(b)
+he is in—
+(i)
+a residential care home;
+(ii)
+a nursing home; or
+(iii)
+independent hospital;
+(c)
+the relevant authority is satisfied that the liability was created to take advantage of the rate relief scheme in these regulations.
+(5)
+The total eligible rates, whether applicable to one or more person in respect of the same dwelling cannot exceed the rates chargeable for that dwelling in accordance with the 1977 Order.
+Calculation of eligible rates amount for the attribution period
+(12)
+(1)
+Subject to regulations 11, 13 and 14, a claimant’s entitlement to rate relief in any attribution period shall be calculated in accordance with the following provisions of this regulation.
+(2)
+The amount of eligible rates for the attribution period shall be—
+(a)
+where rates are charged—
+(i)
+for a full year by dividing the annual rates chargeable by 12.
+(ii)
+for only part of the year by dividing the rates chargeable for that portion of the year by the number equal to the number of days in that portion, multiplying by the number of days in that year and dividing by 12.
+(3)
+Subject to paragraph (4), where the application of this regulation results in a shortfall or surplus amount of rate relief compared to the rates liability for the dwelling occupied as the home for the period that the claimant occupies the same dwelling within any year and is entitled to rate relief for the whole of that period, the amount of rate relief payable in the attribution period that includes the—
+(a)
+31st March; or
+(b)
+the date that the claimant’s rates liability for that dwelling ends,
+shall be adjusted so that the rate relief payable for that dwelling within that year for the period that rate relief is payable corresponds with the claimant’s rates liability on that dwelling for that period.
+(4)
+Paragraph (3) shall only apply where regulation 10(3)(a) applies for the whole of that period.
+PART 4
+Revisions
+Revisions
+(13)
+(1)
+Subject to the provisions in this regulation, a relevant decision may be revised or further revised by the relevant authority which made the decision where—
+(a)
+that decision arose from an official error;
+(b)
+the decision was made in ignorance of, or was based upon a mistake as to, some material fact;
+(c)
+the universal credit information used to determine the rate relief award that applied at the relevant date changes;
+(d)
+entitlement to universal credit ceases;
+(e)
+entitlement to housing benefit commences except where regulation 10(2) applies;
+(f)
+there is a change to the amount of the eligible rates, as prescribed in regulation 11 for which the claimant is liable;
+(g)
+there is a change or cessation of occupation in the dwelling the claimant occupies or is treated as occupying as his home in accordance with Part 9 of these regulations; or
+(h)
+on the next relevant date following an award of rate relief, the claimant has earnings.
+(2)
+Subject to paragraph (3) where a decision revised in accordance with paragraph (1) does not end entitlement, entitlement shall be re-determined using the relevant universal credit information in place at the last relevant date.
+(3)
+Where the effective date of the revision in accordance with regulation 14 is the same as the relevant date, the universal credit information applicable at that date shall be applied.
+(4)
+In this regulation “official error” means an error made by—
+(a)
+a relevant authority or a person—
+(i)
+authorised to carry out any function of a relevant authority relating to rate relief, or
+(ii)
+providing services relating to rate relief directly or indirectly to a relevant authority;
+(b)
+an officer of—
+(i)
+the Department;
+(ii)
+the Department for Communities; or
+(c)
+the Commissioners of Inland Revenue, or
+(d)
+a person employed by someone acting on behalf of a person or body referred to in sub-paragraphs (b) and (c),
+but excludes any error caused wholly or partly by any person or body not specified in sub-paragraphs (a) to (c) and any error of law which is shown to have been an error only by virtue of a subsequent decision of a court.
+Date from which a revision takes effect
+(14)
+(1)
+Where the relevant authority decides that the date from which a relevant decision took effect was erroneous, the revised decision shall take effect from the date the original decision should have taken effect had the error not occurred and may be further revised in accordance with this regulation.
+(2)
+A decision made by virtue of regulation 13(1)(a) and (c) shall have the same effective date as the decision being so revised.
+(3)
+The effective date of a decision made in accordance with regulation13(1)(b)—
+(a)
+which is more advantageous to the person affected than it would otherwise have been but for that ignorance or mistake shall be the date that the relevant authority was first advised or became aware of the ignorance or mistake unless—
+(i)
+notified by the claimant; or
+(ii)
+the authority has information which is sufficient to show that the original decision was made in ignorance of, or was based upon a mistake as to, some material fact
+within 3 months of the date the decision to be revised was made; or
+(b)
+in any case where paragraph (3)(a) does not apply it shall be revised from the date of the decision being so revised.
+(4)
+A decision made by virtue of regulation 13(1)(d) shall have effect from the day after the last day of that entitlement to universal credit;
+(5)
+Subject to paragraphs (6) and (9) a decision made by virtue of regulation 13(1)(e), (f) and (g) shall have effect from the day the change occurs.
+(6)
+For the purposes of this regulation, where a change referred to in regulation13(1)(f) and (g) occurs and the revising decision is more advantageous to the claimant—
+(i)
+but is notified by the claimant more than 3 months from when it occurs the date of notification of the change of circumstances shall be treated as the date on which the change of circumstances occurred;
+(ii)
+but the change is not notified by the claimant the change of circumstances shall be treated as occurring on the date on which the relevant authority first had sufficient information to complete the revision.
+(7)
+A decision made in accordance with regulation 13(1)(h) shall take effect from the same date in the following month or if that date does not exist the closest date before that date had it existed.
+(8)
+The amount of rate relief payable within an attribution period as a result of this regulation will be calculated in accordance with regulation 16.
+(9)
+In this regulation where there is a change in valuation of the dwelling occupied as the home in accordance with Part 3 of the 1977 Order and the relevant authority is made aware of the change within 3 months of it occurring the change shall take effect from the date the new valuation applies from.
+(10)
+Where in consequence of this regulation an award of rate relief is to be revised the entitlement in any attribution period will be calculated in accordance with regulation 16.
+Duty to notify changes of circumstances
+(15)
+(1)
+Subject to paragraph (3), if at any time between the making of a claim and a decision being made on it, or during an award of rate relief, there is a change of circumstances which the claimant, or any person by whom or on whose behalf sums payable by way of rate relief are receivable, might reasonably be expected to know might affect the claimant’s right to—
+(a)
+the amount of rate relief; or
+(b)
+the receipt of rate relief,
+that person shall be under a duty to notify that change of circumstances by giving notice to the relevant authority.
+(2)
+Subject to paragraph (3) the changes referred to in paragraph (1) shall include—
+(a)
+the cessation of entitlement to universal credit;
+(b)
+the suspension of payment of universal credit;
+(c)
+an award of housing benefit;
+(d)
+absence from a dwelling that lasts or is likely to last more than 13 weeks;
+(e)
+a change in the amount of rates the claimant is liable to pay to his landlord;
+(f)
+a change in the number of people living in the property, excluding dependent children;
+(g)
+starting work.
+(3)
+The duty imposed on a person by paragraph (1) does not extend to changes—
+(a)
+referred to in paragraph (2)(e) that are solely generated by the Department;
+(b)
+these regulations.
+(4)
+For the purposes of this regulation “notice” means—
+(a)
+by electronic communication in accordance with the Schedule; or
+(b)
+by telephone call to the telephone number specified by the relevant authority if the claim falls within a class of case for which the relevant authority accepts notifications of changes of circumstances by telephone or where, in any other case, the relevant authority is willing to do so.
+Calculation of entitlement in attribution period where a revision occurs
+(16)
+(1)
+Where a decision is to be revised in accordance with regulation 13 within an attribution period, the amount of rate relief payable for that attribution period shall be calculated by—
+(a)
+determining the monthly entitlement in accordance with regulation 10 based on each different set of circumstances;
+(b)
+dividing that monthly entitlement by the number of days in that attribution period;
+(c)
+multiplying that by the number of days to which those circumstances within that attribution period apply; and
+(d)
+adding each of the figures so determined to establish the amount of entitlement for that attribution period.
+(2)
+Where the revision results in cessation of rate relief, the award shall cease on the effective date of the revision.
+PART 5
+Review and Appeals
+Review
+(17)
+(1)
+Where a claim is made for rate relief under regulation 3 the relevant authority shall serve notice of any decision in relation thereto on the claimant.
+(2)
+Any person who is aggrieved by a decision of the Department notified to him under paragraph (1) may, within three months of the service of the notice on him, apply to the Department for a review by the Department of the decision so notified to him.
+(3)
+The Department shall serve on the person upon whom a notice was served under paragraph (1) a notice of the result of any review relating to that notice.
+Appeals
+(18)
+(1)
+If the claimant is dissatisfied with the result of the review conducted in accordance with regulation 17, he may within three months of the serving of the notice of the result of the review, appeal to the Valuation Tribunal where paragraph (2) applies.
+(2)
+This paragraph applies to—
+(a)
+regulation 29 (circumstances in which a person is or is not to be treated as occupying a dwelling as his home) except where regulation 29(4) has been applied;
+(b)
+regulation 30 (claimant living in another hereditament during essential repairs) except where regulation 30(3) has been applied;
+(c)
+regulation 31(1) and (2) (moving home: adaptations to new home for disabled person) except where regulation 31(4) has been applied;
+(d)
+regulation 32(1) and (2) (claimant living in another hereditament because of reasonable fear of violence) except where regulation 32(5) has been applied;
+(e)
+regulation 34(1) (moving into another hereditament following stay in hospital or care home) except where regulation 34(3) has been applied;
+(f)
+regulation 35 (periods of temporary absence exceeding 6 months) except where regulation 35(4) has been applied.
+(3)
+No appeal lies to the Valuation Tribunal against any other decision in relation to a claim for rate relief made under these regulations.
+PART 6
+Suspension
+Cases where a relevant authority may suspend
+(19)
+(1)
+A relevant authority may suspend any payment of rate relief in the circumstances set out in paragraph (2).
+(2)
+The circumstances referred to in paragraph (1) are where it appears to the relevant authority that a doubt arises as to whether—
+(a)
+the conditions of entitlement to rate relief are or were fulfilled;
+(b)
+a decision awarding rate relief should be revised under regulation 13;
+(c)
+an amount of rate relief is recoverable under Part 9 (overpayments).
+Making or restoring of payments suspended
+(20)
+Payments suspended in accordance with regulation 19 shall be made or restored where the relevant authority is satisfied that the benefit so suspended is properly payable and no outstanding issues remain to be resolved.
+PART 7
+Payment and offsetting
+Time and manner of payment
+(21)
+(1)
+The relevant authority shall pay rate relief at any of the following frequencies—
+(a)
+from the date of claim up to the end of the financial year in which the decision to award rate relief is made and annually for each financial year thereafter;
+(b)
+monthly in arrears for the attribution period; or
+(c)
+such other time as is appropriate to the circumstances of the case.
+(2)
+Notwithstanding paragraph (1), for the purposes of regulation 19 (Cases where a relevant authority may suspend) and Part 8 (Overpayments), where rate relief is credited to a rate account, rate relief shall be treated as paid monthly in arrears on the last day of the attribution period.
+(3)
+In relation to any credit treated as made in accordance with paragraph (2) after a decision in relation to suspension or revision is made—
+(a)
+where a new decision results in a disallowance, is made; or
+(b)
+where a new decision results in a reduced award, is made after regulation 20 is applied,
+the balance shall be debited from the rate account and treated as if it were never made after the application of regulation 22.
+Offsetting
+(22)
+(1)
+Where a person has been paid a sum of rate relief under a decision which is subsequently revised or further revised, any sum paid in respect of the period covered by the subsequent decision shall be offset against arrears of entitlement under the subsequent decision except to the extent that the sum exceeds the arrears and shall be treated as properly paid on account of them.
+(2)
+Any amount of housing benefit for rates paid in respect of a period for which there is rate relief entitlement may be treated as properly payable on account of rate relief up to the amount of rate relief that is due for that period.
+PART 8
+Overpayments
+Recoverable overpayments
+(23)
+Any amount of rate relief determined in accordance with these regulations which is subsequently found to have been paid in excess of entitlement shall be an overpayment recoverable by the Department.
+Person from whom recovery may be sought
+(24)
+Where an overpayment is recoverable in accordance with regulation 23, it shall be recoverable from—
+(a)
+in the case where rates are chargeable on a hereditament in accordance with Article 20 or 21 of the 1977 Order and the overpayment is in relation to—
+(i)
+the amount of the rates liability determined in accordance with regulation 11 based on information supplied by the owner; or
+(ii)
+occupation of the hereditament,
+the owner, the claimant and any person acting on behalf of the claimant in accordance with regulation 4;
+(b)
+in any other case it shall be recoverable the claimant and any person acting on behalf of the claimant in accordance with regulation 4.
+Methods of recovery
+(25)
+(1)
+Without prejudice to any other method of recovery, a relevant authority may recover an overpayment due from any person referred to in regulation 24 (person from whom recovery may be sought) by any of the methods specified in paragraph (2) or any combination of those methods.
+(2)
+An overpayment may be recovered either—
+(a)
+by payment by or on behalf of the person from whom it is recoverable;
+(b)
+by an addition, up to the amount of the overpayment, being made to the rate account as rates payable;
+(c)
+by deduction from any rate relief to which that person is entitled (including arrears of entitlement after offsetting under regulation 22); or
+(d)
+where an overpayment is recoverable from a claimant who has one or more partners, a relevant authority may recover the overpayment by deduction from any rate relief payable to the claimant’s partner provided that the claimant and that partner were a couple both at the time of the overpayment and when the deduction is made.
+Sums to be deducted in calculating recoverable overpayments
+(26)
+(1)
+In calculating the amount of a recoverable overpayment of rate relief, the relevant authority shall deduct any amount of rate relief which should have been determined to be payable in respect of the whole or part of the overpayment period—
+(a)
+on the basis of the claim as presented to the relevant authority;
+(b)
+on the basis of the claim as it would have appeared had the correct data been used by the relevant authority; or
+(c)
+on the basis of the claim as it would have appeared if any change of circumstances had been notified to the relevant authority at the time that change occurred.
+(2)
+In calculating the amount of recoverable overpayment of rate relief, the relevant authority may deduct from the rate account so much of any payment of rates in respect of the overpayment period which exceeds the amount, if any, which the claimant was liable to pay for that period under the original erroneous decision.
+Overpayment of rate relief where there is no liability to pay rates
+(27)
+(1)
+Where rate relief has been credited to a rate account in respect of a property to which a claimant is not chargeable to rates, in accordance with the 1977 Order, including when it is credited after the death of a claimant, the amount of rate relief so paid shall be debited from the rate account.
+(2)
+Any payment other than a credit paid to or on behalf of a deceased person which covers a period after the date of death shall be offset against any award of rate relief for the same or part of the same period paid to any person who was a former partner of the deceased person at the date of his death, regardless of whether it is for the same property.
+PART 9
+Circumstances in which a claimant is or is not to be treated as occupying a hereditament as his home
+The occupation condition
+(28)
+(1)
+A claimant is to be treated as occupying as his home the hereditament normally occupied as his home.
+(2)
+Subject to these regulations, no claimant is to be treated as occupying a hereditament which comprises more than one hereditament.
+(3)
+Where the claimant occupies more than one hereditament, regard is to be had to all the circumstances in determining which hereditament the claimant occupies as his home, including (among other things) any person with whom the claimant occupies each dwelling.
+(4)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 1 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+Claimant living in another hereditament during essential repairs
+(29)
+(1)
+Where a claimant—
+(a)
+is required to move into a hereditament (“the other hereditament”) on account of essential repairs being carried out to the hereditament the claimant normally occupies as his home;
+(b)
+intends to return to the hereditament which is under repair; and
+(c)
+is liable for rates in respect of either the other hereditament or the hereditament which he normally occupies as his home (but not both),
+the claimant is to be treated as normally occupying as his home the hereditament in respect of which those conditions are met.
+(2)
+A claimant is subject to regulation 29 where—
+(a)
+paragraph (1)(a) and (b) apply to the claimant; but
+(b)
+the claimant is liable for rates in respect of both the other hereditament and the hereditament which he normally occupies as his home.
+(3)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 2 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+Claimant housed in two dwellings by a provider of social housing
+(30)
+(1)
+In paragraph (2), “relevant claimant” means a claimant who meets all of the following conditions—
+(a)
+the first condition is that the claimant has been housed in two dwellings (“hereditament A” and “hereditament B”) by a provider of social housing on account of the number of children and qualifying young persons living with the claimant;
+(b)
+the second condition is that the claimant normally occupies both hereditament A and hereditament B with children or qualifying young persons for whom the claimant is responsible;
+(c)
+the third condition is that the claimant is liable for rates in respect of both hereditament A and hereditament B (and for these purposes it is irrelevant whether the claimant’s liability is to the same or a different person).
+(2)
+In the case of a relevant claimant, both hereditament A and hereditament B are to be treated as the single hereditament which the relevant claimant normally occupies as his home.
+(3)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 3 of Schedule 3 to the Universal Credit Regulations shall be followed for the purposes of this regulation.
+(4)
+In paragraph (1)—
+“social housing” means housing provided by—
+the Housing Executive; or
+a registered housing association
+“registered housing association” means a housing association which is registered in a register maintained under Article 14 of the Housing (Northern Ireland) Order 1992;
+“qualifying young person” means a qualifying young person for the purposes of the Universal Credit Regulations.
+Moving home: adaptations to new home for disabled person
+(31)
+(1)
+Paragraph (2) applies where—
+(a)
+the claimant has moved into a hereditament (“the new hereditament”) and, immediately before the move, is liable for rates in respect of the new hereditament; and
+(b)
+there was a delay in moving in that was necessary to enable the new hereditament to be adapted to meet the disablement needs of a family member in receipt of—
+(i)
+the care component of disability living allowance at the middle or highest rate,
+(ii)
+attendance allowance, or
+(iii)
+the daily living component of personal independence payment.
+(2)
+The claimant is to be treated as occupying both the new hereditament and the hereditament from which the move was made (“the old hereditament”) if—
+(a)
+immediately before the move, the claimant was entitled to rate relief in respect of the old hereditament; and
+(b)
+the delay in moving into the new hereditament was reasonable.
+(3)
+No claimant may be treated as occupying both the old hereditament and the new hereditament under this regulation for more than one month.
+(4)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 4 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+Claimant living in another hereditament because of reasonable fear of violence
+(32)
+(1)
+This regulation applies where—
+(a)
+a claimant is occupying a hereditament (“the other hereditament”) other than the hereditament which he normally occupies as his home (“the home hereditament”);
+(b)
+it is unreasonable to expect the claimant to return to the home hereditament on account of the claimant’s reasonable fear of violence in the home, or by a former partner, against the claimant or any family member for whom the claimant is responsible; and
+(c)
+the claimant intends to return to the home hereditament.
+(2)
+The claimant is to be treated as normally occupying both the home hereditament and the other hereditament as his home if he is liable for rates in respect of both the home hereditament and the other hereditament.
+(3)
+Where the claimant is liable for rates in respect of one hereditament only, he is to be treated as normally occupying that hereditament as his home.
+(4)
+No claimant may be treated as occupying both the home hereditament and the other hereditament under paragraph (2) for more than 12 months.
+(5)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 5 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+Moving in delayed by adaptations to a hereditament to meet disablement needs
+(33)
+(1)
+The claimant is to be treated as having occupied a hereditament before he moved into it where—
+(a)
+the claimant has since moved in and, immediately before the move, is liable for rates in respect of the hereditament;
+(b)
+there was a delay in moving in that was necessary to enable the hereditament to be adapted to meet the disablement needs of a family member in receipt of—
+(i)
+the care component of disability living allowance at the middle or highest rate,
+(ii)
+attendance allowance, or
+(iii)
+the daily living component of personal independence payment;
+(c)
+it was reasonable to delay moving in.
+(2)
+No claimant may be treated as occupying a hereditament under this regulation for more than one month.
+(3)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 6 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+Moving into a hereditament following stay in hospital or care home
+(34)
+(1)
+The claimant is to be treated as having occupied a hereditament before he moved into it where—
+(a)
+he has since moved in and, immediately before the move was liable for rates in respect of that hereditament; and
+(b)
+the liability to make the payments arose while he was a patient or accommodated in a care home.
+(2)
+No claimant may be treated as occupying a hereditament under this regulation for more than one month.
+(3)
+Any determination in respect of the claimant’s award of universal credit made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 7 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+(4)
+In this paragraph—
+“care home” means a residential care home;
+“patient” means a person who is undergoing medical or other treatment as an in-patient in any hospital or similar institution.
+PART 10
+Treated as not occupying a hereditament
+Periods of temporary absence exceeding 6 months
+(35)
+(1)
+Subject to paragraphs (2) and (3), a claimant is to be treated as no longer occupying a hereditament from which they are temporarily absent where the absence exceeds, or is expected to exceed, six months.
+(2)
+Paragraph (1) shall not apply to a claimant who falls within regulation 29 (claimant living in another hereditament during essential repairs).
+(3)
+Where a claimant who falls within regulation 32 (claimant living in another hereditament because of reasonable fear of violence) is temporarily absent from the hereditament which he normally occupies as his home, he is to be treated as no longer occupying that hereditament where his absence exceeds, or is expected to exceed, 12 months.
+(4)
+Any determination made (whether on the initial decision or as subsequently revised or superseded or further revised or superseded) in accordance with paragraph 8 of Schedule 3 to the Universal Credit Regulations shall be followed for the purpose of this regulation.
+PART 11
+Information
+Supply and sharing of information
+(36)
+For the purposes of these regulations the Department may make use of relevant information pertaining to a universal credit award that may be held by the Department for Communities.
+Recording of information received
+(37)
+Where the Department obtains information under regulation 36, it shall make and retain a record of that information.
+PART 12
+Consequential provisions
+Consequential provisions
+(38)
+(1)
+In so far as any Commencement Order made in exercise of the powers conferred by Article 2(2), (3)(a) and (4) of the Welfare Reform (Northern Ireland) Order 2015 has a consequential effect on housing benefit so shall it also have that effect on low income rate relief.
+(2)
+Subject to the condition in paragraph (3), a person shall not be eligible to make a claim to low income rate relief in accordance with the Rate Relief (General) Regulations (Northern Ireland) 2007 or the Rate Relief (Qualifying Age) Regulations (Northern Ireland) 2007 on any date on which that person is eligible to claim universal credit in accordance with the Universal Credit Regulations.
+(3)
+The condition is that where a person, but for paragraph (2), would be eligible to claim housing benefit by virtue of regulation 3(2)(a) of the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 (housing benefit in respect of specified accommodation) for a hereditament that person may also claim and be entitled to low income rate relief for that hereditament.
+Sealed with the Official Seal of the Department of Finance on 11th September 2017
+Brian McClure
+A senior officer of the Department of Finance
+SCHEDULE
+ELECTRONIC COMMUNICATIONS
+Regulation 3
+PART 1
+Use of Electronic Communications
+Use of electronic communications by the relevant authority or the Department
+(1)
+The relevant authority may use an electronic communication in connection with claims for, and awards of, relief under these regulations.
+Conditions for the use of electronic communications by another person
+(2)
+(1)
+A person other than the relevant authority may use an electronic communication in connection with the matters referred to in paragraph 1 if the conditions specified in sub-paragraphs (2) to (5) are satisfied.
+(2)
+The first condition is that the person is for the time being permitted to use an electronic communication for the purpose in question by an authorisation given by means of a direction of the relevant authority.
+(3)
+The second condition is that the person uses an approved method of—
+(a)
+authenticating the identity of the sender of the communication where required to do so;
+(b)
+electronic communication;
+(c)
+authenticating any claim or information delivered by means of an electronic communication; and
+(d)
+subject to sub-paragraph (6), submitting any claim or information to the relevant authority.
+(4)
+The third condition is that any claim or information sent by means of an electronic communication is in an approved form.
+(5)
+The fourth condition is that the person maintains such records as may be specified in a direction given by the relevant authority.
+(6)
+Where a claimant uses any method other than the method approved by the relevant authority of submitting any claim or information, it is to be treated as not having been submitted.
+(7)
+In this paragraph “approved” means approved by means of a direction given by the relevant authority for the purposes of this Schedule.
+Use of intermediaries
+(3)
+The relevant authority may use intermediaries in connection with—
+(a)
+the delivery of any claim or information by means of an electronic communication; and
+(b)
+the authentication or security of anything transmitted by such means,
+and may require other persons to use intermediaries in connection with those matters.
+PART 2
+Evidential Provisions
+Effect of delivering information by electronic communications
+(4)
+(1)
+Any claim or information which is delivered by means of an electronic communication is to be treated as having been delivered in the manner or form required by any provision of these regulations on the day on which the conditions imposed—
+(a)
+by this Schedule; and
+(b)
+by or under an applicable enactment (except to the extent that the condition thereby imposed is incompatible with this Schedule),
+are satisfied.
+(2)
+The relevant authority may, by a direction, determine that any claim or information is to be treated as delivered on a different day (whether earlier or later) from the day specified in sub-paragraph (1).
+(3)
+Any claim or information is not to be taken to have been delivered to an official computer system by means of an electronic communication unless it is accepted by the system to which it is delivered.
+Proof of delivery
+(5)
+(1)
+The use of an approved method of electronic communication is to be presumed, unless the contrary is proved, to have resulted in delivery—
+(a)
+in the case of any claim or information falling to be delivered to the relevant authority, if the delivery of that claim or information is recorded on an official computer system; or
+(b)
+in the case of any information that falls to be delivered by the relevant authority, if the dispatch of that information is recorded on an official computer system.
+(2)
+The use of an approved method of electronic communication is to be presumed, unless the contrary is proved, not to have resulted in delivery—
+(a)
+in the case of any claim or information falling to be delivered to the relevant authority, if the delivery of that claim or information is not recorded on an official computer system; or
+(b)
+in the case of information that falls to be delivered by the relevant authority, if the despatch of that information is not recorded on an official computer system.
+(3)
+The time and date of receipt of any claim or information sent by an approved method of electronic communication is to be presumed, unless the contrary is proved, to be that recorded on an official computer system.
+Proof of identity
+(6)
+(1)
+The identity of—
+(a)
+the sender of any claim or information delivered by means of an electronic communication to an official computer system; or
+(b)
+the recipient of any claim or information delivered by means of an electronic communication from an official computer system,
+is to be presumed, unless the contrary is proved, to be the person whose name is recorded as such on that official computer system.
+(2)
+Any claim or information delivered by an approved method of electronic communication on behalf of another person (“P”) is to be deemed to have been delivered by P unless P proves that it was delivered without P’s knowledge or connivance.
+Proof of content
+(7)
+The content of any claim or information sent by means of an electronic communication is to be presumed, unless the contrary is proved, to be that recorded on an official computer system.
+EXPLANATORY NOTE
+(This note is not part of the Regulations)
+These Regulations provide for rate relief for eligible claimants and come into operation in line with the making of a relevant Commencement Order under Article 2(2), (3)(a) and (4) of the Welfare Reform (Northern Ireland) Order 2015 (S.I. 2015/2006).
+Part 1 of these Regulations contains general provisions and provides for the citation, commencement and interpretation provisions.
+Part 2, read in conjunction with the Schedule, makes provision for making a claim for rate relief, as well as the timescales and means through which a claim shall be made, amended or withdrawn.
+Part 3 makes provision as to the entitlement to rate relief and outlines the eligible rates to be taken into account in any provision of rate relief.
+Part 4 provides for revisions to a decision as to entitlement, as well as the effective date of such a revision and the process in respect of notifying any associated change of circumstances.
+Part 5 sets out the process through which a decision made under the Regulations may be reviewed and appealed.
+Part 6 sets out the process through which a payment of rate relief may be suspended, as well as providing for the means of restoring any suspended payment.
+Part 7 provides for the mechanisms for payment and offsetting rate relief.
+Part 8 sets out the method for identifying overpayments of rate relief and the means through which the overpayments may be recovered.
+Part 9 provides for the range of circumstances in which a claimant is, or is not to be, treated as occupying a hereditament as his or her home.
+Part 10 makes provision as to when a person shall be treated as no longer occupying a hereditament for the purposes of these Regulations.
+Part 11 makes provision for the supply, sharing and recording of information in relation to the scheme.
+Part 12 makes consequential provisions to choreograph the phasing in of these Regulations in conjunction with the introduction of Universal Credit in Northern Ireland. It also ensures that any Commencement Order made under Article 2(2), (3)(a) and (4) of the Welfare Reform (Northern Ireland) Order 2015 that has a consequential effect on housing benefit support, shall have the same effect on the low income rate relief as provided through the Rate Relief (General) Regulations (Northern Ireland) 2007 (S.R. 2007 No. 204) and the Rate Relief (Qualifying Age) Regulations (Northern Ireland) 2007 (S.R. 2007 No. 203) An exception is made for cases where a person, but for regulation 38(2), would be eligible to claim housing benefit by virtue of regulation 3(2)(a) of the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 (S.R. 2016 No. 226) (housing benefit in respect of specified accommodation).
+The Department of Finance and Personnel was renamed the Department of Finance by section 1(4) of The Departments Act (Northern Ireland) 2016 c.5
+SI 1977/2157 N.I. 28; Article 30A was amended by Article 134 of The Welfare Reform (Northern Ireland) Order 2015 (S.I. 2015/2006 (N.I.1))
+1992 c. 8
+1992 c. 7
+S.I. 2003/431 (N.I. 9)
+S.R. 2016 No. 216
+S.I. 2015/2006 (N.I. 1)
+2016 c.5 (N.I.)
+2001 c.9 (N.I.); the definition of “electronic communications” has been substituted by paragraph 170 of Schedule 17 to the Communications Act 2003 (c.21).
+1992 c. 7.
+S.R. 2007 No. 204
+S.R. 2007 No. 203
+S.I. 2015/2006 (N.I. 1)
+1954 c.33 (N.I.)
+S.I. 1986/595 (N.I.4).
+1971 c.33 (N.I.).
+S.I. 1987/1627 (N.I. 16).
+S.R. 2016 No.220.
+S.R. 2016 No. 226
+S.R. 2016 No. 223
+S.R. 2016 No. 224
+S.R. 1988 No. 142
+S.R. 2016 No. 220
+S.R. 2002 No. 79
+S.R. 2016 No. 223
+S.R. 2007 No. 204
+S.R. 2007 No. 203
+S.R. 2016 No. 226

@@ -1,0 +1,30 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/1E/2026-04-06
+Part 1
+Capital gains tax and corporation tax on chargeable gains
+Chapter 1
+Capital gains tax
+Deduction of allowable losses
+Losses deductible only when within scope of tax etc
+1E)
+1)
+A loss is not an allowable loss if it accrues in a tax year at a time when, had a gain accrued instead, the gain would not have been chargeable to capital gains tax under this Act for the tax year (and see also sections 16(2) and 16A).
+2)
+In addition, the only allowable losses that qualify for deduction from chargeable gains under section 1A(3) (non-UK residents) are those accruing to the person on disposals of assets within that subsection.
+3)
+An allowable loss counts for the purposes of subsection (2) even if it accrues in a tax year in which the person was UK resident.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5)
+If—
+a)
+amounts (or elements of amounts) treated as accruing to an individual as a result of section 86 relate to different settlements, and
+b)
+the deduction of allowable losses does not reduce the amounts or elements to nil,
+the deduction applicable to each amount is the proportion that the amount concerned bears to the total of the amounts.
+6)
+The deduction of allowable losses also has effect subject to paragraph 5 of Schedule D1 (relief for new residents on foreign gains).
+7)
+For the only case in which an allowable loss accruing in a tax year may be carried back to an earlier tax year, see section 62 (death).
+Pt. 1 substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 2
+Words in s. 1E(6) substituted (for the tax year 2025-26 and subsequent tax years) by Finance Act 2025 (c. 8), s. 39(4)(11)
+S. 1E(4) omitted (for the tax year 2025-26 and subsequent tax years) by virtue of Finance Act 2025 (c. 8), Sch. 12 paras. 53, 70(1)

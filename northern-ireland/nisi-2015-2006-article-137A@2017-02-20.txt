@@ -1,0 +1,78 @@
+https://www.legislation.gov.uk/nisi/2015/2006/article/137A/2017-02-20
+PART 7
+Miscellaneous
+Payments to persons suffering financial disadvantage
+Payments to persons affected by social sector size criteria in calculation of universal credit or housing benefit
+137A)
+1)
+The Department may, in accordance with regulations under this Article, make payments in respect of persons who qualify under paragraph (2) or (3).
+2)
+A person qualifies under this paragraph if—
+a)
+the person is entitled to universal credit in respect of a period which falls within the mitigation period;
+b)
+the amount of the award of universal credit includes an amount under Article 16 (“the housing costs element”);
+c)
+the amount of the housing costs element falls to be calculated in accordance with Part 5 of Schedule 4 to the Universal Credit Regulations (renters in social rented sector); and
+d)
+in the calculation of the amount of the housing costs element a deduction is made under paragraph 35 of that Schedule (deduction if the number of bedrooms in the accommodation occupied by the renter exceeds the number of bedrooms to which the renter is entitled in accordance with the regulations).
+3)
+A person qualifies under this paragraph if—
+a)
+the person is entitled to housing benefit in the form of a rent rebate or rent allowance in respect of a period which falls within the mitigation period;
+b)
+the calculation of the amount of rent allowance or rent rebate to which the person is entitled involves making a determination in accordance with regulation B14 of the Housing Benefit Regulations (determination of maximum rent (social sector)); and
+c)
+in making that determination a reduction is made under paragraph (2)(b) of that regulation (reduction in eligible rent if the number of bedrooms in the dwelling occupied by the claimant exceeds the number of bedrooms to which the claimant is entitled in accordance with the regulations).
+4)
+The mitigation period—
+a)
+begins on 2nd January 2017; and
+b)
+ends on 31st March 2020.
+5)
+Regulations may make provision—
+a)
+for determining the amount of payments, the periods in respect of which payments are to be made, and the persons to whom payments are to be made;
+b)
+for payments to be made without any claim being made;
+c)
+imposing conditions on persons receiving payments, including conditions requiring them to provide to the Department such information as may be prescribed;
+d)
+for the disclosure of information relating to payments in prescribed circumstances or to prescribed persons;
+e)
+for the recovery by the Department in prescribed circumstances and by prescribed means (which may include any of the means mentioned in section 69ZB(7) of the Administration Act) of any amount of payments made in excess of entitlement;
+f)
+requiring or authorising reviews (whether by the Department or by prescribed persons) of decisions made by the Department with respect to the making or recovery of payments;
+g)
+imposing functions (including functions as to the disclosure of information) on a statutory body other than the Department in connection with the administration of the regulations;
+h)
+for such other matters as appear to the Department to be necessary or appropriate in connection with the making of payments including provision creating criminal offences and provision amending or applying (with or without modification) any statutory provision.
+6)
+The provision included in regulations under paragraph (5)(a) for determining, in the case of any person, the amount of a payment in respect of any period must be such as to ensure that the amount of the payment when added to the amount of the housing costs element to which that person is entitled in respect of that period does not exceed—
+a)
+in a case falling within paragraph (2), the amount of the housing costs element to which that person would have been entitled in respect of that period if the deduction mentioned in sub-paragraph (d) of that paragraph had not be made;
+b)
+in a case falling within paragraph (3), the amount of the rent allowance or rent rebate to which that person would have been entitled in respect of that period if the reduction mentioned in sub-paragraph (c) of that paragraph had not be made.
+7)
+Without prejudice to the generality of paragraph (5), regulations may make any provision referred to in that paragraph by applying to, or in relation to, payments (with or without prescribed modifications) any provision which applies to, or in relation to, a particular social security benefit or a class or description of such benefits.
+8)
+The Department shall, in respect of each financial year in which payments are made, prepare and lay before the Assembly a report on the payments made in that year.
+9)
+No regulations shall be made under this Article unless a draft of the regulations has been laid before, and approved by resolution of, the Assembly.
+10)
+If regulations under this Article impose functions on any statutory body other than the Department, the Department must consult that body before making the regulations.
+11)
+A power conferred by this Article to make regulations includes power—
+a)
+to make such incidental, supplementary, consequential or transitional provision as appears to the Department to be necessary or expedient for the purposes of those regulations;
+b)
+to provide for the Department to exercise a discretion in dealing with any matter.
+12)
+In this Article—
+“the Housing Benefit Regulations” means the Housing Benefit Regulations (Northern Ireland) 2006;
+“payment” means a payment under this Article;
+“prescribed” means prescribed by regulations under this Article;
+“statutory body” means a body established by or under a statutory provision;
+“the Universal Credit Regulations” means the Universal Credit Regulations (Northern Ireland) 2016.
+Art. 137A inserted (13.10.2016) by The Welfare Reform and Work (Northern Ireland) Order 2016 (S.I. 2016/999), arts. 2(2)(d), 19(2)

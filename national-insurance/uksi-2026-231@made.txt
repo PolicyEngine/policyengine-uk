@@ -1,0 +1,116 @@
+https://www.legislation.gov.uk/uksi/2026/231/made
+2026 No. 231
+SOCIAL SECURITY
+The Social Security (Contributions) (Rates, Limits and Thresholds Amendments, National Insurance Funds Payments and Extension of Veteran’s Relief) Regulations 2026
+Made
+3rd March 2026
+Coming into force
+6th April 2026
+These Regulations are made by the Treasury in exercise of the powers conferred by sections 5(1) and (4) to (6), 9A(7) and (8), 9B(4) and (5) and 175(3) of the Social Security Contributions and Benefits Act 1992 (“the Contributions Act”), sections 5(1) and (4) to (6), 9A(7) and (8), 9B(4) and (5) and 171(3) and (10) of the Social Security Contributions and Benefits (Northern Ireland) Act 1992 (“the Northern Ireland Contributions Act”), sections 141(4) and 142(2) and (3) of the Social Security Administration Act 1992 (“the Administration Act”), section 129 of the Social Security Administration (Northern Ireland) Act 1992 (“the Northern Ireland Administration Act”), section 2(2) and (3) of the Social Security Act 1993 (“the 1993 Act”), Article 4(3) and (4) of the Social Security (Northern Ireland) Order 1993 (“the 1993 Order”), sections 6(6) and 8(4) to (8) of the National Insurance Contributions Act 2022 (“the NICA 2022”).
+Regulations 3 and 4 are made as a result of the Treasury carrying out in the tax year 2025-26 a review of the general level of earnings in Great Britain in accordance with section 141(1) and (2) of the Administration Act.
+The Treasury have determined that, in relation to Great Britain, regulations 3 and 4 should be made under section 141 of the Administration Act to amend Part 1 of the Contributions Act by altering the rate of, and small profits threshold for, Class 2 contributions and the rate of Class 3 contributions.
+Regulations 3 and 4 make provision for Northern Ireland which corresponds to that mentioned in relation to Great Britain in the preceding recital, in accordance with section 129 of the Northern Ireland Administration Act.
+With a view to adjusting the level at which the National Insurance Fund stands for the time being and having regard to estimated benefit expenditure for the financial year ending with 31st March 2027, the Treasury think it expedient that regulation 7 should be made under section 2(2) and (3) of the 1993 Act.
+With a view to adjusting the level at which the Northern Ireland National Insurance Fund stands for the time being and having regard to estimated benefit expenditure for the financial year ending with 31st March 2027, the Treasury think it expedient that regulation 8 should be made under Article 4(3) and (4) of the 1993 Order.
+A draft of these Regulations was laid before Parliament in accordance with the provisions of section 176(1)(za), (zb) and (a) of the Contributions Act, section 172(11ZA), (11ZB) and (11A) of the Northern Ireland Contributions Act, sections 141(3) and 190(1)(a) of the Administration Act, section 166(10A) of the Northern Ireland Administration Act, section 2(8) of the 1993 Act, Article 4(8) of the 1993 Order and section 12(2) of the NICA 2022 and approved by a resolution of each House of Parliament.
+Part 1
+General
+Citation and commencement
+(1)
+These Regulations may be cited as the Social Security (Contributions) (Rates, Limits and Thresholds Amendments, National Insurance Funds Payments and Extension of Veteran’s Relief) Regulations 2026 and come into force on 6th April 2026.
+Part 2
+Rates, limits and thresholds for National Insurance Contributions
+Interpretation
+(2)
+In this Part—
+“the Act” means the Social Security Contributions and Benefits Act 1992;
+“the Northern Ireland Act” means the Social Security Contributions and Benefits (Northern Ireland) Act 1992.
+Rate of and small profits threshold for Class 2 contributions
+(3)
+In section 11 of the Act and the Northern Ireland Act (Class 2 contributions)—
+(a)
+in subsection (4) for “£6,845” substitute “£7,105”;
+(b)
+in subsection (6) for “£3.50” substitute “£3.65”.
+Amount of a Class 3 contribution
+(4)
+In section 13(1) of the Act and the Northern Ireland Act (Class 3 contributions) for “£17.75” substitute “£18.40”.
+Amendment to the Social Security (Contributions) Regulations 2001
+(5)
+(1)
+The Social Security (Contributions) Regulations 2001 are amended as follows.
+(2)
+In regulation 10 (earnings limits and thresholds)—
+(a)
+for “2025” substitute “2026”;
+(b)
+in paragraph (a) for “£125” substitute “£129”.
+Amendment to the National Insurance Contributions Act 2022
+(6)
+(1)
+The National Insurance Contributions Act 2022 is amended as follows.
+(2)
+In section 6(4) (zero-rate contributions for armed forces veterans)—
+(a)
+in paragraph (d) for “2025-26.” substitute “2025-26;”;
+(b)
+after paragraph (d) insert—
+(e)
+2026-27;
+(f)
+2027-28.
+.
+(3)
+In section 8 (upper secondary threshold for earnings: special tax site employees and armed forces veterans)—
+(a)
+in paragraph (1) for “and 6 April 2025” substitute “, 6 April 2025 and 6 April 2026”;
+(b)
+in paragraph (2) for “and 6 April 2025” substitute “, 6 April 2025, 6 April 2026 and 6 April 2027”.
+Part 3
+National Insurance Funds
+Prescribed percentage of estimated benefit expenditure - Great Britain
+(7)
+Section 2(2) of the Social Security Act 1993 (payments into National Insurance Fund out of money provided by Parliament) has effect with respect to the tax year 2026-27 and the prescribed percentage of estimated benefit expenditure for the financial year ending with 31st March in that tax year shall be 5 per cent.
+Prescribed percentage of estimated benefit expenditure - Northern Ireland
+(8)
+Article 4(3) of the Social Security (Northern Ireland) Order 1993 (payments into National Insurance Fund out of appropriated money) has effect with respect to the tax year 2026-27 and the prescribed percentage of estimated benefit expenditure for the financial year ending with 31st March in that tax year shall be 5 per cent.
+Gen Kitchen
+Christian Wakeford
+Two of the Lords Commissioners of His Majesty’s Treasury
+3rd March 2026
+Explanatory Note
+(This note is not part of the Regulations)
+These Regulations amend the Social Security Contributions and Benefits Act 1992 (c. 4) and corresponding provisions in the Social Security Contributions and Benefits (Northern Ireland) Act 1992 (c. 7) (“the Acts”), the Social Security (Contributions) Regulations 2001 (S.I. 2001/1004) (“the Contributions Regulations”) and the National Insurance Contributions Act 2022 (c. 9) (“the NICA 2022”). The amendments have effect from 6th April 2026.
+Regulation 3 increases the small profits threshold specified in section 11(4) of the Acts, which is the threshold over which Class 2 National Insurance contributions (“NICs”) are treated as paid from £6,845, to £7,105. It also increases the rate at which Class 2 NICs are payable by self-employed earners, specified in section 11(6) of the Acts, from £3.50 to £3.65 per week.
+Regulation 4 increases the rate of voluntary Class 3 NICs, specified in section 13(1) of the Acts, from £17.75 to £18.40.
+Regulation 5 maintains at the same level as the previous year the weekly earnings limits and thresholds specified in regulation 10 of the Contributions Regulations, which are used for determining liability to Class 1 NICs and entitlement to associated state benefits, with the exception of the lower earnings limit, under regulation 10(a), which is increased from £125 to £129.
+Regulation 6 extends zero-rate contributions for armed forces veterans to the 2026-27 and 2027-28 tax years, under section 6 of the National Insurance Contributions Act 2022 (c. 9). It also maintains at the same level as the previous year the upper secondary thresholds for earnings, and the prescribed equivalents for earners paid otherwise than weekly, for freeport tax site employees and armed forces veterans, specified in section 8 of the NICA 2022
+Regulation 7 provides for section 2(2) of the Social Security Act 1993 (c. 3) to have effect for the tax year 2026-27. This allows money provided by Parliament to be paid into the National Insurance Fund up to a limit of 5 per cent of the estimated benefit expenditure for the financial year ending with 31st March 2027. Regulation 8 makes corresponding provision for Northern Ireland, by giving effect to article 4(3) of the Social Security (Northern Ireland) Order 1993 (S.I. 1993/592 (N.I. 2)).
+In accordance with section 142(1) of the Social Security Administration Act 1992 (c. 5) a copy of the report by the Government Actuary, giving the Actuary’s opinion on the likely effect on the National Insurance Fund of the making of these Regulations, was laid before Parliament with the draft of these Regulations. A copy of the report can be found at https://www.gov.uk/government/collections/uk-social-security-short-term-and-long-term-reports; this is also available to purchase from the TSO Shop on their website at https://www.tsoshop.co.uk/ or by telephone on 0333 202 5070.
+A Tax Information and Impact Note has not been prepared for this instrument as it gives effect to previously announced policy and it relates to routine changes to rates, limits and thresholds. A Tax Information and Impact Note covering NICs thresholds and related changes to income tax thresholds (remaining at 2022-23 levels until 2027-28) is available at
+https://www.gov.uk/government/publications/the-personal-allowance-and-basic-rate-limit-for-income-tax-and-certain-national-insurance-contributions-nics-thresholds-from-6-april-2026-to-5-apr/income-tax-personal-allowance-and-the-basic-rate-limit-and-certain-national-insurance-contributions-thresholds-from-6-april-2026-to-5-april-2028
+.
+1992 c. 4. Section 5 was substituted by paragraph 1 of Schedule 9 to the Welfare Reform and Pensions Act 1999 (c. 30) (“the WRPA 1999”) and section 5(1) was amended by section 1(1)(a) of, and Schedule 2 to, the National Insurance Contributions Act 2008 (c. 16) (“the NICA 2008”). Section 9A was inserted by section 9(3) of the National Insurance Contributions Act 2014 (c. 7) (“the NICA 2014”) and amended by section 1(3) of the National Insurance Contributions Act 2015 (c. 5) (“the NICA 2015”). Section 9B was inserted by section 1(4) of the NICA 2015.
+1992 c. 7. Section 5 was substituted by paragraph 1 of Schedule 10 to the WRPA 1999 and section 5(1) was amended by section 2(1)(a) of, and Schedule 2 to, the NICA 2008. Section 9A was inserted by section 9(8) of the NICA 2014 and amended by section 1(8) of the NICA 2015. Section 9B was inserted by section 1(9) of the NICA 2015. Section 171(10) was substituted by paragraph 28(3) of Schedule 3 to the Social Security Contributions (Transfer of Functions, etc.) (Northern Ireland) Order 1999 (S.I. 1999/671) (“the Transfer Order”).
+1992 c. 5. Section 141(4) was amended by paragraph 16 of Schedule 1 to the National Insurance Contributions Act 2002 (c. 19), paragraph 20 of Schedule 1 to the NICA 2015 and paragraph 4 of the Schedule to the National Insurance Contributions (Reduction in Rates) Act 2023 (c. 57) (“the NICA 2023”). Section 142(2) was amended by paragraph 45(3) of Schedule 3 to the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2) (“the Transfer Act”).
+1992 c. 8. Section 129 was relevantly amended by paragraph 43 of Schedule 3 to the Transfer Order and paragraph 1 of Schedule 13 to the WRPA 1999.
+1993 c. 3. Section 2(2) was amended by paragraph 60(2) of Schedule 3 to the Transfer Act.
+S.I. 1993/592 (N.I. 2). Article 4(3) was amended by paragraph 52(2) of Schedule 3 to the Transfer Order.
+2022 c. 9.
+Section 141(1) and (2) were amended by paragraph 44(2) and (3) of Schedule 3 to the Transfer Act.
+Section 176(1)(za) was inserted by section 7(5) of the Pensions Act 2007 (c. 22) (“the PA 2007”). Section 176(1)(zb) was inserted by section 1(2) of the NICA 2008. Section 176(1)(a) was relevantly amended by section 9(5) of the NICA 2014 and section 1(5) of the NICA 2015.
+Section 172(11ZA) was inserted by section 8(5)(b) of the PA 2007. Section 172(11ZB) was inserted by section 2(2) of the NICA 2008. Section 172(11A) was inserted by paragraph 29(5) of Schedule 3 to the Transfer Order and relevantly amended by section 9(10) of the NICA 2014 and section 1(10) of the NICA 2015.
+Section 141(3) was amended by paragraph 44(4) of Schedule 3 to the Transfer Act. Section 190(1)(a) was amended by paragraph 110 of Schedule 7 to the Social Security Act 1998 (c. 14), Part 6 of Schedule 13 to the WRPA 1999, paragraph 30 of Schedule 1 to the PA 2007 and paragraph 27 of Schedule 12 to the Pensions Act 2014 (c. 19).
+Section 166(10A) was inserted by paragraph 50(4) of Schedule 3 to the Transfer Order and amended by paragraph 11(3) of Schedule 4 to the Tax Credits Act 2002 (c. 21).
+Article 4(8) was substituted by paragraph 52(5) of Schedule 3 to the Transfer Order.
+Section 12(2) was amended by paragraph 26 of Schedule 23 to the Finance (No.2) Act 2023 (c. 30).
+Section 11 was substituted by paragraph 3 of Schedule 1 to the NICA 2015. Subsection (4) was substituted by regulation 2(3) of S.I. 2022/1329 and was amended by section 3(1) of the NICA 2023. The figure in subsection (4) was last amended by S.I. 2025/288. The figure in subsection (6) was last substituted by S.I. 2025/288.
+Section 11 was substituted by paragraph 12 of Schedule 1 to the NICA 2015. Subsection (4) was substituted by regulation 3(3) of S.I. 2022/1329 and was amended by section 3(2) of the NICA 2023. The figure in subsection (4) was last substituted by S.I. 2025/288. The figure in subsection (6) was last substituted by S.I. 2025/288.
+Section 13(1) was amended by paragraph 14(2) of Schedule 3 to the Transfer Act. The figure in subsection (1) was last substituted by S.I. 2025/288.
+Section 13(1) was amended by paragraph 15(2) of Schedule 3 to the Transfer Order. The figure in subsection (1) was last substituted by S.I. 2025/288.
+S.I. 2001/1004.
+Regulation 10 was relevantly amended by section 1(2) of the National Insurance Contributions (Increase of Thresholds) Act 2022 (c. 16), section 2(2) of the National Insurance Contributions (Secondary Class 1 Contributions) Act 2025 (c. 11) and S.I. 2009/111, 2011/940, 2015/577, 2016/343, 2021/157, 2022/232, 2024/249 and 2025/288.
+Section 6(4) was amended by S.I. 2024/249 and S.I. 2025/288.
+Sections 8(1) and (2) were amended by S.I. 2023/236, 2024/249 and 2025/288.
+Section 2(2) was amended by paragraph 60(2) of Schedule 3 to the Transfer Act
+Article 4(3) was amended by paragraph 52(2) of Schedule 3 to the Transfer Order.

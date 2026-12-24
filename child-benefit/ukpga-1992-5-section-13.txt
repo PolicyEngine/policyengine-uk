@@ -1,0 +1,33 @@
+https://www.legislation.gov.uk/ukpga/1992/5/section/13
+Part I
+Claims for and Payments and General Administration of Benefit
+Child benefit
+Necessity of application for child benefit
+(13)
+(1)
+Subject to the provisions of this Act, no person shall be entitled to child benefit unless he claims it in the manner, and within the time, prescribed in relation to child benefit by regulations under section 5 above.
+1A)
+No person shall be entitled to child benefit unless subsection (1B) below is satisfied in relation to him.
+1B)
+This subsection is satisfied in relation to a person if—
+a)
+his claim for child benefit is accompanied by—
+i)
+a statement of his national insurance number and information or evidence establishing that that number has been allocated to him; or
+ii)
+information or evidence enabling the national insurance number that has been allocated to him to be ascertained; or
+b)
+he makes an application for a national insurance number to be allocated to him which is accompanied by information or evidence enabling such a number to be so allocated.
+1C)
+Regulations may make provision disapplying subsection (1A) above in the case of—
+a)
+prescribed descriptions of persons making claims; or
+b)
+prescribed descriptions of children or qualifying young persons in respect of whom child benefit is claimed,
+or in other prescribed circumstances.
+(2)
+Except where regulations otherwise provide, no person shall be entitled to child benefit for any week on a claim made by him after that week if child benefit in respect of the same child or qualifying young person has already been paid for that week to another person, whether or not that other person was entitled to it.
+S. 13(1A)-(1C) inserted (17.4.2000 for specified purposes, 15.5.2000 in so far as not already in force) by Welfare Reform and Pensions Act 1999 (c. 30), ss. 69, 89(1); S.I. 2000/1047, art. 2(1)
+Words in s. 13(1C) inserted (10.4.2006) by Child Benefit Act 2005 (c. 6), s. 6(2), Sch. 1 para. 20(2)
+Words in s. 13(2) inserted (10.4.2006) by Child Benefit Act 2005 (c. 6), s. 6(2), Sch. 1 para. 20(3)
+S. 13(1A) excluded (7.4.2025) by S.I. 2006/223, reg. 37 (as substituted by The Child Benefit and Guardian's Allowance (Miscellaneous Amendments) Regulations 2025 (S.I. 2025/207), regs. 1, 4(3))

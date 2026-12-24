@@ -1,0 +1,52 @@
+https://www.legislation.gov.uk/ukpga/1992/14/section/11B/2015-04-06
+Part I
+Council Tax: England and Wales
+Chapter I
+Main provisions
+Amounts of tax payable
+Higher amount for long-term empty dwellings: England
+11B)
+1)
+For any financial year, a billing authority in England may by determination provide in relation to its area, or such part of its area as it may specify in the determination, that if on any day a dwelling is a long-term empty dwelling—
+a)
+the discount under section 11(2)(a) shall not apply, and
+b)
+the amount of council tax payable in respect of that dwelling and that day shall be increased by such percentage of not more than 50 as it may so specify.
+2)
+The Secretary of State may by regulations prescribe one or more classes of dwelling in relation to which a billing authority may not make a determination under this section.
+3)
+A class of dwellings may be prescribed under subsection (2) by reference to such factors as the Secretary of State thinks fit and may, in particular, be prescribed by reference to—
+a)
+the physical characteristics of, or other matters relating to, dwellings;
+b)
+the circumstances of, or other matters relating to, any person who is liable to the amount of council tax concerned.
+4)
+Where a determination under this section has effect in relation to a class of dwellings—
+a)
+the billing authority may not make a determination under section 11A(3), (4) or (4A) in relation to that class, and
+b)
+any determination that has been made under section 11A(3), (4) or (4A) ceases to have effect in relation to that class.
+5)
+A billing authority may make a determination varying or revoking a determination under this section for a financial year, but only before the beginning of the year.
+6)
+A billing authority which makes a determination under this section must publish a notice of it in at least one newspaper circulating in its area and do so before the end of the period of 21 days beginning with the date of the determination.
+7)
+Failure to comply with subsection (6) does not affect the validity of a determination.
+8)
+For the purposes of this section, a dwelling is a “long-term empty dwelling” on any day if for a continuous period of at least 2 years ending with that day—
+a)
+it has been unoccupied, and
+b)
+it has been substantially unfurnished.
+9)
+In determining whether a dwelling is a long-term empty dwelling, no account is to be taken of any one or more periods of not more than 6 weeks during which either of the conditions in subsection (8)(a) and (b) is not met (or neither of them is met).
+10)
+The Secretary of State may by regulations substitute a different period, of not less than 6 weeks, for the period which is for the time being specified in subsection (9).
+Pt. I Chapter I amended (28.11.1994) by S.I. 1994/2825, regs. 44, 49
+Pt. I (ss. 1-69) modified (6.3.1992) by Local Government Act 1992 (c. 19), s. 18(1)(a)(b).
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/549, art.3.
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/550, arts. 3, 4
+Pt. I (ss. 1-69) modified (28.11.1994) by S.I. 1994/2825, reg. 3
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 7
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 8
+S. 11B inserted (31.10.2012) by Local Government Finance Act 2012 (c. 17), s. 12(2) (with s. 12(15))

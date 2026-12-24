@@ -1,0 +1,171 @@
+https://www.legislation.gov.uk/ukpga/2003/1/section/318C
+Part 4
+Employment income: exemptions
+Chapter 11
+Miscellaneous exemptions
+Childcare
+Childcare: meaning of “qualifying child care”
+318C)
+1)
+For the purposes of section 318A “qualifying child care” means registered or approved care within any of subsections (2) to (6) below that is not excluded by subsection (7) below.
+2)
+Care provided for a child in England is registered or approved care if it is provided—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ba)
+by a person registered under Part 3 of the Childcare Act 2006,
+c)
+by or under the direction of the proprietor of a school on the school premises (subject to subsection (2B)), or
+d)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+e)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+...
+ea)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+eb)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+f)
+by a carer supplied by a person registered under Chapter 2 of Part 1 of the Health and Social Care Act 2008 in respect of the activity within paragraph 1 of Schedule 1 (regulated activities: personal care) to the Health and Social Care Act 2008 (Regulated Activities) Regulations 2014.
+g)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2A)
+In subsection (2)(c)—
+“proprietor”, in relation to a school, means—
+the governing body incorporated under section 19 of the Education Act 2002, or
+if there is no such body, the person or body of persons responsible for the management of the school;
+“school” means a school that Her Majesty’s Chief Inspector of Education, Children’s Services and Skills (the “Chief Inspector”) is or may be required to inspect;
+“school premises” means premises that may be inspected as part of an inspection of the school by the Chief Inspector.
+2B)
+Care provided for a child in England is not registered or approved care under subsection (2)(c) if—
+a)
+it is provided during school hours for a child who has reached compulsory school age, or
+b)
+it is provided in breach of a requirement to register under Part 3 of the Childcare Act 2006.
+3)
+Care provided for a child in Wales is registered or approved care if it is provided—
+a)
+by a person registered under Part 2 of the Children and Families (Wales) Measure 2010,
+b)
+by a person in circumstances where, but for article 11, 12 or 14 of the Child Minding and Day Care Exceptions (Wales) Order 2010, the care would be day care for the purposes of Part 2 of the Children and Families (Wales) Measure 2010,
+c)
+in the case of care provided for a child out of school hours ..., by a school on school premises or by a local authority, ...
+d)
+by a child care provider approved by an organisation accredited under the Tax Credit (New Category of Child Care Provider) Regulations 1999 ...
+e)
+by a person who is employed or engaged under a contract for services to provide care and support by the provider of a domiciliary support service within the meaning of Part 1 of the Regulation and Inspection of Social Care (Wales) Act 2016...
+f)
+by a child care provider approved under the Tax Credits (Approval of Child Care Providers) (Wales) Scheme 2007 or the Approval of Home Childcare Providers (Wales) Scheme 2021
+g)
+by a foster parent in relation to a child (other than one whom the foster parent is fostering) in circumstances where, but for the fact that the child is too old, the care would be—
+i)
+child minding, or day care, for the purposes of Part 2 of the Children and Families (Wales) Measure 2010, or
+ii)
+qualifying child care for the purposes of the Tax Credits (Approval of Child Care Providers) (Wales) Scheme 2007 or the Approval of Home Childcare Providers (Wales) Scheme 2021.
+4)
+Care provided for a child in Scotland is registered or approved care if it is provided—
+a)
+by a person in circumstances where the care service provided by him—
+i)
+consists of child minding or of day care of children as defined by paragraphs12 and 13 respectively of schedule12 to the Public Services Reform (Scotland) Act 2010 , and
+ii)
+is registered under Chapter3 of Part5 of that Act ... or
+b)
+by a local authority in circumstances where the care service provided by the local authority—
+i)
+consists of child minding or of day care of children as defined by paragraphs12 and 13 respectively of schedule12 to the Public Services Reform (Scotland) Act 2010, and
+ii)
+is registered under Chapter4 of Part 5 of that Act, ...
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5)
+Care provided for a child in Northern Ireland is registered or approved care if it is provided—
+a)
+by a person registered under Part XI of the Children (Northern Ireland) Order 1995, or
+b)
+by an institution or establishment that does not need to be registered under that Part to provide the care because of an exemption under Article 121 of that Order, ...
+c)
+in the case of care provided for a child out of school hours ..., by a school on school premises or by an education and library board or an HSS trust.
+d)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+e)
+by a home child care provider approved in accordance with the Tax Credits (Approval of Home Child Care Providers) Scheme (Northern Ireland) 2006, or
+f)
+by a foster parent in relation to a child (other than one whom the foster parent is fostering) in circumstances where, but for the fact that the child is too old, the care would be—
+i)
+child minding, or day care, for the purposes of Part XI of the Children (Northern Ireland) Order 1995, or
+ii)
+qualifying child care for the purposes of the Tax Credits (Approval of Home Child Care Providers) Scheme (Northern Ireland) 2006.
+6)
+Care provided for a child outside the United Kingdom is registered or approved child care if it is provided by a child care provider within regulation 14(2)(d)(i) of the Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002.
+7)
+Child care is excluded from section 318A—
+a)
+if it is provided by the partner of the employee in question, ...
+b)
+if it is provided by a relative of the child wholly or mainly in the child’s home or (if different) the home of a person having parental responsibility for the child, ...
+c)
+in the case of care falling within subsection ... (3)(f), if—
+i)
+it is provided wholly or mainly in the home of a relative of the child, and
+ii)
+the provider usually provides care there solely in respect of one or more children to whom the provider is a relative, or
+d)
+if it is provided by a foster parent, ... in respect of a child whom that person is fostering ... .
+8)
+In subsection (7)—
+“partner” means one of a couple (within the meaning given by section 137(1) of SSCBA 1992 or section 133(1) of SSCB(NI)A 1992); and
+“relative” means parent, grandparent, aunt, uncle, brother or sister, whether by blood, half blood or marriage or civil partnership.
+9)
+In subsection (7)(c), “relative in relation to a child, also includes—
+a)
+a local authority foster parent in relation to the child,
+b)
+a foster parent with whom the child has been placed by a voluntary organisation,
+c)
+a person who fosters the child privately (within the meaning of section 66 of the Children Act 1989, or
+d)
+a step-parent of the child..
+10)
+In this section “foster parent” in relation to a child—
+a)
+in relation to England, means a person with whom the child is placed under the Fostering Services Regulations 2002;
+b)
+in relation to Wales, means a person with whom the child is placed under the Fostering Services (Wales) Regulations 2003; and
+c)
+in relation to Northern Ireland, means a person with whom the child is placed under the Foster Placement (Children) Regulations (Northern Ireland) 1996.
+11)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+S. 318C(7)(d) and preceding word added (18.7.2009) by The Income Tax (Qualifying Child Care) Regulations 2009 (S.I. 2009/1544), regs. 1(2), 3(4)(c)
+Words in s. 318C(4)(b)(ii) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 6(b)(iv)
+S. 318C(3)(e) substituted (3.4.2018) by The Section 318C Income Tax (Earnings and Pensions) Act 2003 (Amendment) Regulations 2018 (S.I. 2018/308), reg. 3
+Words in s. 318C(4)(a)(i) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 6(b)(i)
+Words in s. 318C(8) inserted (5.12.2005) by The Tax and Civil Partnership Regulations 2005 (S.I. 2005/3229), regs. 1(1), 144(b)
+S. 318C(5)(f) and preceding word inserted (6.4.2011) by The Income Tax (Qualifying Child Care) Regulations 2011 (S.I. 2011/775), regs. 1, 3(4)(b)
+S. 318C(2)(c) substituted (1.9.2008) by The Income Tax (Qualifying Child Care) Regulations 2008 (S.I. 2008/2170), regs. 1, 3(2)(c)
+Word in s. 318C(4)(a) inserted (6.4.2011) by The Income Tax (Qualifying Child Care) Regulations 2011 (S.I. 2011/775), regs. 1, 3(3)(a)
+Ss. 318-318D substituted for s. 318 (with effect in accordance with s. 78(2) of the amending Act) by Finance Act 2004 (c. 12), Sch. 13 para. 1
+S. 318C(10)(11) added (21.11.2009) by The Income Tax (Qualifying Child Care) (No. 2) Regulations 2009 (S.I. 2009/2888), regs. 1(2), 2(6)
+S. 318C(2A)(2B) inserted (1.9.2008) by The Income Tax (Qualifying Child Care) Regulations 2008 (S.I. 2008/2170), regs. 1, 3(3)
+S. 318C(5)(d)(e) inserted (21.11.2009) by The Income Tax (Qualifying Child Care) (No. 2) Regulations 2009 (S.I. 2009/2888), regs. 1(2), 2(4)
+S. 318C(9) inserted (6.4.2005) by The Section 318C Income Tax (Earnings and Pensions) Act 2003 (Amendment) Regulations 2005 (S.I. 2005/770), regs. 1(1), 6
+S. 318C(3)(e) and preceding word added (6.4.2005) by The Section 318C Income Tax (Earnings and Pensions) Act 2003 (Amendment) Regulations 2005 (S.I. 2005/770), regs. 1(1), 4
+Words in s. 318C(6) substituted (1.6.2019) by The Income Tax (Qualifying Child Care) Regulations 2019 (S.I. 2019/902), regs. 1, 2(3)
+Word in s. 318C(2)(c) inserted (18.7.2009) by The Income Tax (Qualifying Child Care) Regulations 2009 (S.I. 2009/1544), regs. 1(2), 3(2)(b)
+S. 318C(3)(b) substituted (6.4.2011) by The Income Tax (Qualifying Child Care) Regulations 2011 (S.I. 2011/775), regs. 1, 3(2)(b)
+Words in s. 318C(4)(b)(i) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 6(b)(iii)
+Words in s. 318C(7)(d) substituted (21.11.2009) by The Income Tax (Qualifying Child Care) (No. 2) Regulations 2009 (S.I. 2009/2888), regs. 1(2), 2(5)
+Words in s. 318C(7)(c) inserted (6.4.2007) by The Income Tax (Qualifying Child Care) Regulations 2007 (S.I. 2007/849), regs. 1, 2(5)(b)
+Words in s. 318C(8) substituted (5.12.2005) by The Tax and Civil Partnership Regulations 2005 (S.I. 2005/3229), regs. 1(1), 144(a)
+S. 318C(3)(g) substituted (6.4.2011) by The Income Tax (Qualifying Child Care) Regulations 2011 (S.I. 2011/775), regs. 1, 3(2)(c)
+S. 318C(2)(ba) inserted (1.9.2008) by The Income Tax (Qualifying Child Care) Regulations 2008 (S.I. 2008/2170), regs. 1, 3(2)(b)
+Words in s. 318C(3)(f) inserted (22.12.2021) by The Income Tax (Qualifying Child Care) (Wales) Regulations 2021 (S.I. 2021/1344), regs. 1, 2
+Words in s. 318C(4)(a)(ii) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 6(b)(ii)
+Words in s. 318C(3)(g)(ii) inserted (22.12.2021) by The Income Tax (Qualifying Child Care) (Wales) Regulations 2021 (S.I. 2021/1344), regs. 1, 2
+Words in s. 318C(3)(a) substituted (6.4.2011) by The Income Tax (Qualifying Child Care) Regulations 2011 (S.I. 2011/775), regs. 1, 3(2)(a)
+S. 318C(2)(f) substituted (1.6.2019) by The Income Tax (Qualifying Child Care) Regulations 2019 (S.I. 2019/902), regs. 1, 2(2)
+S. 318C(3)(f) and preceding word inserted (6.4.2007) by The Income Tax (Qualifying Child Care) Regulations 2007 (S.I. 2007/849), regs. 1, 2(3)(c)
+S. 318C(7)(c) and preceding word added (6.4.2005) by The Section 318C Income Tax (Earnings and Pensions) Act 2003 (Amendment) Regulations 2005 (S.I. 2005/770), regs. 1(1), 5
+Pt. 4 modified (10.6.2021) by Finance Act 2021 (c. 26), s. 26(3)

@@ -1,0 +1,83 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/62/2026-04-06
+Part III
+Individuals, partnerships, trusts and collective investment schemes etc
+Chapter I
+Miscellaneous provisions
+Death: general provisions.
+62)
+(1)
+For the purposes of this Act the assets of which a deceased person was competent to dispose—
+(a)
+shall be deemed to be acquired on his death by the personal representatives or other person on whom they devolve for a consideration equal to their market value at the date of the death, but
+(b)
+shall not be deemed to be disposed of by him on his death (whether or not they were the subject of a testamentary disposition).
+(2)
+Allowable losses sustained by an individual in the year of assessment in which he dies may, so far as they cannot be deducted from chargeable gains accruing in that year, be deducted from chargeable gains accruing to the deceased in the 3 years of assessment preceding the year of assessment in which the death occurs, taking chargeable gains accruing in a later year before those accruing in an earlier year.
+2A)
+Amounts deductible from chargeable gains for any year in accordance with subsection (2) above shall not be so deductible from any such gains so far as they are—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+relevant non-resident gains (see subsection (11)).
+2AA)
+Where relevant non-resident losses (see subsection (11)) are sustained by an individual in the year of assessment in which the individual dies, the losses may, so far as they cannot be deducted from chargeable gains accruing to the individual in that year, be deducted from any gains such as are mentioned in subsection (2A)(b) that accrued to the deceased in the 3 years of assessment preceding the year of assessment in which the death occurs, taking chargeable gains accruing in a later year before those accruing in an earlier year.
+2B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(3)
+In relation to property forming part of the estate of a deceased person the personal representatives shall for the purposes of this Act be treated as being a single and continuing body of persons (distinct from the persons who may from time to time be the personal representatives), and that body shall be treated as UK resident if the deceased was UK resident ... at the date of death.
+(4)
+On a person acquiring any asset as legatee (as defined in section 64)—
+(a)
+no chargeable gain shall accrue to the personal representatives, and
+(b)
+the legatee shall be treated as if the personal representatives’ acquisition of the asset had been his acquisition of it.
+4A)
+The Treasury may by regulations make provision having effect in place of subsection (4)(b) above in a case where there has been a time when the personal representatives—
+a)
+held the asset acquired by the legatee, and
+b)
+would, if they had disposed of the asset at that time—
+i)
+by way of a bargain at arm's length, and
+ii)
+otherwise than to a legatee,
+have been entitled as a result of regulations under section 151 (investments under plans) to relief from capital gains tax in respect of any chargeable gain accruing on the disposal.
+4B)
+Provision made by regulations under subsection (4A) above may (in particular) treat a person who acquires an asset as legatee as doing so at a time or for a consideration, or at a time and for a consideration, ascertained as specified by the regulations.
+(5)
+Notwithstanding section 17(1) no chargeable gain shall accrue to any person on his making a disposal by way of donatio mortis causa.
+(6)
+Subject to subsections (7) and (8) below, where within the period of 2 years after a person’s death any of the dispositions (whether effected by will, under the law relating to intestacy or otherwise) of the property of which he was competent to dispose are varied, or the benefit conferred by any of those dispositions is disclaimed, by an instrument in writing made by the persons or any of the persons who benefit or would benefit under the dispositions—
+(a)
+the variation or disclaimer shall not constitute a disposal for the purposes of this Act, and
+(b)
+this section shall apply as if the variation had been effected by the deceased or, as the case may be, the disclaimed benefit had never been conferred.
+(7)
+Subsection (6) above does not apply to a variation unless the instrument contains a statement by the persons making the instrument to the effect that they intend the subsection to apply to the variation.
+(8)
+Subsection (6) above does not apply to a variation or disclaimer made for any consideration in money or money’s worth other than consideration consisting of the making of a variation or disclaimer in respect of another of the dispositions.
+(9)
+Subsection (6) above applies whether or not the administration of the estate is complete or the property has been distributed in accordance with the original dispositions.
+(10)
+In this section references to assets of which a deceased person was competent to dispose are references to assets of the deceased which (otherwise than in right of a power of appointment or of the testamentary power conferred by statute to dispose of entailed interests) he could, if of full age and capacity, have disposed of by his will, assuming that all the assets were situated in England and, if he was not domiciled in the United Kingdom, that he was domiciled in England, and include references to his severable share in any assets to which, immediately before his death, he was beneficially entitled as a joint tenant.
+11)
+In this section—
+“relevant non-resident gain” means—
+a gain that falls to be dealt with by section 1A(3) because the asset disposed of is within paragraph (b) or (c) of that subsection, or
+a gain that falls to be dealt with by section 1A(1) in accordance with section 1G(2) because the asset disposed of is within section 1A(3)(b) or (c), and
+“relevant non-resident loss” means an allowable loss accruing on a disposal which, had a gain accrued instead, would have been a relevant non-resident gain.
+S. 62(2AA) inserted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 17(3)
+Words in s. 62(2A) substituted (with effect in accordance with Sch. 7 para. 60 of the amending Act) by Finance Act 2015 (c. 11), Sch. 7 para. 17(2)
+S. 62(2B) omitted (with effect in accordance with Sch. 2 para. 56(3) of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 2 para. 29(3)
+S. 62(2A)(b) substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 29(2)(b) (with Sch. 1 para. 29(5)(6))
+S. 62(2A)(2B) inserted (with effect in accordance with s. 121(4) of the amending Act) by Finance Act 1998 (c. 36), Sch. 21 para. 5
+Word in Pt. 3 heading inserted (with effect in accordance with Sch. 22 para. 12 of the amending Act) by Finance Act 2009 (c. 10), Sch. 22 para. 9; S.I. 2010/670, art. 2
+S. 62(11) inserted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 29(4)
+S. 62 applied (with effect in accordance with art. 1(2)(3), Sch. 1 of the amending S.I.) by The Offshore Funds (Tax) Regulations 2009 (S.I. 2009/3001), regs. 1(1), 34
+Words in s. 62(7) substituted (with application in accordance with s. 52(2) of the amending Act) by Finance Act 2002 (c. 23), s. 52(1)
+Words in s. 62(2AA) substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 29(3)
+S. 62(4A)(4B) inserted (15.9.2016) by Finance Act 2016 (c. 24), s. 27(3)
+S. 62 applied by The Authorised Investment Funds (Tax) Regulations 2006 (S.I. 2006/964), reg. 85W(2) (as inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by S.I. 2010/294, regs. 1(1), 21)
+Words in s. 62(3) substituted (with effect in accordance with s. 40(6) of the amending Act) by Finance Act 2025 (c. 8), s. 40(6), Sch. 9 para. 10
+S. 62(2A)(a) omitted (with effect in accordance with Sch. 12 para. 70(2) of the amending Act) by virtue of Finance Act 2025 (c. 8), Sch. 12 paras. 54, 70(2)
+Words in s. 62(3) omitted (retrospective to 6.4.2025) by virtue of Finance Act 2026 (c. 11), Sch. 3 para. 4

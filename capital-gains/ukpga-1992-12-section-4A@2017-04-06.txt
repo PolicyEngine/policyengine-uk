@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/4A/2017-04-06
+Part I
+Capital gains tax and corporation tax on chargeable gains
+Capital gains tax
+Section 4: special cases
+4A)
+1)
+Subsection (2) applies if for a tax year—
+a)
+a person is entitled, by virtue of section 539 of ITTOIA 2005 (gains from contracts for life insurance etc), to relief by reference to the amount of a deficiency, or
+b)
+the residuary income of an estate is treated, by virtue of section 669(1) and (2) of that Act (reduction in residuary income: inheritance tax on accrued income), as reduced so as to reduce a person's income by any amount for the purposes of extra liability.
+2)
+Section 4(7) is to have effect as if the person's Step 3 income for the year were reduced by the amount of the deficiency mentioned in subsection (1)(a) or the amount mentioned in subsection (1)(b) (as the case may be).
+3)
+Subsections (4) and (5) apply if, by virtue of section 465 of ITTOIA 2005 (gains from contracts for life insurance etc), a person's total income for a tax year is deemed to include any amount or amounts.
+4)
+Section 4(7) is to have effect as if the person's Step 3 income for the year included not the whole of the amount or amounts concerned but only the annual equivalent within the meaning of section 536(1) of that Act or the total annual equivalent within the meaning of section 537 of that Act (as the case may be).
+5)
+If—
+a)
+relief is given under section 535 of that Act, and
+b)
+the calculation under section 536(1) or 537 of that Act (as the case may be) does not involve the higher rate of income tax,
+section 4(4) and (5) and section 4BA(1) are to have effect as if no income tax were chargeable at the higher rate, the Scottish higher rate or the dividend upper rate in respect of the person's income.
+Ss. 4, 4A substituted (with effect in accordance with Sch. 1 para. 12 of the amending Act) for s. 4 by Finance (No. 2) Act 2010 (c. 31), Sch. 1 para. 2 (with Sch. 1 para. 18)
+Words in s. 4A(5) inserted (with effect in accordance with Sch. 38 para. 15(4) of the amending Act) by Finance Act 2014 (c. 26), Sch. 38 para. 15(3)
+Words in s. 4A(5) inserted (with effect in accordance with s. 83(17) of the amending Act) by Finance Act 2016 (c. 24), s. 83(13)

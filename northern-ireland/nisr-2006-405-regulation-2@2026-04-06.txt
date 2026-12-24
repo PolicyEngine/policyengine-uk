@@ -1,0 +1,586 @@
+https://www.legislation.gov.uk/nisr/2006/405/regulation/2/2026-04-06
+PART I
+General
+Interpretation
+2)
+1)
+In these Regulations—
+“the 1950 Act” means the Employment and Training Act (Northern Ireland) 1950;
+“the 2015 Order” means the Welfare Reform (Northern Ireland) Order 2015;
+“the Act” means the Social Security Contributions and Benefits (Northern Ireland) Act 1992;
+“the Administration Act” means the Social Security Administration (Northern Ireland) Act 1992;
+“the Children Order” means the Children (Northern Ireland) Order 1995;
+“the Electronic Communications Act” means the Electronic Communications Act (Northern Ireland) 2001;
+“the Employment Rights Order” means the Employment Rights (Northern Ireland) Order 1996;
+“the Fraud Act” means the Social Security Fraud Act (Northern Ireland) 2001;
+“the Health and Personal Social Services Order” means the Health and Personal Social Services (Northern Ireland) Order 1972 ;
+“the Immigration and Asylum Act” means the Immigration and Asylum Act 1999;
+“the Jobseekers Order” means the Jobseekers (Northern Ireland) Order 1995;
+“the Quality, Improvement and Regulation Order” means the Health and Personal Social Services (Quality, Improvement and Regulation) (Northern Ireland) Order 2003;
+“the Tax Credits Act” means the Tax Credits Act 2002;
+“the Taxes Act” means the Income and Corporation Taxes Act 1988;
+“the Welfare Reform Act” means the Welfare Reform Act (Northern Ireland) 2007;
+“Abbeyfield Home” means an establishment run by the Abbeyfield Society including all bodies corporate or incorporate which are affiliated to that Society;
+“adoption leave” means a period of absence from work on ordinary or additional adoption leave by virtue of Article 107A or 107B of the Employment Rights Order;
+“adult disability payment” has the meaning given in regulation 2 of the Disability Assistance for Working Age People (Scotland) Regulations 2022;
+“amended determination” means a determination where the Executive is of the opinion that it has made an error (other than in the application of its professional judgement) in relation to a broad rental market area determination or a local housing allowance determination determined in accordance with regulation 3(2) of the Executive Determinations Regulations;
+“appropriate office” means an office of the Department dealing with state pension credit or employment and support allowance or an office which is normally open to the public for the receipt of claims for income support and jobseeker’s allowance;
+“approved blood scheme” means a scheme established or approved by the Secretary of State, or trust established with funds provided by the Secretary of State, for the purpose of providing compensation in respect of a person having been infected from contaminated blood products;
+“armed forces independence payment” means armed forces independence payment under the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011;
+“assessment period” means such period as is prescribed in regulations 26 to 28 over which income falls to be calculated;
+“attendance allowance” means—
+an attendance allowance under Part III of the Act;
+an increase of disablement pension under section 104 or 105 of the Act;
+...
+...
+a payment by virtue of article 14, 15, 16, 43 or 44 of the Personal Injuries (Civilians) Scheme 1983 or any analogous payment; or
+any payment based on need for attendance which is paid as part of a war disablement pension;
+“basic rate”, where it relates to the rate of tax, has the same meaning as in the Income Tax Act 2007 (see section 989 of that Act);
+“the benefit Acts” means the Act, the Jobseekers Order, the Welfare Reform Act, the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011, the Pensions Act (Northern Ireland) 2015 and Part 5 of the 2015 Order;
+“benefit week” means a period of 7 consecutive days commencing upon a Monday and ending on a Sunday;
+“broad rental market area” has the meaning specified in paragraph 4 of the Schedule to the Executive Determinations Regulations;
+“broad rental market area determination” means a determination made in accordance with regulation 3(1) of the Executive Determinations Regulations;
+“carer support payment” means the carer support payment component of carer support given in accordance with the Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023;
+“the Caxton Foundation” means the charitable trust of that name established on 28th March 2011, for the benefit of certain persons suffering from hepatitis C and other persons eligible for payment in accordance with its provisions;
+“change of dwelling” means, for the purposes of regulation 14C, a change of dwelling occupied by a claimant as his home during the award where the dwelling to which the claimant has moved is one in respect of which the Executive may make a rent allowance;
+“child” means a person under the age of 16;
+“child abuse payment” means a payment from a scheme established or approved by the Secretary of State for the purpose of providing compensation in respect of historic institutional child abuse in the United Kingdom;
+“child disability payment” has the meaning given in regulation 2 of the DACYP Regulations;
+“child tax credit” means a child tax credit under section 8 of the Tax Credits Act;
+“child who cannot share a bedroom” means a child—
+who is entitled to—
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the Act; or
+the care component of child disability payment at the highest or middle rate in accordance with regulation 11(5) of the DACYP Regulations; and
+who the relevant authority is satisfied is, by virtue of his or her disability, not reasonably able to share a bedroom with another child;
+“claim” means a claim for housing benefit;
+“claimant” means a person claiming housing benefit;
+“close relative” means a parent, parent-in-law, son, son-in-law, daughter, daughter-in-law, step-parent, step-son, step-daughter, brother, sister, or if any of the preceding persons is one member of a couple, the other member of that couple;
+“coercive behaviour” means an act of assault, humiliation or intimidation or other abuse that is used to harm, punish or frighten the victim;
+“competent authority” means a person who is a competent authority within the meaning of the Trafficking Convention;
+“compulsory labour”, “forced labour”, “servitude” and “slavery” have the same meaning as in Article 4 of the Convention for the Protection of Human Rights and Fundamental Freedoms, agreed by the Council of Europe at Rome on 4th November 1950 as it has effect for the time being in relation to the United Kingdom;
+...
+“concessionary payment” means a payment made under arrangements made by the Department with the consent of the Department of Finance and Personnel which is charged either to the Northern Ireland National Insurance Fund or to a Departmental Expenditure Vote to which payments of benefit under the benefit Acts or the Tax Credits Act are charged;
+“the Consequential Provisions Regulations” means the Housing Benefit (Consequential Provisions) Regulations (Northern Ireland) 2006;
+“contributory employment and support allowance” means a contributory allowance under Part 1 of the Welfare Reform Act;
+“contributory employment and support allowance” means an allowance under Part 1 of the Welfare Reform Act as amended by the provisions of Schedule 3, and Part 1 of Schedule 12, to the Welfare Reform (Northern Ireland) Order 2015 that remove references to an income-related allowance, and a contributory allowance under Part 1 of the Welfare Reform Act as that Part has effect apart from those provisions;
+“controlling behaviour” means an act designed to make a person subordinate or dependent by isolating them from sources of support, exploiting their resources and capacities for personal gain, depriving them of the means needed for independence, resistance or escape or regulating their everyday behaviour;
+“converted employment and support allowance” means an employment and support allowance which is not income-related and to which a person is entitled as a result of a conversion decision within the meaning of the Employment and Support Allowance (Existing Awards) Regulations;
+“couple” means—
+two people who are married to, or civil partners of, each other and are members of the same household, or
+two people who are not married to, or civil partners of, each other but are living together as if spouses of each other;
+“course of study” has the meaning prescribed in regulation 50;
+“the DACYP Regulations” means the Disability Assistance for Children and Young People (Scotland) Regulations 2021;
+“date of claim” means the date on which the claim is made, or treated as made, for the purposes of regulation 81;
+“the Decisions and Appeals Regulations” means the Housing Benefit (Decisions and Appeals) Regulations (Northern Ireland) 2001;
+“designated office” means the office designated by the relevant authority for the receipt of claims to housing benefit—
+by notice upon or with a form approved by it for the purpose of claiming housing benefit;
+by reference upon or with such a form to some other document available from it and sent by electronic means or otherwise on application and without charge; or
+by any combination of the provisions set out in paragraphs (a) and (b);
+“disability living allowance” means a disability living allowance under section 71 of the Act;
+“domestic violence” means any incident, or pattern of incidents, of controlling behaviour, coercive behaviour, violence or abuse, including but not limited to—
+psychological abuse;
+physical abuse;
+sexual abuse;
+emotional abuse;
+financial abuse,
+regardless of the gender or sexuality of the victim;
+“dwelling occupied as the home” means the dwelling together with any garage, garden and outbuildings normally occupied by the claimant as his home, including any part thereof not so occupied which it is impracticable or unreasonable to sell separately, together with—
+any agricultural land adjoining that dwelling; and
+any land not adjoining that dwelling which it is impracticable or unreasonable to sell separately;
+“earnings” has the meaning prescribed in regulation 32 or, as the case may be, 34;
+“the Eileen Trust” means the charitable trust of that name established on 29th March 1993 out of funds provided by the Secretary of State for the benefit of persons eligible for payment in accordance with its provisions;
+“electronic communication” has the same meaning as in section 4(1) of the Electronic Communications Act;
+“eligible rates” is to be construed in accordance with regulation 12;
+“eligible rent” means, as the case may require, an eligible rent determined in accordance with—
+regulation 13A , 13AA, 13B or 13C; or
+regulations 13 (rent) and 14 (restrictions on unreasonable payments) as set out in paragraph 5 of Schedule 3 to the Consequential Provisions Regulations in a case to which paragraph 4 of that Schedule applies;
+“employed earner” means a person who is gainfully employed in Northern Ireland or the Republic of Ireland either under a contract of service or in an office (including elective office) with general earnings and also includes a person who is in receipt of a payment which is payable under any statute of the Parliament of the United Kingdom extending solely to Great Britain and which corresponds to statutory sick pay or statutory maternity pay;
+“employment and support allowance” means an employment and support allowance within the meaning of Part 1 of the Welfare Reform Act;
+“the Employment and Support Allowance Regulations” means the Employment and Support Allowance Regulations (Northern Ireland) 2008;
+“the Employment and Support Allowance (Existing Awards) Regulations” means the Employment and Support Allowance (Transitional Provisions and Housing Benefit) (Existing Awards) Regulations (Northern Ireland) 2010;
+“equity-sharing lease” means a lease of land, the general effect of which is to provide—
+that, in consideration for the granting of the lease, the lessee shall pay a capital sum, representing a part payment in respect of the cost of acquisition of the premises demised, and a rent; and
+that the lessee may make additional part payments towards the said cost of acquisition and may exercise an option to purchase the whole or part of the lessor’s reversion in the premises demised;
+“the Executive” means the Northern Ireland Housing Executive;
+“the Executive Determinations Regulations” means the Housing Benefit (Executive Determinations) Regulations (Northern Ireland) 2008;
+“extended payment” means a payment of housing benefit payable pursuant to regulation 70;
+“extended payment period” means the period for which an extended payment is payable in accordance with regulation 70A or 71A;
+“extended payment (qualifying contributory benefits)” means a payment of housing benefit payable pursuant to regulation 71;
+“family” has the meaning assigned to it by section 133(1) of the Act;
+“the former Regulations” means the Housing Benefit (General) Regulations (Northern Ireland) 1987;
+“the Fund” means moneys made available from time to time by the Secretary of State for the benefit of persons eligible for payment in accordance with the provisions of a scheme established by him on 24th April 1992 or, in Scotland, on 10th April 1992;
+“Grenfell Tower payment” means a payment made for the purpose of providing compensation or support in respect of the fire on 14th June 2017 at Grenfell Tower;
+“a guaranteed income payment” means a payment made under article 14(1)(b) or 21(1)(a) of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2005;
+“health care professional” means a person who is a member of a profession regulated by a body mentioned in section 25(3) of the National Health Service Reform and Health Care Professions Act 2002;
+“Health and Social Services Board” means a Board established under Article 16 of the Health and Personal Social Services Order;
+“HSS trust” means a Health and Social Services trust established under Article 10 of the Health and Personal Social Services (Northern Ireland) Order 1991, by which functions are exercisable by virtue of an authorisation for the time being in operation under Article 3(1) of the Health and Personal Social Services (Northern Ireland) Order 1994;
+“the Horizon system” means any version of the computer system used by the Post Office known as Horizon, Horizon Legacy, Horizon Online or HNG-X;
+“hostel” means a building—
+in which there is provided for persons generally or for a class of persons, domestic accommodation, otherwise than in separate and self-contained premises, and either board or facilities for the preparation of food adequate to the needs of those persons, or both;
+which is—
+managed or owned by a registered housing association;
+operated other than on a commercial basis and in respect of which funds are provided wholly or in part by a government department or agency, the Executive or a Health and Social Services Board or HSS trust, or
+managed by a voluntary organisation or charity and provides care, support or supervision with a view to assisting those persons to be rehabilitated or resettled within the community; and
+which is not—
+a residential care home;
+a nursing home;
+an independent hospital, or
+an Abbeyfield Home;
+“housing association” has the meaning assigned to it by Article 3 of the Housing (Northern Ireland) Order 1992;
+“an income-based jobseeker’s allowance” has the same meaning as it has in the Jobseekers Order by virtue of Article 3(4) of that Order;
+“income-related employment and support allowance” means an income-related allowance under Part 1 of the Welfare Reform Act;
+“the Income Support Regulations” means the Income Support (General) Regulations (Northern Ireland) 1987;
+“independent hospital” has the meaning assigned to it by Article 2(2) of the Quality, Improvement and Regulation Order;
+...
+...
+...
+...
+“the Independent Living Fund (2006)” means the Trust of that name established by a deed dated 10th April 2006 and made between the Secretary of State for Work and Pensions of the one part and Margaret Rosemary Cooper, Michael Beresford Boyall and Marie Theresa Martin of the other part;
+“the Infected Blood Payment Scheme for Northern Ireland” means the scheme of that name administered by the Regional Business Services Organisation established under section 14 of the Health and Social Care (Reform) Act (Northern Ireland) 2009;
+“invalid carriage or other vehicle” means a vehicle propelled by petrol engine or by electric power supplied for use on the road and to be controlled by the occupant;
+“jobseeker’s allowance” means a jobseeker’s allowance within the meaning of Part II of the Jobseekers Order;
+“the Jobseeker’s Allowance Regulations” means the Jobseeker’s Allowance Regulations (Northern Ireland) 1996;
+“a joint-claim jobseeker’s allowance” has the same meaning as it has in the Jobseekers Order by virtue of Article 3(4) of that Order;
+“LGBT Financial Recognition Scheme payment” means a payment under the Lesbian, Gay, Bisexual and Transgender Financial Recognition Scheme administered under the authority of the Secretary of State for Defence;
+“limited capability for work” has the meaning given in section 1(4) of the Welfare Reform Act;
+“limited capability for work-related activity” has the meaning given in section 2(5) of the Welfare Reform Act;
+“linked person” means—
+any member of the claimant’s family;
+if the claimant is a member of a polygamous marriage, any partners of his and any child or young person for whom he or a partner is responsible and who is a member of the same household;
+any relative of the claimant or his partner who occupies the same dwelling as the claimant, whether or not they reside with him, except for a relative who has a separate right of occupation of the dwelling which would enable them to continue to occupy it even if the claimant ceased his occupation of it;
+“local housing allowance” means an allowance determined in accordance with paragraph 2 of the Schedule to the Executive Determinations Regulations;
+“local welfare provision” means occasional financial or other assistance given by a Northern Ireland Department, or a person authorised to exercise any function of, or provide a service to, it, to or in respect of individuals for the purpose of—
+meeting, or helping to meet, an immediate short term need—
+arising out of an exceptional event, or exceptional circumstances; and
+that requires to be met in order to avoid a risk to the well-being of an individual; or
+enabling individuals to establish or maintain a settled home, where those individuals have been or, without the assistance, might otherwise be—
+in prison, hospital, a residential care establishment or other institution; or
+homeless or otherwise living an unsettled way of life;
+“the London Bombings Relief Charitable Fund” means the company limited by guarantee (number 5505072) and registered charity of that name established on 11th July 2005 for the purpose of (amongst other things) relieving sickness, disability or financial need of victims (including families or dependants of victims) of the terrorist attacks carried out in London on 7th July 2005;
+“the London Emergencies Trust” means the company of that name (number 09928465) incorporated on 23rd December 2015 and the registered charity of that name (number 1172307) established on 28th March 2017;
+“lone parent” means a person who has no partner and who is responsible for and a member of the same household as a child or young person;
+...
+“the Macfarlane (Special Payments) Trust” means the trust of that name, established on 29th January 1990 partly out of funds provided by the Secretary of State, for the benefit of certain persons suffering from haemophilia;
+“the Macfarlane (Special Payments) (No. 2) Trust” means the trust of that name, established on 3rd May 1991 partly out of funds provided by the Secretary of State, for the benefit of certain persons suffering from haemophilia and other beneficiaries;
+“the Macfarlane Trust” means the charitable trust, established partly out of funds provided by the Secretary of State to the Haemophilia Society, for the relief of poverty or distress among those suffering from haemophilia;
+“main phase employment and support allowance” means an employment and support allowance where the calculation of the amount payable in respect of the claimant includes a component under section 2(1)(b) or 4(2)(b) of the Welfare Reform Act or the claimant is a member of the work-related activity group, except in Part I of Schedule 4;
+“maternity leave” means a period during which a woman is absent from work because she is pregnant or has given birth to a child, and at the end of which she has a right to return to work either under the terms of her contract of employment or under Part IX of the Employment Rights Order;
+“maximum rent” means the amount to which the eligible rent is restricted in a case where regulation14 applies;
+“maximum rent (LHA)” means the amount determined in accordance with regulation 14D;
+“member of a couple who cannot share a bedroom” means a member of a couple—
+who is in receipt of—
+attendance allowance ...;
+pension age disability payment ...;
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the Act;
+the care component of child disability payment at the highest or middle rate in accordance with regulation 11(5) of the DACYP Regulations;
+the care component of Scottish adult disability living allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+the daily living component of personal independence payment in accordance with Article 83 of the 2015 Order; ...
+the daily living component of adult disability payment at the standard or enhanced rated in accordance with regulation 5 of the Disability Assistance for Working Age People (Scotland) Regulations 2022; or
+armed forces independence payment; and
+whom the relevant authority is satisfied is, by virtue of his or her disability, not reasonably able to share a bedroom with the other member of the couple;
+“member of the armed forces away on operations” means a member of the regular forces or the reserve forces (within the meaning of section 374 of the Armed Forces Act 2006) who is absent, while on operations, from the dwelling usually occupied as their home;
+“member of the work-related activity group” means a person who has or is treated as having limited capability for work under either—
+Part 5 of the Employment and Support Allowance Regulations (Northern Ireland) 2008 other than by virtue of regulation 30 of those regulations; or
+Part 4 of the Employment and Support Allowance Regulations (Northern Ireland) 2016 other than by virtue of regulation 26 of those regulations;
+“MFET Limited” means the company limited by guarantee (number 7121661) of that name, established for the purpose in particular of making payments in accordance with arrangements made with the Secretary of State to persons who have acquired HIV as a result of treatment by the NHS with blood or blood products;
+“miscarriage of justice compensation payment” means—
+a payment made under section 133(1) of the Criminal Justice Act 1988; or
+any other payment made by the Secretary of State, the Scottish Ministers or, in Northern Ireland, the Department of Justice, for the purpose of compensating a person—
+for a miscarriage of justice in criminal proceedings, or
+for being wrongfully charged with a criminal offence;
+...
+“the National Emergencies Trust” means the registered charity of that name (number 1182809) established on 28th March 2019;
+“net earnings” means such earnings as are calculated in accordance with regulation 33;
+“net profit” means such profit as is calculated in accordance with regulation 35;
+“non-dependant” has the meaning prescribed in regulation 3;
+“non-dependant deduction” means a deduction that is to be made under regulation 72;
+“nursing home” has the meaning it has for the purposes of the Quality, Improvement and Regulation Order by virtue of Article 11 of that Order;
+“occupational pension” means any pension or other periodical payment under an occupational pension scheme but does not include any discretionary payment out of a fund established for relieving hardship in particular cases;
+“ordinary clothing or footwear” means clothing or footwear for normal daily use but does not include school uniforms or clothing or footwear used solely for sporting activities;
+“owner” means the person who, otherwise than as a mortgagee in possession, is for the time being entitled to dispose of the fee simple or leasehold interest of any rateable unit, whether or not with the consent of other joint owners;
+“parental bereavement leave” means leave under Article 112EA of the Employment Rights (Northern Ireland) Order 1996;
+“partner” means—
+where a claimant is a member of a couple, the other member of that couple; or
+where a claimant is polygamously married to 2 or more members of his household, any such member;
+“paternity leave” means a period of absence from work on ... paternity leave by virtue of Article 112A or 112B of the Employment Rights Order ...;
+“payment” includes part of a payment;
+“pension age disability payment” has the meaning given in regulation 2 of the Disability Assistance for Older People (Scotland) Regulations 2024;
+“pension fund holder” means with respect to a personal pension scheme or an occupational pension scheme, the trustees, managers or scheme administrators, as the case may be, of the scheme ... concerned;
+“person acting in an official capacity”, where it appears in the definition of “young individual”, means a health care professional, a police officer, a registered social worker, the victim’s employer or any public, voluntary, or charitable body which has had direct contact with the victim in connection with domestic violence;
+“person affected” shall be construed in accordance with regulation 3 of the Decisions and Appeals Regulations;
+“person on income support” means a person in receipt of income support;
+person who requires overnight care” means a person (“P”)—
+who—
+is in receipt of armed forces independence payment;
+is in receipt of attendance allowance;
+is in receipt of pension age disability payment;
+is in receipt of the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the Act ; ...
+is in receipt of the care component of child disability payment at the highest or middle rate in accordance with regulation 11(5) of the DACYP Regulations;
+is in receipt of the care component of Scottish adult disability living allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+is in receipt of the daily living component of personal independence payment in accordance with Article 83 of the 2015 Order, ...
+is in receipt of the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the Disability Assistance for Working Age People (Scotland) Regulations 2022; or
+although not satisfying sub-paragraph (zi), (i) , (ia), (ii), (iiza) , (iizb), (iia) or (iib) has, or where P is a child, the claimant has provided, the relevant authority with such certificates, documents, information or evidence as are sufficient to satisfy the authority that P requires overnight care; and
+whom the relevant authority is satisfied reasonably requires, and has in fact arranged, that one or more people who do not occupy as their home the dwelling to which the claim or award for housing benefit relates should—
+be engaged in providing overnight care for P;
+regularly stay overnight at the dwelling for that purpose, and
+be provided with the use of a bedroom in that dwelling additional to those used by the persons who occupy the dwelling as their home,
+but, in a case where P is treated as occupying a dwelling which P does not actually occupy, sub-paragraphs (ii) and (iii) are to be treated as satisfied where the relevant authority is satisfied that the dwelling contains such an additional bedroom and that P did or will reasonably so require and so arrange at such time as P actually occupied or occupies the dwelling;
+“personal independence payment” means personal independence payment under Part 5 of the 2015 Order;
+“personal pension scheme” means—
+a personal pension scheme as defined by section 1 of the Pension Schemes (Northern Ireland) Act 1993;
+an annuity contract or trust scheme approved under section 620 or 621 of the Taxes Act or a substituted contract within the meaning of section 622(3) of that Act which is treated as having become a registered pension scheme by virtue of paragraph 1(1)(f) of Schedule 36 to the Finance Act 2004;
+a personal pension scheme approved under Chapter IV of Part XIV of the Taxes Act which is treated as having become a registered pension scheme by virtue of paragraph 1(1)(g) of Schedule 36 to the Finance Act 2004;
+“policy of life insurance” means any instrument by which the payment of money is assured on death (except death by accident only) or the happening of any contingency dependent on human life, or any instrument evidencing a contract which is subject to payment of premiums for a term dependent on human life;
+“polygamous marriage” means any marriage during the subsistence of which a party to it is married to more than one person and the ceremony of marriage took place under the law of a country which permits polygamy;
+“positive conclusive grounds determination relating to modern slavery” means a determination made by a competent authority that an individual is a victim of trafficking in human beings, slavery, servitude or forced or compulsory labour;
+“the Post Office” means Post Office Limited (registered number 02154540);
+“Post Office compensation payment” means a payment made by the Post Office or the Secretary of State for the purpose of providing compensation or support which is—
+in connection with the failings of the Horizon system, or
+otherwise payable following the judgment in Bates and Others v Post Office Limited ((No. 3) “Common Issues”)
+“public authority has the meaning given in section 75(3) of the Northern Ireland Act 1998;
+...
+“the qualifying age for state pension credit” means (in accordance with section 1(2)(b) and (6) of the State Pension Credit Act (Northern Ireland) 2002)—
+in the case of a woman, pensionable age; or
+in the case of a man, the age which is pensionable age in the case of a woman born on the same day as the man;
+“qualifying contributory benefit” means—
+severe disablement allowance;
+incapacity benefit;
+contributory employment and support allowance;
+“qualifying income-related benefit” means—
+income support;
+income-based jobseeker’s allowance;
+income-related employment and support allowance;
+“qualifying parent or carer” means a person who has a bedroom in the dwelling they occupy as their home additional to those used by the persons who occupy the dwelling as their home and who—
+has a child or qualifying young person placed with them as mentioned in regulation 19(3) who by virtue of that provision is not treated as occupying their dwelling; or
+has been approved as a foster parent under regulation 3 of the Foster Placement (Children) Regulations (Northern Ireland) 1996 but does not have a child or qualifying young person placed with them and has not had a child or qualifying young person placed with them for a period which does not exceed 52 weeks;
+“qualifying person” means a person in respect of whom a Grenfell Tower payment , a child abuse payment , a Windrush payment, a Post Office compensation payment , a vaccine damage payment , an LGBT Financial Recognition Scheme payment or a miscarriage of justice compensation payment has been made or payment has been made from the Fund, the Eileen Trust , MFET Limited, the Skipton Fund , the Caxton Foundation , the Infected Blood Payment Scheme for Northern Ireland, the Scottish Infected Blood Support Scheme, an approved blood scheme , the London Emergencies Trust, the We Love Manchester Emergency Fund , the National Emergencies Trust , the Victims of Overseas Terrorism Compensation Scheme or the London Bombings Relief Charitable Fund;
+“rateable unit” means a hereditament as defined in Article 2(2) of the Rates (Northern Ireland) Order 1977;
+“reckonable rent” means payments which a person is liable to make in respect of the dwelling which he occupies as his home, and which are eligible, or would, but for regulation 14, be eligible for housing benefit;
+“registered housing association” means a housing association which is registered in a register maintained under Article 14 of the Housing (Northern Ireland) Order 1992;
+“registered social worker” means a person registered as a social worker in a register maintained by–
+Social Work England;
+Social Care Wales;
+The Scottish Social Services Council; or
+the Northern Ireland Social Care Council;
+“relative” means a close relative, grandparent, grandchild, uncle, aunt, nephew or niece except where it appears within the definition of “young individual” and within Regulation A14 where it has the meaning given by Article 2(2) of the Family Homes and Domestic Violence (Northern Ireland) Order 1998;
+“relevant authority” means an authority administering housing benefit;
+“relevant information” means information or evidence forwarded to the relevant authority by an appropriate office regarding a claim on which rent allowance may be awarded, which completes the transfer of all information or evidence held by the appropriate office relating to that claim;
+“remunerative work” has the meaning prescribed in regulation 6;
+“rent” includes all those payments in respect of a dwelling specified in regulation 13(1);
+“residential care home” has the meaning it has for the purposes of the Quality, Improvement and Regulation Order by virtue of Article 10 of that Order;
+“Scottish adult disability living allowance” has the meaning given in regulation 2 of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+“Scottish basic rate” means the rate of income tax of that name calculated in accordance with section 6A of the Income Tax Act 2007;
+“Scottish Infected Blood Support Scheme” means the scheme of that name administered by the Common Services Agency (constituted by section 10 of the National Health Service (Scotland) Act 1978);
+“Scottish taxpayer” has the same meaning as in Chapter 2 of Part 4A of the Scotland Act 1998;
+...
+“self-employed earner” means a person who is gainfully employed in Northern Ireland or the Republic of Ireland otherwise than in employed earner’s employment (whether or not he is also employed in such employment);
+“self-employment route” means assistance in pursuing self-employed earner’s employment whilst participating in a programme provided or other arrangements made pursuant to section 1 of the 1950 Act (general functions of Department as to employment and training for employment);
+...
+“shared parental leave” means leave under Article 107E or 107G of the Employment Rights (Northern Ireland) Order 1996;
+“single claimant” means a claimant who neither has a partner nor is a lone parent;
+“single room rent” means the rent decided by the Executive under paragraph 5 of Schedule 2;
+“the Skipton Fund” means the ex-gratia payment scheme administered by the Skipton Fund Limited, incorporated on 25th March 2004, for the benefit of certain persons suffering from hepatitis C and other persons eligible for payment in accordance with the scheme’s provisions;
+“special account” means an account as defined for the purposes of Chapter IVA of Part VIII of the Jobseeker’s Allowance Regulations or Chapter 5 of Part 10 of the Employment and Support Allowance Regulations;
+“sports award” means an award made by one of the Sports Councils named in section 23(2) of the National Lottery etc. Act 1993 out of sums allocated to it for distribution under that section;
+...
+“student” has the meaning prescribed in regulation 50;
+“tax year” means a period beginning with 6th April in one year and ending with 5th April in the next;
+“the Trafficking Convention” means the Council of Europe Convention on Action against Trafficking in Human Beings (done at Warsaw on 16th May 2005)”;
+“trafficking in human beings” has the same meaning as in the Trafficking Convention;
+“training allowance” means an allowance (whether by way of periodical grants or otherwise) payable—
+out of public funds by a government department or by or on behalf of the Department for Employment and Learning;
+to a person for his maintenance or in respect of a member of his family; and
+for the period, or part of the period, during which he is following a course of training or instruction provided by, or in pursuance of arrangements made with, a government department or approved by such department in relation to him or so provided or approved by or on behalf of the Department for Employment and Learning,
+but it does not include an allowance paid by any government department to, or in respect of, a person by reason of the fact that he is following a course of full-time education, other than under arrangements provided under sections 2 and 3 of the Disabled Persons (Employment) Act (Northern Ireland) 1945 or made under section 1(1) of the 1950 Act, or is training as a teacher;
+“universal credit” means universal credit under Part 2 of the Welfare Reform (Northern Ireland) Order 2015;
+“vaccine damage payment” means a payment under the Vaccine Damage Payments Act 1979;
+“the Victims of Overseas Terrorism Compensation Scheme” means the scheme of that name established by the Ministry of Justice in 2012 under section 47 of the Crime and Security Act 2010;
+“voluntary organisation” means any association carrying on or proposing to carry on any activities otherwise than for the purpose of gain by the association or by individual members of the association;
+“war disablement pension” means any retired pay or pension or allowance payable in respect of disablement under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003;
+“war pension” means a war disablement pension, a war widow’s pension or a war widower’s pension;
+“war widow’s pension” means any pension or allowance payable to a woman as a widow under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003 in respect of the death or disablement of any person;
+“war widower’s pension” means any pension or allowance payable to a man as a widower or to a surviving civil partner under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003 in respect of the death or disablement of any person;
+“water charges” means any water and sewerage charges under Chapter I of Part VII of the Water and Sewerage Services (Northern Ireland) Order 2006 in so far as such charges are in respect of the dwelling which a person occupies as his home;
+“the We Love Manchester Emergency Fund” means the registered charity of that name (number 1173260) established on 30th May 2017;
+“Windrush payment” means a payment made under the Windrush Compensation Scheme (Expenditure) Act 2020;
+“working tax credit” means a working tax credit under section 10 of the Tax Credits Act;
+“the Working Tax Credit Regulations” means the Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002;
+“young individual” means a single claimant who has not attained the age of 35 years, but does not include such a claimant—
+whose landlord is a registered housing association;
+who has not attained the age of 25 years and has ceased to be the subject of a care order made pursuant to Article 50(1)(a) of the Children Order which had previously been made in respect to him either—
+after he attained the age of 16 years, or
+before he attained the age of 16 years, but had continued after he attained that age; ...
+who has not attained the age of 25 years and was formerly provided with accommodation under Article 21 of the Children Order; ...
+who is a person who requires overnight care; ...
+who has attained the age of 16 years and to whom paragraph (1A) applies;
+who has attained the age of 25 years and to whom paragraph (1C) applies; or
+who is a qualifying parent or carer;
+who—
+after attaining the age of 16 had domestic violence inflicted upon or threatened against them (“the victim”) by their partner or former partner, or by a relative; and
+provides evidence to the relevant authority from a person acting in an official capacity that demonstrates that—
+the victim’s circumstances are consistent with their having had domestic violence inflicted upon or threatened against them; and
+the victim has contacted a person acting in an official capacity in relation to such an incident;
+who has been the subject of a positive conclusive grounds determination relating to modern slavery;
+“young person” has the meaning prescribed in regulation 17(1).
+1A)
+This paragraph applies to a claimant if—
+a)
+he has, for a total of at least 3 months (whether or not continuously), occupied as his home one or more hostels for homeless people; and
+b)
+while occupying such a hostel, he has been offered and has accepted support services with a view to assisting him to be rehabilitated or resettled within the community.
+1B)
+For the purposes of determining whether a claimant meets the condition in paragraph (1A)(a), “hostel for homeless people” means a hostel, as defined in paragraph (1), the main purpose of which is to provide accommodation together with care, support or supervision for homeless people with a view to assisting such persons to be rehabilitated or resettled within the community.
+1C)
+This paragraph applies to a claimant if he is the subject of risk management pursuant to arrangements established under Part 3 of the Criminal Justice (Northern Ireland) Order 2008 (risk assessment and management).
+2)
+References in these Regulations to a person who is liable to make payments shall include references to a person who is treated as so liable under regulation 8.
+3)
+For the purposes of these Regulations, a person is on an income-based jobseeker’s allowance on any day in respect of which an income-based jobseeker’s allowance is payable to him and on any day—
+(a)
+in respect of which he satisfies the conditions for entitlement to an income-based jobseeker’s allowance but where the allowance is not paid in accordance with Article 21 or 22A of the Jobseekers Order (circumstances in which a jobseeker’s allowance is not payable) or regulation 27A of the Jobseeker’s Allowance Regulations or regulations made under Article 19A of that Order (“work for your benefit” schemes etc.);
+(b)
+which is a waiting day for the purposes of paragraph 4 of Schedule 1 to that Order and which falls immediately before a day in respect of which an income-based jobseeker’s allowance is payable to him or would be payable to him but for Article 21 or 22A of that Order or regulation 27A of the Jobseeker’s Allowance Regulations or regulations made under Article 19A of that Order;
+(c)
+in respect of which he is a member of a joint-claim couple for the purposes of the Jobseekers Order and no joint-claim jobseeker’s allowance is payable in respect of that couple as a consequence of either member of that couple being subject to sanctions for the purposes of Article 22A of that Order; or
+(d)
+in respect of which an income-based jobseeker’s allowance or a joint-claim jobseeker’s allowance would be payable but for a restriction imposed pursuant to section 5B, 6, 7 or 8 of the Fraud Act (loss of benefit provisions).
+3A)
+For the purposes of these Regulations, a person is on an income-related employment and support allowance on any day in respect of which an income-related employment and support allowance is payable to him and on any day—
+a)
+in respect of which he satisfies the conditions for entitlement to an income-related employment and support allowance but where the allowance is not paid in accordance with section 18 of the Welfare Reform Act (disqualification); or
+b)
+which is a waiting day for the purposes of paragraph 2 of Schedule 2 to that Act and which falls immediately before a day in respect of which an income-related employment and support allowance is payable to him or would be payable to him but for section 18 of that Act.
+3B)
+For the purposes of these Regulations, a person (“P”) is on universal credit on any day in respect of which P is entitled to universal credit (whether it is in payment or not).
+4)
+For the purposes of these Regulations, the following shall be treated as included in a dwelling—
+(a)
+subject to sub-paragraphs (b) and (c), any land (whether or not occupied by a structure) which is used for the purposes of occupying a dwelling as a home where either—
+(i)
+the occupier of the dwelling acquired simultaneously the right to use the land and the right to occupy the dwelling, and, in the case of a person liable to pay rent for his dwelling, he could not have occupied that dwelling without also acquiring the right to use the land, or
+(ii)
+the occupier of the dwelling has made or is making all reasonable efforts to terminate his liability to make payments in respect of the land;
+(b)
+where the dwelling is a caravan or mobile home, such of the land on which it stands as is used for the purposes of the dwelling;
+(c)
+where the dwelling is a houseboat, the land used for the purposes of mooring it.
+4A)
+References in these Regulations to a claimant participating as a service user are to—
+a)
+a person who is being consulted by or on behalf of—
+i)
+a body which has a statutory duty to provide services in the field of health, social care or social housing, or
+ii)
+a body which conducts research or undertakes monitoring for the purpose of planning or improving such services,
+in their capacity as a user, potential user, carer of a user or person otherwise affected by the provision of those services; or
+ab)
+a person who is being consulted by or on behalf of—
+i)
+the Department in relation to any of the Department’s functions in the field of social security or child support or under section 1 of the Employment and Training Act (Northern Ireland) 1950 (general functions of the Department as to employment and training for employment), or
+ii)
+a body which conducts research or undertakes monitoring for the purpose of planning or improving such functions,
+in their capacity as a person affected or potentially affected by the exercise of those functions or the carer of such a person; or
+b)
+the carer of a person consulted under sub-paragraphs (a) or (ab).
+5)
+Subject to paragraphs (6) and (7), the Interpretation Act (Northern Ireland) 1954 shall apply to these Regulations as it applies to an Act of the Assembly.
+6)
+For the purposes of these Regulations and notwithstanding section 39(2) of the Interpretation Act (Northern Ireland) 1954, where a period of time is expressed to begin on, or to be reckoned from, a particular day, that day shall be included in the period.
+7)
+Without prejudice to any other method of service authorised under section 24 of the Interpretation Act (Northern Ireland) 1954, the requirement to send any document under these Regulations may be met by sending it by ordinary post.
+8)
+For the purposes of these Regulations, reference to a member of a couple who can share a bedroom is to a member of a couple where the other member of the couple is a member of a couple who cannot share a bedroom.
+1950 c. 29 (N.I.)
+S.I. 1995/755 (N.I. 2)
+S.I. 1996/1919 (N.I. 16)
+2001 c. 17 (N.I.)
+S.I. 1972/1265 (N.I. 14)
+1999 c. 33
+S.I. 1995/2705 (N.I. 15)
+S.I. 2003/431 (N.I. 9)
+2002 c. 21
+1988 c. 1
+Articles 107A and 107B were inserted by Article 3 of the Employment (Northern Ireland) Order 2002 (S.I. 2002/2836 (N.I.2))
+S.I. 1983/686; relevant amending Instruments are S.I. 1984/1675 and S.I. 2001/420
+S.R. 2006 No. 407
+S.R. 2001 No. 213
+Section 71 was amended by Article 64(1) of the Welfare Reform and Pensions (Northern Ireland) Order 1999 (S.I. 1999/3147 (N.I. 11))
+S.R. 1987 No. 461
+S.I. 2005/439
+S.I. 1991/194 (N.I. 1)
+S.I. 1994/429 (N.I. 2)
+S.I. 1992 /1725 (N.I. 15)
+The definition of “an income-based jobseeker’s allowance” was amended by paragraph 3(4)(a) of Schedule 7 to the Welfare Reform and Pensions (Northern Ireland) Order 1999
+S.R. 1987 No. 459
+S.R. 1996 No. 198
+The definition of “a joint-claim jobseeker’s allowance” was inserted by paragraph 3(4)(b) of Schedule 7 to the Welfare Reform and Pensions (Northern Ireland) Order 1999
+Part IX was substituted by Part I of Schedule 4 to the Employment Relations (Northern Ireland) Order 1999 (S.I. 1999/2790 (N.I. 9)) and amended by Article 14 of the Employment (Northern Ireland) Order 2002 (S.I. 2002/2836 (N.I. 2))
+2002 c. 14 (N.I.)
+1993 c. 39
+See Article 4(b) of S.R. 1999 No. 481 and section 1 of the Department for Employment and Learning Act (Northern Ireland) 2001 (c. 15 (N.I.))
+1945 c. 6 (N.I.); sections 2 and 3 were amended by section 1 of the Disabled Persons (Employment) Act (Northern Ireland) 1960 (c. 4 (N.I.)) and Schedule 18 to the Education and Libraries (Northern Ireland) Order 1986 (S.I. 1986/594 (N.I. 3))
+S.I. 2002/2005
+Section 6 was amended by Schedule 6 to the Tax Credits Act 2002 and paragraph 33 of Schedule 2 to the State Pension Credit Act (Northern Ireland) 2002 and section 8 was amended by paragraph 34 of that Schedule
+1954 c. 33 (N.I.)
+Reg. 2 in operation at 20.11.2006, see reg. 1(1)
+Words in reg. 2(1) inserted (20.12.2006) by The Housing Benefit (Electronic Communications) Order (Northern Ireland) 2006 (S.R. 2006/463), arts. 1, 2(2)(a)
+Words in reg. 2(1) inserted (20.12.2006) by The Housing Benefit (Electronic Communications) Order (Northern Ireland) 2006 (S.R. 2006/463), arts. 1, 2(2)(b)
+Reg. 2(1) applied (with modifications) (1.4.2007) by The Rate Relief (General) Regulations (Northern Ireland) 2007 (S.R. 2007/204), regs. 1(1), 2(1)
+Reg. 2(2)-(7) applied (with modifications) (1.4.2007) by The Rate Relief (General) Regulations (Northern Ireland) 2007 (S.R. 2007/204), regs. 1(1), 2(4)
+Words in reg. 2(1) inserted (2.4.2007) by The Social Security and Child Support (Miscellaneous Amendments) Regulations (Northern Ireland) 2007 (S.R. 2007/196), regs. 1(1), 7(2)
+Words in reg. 2(1) substituted (16.7.2007) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2007 (S.R. 2007/306), regs. 1(1), 5(2)(a)(i)
+Words in reg. 2(1) omitted (16.7.2007) by virtue of The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2007 (S.R. 2007/306), regs. 1(1), 5(2)(a)(ii)
+Words in reg. 2(1) substituted (16.7.2007) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2007 (S.R. 2007/306), regs. 1(1), 5(2)(b)
+Words in reg. 2(1) omitted (16.7.2007) by virtue of The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2007 (S.R. 2007/306), regs. 1(1), 5(2)(c)
+Words in reg. 2(1) inserted (1.10.2007) by The Independent Living Fund (2006) Order (Northern Ireland) 2007 (S.R. 2007/382), arts. 1(1), 7(2)(b)
+Words in reg. 2(1) omitted (1.10.2007) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(2)(a)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(b)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(d)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(e)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(f)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(g)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(h)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(4) of the amending Rule) by The Housing Benefit (Local Housing Allowance) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/101), regs. 1(1), 2(2)(i)
+Words in reg. 2(1) omitted (14.4.2008) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2008 (S.R. 2008/112), regs. 1(1), 6(2)
+Words in reg. 2(1) substituted (6.10.2008) by The Housing Benefit (Extended Payments) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/285), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) substituted (6.10.2008) by The Housing Benefit (Extended Payments) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/285), regs. 1(1), 2(2)(b)
+Words in reg. 2(1) omitted (6.10.2008) by virtue of The Housing Benefit (Extended Payments) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/285), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) inserted (6.10.2008) by The Housing Benefit (Extended Payments) (Amendment) Regulations (Northern Ireland) 2008 (S.R. 2008/285), regs. 1(1), 2(2)(d)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(i)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(ii)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(iv)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(v)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(vi)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(vii)
+Words in reg. 2(1) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(viii)
+Words in reg. 2(1) added (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(ix)
+Words in reg. 2(1) added (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(a)(x)
+Reg. 2(3A) inserted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(2)(b)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2008 (S.R. 2008/428), regs. 1(1), 6(2)(a)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2008 (S.R. 2008/428), regs. 1(1), 6(2)(b)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2008 (S.R. 2008/428), regs. 1(1), 6(2)(c)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2008 (S.R. 2008/428), regs. 1(1), 6(2)(d)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2008 (S.R. 2008/428), regs. 1(1), 6(2)(e)
+Words in reg. 2(1) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments No. 7) Regulations (Northern Ireland) 2008 (S.R. 2008/498), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments No. 7) Regulations (Northern Ireland) 2008 (S.R. 2008/498), regs. 1(1), 5(2)(b)
+Words in reg. 2(1) inserted (1.4.2009 for specified purposes, 6.4.2009 in so far as not already in operation) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(4), 6(2)(b)
+Words in reg. 2(1) inserted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(1), 6(2)(a)
+Words in reg. 2(1) omitted (6.4.2009) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(1), 6(2)(c)
+Words in reg. 2(1) inserted (2.11.2009) by The Social Security (Miscellaneous Amendments No. 4) Regulations (Northern Ireland) 2009 (S.R. 2009/338), regs. 1(3), 6(2)(a)
+Words in reg. 2(1) inserted (21.12.2009) by The Housing Benefit (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/382), regs. 1(1), 2(2)
+Words in reg. 2(1) inserted (1.4.2010 for specified purposes, 5.4.2010 in so far as not already in operation) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2010 (S.R. 2010/69), regs. 1(3)(a), 8(2)(a)
+Words in reg. 2(1) inserted (1.4.2010 for specified purposes, 5.4.2010 in so far as not already in operation) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2010 (S.R. 2010/69), regs. 1(3)(a), 8(2)(b)
+Words in reg. 2(1) inserted (1.4.2010 for specified purposes, 5.4.2010 in so far as not already in operation) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2010 (S.R. 2010/69), regs. 1(3)(a), 8(3)(a)
+Words in reg. 2(1) inserted (1.10.2010) by The Employment and Support Allowance (Transitional Provisions and Housing Benefit) (Existing Awards) Regulations (Northern Ireland) 2010 (S.R. 2010/312), reg. 1, Sch. 4 para. 1(2)(a)
+Words in reg. 2(1) inserted (1.10.2010) by The Employment and Support Allowance (Transitional Provisions and Housing Benefit) (Existing Awards) Regulations (Northern Ireland) 2010 (S.R. 2010/312), reg. 1, Sch. 4 para. 1(2)(b)
+Words in reg. 2(1) inserted (1.4.2011) by The Housing Benefit (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/51), regs. 1(2), 2(2)(a)
+Word in reg. 2(1) omitted (1.4.2011) by virtue of The Housing Benefit (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/51), regs. 1(2), 2(2)(b)(i)
+Words in reg. 2(1) added (1.4.2011) by The Housing Benefit (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/51), regs. 1(2), 2(2)(b)(ii)
+Word in reg. 2(3)(d) inserted (1.9.2011) by The Social Security (Loss of Benefit) (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/291), regs. 1, 9(2)
+Words in reg. 2(1) inserted (31.10.2011) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/357), regs. 1(1), 19(2)(a)
+Words in reg. 2(1) inserted (31.10.2011) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/357), regs. 1(1), 19(2)(b)
+Words in reg. 2(1) substituted (1.1.2012) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/293), regs. 1(1), 2(2)(a)(i)
+Word in reg. 2(1) omitted (1.1.2012) by virtue of The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/293), regs. 1(1), 2(2)(a)(ii)
+Words in reg. 2(1) added (1.1.2012) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/293), regs. 1(1), 2(2)(a)(iii)
+Reg. 2(1A)-(1C) inserted (1.1.2012) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2011 (S.R. 2011/293), regs. 1(1), 2(2)(b)
+Words in reg. 2(3)(a) added (6.3.2012) by The Jobseeker’s Allowance (Sanctions for Failure to Attend) Regulations (Northern Ireland) 2012 (S.R. 2012/44), regs. 1(1), 3(4)(a)
+Words in reg. 2(3)(b) added (6.3.2012) by The Jobseeker’s Allowance (Sanctions for Failure to Attend) Regulations (Northern Ireland) 2012 (S.R. 2012/44), regs. 1(1), 3(4)(b)
+Words in reg. 2(1) substituted (1.4.2012 for specified purposes, 2.4.2012 in so far as not already in operation) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2012 (S.R. 2012/121), regs. 1(2), 6(2)
+Words in reg. 2(1) inserted (24.12.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) (Northern Ireland) Order 2013 (S.I. 2013/3021), arts. 1, 26(2)(a)
+Words in reg. 2(1) inserted (24.12.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) (Northern Ireland) Order 2013 (S.I. 2013/3021), arts. 1, 26(2)(c)(i)
+Words in reg. 2(1) omitted (28.4.2014) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2014 (S.R. 2014/105), regs. 1(1), 6(2)(a)
+Reg. 2(4A) inserted (28.4.2014) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2014 (S.R. 2014/105), regs. 1(1), 6(2)(b)
+Words in reg. 2(3)(a) added (2.6.2014) by The Jobseeker's Allowance (Schemes for Assisting Persons to Obtain Employment) Regulations (Northern Ireland) 2014 (S.R. 2014/150), regs. 1, 17(4)(a)
+Words in reg. 2(3)(b) added (2.6.2014) by The Jobseeker's Allowance (Schemes for Assisting Persons to Obtain Employment) Regulations (Northern Ireland) 2014 (S.R. 2014/150), regs. 1, 17(4)(b)
+Reg. 2(4A)(ab) inserted (23.2.2015) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2015 (S.R. 2015/34), regs. 1(1), 2(2)(a)
+Words in reg. 2(4A)(b) substituted (23.2.2015) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2015 (S.R. 2015/34), regs. 1(1), 2(2)(b)
+Words in reg. 2 inserted (15.3.2015) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(2), 15(2)(c)
+Word in reg. 2 omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(3), 15(2)(a) (with art. 25)
+Words in reg. 2 omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(3), 15(2)(b) (with art. 25)
+Words in reg. 2(1) inserted (6.4.2016) by The Social Security (Scottish Rate of Income Tax etc.) (Amendment) Regulations (Northern Ireland) 2016 (S.R. 2016/147), regs. 1(1), 4(2)
+Words in reg. 2(1) inserted (31.5.2016) by The Benefit Cap (Housing Benefit) Regulations (Northern Ireland) 2016 (S.R. 2016/55), regs. 1, 3(2)(a)
+Words in reg. 2(1) inserted (31.5.2016) by The Benefit Cap (Housing Benefit) Regulations (Northern Ireland) 2016 (S.R. 2016/55), regs. 1, 3(2)(b)
+Words in reg. 2(1) inserted (20.6.2016) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/228), regs. 1, 30(2)(a)
+Words in reg. 2(1) substituted (20.6.2016) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/228), regs. 1, 30(2)(b)
+Word in reg. 2(1) omitted (20.6.2016) by virtue of The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/228), regs. 1, 30(2)(c)(i)
+Words in reg. 2(1) inserted (20.6.2016) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/228), regs. 1, 30(2)(c)(ii)
+Words in reg. 2(1) inserted (20.6.2016) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/228), regs. 1, 30(2)(d)
+Words in reg. 2(1) omitted (16.1.2017) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2016 (S.R. 2016/432), regs. 1(1), 3
+Words in reg. 2(1) inserted (20.2.2017) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 3(2)(a) (as amended by S.R. 2016/432, reg. 7)
+Words in reg. 2(1) inserted (20.2.2017) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 3(2)(b) (as amended by S.R. 2016/432, reg. 7)
+Words in reg. 2(1) inserted (20.2.2017) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 3(2)(c) (as amended by S.R. 2016/432, reg. 7)
+Word in reg. 2(1) omitted (20.2.2017) by virtue of The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 3(2)(d)(i) (as amended by S.R. 2016/432, reg. 7)
+Words in reg. 2(1) added (20.2.2017) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 3(2)(d)(ii) (as amended by S.R. 2016/432, reg. 7)
+Words in reg. 2(1) inserted (20.2.2017) by The Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (S.R. 2016/326), regs. 1(3), 5(2) (as amended by S.R. 2016/432, reg. 7)
+Words in reg. 2(1) inserted (3.4.2017) by The Employment and Support Allowance (Consequential Amendments and Transitional and Savings Provisions) Regulations (Northern Ireland) 2017 (S.R. 2017/51), reg. 1, Sch. 1 para. 6(2) (with Sch. 2)
+Words in reg. 2(1) inserted (20.4.2017) by The Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations (Northern Ireland) 2017 (S.R. 2017/70), regs. 1(2), 2(2)(a)
+Reg. 2(8) inserted (20.4.2017) by The Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations (Northern Ireland) 2017 (S.R. 2017/70), regs. 1(2), 2(2)(c)
+Words in reg. 2(1) inserted (31.7.2017) by The Employment and Support Allowance (Miscellaneous Amendments and Transitional and Savings Provision) Regulations (Northern Ireland) 2017 (S.R. 2017/148), regs. 1, 4(2)(a) (with reg. 9)
+Word in reg. 2(1) substituted (31.7.2017) by The Employment and Support Allowance (Miscellaneous Amendments and Transitional and Savings Provision) Regulations (Northern Ireland) 2017 (S.R. 2017/148), regs. 1, 4(2)(b) (with reg. 9)
+Words in reg. 2(1) inserted (27.9.2017) by The Social Security (Emergency Funds) (Amendment) Regulations (Northern Ireland) 2017 (S.R. 2017/205), regs. 1, 6(2)(a)
+Words in reg. 2(1) inserted (27.9.2017) by The Social Security (Emergency Funds) (Amendment) Regulations (Northern Ireland) 2017 (S.R. 2017/205), regs. 1, 6(2)(b)
+Words in reg. 2(1) inserted (27.9.2017) by The Social Security (Emergency Funds) (Amendment) Regulations (Northern Ireland) 2017 (S.R. 2017/205), regs. 1, 6(2)(c)
+Words in reg. 2(1) substituted (coming into operation in accordance with reg. 1(1) of the amending Rule) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations (Northern Ireland) 2016 (S.R. 2016/236), regs. 1(1), 34(2)(a)
+Words in reg. 2(1) inserted (coming into operation in accordance with reg. 1(1) of the amending Rule) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations (Northern Ireland) 2016 (S.R. 2016/236), regs. 1(1), 34(2)(b)
+Words in reg. 2(1) inserted (30.10.2017) by The Social Security (Infected Blood and Thalidomide) Regulations (Northern Ireland) 2017 (S.R. 2017/219), regs. 1(1), 6(2)(a)
+Words in reg. 2(1) inserted (30.10.2017) by The Social Security (Infected Blood and Thalidomide) Regulations (Northern Ireland) 2017 (S.R. 2017/219), regs. 1(1), 6(2)(b)
+Words in reg. 2(1) inserted (30.10.2017) by The Social Security (Infected Blood and Thalidomide) Regulations (Northern Ireland) 2017 (S.R. 2017/219), regs. 1(1), 6(2)(c)
+Words in reg. 2(1) inserted (30.10.2017) by The Social Security (Infected Blood and Thalidomide) Regulations (Northern Ireland) 2017 (S.R. 2017/219), regs. 1(1), 6(2)(d)
+Reg. 2(3B) inserted (8.5.2018) by The Universal Credit (Persons Required to Provide Information, Miscellaneous Amendments and Saving and Transitional Provision) Regulations (Northern Ireland) 2018 (S.R. 2018/92), regs. 1(2), 4(2)
+Words in reg. 2(1) substituted (13.1.2020) by The Marriage (Same-sex Couples) and Civil Partnership (Opposite-sex Couples) (Northern Ireland) Regulations 2019 (S.I. 2019/1514), regs. 1(2), 108 (with regs. 6-9)
+Words in reg. 2(1) inserted (15.7.2020) by The Social Security (Income and Capital) (Miscellaneous Amendments) Regulations (Northern Ireland) 2020 (S.R. 2020/108), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) inserted (15.7.2020) by The Social Security (Income and Capital) (Miscellaneous Amendments) Regulations (Northern Ireland) 2020 (S.R. 2020/108), regs. 1(1), 5(2)(b)(i)
+Words in reg. 2(1) inserted (15.7.2020) by The Social Security (Income and Capital) (Miscellaneous Amendments) Regulations (Northern Ireland) 2020 (S.R. 2020/108), regs. 1(1), 5(2)(b)(ii)
+Words in reg. 2(1) substituted (31.5.2021) by The Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (S.R. 2021/118), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) substituted (31.5.2021) by The Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (S.R. 2021/118), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) substituted (31.5.2021) by The Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (S.R. 2021/118), regs. 1(1), 2(2)(b)
+Words in reg. 2(1) inserted (31.5.2021) by The Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (S.R. 2021/118), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) inserted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(a)
+Words in reg. 2(1) substituted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(b)
+Words in reg. 2(1) inserted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(c)
+Words in reg. 2(1) inserted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(d)
+Word in reg. 2(1) substituted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(e)(i)
+Words in reg. 2(1) inserted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 6 para. 2(e)(ii)
+Words in reg. 2(1) inserted (5.1.2022) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2021 (S.R. 2021/345), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) inserted (5.1.2022) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2021 (S.R. 2021/345), regs. 1(1), 5(2)(b)
+Words in reg. 2(1) inserted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(a)
+Word in reg. 2(1) omitted (21.3.2022) by virtue of The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(b)(i)
+Words in reg. 2(1) inserted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(b)(ii)
+Word in reg. 2(1) omitted (21.3.2022) by virtue of The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(c)(i)
+Words in reg. 2(1) inserted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(c)(ii)
+Words in reg. 2(1) substituted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 24(2)(c)(iii)
+Words in reg. 2(1) inserted (4.5.2022) by The Income-Related Benefits (Local Welfare Provision Disregard) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/172), regs. 1(1), 5(2)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(b)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(d)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(e)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(f)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(g)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(h)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(i)
+Words in reg. 2(1) inserted (1.10.2022) by The Housing Benefit and Universal Credit (Victims of Domestic Abuse and Victims of Modern Slavery) (Amendment) Regulations (Northern Ireland) 2022 (S.R. 2022/211), regs. 1(1), 2(2)(j)
+Words in reg. 2(1) substituted (9.7.2023) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/97), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) inserted (9.7.2023) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/97), regs. 1(1), 5(2)(b)
+Words in reg. 2(1) substituted (9.7.2023) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/97), regs. 1(1), 5(2)(c)
+Words in reg. 2(1) inserted (29.9.2023) by The Parental Bereavement Leave and Pay (Consequential Amendments to Subordinate Legislation) (No. 2) Regulations (Northern Ireland) 2023 (S.R. 2023/157), regs. 1(1), 11(2), 34
+Words in reg. 2(1) inserted (28.10.2023) by The Social Security (Habitual Residence and Past Presence, and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/184), regs. 1(1), 6(2)(a)
+Words in reg. 2(1) inserted (28.10.2023) by The Social Security (Habitual Residence and Past Presence, and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/184), regs. 1(1), 6(2)(b)
+Words in reg. 2(1) inserted (19.11.2023) by virtue of The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 (Consequential Amendments) Order 2023 (S.I. 2023/1218), arts. 1(2), 42(2)
+Words in reg. 2(1) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 27(2)(a)
+Words in reg. 2(1) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 27(2)(b)
+Words in reg. 2(1) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 27(2)(c)(i)
+Word in reg. 2(1) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 27(2)(c)(ii)
+Words in reg. 2(1) omitted (27.1.2025) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2025 (S.R. 2025/3), regs. 1(2), 3(2)(a)
+Words in reg. 2(1) omitted (27.1.2025) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2025 (S.R. 2025/3), regs. 1(2), 3(2)(b)
+Words in reg. 2(1) inserted (28.2.2025) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2025 (S.R. 2025/24), regs. 1(1), 6(2)(a)
+Words in reg. 2(1) substituted (28.2.2025) by The Social Security (Income and Capital Disregards) (Amendment) Regulations (Northern Ireland) 2025 (S.R. 2025/24), regs. 1(1), 6(2)(b)
+Words in reg. 2(1) inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 27(2)(a)
+Words in reg. 2(1) inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 27(2)(b)(i)
+Words in reg. 2(1) inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 27(2)(b)(ii)
+Words in reg. 2(1) inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 27(2)(c)
+Words in reg. 2(1) inserted (22.7.2025) by The Social Security (Income and Capital Disregards) (Amendment No. 2) Regulations (Northern Ireland) 2025 (S.R. 2025/122), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) substituted (22.7.2025) by The Social Security (Income and Capital Disregards) (Amendment No. 2) Regulations (Northern Ireland) 2025 (S.R. 2025/122), regs. 1(1), 5(2)(b)
+Words in reg. 2(1) substituted (15.3.2026) by The Social Security (Scotland) Act 2018 (Carer’s Assistance) (Consequential Modifications) Order 2026 (S.I. 2026/246), arts. 1(2), 46(2)

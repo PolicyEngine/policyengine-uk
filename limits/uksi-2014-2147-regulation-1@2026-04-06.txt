@@ -1,0 +1,97 @@
+https://www.legislation.gov.uk/uksi/2014/2147/regulation/1/2026-04-06
+Citation, commencement and interpretation
+1)
+(1)
+These Regulations may be cited as the Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014 and come into force on 8th September 2014.
+(2)
+In these Regulations—
+“the 2006 Act” means the Childcare Act 2006;
+“Chief Inspector” means His Majesty’s Chief Inspector of Education, Children’s Services and Skills;
+“early years childminder” means a person registered as—
+an early years childminder with domestic premises under section 37(1) or 37A(1) of the 2006 Act;
+an early years childminder without domestic premises under section 37(2A) or 37A(1A) of the 2006 Act;
+an early years provider other than a childminder under section 37(2) or 37A(2) of the 2006 Act in respect of early years provision which would be early years childminding, at least some or all of which is on domestic premises, but for section 96(5) of the Act
+“early years childminder agency” has the meaning given by section 98(1) of the 2006 Act;
+...
+“early years provider” has the meaning given by section 96(3) of the 2006 Act;
+...
+“eligible child” means a young child—
+whose parent is entitled to any one or more of the following—
+...
+the guaranteed element of state pension credit under the State Pension Credit Act 2002;
+income-based jobseekers’ allowance under the Jobseekers Act 1995;
+income-related employment and support allowance under the Welfare Reform Act 2007;
+income support under the Social Security and Contributions Act 1992;
+support under Part VI of the Immigration and Asylum Act 1999;
+universal credit where that parent had, in the relevant assessment period, earned income not exceeding the applicable amount;
+...
+...
+...
+for whom an EHC plan is prepared under section 37 of the Children and Families Act 2014 (education, health and care plans)
+who is entitled to disability living allowance under section 71 of the Social Security Contributions and Benefits Act 1992;
+who is—
+currently looked after by a local authority in England within the meaning given by section 22(1) of the Children Act 1989; or
+currently looked after by a local authority in Wales within the meaning given by section 74(1) of the Social Services and Well-being (Wales) Act 2014; or
+who has previously been—
+looked after by a local authority in England within the meaning given by section 22(1) of the Children Act 1989; or
+looked after by a local authority in Wales within the meaning given by section 74(1) of the Social Services and Well-being (Wales) Act 2014,
+and is no longer so looked after as a result of the making of one of the following orders—
+an adoption order within the meaning given by section 46(1) of the Adoption and Children Act 2002;
+a special guardianship order within the meaning given by section 14A(1) of the Children Act 1989;
+a child arrangements order within the meaning given by section 8(1) of the Children Act 1989 which consists of, or includes, arrangements relating to when the child is to live with any person or with whom the child is to live or both of those things;
+“inspection report” means—
+in relation to an early years childminder agency, a report under section 51E of the 2006 Act,
+in relation to an early years provider, a report under—
+section 5 of the Education Act 2005,
+section 50 of the 2006 Act, or
+section 109 of the Education and Skills Act 2008;
+“term” means a term the dates of which have been set under section 32 of the Education Act 2002.
+“universal credit” means the benefit payable in accordance with Part 1 of the Welfare Reform Act 2012.
+3)
+For the purposes of paragraph (a)(vii) of the definition of an eligible child—
+a)
+“earned income” means income for the purposes of Chapter 2 of Part 6 of the Universal Credit Regulations 2013;
+b)
+the relevant assessment period and the applicable amount are those referred to in paragraphs (4) to (6) as applicable;
+c)
+where the parent is—
+i)
+a member of a couple who have jointly made a claim for, and are entitled to, universal credit; or
+ii)
+a member of a couple but has claimed, and is entitled to, universal credit as a single person,
+references to applicable amounts in paragraphs (4) to (6) as applicable are to be read as references to the combined income of the couple.
+4)
+Except where paragraphs (5) or (6) apply, where the parent had earned income which did not exceed £1,283.34 in the universal credit assessment period immediately preceding the date of the request for early years provision (period 1)—
+a)
+the relevant assessment period is period 1; and
+b)
+the applicable amount is £1,283.34.
+5)
+This paragraph applies where paragraph (4) does not because the applicable amount referred to in that paragraph is exceeded and there is a universal credit assessment period (period 2) immediately preceding period 1 referred to in that paragraph—
+a)
+the relevant assessment period is the sum of period 1 and period 2 (SAP); and
+b)
+the applicable amount is £2,566.67.
+6)
+This paragraph applies where paragraph (5) does not because the applicable amount referred to in that paragraph is exceeded and there is a universal credit assessment period (period 3) immediately preceding period 2 referred to in that paragraph—
+a)
+the relevant assessment period is the period made up of SAP and period 3; and
+b)
+the applicable amount is £3,850.
+The definition of “early years childminder agency” was inserted into section 98(1) by paragraph 82 of Schedule 4 to the Children and Families Act 2014.
+2014 c.6.
+1992 c.4. Section 71 was amended by section 67 of the Welfare Reform and Pensions Act 1999 (c.30).
+2002 c.32. Section 32 was amended by S.I. 2010/1158.
+Reg. 1 in force at 8.9.2014, see reg. 1(1)
+Words in reg. 1(2) substituted (1.4.2018) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/146), regs. 1, 2(a)(i)
+Words in reg. 1(2) substituted (1.4.2018) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/146), regs. 1, 2(a)(ii)
+Words in reg. 1(2) substituted (1.4.2018) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/146), regs. 1, 2(a)(iii)
+Words in reg. 1(2) inserted (1.4.2018) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/146), regs. 1, 2(b)
+Reg. 1(3)-(6) inserted (1.4.2018) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/146), regs. 1, 2(c)
+Sum in reg. 1(5)(b) substituted (12.4.2018) by The Early Years Foundation Stage (Exemption from Learning and Development Requirements) and Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018 (S.I. 2018/383), regs. 1(1), 6
+Words in reg. 1(2) substituted (1.11.2024) by The Levelling-up and Regeneration Act 2023 (Miscellaneous Amendment) Regulations 2024 (S.I. 2024/1019), regs. 1(1), 10(2)
+Words in reg. 1(2) inserted (20.12.2024) by The Local Authority (Duty to Secure Early Years Provision Free of Charge) and Childcare (Free of Charge for Working Parents) (England) (Amendment) Regulations 2024 (S.I. 2024/1228), regs. 1(b), 2(2)(a)
+Words in reg. 1(2) omitted (1.1.2026) by virtue of The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025 (S.I. 2025/1261), regs. 1(b), 3(2)(a)
+Words in reg. 1(2) omitted (1.1.2026) by virtue of The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025 (S.I. 2025/1261), regs. 1(b), 3(2)(b)(i)
+Words in reg. 1(2) omitted (1.1.2026) by virtue of The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025 (S.I. 2025/1261), regs. 1(b), 3(2)(b)(ii)
+Words in reg. 1(2) inserted (1.1.2026) by The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025 (S.I. 2025/1261), regs. 1(b), 3(2)(c)

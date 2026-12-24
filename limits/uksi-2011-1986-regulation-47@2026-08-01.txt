@@ -1,0 +1,241 @@
+https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
+PART 5
+GRANTS FOR LIVING AND OTHER COSTS
+CHAPTER 4
+GRANTS FOR DEPENDANTS
+Calculations
+(47)
+1)
+The amount of adult dependants’ grant payable in respect of an academic year beginning on or after 1st August 2019 is calculated in accordance with paragraphs (1A), (1AA), (1B), (1C) , (4) and (4A).
+1A)
+Subject to paragraph (1C), the amount of adult dependants’ grant payable , where the residual income of any adult dependants and the eligible student’s partner and the net income of any dependent child or children, taken together for the prior financial year, exceeds £8,746, is an amount equal to—
+A−(B+C)−D2
+Where—
+A is the basic amount mentioned in regulation 44(3);
+B is the residual income of any adult dependants and the eligible student’s partner for the prior financial year;
+C is the net income of any dependent child or children for the prior financial year; and
+D is £8,746.
+1AA)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of any dependent child or children, taken together for the prior financial year, does not exceed £8,746, the amount of adult dependant’s grant payable is the basic amount mentioned in paragraph (3) of regulation 44.
+1B)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of any dependent child or children , taken together for the prior financial year, exceeds £15,835.98, the amount of adult dependants’ grant payable is nil.
+1C)
+The basic amount of adult dependants’ grant mentioned in paragraph (3) of regulation 44 is payable instead of the amount payable under paragraph (1A) to an eligible student—
+a)
+who was in receipt of adult dependants’ grant and parents’ learning allowance in respect of an academic year of a course beginning on or after 1st August 2018 but before 1st August 2019;
+b)
+who is undertaking—
+i)
+a subsequent year of the same course in an academic year beginning on or after 1st August 2019 without their participation in that course having been withdrawn or suspended; or
+ii)
+a year of a course in an academic year beginning on or after 1st August 2019, without their participation in that course having been withdrawn or suspended, having transferred from the course mentioned in sub-paragraph (a);
+c)
+who qualifies for and who is entitled to receive parents’ learning allowance in respect of an academic year mentioned in sub-paragraph (b);
+d)
+in respect of whom the amount of adult dependants’ grant payable under paragraph (1A) after the application of any contribution calculated under Part 8 would, other than by virtue of an increase in the residual income of any adult dependants and the eligible student’s partner and the net income of any dependent child or children, be lower than the amount of adult dependants’ grant received in the academic year mentioned in sub-paragraph (a); and
+e)
+in respect of whom the residual income of any adult dependants and the eligible student’s partner and the net income of any dependent child or children is at least £8,746 but does not exceed £12,776.
+2)
+Subject to paragraph (5B), the amount of childcare grant payable in respect of an academic year beginning on or after 1st August 2019 is calculated in accordance with paragraph (2A), (2AA), (2C) and (5) where the eligible student has one dependent child only, and in accordance with paragraph (2B), (2BA), (2C) and (5) where the eligible student has two or more dependent children.
+2A)
+The amount of childcare grant payable , where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child, taken together for the prior financial year, exceeds £9,727, is an amount equal to—
+A−[(B+C)−D]×[EF]
+Where—
+A is the basic amount mentioned in paragraph (5)(a) of regulation 45 multiplied by 52;
+B is the residual income of any adult dependants and the eligible student’s partner for the prior financial year;
+C is the net income of the dependent child for the prior financial year;
+D is £9,727; ...
+E is the number of days in respect of which the eligible student applies and qualifies for childcare grant, up to a maximum of 365 days or, where the academic year includes 29th February, up to a maximum of 366 days; and
+F is 365 days or, where the academic year includes 29th February, 366 days.
+2AA)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child, taken together for the prior financial year, does not exceed £9,727, the amount of childcare grant payable is an amount equal to—
+A×[BC]
+Where—
+A is the basic amount mentioned in paragraph (5)(a) of regulation 45 multiplied by 52; ...
+B is the number of days in respect of which the eligible student applies and qualifies for childcare grant, up to a maximum of 365 days or, where the academic year includes 29th February, up to a maximum of 366 days; and
+C is 365 days or, where the academic year includes 29th February, 366 days.
+2B)
+The amount of childcare grant payable , where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent children, taken together for the prior financial year, exceeds £11,118, is an amount equal to—
+A−[(B+C)−D]×[EF]
+Where—
+A is the basic amount mentioned in paragraph (5)(b) of regulation 45 multiplied by 52;
+B is the residual income of any adult dependants and the eligible student’s partner for the prior financial year;
+C is the net income of the dependent children for the prior financial year;
+D is £11,118; ...
+E is the number of days in respect of which the eligible student applies and qualifies for childcare grant, up to a maximum of 365 days or, where the academic year includes 29th February, up to a maximum of 366 days; and
+F is 365 days or, where the academic year includes 29th February, 366 days.
+2BA)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent children, taken together for the prior financial year, does not exceed £11,118, the amount of childcare grant payable is an amount equal to—
+A×[BC]
+Where—
+A is the basic amount mentioned in paragraph (5)(b) of regulation 45 multiplied by 52; ...
+B is the number of days in respect of which the eligible student applies and qualifies for childcare grant, up to a maximum of 365 days or, where the academic year includes 29th February, up to a maximum of 366 days; and
+C is 365 days or, where the academic year includes 29th February, 366 days.
+2C)
+Where—
+i)
+the eligible student has one dependent child only and the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child exceeds £20,107.23 the amount of childcare grant payable is nil;
+ii)
+the eligible student has two or more dependent children and the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent children exceeds £28,914.47 the amount of childcare grant payable is nil.
+3)
+The amount of parents’ learning allowance payable in respect of an academic year beginning on or after 1st August 2019 is calculated in accordance with paragraphs (3A), (3AA), (3B) and (3C).
+3A)
+Subject to paragraph (3C), the amount of parents’ learning allowance payable , where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child or children, taken together for the prior financial year, exceeds £14,910, is an amount equal to—
+A−(B+C)−D2
+Where—
+A is the basic amount mentioned in paragraph (2) of regulation 46;
+B is the residual income of any adult dependants and the eligible student’s partner for the prior financial year;
+C is the net income of the dependent child or children for the prior financial year; and
+D is £14,910.
+3AA)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child or children, taken together for the prior financial year, does not exceed £14,910, the amount of parents’ learning allowance payable is the basic amount mentioned in paragraph (2) of regulation 46.
+3B)
+Where the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child or children , taken together for the prior financial year, exceeds £18,957.98, the amount of parents’ learning allowance payable is nil.
+3C)
+The basic amount of parents’ learning allowance mentioned in paragraph (2) of regulation 46 is payable instead of the amount payable under paragraph (3A) to an eligible student—
+a)
+who was in receipt of parents’ learning allowance in respect of an academic year of a course beginning on or after 1st August 2018 but before 1st August 2019;
+b)
+who is undertaking—
+i)
+a subsequent year of the same course in an academic year beginning on or after 1st August 2019 without their participation in that course having been withdrawn or suspended; or
+ii)
+a year of a course in an academic year beginning on or after 1st August 2019, without their participation in that course having been withdrawn or suspended, having transferred from the course mentioned in sub-paragraph (a);
+c)
+in respect of whom the total amount of parents’ learning allowance payable under paragraph (3A) after the application of any contribution calculated under Part 8 would, other than by virtue of an increase in the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child or children, be lower than the amount of parents’ learning allowance received under sub-paragraph (a); and
+i)
+who qualifies for and is entitled to receive adult dependants’ grant and childcare grant under this Part, who has one dependent child only, and in respect of whom the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child is at least £14,910 but does not exceed £23,154;
+ii)
+who qualifies for and is entitled to receive adult dependants’ grant and childcare grant under this Part, who has two or more dependent children, and in respect of whom the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent children is at least £14,910 but does not exceed £30,609;
+iii)
+who qualifies for and is entitled to receive childcare grant under this Part, who does not qualify for or is not entitled to receive adult dependants’ grant under this Part, who has one dependent child only, and in respect of whom the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent child is at least £14,910 but does not exceed £20,147; or
+iv)
+who qualifies for and is entitled to receive childcare grant under this Part, who does not qualify for or who is not entitled to receive adult dependants’ grant under this Part, who has two or more dependent children, and in respect of whom the residual income of any adult dependants and the eligible student’s partner and the net income of the dependent children is at least £14,910 but does not exceed £27,062.
+(4)
+The amount of adult dependants' grant calculated under paragraph (1A), (1AA), (1B) and (1C) in respect of an adult dependant is reduced by one half where—
+(a)
+the eligible student's partner—
+(i)
+is an eligible student; or
+(ii)
+holds a statutory award; and
+(b)
+account is taken of that partner's dependants in calculating the amount of support for which that partner qualifies or the payment to which that partner is entitled under the statutory award.
+4A)
+Where an adult dependant is not ordinarily resident in the United Kingdom for the whole of the relevant year, the amount of adult dependants’ grant payable in respect of that adult dependant is an amount equal to—
+A×BC
+Where—
+A is the amount of adult dependants’ grant calculated under paragraph (1A), (1AA), (1B), (1C) or (4) (as the case may be);
+B is the number of calendar days that the adult dependant is ordinarily resident in the United Kingdom during the relevant year;
+C is the total number of calendar days in the relevant year.
+(5)
+The amount of childcare grant calculated under paragraph (2A), (2AA) and (2C), or (2B), (2BA) and (2C) is reduced by one half where—
+(a)
+the eligible student's partner—
+(i)
+is an eligible student; or
+(ii)
+holds a statutory award; and
+(b)
+account is taken of that partner's dependants in calculating the amount of support for which that partner qualifies or the payment to which that partner is entitled under the statutory award.
+5A)
+An eligible student may request an amount of childcare grant to be payable which—
+a)
+where the eligible student has one dependent child only, is less than the amount calculated in accordance with paragraphs (2A), (2AA), (2C) and (5); or
+b)
+where the eligible student has two or more dependent children,is less than the amount calculated in accordance with (2B), (2BA), (2C) and (5).
+5B)
+Where an eligible student makes a request under paragraph (5A), the amount of childcare grant payable is the amount requested, provided that the Secretary of State considers the amount requested to be reasonable in the circumstances.
+(6)
+Where the amount of the parents' learning allowance calculated under paragraph (3A) is £0.01 or more but less than £50, the amount of parents' learning allowance payable is £50.
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(7B)
+Where the Secretary of State is satisfied that the net income of the eligible student’s dependent children in the financial year beginning immediately before the relevant year (“the current financial year”) is likely to be not more than 85 per cent of the sterling value of their net income in the prior financial year the Secretary of State may, for the purpose of enabling the eligible student to attend the course without hardship, ascertain the dependent children’s net income for the current financial year.
+(7C)
+In the event that paragraph (7B) or this paragraph is applied in the previous academic year of the current course and the Secretary of State is satisfied that the net income of the eligible student’s dependent children in the financial year beginning immediately before the relevant year (“the current financial year”) is likely to be not more than 85 per cent of the sterling value of their net income in the previous financial year the Secretary of State may, for the purpose of enabling the eligible student to attend the course without hardship, ascertain the dependent children’s net income for the current financial year.
+(7D)
+In an academic year immediately following one in which the Secretary of State has ascertained the eligible student’s dependent children’s net income for the current financial year under paragraph (7B) and, where applicable, under sub-paragraph (7C) the Secretary of State must ascertain the dependent children’s net income in the preceding financial year.
+(8)
+Paragraphs (9) to (12) apply where, in the course of the academic year, any of the following occurs—
+(a)
+there is a change in the number of the eligible student's dependants;
+(b)
+a person becomes or ceases to be a dependant of the eligible student;
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(d)
+a student becomes eligible for support as a result of —
+i)
+a course designation event, or
+ii)
+an in-year qualifying event (other than a settled status event).
+(9)
+For the purposes of determining ... whether adult dependants' grant or parents' learning allowance is payable, the Secretary of State must determine the following in relation to each relevant quarter by reference to the student's circumstances in the relevant quarter—
+(a)
+how many dependants the eligible student is to be treated as having;
+(b)
+who those dependants are;
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(10)
+The amount of grant for dependants for the academic year is the aggregate of the amounts of adult dependants' grant and parents' learning allowance calculated in respect of each relevant quarter under paragraph (11) and the amount of any childcare grant for the academic year.
+(11)
+The amount of adult dependants' grant and parents' learning allowance in respect of a relevant quarter is one third of what that grant or allowance would be for the academic year if the student's circumstances in the relevant quarter ... applied for the duration of the academic year.
+(12)
+In this regulation, a “relevant quarter” means—
+(a)
+in the case of a person referred to in paragraph (8)(d), a quarter which begins after the relevant event occurs other than a quarter during which, in the opinion of the Secretary of State, the longest of any vacation occurs;
+(b)
+otherwise, a quarter other than the one quarter during which, in the opinion of the Secretary of State, the longest of any vacation occurs.
+(13)
+A deduction may be made in accordance with Part 8 from the amount payable in respect of a particular element of the grant for dependants calculated under this Part.
+Reg. 47(1)-(3C) substituted for reg. 47(1)-(3) (with application in accordance with reg. 1(2)(5) of the amending S.I.) by The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(2)
+Words in reg. 47(4) substituted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(3)
+Reg. 47(7) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(6)
+Reg. 47(8)(c) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(7)
+Words in reg. 47(9) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(8)(i)
+Reg. 47(9)(c) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(8)(ii)
+Words in reg. 47(11) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(9)
+Reg. 47(7A) omitted (with application in accordance with reg. 1(2)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019 (S.I. 2019/142), regs. 1(1), 15(6)
+Word in reg. 47(1) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(a)
+Words in reg. 47(1A) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(b)
+Reg. 47(1AA) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(c)
+Words in reg. 47(1B) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(d)
+Word in reg. 47(2) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(e)(i)
+Word in reg. 47(2) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(e)(ii)
+Words in reg. 47(2A) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(f)
+Reg. 47(2AA) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(g)
+Words in reg. 47(2B) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(h)
+Reg. 47(2BA) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(i)
+Word in reg. 47(3) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(j)
+Words in reg. 47(3A) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(k)
+Reg. 47(3AA) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(l)
+Words in reg. 47(3B) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(m)
+Word in reg. 47(4) inserted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(n)
+Words in reg. 47(5) substituted (1.7.2019) by The Further Education Loans and the Education (Student Support) (Amendment) Regulations 2019 (S.I. 2019/983), regs. 1, 3(2)(o)
+Words in reg. 47(2) inserted (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(a)
+Word in reg. 47(2A)(iv) omitted (13.2.2020) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(b)(ii)
+Reg. 47(2A)(v)(vi) substituted for reg. 47(2A)(v) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(b)(iii)
+Word in reg. 47(2AA)(i) omitted (13.2.2020) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(c)(ii)
+Reg. 47(2AA)(ii)(iii) substituted for reg. 47(2AA)(ii) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(c)(iii)
+Word in reg. 47(2B)(iv) omitted (13.2.2020) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(d)(ii)
+Reg. 47(2B)(v)(vi) substituted for reg. 47(2B)(v) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(d)(iii)
+Words in reg. 47(2BA)(i) inserted (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(e)(ii)
+Word in reg. 47(2BA)(i) omitted (13.2.2020) by virtue of The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(e)(iii)
+Reg. 47(2BA)(ii)(iii) substituted for reg. 47(2BA)(ii) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(e)(iv)
+Reg. 47(5A)(5B) inserted (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(f)
+Word in reg. 47(6) substituted (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(g)
+“E/F” substituted for “E/52” in formula in reg. 47(2A) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(b)(i)
+“B/C” substituted for “B/52” in formula in reg. 47(2AA) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(c)(i)
+“E/F” substituted for “E/52” in formula in reg. 47(2B) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(d)(i)
+“B/C” substituted for “B/52” in formula in reg. 47(2BA) (13.2.2020) by The Education (Student Fees, Awards and Support etc.) (Amendment) (No. 2) Regulations 2020 (S.I. 2020/48), regs. 1(1), 6(2)(e)(i)
+Words in reg. 47(8)(d) substituted (with application in accordance with reg. 2(4)(5)(a) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2023 (S.I. 2023/74), regs. 1, 20
+Sum in reg. 47(1B) substituted (6.3.2025) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2025 (S.I. 2025/162), reg. 1(b), Sch. 2 (with reg. 2(2)(c)(4))
+Sum in reg. 47(3B) substituted (6.3.2025) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2025 (S.I. 2025/162), reg. 1(b), Sch. 2 (with reg. 2(2)(c)(4))
+Sum in reg. 47(2C)(i) substituted (6.3.2025) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2025 (S.I. 2025/162), reg. 1(b), Sch. 2 (with reg. 2(2)(c)(4))
+Sum in reg. 47(2C)(ii) substituted (6.3.2025) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2025 (S.I. 2025/162), reg. 1(b), Sch. 2 (with reg. 2(2)(c)(4))
+Reg. 47(4A) inserted (with application in accordance with reg. 2(3)(a)(5) of the amending S.I.) by The Education (Student Fees, Awards, Support and Loan Repayments) (Amendment) Regulations 2026 (S.I. 2026/130), regs. 1(2), 2(3)(a)(5), 4(2)(b)
+Words in reg. 47(1) substituted (with application in accordance with reg. 2(3)(a)(5) of the amending S.I.) by The Education (Student Fees, Awards, Support and Loan Repayments) (Amendment) Regulations 2026 (S.I. 2026/130), regs. 1(2), 2(3)(a)(5), 4(2)(a)

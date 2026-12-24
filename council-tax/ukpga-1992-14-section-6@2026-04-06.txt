@@ -1,0 +1,84 @@
+https://www.legislation.gov.uk/ukpga/1992/14/section/6/2026-04-06
+Part I
+Council Tax: England and Wales
+Chapter I
+Main provisions
+Liability to tax
+Persons liable to pay council tax.
+(6)
+(1)
+The person who is liable to pay council tax in respect of any chargeable dwelling and any day is the person who falls within the first paragraph of subsection (2) below to apply, taking paragraph (a) of that subsection first, paragraph (b) next, and so on.
+(2)
+A person falls within this subsection in relation to any chargeable dwelling and any day if, on that day—
+(a)
+he is a resident of the dwelling and has a freehold interest in the whole or any part of it;
+(b)
+he is such a resident and has a leasehold interest in the whole or any part of the dwelling which is not inferior to another such interest held by another such resident;
+(c)
+he is both such a resident and a statutory , secure or introductory tenantof the whole or any part of the dwelling;
+ca)
+in the case of a dwelling in Wales, the person is both such a resident and has a tenancy of the whole or any part of the dwelling which is a secure contract or an introductory standard contract;
+(d)
+he is such a resident and has a contractual licence to occupy the whole or any part of the dwelling;
+(e)
+he is such a resident; or
+(f)
+he is the owner of the dwelling.
+(3)
+Where, in relation to any chargeable dwelling and any day, two or more persons fall within the first paragraph of subsection (2) above to apply, they shall each be jointly and severally liable to pay the council tax in respect of the dwelling and that day.
+(4)
+Subsection (3) above shall not apply as respects any day on which one or more of the persons there mentioned fall to be disregarded in accordance with subsection (4C) and one or more of them do not; and liability to pay the council tax in respect of the dwelling and that day shall be determined as follows—
+(a)
+if only one of those persons does not fall to be so disregarded, he shall be solely liable;
+(b)
+if two or more of those persons do not fall to be so disregarded, they shall each be jointly and severally liable.
+4A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4C)
+For the purposes of subsection (4), a person mentioned in subsection (3) falls to be disregarded if—
+a)
+in relation to a chargeable dwelling in England, the person falls to be disregarded for the purposes of discount by virtue of paragraph 2 (severely mentally impaired) or 4 (students etc.) of Schedule 1 to this Act;
+b)
+in relation to a chargeable dwelling in Wales, the person—
+i)
+falls to be disregarded for the purposes of discount by virtue of regulations made under section 11E(5), and
+ii)
+is also prescribed by the Welsh Ministers in regulations made under this paragraph as falling to be disregarded for the purposes of subsection (4).
+4D)
+A statutory instrument containing regulations made under subsection (4C)(b)(ii) may not be made unless a draft of the instrument has been laid before, and approved by a resolution of, Senedd Cymru.
+(5)
+In this Part, unless the context otherwise requires—
+“owner”, in relation to any dwelling, means the person as regards whom the following conditions are fulfilled—
+(a)
+he has a material interest in the whole or any part of the dwelling; and
+(b)
+at least part of the dwelling or, as the case may be, of the part concerned is not subject to a material interest inferior to his interest;
+“resident”, in relation to any dwelling, means an individual who has attained the age of 18 years and has his sole or main residence in the dwelling.
+(6)
+In this section—
+“introductory standard contract” has the same meaning as in the Renting Homes (Wales) Act 2016 (anaw 1) (see section 16 of that Act);
+“introductory tenant" means a tenant under an introductory tenancy within the meaning of Chapter I of Part V of the Housing Act 1996;
+“material interest” means a freehold interest or a leasehold interest which was granted for a term of six months or more;
+“secure contract” has the same meaning as in the Renting Homes (Wales) Act 2016 (see section 8 of that Act);
+“secure tenant” means a tenant under a secure tenancy within the meaning of Part IV of the Housing Act 1985;
+“statutory tenant” means a statutory tenant within the meaning of the Rent Act 1977 or the Rent (Agriculture) Act 1976.
+Words in s. 6(2)(c) substituted (12.7.1997) by S.I. 1997/74, art. 2, Sch. para. 8(a)
+Definition of “introductory tenant" inserted in s. 6(6) (12.7.1997) by S.I. 1997/74, art. 2, Sch. para. 8(b)
+1985 c. 68.
+1977 c. 42.
+1976 c. 80.
+Pt. I Chapter I amended (28.11.1994) by S.I. 1994/2825, regs. 44, 49
+Pt. I (ss. 1-69) modified (6.3.1992) by Local Government Act 1992 (c. 19), s. 18(1)(a)(b).
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/549, art.3.
+Pt. I (ss. 1-69) modified (31.3.1992) by S.I. 1992/550, arts. 3, 4
+Pt. I (ss. 1-69) modified (28.11.1994) by S.I. 1994/2825, reg. 3
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 7
+Pt. 1 modified (24.12.2008) by The Local Government (Structural Changes) (Finance) Regulations 2008 (S.I. 2008/3022), regs. 1(2), 8
+S. 6(2)(ca) inserted (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments) Regulations 2022 (S.I. 2022/1166), regs. 1(1), 20(2)
+Words in s. 6(6) inserted (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments) Regulations 2022 (S.I. 2022/1166), regs. 1(1), 20(3)
+S. 6(4C)(4D) inserted (17.9.2024 for specified purposes, 1.4.2026 in so far as not already in force) by Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(2)(c), 23(5)(6)(a); W.S.I. 2026/14, art. 2
+Words in s. 6(4) substituted (1.4.2026) by Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(2)(a), 23(7); W.S.I. 2026/14, art. 2
+S. 6(4A) omitted (1.4.2026) by virtue of Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(2)(b), 23(7); W.S.I. 2026/14, art. 2
+S. 6(4B) omitted (1.4.2026) by virtue of Local Government Finance (Wales) Act 2024 (asc 6), ss. 18(2)(b), 23(7); W.S.I. 2026/14, art. 2

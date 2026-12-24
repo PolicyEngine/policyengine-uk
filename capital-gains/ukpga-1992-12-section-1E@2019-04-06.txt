@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/1E/2019-04-06
+Part 1
+Capital gains tax and corporation tax on chargeable gains
+Chapter 1
+Capital gains tax
+Deduction of allowable losses
+Losses deductible only when within scope of tax etc
+1E)
+1)
+A loss is not an allowable loss if it accrues in a tax year at a time when, had a gain accrued instead, the gain would not have been chargeable to capital gains tax under this Act for the tax year (and see also sections 16(2) and 16A).
+2)
+In addition, the only allowable losses that qualify for deduction from chargeable gains under section 1A(3) (non-UK residents) are those accruing to the person on disposals of assets within that subsection.
+3)
+An allowable loss counts for the purposes of subsection (2) even if it accrues in a tax year in which the person was UK resident.
+4)
+No allowable losses may be deducted from chargeable gains treated as accruing to an individual as a result of section 87, 87K, 87L or 89(2) (read, where appropriate, with section 1M).
+5)
+If—
+a)
+amounts (or elements of amounts) treated as accruing to an individual as a result of section 86 relate to different settlements, and
+b)
+the deduction of allowable losses does not reduce the amounts or elements to nil,
+the deduction applicable to each amount is the proportion that the amount concerned bears to the total of the amounts.
+6)
+The deduction of allowable losses also has effect subject to Schedule 1 (UK resident individuals not domiciled in UK).
+7)
+For the only case in which an allowable loss accruing in a tax year may be carried back to an earlier tax year, see section 62 (death).
+Pt. 1 substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 2

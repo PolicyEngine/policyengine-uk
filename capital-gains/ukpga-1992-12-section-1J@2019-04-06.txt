@@ -1,0 +1,44 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/1J/2019-04-06
+Part 1
+Capital gains tax and corporation tax on chargeable gains
+Chapter 1
+Capital gains tax
+Rates of CGT
+Section 1I: definitions and other supplementary provision
+1J)
+1)
+For the purposes of section 1I—
+a “higher income tax rate” means—
+the higher rate or the default higher rate,
+the savings higher rate, or
+the dividend upper rate, and
+“the unused part of the individual's basic rate band” means the amount by which the basic rate limit exceeds the individual's Step 3 income.
+2)
+If an individual is entitled to relief for a tax year under section 539 of ITTOIA 2005 (contracts for life insurance) by reference to the amount of a deficiency, the individual's Step 3 income for the tax year is treated for the purposes of this section as reduced by the amount of the deficiency.
+3)
+If, as a result of section 669(1) and (2) of ITTOIA 2005 (inheritance tax on accrued income), there is a reduction in the residuary income of an estate for a tax year that reduces an individual's income by any amount, the individual's Step 3 income for the tax year is treated for the purposes of this section as reduced by the amount of that reduction in the individual's income.
+4)
+If an individual has life insurance gains for a tax year, the individual's Step 3 income for the tax year is treated for the purposes of this section as if the amount of those gains were limited to—
+a)
+the annual equivalent within the meaning of section 536(1) of ITTOIA 2005, or
+b)
+the total annual equivalent within the meaning of section 537 of that Act,
+as the case may be.
+5)
+If—
+a)
+an individual has life insurance gains for a tax year,
+b)
+relief is given under section 535 of ITTOIA 2005 for the tax year, and
+c)
+the calculation under section 536(1) or 537 of that Act for the tax year does not involve the higher rate,
+the individual is treated for the purposes of section 1I as if none of the individual's income were chargeable to income tax at the higher rate, the default higher rate or the dividend upper rate.
+6)
+In the application of section 1I in the case of any individual it is to be assumed that the individual is not a Scottish or Welsh taxpayer.
+7)
+In this section—
+“the individual's Step 3 income” means so much of the individual's total income for the tax year as is left after taking Step 3 under section 23 of ITA 2007 (income tax liability calculation), and
+“life insurance gains”, in relation to an individual, means the amount or amounts treated as the individual's income as a result of section 465 of ITTOIA 2005 (gains from contracts for life insurance).
+8)
+Expressions used in this section which have a meaning when used in the Income Tax Acts have the same meaning in this section.
+Pt. 1 substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 2
