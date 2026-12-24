@@ -31,6 +31,14 @@ and the weights by, so there too the total keeps step from any year. It does
 not read the two `uk_totals` series: to change a total's growth, change the
 growth of its column or of population.
 
+Population growth belongs in a total because household weights grow with it. In
+data with no `household_weight` column each household counts as one in every
+year, so there a total grows with its column alone, in dataset projection and
+in the years after it. A household situation is not the whole UK, so a total
+entered in one grows with population whether or not it gives the household a
+weight. A part of the UK taken from weighted data, with its UK totals, must keep
+its weights: without them its totals would leave out population growth.
+
 Index levels are rounded to five decimals, so the ratio of two later levels
 can differ from the listed growth by up to about 2 parts in 100,000. An input
 supplied for one year and read in a later one grows by that ratio. A property
@@ -241,16 +249,18 @@ final scalar; for a raw growth series that repeats the growth rate, but for a
 cumulative index it freezes the level.
 
 From 2031 onward, dataset projection also grows stored columns whose variables
-have a class-level `uprating` index but are absent from `uprating_indices.yaml`.
-It multiplies the previous year's value by the target-year index divided by
-the previous-year index, preserving the growth Core applied after the former
-2030 dataset horizon. `_unmapped_uprating_indices` discovers these variables
-from the variable registry rather than maintaining another projection list.
-The current registry has twelve eligible variables; the legacy enhanced FRS
-2024-25 stores four of them: salary-sacrifice pension contributions, water and
-sewerage charges, housing service charges and rail usage. Their historical
-projection through 2030 retains its previous handling; correcting those
-earlier mapping omissions is a separate change.
+have a class-level `uprating` index but which nothing else in it grows: they are
+absent from `uprating_indices.yaml`, have no projector by country
+(`COUNTRY_UPRATED_INPUTS`) and are not the energy inputs below. It multiplies
+the previous year's value by the target-year index divided by the previous-year
+index, preserving the growth Core applied after the former 2030 dataset horizon.
+`_unmapped_uprating_indices` discovers these variables from the variable
+registry rather than maintaining another projection list.
+The registry holds one such variable, `employee_pension_contributions_reported`:
+it stays flat through 2030 and then grows with `indices.obr.average_earnings`.
+Salary-sacrifice pension contributions, housing service charges and rail usage
+are listed in `uprating_indices.yaml`, and water and sewerage charges grow by
+country, so those four move by their own growth series in every projected year.
 
 `domestic_energy_consumption`, `electricity_consumption` and `gas_consumption`
 use a separate declaration-aware projector, `uprate_energy`. Unlabelled
@@ -287,7 +297,8 @@ for the declaration and migration contract. Existing metadata-free private
 Microcosm files stay flat until a producer or caller supplies a verified
 declaration; this consumer change does not label released artifacts.
 
-The additional indices have their own source limits:
+Past `PROJECTION_END_YEAR`, Core carries the four inputs in this table with the
+index that each variable declares. These indices have their own source limits:
 
 | Stored input | Variable index | Source coverage and terminal behavior |
 |---|---|---|
