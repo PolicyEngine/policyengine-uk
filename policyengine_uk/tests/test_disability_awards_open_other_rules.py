@@ -1,0 +1,273 @@
+"""An entered disability award opens the rules that turn on it (#3407).
+
+UC Regs 2013 reg 24(2)(a) gives the lower disabled child addition for a child
+or young person entitled to DLA, PIP or a Scottish equivalent. GOV.UK's
+disability premiums page lists the benefits that give the legacy disability
+premium. SI 2015/448 reg 5(5) defines a disabled child for Tax-Free Childcare.
+None of these asks for anything beyond the award, so the tests never set the
+generic is_disabled_for_benefits input except to check that it still works.
+"""
+
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from policyengine_uk import Simulation
+
+YEARS = range(2015, 2027)
+REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+# Monthly lower and higher amounts, UC Regs 2013 reg 36, 15 April each year.
+LOWER = {
+    2019: 126.11,
+    2020: 128.25,
+    2021: 128.89,
+    2022: 132.89,
+    2023: 146.31,
+    2024: 156.11,
+    2025: 158.76,
+    2026: 164.79,
+}
+PREMIUM_AWARDS = {
+    "dla care": {"dla_sc_category": "LOWER"},
+    "dla mobility": {"dla_m_category": "LOWER"},
+    "pip daily living": {"pip_dl_category": "STANDARD"},
+    "pip mobility": {"pip_m_category": "STANDARD"},
+    "afip": {"armed_forces_independence_payment": 9_000},
+    "attendance allowance": {"attendance_allowance": 3_000},
+    "sda": {"sda": 4_000},
+    "incapacity benefit": {"incapacity_benefit": 4_000},
+}
+
+
+def simulate(families, year, reform=None, one_household=False):
+    """One simulation of families, each a (members, region) pair and its own
+    benefit unit. With one_household they all live together."""
+    people, benunits, households = {}, {}, {}
+    for i, (members, region) in enumerate(families):
+        names = [f"p{i}_{j}" for j in range(len(members))]
+        for name, member in zip(names, members):
+            people[name] = {key: {year: value} for key, value in member.items()}
+        benunits[f"b{i}"] = {"members": names}
+        if one_household and i:
+            households["h0"]["members"] += names
+        else:
+            households[f"h{i}"] = {"members": list(names), "region": {year: region}}
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+PARENT = {"age": 35}
+
+
+def child(age=8, **award):
+    return {"age": age, **award}
+
+
+@pytest.mark.parametrize("year", sorted(LOWER))
+def test_a_child_on_dla_gets_the_lower_addition_in_every_nation(year):
+    families = [
+        ([PARENT, child(**award)], region)
+        for region in REGIONS
+        for award in (
+            {},
+            {"dla_sc_category": "MIDDLE"},
+            {"dla_sc_category": "LOWER"},
+            {"dla_m_category": "LOWER"},
+        )
+    ]
+    simulation = simulate(families, year)
+    result = simulation.calculate("uc_individual_disabled_child_element", year)
+    for i in range(len(families)):
+        expected = 0 if i % 4 == 0 else LOWER[year] * 12
+        assert result[2 * i] == 0
+        assert result[2 * i + 1] == pytest.approx(expected, abs=0.02)
+
+
+def test_household_in_the_issue():
+    families = [
+        ([PARENT, child()], "LONDON"),
+        ([PARENT, child(dla_sc_category="MIDDLE")], "LONDON"),
+    ]
+    award = simulate(families, 2026).calculate("universal_credit", 2026)
+    assert list(award) == pytest.approx([8_746.08, 10_723.56], abs=0.02)
+
+
+@pytest.mark.parametrize("year", [2015, 2020, 2026])
+def test_the_higher_addition_still_replaces_the_lower(year):
+    families = [([PARENT, child(dla_sc_category="HIGHER")], r) for r in REGIONS]
+    simulation = simulate(families, year)
+    lower = simulation.calculate("uc_individual_disabled_child_element", year)
+    higher = simulation.calculate("uc_individual_severely_disabled_child_element", year)
+    assert not lower.any()
+    assert (higher[1::2] > 0).all()
+
+
+def test_a_young_person_on_pip_counts_and_an_adult_does_not():
+    student = child(
+        age=17, current_education="UPPER_SECONDARY", pip_dl_category="STANDARD"
+    )
+    families = [
+        ([PARENT, student], "LONDON"),
+        ([{**PARENT, "pip_dl_category": "STANDARD"}, child()], "LONDON"),
+    ]
+    result = simulate(families, 2026).calculate(
+        "uc_individual_disabled_child_element", 2026
+    )
+    assert list(result) == pytest.approx([0, 164.79 * 12, 0, 0], abs=0.02)
+
+
+def test_another_familys_child_does_not_count():
+    families = [
+        ([PARENT, child()], "LONDON"),
+        ([PARENT, child(dla_sc_category="MIDDLE")], "LONDON"),
+    ]
+    result = simulate(families, 2026, one_household=True).calculate(
+        "uc_disability_elements", 2026
+    )
+    assert list(result) == pytest.approx([0, 164.79 * 12], abs=0.02)
+
+
+@pytest.mark.parametrize("amount", [0, -100])
+def test_no_award_or_a_negative_one_opens_nothing(amount):
+    families = [
+        ([{**PARENT, "pip": amount}, child(dla=amount)], "LONDON"),
+    ]
+    simulation = simulate(families, 2026)
+    assert not simulation.calculate("uc_individual_disabled_child_element", 2026).any()
+    assert simulation.calculate("disability_premium", 2026)[0] == 0
+
+
+def test_a_reform_to_the_list_changes_who_gets_the_addition():
+    path = "gov.dwp.universal_credit.elements.child.disabled.qualifying_benefits"
+    families = [([PARENT, child(dla_sc_category="MIDDLE")], "LONDON")]
+    result = simulate(families, 2026, reform={path: {"2026": ["pip"]}}).calculate(
+        "uc_disability_elements", 2026
+    )
+    assert result[0] == 0
+
+
+@pytest.mark.parametrize("year", [2015, 2019, 2022, 2026])
+def test_each_listed_benefit_gives_the_disability_premium(year):
+    # SI 2006/213 Sch 3 Part 4 single and couple rates, checked against the
+    # input that already worked rather than typed in for every year.
+    families = [([PARENT], "LONDON"), ([PARENT, PARENT], "LONDON")]
+    flag = {**PARENT, "is_disabled_for_benefits": True}
+    families += [([flag], "LONDON"), ([PARENT, flag], "LONDON")]
+    for region in REGIONS:
+        for award in PREMIUM_AWARDS.values():
+            families.append(([{**PARENT, **award}], region))
+            families.append(([PARENT, {**PARENT, **award}], region))
+    result = simulate(families, year).calculate("disability_premium", year)
+    assert result[0] == result[1] == 0
+    single, couple = result[2], result[3]
+    assert 0 < single < couple
+    assert list(result[4::2]) == [single] * len(REGIONS) * len(PREMIUM_AWARDS)
+    assert list(result[5::2]) == [couple] * len(REGIONS) * len(PREMIUM_AWARDS)
+
+
+def test_the_premium_is_44_85_and_64_pounds_a_week_in_2026():
+    # GOV.UK, Disability premiums: what you'll get.
+    award = {**PARENT, "pip_dl_category": "STANDARD"}
+    families = [([award], "LONDON"), ([award, PARENT], "LONDON")]
+    result = simulate(families, 2026).calculate("disability_premium", 2026)
+    assert list(result) == pytest.approx([44.85 * 52, 64.00 * 52], abs=0.02)
+
+
+def test_a_child_or_another_adult_does_not_bring_the_premium():
+    families = [
+        ([PARENT, child(dla_sc_category="MIDDLE")], "LONDON"),
+        ([{**PARENT, "pip_dl_category": "STANDARD"}], "LONDON"),
+    ]
+    result = simulate(families, 2026, one_household=True).calculate(
+        "disability_premium", 2026
+    )
+    assert list(result) == pytest.approx([0, 44.85 * 52], abs=0.02)
+
+
+@pytest.mark.parametrize("year", [2018, 2026])
+def test_tax_free_childcare_treats_a_child_on_dla_as_disabled(year):
+    # Reg 5: to the September after 11, or after 16 if disabled.
+    children = [
+        child(age=13),
+        child(age=13, dla_m_category="LOWER"),
+        child(age=16, armed_forces_independence_payment=100),
+        child(age=17, dla_m_category="LOWER"),
+    ]
+    simulation = simulate([([PARENT, c], "LONDON") for c in children], year)
+    result = simulation.calculate("tax_free_childcare_child_age_eligible", year)
+    assert list(result[1::2]) == [False, True, True, False]
+
+
+def test_tax_free_childcare_doubles_the_most_for_a_child_on_dla():
+    # The family's other conditions are entered as met.
+    costs = {"childcare_expenses": 30_000, "tax_free_childcare_qualifying_child": True}
+    simulation = Simulation(
+        situation={
+            "people": {
+                "plain": {k: {2026: v} for k, v in child(**costs).items()},
+                "disabled": {
+                    k: {2026: v}
+                    for k, v in child(**costs, dla_sc_category="MIDDLE").items()
+                },
+            },
+            "benunits": {
+                "b": {
+                    "members": ["plain", "disabled"],
+                    "tax_free_childcare_eligible": {2026: True},
+                }
+            },
+            "households": {"h": {"members": ["plain", "disabled"]}},
+        }
+    )
+    result = simulation.calculate("tax_free_childcare", 2026)
+    # Childcare Payments Act 2014: £500 a quarter, £1,000 for a disabled child.
+    assert list(result) == pytest.approx([2_000, 4_000], abs=0.02)
+
+
+@settings(
+    max_examples=6,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(
+    year=st.sampled_from(list(YEARS)),
+    cases=st.lists(
+        st.tuples(
+            st.sampled_from(REGIONS),
+            st.integers(5, 15),
+            st.sampled_from(["NONE", "LOWER", "MIDDLE", "HIGHER"]),
+            st.sampled_from(["NONE", "LOWER", "HIGHER"]),
+            st.booleans(),
+        ),
+        min_size=8,
+        max_size=30,
+    ),
+)
+def test_a_child_with_any_award_gets_exactly_one_addition(year, cases):
+    families = [
+        (
+            [
+                PARENT,
+                child(
+                    age=age,
+                    dla_sc_category=care,
+                    dla_m_category=mobility,
+                    is_blind=blind,
+                ),
+            ],
+            region,
+        )
+        for region, age, care, mobility, blind in cases
+    ]
+    simulation = simulate(families, year)
+    lower = simulation.calculate("uc_individual_disabled_child_element", year)
+    higher = simulation.calculate("uc_individual_severely_disabled_child_element", year)
+    for i, (_, _, care, mobility, blind) in enumerate(cases):
+        wants_higher = care == "HIGHER" or blind
+        wants_lower = not wants_higher and (care != "NONE" or mobility != "NONE")
+        assert (higher[2 * i + 1] > 0) == wants_higher
+        assert (lower[2 * i + 1] > 0) == wants_lower
+        assert lower[2 * i] == higher[2 * i] == 0

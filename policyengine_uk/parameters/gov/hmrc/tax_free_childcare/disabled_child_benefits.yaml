@@ -1,0 +1,16 @@
+description: HMRC treats a child for whom any of these benefits is paid as disabled for Tax-Free Childcare, which raises the age limit and the maximum top-up.
+metadata:
+  economy: false
+  label: Tax-Free Childcare disabled child benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Childcare Payments (Eligibility) Regulations 2015 reg. 5(5)
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/5
+values:
+  # Reg. 5(5)(a)(i) to (iii).
+  2015-01-01:
+    - dla
+    - pip
+    - armed_forces_independence_payment

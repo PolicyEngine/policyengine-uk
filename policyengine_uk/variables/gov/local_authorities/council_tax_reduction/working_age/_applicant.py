@@ -11,6 +11,9 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 
 
 def working_age_applicant_or_partner(person, period):
@@ -113,9 +116,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
     head_disabled = head_has(
-        person("is_disabled_for_benefits", period)
-        | (person("adult_disability_payment", period) > 0)
-        | (person("child_disability_payment", period) > 0)
+        meets_legacy_disability_premium_condition(person, period, parameters)
     )
     return (
         where(head_applies_alone, head_disabled, disability),
