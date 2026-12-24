@@ -31,10 +31,11 @@ class _Identity:
 
 
 class PreparedBaseline:
-    """Opaque result of ``Simulation.prepare_baseline``.
+    """Opaque result of ``prepare_baseline``, for the class that prepared it.
 
-    The factory owns its current-law simulation. Consumers get independent
-    clones; this object exposes no simulation or input-mutation interface.
+    The factory owns its current-law simulation. Consumers of the same class
+    get independent clones; this object exposes no simulation or
+    input-mutation interface.
     """
 
     __slots__ = ("_identity", "_simulation")
@@ -157,7 +158,16 @@ def validate_prepared_baseline_request(
     if prepared is None:
         return
     if type(prepared) is not PreparedBaseline:
-        raise _invalid("use the token produced by Simulation.prepare_baseline")
+        raise _invalid("use the token that prepare_baseline returned")
+    # A Simulation's results carry no weights and a Microsimulation's do, so a
+    # token of another class would silently change what the baseline's sums mean.
+    prepared_class = prepared._identity.baseline_class
+    if prepared_class is not baseline_class:
+        raise _invalid(
+            f"it was prepared by {prepared_class.__name__}.prepare_baseline, and "
+            f"this is a {baseline_class.__name__}; prepare one with "
+            f"{baseline_class.__name__}.prepare_baseline"
+        )
     if situation is not None:
         raise _invalid("situation inputs are not supported")
     if not has_scenario:
@@ -196,6 +206,7 @@ def prepare_current_law_baseline(
         dataset=before.dataset_path,
         trace=trace,
         capital_gains_projection=capital_gains_projection,
+        **baseline_class._baseline_options,
     )
     after = _identity(dataset, trace, capital_gains_projection, baseline_class)
     _require_same(before, after)
