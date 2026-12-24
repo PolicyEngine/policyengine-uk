@@ -1,0 +1,9 @@
+description: Most of the annual allowance left unused on 8 July 2015 that a pension scheme member can use from 9 July 2015 to 5 April 2016, when the standard annual allowance is nil. It applies to 2015-16 only.
+values:
+  2015-04-06: 40_000
+metadata:
+  unit: currency-GBP
+  label: Annual allowance carried over from 8 July 2015
+  reference:
+  - title: Finance Act 2004 s. 228C(5)(a) and (6)(a), inserted by Finance (No. 2) Act 2015 Sch. 4 para. 6
+    href: https://www.legislation.gov.uk/ukpga/2015/33/schedule/4/paragraph/6
