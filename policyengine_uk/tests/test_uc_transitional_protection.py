@@ -486,6 +486,29 @@ def test_a_minimum_wage_reform_applies_from_its_own_day():
     assert follow(spec, reform=reform) == [200] * 15 + [0, 0]
 
 
+@pytest.mark.parametrize(
+    "start, pay, window, rate, expected",
+    [
+        # £15 from 1 January 2026 makes £1,000 low from 10 January (£1,040), so
+        # protection ends on 10 April, period 14.
+        ("2025-03-10", 1_000, "2026-01-01.2026-12-31", 15, [200] * 13 + [0] * 2),
+        # £14 from 1 April 2028 leaves January to March at £13.21 (£915.89).
+        ("2027-03-10", 925, "2028-04-01.2032-12-31", 14, [200] * 15),
+        # £14 from 1 January 2028 gives £970.67.
+        ("2027-03-10", 925, "2028-01-01.2028-12-31", 14, [200] * 13 + [0] * 2),
+    ],
+)
+def test_minimum_wage_reforms_keep_their_own_dates(start, pay, window, rate, expected):
+    spec = family(
+        start,
+        15,
+        migration={"upper_age_waived": True},
+        earned_income=[2_000] * 9 + [pay] * 6,
+    )
+    reform = {"gov.hmrc.minimum_wage.non_apprentice[4].amount": {window: rate}}
+    assert follow(spec, reform=reform) == expected
+
+
 def test_a_reform_of_the_minimum_wage_moves_the_upper_age_test():
     # At £5 an hour the threshold is 16 x 5 x 52 / 12 = £346.67.
     spec = family(

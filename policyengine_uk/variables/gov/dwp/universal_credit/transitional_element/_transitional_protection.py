@@ -128,23 +128,24 @@ def _national_living_wage(benunit, opens, month, parameters):
 
     scale = parameters(month).gov.hmrc.minimum_wage.non_apprentice
     annual = float(scale.calc(np.array([66]))[0])
+    baseline = projected_timelines()
     system = benunit.simulation.tax_benefit_system
-    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+    timelines = getattr(system, "_projected_timelines", None) or baseline
     # The oldest age group's rate is in the last bracket.
-    bracket = f"gov.hmrc.minimum_wage.non_apprentice[{len(scale.amounts) - 1}]"
-    dated = timelines[f"{bracket}.amount"]
+    name = f"gov.hmrc.minimum_wage.non_apprentice[{len(scale.amounts) - 1}].amount"
+    dated = timelines[name]
     year = month.start.year
-    # Projected rates are dated 1 January, but new rates start on 1 April.
+    # Projected rates are dated 1 January, but new rates start on 1 April. The
+    # baseline shows which entry is a projection; a reform's own date stands.
     january, april = f"{year}-01-01", f"{year}-04-01"
-    projected = all(entry.instant_str != april for entry in dated)
+    own = {entry.instant_str: entry.value for entry in baseline.get(name, [])}
+    projection = None if april in own else own.get(january)
 
     def on(day):
-        early = projected and january <= day < april
-        return next(
-            entry.value
-            for entry in dated
-            if entry.instant_str <= day and not (early and entry.instant_str == january)
-        )
+        for entry in dated:
+            early = entry.instant_str == january and day < april
+            if entry.instant_str <= day and not (early and entry.value == projection):
+                return entry.value
 
     if not np.isclose(annual, on(f"{year}-04-30")):
         return np.full(opens.shape, annual)
