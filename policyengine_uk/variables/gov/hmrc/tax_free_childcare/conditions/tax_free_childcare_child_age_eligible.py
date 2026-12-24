@@ -5,19 +5,13 @@ class tax_free_childcare_child_age_eligible(Variable):
     value_type = bool
     entity = Person
     label = "eligible child for the tax-free childcare"
+    documentation = (
+        "Whether Tax-Free Childcare is open to this child on at least one day "
+        "of the year, by date of birth and disability (see "
+        "tax_free_childcare_child_share_of_year)."
+    )
     definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/uksi/2015/448/regulation/5"
 
     def formula(person, period, parameters):
-        # Get person's characteristics
-        age = person("age", period)
-
-        # Get age thresholds from parameters
-        p = parameters(period).gov.hmrc.tax_free_childcare.age
-
-        # Check disability status
-        is_disabled = person("is_disabled_for_benefits", period)
-        is_blind = person("is_blind", period)
-
-        # Determine age limit based on disability status
-        age_limit = where(is_disabled | is_blind, p.disability, p.standard)
-        return age < age_limit
+        return person("tax_free_childcare_child_share_of_year", period) > 0

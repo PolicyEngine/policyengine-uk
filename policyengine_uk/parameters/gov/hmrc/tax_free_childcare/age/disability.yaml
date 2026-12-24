@@ -1,9 +1,11 @@
-description: HMRC limits the tax-free childcare program disability age eligibility to children younger than this age threshold.
+description: HMRC limits Tax-Free Childcare for disabled children to those younger than this age, and closes it at the end of the week of 1 September following the birthday one year below this age (16th birthday in current law).
 metadata:
   unit: year
   period: year
   label: Tax-free childcare disability age limit
   reference:
+    - title: The Childcare Payments (Eligibility) Regulations 2015 - Regulation 5
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/5
     - title: Childcare Payments Act 2014 - c. 28 - section 14
       href: https://www.legislation.gov.uk/ukpga/2014/28/notes/division/6/4/1
     - title: Tax-free childcare guidance
