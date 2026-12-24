@@ -1,0 +1,47 @@
+from policyengine_uk.model_api import *
+
+
+def gets_universal_credit(benunit, period):
+    """Entitled to Universal Credit, even if the benefit cap or deductions
+    leave nothing to pay."""
+    return (benunit("universal_credit", period) > 0) | benunit("is_uc_entitled", period)
+
+
+def gets_legacy_benefit(benunit, period):
+    """On Income Support, income-based Jobseeker's Allowance or income-related
+    Employment and Support Allowance, and not on Universal Credit."""
+    return benunit(
+        "in_receipt_of_income_support_jsa_ib_or_esa_ir", period
+    ) & ~gets_universal_credit(benunit, period)
+
+
+def income_above_guarantee(benunit, period):
+    """Pension Credit income above the minimum guarantee, which comes off the
+    loan (reg. 11(1), step 4)."""
+    return max_(
+        0,
+        benunit("pension_credit_income", period) - benunit("minimum_guarantee", period),
+    )
+
+
+def on_pension_credit_route(benunit, period):
+    """Entitled to Pension Credit, or not entitled only because of income equal
+    to or above the guarantee.
+
+    Regulation 2(1) also treats that second family as entitled where the
+    income above the guarantee is less than the loan. The loan formula applies
+    that limit, since it takes the income off the loan.
+    """
+    would_claim = (
+        benunit("meets_pension_credit_age_conditions", period)
+        & benunit("would_claim_pc", period)
+        & (
+            benunit("pension_credit_income", period)
+            >= benunit("minimum_guarantee", period)
+        )
+    )
+    return (
+        ((benunit("pension_credit", period) > 0) | would_claim)
+        & ~gets_universal_credit(benunit, period)
+        & ~gets_legacy_benefit(benunit, period)
+    )

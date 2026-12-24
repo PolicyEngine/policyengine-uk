@@ -1,0 +1,30 @@
+from policyengine_uk.model_api import *
+
+
+class support_for_mortgage_interest_months_on_benefit(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "months in a row on the qualifying benefit when the year starts"
+    documentation = (
+        "How many months in a row the claimant had been entitled to Universal "
+        "Credit, or to one of the older benefits, when the tax year started. "
+        "Support for Mortgage Interest starts after a waiting period: three "
+        "months of Universal Credit (nine before 3 April 2023), or 39 weeks, "
+        "which is nine months, of Income Support, income-based Jobseeker's "
+        "Allowance or income-related Employment and Support Allowance. Pension "
+        "Credit has none. The default of 12 means the wait is over. Enter 0 for "
+        "someone whose benefit starts with the year. Someone who already had the "
+        "loan on an older benefit and moved to Universal Credit within a month "
+        "does not wait again, so keep 12. The model does not work out the wait "
+        "for someone who moved before it was over: regulation 21(5) sets 273 days "
+        "from the start of the older benefit, and GOV.UK says three months over "
+        "the two benefits together."
+    )
+    definition_period = YEAR
+    unit = "month"
+    default_value = 12
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/21",
+    )

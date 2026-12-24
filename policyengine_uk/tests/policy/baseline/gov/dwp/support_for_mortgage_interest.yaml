@@ -1,0 +1,456 @@
+# Support for Mortgage Interest has been a loan since 6 April 2018 (Loans for
+# Mortgage Interest Regulations 2017, SI 2017/725; in Northern Ireland SR
+# 2017/176). The yearly loan is the debt, up to £200,000 or £100,000, times the
+# standard interest rate, less the deductions (regs. 10 to 14A). The rates are
+# from DWP's timeline in its Support for Mortgage Interest statistics: 2.09%
+# from 12 April 2021, 2.65% from 10 May 2023, 3.16% from 11 December 2023 and
+# 3.66% from 9 September 2024.
+
+- name: A Universal Credit claimant's loan covers interest on up to £200,000
+  # GOV.UK's own example: £250,000 owed. 3.66% x 200,000 = 7,320, or 610 a
+  # month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 250_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 7_320
+    support_for_mortgage_interest_eligible: true
+
+- name: A new Universal Credit claimant waits three months
+  # 9 of 12 months x 7,320.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 250_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 5_490
+    support_for_mortgage_interest_eligible: true
+
+- name: The wait on Universal Credit was nine months in 2022-23
+  # One month already served, so 8 to go: 4/12 x 2.09% x 100,000.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_months_on_benefit: 1
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 696.67
+    support_for_mortgage_interest_eligible: true
+
+- name: Any earned income ruled out a Universal Credit claimant in 2022-23
+  # Reg. 3(4), until 2 April 2023. The claimant still has an award of
+  # Universal Credit.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 5_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: Earned income has not mattered since April 2023
+  # The rate was 2.09% for 34 days, 2.65% for 215 and 3.16% for 117 of the
+  # 366 from 6 April 2023: 2.76101% x 100,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 5_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 2_761.01
+    support_for_mortgage_interest_eligible: true
+
+- name: Insurance against missed mortgage payments comes off the loan
+  # Reg. 14A: 7,320 - 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 200_000
+        support_for_mortgage_interest_insurance_payments: 2_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 5_320
+    support_for_mortgage_interest_eligible: true
+
+- name: Pension Credit has the lower limit and no wait
+  # 3.66% x 100,000, although the claim starts with the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 150_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
+
+- name: Someone who moved to Pension Credit within 12 weeks keeps the higher limit
+  # 3.66% x 150,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 150_000
+        support_for_mortgage_interest_higher_limit_applies: true
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 5_490
+    support_for_mortgage_interest_eligible: true
+
+- name: Income equal to the Pension Credit guarantee leaves the whole loan
+  # Reg. 2(1) treats someone as entitled whose income is "equal to or exceeding"
+  # the guarantee, 238 x 52 = 12,376, by less than the loan. The pension is below
+  # the Personal Allowance, so no tax comes off it. 3.66% x 100,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 12_376
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    pension_credit: 0
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
+
+- name: Income just above the Pension Credit guarantee reduces the loan
+  # Pension 13,000 less tax of 20% x (13,000 - 12,570) = 86 is 12,914. The
+  # guarantee is 238 x 52 = 12,376, so there is no Pension Credit, and the
+  # 538 above it comes off 3,660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 13_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    pension_credit: 0
+    support_for_mortgage_interest_loan: 3_122
+    support_for_mortgage_interest_eligible: true
+
+- name: Income above the guarantee by more than the loan leaves nothing
+  # Pension 20,000 less tax of 1,486 is 6,138 above the guarantee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 20_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: A son at home reduces a pensioner's loan
+  # Reg. 14: he is not in work, so 20.40 a week. 3,660 - 20.40 x 52 = 3,660
+  # - 1,060.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: true
+      son:
+        age: 30
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+      son_family:
+        members: [son]
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: [2_599.20, 0]
+
+- name: A son at home makes no difference on Universal Credit
+  # Reg. 14 covers only the older benefits and Pension Credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 50
+        is_household_head: true
+      son:
+        age: 30
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+      son_family:
+        members: [son]
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: Income Support has a wait of 39 weeks
+  # The rate was 3.16% for 156 days and 3.66% for 209 of the 365 from 6
+  # April 2024: 3.44630% x 120,000 = 4,135.56. 39 weeks is 9 months, so 3/12
+  # of it.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        income_support: 4_000
+        would_claim_uc: false
+        support_for_mortgage_interest_loan_capital: 120_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 1_033.89
+    support_for_mortgage_interest_eligible: true
+
+- name: The lower limit applies to an Income Support claim from before 2009
+  # 3.44630% x 100,000.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        income_support: 4_000
+        would_claim_uc: false
+        support_for_mortgage_interest_loan_capital: 120_000
+        support_for_mortgage_interest_higher_limit_applies: false
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_446.30
+    support_for_mortgage_interest_eligible: true
+
+- name: The loan stops when income-related ESA ends on 1 July 2026
+  # 86 of 365 days x 3,660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 50
+    benunits:
+      claimant_family:
+        members: [claimant]
+        claimant_or_partner_esa_income: 4_000
+        would_claim_uc: false
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 862.36
+    support_for_mortgage_interest_eligible: true
+
+- name: The first year of the loans
+  # 2.61% x 100,000.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 2_610
+    support_for_mortgage_interest_eligible: true
+
+- name: There was no loan before April 2018
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: No loan without a qualifying benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 40_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: No loan unless the debt is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+        mortgage_debt: 100_000
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
