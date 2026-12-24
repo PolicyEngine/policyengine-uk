@@ -13,6 +13,12 @@ class oxford_council_tax_reduction(Variable):
     value_type = float
     entity = BenUnit
     label = "Oxford Council Tax Reduction"
+    documentation = (
+        "Council Tax Reduction for working-age applicants under Oxford City "
+        "Council's own scheme. In 2025-26 the scheme also counts Universal Credit "
+        "that an applicant could claim but has not claimed; the model does not. "
+        "Years before 2025-26 use the 2025-26 bands and deductions."
+    )
     definition_period = YEAR
     unit = GBP
     reference = (
