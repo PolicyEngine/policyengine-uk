@@ -2859,3 +2859,69 @@ gift_aid_intermediary_record_not_produced:
     metadata:
       unit: currency-GBP
       label: "Gift Aid donor intermediary record not produced penalty"
+alcohol_wholesaler_contravention:
+  description: "The penalty for each contravention of the alcohol wholesaler registration rules (Wholesaling of Controlled Liquor Regulations 2015 regs 5(1), 5(3), 6(3), 8 or a condition of approval): £500 (SI 2015/1516 reg 21(2)). Only a reasonable excuse (reg 23) removes it; no power to reduce is given. In force 1 October 2015."
+  metadata:
+    label: "Alcohol wholesaler registration contravention penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Alcohol wholesaler registration contraventions"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-01: true
+    metadata:
+      unit: bool
+      label: "Alcohol wholesaler registration contravention penalty in force"
+  amount:
+    description: "Alcohol wholesaler registration contravention penalty."
+    values:
+      2015-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Wholesaling of Controlled Liquor Regulations 2015 (SI 2015/1516) reg 21(2), in force 1 October 2015"
+              href: https://www.legislation.gov.uk/uksi/2015/1516/part/5
+    metadata:
+      unit: currency-GBP
+      label: "Alcohol wholesaler registration contravention penalty"
+reserved_investor_fund_information_failure:
+  description: "The penalty on the operator of a co-ownership contractual scheme (including a Reserved Investor Fund) for each failure, without reasonable excuse, to give information under regs 35, 36 or 37: £100 (SI 2025/200 reg 40(2)), up to £1,000 in total (reg 40(3), not modelled: enter failures up to the cap). The £3,000 penalties in reg 40(1), (4) and (5) are maxima and are not coded. Dated from the day the text was read; earlier years read 0."
+  metadata:
+    label: "Co-ownership contractual scheme information failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Co-ownership contractual scheme information failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Co-ownership contractual scheme information failure penalty in force"
+  amount:
+    description: "Co-ownership contractual scheme information failure penalty."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Co-ownership Contractual Schemes (Tax) Regulations 2025 (SI 2025/200) reg 40(2) and (3), text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/200/regulation/40/made
+    metadata:
+      unit: currency-GBP
+      label: "Co-ownership contractual scheme information failure penalty"
