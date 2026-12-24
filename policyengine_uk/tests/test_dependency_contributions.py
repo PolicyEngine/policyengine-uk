@@ -1010,17 +1010,40 @@ def test_a_year_starting_in_july():
 def test_a_dependency_already_zero_contributes_nothing():
     # marginal_tax_rate reads household_net_income on pay-rise branches it
     # names afresh each time. Zeroing a response that is already zero, with
-    # every other read held, leaves it as it was.
+    # every other read held, leaves it as it was. The function that lists every
+    # contribution raises here, because of earnings (see
+    # test_a_marginal_rate_whose_earnings_cannot_be_zeroed_raises).
     year, adults, child_ages = EARNER_WITH_CHILD
     sim = traced_simulation(year, adults, child_ages, ["marginal_tax_rate"])
     before = snapshot(sim)
 
-    contributions = calculate_dependency_contributions(sim, "marginal_tax_rate", year)
+    target = "marginal_tax_rate"
+    rates = sim.calculate(target, year)
+    assert rates.any()
 
     for response in BEHAVIOURAL_RESPONSES:
         assert not sim.calculate(response, year).any()
-        assert contributions[response] == 0
+        assert response in get_variable_dependencies(target, sim, year)
+        zeroed = calculate_with_dependency_zeroed(sim, target, response, year)
+        assert zeroed.tolist() == rates.tolist()
     assert_unchanged(sim, before)
+
+
+def test_a_marginal_rate_whose_earnings_cannot_be_zeroed_raises():
+    # The formula sets the higher earnings on a branch it makes. With earnings
+    # of zero it would set £1,000 there and still find a rise of £1,000, so the
+    # rate would not change, as if earnings did not count.
+    sim = traced_simulation(2026, [(40, 30_000.0, 0.0)], [], ["marginal_tax_rate"])
+    before = snapshot(sim)
+    for calculate in (
+        lambda: calculate_dependency_contributions(sim, "marginal_tax_rate", 2026),
+        lambda: calculate_with_dependency_zeroed(
+            sim, "marginal_tax_rate", "employment_income", 2026
+        ),
+    ):
+        with pytest.raises(ValueError, match="'employment_income' over 2026"):
+            calculate()
+        assert_unchanged(sim, before)
 
 
 def test_a_labour_supply_response():
@@ -1227,6 +1250,43 @@ class core_from_input(CoreVariable):
 
     def formula(person, period):
         return person("core_input", period)
+
+
+class core_sets_an_input_on_a_branch(CoreVariable):
+    label = "Core that sets an input on a branch"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        comparison = person.simulation.get_branch("comparison")
+        comparison.set_input("core_input", period, [15.0])
+        return comparison.calculate("core_input", period) + person("core_leaf", period)
+
+
+class core_copies_a_read_to_a_branch(CoreVariable):
+    label = "Core that copies a read to a branch"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        leaf = person("core_leaf", period)
+        comparison = person.simulation.get_branch("comparison")
+        comparison.set_input("core_input", period, 2 * leaf)
+        return comparison.calculate("core_input", period) + leaf
+
+
+class core_neutralizes_on_a_branch(CoreVariable):
+    label = "Core that neutralizes an input on a branch"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        comparison = person.simulation.get_branch("comparison", clone_system=True)
+        comparison.tax_benefit_system.neutralize_variable("core_input")
+        return comparison.calculate("core_input", period) + person("core_leaf", period)
 
 
 class core_restarting(CoreVariable):
@@ -3073,6 +3133,50 @@ def test_a_neutralized_dependency_contributes_its_default(target, expected):
     assert contributions.to_dict() == expected
     assert sim.calculate("core_input", 2026) == 10
     assert_unchanged(sim, before)
+
+
+@pytest.mark.parametrize(
+    "target,dependency,value",
+    [
+        # 15 on the branch and 10 from the leaf. The formula stores the 15 again.
+        ("core_sets_an_input_on_a_branch", "core_input", 25),
+        # Neutralized on the branch, the input of 13 reads as its default, 10.
+        ("core_neutralizes_on_a_branch", "core_input", 20),
+        # Twice the leaf on the branch: with the leaf zero, the formula stores a
+        # zero in place of the 20 it read there.
+        ("core_copies_a_read_to_a_branch", "core_leaf", 30),
+        ("core_copies_a_read_to_a_branch", "core_input", 30),
+    ],
+)
+def test_a_formula_that_replaces_a_held_value_raises(target, dependency, value):
+    sim = core_toy_simulation(
+        core_input,
+        core_leaf,
+        core_sets_an_input_on_a_branch,
+        core_copies_a_read_to_a_branch,
+        core_neutralizes_on_a_branch,
+    )
+    sim.set_input("core_input", 2026, [13.0])
+    assert sim.calculate(target, 2026) == value
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="replaces the value held"):
+        calculate_with_dependency_zeroed(sim, target, dependency, 2026)
+    with pytest.raises(ValueError, match="replaces the value held"):
+        calculate_dependency_contributions(sim, target, 2026)
+
+    assert sim.calculate("core_input", 2026) == 13
+    assert_unchanged(sim, before)
+
+
+def test_a_held_value_a_formula_stores_again_unchanged_is_held():
+    # The formula stores 15 on the branch each time, so zeroing the leaf leaves
+    # that read as it was: 25 falls to 15.
+    sim = core_toy_simulation(core_input, core_leaf, core_sets_an_input_on_a_branch)
+    target = "core_sets_an_input_on_a_branch"
+    assert sim.calculate(target, 2026) == 25
+    zeroed = calculate_with_dependency_zeroed(sim, target, "core_leaf", 2026)
+    assert zeroed == 15
 
 
 def test_a_neutralized_childcare_usage_is_zeroed():
