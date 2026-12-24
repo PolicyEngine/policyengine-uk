@@ -111,8 +111,20 @@
 
 # The next two cases record what the model leaves out in the years with the
 # two-child limit, not what a council paid.
-- name: The model adds no child amount in 2017-18, when the two-child limit began
+- name: In 2017-18 only Northern Ireland's children count, because its limit began after 30 April
   period: 2017
+  absolute_error_margin: 0.01
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    # Great Britain's limit began on 6 April 2017 (SI 2017/376) and Northern
+    # Ireland's on 11 May 2017 (SR 2017/79). 66.90 x 52.
+    housing_benefit_child_amounts: [0, 0, 3_478.80, 3_478.80]
+
+- name: The model adds no child amount in 2018-19, the first year limited everywhere
+  period: 2018
   absolute_error_margin: 0
   input:
     country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
@@ -194,9 +206,78 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
-    is_child_or_young_person_for_legacy_benefits: [true, true]
-    housing_benefit_pension_age_regulations_apply: [false, true]
-    gov.dwp.housing_benefit.allowances.all_children_included.working_age: true
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+    gov.dwp.housing_benefit.allowances.all_children_included.great_britain.working_age: true
   output:
-    # 68.60 x 52. The pension-age regulations keep their own switch.
-    housing_benefit_child_amounts: [3_567.20, 0]
+    # 68.60 x 52. Each of the four sets of regulations has its own switch.
+    housing_benefit_child_amounts: [3_567.20, 0, 0, 0]
+
+- name: A parent near the income limit of the Childcare Offer for Wales can lose it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 15_000
+        maintenance_income: 82_500
+        housing_benefit_reported: 2_000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+        region: WALES
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+        council_tax: 1_800
+        savings: 0
+  output:
+    # 15,000 less tax of 486 and National Insurance of 194.40, less 25 a week
+    # for a lone parent. Child maintenance does not count.
+    housing_benefit_applicable_income: 13_019.60
+    # (95.55 + 87.88) x 52.
+    housing_benefit_applicable_amount: 9_538.36
+    # 6,000 - 65% x 3,481.24. Without the child amount, 766.85.
+    housing_benefit: 3_737.194
+    # Housing Benefit counts towards the offer's 100,000 limit: 15,000 +
+    # 82,500 + 3,737.19 = 101,237.19.
+    wales_childcare_offer_parent_condition: [false, false]
+    wales_childcare_offer: 0
+
+- name: A parent near the income limit of the Childcare Offer for Wales keeps it without the child amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 15_000
+        maintenance_income: 82_500
+        housing_benefit_reported: 2_000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        housing_benefit_child_amounts: 0
+    households:
+      home:
+        members: [parent, child]
+        region: WALES
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+        council_tax: 1_800
+        savings: 0
+  output:
+    # 6,000 - 65% x (13,019.60 - 4,968.60). 15,000 + 82,500 + 766.85 =
+    # 98,266.85.
+    housing_benefit: 766.85
+    wales_childcare_offer_parent_condition: [true, false]
