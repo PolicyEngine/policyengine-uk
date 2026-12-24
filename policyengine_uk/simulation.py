@@ -1934,8 +1934,14 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
-    def _complete_state_pension_components_for_export(self) -> None:
-        """Keep annual State Pension component exports together."""
+    def _complete_state_pension_components_for_export(self) -> list:
+        """Keep annual State Pension component exports together.
+
+        Returns the (variable, period) pairs to leave out of the export.
+        Working out one year's components can calculate some of another
+        year's, as under a reform that reads the year before. Exported
+        without the rest, those would be paid on top of the whole report.
+        """
         components = (
             "basic_state_pension",
             "new_state_pension",
@@ -1946,19 +1952,23 @@ class Simulation(CoreSimulation):
             name in variables and variables[name].definition_period == YEAR
             for name in components
         ):
-            return
+            return []
 
         # Core exports each variable once. Prepare the whole family before
         # a partial calculated pension becomes supplied overrides on reload.
-        export_periods = {
-            stored_period
-            for name in components
-            for stored_period in self.get_holder(name).get_known_periods()
-            if stored_period.unit == YEAR and stored_period.size == 1
-        }
+        def stored_years():
+            return {
+                (name, stored_period)
+                for name in components
+                for stored_period in self.get_holder(name).get_known_periods()
+                if stored_period.unit == YEAR and stored_period.size == 1
+            }
+
+        export_periods = {stored_period for _, stored_period in stored_years()}
         for stored_period in sorted(export_periods, key=lambda value: value.start):
             for name in components:
                 self.calculate(name, stored_period)
+        return [pair for pair in stored_years() if pair[1] not in export_periods]
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False
@@ -1983,16 +1993,17 @@ class Simulation(CoreSimulation):
         Args:
             include_computed_variables: If True, export every stored value,
                 calculated ones included, as policyengine-core does. Complete
-                annual State Pension components before exporting their values.
+                annual State Pension components before exporting their values,
+                and leave out any that this calculates for another year.
         """
         if include_computed_variables:
-            self._complete_state_pension_components_for_export()
-
-        frame = (
-            super().to_input_dataframe(include_computed_variables=True)
-            if include_computed_variables
-            else input_dataframe(self)
-        )
+            left_out = self._complete_state_pension_components_for_export()
+            frame = super().to_input_dataframe(include_computed_variables=True)
+            frame = frame.drop(
+                columns=[f"{name}__{when}" for name, when in left_out], errors="ignore"
+            )
+        else:
+            frame = input_dataframe(self)
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -2015,13 +2026,16 @@ class Simulation(CoreSimulation):
             include_computed_variables: If True, export every stored value,
                 calculated ones included. Complete annual State Pension
                 components first, as ``to_input_dataframe`` does, which may
-                calculate and store values.
+                calculate and store values. Leave out any component that this
+                calculates for another year.
         """
-        if include_computed_variables:
-            self._complete_state_pension_components_for_export()
-        return super().to_input_dict(
-            include_computed_variables=include_computed_variables
-        )
+        if not include_computed_variables:
+            return super().to_input_dict()
+        left_out = self._complete_state_pension_components_for_export()
+        data = super().to_input_dict(include_computed_variables=True)
+        for name, when in left_out:
+            data.get(name, {}).pop(str(when), None)
+        return {name: periods for name, periods in data.items() if periods}
 
     def build_from_dataset(self, dataset: Dataset) -> None:
         """Build simulation from a Dataset object.
