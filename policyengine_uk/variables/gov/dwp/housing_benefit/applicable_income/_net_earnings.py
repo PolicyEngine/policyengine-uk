@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    trust_payment_tax,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -298,7 +301,9 @@ def person_net_earnings(
     The fallback tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
     before the Winter Fuel Payment charge. This is independent of the income
-    tax definition of total_income and its component list. Benefits in kind
+    tax definition of total_income and its component list. Payments from
+    discretionary trusts, which these tests disregard, and the tax on them
+    are in neither (trust_payment_tax). Benefits in kind
     are not earnings (reg 35(2)(a)), but PAYE collects the tax on them from
     the employment's pay, so they count with earnings in that share and in
     the base, though not in the earnings themselves. Housing Benefit
@@ -341,7 +346,6 @@ def person_net_earnings(
             "other_investment_income",
             "dividend_income",
             "miscellaneous_income_before_trading_allowance",
-            "discretionary_trust_income",
         ]
     )
     # Benefits in kind are taxed with the pay but are not earnings.
@@ -355,8 +359,12 @@ def person_net_earnings(
         where=income_before_losses > 0,
     )
     # Tax before the winter fuel payment charge: the charge recovers a
-    # payment and is not deducted from earnings.
-    tax = person("income_tax_before_winter_fuel_payment_charge", period)
+    # payment and is not deducted from earnings. These tests disregard
+    # payments from discretionary trusts, so neither the payments nor the tax
+    # on them are shared here.
+    tax = person(
+        "income_tax_before_winter_fuel_payment_charge", period
+    ) - trust_payment_tax(person, period)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
