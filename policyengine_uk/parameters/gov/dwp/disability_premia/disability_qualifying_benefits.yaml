@@ -1,4 +1,4 @@
-description: Claimants and partners qualify for the legacy disability premium by receiving any of these benefits. The model has no variable for two others on the government's list, constant attendance allowance and the war pensioners' mobility supplement.
+description: Claimants and partners under the qualifying age for State Pension Credit qualify for the legacy disability premium by receiving any of these benefits, or by being blind. The model has no variable for two others on the government's list, constant attendance allowance and the war pensioners' mobility supplement.
 metadata:
   economy: false
   label: Legacy benefit disability premium qualifying benefits

@@ -271,3 +271,17 @@ def test_a_child_with_any_award_gets_exactly_one_addition(year, cases):
         assert (higher[2 * i + 1] > 0) == wants_higher
         assert (lower[2 * i + 1] > 0) == wants_lower
         assert lower[2 * i] == higher[2 * i] == 0
+
+
+def test_only_a_member_under_pension_age_brings_the_premium():
+    # GOV.UK: "You or your partner must be under pension credit age and either
+    # registered blind or getting" a listed benefit.
+    award = {"dla_sc_category": "HIGHER"}
+    families = [
+        ([{"age": 60}, {"age": 70, **award}], "LONDON"),
+        ([{"age": 60, **award}, {"age": 70}], "LONDON"),
+        ([{"age": 60, "is_blind": True}, {"age": 70}], "LONDON"),
+        ([{"age": 60}, {"age": 70, "is_blind": True}], "LONDON"),
+    ]
+    result = simulate(families, 2026).calculate("disability_premium", 2026)
+    assert list(result) == pytest.approx([0, 64.00 * 52, 64.00 * 52, 0], abs=0.02)

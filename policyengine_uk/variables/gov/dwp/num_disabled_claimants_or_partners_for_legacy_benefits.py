@@ -4,11 +4,22 @@ from policyengine_uk.model_api import *
 def meets_legacy_disability_premium_condition(person, period, parameters):
     """Identify the member whose disability qualifies the family for the premium.
 
-    A qualifying award counts whether or not the generic disability input is
-    set."""
+    A person under the qualifying age for State Pension Credit qualifies with
+    a listed benefit or blindness, whether or not the generic disability input
+    is set. The generic input and the two Scottish payments count at any age,
+    because Scotland's Council Tax Reduction has had no age limit since June
+    2022 (S.S.I. 2022/161)."""
     premia = parameters(period).gov.dwp.disability_premia
-    qualifying_award = add(person, period, premia.disability_qualifying_benefits) > 0
-    return person("is_disabled_for_benefits", period) | qualifying_award
+    qualifying_award = (
+        add(person, period, premia.disability_qualifying_benefits) > 0
+    ) | person("is_blind", period)
+    under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
+    return (
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+        | (qualifying_award & under_age)
+    )
 
 
 class num_disabled_claimants_or_partners_for_legacy_benefits(Variable):

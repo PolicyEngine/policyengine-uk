@@ -540,11 +540,13 @@
     council_tax_reduction_pensioner: [true, false]
     council_tax_reduction_scheme_supported: [true, true]
     council_tax_reduction_devolved_working_age: [false, true]
-    council_tax_reduction_working_age_applicable_amount: [4_968.60, 4_968.60]
+    council_tax_reduction_working_age_applicable_amount: [4_968.60, 7_300.80]
     council_tax_reduction_applicant_has_non_dep_exemption: [false, true]
-    council_tax_reduction_applicable_amount: [13_312, 4_968.60]
-    simulated_council_tax_reduction_benunit: [562.40, 293.72]
-    council_tax_reduction: 856.12
+    council_tax_reduction_applicable_amount: [13_312, 7_300.80]
+    simulated_council_tax_reduction_benunit: [562.40, 760.16]
+    # Working age: (95.55 + the disability premium 44.85) * 52 = 7,300.80, and
+    # 900 - 20% x (8,000 - 7,300.80) = 760.16.
+    council_tax_reduction: 1_322.56
 
 - name: Scotland, working-age head and pension-age sharer are each assessed on their own family
   period: 2026
@@ -581,11 +583,13 @@
     council_tax_reduction_pensioner: [false, true]
     council_tax_reduction_scheme_supported: [true, true]
     council_tax_reduction_devolved_working_age: [true, false]
-    council_tax_reduction_working_age_applicable_amount: [4_968.60, 4_968.60]
+    council_tax_reduction_working_age_applicable_amount: [7_300.80, 4_968.60]
     council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
-    council_tax_reduction_applicable_amount: [4_968.60, 13_312]
-    simulated_council_tax_reduction_benunit: [293.72, 562.40]
-    council_tax_reduction: 856.12
+    council_tax_reduction_applicable_amount: [7_300.80, 13_312]
+    simulated_council_tax_reduction_benunit: [760.16, 562.40]
+    # Working age: (95.55 + the disability premium 44.85) * 52 = 7,300.80, and
+    # 900 - 20% x (8,000 - 7,300.80) = 760.16.
+    council_tax_reduction: 1_322.56
 
 - name: A pension-age household head applies as a pensioner although her family's claimant and partner are young parents
   period: 2026
