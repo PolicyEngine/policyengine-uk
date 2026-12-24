@@ -133,6 +133,10 @@ def test_reforms_scale_and_abolish_it():
     units = [[on_credit(70)], [not_on_credit(70)]]
     raised = simulate([units], 2022, reform={f"{path}.amount": {"2022": 400}})
     assert list(raised.calculate(PAYMENT, 2022)) == pytest.approx([400, 200])
+    # With nothing for people who share, a couple gets nothing at all.
+    couple = [[not_on_credit(70), not_on_credit(70)]]
+    unshared = simulate([couple], 2022, reform={f"{path}.shared_fraction": {"2022": 0}})
+    assert unshared.calculate("cost_of_living_support_payment", 2022)[0] == 0
     ended = simulate([units], 2022, reform={f"{path}.amount": {"2022": 0}})
     assert not ended.calculate(PAYMENT, 2022).any()
 

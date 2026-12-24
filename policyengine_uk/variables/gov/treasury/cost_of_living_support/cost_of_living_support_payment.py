@@ -39,7 +39,6 @@ class cost_of_living_support_payment(Variable):
             add(household, period, pensioners.qualifying_benefits) > 0
         )
         members_payments = add(household, period, ["cost_of_living_pensioner_payment"])
-        pensioner_payments = where(
-            members_payments > 0, members_payments, pensioners.amount
-        )
+        recipient_known = add(household, period, ["winter_fuel_payment"]) > 0
+        pensioner_payments = where(recipient_known, members_payments, pensioners.amount)
         return unit_and_person_payments + pensioner_payments * on_pensioner_benefit

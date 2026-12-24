@@ -8,7 +8,8 @@ class cost_of_living_pensioner_payment(Variable):
         "regulations add it to each person's Winter Fuel Payment: £300 to a "
         "full payment and £150 to a shared one. A person on a relevant "
         "benefit has a full payment, and so does a person who lives with no "
-        "other recipient. Anyone else shares."
+        "other recipient. Anyone else shares. The model doesn't cover care homes, "
+        "whose residents had the smaller amounts even without another recipient."
     )
     entity = Person
     definition_period = YEAR
