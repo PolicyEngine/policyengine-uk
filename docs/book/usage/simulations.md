@@ -1006,6 +1006,29 @@ element. For example, when a tenant householder lets a room to a family with its
 The same applies to simulations that hold many households. If you leave the input out
 for every family, the model works out liability from the tenancy and rent inputs.
 
+A supplied `False` has one exception. In a rented home, a supplied
+`is_liable_for_household_rent` of `True` for the claimant or their partner still counts,
+so a council tenant with that input keeps their support. Universal Credit also counts
+the claimant's child or qualifying young person. The exception does not cover an owner's
+site or mooring payment. Earlier versions of the model paid a renter who was supplied
+with `False`, so a simulation that supplies it can now give a lower award.
+
+An owner need not be a tenant. For the household head's family, a supplied
+`is_liable_for_household_rent` of `False` does not remove a site payment or mooring
+charge.
+
+When more than one family in a home is liable for site or mooring payments, put the total
+for the home in the household's `rent` and each family's part in its `benunit_rent`:
+
+- **One shared bill.** If the families' amounts add up to more than `rent`, the model
+  treats them as reports of one bill. Universal Credit divides it equally between the
+  people liable, and Housing Benefit in proportion to the amounts. Two families that each
+  enter £5,200 in a home with `rent` of £5,200 get £2,600 each.
+- **Separate bills.** If the amounts fit within `rent`, each family keeps its own. Enter
+  £5,200 and £2,600 with `rent` of £7,800.
+- **No household amount.** If `rent` is left out, the model cannot tell a shared bill from
+  separate ones, and each family keeps its own amount.
+
 ## Comparing Council Tax Reduction sources
 
 The final `council_tax_benefit` award can use the simulated scheme, a reported

@@ -589,3 +589,100 @@
     benunit_is_rent_liable: false
     housing_benefit_eligible: false
     housing_benefit: 0
+
+# An owner is not a tenant, but still owes the site payment
+# (SI 2006/214 reg 12(1)(g); SI 2006/213 is the same).
+- name: Case 25, an owner recorded as not a tenant keeps support for the whole site bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 72, state_pension: 0, is_liable_for_household_rent: false}
+    benunits:
+      family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200, benunit_is_rent_liable: true}
+    households:
+      home: {members: [owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 0}
+  output:
+    housing_benefit: 5_200
+
+# Once one person has the input, everyone without it reads as false.
+- name: Case 26, another household's tenancy input does not remove an owner's support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 72, state_pension: 0, is_liable_for_household_rent: true}
+      owner: {age: 72, state_pension: 0}
+    benunits:
+      tenant_family: {members: [tenant], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true}
+      owner_family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true}
+    households:
+      rented: {members: [tenant], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: RENT_FROM_COUNCIL, accommodation_type: MOBILE, rent: 5200}
+      owned: {members: [owner], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    is_liable_for_household_rent: [true, false]
+    housing_benefit: [5_200, 5_200]
+
+# The friend does no work: 5,200 - 20.40 x 52 = 4,139.20 (SI 2006/214 reg 55(1)(b)).
+- name: Case 27, an owner recorded as not a tenant still bears an adult non-dependant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 72, state_pension: 0, is_household_head: true, is_liable_for_household_rent: false}
+      friend: {age: 30, is_household_head: false, is_liable_for_household_rent: false}
+    benunits:
+      owner_family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true}
+      friend_family: {members: [friend], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+    households:
+      home: {members: [owner, friend], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    housing_benefit: [4_139.20, 0]
+
+# The household owes 5,200, so two reports of 5,200 are the same bill.
+# Each family gets the part it reports, 5,200 / 10,400 (SI 2006/214 reg 12B(4)).
+- name: Case 28, two families that each report the home's one site bill share it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 72, state_pension: 0, is_household_head: true}
+      second: {age: 72, state_pension: 0, is_household_head: false}
+    benunits:
+      first_family: {members: [first], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+      second_family: {members: [second], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+    households:
+      home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    housing_benefit: [2_600, 2_600]
+
+# 5,200 x 5,200 / 7,800 and 5,200 x 2,600 / 7,800 (SI 2006/214 reg 12B(4)).
+- name: Case 29, unequal reports of one site bill divide it in proportion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 72, state_pension: 0, is_household_head: true}
+      second: {age: 72, state_pension: 0, is_household_head: false}
+    benunits:
+      first_family: {members: [first], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+      second_family: {members: [second], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 2600}
+    households:
+      home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    housing_benefit: [3_466.67, 1_733.33]
+
+- name: Case 30, two site bills that add up to the household amount each keep their own support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 72, state_pension: 0, is_household_head: true}
+      second: {age: 72, state_pension: 0, is_household_head: false}
+    benunits:
+      first_family: {members: [first], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+      second_family: {members: [second], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 2600}
+    households:
+      home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 7800}
+  output:
+    housing_benefit: [5_200, 2_600]

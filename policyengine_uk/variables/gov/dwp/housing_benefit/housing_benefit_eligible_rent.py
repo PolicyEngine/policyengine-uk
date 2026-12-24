@@ -3,6 +3,7 @@ from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
     hb_excluded_householder_rent,
+    liable_for_rent_or_site,
     rent_after_householder_liability_test,
 )
 
@@ -15,7 +16,7 @@ def eligible_rent_pence(benunit, period):
     the people liable for it and what members pay the householder. A rent
     supplied or reformed at any step differs from that and stays as stored."""
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     liable_people = benunit.max(person.household.sum(liable))
     claimant = person("is_claimant_or_partner", period)
     claim = claim_share_of_direct_rent(benunit, period)
