@@ -141,6 +141,7 @@
       claimant:
         age: 70
         is_household_head: true
+        is_claimant_or_partner: true
       son:
         age: 45
         is_claimant_or_partner: true
@@ -204,7 +205,8 @@
 - name: The same renter on Personal Independence Payment has the one-bedroom rate
   # Schedule 3 paragraph 14 applies when no non-dependant resides with the
   # claimant, and it rules out the shared rate (reg 13D(2)(a)(i)). The standard
-  # daily living component is 76.70 * 52 = 3,988.40.
+  # daily living component is 76.70 * 52 = 3,988.40. The amount of the premium
+  # still counts the brother as a resident, so it stays nil.
   period: 2026
   input:
     people:
@@ -227,6 +229,8 @@
       home: *young_home
   output:
     housing_benefit_severe_disability_premium_applies: [true, false]
+    has_non_dependant_for_severe_disability_premium: [true, false]
+    housing_benefit_severe_disability_premium: [0, 0]
     housing_benefit_LHA_category: [B, A]
 
 - name: Universal Credit makes no housing cost contribution and gives no bedroom for the patient
@@ -302,3 +306,117 @@
     LHA_allowed_bedrooms: 1
     lha_renter_has_non_dependant: false
     uc_non_dep_deductions: 0
+
+- name: A patient's child who stays at home keeps their bedroom
+  # The child normally lives with the renter, who is then responsible for them
+  # (UC Regs 2013 reg 4(2); Sch 4 para 9(1)(b)), and occupies the home for
+  # Housing Benefit (reg 13D(12)). One bedroom for the renter and one for the
+  # child.
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 40
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+      grandchild:
+        age: 8
+        is_claimant_or_partner: false
+    benunits:
+      renter_family: &uc_renter_family
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      son_family:
+        members: [son, grandchild]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son, grandchild]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    uc_non_dep_deductions: [0, 0]
+
+- name: A resident adult's foster child of 17 who is a patient has no bedroom
+  # One bedroom for the renter and one for the adult.
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      friend:
+        age: 40
+        is_claimant_or_partner: true
+      foster_child:
+        age: 17
+        is_claimant_or_partner: false
+        is_looked_after_by_local_authority: true
+        current_education: NOT_IN_EDUCATION
+        is_qualifying_young_person_for_universal_credit: false
+        is_child_or_qualifying_young_person_for_child_benefit: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      renter_family: *uc_renter_family
+      friend_family:
+        members: [friend, foster_child]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, friend, foster_child]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+
+- name: The input does nothing for the renter or the renter's own child
+  # Housing Benefit and Universal Credit both count the couple's bedroom and
+  # the child's, as they do without the input.
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 30
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+      child:
+        age: 8
+        is_claimant_or_partner: false
+        meets_lha_overnight_care_condition: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        members: [renter, partner, child]
+        is_couple: true
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, partner, child]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    # One each for the couple, the child and the child's overnight carer.
+    LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_allowed_bedrooms: 3
