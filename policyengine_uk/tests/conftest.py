@@ -584,6 +584,17 @@ def _remove_variable_hooks():
 # (pytest wall 776 / 952 / 637 s against 788 / 902 / 581), and two shards
 # would peak at 8.1 (run 38165445604). With everything in this file the three
 # shards peaked at 7.6 to 8.7 GiB (run 38173323996).
+#
+# At each test-file boundary a full collection runs before the trim, so a
+# file's dead simulations and systems are freed when the file ends, not at
+# some later file. Measured on a laptop only (macOS, one process, 13 files,
+# 445 tests, 24 December 2026): memory held after a file fell by about half
+# from the salary sacrifice file onwards (13,436 to 6,768 MiB at the last
+# boundary); the process peak fell 5%, because the peak is inside one file,
+# which this cannot reach; the collections took 56.5 s in total (median
+# 1.7 s, longest 25.1 s). The effect on CI, with four workers on Linux, is not
+# measured. This adds collections; the threshold change that once lost
+# runners (PR #2317) made them rarer.
 try:
     _malloc_trim = ctypes.CDLL("libc.so.6").malloc_trim
     _malloc_trim.argtypes = [ctypes.c_size_t]
@@ -629,5 +640,7 @@ def pytest_runtest_teardown(item, nextitem):
     # trylast: after pytest's own teardown, which finalizes the file's fixtures
     # when the next test is in another file.
     release_yaml_case(item, nextitem)
-    if _malloc_trim is not None and (nextitem is None or nextitem.path != item.path):
-        _malloc_trim(0)
+    if nextitem is None or nextitem.path != item.path:
+        gc.collect()
+        if _malloc_trim is not None:
+            _malloc_trim(0)
