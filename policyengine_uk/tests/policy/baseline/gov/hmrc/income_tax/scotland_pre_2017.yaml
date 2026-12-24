@@ -18,7 +18,8 @@
 # https://www.legislation.gov.uk/ukpga/2014/26/section/2
 # https://www.legislation.gov.uk/ukpga/2015/11/section/3/enacted
 # Each person is single, age 40, in their own benefit unit and household.
-# No pension contributions, gifts, finance costs, savings or dividends.
+# No pension contributions, gifts, finance costs, savings or dividends, except
+# savings in Cases 10 and 16 and a gift in Case 15.
 # property_income supplies net property-business profit. Gross rental
 # receipts remain unknown; the baseline gives no additional property
 # allowance deduction for a profit above the allowance. These cases do not
@@ -403,3 +404,203 @@
   output:
     # As in Case 2: 43,000 - 11,000 = 32,000; 32,000 x 20% = 6,400.
     uc_income_tax_on_earnings: [6_400, 6_400]
+
+- name: Case 13, a reform of the Scottish rates in 2016-17 applies on the UK limits.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    # An 11% Scottish rate would have made the three rates 21%, 41% and 46%.
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    people:
+      person1:
+        age: 40
+        employment_income: 44_000
+      person2:
+        age: 40
+        employment_income: 44_000
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # 44,000 - 11,000 = 33,000. Scotland: 32,000 x 21% + 1,000 x 41% = 7,130.
+    # England: 32,000 x 20% + 1,000 x 40% = 6,800.
+    income_tax: [7_130, 6_800]
+    uc_income_tax_on_earnings: [7_130, 6_800]
+
+- name: Case 14, reformed Scottish rates in 2016-17 reach property income above pay.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    # An 11% Scottish rate would have made the three rates 21%, 41% and 46%.
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        property_income: 15_000
+      person2:
+        age: 40
+        employment_income: 30_000
+        property_income: 15_000
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # 45,000 - 11,000 = 34,000. Scotland: 32,000 x 21% + 2,000 x 41% = 7,540.
+    # England: 32,000 x 20% + 2,000 x 40% = 7,200.
+    income_tax: [7_540, 7_200]
+
+- name: Case 15, Gift Aid raises the UK limit under reformed Scottish rates in 2016-17.
+  # ITA 2007 s. 414(2)(b). A gift of 800 is 1,000 before 20% basic rate relief.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    # An 11% Scottish rate would have made the three rates 21%, 41% and 46%.
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    people:
+      person1:
+        age: 40
+        employment_income: 44_000
+        gift_aid: 800
+      person2:
+        age: 40
+        employment_income: 44_000
+        gift_aid: 800
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # The basic rate limit is 32,000 + 1,000 = 33,000, all the taxable pay.
+    # Scotland: 33,000 x 21% = 6,930. England: 33,000 x 20% = 6,600.
+    income_tax: [6_930, 6_600]
+
+- name: Case 16, the least-tax share of the allowance follows reformed Scottish rates in 2016-17.
+  # The people in Case 10. ITA 2007 s. 25(2).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    # An 11% Scottish rate would have made the three rates 21%, 41% and 46%.
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    people:
+      person1:
+        age: 40
+        employment_income: 42_500
+        savings_interest_income: 1_500
+      person2:
+        age: 40
+        employment_income: 42_500
+        savings_interest_income: 1_500
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # Scotland: PA 10,500 against pay and 500 against savings leaves pay
+    # 32,000 (x 21% = 6,720) and savings 1,000 (500 nil + 500 x 40% = 200),
+    # 6,920. PA 10,000 and 1,000 would leave 500 of pay at 41%: 6,720 + 205 =
+    # 6,925. PA 11,000 against pay: 31,500 x 21% + 1,000 x 40% = 7,015.
+    # England: 6,600, as in Case 10.
+    income_tax: [6_920, 6_600]
+
+- name: Case 17, a reform of the UK basic rate limit in 2016-17 reaches Scottish taxpayers.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[1].threshold: 33_000
+    people:
+      person1:
+        age: 40
+        employment_income: 44_000
+      person2:
+        age: 40
+        employment_income: 44_000
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # Taxable pay of 33,000 is all within the limit: 33,000 x 20% = 6,600.
+    income_tax: [6_600, 6_600]
+
+- name: Case 18, a reform of the Scottish rates changes no tax on pay in 2015-16.
+  # SI 2015/2000 art. 3: the first year of the Scottish rate is 2016-17.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    # An 11% Scottish rate would have made the three rates 21%, 41% and 46%.
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    people:
+      person1:
+        age: 40
+        employment_income: 42_200
+      person2:
+        age: 40
+        employment_income: 42_200
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        country: SCOTLAND
+      household2:
+        members: [person2]
+        country: ENGLAND
+  output:
+    # As in Case 1: 31,600 x 20% = 6,320.
+    income_tax: [6_320, 6_320]

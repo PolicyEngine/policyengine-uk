@@ -469,21 +469,54 @@ def scottish_property_tax_scale(scotland):
 
 
 def uses_scottish_income_tax(person, period):
-    """Whether the Scottish scale applies to the person's income.
+    """Whether the Scottish rates and limits both apply to the person's income.
 
     The Scottish Parliament first set its own limits for 2017-18. In 2016-17
-    it set one Scottish rate, 10%, which replaced the 10 points taken off each
-    UK rate (ITA 2007 s. 6A), and s. 11A(1)-(3) charged the result on the UK
-    bands. So a Scottish taxpayer paid 20%, 40% and 45% on the UK limits that
-    year. In 2015-16 there was no Scottish rate (SI 2015/2000 art. 3). The
-    Scottish scale returns its 2017-18 values for earlier years, so test the
-    year here.
+    it set rates only (``uses_scottish_rates_on_uk_limits``). In 2015-16 there
+    was no Scottish rate (SI 2015/2000 art. 3). The Scottish scale returns its
+    2017-18 values for earlier years, so test the year here.
     https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
     https://www.legislation.gov.uk/uksi/2015/2000/article/3/made
     """
     if period.start.year < 2017:
         return person.filled_array(False)
     return person("pays_scottish_income_tax", period)
+
+
+def uses_scottish_rates_on_uk_limits(person, period):
+    """Whether the person pays Scottish rates within the UK limits: 2016-17.
+
+    The Scottish Parliament set one Scottish rate, 10%, which replaced the 10
+    points taken off each UK rate (ITA 2007 s. 6A), and s. 11A(1)-(3) charged
+    the result on income that would otherwise bear each UK rate. So a Scottish
+    taxpayer paid 20%, 40% and 45% on the UK limits.
+    https://www.legislation.gov.uk/ukpga/2007/3/section/6A/2016-04-06
+    https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
+    """
+    if period.start.year != 2016:
+        return person.filled_array(False)
+    return person("pays_scottish_income_tax", period)
+
+
+def scottish_rates_on_uk_limits(rates):
+    """The Scottish basic, higher and additional rates on the UK limits.
+
+    The additional rate also applies to the model's optional extra bracket.
+    Read this only for 2016-17, when Scotland had three rates.
+    """
+    scottish = rates.scotland.rates.rates
+    if len(scottish) != 3:
+        raise ValueError(
+            "In 2016-17 Scotland charged a basic, a higher and an additional "
+            "rate on the UK limits. A reform can change those three rates for "
+            "that year, but not add or remove a Scottish band."
+        )
+    main_rates = [scottish[min(index, 2)] for index in range(len(rates.uk.rates))]
+    if main_rates == list(rates.uk.rates):
+        return rates.uk
+    scale = rates.uk.copy()
+    scale.rates = main_rates
+    return scale
 
 
 def uses_welsh_income_tax(person, period):
@@ -530,6 +563,15 @@ def calc_main_income_tax(person, period, rates, income, gross_gift=None):
         non_scottish_tax = np.where(
             uses_welsh_income_tax(person, period),
             calc_income_tax_with_gift_aid(welsh, income, gross_gift),
+            non_scottish_tax,
+        )
+    scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+    if scottish_on_uk_limits.any():
+        non_scottish_tax = np.where(
+            scottish_on_uk_limits,
+            calc_income_tax_with_gift_aid(
+                scottish_rates_on_uk_limits(rates), income, gross_gift
+            ),
             non_scottish_tax,
         )
     return np.where(

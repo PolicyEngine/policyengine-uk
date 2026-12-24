@@ -8,8 +8,10 @@ class earned_income_tax(Variable):
     label = "Income tax on earned income"
     definition_period = YEAR
     documentation = (
-        "Earned taxable income uses the UK main scale before 2017-18. "
-        "From 2017-18, taxpayers use the applicable national main scale. "
+        "Earned taxable income uses the UK main scale up to 2015-16. In "
+        "2016-17 a Scottish taxpayer pays the Scottish rates within the UK "
+        "limits. From 2017-18, taxpayers use the applicable national main "
+        "scale. "
         "Gift Aid extends the applicable tax bands."
     )
     reference = (

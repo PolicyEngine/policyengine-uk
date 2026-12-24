@@ -1,7 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     effective_income_tax_allowances,
+    scottish_rates_on_uk_limits,
     uses_scottish_income_tax,
+    uses_scottish_rates_on_uk_limits,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -36,7 +38,8 @@ class personal_pension_contributions_tax(Variable):
         "from 2017 and UK property rates from 2027 do not satisfy s. 192(4). A Scottish "
         "taxpayer pays the Scottish rates, with the Scottish basic rate on any "
         "slice within the Scottish basic rate limit (s. 227(4AA)). "
-        "Before 2017-18 a Scottish taxpayer's slices follow the UK limits. "
+        "Before 2017-18 a Scottish taxpayer's slices follow the UK limits, at "
+        "the Scottish rates in 2016-17. "
         "A Welsh taxpayer pays the Welsh basic, higher and additional rates "
         "on the corresponding slices within the UK bands (s. 227(4AB)). "
         "Personal contribution relief has a separate earnings limit "
@@ -154,6 +157,21 @@ class personal_pension_contributions_tax(Variable):
             )
             non_scottish_charge = where(
                 uses_welsh_income_tax(person, period), welsh_charge, non_scottish_charge
+            )
+        # Section 227(4A) as at 6 April 2016 did the same for the Scottish rates.
+        scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+        if scottish_on_uk_limits.any():
+            scale = scottish_rates_on_uk_limits(rates)
+            non_scottish_charge = where(
+                scottish_on_uk_limits,
+                _top_slice_charge(
+                    reduced_net_income,
+                    top_of_charge,
+                    scale.thresholds,
+                    scale.rates,
+                    uk_extension,
+                ),
+                non_scottish_charge,
             )
 
         # s. 227(4AA)(b)(i): no slice is charged at the starter rate. The

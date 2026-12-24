@@ -3,7 +3,9 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    scottish_rates_on_uk_limits,
     uses_scottish_income_tax,
+    uses_scottish_rates_on_uk_limits,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -17,7 +19,8 @@ class property_income_tax(Variable):
     """
 
     documentation = (
-        "Property income uses the UK main scale before 2017-18. "
+        "Property income uses the UK main scale up to 2015-16. In 2016-17 a "
+        "Scottish taxpayer pays the Scottish rates within the UK limits. "
         "From 2017-18, property income uses the applicable national main "
         "scale until separate property rates apply from 2027-28. Property "
         "income is stacked after other non-savings income."
@@ -101,6 +104,19 @@ class property_income_tax(Variable):
             welsh_scale, other_earned_taxable + property_after_allowances, gross_gift
         ) - calc_income_tax_with_gift_aid(welsh_scale, other_earned_taxable, gross_gift)
         ruk_tax = where(uses_welsh_income_tax(person, period), welsh_tax, ruk_tax)
+        scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+        if scottish_on_uk_limits.any():
+            scale = scottish_rates_on_uk_limits(rates)
+            ruk_tax = where(
+                scottish_on_uk_limits,
+                calc_income_tax_with_gift_aid(
+                    scale, other_earned_taxable + property_after_allowances, gross_gift
+                )
+                - calc_income_tax_with_gift_aid(
+                    scale, other_earned_taxable, gross_gift
+                ),
+                ruk_tax,
+            )
         first_extended = first_extended_scottish_threshold(rates.scotland.rates)
         scottish_tax = calc_income_tax_with_gift_aid(
             rates.scotland.rates,
