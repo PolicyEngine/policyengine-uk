@@ -486,3 +486,38 @@
     # week: the band from £577, 126.65 * 52. Banding the earnings alone would
     # give 45.15 * 52 = 2,347.80.
     household_benefits_individual_non_dep_deduction: 126.65 * 52
+
+# From 2027 the bands rise with lagged CPI. For 2029 the band from £365 a week
+# starts at £365 x 52 x 1.75303 / 1.61012 (CPI index, 2028 over 2025) =
+# £20,664.61 a year. A limit has no margin: a few pence of income, or of the
+# limit, move the deduction by £2,318.77 (#3244).
+- name: Two pence below the projected third band in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    age: 30
+    housing_benefit_non_dep_gross_income: 20_664.59
+    weekly_hours: 20
+    universal_credit_pre_benefit_cap: 0
+    child_tax_credit: 0
+    working_tax_credit: 0
+    child_benefit: 0
+  output:
+    # September CPI rises for 2027 to 2029
+    household_benefits_individual_non_dep_deduction: 64.35 * 1.035 * 1.034 * 1.02 * 52
+
+- name: Two pence above the projected third band in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    age: 30
+    housing_benefit_non_dep_gross_income: 20_664.64
+    weekly_hours: 20
+    universal_credit_pre_benefit_cap: 0
+    child_tax_credit: 0
+    working_tax_credit: 0
+    child_benefit: 0
+  output:
+    household_benefits_individual_non_dep_deduction: 105.2 * 1.035 * 1.034 * 1.02 * 52
