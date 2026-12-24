@@ -132,3 +132,73 @@
     uc_first_reclaim_supported: false
     uc_first_reclaim_surplus: 0
     uc_first_reclaim_pre_benefit_cap: 0
+
+# Cases 10 to 13 use each year's single 25+ standard allowance. The £2,500 comes
+# from the determinations of 23 March 2021, 20 March 2023 and 20 January 2026.
+- name: Case 10, July 2021 at the 63% taper.
+  period: 2021-07
+  absolute_error_margin: 0.001
+  input:
+    # £3,500 - (£411.51 / .63 = £653.19) - £2,500 = £346.81.
+    # £411.51 - (£346.81 x .63 = £218.49) = £193.02.
+    uc_reclaim_unearned_income: {2021-06: 0, 2021-07: 0}
+    uc_reclaim_minimum_income_floor: {2021-06: 0, 2021-07: 0}
+    uc_reclaim_stage: {2021-06: ENDED_ON_EARNINGS, 2021-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2021-06: 3_500, 2021-07: 0}
+    uc_reclaim_maximum_amount: {2021-06: 411.51, 2021-07: 411.51}
+    uc_reclaim_work_allowance: {2021-06: 0, 2021-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 346.81
+    uc_first_reclaim_pre_benefit_cap: 193.02
+
+- name: Case 11, January 2022 after the taper fell to 55%.
+  period: 2022-01
+  absolute_error_margin: 0.001
+  input:
+    # £3,500 - (£324.84 / .55 = £590.62) - £2,500 = £409.38.
+    # £324.84 - (£409.38 x .55 = £225.16) = £99.68.
+    uc_reclaim_unearned_income: {2021-12: 0, 2022-01: 0}
+    uc_reclaim_minimum_income_floor: {2021-12: 0, 2022-01: 0}
+    uc_reclaim_stage: {2021-12: ENDED_ON_EARNINGS, 2022-01: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2021-12: 3_500, 2022-01: 0}
+    uc_reclaim_maximum_amount: {2021-12: 324.84, 2022-01: 324.84}
+    uc_reclaim_work_allowance: {2021-12: 0, 2022-01: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 409.38
+    uc_first_reclaim_pre_benefit_cap: 99.68
+
+- name: Case 12, June 2023 under the 2023 determination.
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    # £3,500 - (£368.74 / .55 = £670.44) - £2,500 = £329.56.
+    # £368.74 - (£329.56 x .55 = £181.26) = £187.48.
+    uc_reclaim_unearned_income: {2023-05: 0, 2023-06: 0}
+    uc_reclaim_minimum_income_floor: {2023-05: 0, 2023-06: 0}
+    uc_reclaim_stage: {2023-05: ENDED_ON_EARNINGS, 2023-06: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2023-05: 3_500, 2023-06: 0}
+    uc_reclaim_maximum_amount: {2023-05: 368.74, 2023-06: 368.74}
+    uc_reclaim_work_allowance: {2023-05: 0, 2023-06: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 329.56
+    uc_first_reclaim_pre_benefit_cap: 187.48
+
+- name: Case 13, July 2026 under the 2026 determination.
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    # £3,500 - (£424.90 / .55 = £772.55) - £2,500 = £227.45.
+    # £424.90 - (£227.45 x .55 = £125.10) = £299.80.
+    uc_reclaim_unearned_income: {2026-06: 0, 2026-07: 0}
+    uc_reclaim_minimum_income_floor: {2026-06: 0, 2026-07: 0}
+    uc_reclaim_stage: {2026-06: ENDED_ON_EARNINGS, 2026-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2026-06: 3_500, 2026-07: 0}
+    uc_reclaim_maximum_amount: {2026-06: 424.90, 2026-07: 424.90}
+    uc_reclaim_work_allowance: {2026-06: 0, 2026-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 227.45
+    uc_first_reclaim_pre_benefit_cap: 299.80

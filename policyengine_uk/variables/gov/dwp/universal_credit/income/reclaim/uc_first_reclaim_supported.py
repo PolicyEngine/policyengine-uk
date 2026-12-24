@@ -20,7 +20,8 @@ class uc_first_reclaim_supported(Variable):
     label = "Can calculate this first consecutive Universal Credit reclaim"
     documentation = (
         "Only for first reclaims starting on the first of a month from April "
-        "2022 through March 2023, with explicit zero unearned income and no "
+        "2021 through March 2027, except November and December 2021, when "
+        "the taper changed. Supply explicit zero unearned income and no "
         "applicable minimum income floor in both months. uc_reclaim_stage "
         "declares the same single claimant in Great Britain and the other "
         "facts. The model doesn't compare that declaration with the "

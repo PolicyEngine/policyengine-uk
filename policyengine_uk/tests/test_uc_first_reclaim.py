@@ -176,10 +176,22 @@ def test_zero_earnings_surviving_old_award_wrong_cause_and_ineligible_reclaim():
 @pytest.mark.parametrize(
     "prior,current,expected",
     [
+        # The 2021 to 2026 determinations run to 31 March 2027.
+        ("2021-02", "2021-03", False),
+        ("2021-03", "2021-04", True),
+        ("2022-02", "2022-03", True),
         ("2022-03", "2022-04", True),
-        ("2023-02", "2023-03", True),
-        ("2022-02", "2022-03", False),
-        ("2023-03", "2023-04", False),
+        ("2023-03", "2023-04", True),
+        ("2024-03", "2024-04", True),
+        ("2025-03", "2025-04", True),
+        ("2026-03", "2026-04", True),
+        ("2027-02", "2027-03", True),
+        ("2027-03", "2027-04", False),
+        # The taper changed on 24 November 2021.
+        ("2021-09", "2021-10", True),
+        ("2021-10", "2021-11", False),
+        ("2021-11", "2021-12", False),
+        ("2021-12", "2022-01", True),
         ("2022-05", "2022-07", False),  # non-consecutive
         ("2022-02", "2022-09", False),  # over six months
     ],
@@ -507,8 +519,9 @@ def test_disregard_uses_new_claim_month_only():
     path = "gov.dwp.universal_credit.means_test.surplus_earnings_disregard"
     baseline = _simulate(_history())
     parameter = baseline.tax_benefit_system.parameters.get_child(path)
-    for offset in range(12):
-        assert parameter(period("2022-04").offset(offset).start) == 2_500
+    # April 2021 to March 2027.
+    for offset in range(72):
+        assert parameter(period("2021-04").offset(offset).start) == 2_500
 
     sim = Simulation(
         situation=_situation(_history()),
