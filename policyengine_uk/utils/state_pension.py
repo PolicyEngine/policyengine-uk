@@ -31,6 +31,7 @@ SPLIT_CACHE_INPUTS = frozenset(
     {
         *COMPONENTS,
         *SPLIT_INPUTS,
+        "state_pension_use_assessed_category_d",
         "state_pension_reported",
         "state_pension_reported_excluding_age_addition",
         "state_pension_type",
@@ -241,7 +242,9 @@ def components_follow_formulas(person, period) -> bool:
     Core then pays nil for it whatever its formula gives.
 
     The split cache-reset contract covers all three split inputs,
-    ``state_pension_reported``, the type and age inputs and the three components.
+    ``state_pension_reported``, the choice of an assessed Category D award
+    (``state_pension_use_assessed_category_d``), the type and age inputs and
+    the three components.
     After a calculation, call ``simulation.reset_calculations()`` after any
     raw holder write (``put_in_cache`` or the holder's own ``set_input``) or
     deletion of those values before calculating again. The check sees
@@ -270,9 +273,12 @@ class _Report(NamedTuple):
     pension_type: np.ndarray  # in the period
 
 
-def _report(person, period, type_year=None) -> _Report:
+def _report(person, period, type_year=None, *, applies=None) -> _Report:
+    """The data-year report, read as zero on rows ``applies`` leaves out."""
     data_year = state_pension_data_year(person, period)
     reported = person("state_pension_reported_excluding_age_addition", data_year)
+    if applies is not None:
+        reported = np.where(applies, reported, np.zeros_like(reported))
     pension_type = person(
         "state_pension_type", period if type_year is None else type_year
     )
@@ -663,8 +669,13 @@ def _record_split_decision(simulation, period, decision) -> None:
         }
 
 
-def _split_in_use(person, period):
-    """Use only a split fitted to this person's live type and net report."""
+def _split_in_use(person, period, *, applies=None):
+    """Use only a split fitted to this person's live type and net report.
+
+    ``applies`` marks the people whose State Pension comes from the report;
+    None means everyone. An assessed award replaces the report and its split
+    for the others, so their values are neither checked nor used.
+    """
     data_year = state_pension_data_year(person, period)
     data_period = period_(data_year)
     share = supplied_split_input(person, FLAT_SHARE, data_period)
@@ -675,6 +686,12 @@ def _split_in_use(person, period):
     simulation = person.simulation
     stored = supplied_split_input(person, SPLIT_TYPE, data_period)
     fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
+    if applies is not None:
+        share, addon = (
+            None if value is None else np.where(applies, value, 0)
+            for value in (share, addon)
+        )
+        fitted = np.where(applies, fitted, "NOT_SUPPLIED")
     if not components_follow_formulas(person, period):
         _record_split_decision(simulation, period, "component")
         # An empty NOT_SUPPLIED pair has no split to ignore. Incomplete
@@ -695,6 +712,8 @@ def _split_in_use(person, period):
         return None, None
     has_share = split_amount_rows(person, FLAT_SHARE, data_period, share)
     has_addon = split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon)
+    if applies is not None:
+        has_share, has_addon = has_share & applies, has_addon & applies
     incomplete = np.flatnonzero(has_share != has_addon)
     if incomplete.size:
         row = incomplete[0]
@@ -709,8 +728,10 @@ def _split_in_use(person, period):
     if not has_share.any():
         return None, None
 
-    report = _report(person, period)
+    report = _report(person, period, applies=applies)
     raw = person("state_pension_reported", data_year)
+    if applies is not None:
+        raw = np.where(applies, raw, 0)
     share, addon = np.asarray(share, dtype=float), np.asarray(addon, dtype=float)
     weekly, tolerance = _check_split_inputs(
         data_year, report.reported, fitted == "NONE", share, addon, raw
@@ -749,26 +770,27 @@ def _split_in_use(person, period):
     return (np.where(uses, share, 0), np.where(uses, addon, 0), uses), report
 
 
-def state_pension_split_applies(person, period) -> np.ndarray:
+def state_pension_split_applies(person, period, *, applies=None) -> np.ndarray:
     """Where a supplied split gives basic, new and additional State Pension
-    for the period (``_split_in_use``)."""
-    split, _ = _split_in_use(person, period)
+    for the period, among the people ``applies`` marks (``_split_in_use``)."""
+    split, _ = _split_in_use(person, period, applies=applies)
     if split is None:
         return np.zeros(person.count, dtype=bool)
     return split[2]
 
 
-def state_pension_component(person, period, parameters, component):
+def state_pension_component(person, period, parameters, component, *, applies=None):
     """basic (BASIC), new (NEW) or additional (ADDITIONAL) State Pension.
 
     The cap split gives it, except where a supplied split applies
     (``_split_in_use``). Outside the data year each component is worked out
     on its own, reading only what it needs; for the data year itself all
-    three are fitted together (``_data_year_components``).
+    three are fitted together (``_data_year_components``). People outside
+    ``applies`` get zero.
     """
-    split, report = _split_in_use(person, period)
+    split, report = _split_in_use(person, period, applies=applies)
     if report is None:
-        report = _report(person, period)
+        report = _report(person, period, applies=applies)
     if split is None:
         return _cap_component(person, period, parameters, report, component)
     share, addon, uses = split
