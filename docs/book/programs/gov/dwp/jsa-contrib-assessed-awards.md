@@ -57,7 +57,17 @@ so weeks assessed for one year are not paid again in the next. The other
 inputs, including `jsa_contrib_use_assessed_award`, keep their latest earlier
 value in a later year that has none. Assessed mode therefore stays on, and
 `jsa_contrib` is zero without a new count. To go back to reported awards in a
-later year, set `jsa_contrib_use_assessed_award` to `false` for that year.
+later year, set `jsa_contrib_use_assessed_award` to `false` for that year, and
+enter that year's own `jsa_contrib_reported`, zero included. Without one, the
+model uses the latest earlier report, uprated.
+
+An earlier value carries forward only if nobody has a value for the later year.
+When a situation gives one of these inputs to one person for a year, another
+person without an entry for that year can get the input's default instead of
+their own earlier value: `false`, or £0. For example, if one person's switch is
+set to `false` for 2026, the switch of another person with no 2026 entry can go
+off too. So when an input changes for anyone in a year, enter it for everyone
+who uses an assessed award.
 
 `UKSingleYearDataset.from_simulation(simulation, year)` writes each input's value
 in the export year, carried forward or not. If the simulation holds an earlier
@@ -67,10 +77,21 @@ built from that dataset pays the weeks again. Before you use the dataset, set
 has none. `to_input_dataframe()` keeps each input in the year it was supplied for.
 
 `UKMultiYearDataset.reset_uprating()` gives later years the first year's records.
-If a later year holds the same people, it keeps its own weeks and its own other
-assessment inputs, and one that it doesn't store takes the latest earlier value.
-If it holds other people, their assessment inputs are dropped with the rest of
-that year's records, and a count above zero is refused.
+If a later year holds the same people, benefit units and households, with each
+person in the same ones, it keeps its own weeks and its own other assessment
+inputs, and one that it doesn't store takes the latest earlier value. From the
+first year that someone's assessed mode is on, they also keep their own
+`jsa_contrib_reported` for each year that stores one, for when they go back to
+reported awards. Otherwise the year's assessment inputs are dropped with the
+rest of its records, and a count above zero is refused. A new household or
+benefit unit ID is enough to cause this, even if the person is the same.
+
+A policyengine-core dataset file with several years also keeps each year's
+weeks, other assessment inputs and such reports, matched by person ID. The
+loader projects everything else, `age` included, from the first year. Someone
+who is 24 in the first year and 25 in the second is therefore paid the rate for
+under 25 in both. A `UKMultiYearDataset` keeps each year's own ages, unless it is
+reset.
 
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer

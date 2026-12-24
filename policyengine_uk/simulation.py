@@ -57,8 +57,12 @@ from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_COUNTS,
     ASSESSED_AWARD_FACTS,
     BEREAVEMENT_SPLIT_INPUTS,
+    JSA_ASSESSED_SWITCH,
+    JSA_REPORT,
     STORED_HOUSEHOLD_TOTALS,
     extend_single_year_dataset,
+    keep_own_jsa_reports,
+    own_jsa_reports,
     reset_growthfactor_uprating,
     stored_total_uprating,
     uprating_input_fingerprint,
@@ -2102,6 +2106,10 @@ class Simulation(CoreSimulation):
             .union(ASSESSED_AWARD_FACTS)
             .intersection(data)
         )
+        # The JSA report is projected from the first year, except for the later
+        # reports of someone who has used an assessed award.
+        if JSA_ASSESSED_SWITCH in data and JSA_REPORT in data:
+            kept_by_year.append(JSA_REPORT)
         # Match them on the original IDs. Core stores only their low 32 bits,
         # and casting a large float directly can lose even those.
         supplied_ids = {}
@@ -2135,11 +2143,12 @@ class Simulation(CoreSimulation):
         # The export below only sees the first year. Keep the values Core
         # actually stored, so a later value neither disappears nor causes
         # the first year's default to become a supplied input.
-        supplied = {}
+        supplied, reports, given = {}, {}, {}
         for name in kept_by_year:
             if name not in self.input_variables:
                 continue
-            self.input_variables.remove(name)
+            if name != JSA_REPORT:
+                self.input_variables.remove(name)
             holder = self.get_holder(name)
             base_ids = supplied_ids[period_(first_time_period)]
             absent = holder.default_array()
@@ -2150,13 +2159,27 @@ class Simulation(CoreSimulation):
                 # The rebuild keeps the first year's people. Only a period
                 # without stored IDs implicitly uses their original order.
                 ids = supplied_ids.get(period)
+                present = np.ones(len(absent), dtype=bool)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
-                    values = np.where(positions >= 0, values[positions], absent)
+                    present = positions >= 0
+                    values = np.where(present, values[positions], absent)
+                if name == JSA_REPORT:
+                    if period.start > period_(first_time_period).start:
+                        reports[period], given[period] = values, present
+                    continue
                 if name in ASSESSED_AWARD_FACTS:
                     # Someone without a record in a later year keeps the fact.
                     absent = values
                 supplied[name, period] = values
+        own_reports = own_jsa_reports(
+            {
+                period: values
+                for (name, period), values in supplied.items()
+                if name == JSA_ASSESSED_SWITCH
+            },
+            given,
+        )
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2171,12 +2194,27 @@ class Simulation(CoreSimulation):
                 values = supplied.pop((name, period_(year)), None)
                 if values is not None:
                     multi_year_dataset[year].person[name] = values
+        projected = {
+            year: period_(year)
+            for year in multi_year_dataset.years
+            if period_(year) in own_reports
+        }
+        if projected:
+            keep_own_jsa_reports(
+                multi_year_dataset,
+                {year: own_reports.pop(period) for year, period in projected.items()},
+                {year: reports[period] for year, period in projected.items()},
+                self.tax_benefit_system.parameters,
+            )
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
         # Values outside the projection horizon still apply from their own year.
         for (name, period), values in supplied.items():
             self.set_input(name, period, values)
+        for period, own in own_reports.items():
+            others = self.populations["person"](JSA_REPORT, period)
+            self.set_input(JSA_REPORT, period, np.where(own, reports[period], others))
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
