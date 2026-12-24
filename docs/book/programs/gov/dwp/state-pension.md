@@ -68,7 +68,7 @@ year: an amount carried into a later year is not uprated, while the D rate is,
 which would overstate the D balance. A reform to the full basic rate does not
 change them either.
 
-Three limits come from how the model stores inputs, not from this route:
+Two limits come from how the model stores inputs, not from this route:
 
 - Don't supply `basic_state_pension`, `additional_state_pension` or
   `state_pension_age_addition` directly in a simulation that also has an
@@ -78,10 +78,6 @@ Three limits come from how the model stores inputs, not from this route:
 - Write a year the same way for everyone. If two people give the same input for
   one year in two spellings, such as `2026` and `month:2026-01:12`, the second
   replaces the first person's value.
-- Give the four assessment inputs when you build the simulation if you will
-  export it as a dataset. The export leaves out inputs that the simulation was
-  not built with
-  ([#3242](https://github.com/PolicyEngine/policyengine-uk/issues/3242)).
 
 The separate `category_d_state_pension_assessed_conditions_met` input records an
 external assessment of prescribed residence, an effective claim or claim waiver,
