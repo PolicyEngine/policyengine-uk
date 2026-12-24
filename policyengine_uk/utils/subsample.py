@@ -85,12 +85,14 @@ UKDataset = Union[UKSingleYearDataset, UKMultiYearDataset]
 #   periods a neutralised capital gains input read as its default;
 # - the dataset's ISA income contract for each year, which sets how savings
 #   interest is represented and projected;
-# - the series the dataset's savings income grows by.
+# - the series the dataset's savings income grows by;
+# - the periods whose Universal Credit new-claimant statuses the model drew.
 DATASET_RECORDS = (
     "_cgt_input_provenance",
     "_cgt_defaulted_periods",
     "_isa_income_contracts",
     "_savings_income_projection",
+    "_drawn_new_claimant_statuses",
 )
 
 
