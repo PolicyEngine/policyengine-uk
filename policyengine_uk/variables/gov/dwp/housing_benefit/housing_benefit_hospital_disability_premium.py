@@ -18,6 +18,9 @@ class housing_benefit_hospital_disability_premium(Variable):
         "The patient must be under the qualifying age for State Pension "
         "Credit, and the claimant must not have limited capability for work "
         "(housing_benefit_claimant_has_limited_capability_for_work). "
+        "They must have received the benefit before the stay stopped it, so an "
+        "award that began during the stay and was never paid does not count "
+        "(disability_benefit_first_awarded_during_hospital_stay). "
         "The hospital inputs cover Attendance Allowance, the daily living "
         "component of Personal Independence Payment and Adult Disability "
         "Payment, Pension Age Disability Payment, and the care component of "
@@ -59,7 +62,10 @@ class housing_benefit_hospital_disability_premium(Variable):
             coverage.northern_ireland.modern_disability,
             coverage.great_britain.modern_disability,
         )
-        stopped = aa_or_dla | (modern & benunit.project(modern_covered))
+        # Each head asks for someone who "was in receipt of" the benefit.
+        stopped = (aa_or_dla | (modern & benunit.project(modern_covered))) & ~person(
+            "disability_benefit_first_awarded_during_hospital_stay", period
+        )
         # Para. 12: the person who meets para. 13(1)(a) must be under the
         # qualifying age.
         patient = (
