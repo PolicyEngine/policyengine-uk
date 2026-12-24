@@ -1,0 +1,234 @@
+# Qualified categories assert the complete statutory facts, not education proxies.
+- name: Qualified student co-owner aged 25 has no CTR in NEWHAM
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 25
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
+        current_education: POST_SECONDARY
+        in_FE: true
+        is_in_full_time_education: true
+      p1:
+        age: 42
+        is_household_head: false
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      b0:
+        members:
+        - p0
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      b1:
+        members:
+        - p1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 1800
+  output:
+    council_tax_reduction_liable_person:
+    - false
+    - true
+    council_tax_reduction: 0
+    council_tax_benefit:
+    - 0
+    - 0
+- name: Qualified student co-owner aged 72 has no CTR in MERTON
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 72
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
+        current_education: POST_SECONDARY
+        in_FE: true
+        is_in_full_time_education: true
+      p1:
+        age: 42
+        is_household_head: false
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      b0:
+        members:
+        - p0
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      b1:
+        members:
+        - p1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1800
+  output:
+    council_tax_reduction_liable_person:
+    - false
+    - true
+    council_tax_reduction: 0
+    council_tax_benefit:
+    - 0
+    - 0
+- name: Mixed student SMI and ordinary freeholders leave only the ordinary owner liable
+  period: 2026
+  input:
+    people:
+      p0:
+        age: 40
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
+      p1:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+      p2:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      b0:
+        members:
+        - p0
+      b1:
+        members:
+        - p1
+      b2:
+        members:
+        - p2
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        - p2
+        country: ENGLAND
+  output:
+    council_tax_reduction_liable_person:
+    - false
+    - false
+    - true
+- name: All disregarded primary owners stay liable beside a lower-priority ordinary
+    resident
+  period: 2026
+  input:
+    people:
+      p0:
+        age: 40
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
+      p1:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+      p2:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: RESIDENT_ONLY
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      b0:
+        members:
+        - p0
+      b1:
+        members:
+        - p1
+      b2:
+        members:
+        - p2
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        - p2
+        country: ENGLAND
+  output:
+    council_tax_reduction_liable_person:
+    - true
+    - true
+    - false
+- name: A sole qualified student owner is not displaced by an ordinary lodger
+  period: 2026
+  input:
+    people:
+      p0:
+        age: 40
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
+      p1:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: RESIDENT_ONLY
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      b0:
+        members:
+        - p0
+      b1:
+        members:
+        - p1
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        country: ENGLAND
+  output:
+    council_tax_reduction_liable_person:
+    - true
+    - false
+- name: A qualified student partner is not added to the ordinary owners liability
+  period: 2026
+  input:
+    people:
+      p0:
+        age: 40
+        is_household_head: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+      p1:
+        age: 40
+        is_household_head: false
+        council_tax_resident_interest: RESIDENT_ONLY
+        council_tax_liability_disregard_category: STUDENTS_ETC
+    benunits:
+      b:
+        members:
+        - p0
+        - p1
+    households:
+      home:
+        members:
+        - p0
+        - p1
+        country: ENGLAND
+  output:
+    council_tax_reduction_liable_person:
+    - true
+    - false
