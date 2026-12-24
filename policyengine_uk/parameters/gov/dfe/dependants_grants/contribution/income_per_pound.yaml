@@ -1,0 +1,12 @@
+description: Household income above the threshold for each complete pound of household contribution to the grants for dependants.
+values:
+  2025-01-01: 8.73
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Grants for dependants income per pound of contribution
+  reference:
+    - title: Education (Student Support) Regulations 2011, Schedule 4, paragraph 9(1)(a)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4
+    - title: Financial Memorandum 2026/27, table A20
+      href: https://www.practitioners.slc.co.uk/media/2144/20251203-financial-memorandum-for-202627-1012.pdf

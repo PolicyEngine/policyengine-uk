@@ -1,0 +1,177 @@
+# Childcare Grant with no dependants' income assessment entered.
+# Education (Student Support) Regulations 2011 reg 47 counts the partner's
+# residual income and the children's net income, never the student's income.
+# https://www.legislation.gov.uk/uksi/2011/1986/regulation/47
+# Two children: £17,796.48 less £1 for each £1 above £11,118.
+# One child: £10,380.24 less £1 for each £1 above £9,727.
+- name: Case 1, a partner's wages reduce the grant.
+  # 17,796.48 - (26,000 - 11,118) = 2,914.48, below 85% of 12,000 (10,200).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: &student
+        age: 28
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+      partner: &partner
+        age: 30
+        is_parent: true
+        employment_income: 26_000
+      child_1: &child_1
+        age: 3
+        childcare_expenses: 6_000
+      child_2: &child_2
+        age: 5
+        childcare_expenses: 6_000
+    benunits: &couple_benunit
+      family:
+        members: [student, partner, child_1, child_2]
+    households: &couple_household
+      home:
+        members: [student, partner, child_1, child_2]
+        country: ENGLAND
+  output:
+    dependants_grants_partner_income: [26_000, 0, 0, 0]
+    childcare_grant: [2_914.48, 0, 0, 0]
+
+- name: Case 2, relieved pension contributions come off the partner's income once.
+  # 26,000 - 2,000 (net pay) - 1,000 (relief at source) = 23,000.
+  # 17,796.48 - (23,000 - 11,118) = 5,914.48.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      partner:
+        <<: *partner
+        employee_pension_contributions: 2_000
+        personal_pension_contributions: 1_000
+      child_1: *child_1
+      child_2: *child_2
+    benunits: *couple_benunit
+    households: *couple_household
+  output:
+    dependants_grants_partner_income: [23_000, 0, 0, 0]
+    childcare_grant: [5_914.48, 0, 0, 0]
+
+- name: Case 3, an unmarried partner of a student aged 24 does not count.
+  # Reg 42(1)(h)(iii). The grant is 85% of 12,000 = 10,200.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        age: 24
+      partner: *partner
+      child_1: *child_1
+      child_2: *child_2
+    benunits:
+      family:
+        members: [student, partner, child_1, child_2]
+        is_married: false
+    households: *couple_household
+  output:
+    childcare_grant: [10_200, 0, 0, 0]
+
+- name: Case 4, an unmarried partner of a student aged 25 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        age: 25
+      partner: *partner
+      child_1: *child_1
+      child_2: *child_2
+    benunits:
+      family:
+        members: [student, partner, child_1, child_2]
+        is_married: false
+    households: *couple_household
+  output:
+    childcare_grant: [2_914.48, 0, 0, 0]
+
+- name: Case 5, a spouse of a student aged 24 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        age: 24
+      partner: *partner
+      child_1: *child_1
+      child_2: *child_2
+    benunits:
+      family:
+        members: [student, partner, child_1, child_2]
+        is_married: true
+    households: *couple_household
+  output:
+    childcare_grant: [2_914.48, 0, 0, 0]
+
+- name: Case 6, a lone parent's own income does not reduce the grant.
+  # 85% of 10,000 = 8,500. The dividends are below the contribution threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        dividend_income: 24_000
+      child:
+        age: 4
+        childcare_expenses: 10_000
+    benunits: &lone_parent_benunit
+      family:
+        members: [student, child]
+    households: &lone_parent_household
+      home:
+        members: [student, child]
+        country: ENGLAND
+  output:
+    dependants_grants_contribution: [0, 0]
+    childcare_grant: [8_500, 0]
+
+- name: Case 7, child maintenance paid to the student counts as the child's income.
+  # Reg 42(4). 10,380.24 - (12,000 - 9,727) = 8,107.24, below 8,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        maintenance_income: 12_000
+      child:
+        age: 4
+        childcare_expenses: 10_000
+    benunits: *lone_parent_benunit
+    households: *lone_parent_household
+  output:
+    childcare_grant: [8_107.24, 0]
+
+- name: Case 8, an entered assessment replaces the estimate.
+  # 17,796.48 - (15,000 - 11,118) = 13,914.48, below 85% of 20,000 (17,000).
+  # The partner's wages of 26,000 would leave 2,914.48.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        childcare_grant_assessed_dependants_income: 15_000
+      partner: *partner
+      child_1:
+        <<: *child_1
+        childcare_expenses: 10_000
+      child_2:
+        <<: *child_2
+        childcare_expenses: 10_000
+    benunits: *couple_benunit
+    households: *couple_household
+  output:
+    childcare_grant: [13_914.48, 0, 0, 0]

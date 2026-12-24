@@ -1,0 +1,16 @@
+description: Whether Childcare Grant excludes care by a nanny, by the date the academic year begins.
+values:
+  2025-01-01: false
+  # S.I. 2026/130 reg 2(2)(a): academic years beginning on or after this date.
+  2026-08-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Childcare Grant nanny care exclusion
+  # Read at the date the student's academic year begins, not by fiscal year.
+  preserve_calendar_dates: true
+  reference:
+    - title: Education (Student Support) Regulations 2011, regulation 45(7A)-(7C)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/45
+    - title: Education (Student Fees, Awards, Support and Loan Repayments) (Amendment) Regulations 2026, regulation 2(2)(a) and (4)
+      href: https://www.legislation.gov.uk/uksi/2026/130/regulation/2

@@ -6,10 +6,11 @@ class childcare_grant_award_balance(Variable):
     entity = Person
     label = "Childcare Grant annual award balance before charges"
     documentation = (
-        "The 52-week award ceiling less the reduction for reported assessed "
-        "dependants' income. Above the statutory upper income limit this is "
-        "zero. Without an assessment this is the unreduced annual ceiling, "
-        "and the household-income proxy is tested separately."
+        "The 52-week award ceiling less the reduction for dependants' income, "
+        "then less any household contribution that is left after Adult "
+        "Dependants' Grant. Above the statutory upper income limit this is "
+        "zero. The dependants' income is the reported assessment, or "
+        "childcare_grant_household_income where none is reported."
     )
     definition_period = YEAR
     unit = GBP
@@ -17,6 +18,7 @@ class childcare_grant_award_balance(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45",
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/103",
         "https://www.practitioners.slc.co.uk/media/2156/sfe-grants-for-dependants-ay2627-v30.pdf#page=45",
     )
 
@@ -35,7 +37,12 @@ class childcare_grant_award_balance(Variable):
         upper_limit = where(
             one_child, p.income_limit.one_child, p.income_limit.two_or_more_children
         )
-        income = person("childcare_grant_assessed_dependants_income", period)
+        assessed_income = person("childcare_grant_assessed_dependants_income", period)
+        income = where(
+            assessed_income >= 0,
+            assessed_income,
+            person("childcare_grant_household_income", period),
+        )
 
         # Core stores currency inputs as float32. Recover whole pence before
         # comparing to the ceiling or subtracting two large amounts near it.
@@ -43,7 +50,18 @@ class childcare_grant_award_balance(Variable):
         excess_pence = max_(income_pence - round_(lower_limit * 100), 0)
         reduction_pence = excess_pence * p.assessed_income.reduction_rate
         balance_pence = max_(round_(annual_maximum * 100) - reduction_pence, 0)
-        assessed_balance = where(
+        balance = where(
             income_pence <= round_(upper_limit * 100), balance_pence / 100, 0
         )
-        return where(income >= 0, assessed_balance, annual_maximum)
+
+        # Reg 103: the contribution reduces Adult Dependants' Grant first.
+        adult_dependants_grant_before_contribution = (
+            person("adult_dependants_grant_eligible", period)
+            * parameters(period).gov.dfe.adult_dependants_grant.maximum
+        )
+        remaining_contribution = max_(
+            person("dependants_grants_contribution", period)
+            - adult_dependants_grant_before_contribution,
+            0,
+        )
+        return max_(balance - remaining_contribution, 0)

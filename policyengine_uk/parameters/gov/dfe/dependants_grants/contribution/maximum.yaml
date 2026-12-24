@@ -1,0 +1,12 @@
+description: Student Finance England limits the household contribution to the grants for dependants to this amount.
+values:
+  2025-01-01: 6_210
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Grants for dependants maximum contribution
+  reference:
+    - title: Education (Student Support) Regulations 2011, Schedule 4, paragraph 9(2)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4
+    - title: Financial Memorandum 2026/27, table A20
+      href: https://www.practitioners.slc.co.uk/media/2144/20251203-financial-memorandum-for-202627-1012.pdf

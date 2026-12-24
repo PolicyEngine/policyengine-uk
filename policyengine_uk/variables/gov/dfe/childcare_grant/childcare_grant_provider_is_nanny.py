@@ -7,8 +7,8 @@ class childcare_grant_provider_is_nanny(Variable):
     label = "Childcare provider is a nanny for Childcare Grant"
     documentation = (
         "Whether the childcare provider is a nanny for Childcare Grant purposes. "
-        "This can be set explicitly in simulations and is used to enforce the "
-        "2026-27 onward exclusion of nanny-provided care."
+        "This can be set explicitly in simulations. Care by a nanny is excluded "
+        "in academic years beginning on or after 1 August 2026."
     )
     definition_period = YEAR
     default_value = False
