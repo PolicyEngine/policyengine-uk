@@ -190,3 +190,28 @@ def test_pension_credit_deducts_the_weeks_payable():
     simulation = simulate(2021, [(D(1955, 10, 6), {"self_employment_income": 12_570})])
     result = values(simulation, "pension_credit_self_employment_deductions", 2021)
     assert result[0] == pytest.approx(270.18 + 79.30, abs=0.01)
+
+
+def test_esa_exempt_work_deducts_the_weeks_payable():
+    # 2021-22, profit of £12,000, below the personal allowance. Class 4 is
+    # 9% x (12,000 - 9,568) = £218.88. Class 2 is 30 weeks, £91.50, or 52.
+    simulation = simulate(
+        2021,
+        [
+            (D(1955, 11, 6), {"self_employment_income": 12_000}),
+            (D(1980, 1, 1), {"self_employment_income": 12_000}),
+        ],
+    )
+    result = values(simulation, "esa_exempt_work_earnings", 2021)
+    expected = [(12_000 - 218.88 - 91.50) / 52, (12_000 - 218.88 - 158.60) / 52]
+    np.testing.assert_allclose(result, expected, atol=0.01)
+
+
+def test_a_man_reaching_65_in_2016():
+    # Pensions Act 1995 Sch 4 para 1 rule (1): a man born on 6 November 1951
+    # attains pensionable age at 65, on Sunday 6 November 2016. The first week
+    # starts on 10 April, so that is the 31st: 31 x £2.80.
+    simulation = simulate(
+        2016, [(D(1951, 11, 6), {"self_employment_income": 30_000, "is_male": True})]
+    )
+    assert values(simulation, "ni_class_2", 2016)[0] == pytest.approx(86.80, abs=0.01)

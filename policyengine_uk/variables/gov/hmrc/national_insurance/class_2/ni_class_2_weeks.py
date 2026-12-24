@@ -18,7 +18,9 @@ class ni_class_2_weeks(Variable):
         "person to trade all year, so this is every week of the year (52 or "
         "53) unless they reach one of those ages during it. Where ni_liable "
         "or is_SP_age is supplied and differs from what the date of birth "
-        "gives, the supplied status holds all year."
+        "gives, the supplied status holds all year. A reform that changes "
+        "the ages of liability has to change this variable as well as "
+        "ni_liable."
     )
     definition_period = YEAR
     unit = "week"

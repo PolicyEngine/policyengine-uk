@@ -138,9 +138,10 @@ class esa_exempt_work_earnings(Variable):
         notional_class_2 = (
             class_2_rule.deducted
             * class_2_due
-            * person("ni_liable", period)
+            # The weeks the person's age leaves payable (SSCBA 1992 s.11(7)),
+            # up to the 52 this weekly figure is averaged over.
+            * min_(person("ni_class_2_weeks", period), WEEKS_IN_YEAR)
             * nics.class_2.flat_rate
-            * WEEKS_IN_YEAR
         )
         net_profit = max_(
             0,

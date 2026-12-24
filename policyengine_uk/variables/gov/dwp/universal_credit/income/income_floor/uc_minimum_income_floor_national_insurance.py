@@ -66,7 +66,8 @@ class uc_minimum_income_floor_national_insurance(Variable):
         )
         # Each class is due only from those the model treats as liable for
         # it, as for the person's actual contributions. Primary Class 1 and
-        # Class 2 stop at State Pension age (ni_liable). Class 4 is due for
+        # Class 2 stop at State Pension age (ni_liable, and week by week in
+        # ni_class_2_weeks). Class 4 is due for
         # the whole tax year from anyone not over it on 6 April (SI 2001/1004
         # reg. 91(a), ni_class_4_liable). No class is due from anyone under 16.
         liable = person("ni_liable", period)
