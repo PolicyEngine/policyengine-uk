@@ -1606,7 +1606,7 @@ ipt_tax_representative:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
 ipt_late_daily:
-  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is not coded. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, each day"
     fee:
@@ -1621,15 +1621,15 @@ ipt_late_daily:
   in_force:
     description: Whether the model has a verified amount for this charge.
     values:
-      2000-01-01: false
-      2026-12-24: true
+      1900-01-01: false
+      1994-10-01: true
     metadata:
       unit: bool
       label: "Insurance Premium Tax late return or payment penalty, each day in force"
   amount:
     description: "Insurance Premium Tax late return or payment penalty, each day."
     values:
-      2026-12-24:
+      1994-10-01:
         value: 20
         metadata:
           reference:
@@ -2761,7 +2761,7 @@ dst_return_tax_geared_over_2_years:
       unit: /1
       label: "Digital Services Tax return late, tax-geared penalty, over 2 years"
 ccl_regulations_failure:
-  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). Only a reasonable excuse (para 41(4)) removes it. No power to reduce was found: the mitigation paragraphs (98 to 100) were omitted from 1 April 2009, and the rest of Schedule 6 was not read. Dated from the day the revised text was read; earlier years read 0."
+  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). Only a reasonable excuse (para 41(4)) removes it. No power to reduce was found: the mitigation paragraphs (98 to 100) were omitted from 1 April 2009, and the rest of Schedule 6 was not read. The levy applies from 1 April 2001 (para 10), and no separate start is shown for para 41."
   metadata:
     label: "Climate Change Levy regulations failure penalty"
     fee:
@@ -2777,14 +2777,14 @@ ccl_regulations_failure:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2001-04-01: true
     metadata:
       unit: bool
       label: "Climate Change Levy regulations failure penalty in force"
   amount:
     description: "Climate Change Levy regulations failure penalty."
     values:
-      2026-12-24:
+      2001-04-01:
         value: 250
         metadata:
           reference:
@@ -2893,7 +2893,7 @@ alcohol_wholesaler_contravention:
       unit: currency-GBP
       label: "Alcohol wholesaler registration contravention penalty"
 reserved_investor_fund_information_failure:
-  description: "The penalty on the operator of a co-ownership contractual scheme (including a Reserved Investor Fund) for each failure, without reasonable excuse, to give information under regs 35, 36 or 37: £100 (SI 2025/200 reg 40(2)), up to £1,000 in total (reg 40(3), not modelled: enter failures up to the cap). The £3,000 penalties in reg 40(1), (4) and (5) are maxima and are not coded. Dated from the day the text was read; earlier years read 0."
+  description: "The penalty on the operator of a co-ownership contractual scheme (including a Reserved Investor Fund) for each failure, without reasonable excuse, to give information under regs 35, 36 or 37: £100 (SI 2025/200 reg 40(2)), up to £1,000 in total (reg 40(3), not modelled: enter failures up to the cap). The £3,000 penalties in reg 40(1), (4) and (5) are maxima and are not coded. The regulations are in force from 19 March 2025 (reg 1)."
   metadata:
     label: "Co-ownership contractual scheme information failure penalty"
     fee:
@@ -2909,14 +2909,14 @@ reserved_investor_fund_information_failure:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2025-03-19: true
     metadata:
       unit: bool
       label: "Co-ownership contractual scheme information failure penalty in force"
   amount:
     description: "Co-ownership contractual scheme information failure penalty."
     values:
-      2026-12-24:
+      2025-03-19:
         value: 100
         metadata:
           reference:
@@ -2925,3 +2925,281 @@ reserved_investor_fund_information_failure:
     metadata:
       unit: currency-GBP
       label: "Co-ownership contractual scheme information failure penalty"
+mgd_late_return_initial:
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  metadata:
+    label: "Machine games duty late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late machine games duty returns (first failure, starting a penalty period)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty late return penalty in force"
+  amount:
+    description: "Machine games duty late return penalty."
+    values:
+      2013-02-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13B, Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty late return penalty"
+mgd_late_return_first_in_penalty_period:
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £200 (FA 2009 Sch 55 paras 13A and 13C(4), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  metadata:
+    label: "Machine games duty further late return penalty, first in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "First further late machine games duty returns in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty further late return penalty, first in the penalty period in force"
+  amount:
+    description: "Machine games duty further late return penalty, first in the penalty period."
+    values:
+      2013-02-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13C(4), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty further late return penalty, first in the penalty period"
+mgd_late_return_second_in_penalty_period:
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £300 (FA 2009 Sch 55 paras 13A and 13C(5), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  metadata:
+    label: "Machine games duty further late return penalty, second in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Second further late machine games duty returns in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty further late return penalty, second in the penalty period in force"
+  amount:
+    description: "Machine games duty further late return penalty, second in the penalty period."
+    values:
+      2013-02-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13C(5), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty further late return penalty, second in the penalty period"
+mgd_late_return_third_or_later_in_penalty_period:
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £400 (FA 2009 Sch 55 paras 13A and 13C(6), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  metadata:
+    label: "Machine games duty further late return penalty, third or later in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Third or later further late machine games duty returns in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty further late return penalty, third or later in the penalty period in force"
+  amount:
+    description: "Machine games duty further late return penalty, third or later in the penalty period."
+    values:
+      2013-02-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13C(6), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty further late return penalty, third or later in the penalty period"
+mgd_late_payment_first_default:
+  description: "The penalty for the first machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 2% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(4), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  metadata:
+    label: "Machine games duty late payment penalty, first default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty in first payment defaults of a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty late payment penalty, first default in the penalty period in force"
+  rate:
+    description: "Machine games duty late payment penalty, first default in the penalty period."
+    values:
+      2013-02-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8C(4), Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty late payment penalty, first default in the penalty period"
+mgd_late_payment_second_default:
+  description: "The penalty for the second machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 3% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(5), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  metadata:
+    label: "Machine games duty late payment penalty, second default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty in second payment defaults of a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty late payment penalty, second default in the penalty period in force"
+  rate:
+    description: "Machine games duty late payment penalty, second default in the penalty period."
+    values:
+      2013-02-01:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8C(5), Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty late payment penalty, second default in the penalty period"
+mgd_late_payment_third_or_later_default:
+  description: "The penalty for the third or later machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 4% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(6), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  metadata:
+    label: "Machine games duty late payment penalty, third or later default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty in third or later payment defaults of a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty late payment penalty, third or later default in the penalty period in force"
+  rate:
+    description: "Machine games duty late payment penalty, third or later default in the penalty period."
+    values:
+      2013-02-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8C(6), Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty late payment penalty, third or later default in the penalty period"
+interest_restriction_return_not_appointed:
+  description: "The penalty on a company that submits an interest restriction return for a worldwide group without being appointed for the period of account: £1,000 (TIOPA 2010 Sch 7A para 11A(2)), for periods of account ending on or after 31 March 2026 (FA 2026 s.61(21))."
+  metadata:
+    label: "Interest restriction return by a company not appointed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Interest restriction returns submitted without appointment"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-31: true
+    metadata:
+      unit: bool
+      label: "Interest restriction return by a company not appointed penalty in force"
+  amount:
+    description: "Interest restriction return by a company not appointed penalty."
+    values:
+      2026-03-31:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 11A, inserted by Finance Act 2026 s.61"
+              href: https://www.legislation.gov.uk/ukpga/2010/8/schedule/7A/paragraph/11A
+    metadata:
+      unit: currency-GBP
+      label: "Interest restriction return by a company not appointed penalty"

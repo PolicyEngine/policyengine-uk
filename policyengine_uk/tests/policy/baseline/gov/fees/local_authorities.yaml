@@ -32,3 +32,75 @@
     firm_fee_units__local_authorities__estate_agent_redress_scheme_penalty: [1]
   output:
     firm_penalties_and_awards: [1000]
+
+- name: local_authorities.england_vehicles_on_road_fixed_penalty, 2 units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_authorities__england_vehicles_on_road_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__england_vehicles_on_road_fixed_penalty: [200]
+
+- name: local_authorities.england_abandoned_vehicle_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_authorities__england_abandoned_vehicle_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__england_abandoned_vehicle_fixed_penalty: [400]
+
+- name: local_authorities.wales_vehicles_on_road_fixed_penalty, 2 units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__local_authorities__wales_vehicles_on_road_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__wales_vehicles_on_road_fixed_penalty: [200]
+
+- name: local_authorities.wales_abandoned_vehicle_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__local_authorities__wales_abandoned_vehicle_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__wales_abandoned_vehicle_fixed_penalty: [400]
+
+- name: local_authorities.england_vehicles_on_road_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_authorities__england_vehicles_on_road_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__england_vehicles_on_road_fixed_penalty: [0]
+
+- name: local_authorities.england_abandoned_vehicle_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_authorities__england_abandoned_vehicle_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__england_abandoned_vehicle_fixed_penalty: [0]
+
+- name: local_authorities.wales_vehicles_on_road_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_authorities__wales_vehicles_on_road_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__wales_vehicles_on_road_fixed_penalty: [0]
+
+- name: local_authorities.wales_abandoned_vehicle_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_authorities__wales_abandoned_vehicle_fixed_penalty: [2]
+  output:
+    firm_fee__local_authorities__wales_abandoned_vehicle_fixed_penalty: [0]

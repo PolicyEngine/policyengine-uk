@@ -1272,3 +1272,345 @@ hgv_road_user_levy_fixed_penalty:
     metadata:
       unit: currency-GBP
       label: "HGV road user levy fixed penalty"
+psv_operator_licence_fixed_penalty:
+  description: "Fixed penalty for using a public service vehicle on a road without a PSV operator's licence, Great Britain: £300 (Fixed Penalty Order 2000, SI 2000/2792, Sch 1 item 19), raised from £200 on 16 August 2013; the earlier sum is not coded. A conditional offer can be sent to an offender who was not at the roadside (Road Traffic Offenders Act 1988 s.75). Carried forward, not a forecast."
+  metadata:
+    label: "PSV operator's licence fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (fixed penalty)"
+      nations: GB
+      units:
+        input:
+          label: "Fixed penalties for using a public service vehicle without an operator's licence"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-08-16: true
+    metadata:
+      unit: bool
+      label: "PSV operator's licence fixed penalty in force"
+  amount:
+    description: "PSV operator's licence fixed penalty."
+    values:
+      2013-08-16:
+        value: 300
+        metadata:
+          reference:
+            - title: "Fixed Penalty Order 2000 (SI 2000/2792) Sch 1 item 19, as substituted by SI 2013/1569, from 16 August 2013"
+              href: https://www.legislation.gov.uk/uksi/2000/2792/schedule
+    metadata:
+      unit: currency-GBP
+      label: "PSV operator's licence fixed penalty"
+goods_operator_licence_fixed_penalty:
+  description: "Fixed penalty for using a goods vehicle on a road without an operator's licence, Great Britain: £300 (Fixed Penalty Order 2000, SI 2000/2792, Sch 1 item 22), raised from £200 on 16 August 2013; the earlier sum is not coded. A conditional offer can be sent to an offender who was not at the roadside (Road Traffic Offenders Act 1988 s.75). Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator's licence fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (fixed penalty)"
+      nations: GB
+      units:
+        input:
+          label: "Fixed penalties for using a goods vehicle without an operator's licence"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-08-16: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator's licence fixed penalty in force"
+  amount:
+    description: "Goods vehicle operator's licence fixed penalty."
+    values:
+      2013-08-16:
+        value: 300
+        metadata:
+          reference:
+            - title: "Fixed Penalty Order 2000 (SI 2000/2792) Sch 1 item 22, as substituted by SI 2013/1569, from 16 August 2013"
+              href: https://www.legislation.gov.uk/uksi/2000/2792/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator's licence fixed penalty"
+haulage_permit_fixed_penalty:
+  description: "Fixed penalty on the operator of a goods vehicle used in breach of haulage permit regulations, Great Britain: £300 (Haulage Permits and Trailer Registration Act 2018 s.8(1); Fixed Penalty Order 2000, SI 2000/2792, Sch 1 item 29), from 1 January 2019. The driver's and obstruction offences (items 30 and 31) are not coded. A conditional offer can be sent to an offender who was not at the roadside (Road Traffic Offenders Act 1988 s.75). Carried forward, not a forecast."
+  metadata:
+    label: "Haulage permit fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (fixed penalty)"
+      nations: GB
+      units:
+        input:
+          label: "Fixed penalties for using a goods vehicle in breach of haulage permit regulations"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-01-01: true
+    metadata:
+      unit: bool
+      label: "Haulage permit fixed penalty in force"
+  amount:
+    description: "Haulage permit fixed penalty."
+    values:
+      2019-01-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Fixed Penalty Order 2000 (SI 2000/2792) Sch 1 item 29, as inserted by SI 2018/1236, from 1 January 2019"
+              href: https://www.legislation.gov.uk/uksi/2000/2792/schedule
+            - title: "Haulage Permits and Trailer Registration Act 2018 s.8, in force 1 January 2019"
+              href: https://www.legislation.gov.uk/ukpga/2018/19/section/8
+    metadata:
+      unit: currency-GBP
+      label: "Haulage permit fixed penalty"
+haulage_prohibition_fixed_penalty:
+  description: "Fixed penalty for breaching a prohibition on taking a goods vehicle to a country without its haulage permit, Great Britain: £300 (Haulage Permits and Trailer Registration Act 2018 s.8(4)(a); Fixed Penalty Order 2000, SI 2000/2792, Sch 1 item 32), from 1 January 2019. Any person can commit the offence, so enter only notices given to the firm. A conditional offer can be sent to an offender who was not at the roadside (Road Traffic Offenders Act 1988 s.75). Carried forward, not a forecast."
+  metadata:
+    label: "Haulage permit prohibition fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (fixed penalty)"
+      nations: GB
+      units:
+        input:
+          label: "Fixed penalties for breaching a haulage permit prohibition, given to the firm"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-01-01: true
+    metadata:
+      unit: bool
+      label: "Haulage permit prohibition fixed penalty in force"
+  amount:
+    description: "Haulage permit prohibition fixed penalty."
+    values:
+      2019-01-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Fixed Penalty Order 2000 (SI 2000/2792) Sch 1 item 32, as inserted by SI 2018/1236, from 1 January 2019"
+              href: https://www.legislation.gov.uk/uksi/2000/2792/schedule
+            - title: "Haulage Permits and Trailer Registration Act 2018 s.8, in force 1 January 2019"
+              href: https://www.legislation.gov.uk/ukpga/2018/19/section/8
+    metadata:
+      unit: currency-GBP
+      label: "Haulage permit prohibition fixed penalty"
+ni_bus_service_licence_fixed_penalty:
+  description: "Fixed penalty for a breach of the road service licence rules, Northern Ireland: £200 (Transport Act (Northern Ireland) 1967 s.4(4); Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 2, as substituted by SR 2016/182), from 12 September 2011. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "Road service licence fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Road service licence fixed penalties, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-09-12: true
+    metadata:
+      unit: bool
+      label: "Road service licence fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Road service licence fixed penalty, Northern Ireland."
+    values:
+      2011-09-12:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 2, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+            - title: "SR 2011/288, which first set the £200"
+              href: https://www.legislation.gov.uk/nisr/2011/288/made
+    metadata:
+      unit: currency-GBP
+      label: "Road service licence fixed penalty, Northern Ireland"
+ni_taxi_operator_licence_fixed_penalty:
+  description: "Fixed penalty for operating a taxi service without an operator's licence, Northern Ireland: £200 (Taxis Act (Northern Ireland) 2008 s.1(3); Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 10, as substituted by SR 2016/182), from 1 September 2013. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "Taxi operator's licence fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalties for operating a taxi service without a licence, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-09-01: true
+    metadata:
+      unit: bool
+      label: "Taxi operator's licence fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Taxi operator's licence fixed penalty, Northern Ireland."
+    values:
+      2013-09-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 10, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+            - title: "SR 2013/197, which first set the £200"
+              href: https://www.legislation.gov.uk/nisr/2013/197/made
+    metadata:
+      unit: currency-GBP
+      label: "Taxi operator's licence fixed penalty, Northern Ireland"
+ni_taxi_operator_conditions_fixed_penalty:
+  description: "Fixed penalty for an operator's use of an unlicensed taxi or driver, Northern Ireland: £200 (Taxis Act (Northern Ireland) 2008 s.3(10); Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 11, as substituted by SR 2016/182), from 1 September 2013. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "Taxi operator unlicensed taxi or driver fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalties on a taxi operator for an unlicensed taxi or driver, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-09-01: true
+    metadata:
+      unit: bool
+      label: "Taxi operator unlicensed taxi or driver fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Taxi operator unlicensed taxi or driver fixed penalty, Northern Ireland."
+    values:
+      2013-09-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 11, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+            - title: "SR 2013/197, which first set the £200"
+              href: https://www.legislation.gov.uk/nisr/2013/197/made
+    metadata:
+      unit: currency-GBP
+      label: "Taxi operator unlicensed taxi or driver fixed penalty, Northern Ireland"
+ni_goods_operator_licence_fixed_penalty:
+  description: "Fixed penalty for using a goods vehicle without an operator's licence, Northern Ireland: £200 (Goods Vehicles (Licensing of Operators) Act (Northern Ireland) 2010 s.1(6); Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 17, as substituted by SR 2016/182), from 18 February 2013. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator's licence fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalties for using a goods vehicle without an operator's licence, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-18: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator's licence fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Goods vehicle operator's licence fixed penalty, Northern Ireland."
+    values:
+      2013-02-18:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 17, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+            - title: "SR 2013/6, which first set the £200"
+              href: https://www.legislation.gov.uk/nisr/2013/6/made
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator's licence fixed penalty, Northern Ireland"
+ni_taxi_separate_fares_fixed_penalty:
+  description: "Fixed penalty for operating a taxi service at separate fares unlawfully, Northern Ireland: £90 (Taxis Act (Northern Ireland) 2008 s.5(1)(c); Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 26, as substituted by SR 2016/182), from 31 May 2016. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "Taxi separate fares fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalties for operating a taxi service at separate fares, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Taxi separate fares fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Taxi separate fares fixed penalty, Northern Ireland."
+    values:
+      2016-05-31:
+        value: 90
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 26, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+    metadata:
+      unit: currency-GBP
+      label: "Taxi separate fares fixed penalty, Northern Ireland"
+ni_hgv_road_user_levy_fixed_penalty:
+  description: "Fixed penalty for using or keeping a heavy goods vehicle without the HGV road user levy paid, Northern Ireland: £300 (HGV Road User Levy Act 2013 s.11; Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007, SR 2007/319, Sch 1 item 1, as substituted by SR 2016/182), from 31 May 2016. Dated from the Order read; an earlier Order may have set it first. A conditional offer can be sent to the alleged offender (Road Traffic Offenders (Northern Ireland) Order 1996 art 80). Carried forward, not a forecast."
+  metadata:
+    label: "HGV road user levy fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Northern Ireland (fixed penalty)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "HGV road user levy fixed penalties, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "HGV road user levy fixed penalty, Northern Ireland in force"
+  amount:
+    description: "HGV road user levy fixed penalty, Northern Ireland."
+    values:
+      2016-05-31:
+        value: 300
+        metadata:
+          reference:
+            - title: "Road Traffic (Fixed Penalty) Order (Northern Ireland) 2007 (SR 2007/319) Sch 1 item 1, as substituted by SR 2016/182"
+              href: https://www.legislation.gov.uk/nisr/2016/182/made
+    metadata:
+      unit: currency-GBP
+      label: "HGV road user levy fixed penalty, Northern Ireland"

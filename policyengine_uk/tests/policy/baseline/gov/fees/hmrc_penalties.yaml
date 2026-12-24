@@ -1,0 +1,103 @@
+- name: hmrc_penalties.mgd_late_return_initial, 2 units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_initial: [2]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_initial: [200]
+
+- name: hmrc_penalties.mgd_late_return_first_in_penalty_period, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_first_in_penalty_period: [2]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_first_in_penalty_period: [400]
+
+- name: hmrc_penalties.mgd_late_return_second_in_penalty_period, 2 units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_second_in_penalty_period: [2]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_second_in_penalty_period: [600]
+
+- name: hmrc_penalties.mgd_late_return_third_or_later_in_penalty_period, 2 units at 400 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_third_or_later_in_penalty_period: [2]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_third_or_later_in_penalty_period: [800]
+
+- name: hmrc_penalties.mgd_late_payment_first_default, 10000 units at 0.02 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_payment_first_default: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_payment_first_default: [200]
+
+- name: hmrc_penalties.mgd_late_payment_second_default, 10000 units at 0.03 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_payment_second_default: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_payment_second_default: [300]
+
+- name: hmrc_penalties.mgd_late_payment_third_or_later_default, 10000 units at 0.04 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_payment_third_or_later_default: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_payment_third_or_later_default: [400]
+
+- name: hmrc_penalties.interest_restriction_return_not_appointed, 2 units at 1000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__interest_restriction_return_not_appointed: [2]
+  output:
+    firm_fee__hmrc_penalties__interest_restriction_return_not_appointed: [2000]
+
+- name: hmrc_penalties.interest_restriction_return_not_appointed, 1 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__interest_restriction_return_not_appointed: [1]
+  output:
+    firm_fee__hmrc_penalties__interest_restriction_return_not_appointed: [0]
+
+- name: hmrc_penalties.ipt_late_daily, 3 units in 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ipt_late_daily: [3]
+  output:
+    firm_fee__hmrc_penalties__ipt_late_daily: [60]
+
+- name: hmrc_penalties.ccl_regulations_failure, 1 units in 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_regulations_failure: [1]
+  output:
+    firm_fee__hmrc_penalties__ccl_regulations_failure: [250]
+
+- name: hmrc_penalties.reserved_investor_fund_information_failure, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__reserved_investor_fund_information_failure: [1]
+  output:
+    firm_fee__hmrc_penalties__reserved_investor_fund_information_failure: [0]
+
+- name: hmrc_penalties.reserved_investor_fund_information_failure, 1 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__reserved_investor_fund_information_failure: [1]
+  output:
+    firm_fee__hmrc_penalties__reserved_investor_fund_information_failure: [100]
