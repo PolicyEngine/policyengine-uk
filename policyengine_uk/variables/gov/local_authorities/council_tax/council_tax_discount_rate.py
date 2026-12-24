@@ -63,9 +63,10 @@ class council_tax_discount_rate(Variable):
         "impaired people count as residents until their status is supplied, "
         "and so does anyone in another category, such as a resident carer, "
         "until has_other_council_tax_discount_disregard is supplied. "
-        "Dwelling exemptions are not modelled, so a home occupied only by "
-        "students, only by severely mentally impaired people or only by "
-        "under-18s gets a discount here where the law may charge nothing."
+        "This rate takes no account of exempt dwellings. The law may charge "
+        "nothing for a home occupied only by students, only by severely "
+        "mentally impaired people or only by under-18s, whatever rate this "
+        "gives."
     )
     definition_period = YEAR
     unit = "/1"

@@ -25,9 +25,11 @@ class is_disregarded_for_council_tax_discount(Variable):
         "needs would_claim_child_benefit. A claimant who elects not to be "
         "paid because of the High Income Child Benefit Charge stays entitled "
         "(section 13A), so child_benefit_opts_out doesn't end the disregard. "
-        "Not modelled: paragraph 3 also covers a person for whom Child "
-        "Benefit is not payable only because they are in local authority "
-        "care. The status describes the whole model year."
+        "Not modelled: a person for whom someone in another benefit unit is "
+        "entitled to Child Benefit, such as an 18-year-old pupil with a "
+        "child of their own, and a person for whom Child Benefit is not "
+        "payable only because they are in local authority care. Supply "
+        "has_other_council_tax_discount_disregard for them. The status describes the whole model year."
     )
     definition_period = YEAR
     reference = (
