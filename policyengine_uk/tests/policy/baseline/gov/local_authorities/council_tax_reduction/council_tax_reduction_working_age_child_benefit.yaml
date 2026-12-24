@@ -10,8 +10,7 @@
 #
 # Applicable amounts are supplied from the schemes' 2026-27 weekly figures for
 # a lone parent and one child, so that the awards test the income alone:
-# Merton, Newham and Westminster 52 x (95.55 + 87.88) = 9,538.36, and Kingston
-# 52 x (90.50 + 83.24) = 9,034.48.
+# 52 x (95.55 + 87.88) = 9,538.36 in Merton, Kingston, Newham and Westminster.
 
 - name: Merton leaves Child Benefit out of a working lone parent's income
   # 12,000 of pay bears no tax or NI. The lone parent's earnings disregard is
@@ -45,8 +44,8 @@
 
 - name: Each modelled English council leaves Child Benefit out of a lone parent's pension income
   # A pension of 12,000 bears no tax, so each council counts 12,000.
-  # Merton and Westminster: 2,000 - 20% x (12,000 - 9,538.36) = 1,507.67.
-  # Kingston: 2,000 - 20% x (12,000 - 9,034.48) = 1,406.90.
+  # Merton, Kingston and Westminster: 2,000 - 20% x (12,000 - 9,538.36) =
+  # 1,507.67.
   # Newham: 70% x 2,000 - 25% x (12,000 - 9,538.36) = 784.59.
   # Oxford: 12,000 / 52 = 230.77 a week is in the 100% band.
   period: 2026
@@ -73,7 +72,6 @@
       k:
         <<: *merton_family
         members: [k, kc]
-        council_tax_reduction_applicable_amount: 9_034.48
       n:
         <<: *merton_family
         members: [n, nc]
@@ -111,7 +109,7 @@
   output:
     child_benefit: [1_406.60, 1_406.60, 1_406.60, 1_406.60, 1_406.60]
     council_tax_reduction_applicable_income: [12_000, 12_000, 12_000, 12_000, 12_000]
-    council_tax_reduction: [1_507.67, 1_406.90, 784.59, 1_507.67, 2_000]
+    council_tax_reduction: [1_507.67, 1_507.67, 784.59, 1_507.67, 2_000]
 
 - name: Oxford takes Child Benefit out once when it chooses the income band
   # 28,707.50 less tax of 20% x (28,707.50 - 12,570) = 3,227.50 is 25,480 a

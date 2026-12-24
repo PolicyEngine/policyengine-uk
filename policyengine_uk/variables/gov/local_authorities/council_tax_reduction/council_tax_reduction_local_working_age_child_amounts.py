@@ -1,0 +1,148 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.dwp.housing_benefit._child_disability_premiums import (
+    child_disability_premium_benefit_conditions,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_kingston_upon_thames_working_age,
+    is_merton_working_age,
+    is_newham_working_age,
+    is_westminster_working_age,
+)
+
+
+class council_tax_reduction_local_working_age_child_amounts(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "Local working-age Council Tax Reduction child amounts"
+    documentation = (
+        "Merton, Kingston upon Thames, Newham and Westminster add these "
+        "amounts to the applicable amount of a working-age applicant whose "
+        "family includes a child or young person: a weekly amount for each "
+        "one, the disabled child premium and the enhanced disability premium "
+        "for each one who qualifies, and the family premium while the council "
+        "still pays it to new applicants. "
+        "Kingston upon Thames leaves out the weekly amount for a third or "
+        "later child born after 1 April 2017, and names no exceptions. Newham "
+        "left it out from 2017-18 to 2025-26 for a third or later child born "
+        "on or after 6 April 2017, unless a Child Tax Credit exception "
+        "applied. Its para 26(1)(bb) also kept the amount for a child in a "
+        "family with not more than one other. From 28 November 2018 one of "
+        "the exceptions it takes (Child Tax Credit Regulations 2002, reg "
+        "9(1)(b)) covers every first and second child, so their amounts stay "
+        "in a larger family. Before that date the exception was narrower, and "
+        "the model assumes the same result for 2017-18 and 2018-19. "
+        "Neither limit removes a premium. Merton and Westminster set "
+        "no limit. "
+        "The limits count only children in the applicant's family for Council "
+        "Tax Reduction, oldest first, so a child placed for adoption takes no "
+        "place. Newham's exceptions are Child Tax Credit's own, which count "
+        "the children in that credit's family. "
+        "It does not model the protection each council gave existing "
+        "applicants when it ended the family premium, or Newham's for "
+        "children born before 1 April 2018 to existing applicants. "
+        "An applicant with Universal Credit has the Universal Credit maximum "
+        "amount instead of the applicable amount this variable feeds "
+        "(legacy_council_tax_reduction), so the amount here has no effect on "
+        "that applicant's reduction. Where the household head applies "
+        "alone (council_tax_reduction_head_applies_alone), the model assumes "
+        "the head has no children in their family. Pensioners and every other "
+        "council's applicants get nil here."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
+        "https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-2025",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+        "https://www.westminster.gov.uk/sites/default/files/media/documents/council-tax-support-scheme-for-2026-27.pdf",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
+        "https://www.legislation.gov.uk/ukpga/2002/21/section/9",
+        "https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-06",
+    )
+
+    def formula(benunit, period, parameters):
+        local_authorities = parameters(period).gov.local_authorities
+        merton, kingston, newham, westminster = [
+            council.council_tax_reduction.working_age.applicable_amount
+            for council in (
+                local_authorities.merton,
+                local_authorities.kingston_upon_thames,
+                local_authorities.newham,
+                local_authorities.westminster,
+            )
+        ]
+        person = benunit.members
+        local_authority = benunit.household("local_authority", period)
+        country = benunit.household("country", period)
+        pensioner = benunit("council_tax_reduction_pensioner", period)
+
+        child = person("is_child_or_young_person_for_council_tax_reduction", period)
+        born = birth_day(person, period)
+        # Of children born on the same day, one with a Child Tax Credit exception
+        # of its own comes last, as in ctc_child_limit_position.
+        order = born + 0.5 * person("is_CTC_child_limit_own_exception", period)
+        position = person.get_rank(benunit, order, condition=child) + 1
+
+        # In Newham the first and second child keep their amounts in a family of
+        # three or more by the exception in reg 9(1)(b) of the Child Tax Credit
+        # Regulations, which para 26(1)(bb)(ii) of its scheme takes in.
+        def within_limit(p):
+            return (position <= p.child_limit) | (born < p.child_limit_born_from)
+
+        disabled, _ = child_disability_premium_benefit_conditions(person, period)
+        # Newham's Sch 3 para 13(d) adds a young person, but not a child,
+        # with an armed forces independence payment.
+        newham_disabled = disabled | (
+            person("is_qualifying_young_person_for_child_benefit", period)
+            & (person("armed_forces_independence_payment", period) > 0)
+        )
+        enhanced = person(
+            "meets_council_tax_reduction_enhanced_disability_premium_condition", period
+        )
+        # For an adult in Kingston upon Thames that variable reads
+        # is_enhanced_disabled_for_benefits. A child qualifies here on the
+        # awards in the council's Sch 3 para 12.
+        kingston_enhanced = (
+            add(person, period, kingston.child_enhanced_disability_premium_benefits) > 0
+        )
+        has_child = benunit(
+            "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
+        )
+
+        def weekly_amount(p, counted, disabled, enhanced):
+            each_child = (
+                counted * p.child_or_young_person
+                + disabled * p.disabled_child_premium
+                + enhanced * p.child_enhanced_disability_premium
+            )
+            return benunit.sum(child * each_child) + has_child * p.family_premium
+
+        weekly = select(
+            [
+                is_merton_working_age(local_authority, country, pensioner),
+                is_kingston_upon_thames_working_age(
+                    local_authority, country, pensioner
+                ),
+                is_newham_working_age(local_authority, country, pensioner),
+                is_westminster_working_age(local_authority, country, pensioner),
+            ],
+            [
+                weekly_amount(merton, True, disabled, enhanced),
+                weekly_amount(
+                    kingston, within_limit(kingston), disabled, kingston_enhanced
+                ),
+                weekly_amount(
+                    newham,
+                    within_limit(newham)
+                    | person("is_CTC_child_limit_exception", period),
+                    newham_disabled,
+                    enhanced,
+                ),
+                weekly_amount(westminster, True, disabled, enhanced),
+            ],
+            default=0,
+        )
+        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+        return applicant_family * weekly * WEEKS_IN_YEAR

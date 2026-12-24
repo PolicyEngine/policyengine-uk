@@ -1,0 +1,152 @@
+description: Amounts for the family's children and young persons in the applicable amount of a working-age applicant without Universal Credit under Newham's Council Tax Reduction scheme.
+metadata:
+  label: Newham working-age Council Tax Reduction applicable amounts
+child_or_young_person:
+  description: Weekly amount for each child or young person in the family in Newham's working-age Council Tax Reduction scheme.
+  values:
+    # The council's texts from 2014 take these amounts from the Housing Benefit
+    # Regulations as they stand each year.
+    2015-04-01: 66.90
+    2020-04-01: 68.27
+    2021-04-01: 68.60
+    2022-04-01: 70.80
+    2023-04-01: 77.78
+    2024-04-01: 83.24
+    2025-04-01: 84.66
+    2026-04-01: 87.88
+  metadata:
+    label: Newham working-age CTR child or young person amount
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2014, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2014 https://mgov.newham.gov.uk/documents/s85542/LB%20Newham%20Local%20CTR%20Scheme_1415_12_11_13A.pdf
+      - title: Newham Council Tax Reduction Scheme 2017, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2017 https://mgov.newham.gov.uk/documents/s110300/Appendix%201%20LB%20Newham%20Local%20CTR%20Scheme%201718.pdf
+      - title: Newham Council Tax Reduction Scheme 2023, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2023 https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+      - title: Newham Council Tax Reduction Scheme 2025, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2025 https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-2025
+      - title: Newham Council Tax Reduction Scheme 2026, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2026 https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 2
+        href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3
+child_limit:
+  description: Number of children and young persons whose amounts Newham includes in a working-age applicable amount, where a later one was born on or after the date in child_limit_born_from and no Child Tax Credit exception applies. The exceptions cover every first and second child from 28 November 2018, and the model gives them their amounts in 2017-18 and 2018-19 too. The council applied the limit from 1 April 2017 and removed it from 1 April 2026.
+  values:
+    2015-04-01: .inf
+    2017-04-01: 2
+    2026-04-01: .inf
+  metadata:
+    label: Newham working-age CTR child limit
+    unit: child
+    period: year
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2017, para. 26(1)(ba) and (bb)
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2023, para. 26(1)(ba) and (bb)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, para. 26(1)(ba) and (bb)
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, para. 26(1) (no limit)
+        href: *scheme_2026
+      - title: The Child Tax Credit Regulations 2002, reg. 9(1)(b) (the first and second child)
+        href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-06
+child_limit_born_from:
+  description: Newham limits the amounts only for a third or later child or young person born on or after this date, written as a YYYYMMDD number.
+  values:
+    0001-01-01: 20170406
+  metadata:
+    label: Newham working-age CTR child limit first date of birth
+    unit: date
+    period: year
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2017, para. 26(1)(ba) and (bb)
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2023, para. 26(1)(ba) and (bb)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, para. 26(1)(ba) and (bb)
+        href: *scheme_2025
+disabled_child_premium:
+  description: Weekly disabled child premium for each child or young person who qualifies in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 60.06
+    2017-04-01: 60.90
+    2018-04-01: 62.86
+    2019-04-01: 64.19
+    2020-04-01: 65.52
+    2021-04-01: 65.94
+    2022-04-01: 68.04
+    2023-04-01: 74.69
+    2024-04-01: 80.01
+    2025-04-01: 81.37
+    2026-04-01: 84.46
+  metadata:
+    label: Newham working-age CTR disabled child premium
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2014, Sch. 3 paras. 13 and 17
+        href: *scheme_2014
+      - title: Newham Council Tax Reduction Scheme 2017, Sch. 3 paras. 13 and 17
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 3 paras. 13 and 17
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 3 paras. 13 and 17
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 3 paras. 13 and 17
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 20
+        href: *housing_benefit
+child_enhanced_disability_premium:
+  description: Weekly enhanced disability premium for each child or young person who qualifies in Newham's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 24.43
+    2017-04-01: 24.78
+    2018-04-01: 25.48
+    2019-04-01: 26.04
+    2020-04-01: 26.60
+    2021-04-01: 26.67
+    2022-04-01: 27.44
+    2023-04-01: 30.17
+    2024-04-01: 32.20
+    2025-04-01: 32.75
+    2026-04-01: 33.99
+  metadata:
+    label: Newham working-age CTR enhanced disability premium for a child or young person
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2014, Sch. 3 paras. 12 and 17
+        href: *scheme_2014
+      - title: Newham Council Tax Reduction Scheme 2017, Sch. 3 paras. 12 and 17
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 3 paras. 12 and 17
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 3 paras. 12 and 17
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 3 paras. 12 and 17
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 20
+        href: *housing_benefit
+family_premium:
+  description: Weekly family premium for a family with a child or young person in Newham's working-age Council Tax Reduction scheme. The council ended it for claims made from April 2017.
+  values:
+    2015-04-01: 17.45
+    2017-04-01: 0
+  metadata:
+    label: Newham working-age CTR family premium
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2014, Sch. 3 para. 4
+        href: *scheme_2014
+      - title: Newham Council Tax Reduction Scheme 2017, Sch. 3 para. 4
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 3 para. 4
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
+        href: *housing_benefit
