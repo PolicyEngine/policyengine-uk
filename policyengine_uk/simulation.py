@@ -1154,22 +1154,40 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
-    def _one_year_input_has_ended(self, variable, period) -> bool:
-        # Whether Core would carry an earlier year's value of a year-specific
-        # input into this period. An input entered for several years applies to
-        # each of them. Where the variable has a formula, its own or one a
-        # reform gives it, that formula decides.
-        if variable.name not in YEAR_SPECIFIC_INPUTS or not (
-            variable.is_input_variable()
-        ):
-            return False
-        source = latest_input(self, variable.name, period)
-        return source is not None and source.stop < period.start
+    def _is_one_year_input(self, variable, period) -> bool:
+        # A year-specific input that no formula decides in this period: neither
+        # its own nor one a reform gives it.
+        return (
+            variable.name in YEAR_SPECIFIC_INPUTS
+            and variable.get_formula(period) is None
+            and not variable.adds
+            and not variable.subtracts
+        )
+
+    def _one_year_input(self, variable, period):
+        # The input entered for this period's year, or the default. An input
+        # belongs to the year it starts in, so one entered by months doesn't
+        # reach the next. One entered for several years belongs to each. Where
+        # two cover the year, the one that starts last applies, as in Core.
+        self._record_derived(variable.name)
+        holder = self.get_holder(variable.name)
+        year = period.start.year
+
+        def covers(source):
+            if source.unit == "eternity":
+                return True
+            years = source.size if source.unit == "year" else source.size / 12
+            return source.start.year <= year < source.start.year + years
+
+        sources = [s for s in holder.get_input_periods(self.branch_name) if covers(s)]
+        if not sources:
+            return holder.default_array()
+        source = max(sources, key=lambda s: (s.start, s.stop))
+        return holder.get_array(source, self.branch_name)
 
     def _run_formula(self, variable, population, period):
-        if self._one_year_input_has_ended(variable, period):
-            self._record_derived(variable.name)
-            return self.get_holder(variable.name).default_array()
+        if self._is_one_year_input(variable, period):
+            return self._one_year_input(variable, period)
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:

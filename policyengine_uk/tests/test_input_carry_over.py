@@ -150,6 +150,22 @@ def test_a_withdrawal_entered_for_two_years_applies_to_both():
     assert [charges[year][0] for year in YEARS] == [5_000, 5_000, 0, 0]
 
 
+def test_a_years_entry_replaces_one_year_of_a_longer_one():
+    simulation = Simulation(situation=situation())
+    simulation.set_input(WITHDRAWN, "year:2026:3", [20_000, 0])
+    simulation.set_input(WITHDRAWN, 2027, [8_000, 0])
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 2_000, 5_000, 0]
+
+
+@pytest.mark.parametrize("months", [range(1, 13), [5]], ids=["each-month", "May"])
+def test_a_pregnancy_entered_by_month_stays_in_its_year(months):
+    weeks = {f"2026-{month:02d}": 26 for month in months}
+    simulation = Simulation(situation=situation({PREGNANT: weeks}))
+    payments = values(simulation, BABY_PAYMENT)
+    assert [payments[year][0] for year in YEARS] == [796.65, 0, 0, 0]
+
+
 def test_an_input_set_after_a_calculation_applies_to_its_own_year():
     simulation = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
     assert values(simulation, CHARGE)[2028] == [0, 0]
@@ -242,6 +258,27 @@ def test_a_reform_that_gives_a_stopped_input_a_formula_decides_its_value():
     )
     charges = values(simulation, CHARGE)
     assert [charges[year][0] for year in YEARS] == [5_000, 2_000, 2_000, 2_000]
+
+
+def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
+    class lifetime_isa_withdrawals(Variable):
+        value_type = float
+        entity = Person
+        label = "Gross Lifetime ISA withdrawals"
+        definition_period = YEAR
+
+        def formula_2028(person, period, parameters):
+            return person.filled_array(8_000)
+
+    class withdraw_from_2028(Reform):
+        def apply(self):
+            self.update_variable(lifetime_isa_withdrawals)
+
+    simulation = Simulation(
+        situation=situation({WITHDRAWN: {2026: 20_000}}), reform=withdraw_from_2028
+    )
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
 
 
 def test_a_projected_dataset_leaves_the_stopped_inputs_in_their_year():

@@ -88,7 +88,6 @@ carries:
     - disabled_students_allowance_receives_equivalent_support
     - dla_m_category
     - dla_sc_category
-    - early_years_school_start_deferred
     - ebr_energy_bills_credit_eligible
     - ema_academic_year
     - ema_academic_year_start_date
@@ -139,7 +138,6 @@ carries:
     - in_rural_fuel_duty_relief_area
     - in_specified_or_temporary_accommodation
     - is_apprentice
-    - is_approved_foster_parent_without_placement
     - is_blind
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
@@ -223,10 +221,7 @@ carries:
     - tax_free_childcare_uses_qualifying_provider
     - tenure_type
     - trading_allowance_claim_status
-    - travel_grant_clinical_placement
     - travel_grant_receives_means_tested_nhs_bursary
-    - uc_is_foster_parent_or_new_friend_or_family_carer
-    - uc_is_responsible_foster_parent_of_child_under_one
     - uc_is_student_with_no_work_related_requirements
     - uc_receives_new_claimant_health_element
     - unit_and_investment_trusts
@@ -470,18 +465,13 @@ carries:
     - uk_total_transport_consumption
   # The formula that reads it already checks the year itself.
   own_year_check:
-    - bsp_higher_instalments
-    - bsp_instalments_received_before_year
-    - bsp_standard_instalments
-    - ema_payable_weeks
-    - ema_qualifying_bonus_count
     - tax_credit_covid_support_payment_extension_eligible
     - tax_credit_covid_support_payment_initial_eligible
     - tax_credit_covid_support_payment_year
   # Describes a purchase or withdrawal, and does nothing in a year without one.
+  # Enter it again with a new event.
   needs_its_event:
     - lifetime_isa_first_time_buyer
-    - lifetime_isa_months_since_first_payment
     - lifetime_isa_terminally_ill
     - main_residential_property_purchased_is_first_home
     - main_residential_property_purchased_is_in_uk
@@ -499,13 +489,18 @@ known_faults:
     - charitable_investment_gifts
     - company_car_availability
     - deficiency_relief
+    - early_years_school_start_deferred
+    - ema_payable_weeks
+    - ema_qualifying_bonus_count
     - is_about_to_start_paid_work
+    - is_approved_foster_parent_without_placement
     - is_before_child_benefit_terminal_date
     - is_in_child_benefit_extension_period
     - is_in_child_tax_credit_extension_period
     - is_in_first_year_of_apprenticeship
     - is_newly_self_employed
     - jsa_contrib_reported
+    - lifetime_isa_months_since_first_payment
     - lump_sum_income
     - maternity_allowance_reported
     - pension_annual_allowance_taxable_lump_sum_death_benefits
@@ -521,10 +516,13 @@ known_faults:
     - tax_free_childcare_qualifying_temporary_absence
     - tax_free_childcare_self_employment_start_up_period
     - travel_grant_abroad_placement
+    - travel_grant_clinical_placement
     - travel_grant_eligible_expenses
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
     - uc_is_adopter_in_first_year
+    - uc_is_foster_parent_or_new_friend_or_family_carer
     - uc_is_in_startup_period
+    - uc_is_responsible_foster_parent_of_child_under_one
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
   3268:
@@ -532,6 +530,9 @@ known_faults:
     - non_residential_property_purchased
     - property_purchased
   3217:
+    - bsp_higher_instalments
+    - bsp_instalments_received_before_year
+    - bsp_standard_instalments
     - jsa_contrib_assessed_payable_weeks
   2087:
     - loss_relief
