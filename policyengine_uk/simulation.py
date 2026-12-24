@@ -133,6 +133,10 @@ from policyengine_uk.utils.state_pension import (
     has_reformed_pension_type,
     record_split_omissions,
 )
+from policyengine_uk.utils.school_travel import (
+    SCHOOL_TRAVEL_INPUTS,
+    check_school_travel_input,
+)
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
     STUDENT_LOAN_TAKE_UP,
@@ -951,6 +955,10 @@ class Simulation(CoreSimulation):
         elif variable_name == STUDENT_LOAN_TAKE_UP:
             # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
+        elif variable_name in SCHOOL_TRAVEL_INPUTS:
+            # Before numpy reads a month as its first day, or True as one mile.
+            variable = self.tax_benefit_system.variables[variable_name]
+            value = check_school_travel_input(variable, value)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
         # stores a value for, and only those. set_model_value records its
