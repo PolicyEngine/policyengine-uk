@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.income_tax import personal_reliefs_for_income_tax
+from policyengine_uk.utils.income_tax import (
+    personal_reliefs_for_income_tax,
+    uk_or_scottish_basic_rate,
+)
 
 
 class pension_credit_self_employment_deductions(Variable):
@@ -33,16 +36,7 @@ class pension_credit_self_employment_deductions(Variable):
     def formula(person, period, parameters):
         profit = max_(0, person("self_employment_income", period))
         rates = parameters(period).gov.hmrc.income_tax.rates
-        # The Scottish basic rate is the band after the starter rate; read the
-        # band itself, since the scale at an instant leaves out the starter
-        # band before 2018-19.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        basic_rate = where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            rates.uk.rates[0],
-        )
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         # Chapter 2 relieves income through personal and blind person's allowances.
         # The transferor's personal allowance already reflects the cut under
         # ITA 2007 s. 55B(6).
