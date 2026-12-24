@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.working_hours import joint_weekly_hours
 
 
 class is_WTC_eligible(Variable):
@@ -82,7 +83,8 @@ class is_WTC_eligible(Variable):
         )
         joint_parents = benunit("is_couple", period) & responsible_for_child
         meets_joint_hours = (
-            benunit.sum(hours * claimant) >= WTC.min_hours.couple_with_children
+            joint_weekly_hours(benunit, hours * claimant)
+            >= WTC.min_hours.couple_with_children
         ) & benunit.any(working_at_minimum_age)
         # Preserve the existing other-disabled-partner exception proxy. This
         # generic flag does not encode every reg 13 exception or disability test.

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.working_hours import joint_weekly_hours
 
 
 class WTC_worker_element(Variable):
@@ -6,7 +7,10 @@ class WTC_worker_element(Variable):
     entity = BenUnit
     label = "Working Tax Credit worker element"
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2002/2005/regulation/10"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/10",
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/20",
+    )
     unit = GBP
     defined_for = "is_WTC_eligible"
 
@@ -25,6 +29,6 @@ class WTC_worker_element(Variable):
                 period,
             )
             & benunit.any(claimant & (hours >= WTC.min_hours.lower))
-            & (benunit.sum(hours * claimant) >= WTC.min_hours.default)
+            & (joint_weekly_hours(benunit, hours * claimant) >= WTC.min_hours.default)
         )
         return (individually_qualifies | jointly_qualifies) * WTC.elements.worker
