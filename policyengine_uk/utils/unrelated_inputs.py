@@ -237,6 +237,9 @@ def _value_without_input(simulation, variable, holder, period):
     simulation._check_for_cycle(variable.name, period)
     value = simulation._run_formula(variable, holder.population, period)
     if value is None:
+        # Which other periods hold inputs decides this, so an input set for
+        # any of them can change it.
+        simulation._record_derived(variable.name)
         source = _carried_from(simulation, variable, period)
         if source is None:
             return None
