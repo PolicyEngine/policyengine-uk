@@ -37,6 +37,10 @@ class council_tax_reduction_applicable_income(Variable):
         "working-age applicants without Universal Credit who have no child "
         "or young person. "
         "Widowed Parent's Allowance counts less £15 weekly per recipient. "
+        "Carer's Allowance and Carer Support Payment count after any "
+        "overlapping-benefit reduction. For Carer Support Payment at pension "
+        "age that is a reading of SSI 2012/319 reg 27, which does not name "
+        "the reduction. "
         "We count no child maintenance. Scotland's working-age maintenance "
         "rule, like Universal Credit, requires a court order or agreement; "
         "we assume the input meets that condition. "
@@ -124,6 +128,8 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/27",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/6",
+        "https://www.legislation.gov.uk/asp/2018/9/section/28",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/15",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/7",
@@ -207,18 +213,21 @@ class council_tax_reduction_applicable_income(Variable):
             # reg 27(1)(j) at pension age. Neither counts the Scottish Carer
             # Supplement (reg 57(1) does not list it; reg 27(1)(j)(xxib)
             # excepts it), so scottish_carer_supplement is not listed.
-            # Scottish working-age claims follow the devolved route, which
-            # counts CSP after the CSP Regs (SSI 2023/302) reg 16(2)
-            # overlapping-benefit reduction
-            # (council_tax_reduction_working_age_unearned_income). For the
-            # pension-age scheme the question stays open: SSI 2012/319 reg
-            # 27(3) counts a benefit before any deduction other than the reg
-            # 27(5) adjustments, and reg 27(5) doesn't list reg 16(2), while
-            # the Pension Credit and pension-age Housing Benefit regulations
-            # do (SI 2002/1792 reg 15(4)(g); SI 2006/214 reg 29(4)(g)). Until
-            # a ruling settles it, this formula counts the amount before the
-            # reduction, as it did before the model applied the reduction.
-            "carer_support_payment_pre_overlap",
+            # Both schemes count CSP after the CSP Regs (SSI 2023/302) reg
+            # 16(2) overlapping-benefit reduction. Working-age claims follow
+            # the devolved route
+            # (council_tax_reduction_working_age_unearned_income). At pension
+            # age this is a reading. SSI 2012/319 reg 27(3) counts a benefit
+            # before any deduction other than the reg 27(5) adjustments, and
+            # reg 27(5) lists the Overlapping Benefits Regulations 1979, which
+            # reduce Carer's Allowance, but not reg 16(2). We read reg 16(2) as
+            # setting what the carer "is to be given" (Social Security
+            # (Scotland) Act 2018 s. 28(2)(b)), not as a deduction from its
+            # payment: Sch 1 para 6(1)(ab) of the same scheme speaks of a
+            # carer who would be in receipt of CSP but for reg 16(2). The
+            # carer stays entitled, so keeps the carer premium (Sch 1 para
+            # 10(1); is_entitled_to_carer_benefit).
+            "carer_support_payment",
             "esa_contrib",
             "jsa_contrib",
             "state_pension",
