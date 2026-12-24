@@ -4,6 +4,7 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -97,8 +98,18 @@ class simulated_council_tax_reduction_benunit(Variable):
         "the rise in those bands' multipliers on 1 April 2017. The separate "
         "reduction is paid in full up to a weekly income threshold and then "
         "withdrawn at the same rate as the ordinary one. The model reads the "
-        "band from council_tax_band, which is band D unless entered. It "
-        "doesn't simulate second adult rebate."
+        "band from council_tax_band, which is band D unless entered. "
+        "Before April 2022 the separate reduction for a claim with Universal "
+        "Credit counts the income figure for the award plus the award (SSI "
+        "2012/303 reg 26). The model has no input for the two amounts that "
+        "regulation leaves out: transitional severe disability premium "
+        "payments from 26 November 2019, and the £500 payment to NHS and "
+        "social care workers from 25 February 2021. "
+        "Every scheme works by the week or day. The model multiplies weekly "
+        "amounts by 52, so it withdraws 364 days of a reduction from a bill "
+        "for 365 or 366, and just above the income where a reduction ends it "
+        "can still give a small award. "
+        "The model doesn't simulate second adult rebate."
     )
     definition_period = YEAR
     unit = GBP
@@ -203,6 +214,12 @@ class simulated_council_tax_reduction_benunit(Variable):
                 applicable_income,
                 non_dep_deductions,
             ),
+        )
+        # At the income where the withdrawal uses up a reduction, 32-bit inputs
+        # can leave a small fraction of a penny. An award that rounds to nothing
+        # is nothing, because other payments ask whether there is an award.
+        preliminary_award = where(
+            whole_pence(preliminary_award) > 0, preliminary_award, 0
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
         # Scottish councils count Part 2 capital for the reg 40 limit

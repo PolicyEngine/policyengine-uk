@@ -1133,8 +1133,9 @@
 
 - name: Before April 2022 Scotland used the Universal Credit assessment of capital
   # SSI 2012/303 reg 26(6) (reg 26(4) as made): the Secretary of State's
-  # capital, 15,000. Income 3,219.60 + 1,879.20 assumed yield = 5,098.80,
-  # below the applicable amount, so CTR is the full 1,500.
+  # capital, 15,000. The maximum amount is 411.51 x 12 = 4,938.12. The assumed
+  # yield is 1,879.20, so the award is 3,058.92. Income is the two together, the
+  # same as the maximum amount (reg 23), so CTR is the full 1,500.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -1145,7 +1146,7 @@
       benunit:
         members: [person]
         claims_all_entitled_benefits: true
-        universal_credit: 3_219.60
+        universal_credit: 3_058.92
         uc_reported_capital: 15_000
         council_tax_reduction_applicable_amount: 6_000
     households:
