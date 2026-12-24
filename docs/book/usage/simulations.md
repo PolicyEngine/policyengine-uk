@@ -209,6 +209,8 @@ Benefit array takes precedence over the calculated default for that array.
 A situation that gives an input to one household leaves the others' values
 calculated, but anyone left out in the same household takes the variable's
 default. An array set with `set_input`, or in a dataset, covers everyone.
+Give a monthly variable in the same form for every household: where one is given
+a whole year and another a single month, the first loses its share for that month.
 Supply the Housing Benefit fact for every relevant person in the household. Do
 not rely on partially specified person rows to inherit the Universal Credit
 fact individually.

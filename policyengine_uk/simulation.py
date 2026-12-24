@@ -146,6 +146,7 @@ from policyengine_uk.utils.unrelated_inputs import (
     record_unrelated_omissions,
     separate_households,
     start_run,
+    same_spelling,
     unrelated_rows,
     value_without_input,
 )
@@ -1793,7 +1794,7 @@ class Simulation(CoreSimulation):
 
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
-        builder.build_from_dict(self.tax_benefit_system, situation, self)
+        builder.build_from_dict(self.tax_benefit_system, same_spelling(situation), self)
         record_split_omissions(self.persons, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
@@ -1808,7 +1809,7 @@ class Simulation(CoreSimulation):
         self._forget_cgt_default_records(period=self.default_input_period)
         # Last, so that building the simulation calculates none of the values
         # an input was not given for.
-        record_unrelated_omissions(self, situation, builder)
+        record_unrelated_omissions(self, same_spelling(situation), builder)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2031,6 +2032,34 @@ class Simulation(CoreSimulation):
         for stored_period in sorted(export_periods, key=lambda value: value.start):
             for name in components:
                 self.calculate(name, stored_period)
+
+    def input_to_export(self, variable_name: str, period: Period, values):
+        """``values``, the input recorded for the variable and period, as a
+        reloaded simulation has to be given it. An export holds a whole array,
+        so the rows a situation gave nothing for take the values this
+        simulation works out for them, not the default stored there."""
+        holder = self.get_holder(variable_name)
+        if unrelated_rows(holder, period, self.branch_name) is None:
+            return values
+        worked_out = np.asarray(self.calculate(variable_name, period))
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if variable.value_type is CoreEnum:
+            return variable.possible_values.encode(worked_out)
+        return worked_out
+
+    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
+        data = super().to_input_dict(include_computed_variables)
+        if include_computed_variables:
+            return data
+        for name, years in data.items():
+            entity = self.tax_benefit_system.get_variable(name).entity.key
+            for when in years:
+                exported = self.input_to_export(name, period_(when), None)
+                if exported is not None:
+                    years[when] = self.map_result(
+                        exported, entity, self.persons.entity.key
+                    ).tolist()
+        return data
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False
@@ -2760,8 +2789,12 @@ class Simulation(CoreSimulation):
             if value is None:
                 return None
         else:
-            # Without a value to fill in, the default stored there stands.
-            value = stored if value is None else fill_rows(missing, value, stored)
+            # Without a value to work out, it is the default. Core can store
+            # something else there: a share of the default it spread over the
+            # months, or a copy of the value given to a group listed before.
+            if value is None:
+                value = holder.default_array()
+            value = fill_rows(missing, value, stored)
         # The holder keeps the input as entered, so only the fast cache holds
         # this. Number it as a store, so that what reads it counts as later
         # and an input that changes it drops both.
