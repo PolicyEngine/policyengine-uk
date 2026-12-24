@@ -1,0 +1,18 @@
+description: Limit on pension input under money purchase arrangements for someone who has flexibly accessed a pension, above which the pension annual allowance charge applies whatever the standard annual allowance. The limit was also £10,000 in 2015-16, when it applied to two parts of the year under Finance Act 2004 s. 228C; the model leaves that year out.
+values:
+  2015-04-06: .inf
+  2016-04-06: 10_000
+  2017-04-06: 4_000
+  2023-04-06: 10_000
+metadata:
+  unit: currency-GBP
+  label: Money purchase annual allowance
+  reference:
+  - title: Finance Act 2004 s. 227ZA
+    href: https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA
+  - title: Finance Act 2004 s. 227B
+    href: https://www.legislation.gov.uk/ukpga/2004/12/section/227B
+  - title: Finance (No. 2) Act 2017 s. 7
+    href: https://www.legislation.gov.uk/ukpga/2017/32/section/7
+  - title: Finance (No. 2) Act 2023 s. 21
+    href: https://www.legislation.gov.uk/ukpga/2023/30/section/21
