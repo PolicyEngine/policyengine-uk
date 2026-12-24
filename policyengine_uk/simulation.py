@@ -1179,7 +1179,11 @@ class Simulation(CoreSimulation):
             years = source.size if source.unit == "year" else source.size / 12
             return source.start.year <= year < source.start.year + years
 
-        sources = [s for s in holder.get_input_periods(self.branch_name) if covers(s)]
+        sources = [
+            source
+            for source in holder.get_input_periods(self.branch_name)
+            if covers(source) and holder.get_array(source, self.branch_name) is not None
+        ]
         if not sources:
             return holder.default_array()
         source = max(sources, key=lambda s: (s.start, s.stop))

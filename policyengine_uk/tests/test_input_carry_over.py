@@ -150,20 +150,68 @@ def test_a_withdrawal_entered_for_two_years_applies_to_both():
     assert [charges[year][0] for year in YEARS] == [5_000, 5_000, 0, 0]
 
 
-def test_a_years_entry_replaces_one_year_of_a_longer_one():
-    simulation = Simulation(situation=situation())
-    simulation.set_input(WITHDRAWN, "year:2026:3", [20_000, 0])
-    simulation.set_input(WITHDRAWN, 2027, [8_000, 0])
-    charges = values(simulation, CHARGE)
-    assert [charges[year][0] for year in YEARS] == [5_000, 2_000, 5_000, 0]
-
-
 @pytest.mark.parametrize("months", [range(1, 13), [5]], ids=["each-month", "May"])
 def test_a_pregnancy_entered_by_month_stays_in_its_year(months):
     weeks = {f"2026-{month:02d}": 26 for month in months}
     simulation = Simulation(situation=situation({PREGNANT: weeks}))
     payments = values(simulation, BABY_PAYMENT)
     assert [payments[year][0] for year in YEARS] == [796.65, 0, 0, 0]
+
+
+def test_an_entry_between_leaves_a_longer_one_in_force():
+    simulation = Simulation(situation=situation())
+    simulation.set_input(WITHDRAWN, "year:2026:3", [20_000, 0])
+    simulation.set_input(WITHDRAWN, 2027, [4_000, 0])
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 1_000, 5_000, 0]
+
+
+def test_a_branch_and_its_parent_keep_their_own_withdrawals():
+    simulation = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
+    values(simulation, CHARGE)
+    branch = simulation.get_branch("later")
+    branch.set_input(WITHDRAWN, 2028, [8_000, 0])
+    expected = {
+        simulation: [5_000, 0, 0, 0],
+        branch: [5_000, 0, 2_000, 0],
+        branch.clone(): [5_000, 0, 2_000, 0],
+    }
+    for copy, charged in expected.items():
+        charges = values(copy, CHARGE)
+        assert [charges[year][0] for year in YEARS] == charged
+
+
+def test_a_withdrawal_varied_along_an_axis_is_charged_once():
+    varied = {"name": WITHDRAWN, "min": 0, "max": 20_000, "count": 3, "period": 2026}
+    simulation = Simulation(situation={**situation(), "axes": [[varied]]})
+    # Two people in each of the three copies.
+    assert values(simulation, CHARGE) == {
+        2026: [0, 0, 2_500, 0, 5_000, 0],
+        2027: [0] * 6,
+        2028: [0] * 6,
+        2029: [0] * 6,
+    }
+
+
+def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
+    # The charge was 20% from 6 March 2020 to 5 April 2021 (SI 2020/506), and
+    # Lifetime ISAs began on 6 April 2017, so 2015 has no charge.
+    nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
+    for entered, charged in ((2015, 0), (2017, 5_000), (2020, 4_000), (2023, 5_000)):
+        simulation = Simulation(
+            situation={
+                "people": {n: {"age": {2015: 25}} for n in nations},
+                "benunits": {n: {"members": [n]} for n in nations},
+                "households": {
+                    n: {"members": [n], "region": {2015: n}} for n in nations
+                },
+            }
+        )
+        simulation.set_input(WITHDRAWN, entered, [20_000] * 4)
+        charges = values(simulation, CHARGE, range(2015, 2027))
+        assert charges == {
+            year: [charged if year == entered else 0] * 4 for year in range(2015, 2027)
+        }
 
 
 def test_an_input_set_after_a_calculation_applies_to_its_own_year():
