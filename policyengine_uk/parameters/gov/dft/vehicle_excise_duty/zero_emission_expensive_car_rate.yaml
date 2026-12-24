@@ -1,0 +1,16 @@
+description: Annual vehicle excise duty on a later licence of a zero emission car above the expensive car threshold, in years when other zero emission cars are exempt.
+values:
+  '2017-04-01': 310
+  '2019-04-01': 320
+  '2020-04-01': 0
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Vehicle excise duty exempt-year rate for expensive zero emission cars
+  reference:
+  - title: Vehicle Excise and Registration Act 1994, Schedule 1, paragraph 1GE(4)
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/2019-04-01
+  - title: Vehicle Excise and Registration Act 1994, Schedule 2, paragraph 25(5)
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/2017-04-01
+  - title: Finance Act 2020, section 85
+    href: https://www.legislation.gov.uk/ukpga/2020/14/section/85

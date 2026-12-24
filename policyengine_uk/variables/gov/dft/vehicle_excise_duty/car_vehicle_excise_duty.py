@@ -11,7 +11,7 @@ class car_vehicle_excise_duty(Variable):
     label = "Vehicle excise duty on this person's car"
     reference = "https://www.legislation.gov.uk/ukpga/1994/22/schedule/1"
 
-    def formula_2024(person, period, parameters):
+    def formula_2015(person, period, parameters):
         p = parameters(period).gov.dft.vehicle_excise_duty
         registration = person("car_first_registration_date", period)
         emissions = max_(person("car_co2_emissions", period), 0)
@@ -50,10 +50,13 @@ class car_vehicle_excise_duty(Variable):
             p.zero_emission_expensive_car_threshold,
             p.expensive_car_threshold,
         )
-        supplement = (
+        expensive = (
             (price > threshold)
             & (licence_year >= 1)
             & (licence_year <= p.supplement_years)
+        )
+        supplement = (
+            expensive
             & (
                 ~zero_emission
                 | (
@@ -74,8 +77,14 @@ class car_vehicle_excise_duty(Variable):
             min_(emissions, p.band_k_max_emissions),
             emissions,
         )
+        # Cars registered before April 2017 had their own first-licence table.
+        # The band K cap applies to later licences only.
         graduated_rate = max_(
-            p.graduated.calc(graduated_emissions, right=True)
+            where(
+                licence_year == 0,
+                p.graduated_first_year.calc(emissions, right=True),
+                p.graduated.calc(graduated_emissions, right=True),
+            )
             - alternative * p.alternative_fuel_discount,
             0,
         )
@@ -87,7 +96,13 @@ class car_vehicle_excise_duty(Variable):
         charge = select(
             [modern, graduated], [modern_rate, graduated_rate], default=engine_rate
         )
-        exempt = person("car_is_ved_exempt", period) | (
-            zero_emission & p.zero_emission_exempt
+        # While zero emission cars were exempt, expensive ones registered from
+        # April 2017 still paid a rate of their own from the second licence.
+        exempt_zero_emission = zero_emission & p.zero_emission_exempt
+        charge = where(
+            exempt_zero_emission,
+            (modern & expensive) * p.zero_emission_expensive_car_rate,
+            charge,
         )
+        exempt = person("car_is_ved_exempt", period)
         return where((registration < year_end) & ~exempt, charge, 0)

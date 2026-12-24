@@ -1,5 +1,6 @@
 description: Vehicle excise duty alternative fuel discount.
 values:
+  '2015-04-01': 10
   '2024-04-01': 10
   '2025-04-01': 0
   '2026-04-01': 0

@@ -13,11 +13,12 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Alcohol, tobacco and car duty calculations cover 2024/25 to 2026/27. The alcohol
+Car duty covers 2015/16 to 2026/27. Alcohol and tobacco duty calculations cover
+2024/25 to 2026/27. The alcohol
 parameter history starts on 1 August 2023; the preceding alcohol regime and a
 complete 2023/24 calculation are outside this implementation. Tobacco rates
-start on 22 November 2023. The new alcohol, tobacco and car formulas return their
-default zero before 2024; that is an unmodelled period, not a statutory exemption.
+start on 22 November 2023. The alcohol and tobacco formulas return their
+default zero before 2024, and the car formula before 2015; that is an unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
 Budget 2026 then kept the proportionate cut to 1 July 2027, when the gas rates
@@ -138,11 +139,18 @@ to March 2017, including the pre-23 March 2006 band-K cap; and first-year and
 standard rates from April 2017. The expensive-car supplement applies during
 the next five annual licences. Its zero-emission threshold rises to £50,000
 from 2026/27, including cars registered in 2025/26; zero-emission cars registered
-before April 2025 remain exempt from the supplement. The 2024/25 zero-emission
-exemption and alternative-fuel discount are also represented. Vans, motorcycles
+before April 2025 remain exempt from the supplement. The zero-emission exemption
+and alternative-fuel discount that ended in March 2025 are also represented.
+From 2017/18 to 2019/20 a zero-emission car priced over £40,000 paid a rate of
+its own from the second licence (£310, then £320 in 2019/20). In 2015/16 and
+2016/17 a new car paid the first-licence table for cars registered before April
+2017, free up to 130 g/km. Diesels that do not meet RDE2 moved up a band on the
+first licence from April 2018. The rates for 2016/17 and 2017/18 come from
+Finance Acts passed later in the year that reach back to 1 April. Vans, motorcycles
 and the proposed electric-vehicle mileage charge are outside this implementation.
 
-Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
+Sources: [Vehicle Excise and Registration Act 1994, Schedule 1](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1),
+[DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
 
