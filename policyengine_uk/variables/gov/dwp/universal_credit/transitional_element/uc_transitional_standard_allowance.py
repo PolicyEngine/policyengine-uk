@@ -14,9 +14,9 @@ class uc_transitional_standard_allowance(Variable):
         "period that starts in this month, for every period of the award from "
         "the first. The model treats -1 as missing. It then gives no "
         "transitional element for that period or later ones, except that the "
-        "first period needs no entry. The temporary modification of "
-        "regulation 55 for the 2020 to 2021 uplift (SI 2020/371 reg 3(3)) is "
-        "not modelled."
+        "first period has its initial amount in any case. The temporary "
+        "modification of regulation 55 for the 2020 to 2021 uplift (SI "
+        "2020/371 reg 3(3)) is not modelled."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/55",

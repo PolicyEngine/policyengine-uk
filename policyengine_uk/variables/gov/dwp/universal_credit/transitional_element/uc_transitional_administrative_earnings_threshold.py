@@ -12,10 +12,11 @@ class uc_transitional_administrative_earnings_threshold(Variable):
     documentation = (
         "Enter the monthly single or couple threshold that applied on the "
         "first day of the award (SI 2013/376 reg 99(6); SR 2016/216 reg "
-        "97(14)) under the month the first assessment period starts. For "
-        "assessment periods that start before 30 January 2023, enter each "
-        "period's own threshold. The model treats -1 as missing. A claimant "
-        "with no earnings in the first period needs no threshold."
+        "97(14)) under the month of the first assessment period with an "
+        "award. For assessment periods that start before 30 January 2023, "
+        "enter each period's own threshold. The model treats -1 as missing. "
+        "It is not needed when the first period has no earnings and no "
+        "minimum income floor, or when the upper age limit is waived."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/56",

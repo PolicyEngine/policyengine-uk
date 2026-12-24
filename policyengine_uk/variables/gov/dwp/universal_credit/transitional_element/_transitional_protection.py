@@ -55,37 +55,32 @@ class _Element:
 class _Carers:
     """The carer elements of the claimant and partner, all at one rate.
 
-    Counting them keeps an element that passes between partners from looking
-    like one that ends and another that starts.
+    Holding a first and a second element, not each partner's own, keeps one
+    that passes between them from looking like an end and a start.
     """
 
     def __init__(self, size):
-        self.count = np.zeros(size)
-        self.rate = np.zeros(size)
-        self.most = np.zeros(size)
+        self.elements = _Element(size), _Element(size)
 
     @staticmethod
-    def _rate(count, total):
-        return total / max_(count, 1)
+    def _amounts(count, total):
+        rate = total / max_(count, 1)
+        return where(count >= 1, rate, 0), where(count >= 2, rate, 0)
 
     def changes(self, count, total, counts_returns):
         """Rise in continuing elements, rise from added ones, amount removed."""
-        rate = self._rate(count, total)
-        added = max_(count - self.count, 0)
-        returning = where(
-            counts_returns, 0, min_(added, max_(self.most - self.count, 0))
-        )
-        uprating = max_(rate - self.rate, 0)
-        return (
-            min_(count, self.count) * uprating,
-            (added - returning) * rate + returning * uprating,
-            max_(self.count - count, 0) * self.rate,
-        )
+        continuing = added = removed = 0
+        for element, amount in zip(self.elements, self._amounts(count, total)):
+            rise = element.increase(amount, counts_returns)
+            starts = element.starts(amount)
+            continuing = continuing + where(starts, 0, rise)
+            added = added + where(starts, rise, 0)
+            removed = removed + where(element.stops(amount), element.amount, 0)
+        return continuing, added, removed
 
     def record(self, count, total, in_award):
-        self.rate = where(in_award & (count > 0), self._rate(count, total), self.rate)
-        self.count = where(in_award, count, self.count)
-        self.most = where(in_award, max_(self.most, count), self.most)
+        for element, amount in zip(self.elements, self._amounts(count, total)):
+            element.record(amount, in_award)
 
 
 def _health_and_carer_increase(
@@ -112,10 +107,39 @@ def _health_and_carer_increase(
     lcwra_increase = where(
         lcwra_starts, max_(lcwra_increase - offset, 0), lcwra_increase
     )
-    health_ends = (new["lcw"] <= 0) & (new["lcwra"] <= 0)
-    offset = where(nets_swap & health_ends, lcw.amount + lcwra.amount, 0)
+    # A lower health element that the higher one replaces is netted above.
+    ends = where(lcwra.stops(new["lcwra"]), lcwra.amount, 0) + where(
+        lcw.stops(new["lcw"]) & ~lcwra_starts, lcw.amount, 0
+    )
+    offset = where(nets_swap, ends, 0)
     added = max_(added - offset, 0)
     return lcw_increase + lcwra_increase + continuing + added
+
+
+def _national_living_wage(benunit, day, parameters):
+    """The rate of reg 4 of the Minimum Wage Regulations on a day.
+
+    The parameter holds one rate for each year, taken on 30 April, so January
+    to March would have the next rate. Read the dates it was set for instead.
+    A change made straight to the annual parameter wins, as in the reclaim
+    rules' taper_rate.
+    """
+    from policyengine_uk.tax_benefit_system import projected_timelines
+
+    annual_scale = parameters(day).gov.hmrc.minimum_wage.non_apprentice
+    annual = float(annual_scale.calc(np.array([66]))[0])
+    system = benunit.simulation.tax_benefit_system
+    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+
+    def on(instant):
+        # The oldest age group's rate is in the last bracket.
+        name = f"gov.hmrc.minimum_wage.non_apprentice[{len(annual_scale.amounts) - 1}]"
+        dated = timelines[f"{name}.amount"]
+        return next(entry.value for entry in dated if entry.instant_str <= instant)
+
+    if not np.isclose(annual, on(f"{day.start.year}-04-30")):
+        return annual
+    return on(str(day.start))
 
 
 def transitional_protection(benunit, period, parameters):
@@ -179,7 +203,10 @@ def transitional_protection(benunit, period, parameters):
     carers = _Carers(size)
     awards = np.zeros(size, dtype=int)  # Assessment periods with an award so far
     gap = np.zeros(size, dtype=int)  # Consecutive monthly periods without one
-    low = np.zeros(size, dtype=int)  # Consecutive periods of low earnings
+    # Consecutive periods of low earnings, against the threshold of the award's
+    # first day and against each period's own.
+    low_fixed = np.zeros(size, dtype=int)
+    low_own = np.zeros(size, dtype=int)
     ended = np.zeros(size, dtype=bool)
     earnings_unknown = np.zeros(size, dtype=bool)
     amounts_unknown = np.zeros(size, dtype=bool)
@@ -229,7 +256,11 @@ def transitional_protection(benunit, period, parameters):
         # Reg 56(4): a couple forming or separating.
         ended |= active & benunit("uc_transitional_couple_formed_or_separated", label)
 
-        # Reg 56(2) and (3A): the period after three with low earnings.
+        # Reg 56(2) and (3A): the period after three with low earnings. From 30
+        # January 2023 reg 56(3)(a) compares all three with the threshold of
+        # the award's first day.
+        fixed = opens >= _day(earnings_test.fixed_threshold_start)
+        low = where(fixed, low_fixed, low_own)
         exempt = upper_age_waived & (
             awards < earnings_test.upper_age_waived.exempt_assessment_periods
         )
@@ -237,7 +268,8 @@ def transitional_protection(benunit, period, parameters):
             active & ~exempt & (low >= earnings_test.consecutive_assessment_periods)
         )
         # Earnings that leave no award break a run of low earnings.
-        low = where(no_award, 0, low)
+        low_fixed = where(no_award, 0, low_fixed)
+        low_own = where(no_award, 0, low_own)
 
         awards = awards + in_award
         first = in_award & (awards == 1)
@@ -311,32 +343,45 @@ def transitional_protection(benunit, period, parameters):
         earned = amount("earned_income")
         own_threshold = amount("administrative_earnings_threshold")
         first_threshold = where(first, own_threshold, first_threshold)
-        threshold = where(
-            opens >= _day(earnings_test.fixed_threshold_start),
-            first_threshold,
-            own_threshold,
-        )
         floor = benunit("uc_transitional_minimum_income_floor_applies", label)
-        reached = floor | ((threshold >= 0) & (earned >= threshold))
-        first_reached = where(first, reached, first_reached)
+
+        def reaches(threshold):
+            return floor | ((threshold >= 0) & (earned >= threshold))
+
+        first_reached = where(first, reaches(own_threshold), first_reached)
         # Reg 56(3A) has its own threshold and ignores the income floor.
         waived_threshold = _pennies(
-            p.hmrc.minimum_wage.non_apprentice.calc(np.full(size, 66))
+            _national_living_wage(benunit, label, parameters)
             * earnings_test.upper_age_waived.weekly_hours
             * WEEKS_IN_YEAR
             / MONTHS_IN_YEAR
         )
-        below = where(
-            upper_age_waived, earned < waived_threshold, first_reached & ~reached
-        )
-        # Nil earnings are below any threshold.
+
+        def run(count, threshold):
+            below = where(
+                upper_age_waived,
+                earned < waived_threshold,
+                first_reached & ~reaches(threshold),
+            )
+            return where(in_award, where(below, count + 1, 0), count)
+
+        low_fixed = run(low_fixed, first_threshold)
+        low_own = run(low_own, own_threshold)
+        # Nil earnings are below any threshold. Under reg 56(3A) only the last
+        # three exempt periods, and later ones, can matter.
+        threshold = where(fixed, first_threshold, own_threshold)
         known = where(
             upper_age_waived,
             earned >= 0,
             floor | (earned == 0) | ((earned > 0) & (threshold >= 0)),
         )
-        needed = first | first_reached | upper_age_waived
+        needed = where(
+            upper_age_waived,
+            awards
+            > earnings_test.upper_age_waived.exempt_assessment_periods
+            - earnings_test.consecutive_assessment_periods,
+            first | first_reached,
+        )
         earnings_unknown |= in_award & needed & ~known
-        low = where(in_award, where(below, low + 1, 0), low)
 
     return paid, disregarded

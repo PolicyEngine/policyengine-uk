@@ -248,6 +248,33 @@ def test_a_couples_two_carer_elements():
     assert follow(second) == [600, 398.32]
 
 
+def test_a_second_carer_element_that_returns():
+    # Both rise by £3.37 in April 2024. The second returns in May, and before
+    # 1 June 2025 counts only for its own rise: 200 - 3.37 - 3.37.
+    spec = family(
+        "2024-02-10",
+        4,
+        adults=2,
+        carer_element=[198.31, 198.31, 201.68, 201.68],
+        carer_element_2=[198.31, 0, 0, 201.68],
+    )
+    assert follow(spec) == [200, 200, 196.63, 193.26]
+
+
+def test_the_higher_health_element_giving_way_to_two_elements():
+    # The carer element replaces it, with no net rise. The lower health
+    # element, £163.73, is new: 600 - 163.73 = 436.27.
+    spec = family(
+        "2026-09-30",
+        2,
+        legacy=1000,
+        lcwra_element=[429.80, 0],
+        lcw_element=[0, 163.73],
+        carer_element=[0, 209.34],
+    )
+    assert follow(spec) == [600, 436.27]
+
+
 @pytest.mark.parametrize(
     "start, left",
     [
@@ -348,6 +375,29 @@ def test_the_threshold_of_the_first_day_applies_from_january_2023(start, expecte
     assert follow(spec) == expected
 
 
+def test_the_first_days_threshold_applies_to_earlier_periods_too():
+    # Pay of £400 is under the £494 of late 2022 but over the first day's
+    # £355. The first test that could end protection is on 10 February 2023,
+    # after the change, and compares all three periods with £355.
+    spec = family(
+        "2022-09-10",
+        7,
+        earned_income=[400, 500, 400, 400, 400, 400, 400],
+        administrative_earnings_threshold=[355] + [494] * 4 + [617.50] * 2,
+    )
+    assert follow(spec) == [200] * 7
+
+
+def test_the_threshold_belongs_to_the_first_period_with_an_award():
+    spec = family(
+        periods=5,
+        award_status=status(*"EPPPP"),
+        earned_income=1_000,
+        administrative_earnings_threshold=[-1, 952, -1, -1, -1],
+    )
+    assert follow(spec) == [0, 200, 200, 200, 200]
+
+
 @pytest.mark.parametrize("country", NATIONS)
 def test_upper_age_waiver_has_its_own_earnings_test(country):
     # Reg 56(3A): 16 hours at £12.21 is 16 x 12.21 x 52 / 12 = £846.56 a
@@ -383,6 +433,55 @@ def test_upper_age_waiver_has_its_own_earnings_test(country):
         minimum_income_floor_applies=True,
     )
     assert follow(floor) == [200] * 12 + [0]
+
+
+@pytest.mark.parametrize("country", NATIONS)
+def test_january_to_march_use_the_minimum_wage_then_in_force(country):
+    # Pay of £850 is above 16 hours at 2025-26's £12.21 (£846.56) until March
+    # 2026, and below £881.23 at £12.71 only from April. Period 14 starts on
+    # 10 April, after periods that are not low.
+    waived = {"upper_age_waived": True}
+    spec = family(
+        "2025-03-10",
+        17,
+        country=country,
+        migration=waived,
+        earned_income=[2_000] * 9 + [850] * 8,
+    )
+    # April, May and June are low, so protection ends in July, period 17.
+    assert follow(spec) == [200] * 16 + [0]
+    # 2024-25's rate is £11.44: 16 x 11.44 x 52 / 12 = £793.17.
+    spec = family(
+        "2024-06-10",
+        13,
+        country=country,
+        migration=waived,
+        earned_income=[2_000] * 7 + [800] * 6,
+    )
+    assert follow(spec) == [200] * 13
+
+
+def test_a_reform_of_the_minimum_wage_moves_the_upper_age_test():
+    # At £5 an hour the threshold is 16 x 5 x 52 / 12 = £346.67.
+    spec = family(
+        "2025-04-06",
+        13,
+        migration={"upper_age_waived": True},
+        earned_income=400,
+    )
+    assert follow(spec) == [200] * 12 + [0]
+    name = "gov.hmrc.minimum_wage.non_apprentice[4].amount"
+    reform = {name: {"2024-01-01.2027-12-31": 5}}
+    assert follow(spec, reform=reform) == [200] * 13
+
+
+def test_only_the_last_exempt_periods_need_earnings_over_pension_age():
+    waived = {"upper_age_waived": True}
+    for missing, left in ((9, 200), (10, 0)):
+        earned = [2_000] * 14
+        earned[missing - 1] = -1
+        spec = family("2025-04-06", 14, migration=waived, earned_income=earned)
+        assert follow(spec)[12:] == [left] * 2
 
 
 @pytest.mark.parametrize("country", NATIONS)
