@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 
 
@@ -52,9 +52,9 @@ class uc_minimum_income_floor_national_insurance(Variable):
         # s.11(2) test and contribution weeks as ni_class_2: from 2022-23
         # profits up to the lower profits threshold are treated as paid.
         class_2 = (
-            class_2_liable(threshold, ni.class_2)
+            person("ni_class_2_weeks", period)
+            * class_2_liable(threshold, ni.class_2)
             * ni.class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
         )
         class_4 = ni.class_4
         class_4_amount = class_4.contribution_scale.components[1].rate * max_(
@@ -71,7 +71,7 @@ class uc_minimum_income_floor_national_insurance(Variable):
         # reg. 91(a), ni_class_4_liable). No class is due from anyone under 16.
         liable = person("ni_liable", period)
         class_4_liable = person("ni_class_4_liable", period)
-        self_employed = liable * class_2 + class_4_liable * class_4_amount
+        self_employed = class_2 + class_4_liable * class_4_amount
         mif = p.gov.dwp.universal_credit.means_test.minimum_income_floor
         return where(
             mif.self_employed_national_insurance, self_employed, liable * employee

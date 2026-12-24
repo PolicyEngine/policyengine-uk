@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 
 
 class council_tax_reduction_scotland_self_employment_deductions(Variable):
@@ -99,10 +99,9 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         class_2 = parameters(period).gov.hmrc.national_insurance.class_2
         notional_class_2 = (
             (period.start.year < 2024)
-            * person("ni_liable", period)
+            * person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
         )
         return where(
             profit > 0,

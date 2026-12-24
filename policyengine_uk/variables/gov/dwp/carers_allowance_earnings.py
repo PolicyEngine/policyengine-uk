@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
@@ -120,10 +120,9 @@ class carers_allowance_earnings(Variable):
         # allowances. The flat rate is nil from 2024-25.
         class_2 = p.national_insurance.class_2
         trading_class_2 = (
-            person("ni_liable", period)
+            person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * np.float64(class_2.flat_rate)
-            * class_2_contribution_weeks(period.start.year)
         )
 
         # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of

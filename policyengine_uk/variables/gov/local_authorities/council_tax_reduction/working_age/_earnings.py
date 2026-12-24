@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -95,10 +95,9 @@ def _self_employed_net_profit(person, period, parameters, london):
     # Omitted from 6 April 2024 (SI 2024/377); the flat rate is nil from
     # 2024-25.
     notional_class_2 = (
-        person("ni_liable", period)
+        person("ni_class_2_weeks", period)
         * class_2_liable(profit, class_2)
         * class_2.flat_rate
-        * class_2_contribution_weeks(period.start.year)
     )
     # ITA 2007 Part 3 Chapters 2, 3 and 3A, including the blind person's
     # allowance and marriage reliefs, as in pension-age CTR.
