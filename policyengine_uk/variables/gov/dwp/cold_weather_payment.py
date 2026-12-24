@@ -1,11 +1,16 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
+from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_couple_esa_award,
+)
 
 
 class cold_weather_payment(Variable):
     label = "Cold Weather Payment"
     documentation = (
-        "Cold Weather Payments to the claimant or couple over the winter: "
+        "Cold Weather Payments to the claimant or couple over the winter, "
+        "and to anyone else in the benefit unit with an award of "
+        "income-related Employment and Support Allowance of their own: "
         "the amount for one cold period times the periods where they live "
         "(cold_weather_payment_periods). England and Wales, Northern Ireland "
         "under its own matching regulations, and Scotland until winter "
@@ -17,7 +22,9 @@ class cold_weather_payment(Variable):
         "income-related Employment and Support Allowance qualify with a "
         "child under 5, a disability or pensioner premium or a child tax "
         "credit disability element, and Employment and Support Allowance "
-        "also where the person whose award it is belongs to either group. The model uses annual awards, work and "
+        "also where the person whose award it is belongs to either group. "
+        "Someone outside the couple with their own award qualifies through "
+        "the support group alone. The model uses annual awards, work and "
         "premiums for the conditions on the day, and the child's age on 15 "
         "January, the middle of the winter. It reads mortgage interest "
         "support and the work-related activity group from inputs, and "
@@ -97,23 +104,8 @@ class cold_weather_payment(Variable):
         esa_is_current = benunit.any(
             claimant & (person("esa_income_payable_share", period) == 1)
         )
-        # Only the group of the person awarded the allowance counts, and a
-        # partner's support component can outlast their own award. The holder
-        # is the claimant or partner with an open report. With no open report,
-        # it is the head, or else the elder, of those without a closed one.
-        reports = claimant & (person("esa_income_reported", period) > 0)
-        closed = reports & person("esa_income_report_closed", period)
-        open_report = reports & ~closed
-        order = (
-            closed * 10_000
-            - person("is_benunit_head", period) * 1_000
-            - person("age", period)
-        )
-        holder = where(
-            benunit.project(benunit.any(open_report)),
-            open_report,
-            claimant & (person.get_rank(benunit, order, condition=claimant) == 0),
-        )
+        # Only the group of the person awarded the allowance counts.
+        holder = holds_couple_esa_award(benunit, period)
         esa_group = benunit.any(
             holder & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
@@ -134,9 +126,19 @@ class cold_weather_payment(Variable):
             | esa_qualifies
             | mortgage_interest
         )
+        # Regulation 1A(2)(d) and (3)(e)(ii): anyone else, such as a grown-up
+        # child, with an award of their own that is still payable and in the
+        # support group is a separate person who qualifies.
+        own_esa_qualifies = (
+            ~claimant
+            & person("is_on_income_related_esa", period)
+            & (person("esa_income_payable_share", period) == 1)
+            & person("esa_includes_support_component", period)
+        )
+        payments = eligible + benunit.sum(own_esa_qualifies)
         # Regulation 1A(8) ends the scheme for homes in Scotland, so a number of
         # periods entered there pays nothing after it.
         country = benunit.household("country", period)
         in_scheme = (country != country.possible_values.SCOTLAND) | p.scotland_in_scheme
         periods = max_(0, benunit.household("cold_weather_payment_periods", period))
-        return eligible * in_scheme * periods * p.amount
+        return payments * in_scheme * periods * p.amount
