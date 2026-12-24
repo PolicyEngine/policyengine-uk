@@ -6,8 +6,8 @@ lives alone, ignoring the residents in the Schedule. Rates (NI) Order 1977
 art. 31A(10): the rates on 25% of the capital value of an adapted home.
 
 By hand on a bill of 1,200: Lone Pensioner Allowance 240, leaving 960;
-Disabled Person's Allowance 300, leaving 900; both, 660, because regulation 8
-doesn't take the 20% after Disabled Person's Allowance.
+Disabled Person's Allowance 300, leaving 900; both, 900 less 20% = 720, because
+Lone Pensioner Allowance comes after other reliefs.
 """
 
 import numpy as np
@@ -36,7 +36,11 @@ def situation(year, homes):
                     year: len(members) in home.get("ignored", [])
                 }
                 members.append(name)
-            benunits[f"b{i}_{k}"] = {"members": names}
+            # Rate Relief with Universal Credit has its own tests below.
+            benunits[f"b{i}_{k}"] = {
+                "members": names,
+                "would_claim_uc": {year: False},
+            }
         households[f"h{i}"] = {
             "members": members,
             "region": {year: home.get("region", "NORTHERN_IRELAND")},
@@ -68,7 +72,7 @@ CASES = [
     (dict(families=[[75], [80]], ignored=[0, 1]), 960),
     (dict(families=[[75]], claims=False), 1_200),
     (dict(families=[[40]], adapted=True), 900),
-    (dict(families=[[75]], adapted=True), 660),
+    (dict(families=[[75]], adapted=True), 720),
     (dict(families=[[75]], bill=0), 0),
     (dict(families=[[75]], bill=-100, adapted=True), -100),
     *[
@@ -85,6 +89,21 @@ def test_bill_after_reliefs(year):
         simulation.calculate("domestic_rates_less_reliefs", year),
         [expected for _, expected in CASES],
         atol=0.01,
+    )
+
+
+def test_an_adult_still_on_child_benefit_is_ignored():
+    """Paragraph 7 of the Schedule: a grandchild of 18 at school doesn't stop
+    the allowance; one who has left education does, as does one for whom
+    nobody claims Child Benefit."""
+    inputs = situation(2025, [dict(families=[[75, 18]]) for _ in range(3)])
+    for i, education in enumerate(["UPPER_SECONDARY", "NOT_IN_EDUCATION"] * 2):
+        if i < 3:
+            inputs["people"][f"p{i}_0_1"]["current_education"] = {2025: education}
+    inputs["benunits"]["b2_0"]["would_claim_child_benefit"] = {2025: False}
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        simulation.calculate("domestic_rates_less_reliefs", 2025), [960, 1_200, 1_200]
     )
 
 
@@ -161,5 +180,109 @@ def test_drawn_homes_match_the_regulations(homes, year):
         )
         share = 1.0
         if home["region"] == "NORTHERN_IRELAND":
-            share -= 0.2 * (alone and home["claims"]) + 0.25 * home["adapted"]
+            share -= 0.25 * home["adapted"]
+            share *= 1 - 0.2 * (alone and home["claims"])
         assert result == pytest.approx(home["bill"] * share, abs=0.01)
+
+
+def on_universal_credit(year, families, **household):
+    """One home for each family: dicts of ages, earnings and other amounts."""
+    people, benunits, households = {}, {}, {}
+    for i, family in enumerate(families):
+        members = []
+        for j, age in enumerate(family["ages"]):
+            name = f"p{i}_{j}"
+            people[name] = {"age": {year: age}}
+            members.append(name)
+        people[members[0]]["employment_income"] = {year: family.get("earnings", 0)}
+        people[members[0]]["council_tax_benefit_reported"] = {
+            year: family.get("reported", 0)
+        }
+        benunits[f"b{i}"] = {
+            "members": members,
+            "would_claim_uc": {year: family.get("uc", True)},
+        }
+        for name in ["uc_earned_income_before_work_allowance", "uc_unearned_income"]:
+            if name in family:
+                benunits[f"b{i}"][name] = {year: family[name]}
+        households[f"h{i}"] = {
+            "members": members,
+            "region": {year: family.get("region", "NORTHERN_IRELAND")},
+            "tenure_type": {year: "OWNED_OUTRIGHT"},
+            "domestic_rates": {year: family.get("bill", 1_200)},
+            "qualifies_for_domestic_rates_disabled_persons_allowance": {
+                year: family.get("adapted", False)
+            },
+        }
+    return {"people": people, "benunits": benunits, "households": households}
+
+
+def test_rate_relief_with_universal_credit():
+    """2025-26, by hand. A lone parent of one child born before April 2017
+    who owns their home:
+
+    - maximum amount (400.14 + 339.00) x 12 = 8,869.68;
+    - work allowance without housing 684 x 12 = 8,208;
+    - net earnings 14,000: Universal Credit takes 55% x (14,000 - 8,208) =
+      3,185.60, leaving 5,684.08;
+    - Rate Relief income 14,000 - 4,104 + 5,684.08 = 15,580.08, which is
+      6,710.40 over the maximum amount; 15% of that is 1,006.56, so the
+      relief on 1,200 is 193.44 and the bill is 1,006.56;
+    - net earnings 10,000: Universal Credit 8,869.68 - 985.60 = 7,884.08;
+      income 5,896 + 7,884.08 = 13,780.08; excess 4,910.40; 15% is 736.56;
+    - unearned income of 2,000 lowers Universal Credit by 2,000, so income
+      stays at the maximum amount and the bill is nil.
+    """
+    parent = dict(ages=[35, 10])
+    net = "uc_earned_income_before_work_allowance"
+    families = [
+        parent,
+        dict(parent, **{net: 14_000}),
+        dict(parent, **{net: 10_000}),
+        dict(parent, uc_unearned_income=2_000),
+        dict(parent, uc=False),
+        dict(parent, region="WALES"),
+        # Relief on the bill left after Disabled Person's Allowance, 900.
+        dict(parent, adapted=True, **{net: 10_000}),
+        # A report counts as part of the relief, not on top of it.
+        dict(parent, reported=300),
+    ]
+    simulation = Simulation(situation=on_universal_credit(2025, families))
+    np.testing.assert_allclose(
+        simulation.calculate("domestic_rates_less_reliefs", 2025),
+        [0, 1_006.56, 736.56, 0, 1_200, 1_200, 736.56, 300],
+        atol=0.02,
+    )
+
+
+@pytest.mark.parametrize("year,bill", [(2016, 1_200), (2017, 1_200), (2018, 0)])
+def test_rate_relief_starts_with_universal_credit(year, bill):
+    simulation = Simulation(situation=on_universal_credit(year, [dict(ages=[35])]))
+    assert simulation.calculate("domestic_rates_less_reliefs", year)[0] == bill
+
+
+@settings(
+    max_examples=10,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(
+    ages=st.lists(st.integers(0, 15), max_size=4),
+    steps=st.lists(st.integers(-1_000, 60_000), min_size=8, max_size=16),
+    bill=st.sampled_from([0, 0.01, 700, 1_200, 5_000]),
+    year=st.integers(2018, 2027),
+)
+def test_rate_relief_bounds(ages, steps, bill, year):
+    """The bill after relief stays between nothing and the bill, and doesn't
+    fall as earnings rise."""
+    families = [
+        dict(ages=[35, *ages], earnings=earnings, bill=bill)
+        for earnings in sorted(steps)
+    ]
+    simulation = Simulation(situation=on_universal_credit(year, families))
+    after = simulation.calculate("domestic_rates_less_reliefs", year)
+    assert (after >= 0).all() and (after <= bill + 0.01).all()
+    entitled = simulation.calculate("is_uc_entitled", year)
+    np.testing.assert_allclose(after[~entitled], bill, atol=0.01)
+    assert (np.diff(after[entitled]) >= -0.02).all()

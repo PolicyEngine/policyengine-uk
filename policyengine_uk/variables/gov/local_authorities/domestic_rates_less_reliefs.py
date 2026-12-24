@@ -7,13 +7,18 @@ class domestic_rates_less_reliefs(Variable):
     label = "Domestic rates after reliefs"
     documentation = (
         "A Northern Ireland household's domestic rates bill (domestic_rates) "
-        "after Disabled Person's Allowance and Lone Pensioner Allowance. "
-        "Not taken off, because the model doesn't calculate them: the Housing "
-        "Benefit rate rebate and the low-income Rate Relief schemes (SR "
-        "2007/203, 2007/204 and 2017/184). The cap on a home's capital value "
-        "(£400,000 from 1 April 2009, SR 2009/77) isn't applied either: the "
-        "model holds the bill, not the capital value, so a supplied bill "
-        "should already reflect the cap."
+        "after Disabled Person's Allowance, Rate Relief for people on "
+        "Universal Credit and Lone Pensioner Allowance, and never below zero. "
+        "Council Tax Reduction that a Northern Ireland household reports may "
+        "be this same Rate Relief (policyengine-uk#2681), and "
+        "household_benefits already counts it, so only the part of the relief "
+        "above the report comes off. Not taken off, because the model doesn't "
+        "calculate them: the Housing Benefit rate rebate (SR 2006/405 and "
+        "2006/406) and the older low-income rate relief (SR 2007/203 and "
+        "2007/204). The cap on a home's capital value (£400,000 from 1 April "
+        "2009, SR 2009/77) isn't applied either: the model holds the bill, "
+        "not the capital value, so a supplied bill should already reflect "
+        "the cap."
     )
     definition_period = YEAR
     unit = GBP
@@ -24,8 +29,17 @@ class domestic_rates_less_reliefs(Variable):
     )
 
     def formula(household, period, parameters):
-        return (
-            household("domestic_rates", period)
-            - household("domestic_rates_disabled_persons_allowance", period)
-            - household("lone_pensioner_allowance", period)
+        bill = household("domestic_rates", period)
+        rate_relief = max_(
+            add(household, period, ["universal_credit_rate_relief"])
+            - household("council_tax_reduction", period),
+            0,
         )
+        reliefs = (
+            household("domestic_rates_disabled_persons_allowance", period)
+            + rate_relief
+            + household("lone_pensioner_allowance", period)
+        )
+        # Every relief is zero on a bill of nothing or less, which stays as
+        # supplied.
+        return bill - min_(reliefs, max_(bill, 0))

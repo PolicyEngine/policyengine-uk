@@ -1,0 +1,11 @@
+description: Whether Northern Ireland's Rate Relief for people on Universal Credit is in operation. It started with Universal Credit there on 27 September 2017. Annual formulas read the value on 30 April, so the first year is 2018-19.
+values:
+  2007-04-01: false
+  2017-09-27: true
+metadata:
+  label: Rate Relief for people on Universal Credit in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Rate Relief Regulations (Northern Ireland) 2017, regulation 1
+      href: https://www.legislation.gov.uk/nisr/2017/184/regulation/1

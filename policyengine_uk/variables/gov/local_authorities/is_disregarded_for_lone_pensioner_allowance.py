@@ -13,7 +13,9 @@ class is_disregarded_for_lone_pensioner_allowance(Variable):
         "has_other_lone_pensioner_allowance_disregard. Child Benefit needs a "
         "claim, so paragraph 7 reads would_claim_child_benefit; choosing not "
         "to be paid because of the High Income Child Benefit Charge doesn't "
-        "end the entitlement."
+        "end the entitlement. Paragraph 7 also covers an adult for whom "
+        "Child Benefit would be due but for one exclusion (paragraph 1(1)(f) "
+        "of Schedule 9 to the 1992 Act); supply the other input for them."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/nisr/2008/124/schedule"

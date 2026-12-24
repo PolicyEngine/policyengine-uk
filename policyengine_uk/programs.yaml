@@ -1066,7 +1066,7 @@ budget_terms:
     name: Domestic rates
     budget: tax
     kind: programme
-    notes: Northern Ireland's domestic rates after Lone Pensioner Allowance and Disabled Person's Allowance. Not yet in the coverage list.
+    notes: Northern Ireland's domestic rates after Disabled Person's Allowance, Rate Relief with Universal Credit and Lone Pensioner Allowance. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge
     name: Final charge on cash interest in non-cash ISAs

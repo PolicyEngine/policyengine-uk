@@ -10,12 +10,14 @@ class lone_pensioner_allowance(Variable):
         "lives alone in Northern Ireland, whatever their income (SR 2008/124 "
         "regulations 3 and 8). Residents in "
         "is_disregarded_for_lone_pensioner_allowance don't count. "
-        "Regulation 8 takes the 20% after a Housing Benefit rate rebate and "
-        "after rate relief. The model calculates neither, so the allowance is "
-        "too high for a household that gets one. Regulation 8 doesn't name "
-        "Disabled Person's Allowance, so that doesn't lower the 20%. Someone "
-        "who turns 70 during the year gets a part-year rebate in law "
-        "(regulation 3(5)); the model reads their age for the year."
+        "The 20% applies after other reliefs (regulation 8 and the "
+        "explanatory note, paragraph (h)): the model takes off Disabled "
+        "Person's Allowance and Rate Relief with Universal Credit first. It "
+        "should also come after a Housing Benefit rate rebate and the 2007 "
+        "low-income rate relief. The model calculates neither, so the "
+        "allowance is too high for a household that gets one. Someone who "
+        "turns 70 during the year gets a part-year rebate in law (regulation "
+        "3(5)); the model reads their age for the year."
     )
     definition_period = YEAR
     unit = GBP
@@ -39,5 +41,10 @@ class lone_pensioner_allowance(Variable):
         )
         country = household("country", period)
         in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
-        bill = max_(household("domestic_rates", period), 0)
-        return where(in_northern_ireland & lives_alone, bill * p.rate, 0)
+        chargeable = max_(
+            household("domestic_rates", period)
+            - household("domestic_rates_disabled_persons_allowance", period)
+            - add(household, period, ["universal_credit_rate_relief"]),
+            0,
+        )
+        return where(in_northern_ireland & lives_alone, chargeable * p.rate, 0)

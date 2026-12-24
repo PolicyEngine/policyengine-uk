@@ -538,7 +538,8 @@ tax_heads:
       £0.89bn of LPS domestic
       rates paid in 2024-25. policyengine-uk-data issue 520 tracks the level
       and the data build's obr/domestic_rates target, which it reads from the
-      Table 4.1 line alone. Measured 2026-10-25.
+      Table 4.1 line alone. Measured 2026-10-25, on
+      the bill before the reliefs the head now takes off.
     report_group: local_taxes
     payer: household
     totals: [gov_tax, household_tax, pre_budget_change_household_tax]
@@ -834,8 +835,9 @@ overlap_guards:
     kind: geographic_exclusivity
     heads: [council_tax, domestic_rates]
     property: >-
-      No household has both. Both are inputs, so this is a property of the
-      data, checked on the certified dataset.
+      No household has both. council_tax and the bill behind
+      domestic_rates_less_reliefs (domestic_rates) are inputs, so this is a
+      property of the data, checked on the certified dataset.
   - id: vat_level_and_change
     kind: level_and_change
     heads: [vat, vat_change]

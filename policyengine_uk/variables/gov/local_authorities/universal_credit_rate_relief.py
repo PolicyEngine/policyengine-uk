@@ -1,0 +1,63 @@
+from policyengine_uk.model_api import *
+
+
+class universal_credit_rate_relief(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "Rate Relief with Universal Credit"
+    documentation = (
+        "Rate Relief on the domestic rates of a Northern Ireland family on "
+        "Universal Credit (SR 2017/184 regulation 10): its rates, less 15% of "
+        "any income above its Universal Credit maximum amount. Income is net "
+        "earnings as Universal Credit counts them, less half the work "
+        "allowance, plus unearned income, plus the Universal Credit award "
+        "after the benefit cap and before deductions. The rates are the "
+        "family's share of the bill, by the people liable for the home, after "
+        "Disabled Person's Allowance (Rates (Northern Ireland) Order 1977 "
+        "article 31A(14)). A family on Housing Benefit can't get it, except "
+        "for specified or temporary accommodation. The regulations fix the "
+        "income figures at the date of the claim and once a year after that; "
+        "the model uses the year's amounts."
+    )
+    definition_period = YEAR
+    unit = GBP
+    defined_for = "would_claim_universal_credit_rate_relief"
+    reference = (
+        "https://www.legislation.gov.uk/nisr/2017/184/regulation/10",
+        "https://www.legislation.gov.uk/nisr/2017/184/regulation/11",
+    )
+
+    def formula(benunit, period, parameters):
+        p = parameters(
+            period
+        ).gov.local_authorities.domestic_rates.universal_credit_rate_relief
+        if not p.in_effect:
+            return benunit.empty_array()
+        country = benunit.household("country", period)
+        # Regulation 2: an award the benefit cap or deductions reduce to nil
+        # still counts as entitlement.
+        entitled = benunit("is_uc_entitled", period)
+        on_housing_benefit = (benunit("housing_benefit", period) > 0) & ~benunit(
+            "in_specified_or_temporary_accommodation", period
+        )
+        eligible = (
+            (country == country.possible_values.NORTHERN_IRELAND)
+            & entitled
+            & ~on_housing_benefit
+        )
+        bill = max_(benunit.household("domestic_rates", period), 0)
+        rates = (
+            bill
+            - benunit.household("domestic_rates_disabled_persons_allowance", period)
+        ) * benunit("share_of_household_rent", period)
+        earnings = max_(
+            benunit("uc_earned_income_before_work_allowance", period)
+            - benunit("uc_work_allowance", period) * p.work_allowance_share,
+            0,
+        )
+        award = benunit("universal_credit_pre_benefit_cap", period) - benunit(
+            "uc_benefit_cap_reduction_after_floor", period
+        )
+        income = earnings + benunit("uc_unearned_income", period) + award
+        excess = max_(income - benunit("uc_maximum_amount", period), 0)
+        return where(eligible, max_(rates - excess * p.withdrawal_rate, 0), 0)
