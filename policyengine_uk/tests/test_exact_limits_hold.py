@@ -1,9 +1,12 @@
 """Which side of a limit a household exactly on it falls.
 
 Each limit is tested with amounts a penny (or a tenth of an hour) below it,
-exactly on it and the same step above it, with the amount in one input and
+exactly on it and a penny (or a tenth of an hour) above it, with the amount in one input and
 split over two or three. The model stores amounts in 32 bits, so a sum that is
 exact in pounds and pence can come out a fraction of a penny off.
+
+The sides are the law's, from the texts on the uk-law-texts branch, except the
+Childcare Offer for Wales, whose guidance is not there.
 
 ``KNOWN_FAILURES`` names the limits that go wrong (issue #3292). The test fails
 when another limit goes wrong, and when a named one no longer does, so the
@@ -36,9 +39,11 @@ KNOWN_FAILURES = {
     "Child Benefit charge, first step",
     "maintenance loan at 60 or over",
     "ESA permitted work earnings",
+    "earned income, two-year-olds' places",
 }
 
 INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
+PARTNER_INCOMES = tuple(f"partner:{name}" for name in INCOMES)
 NON_SAVINGS = ("employment_income", "private_pension_income", "property_income")
 CAPITAL = ("savings", "cash_isa", "stocks_and_shares_isa")
 STUDENT = {
@@ -76,6 +81,8 @@ class Limit:
     child: bool = False
     scale: int = 100
     single: bool = True
+    # How far above the limit the last side is tested.
+    above: int = 1
     # The first input's smallest share of the amount, in per cent.
     first_share: int = 53
 
@@ -361,14 +368,15 @@ LIMITS = [
         scale=10,
         first_share=54,
     ),
+    # Nothing where the income "exceeds" £18,957.98 or £15,835.98 (SI 2011/1986
+    # reg. 47(3B) and (1B)). It is the partner's income, not the student's.
     Limit(
         "Parents' Learning Allowance income",
         2026,
         18_957_98,
-        "parents_learning_allowance_eligible",
-        (True, False, False),
-        INCOMES,
-        (14_285_00, 2_124_70, 2_548_28),
+        "parents_learning_allowance",
+        (True, True, False),
+        PARTNER_INCOMES,
         person=STUDENT,
         child=True,
     ),
@@ -377,13 +385,8 @@ LIMITS = [
         2026,
         15_835_98,
         "adult_dependants_grant_eligible",
-        (True, False, False),
-        (
-            "partner:employment_income",
-            "partner:private_pension_income",
-            "employment_income",
-        ),
-        (7_493_40, 611_80, 7_730_78),
+        (True, True, False),
+        PARTNER_INCOMES,
         person=STUDENT,
     ),
     Limit(
@@ -438,14 +441,15 @@ LIMITS = [
         (16_668_90, 39_011_90, 4_519_20),
         child=True,
     ),
+    # £4,582 less £1 for every complete £4.16 over £25,000, and nothing under
+    # £50 (SI 2011/1986 reg. 80C). 4,533 steps are £18,857.28 and leave £49.
     Limit(
         "maintenance loan at 60 or over",
         2026,
-        43_835_00,
+        43_857_28,
         "maintenance_loan",
-        (True, True, False),
+        (True, False, False),
         INCOMES,
-        (11_401_40, 23_861_30, 8_572_30),
         person={"age": 65, "maintenance_loan_in_higher_education": True},
     ),
     # £203.50 a week.
@@ -459,6 +463,25 @@ LIMITS = [
         (2_328_10, 8_253_90),
         person={"weekly_hours": 10},
     ),
+    # £3,850 over three assessment periods is £15,400 a year. £1,283.34 in one
+    # is £15,400.08, so 12p over £15,400 exceeds every limit (SI 2014/2147 reg. 1).
+    Limit(
+        "earned income, two-year-olds' places",
+        2026,
+        15_400_00,
+        "meets_universal_credit_criteria_for_targeted_childcare_entitlement",
+        (True, True, False),
+        (
+            "employment_income",
+            "statutory_sick_pay",
+            "partner:employment_income",
+        ),
+        (12_066_61, 411_82, 2_921_57),
+        household={"rent": 12_000, "tenure_type": "RENT_PRIVATELY"},
+        child=True,
+        single=False,
+        above=12,
+    ),
 ]
 
 
@@ -471,7 +494,7 @@ def wrong_sides(limits, year):
         return {key: {year: value} for key, value in inputs.items()}
 
     for limit in limits:
-        for offset, expected in zip((-1, 0, 1), limit.sides):
+        for offset, expected in zip((-1, 0, limit.above), limit.sides):
             for split in limit.splits(limit.limit + offset):
                 number = len(cases)
                 adults = [{"age": 40, **limit.person}]
