@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
 
 
 def create_scottish_child_payment_baby_bonus_reform() -> Reform:
@@ -35,7 +36,8 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
         def formula(person, period, parameters):
             # Get base SCP rate
             p = parameters(period).gov.social_security_scotland.scottish_child_payment
-            base_weekly = p.amount
+            age = person("age", period)
+            base_annual = annual_scottish_child_payment(p, age)
 
             # Get reform parameters
             scp_reform = parameters(period).gov.contrib.scotland.scottish_child_payment
@@ -44,18 +46,16 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
 
             # For under-1s when reform in effect: use under_one total
             # Otherwise: use base rate
-            age = person("age", period)
-            weekly_amount = where(
+            annual_amount = where(
                 (age < 1) & in_effect,
-                under_one,
-                base_weekly,
+                under_one * WEEKS_IN_YEAR,
+                base_annual,
             )
 
             # Child-level take-up (generated stochastically in dataset)
             would_claim = person("would_claim_scp", period)
 
-            # Convert to annual amount
-            return weekly_amount * WEEKS_IN_YEAR * would_claim
+            return annual_amount * would_claim
 
     class reform(Reform):
         def apply(self):
