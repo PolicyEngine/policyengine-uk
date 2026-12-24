@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.child_maintenance_service._assessed_count import (
+    is_assessed_count,
+)
 
 
 class child_maintenance_service_weekly_rate_available(Variable):
@@ -32,7 +35,7 @@ class child_maintenance_service_weekly_rate_available(Variable):
             | (country == countries.WALES)
             | (country == countries.SCOTLAND)
         )
-        income_known = np.isfinite(gross) & (gross >= 0) & (other >= 0)
+        income_known = np.isfinite(gross) & (gross >= 0) & is_assessed_count(other, 0)
         # A prescribed benefit or description sets the rate whatever the income.
         route_known = where(
             route == routes.INCOME, income_known, route != routes.UNREPORTED
@@ -40,7 +43,9 @@ class child_maintenance_service_weekly_rate_available(Variable):
         basic_rate = person(
             "child_maintenance_service_basic_rate_component_available", period
         )
-        return basic_rate | (in_great_britain & (qualifying >= 1) & route_known)
+        return basic_rate | (
+            in_great_britain & is_assessed_count(qualifying, 1) & route_known
+        )
 
     def formula_2027_01_01(person, period, parameters):
         # Later snapshots are not yet verified; the statute has not expired.

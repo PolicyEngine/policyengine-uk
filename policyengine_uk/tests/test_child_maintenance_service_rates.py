@@ -5,10 +5,15 @@ regulations 43 and 44, worked by hand.
 """
 
 import numpy as np
+import pandas as pd
 import pytest
 
-from policyengine_uk import Simulation
-from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk import Simulation, parameters
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import (
+    YEAR_SPECIFIC_INPUTS,
+    extend_single_year_dataset,
+)
 from policyengine_uk.system import system
 
 YEAR = "2026"
@@ -123,8 +128,53 @@ def test_a_flat_rate_reform_reaches_the_flat_and_reduced_rates(income, before, a
     assert shared == pytest.approx(after, abs=1e-4)
 
 
-def test_the_route_and_the_nights_belong_to_one_year():
-    assert {
-        f"{PREFIX}assessed_route",
-        f"{PREFIX}shared_care_nights",
-    } <= YEAR_SPECIFIC_INPUTS
+ASSESSED = {f"{PREFIX}{name}": value for name, value in _income_route(156).items()} | {
+    f"{PREFIX}basic_rate_assessment_confirmed": False
+}
+
+
+def test_every_assessed_fact_belongs_to_one_year():
+    assert ASSESSED.keys() <= YEAR_SPECIFIC_INPUTS
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_a_later_year_needs_its_own_assessment(complete):
+    # A made-up household assessed in 2025, projected to 2026.
+    source = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                **{name: [value] for name, value in ASSESSED.items()},
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["LONDON"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "rent": [0.0],
+                "council_tax": [0.0],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    dataset = extend_single_year_dataset(source, parameters, end_year=2026)
+    later = dataset[2026].person
+    assert not ASSESSED.keys() & set(later.columns)
+    # The route and the nights alone are not an assessment.
+    supplied = ("assessed_route", "shared_care_nights")
+    for name, value in ASSESSED.items():
+        if complete or name.removeprefix(PREFIX) in supplied:
+            later[name] = [value]
+
+    simulation = Simulation(dataset=dataset)
+    for name, amount in (("weekly_rate", 21), ("weekly_rate_after_shared_care", 15)):
+        available = simulation.calculate(f"{PREFIX}{name}_available", 2026)
+        assert available.tolist() == [complete], name
+        rate = simulation.calculate(f"{PREFIX}{name}", 2026)
+        assert rate.tolist() == pytest.approx([amount if complete else 0]), name
