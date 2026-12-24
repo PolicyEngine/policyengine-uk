@@ -19,6 +19,7 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 YEAR = 2027
 VARIABLE = "council_tax_reduction_income_tax_on_other_counted_income"
 TAX = "income_tax_before_winter_fuel_payment_charge"
+BRANCH = "means_test_adjusted_inputs"
 PTA_SWITCH = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_effect"
 
 
@@ -268,34 +269,96 @@ def test_part_2_and_ordinary_claims_keep_their_own_rows():
     assert mixed.branches == {}
 
 
-def test_each_comparison_makes_two_tax_calculations(monkeypatch):
-    """Reading the reliefs adds no calculation, and nothing to leave out adds none.
+@pytest.mark.parametrize(
+    "case, variable, expected_tax, evaluations",
+    [
+        ({"state_pension": 13_036}, VARIABLE, 0, 0),
+        # One evaluation gives the tax and the reliefs, the other the tax
+        # without the interest.
+        (
+            {"state_pension": 13_036, "savings_interest_income": 600},
+            VARIABLE,
+            93.20,
+            2,
+        ),
+        # Pension Credit's tax without the wages is one more.
+        (
+            {
+                "state_pension": 13_036,
+                "employment_income": 600,
+                "savings_interest_income": 600,
+            },
+            VARIABLE,
+            93.20,
+            3,
+        ),
+        # The £600 pension share left out needs the reliefs again, and the
+        # tax with and without it.
+        (
+            {
+                "private_pension_income": 13_636,
+                "part_2_capital_income": 600,
+                "part_2_capital_income_in_private_pension": 600,
+                "part_2_capital_value": 10_000,
+            },
+            "council_tax_reduction_tax_deduction",
+            93.20,
+            5,
+        ),
+    ],
+    ids=["nothing_left_out", "interest", "wages_and_interest", "pension_share"],
+)
+def test_number_of_times_each_comparison_evaluates_the_tax_formula(
+    monkeypatch, case, variable, expected_tax, evaluations
+):
+    """The second calculation holds the reliefs, so reading them adds none."""
+    simulation = Simulation(situation=situation([case]))
+    values(simulation, TAX)
+    formulas = simulation.tax_benefit_system.variables[TAX].formulas
+    [(start, original)] = formulas.items()
+    branches = []
 
-    The first calculation gives the tax and the reliefs without earnings. The
-    second holds those reliefs, so it does not choose a Marriage Allowance
-    election again.
-    """
-    for interest, expected in ((0, 0), (600, 2)):
-        simulation = Simulation(
-            situation=situation(
-                [{"state_pension": 13_036, "savings_interest_income": interest}]
-            )
-        )
-        formula = simulation.tax_benefit_system.variables[VARIABLE].get_formula(YEAR)
-        original = formula.__globals__["calculated_income_tax"]
-        calls = []
+    def evaluated(person, period, parameters):
+        tax = original(person, period, parameters)
+        branches.append(person.simulation.branch_name)
+        return tax
 
-        def counted(person, period, inputs, *args):
-            calls.append(inputs)
-            return original(person, period, inputs, *args)
+    monkeypatch.setitem(formulas, start, evaluated)
+    assert values(simulation, variable)[0] == pytest.approx(expected_tax, abs=0.01)
+    assert len([name for name in branches if name.startswith(BRANCH)]) == evaluations
+    assert simulation.branches == {}
 
-        with monkeypatch.context() as patch:
-            patch.setitem(formula.__globals__, "calculated_income_tax", counted)
-            assert values(simulation)[0] == pytest.approx(
-                93.20 if interest else 0, abs=0.01
-            )
-        assert len(calls) == expected
-        if calls:
-            assert calls[1]["total_income"][0] == pytest.approx(13_636, abs=0.01)
-            assert calls[1]["personal_allowance"][0] == 12_570
-            assert calls[1]["marriage_allowance"][0] == 0
+
+@pytest.mark.parametrize("from_named_branch", [False, True])
+def test_a_comparison_leaves_a_branch_of_the_same_name_alone(from_named_branch):
+    parent = Simulation(situation=situation())
+    existing = parent.get_branch(BRANCH)
+    target = existing if from_named_branch else parent
+    assert values(target)[0] == pytest.approx(93.20, abs=0.01)
+    assert parent.branches == {BRANCH: existing}
+    assert existing.branches == {}
+
+
+@pytest.mark.parametrize("failing", [1, 2])
+def test_a_failed_comparison_leaves_no_branch_or_input(monkeypatch, failing):
+    """Either of the two tax calculations can fail."""
+    simulation = Simulation(situation=situation())
+    population_type = type(simulation.populations["person"])
+    original = population_type.__call__
+    original_inputs = list(simulation.input_variables)
+    calls = []
+
+    def fails(population, variable, *args, **kwargs):
+        if variable == TAX and population.simulation.branch_name.startswith(BRANCH):
+            calls.append(variable)
+            if len(calls) == failing:
+                raise RuntimeError("the tax calculation failed")
+        return original(population, variable, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(population_type, "__call__", fails)
+        with pytest.raises(RuntimeError, match="the tax calculation failed"):
+            values(simulation)
+    assert simulation.branches == {}
+    assert simulation.input_variables == original_inputs
+    assert values(simulation)[0] == pytest.approx(93.20, abs=0.01)
