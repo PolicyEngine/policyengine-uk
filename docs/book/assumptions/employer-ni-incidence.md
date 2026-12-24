@@ -66,7 +66,10 @@ pounds, worked out at the baseline's own pay. This has three consequences:
 
 - Where the two simulations are given different earnings, the amount is not worked
   out again at the simulation's. A fall takes no more than all of the simulation's
-  pay, and a person with no pay in the simulation gets no response.
+  pay, and a person with no pay in the simulation gets no response. The baseline
+  cost also takes the baseline's salary sacrifice haircut at the baseline's
+  earnings, whether or not the baseline is a reform. So give both simulations the
+  same earnings where you can.
 - A labour supply response of the baseline's own is not carried into the
   simulation's pay or cost, but it changes the pay at which the amount is worked
   out. If it cuts pay by £2,000, all above the threshold, and the baseline raises

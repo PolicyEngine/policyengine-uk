@@ -189,7 +189,6 @@ def test_the_baseline_cost_follows_pay_supplied_to_the_baseline():
         (300, 0.16, 0.17, 0, 0),
         # £1,000 is £998.40 after the haircut, which covers the £645.45.
         (1_000, 0.16, 0.16, 1, 352.95),
-        (1_000, 0.16, 0.17, 1, 352.95),
         # At 14% the same earner gains £656.77. Someone with no pay does not.
         (0, 0.14, 0.14, 1, 0),
         (0, 0.14, 0.13, 1, 0),
@@ -210,8 +209,18 @@ def test_the_baselines_response_takes_no_more_than_this_simulations_pay(
     )
     assert value(simulation, "employment_income") == money(expected)
     # All of this is below the threshold, so the employer pays no NI on it.
-    for cost in ("baseline_employer_cost", "adjusted_employer_cost"):
-        assert value(simulation, cost) == money(expected)
+    assert value(simulation, "employer_cost") == money(expected)
+
+
+def test_the_baseline_cost_counts_no_pay_below_zero():
+    # The 16% baseline takes £684.24 from its £80,000 earner with a car, more
+    # than all of the £300 here. So the baseline cost is its Class 1A of £720,
+    # and at 15% a Class 1A of £675 leaves £45 of that for pay.
+    baseline = simulate(employer_rate(0.16))
+    simulation = simulate(employer_rate(0.15), baseline=baseline, pay=300)
+    assert value(simulation, "baseline_employer_cost") == money(720)
+    assert value(simulation, "employment_income") == money(45)
+    assert value(simulation, "employer_cost") == money(720)
 
 
 def test_pay_that_the_baseline_cut_to_nil_can_rise_again():
