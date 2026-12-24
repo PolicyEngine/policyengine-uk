@@ -52,7 +52,8 @@ QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "adult_disability_payment",
 ]
 
-# Reg 83(1)(i), (ia) and (j) apply in Great Britain from 7 November 2016
+# Reg 83(1)(i) and (j) apply in Great Britain from 7 November 2016 and, for
+# carer support payment, (ia) from 19 November 2023
 # (benefit_cap_exempts_carers).
 CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 

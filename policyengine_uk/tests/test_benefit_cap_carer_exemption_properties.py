@@ -8,7 +8,7 @@ By hand for a lone parent of five on Carer's Allowance in 2015-16, with
 council rent of 9,000: Carer's Allowance 62.10 x 52 = 3,229.20; Income Support
 (73.10 + 34.60) x 52 = 5,600.40, less 3,229.20, = 2,371.20; Child Tax Credit
 14,445; Child Benefit 3,926; Housing Benefit 9,000. In all 32,971.40, or
-29,742.20 without the Carer's Allowance.
+29,742.20 without the Carer's Allowance. The limit was 500 a week, 26,000.
 """
 
 import numpy as np
@@ -66,7 +66,8 @@ def test_housing_benefit_cap(year):
         )
         np.testing.assert_array_equal(exempt, [True, False, False, False])
         reduction = simulation.calculate("housing_benefit_benefit_cap_reduction", year)
-        assert reduction[0] == 0 and (reduction[1:] > 0).all()
+        # 32,971.40 is 6,971.40 over 500 x 52 = 26,000, in London too.
+        np.testing.assert_allclose(reduction, [0, *[6_971.40] * 3], atol=0.01)
 
 
 @pytest.mark.parametrize("year,exempts", [(2015, False), (2016, False), (2017, True)])

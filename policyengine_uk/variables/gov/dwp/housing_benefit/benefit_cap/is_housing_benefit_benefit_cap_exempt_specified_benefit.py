@@ -41,8 +41,9 @@ YOUNG_PERSON_BENEFITS = [
     "armed_forces_independence_payment",
 ]
 
-# Reg 75F(1)(h) and (ha), from 7 November 2016 in Great Britain; NI reg
-# 73F(1)(h) from the start of its cap (benefit_cap_exempts_carers).
+# Reg 75F(1)(h) from 7 November 2016 and, for carer support payment, (ha)
+# from 19 November 2023 in Great Britain; NI reg 73F(1)(h) from the start of
+# its cap (benefit_cap_exempts_carers).
 CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
