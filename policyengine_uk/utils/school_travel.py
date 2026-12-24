@@ -8,19 +8,41 @@ import numpy as np
 from policyengine_core.model_api import Enum
 
 
-class SchoolTravelFact(Enum):
+# The position stored for an integer that isn't a member's position.
+OFF_LIST = -1
+
+
+class SchoolTravelInput(Enum):
+    """An input whose stored positions are checked before Core narrows them.
+
+    Core stores positions in 16 bits, where 65,536 would become 0, the first
+    member. A position that isn't on the list is stored as OFF_LIST instead.
+    """
+
+    @classmethod
+    def encode(cls, array):
+        encoded = array
+        if array.dtype.kind in "iu":
+            given = np.asarray(array)
+            listed = (given >= 0) & (given < len(cls))
+            encoded = np.full(given.shape, OFF_LIST, dtype=np.int16)
+            encoded[listed] = given[listed]
+        return super().encode(encoded)
+
+
+class SchoolTravelFact(SchoolTravelInput):
     YES = "Yes, certified at the assessment date"
     NO = "No, certified at the assessment date"
     UNKNOWN = "Not reported"
 
 
-class SchoolTravelTerritory(Enum):
+class SchoolTravelTerritory(SchoolTravelInput):
     ENGLAND = "England"
     OTHER_TERRITORY = "Outside England"
     UNKNOWN = "Not reported"
 
 
-class SchoolTravelContext(Enum):
+class SchoolTravelContext(SchoolTravelInput):
     REGISTERED_SINGLE_NEW_ASSESSMENT = "Registered pupil, single school, new assessment"
     ALTERNATIVE_PROVISION = "Alternative provision"
     TEMPORARY_EXCLUSION = "Temporary exclusion"
@@ -36,7 +58,7 @@ class SchoolTravelContext(Enum):
 # to expect the parent to accompany them or make other suitable arrangements:
 # DfE statutory guidance, May 2026, paragraphs 50 to 52 and the Child P example.
 # Stored inputs hold a member's position, so add a new member at the end.
-class SchoolTravelMobility(Enum):
+class SchoolTravelMobility(SchoolTravelInput):
     UNABLE_EVEN_ACCOMPANIED_DUE_TO_SEN_DISABILITY_OR_MOBILITY = (
         "Assessed unable to walk even accompanied because of special "
         "educational needs, disability or mobility problems"
@@ -55,7 +77,7 @@ class SchoolTravelMobility(Enum):
     )
 
 
-class SchoolTravelSafety(Enum):
+class SchoolTravelSafety(SchoolTravelInput):
     UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE = (
         "Unsafe even accompanied, with no reasonable safe alternative"
     )
@@ -71,7 +93,7 @@ class SchoolTravelSafety(Enum):
     )
 
 
-class SchoolTravelFinancialBasis(Enum):
+class SchoolTravelFinancialBasis(SchoolTravelInput):
     TARGETED_FSM_512ZB4 = "Within Education Act 1996 section 512ZB(4)"
     NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC = (
         "Neither targeted free school meals nor a current maximum WTC award"
@@ -95,21 +117,18 @@ TRUE = 1
 UNKNOWN = 2
 INVALID = 3
 
-# Education Act 1996 s. 8 with SI 1998/1607 and SI 1997/1970, in whole years of
-# age. Compulsory school age starts at five, or on the next 31 August, 31
-# December or 31 March, so every child has reached it at six. It ends on the
-# last Friday in June, at 15 for someone who turns 16 that summer and at 16 for
-# everyone else.
-COMPULSORY_SCHOOL_AGE_CAN_START = 5
-COMPULSORY_SCHOOL_AGE_HAS_STARTED = 6
-COMPULSORY_SCHOOL_AGE_CAN_END = 15
-COMPULSORY_SCHOOL_AGE_HAS_ENDED = 17
+# Education Act 1996 s. 8, SI 1998/1607 and SI 1997/1970: when compulsory school
+# age starts and ends.
+COMPULSORY_SCHOOL_AGE_STARTS_AFTER = 5
+COMPULSORY_SCHOOL_AGE_ENDS_AROUND = 16
+MARCH, JUNE, JULY, AUGUST, SEPTEMBER, DECEMBER = 2, 5, 6, 7, 8, 11
 
 
 def is_listed(value):
     """Whether each Enum value is one of its members.
 
-    Core stores an integer input as a member's position without checking it.
+    Core stores an integer input as a member's position without checking it, and
+    SchoolTravelInput stores any other integer as OFF_LIST.
     """
     return np.any([value == member for member in value.possible_values], axis=0)
 
@@ -128,19 +147,50 @@ def certified_fact(value, *positives):
     )
 
 
-def compulsory_school_age_fact(value, age):
-    """The compulsory school age certificate, invalid where age rules it out.
+def _month_end(year, month):
+    """The last day of a month, given the calendar year and a month from 0."""
+    months = (year - 1970) * 12 + month
+    return (months + 1).astype("datetime64[M]").astype("datetime64[D]") - 1
 
-    From five to six, and at 15 and 16, the answer depends on the date, so the
-    certificate stands.
+
+def _last_friday_in_june(year):
+    last_day = _month_end(year, JUNE)
+    # Day 1 of numpy's calendar, 2 January 1970, was a Friday.
+    return last_day - (last_day.astype(np.int64) - 1) % 7
+
+
+def compulsory_school_age_dates(birth):
+    """The first day of compulsory school age, and the earliest and latest last day.
+
+    It starts on the fifth birthday if that is 31 March, 31 August or 31
+    December, and otherwise on the next of those days. It ends with the last
+    Friday in June. That is the one before the sixteenth birthday if the
+    birthday comes before the next school year begins, and otherwise the first
+    one on or after the birthday. A school year begins with the school's first
+    term after July (s. 579), so for a birthday in August or September the
+    school's term dates decide, and the two last days differ.
     """
+    year = birth.astype("datetime64[Y]").astype(np.int64) + 1970
+    month = birth.astype("datetime64[M]").astype(np.int64) % 12
+    start_month = np.select(
+        [month <= MARCH, month <= AUGUST], [MARCH, AUGUST], DECEMBER
+    )
+    start = _month_end(year + COMPULSORY_SCHOOL_AGE_STARTS_AFTER, start_month)
+
+    sixteen = year + COMPULSORY_SCHOOL_AGE_ENDS_AROUND
+    this_june = _last_friday_in_june(sixteen)
+    next_june = _last_friday_in_june(sixteen + 1)
+    earliest = np.where(month <= SEPTEMBER, this_june, next_june)
+    latest = np.where(month <= JULY, this_june, next_june)
+    return start, earliest, latest
+
+
+def compulsory_school_age_fact(value, assessment, birth):
+    """The compulsory school age certificate, invalid where the dates rule it out."""
     fact = certified_fact(value, value.possible_values.YES)
-    cannot_be = (age < COMPULSORY_SCHOOL_AGE_CAN_START) | (
-        age >= COMPULSORY_SCHOOL_AGE_HAS_ENDED
-    )
-    must_be = (age >= COMPULSORY_SCHOOL_AGE_HAS_STARTED) & (
-        age < COMPULSORY_SCHOOL_AGE_CAN_END
-    )
+    start, earliest_end, latest_end = compulsory_school_age_dates(birth)
+    cannot_be = (assessment < start) | (assessment > latest_end)
+    must_be = (assessment >= start) & (assessment <= earliest_end)
     contradicted = ((fact == TRUE) & cannot_be) | ((fact == FALSE) & must_be)
     return np.where(contradicted, INVALID, fact)
 
