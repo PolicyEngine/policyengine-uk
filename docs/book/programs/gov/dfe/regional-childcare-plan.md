@@ -5,8 +5,8 @@
 childcare programmes (Universal, Extended and Targeted Childcare
 Entitlements; Care to Learn; Student Finance England Childcare Grant),
 the **UK-wide** Tax-Free Childcare scheme, and the childcare element of
-the **Childcare Offer for Wales**. The other devolved schemes are not yet
-modelled beyond the Scottish Universal Funded ELC for 3- and 4-year-olds
+the **Childcare Offer for Wales**. The other devolved childcare schemes are not
+yet modelled beyond the Scottish Universal Funded ELC for 3- and 4-year-olds
 added in [#1643][pr-1643]. This page captures the proposed scope, tracked
 under [#1008](https://github.com/PolicyEngine/policyengine-uk/issues/1008)
 and the broader [#1644 audit][issue-1644].

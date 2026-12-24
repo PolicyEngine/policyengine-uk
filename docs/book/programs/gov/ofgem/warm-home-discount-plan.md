@@ -93,15 +93,15 @@ A rule on benefit receipt:
 
 - Parameter `gov.ofgem.warm_home_discount.amount`: £150, the
   "prescribed rebate" in both sets of 2026 Regulations (£150 since
-  winter 2022-23, where the parameter starts; under the Warm Home
-  Discount Regulations 2011 it was
+  winter 2022-23, where the parameter starts, so earlier years read £150
+  too; under the Warm Home Discount Regulations 2011 it was
   £140 from 2014-15 to 2021-22, after £120, £130 and £135 in the first
   three scheme years).
 - Parameter `gov.ofgem.warm_home_discount.qualifying_benefits` lists the
   benefits by scheme year, since the 2025-26 and 2026-27 lists differ, so
   a reform can widen or narrow the list. The list is empty before 2025-26,
-  when the "high cost to heat" test applied, and from 2031-32, after the
-  scheme period ends. The model pays no rebate in those years.
+  because the model lacks the data for the "high cost to heat" test on
+  Core Group 2, and from 2031-32, after the scheme period ends. The model pays no rebate in those years.
 - Variable `warm_home_discount` (Household, YEAR): the amount if the
   household is in England or Wales and any benefit unit receives a
   qualifying benefit. It reads receipt from the modelled benefits, for
@@ -112,7 +112,7 @@ A rule on benefit receipt:
   qualifying household receives the rebate. The `receipt_rate` parameters
   are 85% for households on Pension Credit and 70% for others. In a
   household situation, a qualifying household always receives it unless
-  `warm_home_discount_random_draw` is set.
+  that variable or `warm_home_discount_random_draw` is set.
 - The rebate counts in `hbai_household_net_income`. It is not in
   `household_net_income`, `household_benefits` or `gov_spending`, because
   suppliers fund it from their customers' bills.
