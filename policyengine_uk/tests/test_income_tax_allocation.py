@@ -1250,6 +1250,126 @@ def explicit_couples(year, rows, reform=None):
     )
 
 
+# Married recipients whose partners have no income, where a penny or less decides
+# whether they would pay the dividend upper rate without the dividend nil rate
+# (s. 55B(2)(ba)). Each row: pay, savings, dividends, whether the test is met,
+# income tax. In 2026-27 the Personal Allowance is 12,570, the basic rate limit
+# 37,700, the dividend allowance and the savings allowance above that limit 500
+# each, the dividend rates 10.75% and 35.75%, and the reduction 252.
+DIVIDEND_TEST_BY_A_PENNY = [
+    # Without the nil rate, 34,245.75 of pay at 20%, 3,154.25 of dividends at
+    # 10.75% and 252.50 at 35.75% cost 7,278.500625. Setting 3,406.75 of the
+    # allowance against the dividends leaves 37,652.50 of pay: 7,530.50 less 252
+    # is 7,278.50, less by 0.000625. So the test is met. At the real rates 500 of
+    # dividends stay at the nil rate: 37,152.50 x 20% less 252.
+    (46_815.75, 300, 3_406.75, True, 7_178.50),
+    # The two cost the same, 34,250 x 20% + 3,150 x 10.75% + 250 x 35.75% and
+    # 37,650 x 20% - 252, both 7,278. The usual order stands and leaves
+    # dividends: 6,850 + 2,650 x 10.75% + 250 x 35.75% = 7,224.25.
+    (46_820, 300, 3_400, False, 7_224.25),
+    # Clearing the dividends leaves pay a penny under the limit, at it, and a
+    # penny over. At the real rates pay less the allowance bears 20%, less 252
+    # in the first two.
+    (49_769.99, 0.01, 500, True, 7_187.998),
+    (49_770, 0.01, 500, True, 7_188),
+    (49_770.01, 0.01, 500, False, 7_440.002),
+    # 38,000 is left. Clearing the dividends leaves 37,500 of pay and 500 of
+    # savings, both allowed, for 7,500 less 252. At the real rates 500 of
+    # dividends and 500 of savings bear nothing: 37,000 x 20% less 252. With a
+    # penny more, savings pass the savings allowance and bear 40%, so dividends
+    # stay: (24,930 + 10,500.04) x 20% + 1,269.96 x 10.75% + 300.01 x 35.75%.
+    (37_500, 11_000.03, 2_069.97, True, 7_148),
+    (37_500, 11_000.04, 2_069.97, False, 7_329.782),
+    # Odd pence throughout: 38,200 is left, the limit and the savings allowance,
+    # so one share clears the dividends. 37,200 x 20% less 252. Then a penny
+    # more: (27,129.96 + 8,500.04) x 20% + 1,070 x 10.75% + 500.01 x 35.75%.
+    (39_699.96, 9_000.03, 2_070.01, True, 7_188),
+    (39_699.96, 9_000.04, 2_070.01, False, 7_419.779),
+]
+# The same for a person who elects, whose Personal Allowance is 11,310 (s. 55C(2))
+# and who gains no reduction. Clearing 300 of dividends saves 35.75% on them and
+# costs 20% on pay until pay reaches the 37,700 limit, and 40% beyond it.
+ELECTOR_BY_A_PENNY = [
+    (48_709.99, 400, 300, True),
+    (48_710, 400, 300, True),
+    (48_710.01, 400, 300, False),
+    # The same in odd pence: 48,709.93 less 11,009.93 is 37,700.
+    (48_709.93, 400.04, 300.07, True),
+    (48_709.94, 400.04, 300.07, False),
+]
+
+
+def test_a_penny_decides_the_dividend_test():
+    year = 2026
+    names = ("employment_income", "savings_interest_income", "dividend_income")
+    sim = explicit_couples(
+        year, [dict(zip(names, row)) for row in DIVIDEND_TEST_BY_A_PENNY]
+    )
+    meets = sim.calculate("meets_marriage_allowance_income_conditions", year)[0::2]
+    assert meets.tolist() == [row[3] for row in DIVIDEND_TEST_BY_A_PENNY]
+    tax = sim.calculate("income_tax", year).astype(float)[0::2]
+    expected = [row[4] for row in DIVIDEND_TEST_BY_A_PENNY]
+    np.testing.assert_allclose(tax, expected, rtol=0, atol=0.006)
+
+    sim = explicit_couples(
+        year,
+        [
+            dict(zip(names, row), marriage_allowance_relinquished=1_260)
+            for row in ELECTOR_BY_A_PENNY
+        ],
+    )
+    assert np.all(sim.calculate("personal_allowance", year)[0::2] == 11_310)
+    meets = sim.calculate("meets_marriage_allowance_income_conditions", year)[0::2]
+    assert meets.tolist() == [row[3] for row in ELECTOR_BY_A_PENNY]
+
+
+def test_a_penny_decides_the_dividend_test_for_a_single_person():
+    """The answer matters to no one's tax here, but it is the model's answer to
+    s. 55B(2)(ba). Pay of 37,085 after the allowance, 300.01 of savings and
+    499.99 of dividends end at 37,885. Without the nil rate, the dividends cost
+    314.99 x 10.75% + 185 x 35.75% = 99.999, and clearing them 499.99 x 20% =
+    99.998."""
+    year = 2026
+    people = {
+        name: {
+            "age": {year: 40},
+            "employment_income": {year: 49_655},
+            "savings_interest_income": {year: 300.01},
+            "dividend_income": {year: dividends},
+        }
+        for name, dividends in (("met", 499.99), ("not_met", 499.80))
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {
+                name: {"members": [name], "region": {year: "LONDON"}} for name in people
+            },
+        }
+    )
+    meets = sim.calculate("meets_marriage_allowance_income_conditions", year)
+    assert meets.tolist() == [True, False]
+
+
+def test_dividends_at_the_basic_rate_limit_all_stay():
+    """2025-26: pay of 49,371.69, savings of 106.71 and dividends of 791.60 come
+    to 50,270, so income after the allowance ends at the 37,700 limit and no
+    dividend can pass it. The whole allowance comes off pay: 36,801.69 x 20% +
+    291.60 x 8.75% less 252 = 7,133.853. Float32 holds that income just over the
+    limit, which must not take any of the allowance off pay. With a penny more
+    of pay, income does pass the limit, and the recipient still meets
+    s. 55B(2)(ba) only if clearing the dividends wins the reduction: it costs
+    791.60 x 20% = 158.32 on pay and saves 69.27, so it does, and the real share
+    leaves 500 of dividends: (36,801.70 + 291.60) x 20% less 252."""
+    year = 2025
+    pay = (49_371.69, 49_371.70)
+    others = dict(savings_interest_income=106.71, dividend_income=791.60)
+    sim = explicit_couples(year, [dict(others, employment_income=p) for p in pay])
+    tax = sim.calculate("income_tax", year).astype(float)[0::2]
+    np.testing.assert_allclose(tax, [7_133.853, 7_166.66], rtol=0, atol=0.006)
+
+
 # Whole-pence recipients in 2026-27, each a penny over a limit of the rate test
 # under every share, so the law gives none of them the reduction. The model
 # sums net income and allowances in float32, which leaves them 0.2p to 0.5p
@@ -1541,10 +1661,9 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     them: 10.75% above the £500 allowance, £3,566.28, or £3,314.28 after the
     £252 reduction. With no property income the two deductions must take the
     whole shared amount, and float32 cannot hold the deduction from dividends.
-    The nearest value, £18,935.298828125, leaves income over the limit;
-    ``main`` stores it and charges £3,566.29. The next value up,
-    £18,935.30078125, sets 0.08p more than the shared amount, within
-    ``OVER_DEDUCTION``, and meets the rate test, so the search keeps it."""
+    The nearest value, £18,935.298828125, leaves the income held 0.12p over the
+    limit. The rate test works from the pence entered, which are on the limit, so
+    the search can keep the nearest value and the reduction."""
     year = 2027
     sim = explicit_couples(
         year,
@@ -1558,7 +1677,7 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_dividends = sim.calculate("received_allowances_dividend_income", year)[0]
-    assert to_dividends == 18_935.30078125
+    assert to_dividends == 18_935.298828125
     tax = sim.calculate("income_tax", year).astype(float)[0]
     assert tax == pytest.approx(3_314.28, abs=0.01)
 
