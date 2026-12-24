@@ -1,0 +1,81 @@
+https://www.legislation.gov.uk/ukpga/1979/4/section/36F/2015-04-06
+Part III
+Beer
+Beer from small breweries
+Rate of general beer duty for small brewery beer (other than lower strength beer) from co-operated breweries
+36F)
+1)
+This section applies to small brewery beer produced in a brewery at a time in a calendar year (“the current year”) when the brewery is a co-operated brewery.
+2)
+The rate of general beer duty in the case of that beer (“the brewery rate”) is determined in accordance with this section , unless the beer is within section 36(1AA)(za) (rate for lower strength beer).
+3)
+In this section—
+“the group” means the group of breweries consisting of—
+the co-operated brewery, and
+every brewery (other than the co-operated brewery) in which beer is produced at the time mentioned in subsection (1) above, or at any earlier time in the current year, by—
+a person who produces beer in the co-operated brewery at the time so mentioned or at any earlier time in the current year, or
+a person connected with such a person;
+“group brewery” means a brewery that is in the group;
+“the previous year” means the calendar year immediately preceding the current year;
+“the notional previous year’s production” has the meaning given by subsection (4) below.
+4)
+In this section “the notional previous year’s production” means the amount, in hectolitres, given by PY + GE where—
+PY is the amount of beer produced in the group in the previous year, and
+GE is the aggregate of the grossed-up amount of each estimate that—
+(a) is an estimate for the purposes of section 36E(10) above of the amount of the production in the current year in a group brewery in which no beer was produced in the previous year, and
+(b) is made no later than the time mentioned in subsection (1) above.
+5)
+Where a group brewery was in use as beer-production premises during part only of the previous year, in calculating PY for the purposes of subsection (4) above the amount of beer produced in that brewery in the previous year shall be taken to have been—
+AD×365
+where—
+A is the amount of beer actually produced in the previous year in that brewery, and
+D is the number of days in that part of the previous year.
+6)
+Subsection (7) below applies if—
+a)
+beer was produced in at least one group brewery in the previous year and the notional previous year’s production is not more than 5,000 hectolitres, or
+b)
+no beer was produced in the group in the previous year and the aggregate of each estimate that—
+i)
+is an estimate for the purposes of section 36E(10) above of the amount of a group brewery’s production in the current year, and
+ii)
+is made no later than the time mentioned in subsection (1) above,
+is not more than 5,000 hectolitres.
+7)
+If this subsection applies, “the brewery rate” is 50% of the standard rate at the time mentioned in subsection (1) above; but this is subject to rounding under subsection (10) below.
+8)
+Subsection (9) below applies if—
+a)
+beer was produced in at least one group brewery in the previous year and the notional previous year’s production is more than 5,000 hectolitres but not more than 30,000 hectolitres, or
+b)
+no beer was produced in the group in the previous year and the aggregate mentioned in subsection (6)(b) above is more than 5,000 hectolitres but not more than 30,000 hectolitres.
+9)
+If this subsection applies, “the brewery rate” is, subject to rounding under subsection (10) below, given by—
+P-2,500P×thestandardrate
+where—
+if this subsection applies by reason of subsection (8)(a) above, P is the previous year’s notional production,
+if this subsection applies by reason of subsection (8)(b) above, P is the amount, in hectolitres, of the aggregate mentioned in subsection (6)(b) above, and
+“the standard rate” means the standard beer duty rate at the time mentioned in subsection (1) above.
+9A)
+Subsection (9B) below applies if—
+a)
+beer was produced in at least one group brewery in the previous year and the notional previous year’s production is more than 30,000 hectolitres but not more than 60,000 hectolitres, or
+b)
+no beer was produced in the group in the previous year and the aggregate mentioned in subsection (6)(b) above is more than 30,000 hectolitres but not more than 60,000 hectolitres.
+9B)
+If this subsection applies, “the brewery rate” is, subject to rounding under subsection (10) below, given by—
+P-(2500-8.33% of P in excess of 30,000 hectolitres)P×the standard rate
+where—
+if this subsection applies by reason of subsection (9A)(a) above, P is the previous year’s notional production,
+if this subsection applies by reason of subsection (9A)(b) above, P is the amount, in hectolitres, of the aggregate mentioned in subsection (6)(b) above, and
+“the standard rate” means the standard beer duty rate at the time mentioned in subsection (1) above.
+10)
+Where a rate given by subsection (7) , (9) or (9B) above would (apart from this subsection) not be a whole number of pennies, the rate given by that subsection shall be taken to be the rate actually given by that subsection rounded up to the nearest penny.
+Ss. 36A-36H inserted (retrospective to 1.6.2002 (except s. 36H in force at 24.7.2002)) by Finance Act 2002 (c. 23), s. 4, Sch. 1 para. 2
+S. 36F(9A)(9B) inserted (1.6.2004) by The Beer from Small Breweries (Extension of Reduced Rates of Excise Duty) Order 2004 (S.I. 2004/1296), arts. 1, 3(7)
+Words in s. 36F(10) substituted (1.6.2004) by The Beer from Small Breweries (Extension of Reduced Rates of Excise Duty) Order 2004 (S.I. 2004/1296), arts. 1, 3(8)
+Words in s. 36F heading inserted (19.7.2011) by Finance Act 2011 (c. 11), Sch. 1 para. 7(3)
+Words in s. 36F(2) inserted (19.7.2011) by Finance Act 2011 (c. 11), Sch. 1 para. 7(2)
+S. 36A cross-heading substituted (1.10.2011) by Finance Act 2011 (c. 11), s. 14(3)(7)
+Words in s. 36F heading inserted (1.10.2011) by Finance Act 2011 (c. 11), s. 14(5)(b)(7)
+Words in s. 36F(2) inserted (1.10.2011) by Finance Act 2011 (c. 11), s. 14(5)(a)(7)

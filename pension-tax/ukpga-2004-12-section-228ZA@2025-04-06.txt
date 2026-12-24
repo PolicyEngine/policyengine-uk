@@ -1,0 +1,97 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA/2025-04-06
+Part 4
+Pension schemes etc
+Chapter 5
+Registered pension schemes: tax charges
+Annual allowance charge
+Tapered reduction of annual allowance: high-income individual
+228ZA)
+1)
+If the individual is a high-income individual for the tax year, the amount of the annual allowance for the tax year in the case of the individual is the amount specified for the tax year by or under section 228 reduced (but not below £10,000) by—
+(
+AI
+−
+£
+260,000
+)
+×
+1
+2
+where AI is the individual's adjusted income for the tax year.
+2)
+If the amount of the reduction under subsection (1) would otherwise not be a multiple of £1, it is to be rounded down to the nearest amount which is a multiple of £1.
+3)
+The individual is a “high-income individual” for the tax year if—
+a)
+the individual's adjusted income for the tax year is more than £260,000 and
+b)
+the individual's threshold income for the tax year is more than the amount given by £260,000 minus the amount specified for the tax year by or under section 228.
+4)
+The individual's “adjusted income” for the tax year is—
+a)
+the individual's net income for the year (see Step 2 of the calculation in section 23 of ITA 2007), plus
+b)
+the amount of any relief under section 193(4) or 194(1) deducted at that Step, plus
+c)
+the amount of any deductions made from employment income of the individual for the year—
+i)
+under section 193(2), or
+ii)
+under Chapter 2 of Part 5 of ITEPA 2003 in accordance with paragraph 51(2) of Schedule 36, plus
+d)
+an amount equal to—
+i)
+the total pension input amount calculated in accordance with section 229(1), less
+ii)
+the amount of any contributions paid by or on behalf of the individual during the year under registered pension schemes of which the individual is a member, less
+e)
+the amount of any lump sum death benefit which is subject to the charge to tax on pension income under Part 9 of ITEPA 2003 (pension income) in the tax year.
+5)
+The individual's “threshold income” for the tax year is—
+a)
+the individual's net income for the year (see Step 2 of the calculation in section 23 of ITA 2007), plus
+b)
+any amount by which what would otherwise be general earnings or specific employment income of the individual for the year has been reduced by relevant salary sacrifice arrangements or relevant flexible remuneration arrangements, less
+c)
+the amount (before any deduction under section 192(1)) of any contribution paid in the year in respect of which the individual is entitled to be given relief under section 192 (relief at source), less
+d)
+the amount of any lump sum death benefit which is subject to the charge to tax on pension income under Part 9 of ITEPA 2003 (pension income) in the tax year.
+6)
+In subsection (5)—
+“relevant salary sacrifice arrangements” means arrangements—
+under which the individual gives up the right to receive general earnings or specific employment income in return for the making of relevant pension provision, and
+which are made on or after 9 July 2015 (and whether before or after the start of the employment concerned), and
+“relevant flexible remuneration arrangements” means arrangements—
+under which the individual and an employer of the individual agree that relevant pension provision is to be made rather than the individual receive some description of employment income, and
+which are made on or after 9 July 2015 (and whether before or after the start of the employment concerned).
+7)
+In subsection (6) “relevant pension provision” means the payment of contributions (or additional contributions) to a pension scheme in respect of the individual or otherwise (by an employer of the individual or any other person) to secure an increase in the amount of the benefits to which the individual or any person who is a dependant of, or is connected with, the individual is actually or prospectively entitled under a pension scheme.
+8)
+In subsection (7) “increase” includes increase from nil.
+9)
+Section 993 of ITA 2007 (meaning of “connected” persons) applies for the purposes of subsection (7).
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Ss. 228ZA, 228ZB inserted (with effect in accordance with Sch. 4 para. 10(2) of the amending Act) by Finance (No. 2) Act 2015 (c. 33), Sch. 4 para. 10(1)
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 1
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 9(2)
+S. 228ZA(1) substituted (6.4.2020 for the tax year 2020-21 and subsequent tax years) by Finance Act 2020 (c. 14), s. 22(2)(4)
+Words in s. 228ZA(3)(b) substituted (for the tax year 2020-21 and subsequent tax years) by Finance Act 2020 (c. 14), s. 22(3)(b)(4)
+Sum in s. 228ZA(3)(b) substituted (for the tax year 2023-24 and subsequent tax years) by Finance (No. 2) Act 2023 (c. 30), s. 22(3)(4)
+S. 228ZA(1) formula: "£260,000" substituted for "£240,000" (for the tax year 2023-24 and subsequent tax years) by Finance (No. 2) Act 2023 (c. 30), s. 22(2)(b)(4)
+Sum in s. 228ZA(3)(a) substituted (for the tax year 2023-24 and subsequent tax years) by Finance (No. 2) Act 2023 (c. 30), s. 22(3)(4)
+Sum in s. 228ZA(1) substituted (for the tax year 2023-24 and subsequent tax years) by Finance (No. 2) Act 2023 (c. 30), s. 22(2)(a)(4)
+S. 228ZA(4)(e) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 20(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4; and (18.11.2024 for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 17)
+S. 228ZA(5)(d) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 20(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Pt. 4 modified (with effect in relation to the tax year 2024-25 and subsequent tax years) by The MPs’, Senedd and Assembly Pension Schemes (Tax) Regulations 2025 (S.I. 2025/52), regs. 1(2)(3), 6

@@ -1,0 +1,153 @@
+https://www.gov.uk/government/publications/energy-price-guarantee-regional-rates/energy-price-guarantee-regional-rates-january-to-march-2023
+Public updated: 2023-11-24T12:06:44+00:00
+The Energy Price Guarantee unit rates for standard variable tariffs are shown below. These are the maximum unit rates suppliers can charge for tariffs that are subject to the Ofgem price cap in effect from 1 January to 31 March 2023. Suppliers can also charge less than these rates.
+The cap is based on Ofgem’s assessment of the costs incurred by a nominal efficient supplier and these vary by fuel, payment type, meter type and region. Price rises may be higher for customers who pay on receipt of bills and those on Economy 7 meters, as Ofgem’s assessment of the costs of supplying those customers has increased more than Direct Debit dual fuel customers who act as the benchmark for setting Energy Price Guarantee rates.
+For customers on multi-register tariffs such as Economy 7, suppliers have flexibility to apply slightly different discounts to the individual rates within the tariff, helping to balance out the reduction of more expensive day rates with cheaper night-time electricity rates. Each supplier will approach this differently.
+Other payment method
+ Charge Restriction Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kwh ex VAT) | 
+ Gas (p/kwh ex VAT) | 
+ North West | 
+ 31.74 | 
+ 9.84 | 
+ Northern | 
+ 30.35 | 
+ 9.71 | 
+ Yorkshire | 
+ 31.43 | 
+ 9.76 | 
+ Northern Scotland | 
+ 31.21 | 
+ 9.79 | 
+ Southern | 
+ 32.65 | 
+ 9.96 | 
+ Southern Scotland | 
+ 32.30 | 
+ 9.79 | 
+ N Wales and Mersey | 
+ 34.71 | 
+ 9.85 | 
+ London | 
+ 34.36 | 
+ 10.01 | 
+ South East | 
+ 33.71 | 
+ 9.81 | 
+ Eastern | 
+ 33.46 | 
+ 9.82 | 
+ East Midlands | 
+ 31.25 | 
+ 9.75 | 
+ Midlands | 
+ 32.22 | 
+ 9.84 | 
+ Southern Western | 
+ 32.09 | 
+ 9.93 | 
+ South Wales | 
+ 32.35 | 
+ 9.90 | 
+ GB average | 
+ 32.42 | 
+ 9.84 | 
+Standard credit
+ Charge Restriction Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kwh ex VAT) | 
+ Gas (p/kwh ex VAT) | 
+ North West | 
+ 35.13 | 
+ 10.70 | 
+ Northern | 
+ 33.66 | 
+ 10.57 | 
+ Yorkshire | 
+ 34.80 | 
+ 10.62 | 
+ Northern Scotland | 
+ 34.56 | 
+ 10.65 | 
+ Southern | 
+ 36.08 | 
+ 10.83 | 
+ Southern Scotland | 
+ 35.71 | 
+ 10.65 | 
+ N Wales and Mersey | 
+ 38.26 | 
+ 10.72 | 
+ London | 
+ 37.89 | 
+ 10.88 | 
+ South East | 
+ 37.21 | 
+ 10.67 | 
+ Eastern | 
+ 36.94 | 
+ 10.68 | 
+ East Midlands | 
+ 34.60 | 
+ 10.61 | 
+ Midlands | 
+ 35.63 | 
+ 10.71 | 
+ Southern Western | 
+ 35.50 | 
+ 10.80 | 
+ South Wales | 
+ 35.77 | 
+ 10.77 | 
+ GB average | 
+ 35.84 | 
+ 10.70 | 
+Pre-payment meter
+ Charge Restriction Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kwh ex VAT) | 
+ Gas (p/kwh ex VAT) | 
+ North West | 
+ 30.76 | 
+ 10.29 | 
+ Northern | 
+ 29.39 | 
+ 10.21 | 
+ Yorkshire | 
+ 30.45 | 
+ 10.24 | 
+ Northern Scotland | 
+ 30.23 | 
+ 10.26 | 
+ Southern | 
+ 31.66 | 
+ 10.41 | 
+ Southern Scotland | 
+ 31.31 | 
+ 10.26 | 
+ N Wales and Mersey | 
+ 33.70 | 
+ 10.29 | 
+ London | 
+ 33.35 | 
+ 10.45 | 
+ South East | 
+ 32.72 | 
+ 10.26 | 
+ Eastern | 
+ 32.47 | 
+ 10.31 | 
+ East Midlands | 
+ 30.27 | 
+ 10.22 | 
+ Midlands | 
+ 31.23 | 
+ 10.29 | 
+ Southern Western | 
+ 31.11 | 
+ 10.41 | 
+ South Wales | 
+ 31.36 | 
+ 10.31 | 
+ GB average | 
+ 31.43 | 
+ 10.30 | 
+Energy Price Guarantee: regional rates, January to March 2023

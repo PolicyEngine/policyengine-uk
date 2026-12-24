@@ -1,0 +1,143 @@
+https://www.gov.uk/government/publications/energy-price-guarantee-regional-rates/energy-price-guarantee-regional-rates
+Public updated: 2023-11-24T12:06:44+00:00
+The Energy Price Guarantee unit rates for standard variable tariffs are shown below. These are the maximum unit rates suppliers can charge for tariffs that are subject to the Ofgem price cap in effect from 1 October to 31 December 2022. Suppliers can also charge less than these rates.
+Note that for customers on multi-register tariffs such as Economy 7, suppliers have flexibility to apply slightly different discounts to the individual rates within the tariff, helping to balance-out the reduction of more expensive day rates with cheaper night-time electricity rates. Each supplier will approach this differently.
+Direct Debit (and other payment types)
+ Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kWh ex VAT) | 
+ Gas (p/kWh ex VAT) | 
+ North West | 
+ 31.882 | 
+ 9.836 | 
+ Northern | 
+ 30.705 | 
+ 9.715 | 
+ Yorkshire | 
+ 31.456 | 
+ 9.756 | 
+ Northern Scotland | 
+ 31.494 | 
+ 9.788 | 
+ Southern | 
+ 32.596 | 
+ 9.960 | 
+ Southern Scotland | 
+ 32.155 | 
+ 9.788 | 
+ North Wales and Mersey | 
+ 34.269 | 
+ 9.851 | 
+ London | 
+ 34.093 | 
+ 10.009 | 
+ South East | 
+ 33.633 | 
+ 9.805 | 
+ Eastern | 
+ 33.388 | 
+ 9.819 | 
+ East Midlands | 
+ 31.446 | 
+ 9.750 | 
+ Midlands | 
+ 32.121 | 
+ 9.842 | 
+ Southern Western | 
+ 32.248 | 
+ 9.930 | 
+ South Wales | 
+ 32.355 | 
+ 9.900 | 
+Standard credit (paying after usage)
+ Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kWh ex VAT) | 
+ Gas (p/kWh ex VAT) | 
+ North West | 
+ 34.485 | 
+ 10.584 | 
+ Northern | 
+ 33.245 | 
+ 10.456 | 
+ Yorkshire | 
+ 34.037 | 
+ 10.500 | 
+ Northern Scotland | 
+ 34.077 | 
+ 10.533 | 
+ Southern | 
+ 35.238 | 
+ 10.715 | 
+ Southern Scotland | 
+ 34.773 | 
+ 10.533 | 
+ North Wales and Mersey | 
+ 37.001 | 
+ 10.600 | 
+ London | 
+ 36.815 | 
+ 10.767 | 
+ South East | 
+ 36.330 | 
+ 10.552 | 
+ Eastern | 
+ 36.072 | 
+ 10.566 | 
+ East Midlands | 
+ 34.027 | 
+ 10.494 | 
+ Midlands | 
+ 34.737 | 
+ 10.591 | 
+ Southern Western | 
+ 34.871 | 
+ 10.683 | 
+ South Wales | 
+ 34.984 | 
+ 10.651 | 
+Prepayment meters
+ Region | 
+ Electricity: Single-Rate Metering Arrangement (p/kWh ex VAT) | 
+ Gas (p/kWh ex VAT) | 
+ North West | 
+ 30.974 | 
+ 10.109 | 
+ Northern | 
+ 29.811 | 
+ 10.037 | 
+ Yorkshire | 
+ 30.547 | 
+ 10.060 | 
+ Northern Scotland | 
+ 30.592 | 
+ 10.083 | 
+ Southern | 
+ 31.678 | 
+ 10.233 | 
+ Southern Scotland | 
+ 31.237 | 
+ 10.083 | 
+ North Wales and Mersey | 
+ 33.329 | 
+ 10.110 | 
+ London | 
+ 33.159 | 
+ 10.276 | 
+ South East | 
+ 32.709 | 
+ 10.088 | 
+ Eastern | 
+ 32.466 | 
+ 10.137 | 
+ East Midlands | 
+ 30.544 | 
+ 10.040 | 
+ Midlands | 
+ 31.204 | 
+ 10.116 | 
+ Southern Western | 
+ 31.339 | 
+ 10.235 | 
+ South Wales | 
+ 31.441 | 
+ 10.138 | 
+Energy Price Guarantee: regional rates, October to December 2022

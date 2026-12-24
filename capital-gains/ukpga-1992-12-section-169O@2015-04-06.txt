@@ -1,0 +1,33 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/169O/2015-04-06
+Part V
+Transfer of business assets
+Chapter 3
+Entrepreneurs’ relief
+Amount of relief: special provisions for certain trust disposals
+169O)
+1)
+This section applies where, on a disposal of trust business assets, there is (in addition to the qualifying beneficiary) at least one other beneficiary who, at the material time, has an interest in possession in—
+a)
+the whole of the settled property, or
+b)
+a part of it which consists of or includes the shares or securities (or interests in shares or securities) or assets (or interests in assets) disposed of.
+2)
+Only the relevant proportion of the amount which would otherwise result under subsection (1) of section 169N is to be treated as so resulting.
+3)
+And the balance of that amount, ... , is accordingly a chargeable gain for the purposes of this Act.
+4)
+For the purposes of this section “the relevant proportion” of an amount is the same proportion of the amount as that which, at the material time—
+a)
+the qualifying beneficiary's interest in the income of the part of the settled property comprising the shares or securities (or interests in shares or securities) or assets (or interests in assets) disposed of, bears to
+b)
+the interests in that income of all the beneficiaries (including the qualifying beneficiary) who then have interests in possession in that part of the settled property.
+5)
+In subsection (4) “the qualifying beneficiary's interest” means the interest by virtue of which he is the qualifying beneficiary (and not any other interest the qualifying beneficiary may have).
+6)
+In this section “the material time” means the end of the latest period of 1 year which ends not earlier than 3 years before the date of the disposal and—
+a)
+in the case of a disposal of settlement business assets within paragraph (a) of subsection (2) of section 169J, throughout which the conditions in paragraphs (a) and (b) of subsection (4) of that section are met, and
+b)
+in the case of a disposal of settlement business assets within paragraph (b) of subsection (2) of that section, throughout which the business is carried on by the qualifying beneficiary.
+Words in s. 169O(3) omitted (with effect in accordance with Sch. 1 para. 14 of the amending Act) by virtue of Finance (No. 2) Act 2010 (c. 31), Sch. 1 para. 6
+Pt. 5 Ch. 3 inserted (with effect in accordance with Sch. 3 para. 5 of the amending Act) by Finance Act 2008 (c. 9), Sch. 3 para. 2 (with Sch. 3 paras. 6-8)

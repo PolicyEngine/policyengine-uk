@@ -1,0 +1,57 @@
+https://www.gov.uk/government/publications/capital-gains-tax-relief-on-gifts-of-business-assets/capital-gains-tax-relief-for-gifts-of-business-assets
+Public updated: 2026-10-28T17:36:58+00:00
+Who is likely to be affected
+Individuals making a gift of shares or securities of a trading company or the holding company of a trading group where either the company is the transferor’s personal company, or the shares or securities are unlisted.
+General description of the measure
+This measure incorporates assets that qualify for the substantial shareholding exemption (SSE) or are subject to the intangible fixed assets (IFA) regime into the formula that restricts the amount of gift holdover relief available when the company or group holds assets that are not used for the purposes of the company’s or group’s trade.
+Policy objective
+The measure restores how the restriction formula worked before the introduction of the SSE and IFA regime, removing distortions that can arise when calculating the amount of holdover relief available.
+Background to the measure
+This measure was announced at Budget 2025. Draft legislation was published at Tax Update Day 2026.
+Detailed proposal
+Operative date
+The measure will have effect in relation to disposals made on or after 6 April 2027.
+Current law
+Current law is contained in:
+sections 165 to 169G of the Taxation of Chargeable Gains Act (TCGA) 1992, which provide for gift of business asset hold-over relief
+paragraph 7 of Schedule 7 to TCGA 1992, which provides for reductions in held-over gains on the disposal of shares
+section 192A and Schedule 7AC to TCGA 1992, which provides exemptions for gains on disposals of shares by companies with substantial shareholdings
+section 752 of the Corporation Tax Act 2009, which provides in relation to the charge to corporation tax on non-trading gains on intangible fixed assets
+Proposed revisions
+The measure amends paragraph 7(2)(b) of Schedule 7 to TCGA 1992 to include as ‘chargeable assets’ those assets that would be chargeable assets but for being within the substantial shareholding exemption or the intangible fixed assets regime (such as goodwill created or acquired on or after 1 April 2002).
+Summary of impacts
+Exchequer impact (£ million)
+ 2026 to 2027 | 
+ 2027 to 2028 | 
+ 2028 to 2029 | 
+ 2029 to 2030 | 
+ 2030 to 2031 | 
+ 2031 to 2032 | 
+ — | 
+ negligible | 
+ negligible | 
+ negligible | 
+ negligible | 
+ negligible | 
+This measure is expected to have a negligible impact on the Exchequer.
+Economic impact
+This measure is not expected to have any significant macroeconomic impacts.
+Impact on individuals, households and families
+This measure impacts individuals who make gifts of qualifying shares, such as in their own personal company, typically as part of succession planning. It will have no impact where the assets of the relevant company, or group, consist only of trading assets.
+Where the assets also consist of non-trading assets, when calculating the amount by which hold-over relief is to be reduced, the relief will become more generous where the additional assets to be considered are mainly trading assets. Conversely, the relief will be less generous where the additional assets are mainly non-trading assets.
+It is not expected to impact on family formation, stability or breakdown.
+This measure is expected overall to have no impact on an individual’s experience of dealing with HMRC as it does not change the process or how they engage with HMRC.
+Equalities impacts
+This measure may apply to individuals regardless of their protected characteristics. The population impacted is expected to be a small subset of the Capital Gains Tax population.
+HMRC does not hold data that it can use to assess whether there are any disproportionate impacts to protected groups.
+Administrative impact on business including civil society organisations
+This measure is not expected to impact business or civil society organisations.
+Operational impact (£ million) (HMRC or other)
+This measure will not require changes to HMRC’s processes or resources.
+Other impacts
+Other impacts have been considered and none have been identified.
+Monitoring and evaluation
+The measure will be monitored through communication with affected taxpayers and practitioners.
+Further advice
+If you have any questions about this change, contact the Capital Gains Tax policy team on email: cgtbudget@hmrc.gov.uk
+Capital Gains Tax relief for gifts of business assets

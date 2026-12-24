@@ -1,0 +1,138 @@
+https://www.legislation.gov.uk/uksi/2026/987/made
+2026 No. 987
+VALUE ADDED TAX
+The Value Added Tax (Supplies of Domestic Electricity) Order 2026
+Made
+7th September 2026
+Laid before the House of Commons
+8th September 2026
+Coming into force
+1st October 2026
+The Treasury make this Order in exercise of the powers conferred by sections 29A(3), 30(4) and 96(9) of the Value Added Tax Act 1994.
+Citation, commencement and effect
+(1)
+(1)
+This Order may be cited as the Value Added Tax (Supplies of Domestic Electricity) Order 2026 and comes into force on 1st October 2026.
+(2)
+The modifications made by articles 2 to 4 have effect in relation to supplies made in the period beginning with 1st October 2026 and ending with 31st March 2027.
+Modifications of the Value Added Tax Act 1994
+(2)
+The Value Added Tax Act 1994 is modified as follows.
+Zero-rating of supplies of domestic electricity: England and Wales and Scotland
+(3)
+(1)
+Schedule 8 (zero-rating) is modified as follows.
+(2)
+The table in Part 1 (index) has effect as if, at the appropriate place, there were inserted—
+Domestic electricity: England and Wales and Scotland | Group 24 |
+.
+(3)
+Part 2 (the Groups) has effect as if, at the end, there were inserted—
+GROUP 24: SUPPLIES OF DOMESTIC ELECTRICITY: ENGLAND AND WALES AND SCOTLAND
+Item No. 1
+Supplies in England and Wales and Scotland of electricity for qualifying use.
+NOTES
+Meaning of “supplies in England and Wales and Scotland”
+(1)
+(1)
+For the purposes of this Group electricity is supplied in England and Wales and Scotland if—
+(a)
+it is to be treated as supplied in the United Kingdom by virtue of the Value Added Tax (Place of Supply of Goods) Order 2004, and
+(b)
+it is supplied to a place, or to a recipient at a place, in England, Wales or Scotland.
+(2)
+References in this paragraph to England and Wales and Scotland include the territorial sea of the United Kingdom.
+Meaning of “qualifying use”
+(2)
+In this Group “qualifying use” means—
+(a)
+domestic use, or
+(b)
+use by a charity otherwise than in the course or furtherance of a business.
+Supplies only partly for qualifying use
+(3)
+For the purposes of this Group, where there is a supply of electricity partly for qualifying use and partly not—
+(a)
+if at least 60% of the electricity is supplied for qualifying use, the whole supply is to be treated as a supply for qualifying use, and
+(b)
+in any other case, an apportionment is to be made to determine the extent to which the supply is a supply for qualifying use.
+Supplies deemed to be for domestic use
+(4)
+A supply of electricity is deemed to be for domestic use for the purposes of this Group if it is made to a person at any premises where the electricity (together with any other electricity provided to the person at the premises by the same supplier) was not provided at a rate exceeding 1000 kilowatt hours a month.
+Other supplies that are for domestic use
+(5)
+For the purposes of this Group supplies not within paragraph 4 are for domestic use if and only if the electricity supplied is for use in—
+(a)
+a building, or part of a building, that consists of a dwelling or number of dwellings,
+(b)
+a building, or part of a building, used for a relevant residential purpose,
+(c)
+self-catering holiday accommodation,
+(d)
+a caravan, or
+(e)
+a houseboat.
+Interpretation of paragraph 5
+(6)
+(1)
+For the purposes of this Group “use for a relevant residential purpose” means use as—
+(a)
+a home or other institution providing residential accommodation for children,
+(b)
+a home or other institution providing residential accommodation with personal care for persons in need of personal care by reason of old age, disablement, past or present dependence on alcohol or drugs or past or present mental disorder,
+(c)
+a hospice,
+(d)
+residential accommodation for students or school pupils,
+(e)
+residential accommodation for members of any of the armed forces,
+(f)
+a monastery, nunnery or similar establishment, or
+(g)
+an institution which is the sole or main residence of at least 90% of its residents,
+except use as a hospital, a prison or similar institution or an hotel or inn or similar establishment.
+(2)
+For the purposes of this Group “self-catering holiday accommodation” includes any accommodation advertised or held out as such.
+(3)
+In paragraph 5 “houseboat” means a boat or other floating decked structure designed or adapted for use solely as a place of permanent habitation and not having means of, or capable of being readily adapted for, self-propulsion.
+.
+Consequential modifications to Schedule 7A
+(4)
+(1)
+Schedule 7A (charge at reduced rate) is modified as follows.
+(2)
+In Part 2 (the Groups), Group 1 (supplies of domestic fuel or power) has effect as if—
+(a)
+in item 1(e), “electricity,” were omitted;
+(b)
+after item 1 there were inserted—
+(2)
+Supplies in Northern Ireland of electricity for qualifying use.
+;
+(c)
+in the Notes, after paragraph 1 (matters included or not included in the supplies), there were inserted—
+Meaning of “supplies in Northern Ireland”
+(1A)
+(1)
+Electricity is supplied in Northern Ireland for the purposes of item 2 if—
+(a)
+it is to be treated as supplied in the United Kingdom by virtue of the Value Added Tax (Place of Supply of Goods) Order 2004, and
+(b)
+it is supplied to a place, or a recipient at a place, in Northern Ireland.
+(2)
+References in this paragraph to Northern Ireland do not include any of the territorial sea of the United Kingdom.
+.
+Jade Botterill
+Christian Wakeford
+Two of the Lords Commissioners of His Majesty’s Treasury
+7th September 2026
+Explanatory Note
+(This note is not part of the Order)
+This Order introduces a temporary zero rate of VAT on supplies of domestic electricity in England and Wales and Scotland. The zero rate applies to supplies made in the period beginning with 1st October 2026 and ending with 31st March 2027 by modifying Schedule 8 (zero-rating) to the Value Added Tax Act 1994 (“VATA”) so it has effect as if it contained a new Group 24 which specifies the descriptions of supplies to which the zero rate applies (see article 3).
+Article 4 makes consequential modifications to Group 1 of Schedule 7A (charge at reduced rate) to VATA to maintain the reduced rate of VAT on the supply of domestic electricity in Northern Ireland.
+A Tax Information and Impact Note covering this instrument will be published on the website at
+https://www.gov.uk/government/collections/tax-information-and-impact-notes-tiins.
+1994 c. 23. Section 29A was inserted by section 99(4) of the Finance Act 2001 (c. 9); section 96(9) was amended by paragraph 5 of Schedule 31 to the Finance Act 2001.
+Relevant amendments to Schedule 8 were made by section 126 of the Finance Act 2016 (c. 24) and by section 7 of, and paragraph 16 of Schedule 3 to, the Taxation (Post-transition Period) Act 2020 (c. 26). Relevant amending instruments are S.I. 1999/1642, 2009/2093, 2010/2549, 2012/2907, 2021/1156 and 2022/361.
+S.I. 2004/3148, to which there amendments not relevant to this Order.
+Schedule 7A was inserted by section 99(5) of, and paragraph 1 of Schedule 31 to, the Finance Act 2001. Relevant amendments were made by S.I. 2008/2676 and section 89 of, and paragraph 15 of Schedule 11 to, the Finance Act 2020 (c. 14).

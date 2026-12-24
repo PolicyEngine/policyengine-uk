@@ -1,0 +1,57 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/214/2018-04-06
+Part 4
+Pension schemes etc
+Chapter 5
+Registered pension schemes: tax charges
+Lifetime allowance charge
+Lifetime allowance charge
+214)
+(1)
+A charge to income tax, to be known as the lifetime allowance charge, arises where—
+(a)
+a benefit crystallisation event occurs in relation to an individual who is a member of one or more registered pension schemes, and
+(b)
+either the first lifetime allowance charge condition or the second lifetime allowance charge condition is met.
+(2)
+The first lifetime allowance charge condition is that—
+(a)
+the whole or any part of the individual’s lifetime allowance is available on the benefit crystallisation event, but
+(b)
+the amount crystallised by the benefit crystallisation event exceeds the amount of the individual’s lifetime allowance which is available on the benefit crystallisation event.
+(3)
+The second lifetime allowance charge condition is that none of the individual’s lifetime allowance is available on the benefit crystallisation event.
+(4)
+The following sections make further provision about the lifetime allowance charge—
+section 215 (amount of charge),
+section 216 and Schedule 32 (benefit crystallisation events and amounts crystallised),
+section 217 (persons liable to charge),
+section 218 (individual’s lifetime allowance and standard lifetime allowance),
+section 219 (availability of individual’s lifetime allowance), and
+sections 220 to 226 (lifetime allowance enhancement factors).
+(5)
+In sections 215 to 219—
+(a)
+references to “the individual”, in relation to the lifetime allowance charge, are to the individual in relation to whom the benefit crystallisation event giving rise to the charge occurs, and
+(b)
+references to “the pension scheme”, in relation to the lifetime allowance charge, are to the pension scheme to which the benefit crystallisation event giving rise to the charge, or the amount crystallised by it, relates.
+(6)
+Schedule 36 contains (in Part 2) transitional provision about the lifetime allowance charge.
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+Ss. 214-226 applied by 2003 c. 1, s. 636A(5) (as inserted (6.4.2006) by Finance Act 2004 (c. 12), s. 284(1), Sch. 31 para. 11 (with Sch. 36))
+Ss. 160-274, 281, Schs. 30-35 in force at 6.4.2006 but any power to make an order or regulations under those provisions may be exercised at any time after Royal Assent, see s. 284
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+Ss. 214-226 applied (with modifications) (1.5.2010) by The Financial Assistance Scheme (Tax) Regulations 2010 (S.I. 2010/1187), regs. 1(1), 5-11
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+S. 214 modified (1.4.2012) by The Postal Services Act 2011 (Taxation) Regulations 2012 (S.I. 2012/764), regs. 1(1), 24; S.I. 2012/687; S.I. 2012/688; S.I. 2012/966
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 1
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 9(2)

@@ -1,0 +1,80 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/227/2015-04-06
+Part 4
+Pension schemes etc
+Chapter 5
+Registered pension schemes: tax charges
+Annual allowance charge
+Annual allowance charge
+227)
+(1)
+A charge to income tax, to be known as the annual allowance charge, arises where an individual who is a member of one or more registered pension schemes has a chargeable amount for a tax year.
+1A)
+The chargeable amount (if any) is to be determined in accordance with section 227ZA.
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(4)
+The annual allowance charge is a charge at the appropriate rate in respect of the chargeable amount.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4A)
+The appropriate rate is—
+a)
+the basic rate in relation to so much (if any) of the chargeable amount as, when added to the individual's reduced net income for the tax year, does not exceed the basic rate limit for the tax year,
+b)
+the higher rate in relation to so much (if any) of the chargeable amount as, when so added, exceeds the basic rate limit for the tax year but does not exceed the higher rate limit for the tax year, and
+c)
+the additional rate in relation to so much (if any) of the chargeable amount as, when so added, exceeds the higher rate limit for the tax year.
+4B)
+The individual's reduced net income for the tax year is the amount after taking Step 3 in section 23 of ITA 2007 in the case of the individual for the tax year.
+4C)
+Where the basic rate limit or the higher rate limit for the tax year is (in accordance with section 192 of this Act or section 414 of ITA 2007) increased in the case of the individual, the references to the limit in subsection (4A) are to the limit as so increased.
+(5)
+The chargeable amount is not to be treated as income for any purpose of the Tax Acts.
+5A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(6)
+The following sections make further provision about the annual allowance charge—
+sections 227ZA and 227B (chargeable amount),
+sections 227C to 227G (supplemental provision for calculations under section 227B),
+section 228 (annual allowance),
+section 229(1) (total pension input amount to be aggregate of pension input amounts for pension input periods ending in tax year),
+section 229(2) to (4) (how to arrive at the pension input amount in respect of an arrangement),
+sections 230 to 237 (pension input amounts),
+sections 237A to 237F (persons liable to charge), and
+section 238 (pension input period).
+(7)
+Schedule 36 contains (in Part 4) transitional provision about the annual allowance charge.
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+S. 227 modified (6.4.2006) by The Pensions Schemes (Application of UK Provisions to Relevant Non-UK Schemes) Regulations 2006 (S.I. 2006/207), regs. 1(1), 8
+Ss. 160-274, 281, Schs. 30-35 in force at 6.4.2006 but any power to make an order or regulations under those provisions may be exercised at any time after Royal Assent, see s. 284
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+S. 227(4A)-(4C) inserted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 3(4)
+S. 227(2)(3) omitted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 17 para. 3(2)
+S. 227(5A)(5B) omitted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 17 para. 3(5)
+Words in s. 227(4) substituted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 3(3)
+S. 227(6) entry inserted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 3(6)
+S. 227 revocation of earlier affecting provision S.I. 2006/207, reg. 8 (with effect in accordance with reg. 1(2) of the amending S.I.) by The Registered Pension Schemes (Miscellaneous Amendments) Regulations 2011 (S.I. 2011/1751), regs. 1(1), 12(2)
+S. 227 modified (1.4.2012) by The Postal Services Act 2011 (Taxation) Regulations 2012 (S.I. 2012/764), regs. 1(1), 24; S.I. 2012/687; S.I. 2012/688; S.I. 2012/966
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Words in s. 227(4) omitted (17.12.2014) (with effect in accordance with Sch. 1 para. 66(3) of the amending Act) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 66(2)(a)
+Words in s. 227(1) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(2)
+S. 227(1A) inserted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(3)
+Words in s. 227(4) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(4)
+Words in s. 227(4A) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(5)
+Words in s. 227(5) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(6)
+Words in s. 227(6) inserted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(7)(a)
+Word in s. 227(6) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(7)(b)
+Words in s. 227(6) inserted (17.12.2014) (with effect in accordance with Sch. 1 para. 63(8) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 63(7)(c)

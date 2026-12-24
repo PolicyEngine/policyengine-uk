@@ -1,0 +1,56 @@
+https://www.legislation.gov.uk/anaw/2017/1/section/72
+PART 8
+INTERPRETATION AND FINAL PROVISIONS
+Interpretation
+Meaning of residential property
+(72)
+(1)
+In this Act, “"residential property”” means—
+(a)
+a building that is used or suitable for use as one or more dwellings, or is in the process of being constructed or adapted for such use;
+(b)
+land that is or forms part of the garden or grounds of a building within paragraph (a) (including any building or structure on such land);
+(c)
+an interest in or right over land that subsists for the benefit of a building within paragraph (a) or of land within paragraph (b).
+(2)
+Accordingly, “"non-residential property”” means any property that is not residential property.
+(3)
+But see the rule in subsection (9) in the case of a transaction involving 6 or more dwellings.
+(4)
+For the purposes of subsection (1), a building used for any of the following purposes is used as a dwelling—
+(a)
+residential accommodation for school pupils;
+(b)
+residential accommodation for students, other than accommodation falling with subsection (5)(b);
+(c)
+residential accommodation for members of the armed forces;
+(d)
+an institution that is the sole or main residence of at least 90% of its residents and does not fall within any of paragraphs (a) to (f) of subsection (5).
+(5)
+For the purposes of subsection (1), a building used for any of the following purposes is not used as a dwelling—
+(a)
+a home or other institution providing residential accommodation for children;
+(b)
+a hall of residence for students in further or higher education;
+(c)
+a home or other institution providing residential accommodation with personal care for persons in need of personal care by reason of old age, disability, past or present dependence on alcohol or drugs or past or present mental disorder;
+(d)
+a hospital or hospice;
+(e)
+a prison or similar establishment;
+(f)
+a hotel or similar establishment.
+(6)
+Where a building is used for a purpose specified in subsection (5), no account is to be taken for the purposes of subsection (1)(a) of its suitability for any other use.
+(7)
+Where a building that is not in use is suitable for use for at least one of the purposes specified in subsection (4) and at least one of those specified in subsection (5)—
+(a)
+if there is one such use for which it is most suitable, or if the uses for which it is most suitable are all specified in the same subsection, no account is to be taken for the purposes of subsection (1)(a) of its suitability for any other use,
+(b)
+otherwise, the building is to be treated for those purposes as suitable for use as a dwelling.
+(8)
+In this section, “"building”” includes part of a building.
+(9)
+Where 6 or more dwellings are the subject of a single transaction involving the transfer of a major interest in, or the grant of a lease over, them, then, for the purposes of this Act as it applies in relation to that transaction, those dwellings are treated as being non-residential property.
+(10)
+The Welsh Ministers may by regulations amend this section.

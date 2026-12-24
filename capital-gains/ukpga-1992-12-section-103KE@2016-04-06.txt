@@ -1,0 +1,48 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/103KE/2016-04-06
+Part III
+Individuals, partnerships, trusts and collective investment schemes etc
+Chapter 5
+Carried interest
+Carried interest: avoidance of double taxation
+103KE)
+1)
+This section applies where—
+a)
+capital gains tax is charged on an individual by virtue of section 103KA in respect of any carried interest, and
+b)
+Condition A or Condition B is met.
+2)
+Condition A is that—
+a)
+at any time, tax (whether income tax or another tax) charged on the individual in relation to the carried interest has been paid by the individual (and has not been repaid), and
+b)
+the amount on which tax is charged as specified in subsection (1)(a) is not a permissible deduction under section 103KA(6)(b) or (c).
+3)
+Condition B is that at any time tax (whether income tax or another tax) charged on another person in relation to the carried interest has been paid by that other person (and has not been repaid).
+4)
+In order to avoid a double charge to tax, the individual may make a claim for one or more consequential adjustments to be made in respect of the capital gains tax charged as mentioned in subsection (1)(a).
+5)
+On a claim under this section an officer of Revenue and Customs must make such of the consequential adjustments claimed (if any) as are just and reasonable.
+6)
+The value of any consequential adjustments made must not exceed the lesser of—
+a)
+the capital gains tax charged as mentioned in subsection (1)(a), and
+b)
+the tax charged as mentioned in subsection (2)(a) or (3).
+7)
+Consequential adjustments may be made—
+a)
+in respect of any period,
+b)
+by way of an assessment, the modification of an assessment, the amendment of a claim, or otherwise, and
+c)
+despite any time limit imposed by or under an enactment.
+8)
+Where—
+a)
+an individual makes a claim under this section in respect of a year of assessment, and
+b)
+apart from this subsection, an amount falls to be deducted under section 2(2)(b) from the total amount of chargeable gains accruing to the individual in that year,
+the individual may elect that the amount to be so deducted be reduced by any amount not exceeding the amount on which tax is charged as specified in subsection (2)(a) or (3).
+Word in Pt. 3 heading inserted (with effect in accordance with Sch. 22 para. 12 of the amending Act) by Finance Act 2009 (c. 10), Sch. 22 para. 9; S.I. 2010/670, art. 2
+Pt. 3 Ch. 5 inserted (with effect in accordance with s. 43(2)-(4) of the amending Act) by Finance (No. 2) Act 2015 (c. 33), s. 43(1)

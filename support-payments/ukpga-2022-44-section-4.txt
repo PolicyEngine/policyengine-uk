@@ -1,0 +1,30 @@
+https://www.legislation.gov.uk/ukpga/2022/44/section/4
+Reduction of domestic energy bills in England, Wales and Scotland
+Interpretation of sections 1 to 3
+4)
+(1)
+This section applies for the purposes of sections 1 to 3 and this section.
+Expressions relating to electricity
+(2)
+A “licensed electricity supplier” is a person who holds an electricity supply licence.
+(3)
+An “electricity supply licence” is a licence granted under section 6(1)(d) of the Electricity Act 1989.
+(4)
+“GB domestic electricity supply” is the supply of electricity to premises that are domestic premises for the purposes of the relevant standard conditions (as they have effect from time to time).
+(5)
+In subsection (4) “relevant standard conditions” are the conditions which are, by virtue of section 33(1) of the Utilities Act 2000, the standard conditions for the purposes of electricity supply licences.
+Expressions relating to gas
+(6)
+A “licensed gas supplier” is a person who holds a gas supply licence.
+(7)
+A “gas supply licence” is a licence granted under section 7A(1) of the Gas Act 1986.
+(8)
+“Gas shipper” has the same meaning as in Part 1 of the Gas Act 1986 (see section 7A(11) of that Act).
+(9)
+“GB domestic gas supply” is the supply of gas to premises that are domestic premises for the purposes of the relevant standard conditions (as they have effect from time to time).
+(10)
+In subsection (9) “relevant standard conditions” are the conditions which are, by virtue of section 81(2) of the Utilities Act 2000, the standard conditions for the purposes of gas supply licences.
+Other expressions
+(11)
+A reference to a charge for GB domestic electricity supply or GB domestic gas supply includes a reference to a charge that does not relate to electricity or gas supplied (such as a standing charge).
+S. 4 in force at Royal Assent, see s. 30(6)

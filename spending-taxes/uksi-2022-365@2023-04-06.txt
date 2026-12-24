@@ -1,0 +1,179 @@
+https://www.legislation.gov.uk/uksi/2022/365/2023-04-06
+2022 No. 365
+Excise
+The Excise Duties (Surcharges or Rebates) (Hydrocarbon Oils etc.) Order 2022
+Made
+at 1.23 p.m. on 23rd March 2022
+Laid before the House of Commons
+at 4.00 p.m. on 23rd March 2022
+Coming into force
+at 6.00 p.m. on 23rd March 2022
+The Treasury, in exercise of the powers conferred by sections 1(2) and 2(3) of the Excise Duties (Surcharges or Rebates) Act 1979, make the following Order.
+Citation and commencement
+1)
+(1)
+This Order may be cited as the Excise Duties (Surcharges or Rebates) (Hydrocarbon Oils etc.) Order 2022.
+(2)
+This Order comes into force at 6.00 p.m. on 23rd March 2022 and has effect in relation to products that are charged with duty under the Oil Act on or after that time on that date.
+Interpretation
+2)
+In this Order—
+(a)
+“the Oil Act” means the Hydrocarbon Oil Duties Act 1979;
+(b)
+expressions used in this Order and in section 27(1) (interpretation) of the Oil Act have the same meaning as in the Oil Act;
+(c)
+“aqua methanol additive or extender duty” means the duty charged by section 6AG(1) of the Oil Act (excise duty on aqua methanol) where the chargeable use is within subsection (2)(b) of that section;
+(d)
+“fuel oil” has the same meaning as in section 11(2) of the Oil Act (rebate on heavy oil);
+(e)
+“fuel substitutes duty” means the duty charged by section 6A(1) of the Oil Act (fuel substitutes);
+(f)
+“hydrocarbon oil duty” means the duty charged by section 6(1) of the Oil Act(excise duty on hydrocarbon oil);
+(g)
+“natural road fuel gas” has the same meaning as in section 5(2) of the Oil Act(road fuel gas).
+Adjustments of liability to duties chargeable by virtue of the Oil Act
+3)
+(1)
+The following are adjusted in accordance with Table A—
+(a)
+the liability to hydrocarbon oil duty in respect of the products listed in rows (a) to (d) of column (A);
+(b)
+the liability to the duty charged on biodiesel by section 6AA(1) (excise duty on biodiesel) of the Oil Act;
+(c)
+the liability to the duty charged on bioblend by section 6AB(1) (excise duty on blends of biodiesel and heavy oils) of the Oil Act;
+(d)
+the liability to the duty charged on bioethanol by section 6AD(1) (excise duty on bioethanol) of the Oil Act;
+(e)
+the liability to the duty charged on bioethanol blend by section 6AE(1) (excise duty on blends of bioethanol and hydrocarbon oil) of the Oil Act;
+(f)
+the liability to the duty charged on aqua methanol by section 6AG(1) (excise duty on aqua methanol) of the Oil Act,
+by the deduction from the amount payable of the percentages specified in column (C).
+Table A
+| (A) | (B) | (C) | (D) |
+| Product | Amount payable before adjustment (£ per litre) | Percentage deduction | Amount payable after adjustment (£ per litre) |
+(a) | Unleaded petrol | 0.5795 | 8.63 | 0.5295 |
+(b) | Light oil other than unleaded petrol or aviation gasoline | 0.6767 | 7.39 | 0.6267 |
+(c) | Heavy oil | 0.5795 | 8.63 | 0.5295 |
+(d) | Aviation gasoline | 0.3820 | 5.00 | 0.3629 |
+(e) | Biodiesel | 0.5795 | 8.63 | 0.5295 |
+(f) | Bioblend | 0.5795 | 8.63 | 0.5295 |
+(g) | Bioethanol | 0.5795 | 8.63 | 0.5295 |
+(h) | Bioethanol blend | 0.5795 | 8.63 | 0.5295 |
+(i) | Aqua methanol | 0.0790 | 8.63 | 0.0722 |
+(2)
+The figures in columns (B) and (D) are only for ease of reference and comprehension of effect.
+(3)
+The liability to the duty charged on road fuel gas by section 8(1) and (2) of the Oil Act (excise duty on road fuel gas) is adjusted in accordance with Table B by the deduction from the amount payable of the percentages specified in column (C).
+Table B
+| (A) | (B) | (C) | (D) |
+| Product | Amount payable before adjustment (£ per kilogram) | Percentage deduction | Amount payable after adjustment (£ per kilogram) |
+(a) | Natural road fuel gas | 0.2470 | 8.63 | 0.2257 |
+(b) | Road fuel gas other than natural road fuel gas | 0.3161 | 8.63 | 0.2888 |
+(4)
+The figures in columns (B) and (D) are only for ease of reference and comprehension of effect.
+Adjustments of rights to rebate of duties chargeable by virtue of the Oil Act
+4)
+(1)
+The following are adjusted in accordance with Table C—
+(a)
+the right to rebate allowed by section 11(1) (rebate on heavy oil) of the Oil Act in respect of the products listed in rows (a) and (b) of column (A);
+(b)
+the right to rebate allowed on kerosene by section 13AA(1) (restrictions on use of rebated kerosene) of the Oil Act;
+(c)
+the right to rebate allowed on heavy oil by section 13ZA (rebate on certain heavy oil used for heating etc) of the Oil Act;
+(d)
+the right to rebate allowed on light oil by section 14(1) (rebate on light oil for use as furnace fuel) of the Oil Act;
+(e)
+the right to rebate allowed on biodiesel by section 14A(2) (rebate on biodiesel used for certain purposes) of the Oil Act;
+(f)
+the right to rebate allowed on bioblend by section 14B (rebate on bioblend used for certain purposes),
+by the addition to the amount allowable of the percentage specified in column (C).
+Table C
+| (A) | (B) | (C) | (D) |
+| Product | Rebated rate before adjustment (£ per litre) | Percentage addition | Rebated rate after adjustment (£ per litre) |
+(a) | Fuel oil | 0.1070 | 1.95 | 0.0978 |
+(b) | Gas oil | 0.1114 | 2.05 | 0.1018 |
+(c) | Kerosene | 0.1114 | 2.05 | 0.1018 |
+(d) | Heavy oil to which section 13ZA of the Oil Act applies | 0.1070 | 1.95 | 0.0978 |
+(e) | Light oil | 0.1070 | 1.62 | 0.0978 |
+(f) | Biodiesel | 0.1114 | 2.05 | 0.1018 |
+(g) | Bioblend | 0.1114 | 2.05 | 0.1018 |
+(2)
+The figures in columns (B) and (D) are only for ease of reference and comprehension of effect.
+Adjustments of liability to fuel substitutes duty
+5)
+(1)
+This article applies where the rate of fuel substitutes duty for a product is prescribed by the Other Fuel Substitutes (Rates of Excise Duty etc.) Order 1995 by reference to the rate of hydrocarbon oil duty specified in the Oil Act for—
+(a)
+unleaded petrol;
+(b)
+light oil other than unleaded petrol;
+(c)
+heavy oil; or
+(d)
+aviation gasoline.
+(2)
+The liability to fuel substitutes duty in the case described by paragraph (1)(a) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (a) of Table A.
+(3)
+The liability to fuel substitutes duty in the case described by paragraph (1)(b) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (b) of Table A.
+(4)
+The liability to fuel substitutes duty in the case described by paragraph (1)(c) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (c) of Table A.
+(5)
+The liability to fuel substitutes duty in the case described by paragraph (1)(d) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (d) of Table A.
+Adjustments of liability to aqua methanol additive or extender duty
+6)
+(1)
+This article applies where the rate of aqua methanol additive or extender duty is prescribed by the Aqua Methanol (Use as Additive or Extender) (Rates of Excise Duty) Order 2016 by reference to the rate of hydrocarbon oil duty specified in the Oil Act for—
+(a)
+unleaded petrol;
+(b)
+light oil other than unleaded petrol; or
+(c)
+heavy oil.
+(2)
+The liability to aqua methanol additive or extender duty in the case described by paragraph (1)(a) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (a) of Table A.
+(3)
+The liability to aqua methanol additive or extender duty in the case described by paragraph (1)(b) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (b) of Table A.
+(4)
+The liability to aqua methanol additive or extender duty in the case described by paragraph (1)(c) is decreased by making the like adjustment as that made by article 3 in the case of the product specified in row (c) of Table A.
+Gareth Johnson
+Rebecca Harris
+Two of the Lords Commissioners of Her Majesty’s Treasury
+At 1.23 p.m. on 23rd March 2022
+EXPLANATORY NOTE
+(This note is not part of the Order)
+This Order, which comes into force at 6.00 p.m. on 23rd March 2022, adjusts the liabilities to excise duty (and, where applicable, the rights to rebate in respect of such duty) in respect of liquid fuels that are chargeable by virtue of the Hydrocarbon Oil Duties Act 1979 (c. 5) (“the Oil Act”). The adjustments made by this Order are all in the form of a deduction from the amount payable (or an addition to the amount of rebate allowable) of a specified percentage not exceeding 10 per cent.
+Adjustments of liabilities to duty are dealt with by articles 3, 5 and 6. Adjustments to rebates are dealt with by article 4. For ease of reference and comprehension of effect, the figures in columns (B) and (D) of the Tables in this Order indicate the amounts of excise duty payable both before and after the adjustment is made.
+A Tax Information and Impact Note covering this instrument will be published on the HMRC website at https://www.gov.uk/government/collections/tax-information-and-impact-notes-tiins.
+1979 c. 8 (“the Surcharges or Rebates Act”). Relevant amendments have been made by section 10(2) of the Finance Act 1980 (c. 48), section 10(1) and (2) of the Finance Act 1982 (c. 39) and section 11(4) of the Finance Act 1993 (c. 34). Section 2(2) of the Surcharges or Rebates Act provides that an order made under the Surcharges or Rebates Act shall cease to be in force at the expiration of a period of one year from the date on which it takes effect, unless continued in force by a further order; section 2(2) was substituted by section 10(3) of the Finance Act 1980.
+1979 c. 5 (“the Oil Act”).
+Relevant amendments were made to section 27(1) by paragraph 9 of Schedule 17 to the Finance Act 2016 (c. 24) (“aqua methanol”), section 4(4) of the Finance Act 1982 and paragraph 6 of Schedule 6 to the Finance Act 2008 (c. 9) (“aviation gasoline”), paragraph 6 of Schedule 2 to the Finance Act 2002 (c. 23) (“bioblend” and “biodiesel”), section 10(9) of the Finance Act 2004 (c. 12) (“bioethanol” and “bioethanol blend”), section 7(8) of the Finance Act 1997 (c. 16) (“gas oil”), paragraph 22 of Schedule 5 to the Finance Act 2008 (“kerosene”), section 3(3) of the Finance Act 2001 (c. 9), paragraph 9 of Schedule 3 to the Finance Act 2002 and section 13(9) of, and paragraph 22 of Schedule 5 and paragraph 32 of Schedule 6 to, the Finance Act 2008 (“rebate”), and section 5(5) of the Finance Act 2000 (c. 17), section 7(8) of the Finance Act 2004 and section 13(9) of the Finance Act 2008 (“unleaded petrol”).
+Section 6AG was inserted by paragraph 4 of Schedule 17 to the Finance Act 2016. Subsection (2)(b) refers to use of aqua methanol as an additive or extender in any substance used as a fuel for any engine, motor or other machinery.
+Section 11(2) was substituted by section 2(3) of the Finance Act 1986 (c. 41) and amended by Part 1 of Schedule 18 to the Finance Act 1997.
+Section 6A was inserted by section 11(1) of the Finance Act 1993 (c. 34) and amended by section 11 of the Finance Act 2000, section 7(1) of, and paragraph 2 of Schedule 2 to, the Finance Act 2002, sections 10(4) and 12(1) of the Finance Act 2004, paragraph 5 of Schedule 17 to the Finance Act 2016 and is prospectively amended by paragraph 4 of Schedule 21 to the Finance Act 2021 (c. 26).
+Section 6(1) has been amended by section 4(1) of the Finance Act 1981 (c. 35), section 7(2) of the Finance Act 1997, section 6(1) of the Finance Act 1998 (c. 36) and paragraph 4 of Schedule 6 to the Finance Act 2008. The rates of excise duty charged under section 6(1) are specified in section 6(1A). Section 6(1A) was inserted by section 7(3) of the Finance Act 1997 and substituted by section 13(3) of the Finance Act 2008. It has been amended by sections 4(1) and 5(3) of the Finance Act 2000, section 1(1) of the Finance Act 2001, section 4(1) of the Finance Act 2003 (c. 14), sections 5(1) and 7(5) of the Finance Act 2004, sections 4(2) and 5(2) of the Finance Act 2005 (c. 7), sections 6(2) and 7(2) of the Finance Act 2006 (c. 25), section 10(2) of the Finance Act 2007 (c. 11), sections 15(2) and 16(1) of the Finance Act 2008, sections 15(2) and 16(1) of the Finance Act 2009 (c. 10), sections 12(2) and 13(3) of the Finance Act 2010 (c. 13), sections 19(2) and 20(2) of the Finance Act 2011 (c. 11), section 179(2) of the Finance Act 2013 (c. 29) and section 6 of the Taxation (Post-transition Period) Act 2020 (c. 26).
+Section 5(2) was inserted by section 6(1) of the Finance Act 2004.
+Section 6AA was inserted by section 5(4) of the Finance Act 2002 and amended by section 4(2) of the Finance Act 2003, sections 5(2) and 11 of, and paragraph 1 of Schedule 42 to, the Finance Act 2004, sections 4(4) and 5(3) of the Finance Act 2005, sections 6(3) and 7(3) of the Finance Act 2006, section 10(3) of the Finance Act 2007, section 15(3) of, and paragraph 4 of Schedule 5 to, the Finance Act 2008, section 15(3) and 16(3) of the Finance Act 2009 and section 12(3) of the Finance Act 2010, and is prospectively amended by paragraph 2 of Schedule 21 to the Finance Act 2021.
+Section 6AB was inserted by section 5(4) of the Finance Act 2002 and amended by section 13(4) of, and paragraph 5 of Schedule 5 to, the Finance Act 2008, section 12(4) of the Finance Act 2010, paragraph 2 of Schedule 11 to the Finance Act 2020 (c. 14) and is prospectively amended by paragraph 7 of Schedule 2 to the Finance Act 2002 and paragraph 3 of Schedule 21 to the Finance Act 2021.
+Section 6AD was inserted by section 10(3) of the Finance Act 2004 and amended by sections 4(5) and 5(4) of the Finance Act 2005, sections 6(4) and 7(4) of the Finance Act 2006, section 10(4) of the Finance Act 2007, section 15(4) of the Finance Act 2008, sections 15(4) and 16(4) of the Finance Act 2009, and section 12(5) of the Finance Act 2010.
+Section 6AE was inserted by section 10(3) of the Finance Act 2004 and amended by section 12(6) of the Finance Act 2010.
+Section 8 was amended by sections 6(2) and 9 of, and Part 2 of Schedule 29 to, the Finance Act 1995 (c. 4), section 6(2) of the Finance Act 2004, paragraph 6 of Schedule 5 to the Finance Act 2008, section 179(3) of the Finance Act 2013.
+Relevant amendments were made to section 11 by section 2(2) and (3) of the Finance Act 1986, section 5(2) of the Finance Act 1996 (c. 8), section 7(5) of, and Part 1 of Schedule 18 to, the Finance Act 1997, section 10(2) of the Finance Act 2000, paragraph 3 of Schedule 2 to the Finance Act 2002, section 5(1) of the Finance Act 2003, sections 5(3) and 10(5) of the Finance Act 2004, sections 4(7) and 5(6) of the Finance Act 2005, section 7(6) of the Finance Act 2006, section 10(6) of the Finance Act 2007, sections 13(5) and 15(6) of, and paragraph 25 of Schedule 6 to, the Finance Act 2008, sections 15(6), 16(6) and 121(1) of the Finance Act 2009, sections 12(8) and 13(4) of the Finance Act 2010, sections 19(4) and 20(4) of the Finance Act 2011 and section 179(4) of the Finance Act 2013.
+Section 13AA was inserted by section 5(4) of the Finance Act 1996 and amended by section 7(6) of the Finance Act 1997, sections 10(6) of the Finance Act 2004, section 4(8) of the Finance Act 2005 and section 13(6) of, and paragraph 10 of Schedule 5 to, the Finance Act 2008 and prospectively amended by paragraph 8 of Schedule 21 to the Finance Act 2021.
+Section 13ZA was inserted by paragraph 28 of Schedule 6 to the Finance Act 2008.
+Relevant amendments were made to section 14 by section 5(2) of the Finance Act 2003, sections 5(5) and 10(7) of the Finance Act 2004, sections 4(10) and 5(8) of the Finance Act 2005, section 7(8) of the Finance Act 2006, section 10(8) of the Finance Act 2007, section 15(7) of the Finance Act 2008, sections 15(7) and 16(7) of the Finance Act 2009, sections 12(9) and 13(5) of the Finance Act 2010, sections 19(5) and 20(5) of the Finance Act 2011 and section 179(5) of the Finance Act 2013.
+Section 14A was inserted by paragraph 13 of Schedule 5 to the Finance Act 2008. It was relevantly amended by paragraph 13 of Schedule 6 to the Finance Act 2008, section 179(6) of the Finance Act 2013 and paragraph 5 of Schedule 11 to the Finance Act 2020 (in force only in relation to Northern Ireland) and is prospectively amended by paragraph 10 of Schedule 21 to the Finance Act 2021.
+Section 14B was inserted by paragraph 13 of Schedule 5 to the Finance Act 2008 and is prospectively amendment by paragraph 11 of Schedule 21 to the Finance Act 2021.
+Section 1(4) of the Excise Duties (Surcharges or Rebates) Act 1979 provides: “The adjustment under this section of a right to any drawback, rebate or allowance in respect of a duty or goods charged with a duty shall be made where the right arises while the order is in force with respect to the duty (whenever the duty became due); but in calculating the amount to be adjusted any adjustment under this section of the liability to the duty shall be disregarded.”. In the Oil Act, the rebates are set by reference to the underlying rate of duty that applies to the product, which are also set in the Oil Act. The adjusted rebate (as provided by article 4 of this instrument) is also calculated by reference to the underlying rate of duty set by the Oil Act that applies to the product, and not by reference to that rate as adjusted by article 3 of this instrument. The percentage addition to the right to rebate is calculated accordingly.
+Unleaded petrol and aviation gasoline are not used as furnace fuel. The rebated rate specified here relates to the rate of duty for light oil other than unleaded petrol and aviation gasoline.
+The rebated rate specified here relates to the rate of duty where the heavy oil used to produce the bioblend was gas oil.
+S.I. 1995/2716; relevant amendments were made by S.I. 2002/3042, 2004/2062, 2008/754 and 2014/470, and relevant prospective amendments are made by S.I. 2022/234.
+S.I. 2016/975.
+Art. 1 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Art. 2 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Art. 3 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Art. 4 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Art. 5 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Art. 6 in force at 23.3.2022 at 6.00 p.m., see art. 1(2)
+Order continued until 22.3.2024 by The Excise Duties (Surcharges or Rebates) (Hydrocarbon Oils etc.) Order 2022 (Continuation) Order 2023 (S.I. 2023/329), arts. 1, 2

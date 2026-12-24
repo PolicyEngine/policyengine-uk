@@ -1,0 +1,2462 @@
+https://www.legislation.gov.uk/ssi/2022/54/2024-04-01
+2022 No. 54
+Social Security
+The Disability Assistance for Working Age People (Scotland) Regulations 2022
+Made
+9th February 2022
+Coming into force
+21st March 2022
+The Scottish Ministers make the following Regulations in exercise of the powers conferred by sections 13(3), 31(2), 36(2), 41(4)(a), 43(5), 51(1), 52 and 95 of the Social Security (Scotland) Act 2018, and all other powers enabling them to do so.
+In accordance with section 96(2) of that Act, a draft of these Regulations has been laid before and approved by resolution of the Scottish Parliament.
+In accordance with section 97(2) of that Act, the Scottish Ministers have informed the Scottish Commission on Social Security of their proposals, notified the Scottish Parliament that they have done so and made their proposals publicly available by such means as they consider appropriate.
+PART 1
+Introductory and interpretation
+Citation and commencement
+1)
+These Regulations may be cited as the Disability Assistance for Working Age People (Scotland) Regulations 2022 and come into force on 21 March 2022.
+Interpretation
+2)
+In these Regulations—
+“the 2018 Act” means the Social Security (Scotland) Act 2018,
+“Adult Disability Payment” means disability assistance for adults given in accordance with these Regulations,
+“aid or appliance”—
+means any object or device which—
+the individual needs to be able to perform an activity, and
+improves, provides or replaces the individual’s impaired physical or mental function,
+includes an object or device which a person without a disability might choose to use for the same function,
+in relation to managing toilet needs includes the use of incontinence pads, and
+includes a prosthesis,
+“armed forces independence payment” means the disability benefit paid in accordance with article 24A of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011,
+“assessment” means an assessment as described in section 13(2) of the 2018 Act,
+“Attendance Allowance” means an attendance allowance under section 64 of the Social Security Contributions and Benefits Act 1992,
+“authorised provider of vehicles” means a supplier of vehicles for persons with disabilities approved under an accreditation scheme run by the Scottish Ministers,
+“award” means that a determination has been made that an individual is entitled to be given assistance under section 24 of the 2018 Act in accordance with these Regulations, and cognate expressions are to be construed accordingly,
+“care home” means an establishment which provides a care home service as defined in paragraph 2 of schedule 12 of the Public Services Reform (Scotland) Act 2010 and includes a residential educational establishment,
+“Child Disability Payment” means disability assistance for children and young people given in accordance with the Disability Assistance for Children and Young People (Scotland) Regulations 2021,
+“daily living component” means the daily living component of Adult Disability Payment within the meaning of regulation 5,
+“descriptor” means a descriptor in column 2 of the tables in Parts 2 and 3 of schedule 1,
+“determination” and “determination of entitlement” have the meaning of “determination of entitlement” in section 25 of the 2018 Act,
+“Disability Living Allowance” means a disability living allowance under—
+section 71 of the Social Security Contributions and Benefits Act 1992, or
+section 71 of the Social Security Contributions and Benefits (Northern Ireland) Act 1992,
+...
+“immigration rules” means the rules laid before the United Kingdom Parliament under section 3(2) of the Immigration Act 1971,
+“legal detention” means detention in legal custody within the meaning of section 295 of the Criminal Procedure (Scotland) Act 1995,
+...
+“mobility component” means the mobility component of Adult Disability Payment within the meaning of regulation 6,
+“needs” where used in relation to an aid or appliance, or supervision, prompting or assistance from another person, means that it is reasonably required, though it may not have been available or provided,
+“Personal Independence Payment”—
+means personal independence payment under—
+Part 4 of the Welfare Reform Act 2012, or
+article 82 of the Welfare Reform (Northern Ireland) Order 2015, and
+includes a concessionary payment made in lieu of personal independence payment under arrangements by the Secretary of State with the consent of the Treasury,
+“previous award” means an award of either or both components of Adult Disability Payment to which an individual has ceased to be entitled,
+“qualifying services” means accommodation, board and personal care,
+“relevant date” means the date referred to in regulation 13 or, where applicable, regulation 14 or 23,
+“relevant EU Regulation” means—
+one of the following Regulations—
+Council Regulation (EC) No 1408/71 of 14 June 1971 on the application of social security schemes to employed persons, to self-employed persons and to members of their families moving within the Community,
+Regulation (EC) No 883/2004 of the European Parliament and of the Council of 29April 2004 on the coordination of social security systems, or
+in relation to an individual to whom the agreement constituted by the exchange of letters set out in the schedule of the Family Allowances, National Insurance and Industrial Injuries (Gibraltar) Order 1974 applies, a Regulation mentioned in paragraph (a) of this definition as it forms part of domestic law by virtue of section 3 of the European Union (Withdrawal) Act 2018,
+“residential educational establishment” means a care home which provides education or training except for one where the costs of any qualifying services are borne wholly or partly out of public or local funds by virtue of—
+section 485 of the Education Act 1996 or section 14 of the Education Act 2002 (which relate to grants in aid of educational services),
+sections 49 or 73 of the Education (Scotland) Act 1980 (which relate respectively to the power of education authorities to assist persons to take advantage of educational facilities and the powers of the Secretary of State to make grants to education authorities and others),
+section 65 of the Further and Higher Education Act 1992, sections 39 or 40 of the Higher Education and Research Act 2017 or sections 4 or 11 of the Further and Higher Education (Scotland) Act 2005 (which relate respectively to the funding of further education and the administration of funds), or
+section 22 of the Teaching and Higher Education Act 1998 (new arrangements for giving financial support to students),
+“short-term assistance” means short-term assistance given in accordance with Part 1 of schedule 2 of these Regulations, and
+“week” means a period of 7 days.
+PART 2
+Disability Assistance for Working Age People
+Overview
+3)
+(1)
+An individual is entitled to Adult Disability Payment in accordance with these Regulations if the individual meets the eligibility rules in—
+(a)
+regulation 4 (entitlement to other benefits),
+(b)
+regulations 15 to 21 (residence and presence conditions),
+(c)
+regulation 22 (age criteria), and
+(d)
+one or more of the following—
+(i)
+regulation 5 (daily living component),
+(ii)
+regulation 6 (mobility component),
+(iii)
+regulation 26 (entitlement under special rules for terminal illness).
+(2)
+Adult Disability Payment is to consist of a daily living component and a mobility component.
+(3)
+There are 2 weekly rates of the daily living component and 2 weekly rates of the mobility component and those rates are specified in regulation 34 (amount and form of Adult Disability Payment).
+Entitlement to other benefits
+4)
+An individual is not entitled to Adult Disability Payment while they are entitled to—
+(a)
+armed forces independence payment,
+(b)
+Attendance Allowance,
+(c)
+Child Disability Payment,
+d)
+Disability Living Allowance, or
+(e)
+Personal Independence Payment.
+PART 3
+Eligibility: Daily Living Component and Mobility Component
+Daily Living Component
+5)
+(1)
+An individual may be awarded the daily living component at either the standard rate or the enhanced rate.
+(2)
+An individual is entitled to the daily living component at the standard rate if—
+(a)
+the individual’s ability to carry out daily living activities is limited by the individual’s physical or mental condition or conditions, and
+(b)
+the individual meets the required period condition in accordance with regulation 11.
+(3)
+An individual is entitled to the daily living component at the enhanced rate if—
+(a)
+the individual’s ability to carry out daily living activities is severely limited by the individual’s physical or mental condition or conditions, and
+(b)
+the individual meets the required period condition in accordance with regulation 11.
+(4)
+For the purpose of these Regulations—
+(a)
+“daily living activities” are the activities set out in column 1 of the table in Part 2 of schedule 1, and “a daily living activity” is to be construed accordingly,
+(b)
+“the standard rate” in relation to the daily living component means the weekly rate of the daily living component set in regulation 34(1)(a),
+(c)
+“the enhanced rate” in relation to the daily living component means the weekly rate of the daily living component set in regulation 34(1)(b),
+(5)
+Whether a person has limited or severely limited ability to carry out daily living activities is to be determined in accordance with regulation 8 (scoring for daily living activities).
+Mobility Component
+6)
+(1)
+An individual may be awarded the mobility component at either the standard rate or the enhanced rate.
+(2)
+An individual is entitled to the mobility component at the standard rate if—
+(a)
+the individual’s ability to carry out mobility activities is limited by the individual’s physical or mental condition or conditions, and
+(b)
+the individual meets the required period condition in accordance with regulation 12.
+(3)
+A individual is entitled to the mobility component at the enhanced rate if—
+(a)
+the individual’s ability to carry out mobility activities is severely limited by the individual’s physical or mental condition or conditions, and
+(b)
+the individual meets the required period condition in accordance with regulation 12.
+(4)
+For the purpose of these Regulations—
+(a)
+“mobility activities” are the activities set out in column 1 of the table in Part 3 of schedule 1, and “a mobility activity” is to be construed accordingly,
+(b)
+“the standard rate” in relation to the mobility component means the weekly rate of the mobility component set in regulation 34(2)(a),
+(c)
+“the enhanced rate” in relation to the mobility component means the weekly rate of the mobility component set in regulation 34(2)(b),
+(5)
+Whether a person has limited or severely limited ability to carry out mobility activities is to be determined in accordance with regulation 9 (scoring for mobility activities).
+Determination of ability to carry out activities
+7)
+(1)
+An individual’s ability to carry out a daily living activity or mobility activity is to be determined—
+(a)
+on the basis of the individual’s ability whilst wearing or using any aid or appliance which the individual normally wears or uses, or
+(b)
+as if the individual were wearing or using any aid or appliance which the individual could reasonably be expected to wear or use.
+(2)
+An individual’s ability to carry out an activity is to be determined—
+(a)
+by reference to the descriptors for the activity set out in column 2 of the table in Part 2 of schedule 1 or, as the case may be, column 2 of the table in Part 3 of schedule 1, and
+(b)
+on the basis of which descriptor applies for the individual to be able to carry out the activity—
+(i)
+safely,
+(ii)
+to an acceptable standard,
+(iii)
+repeatedly, and
+(iv)
+within a reasonable time period.
+(3)
+In this regulation—
+(a)
+“safely” means in a manner unlikely to cause harm to the individual or to another person, either during or after completion of the activity, with consideration given to—
+(i)
+the likelihood of harm, and
+(ii)
+the severity of the consequences of that harm,
+(b)
+“to an acceptable standard” means to a reasonable standard for the activity, taking account of the impact on the individual of carrying out the activity to that standard,
+(c)
+“repeatedly” means as often as the activity is reasonably required to be completed, and
+(d)
+“reasonable time period” means no more than twice as long as the maximum period that an individual without a physical or mental condition or conditions which limits that individual’s ability to carry out the activity in question would normally take to complete that activity.
+Scoring for daily living activities
+8)
+(1)
+The score an individual obtains in relation to daily living activities is determined by adding together the number of points (if any) awarded for each activity listed in column 1 of the table in Part 2 of schedule 1.
+(2)
+For the purpose of paragraph (1), the number of points awarded to an individual for each activity listed in column 1 of the table is the number shown in column 3 of the table against whichever of the descriptors set out in column 2 of the table for the activity applies to the individual by virtue of regulation 10.
+(3)
+For the purposes of regulation 5, an individual has—
+(a)
+limited ability to carry out daily living activities where the individual obtains a score of at least 8 points and no more than 11 points in relation to daily living activities,
+(b)
+severely limited ability to carry out daily living activities where the individual obtains a score of at least 12 points in relation to daily living activities.
+Scoring for mobility activities
+9)
+(1)
+The score an individual obtains in relation to mobility activities is determined by adding together the number of points (if any) awarded for each activity listed in column 1 of the table in Part 3 of schedule 1.
+(2)
+For the purpose of paragraph (1), the number of points awarded to an individual for each activity listed in column 1 of the table is the number shown in column 3 of the table against whichever of the descriptors set out in column 2 of the table for the activity applies to the individual by virtue of regulation 10.
+(3)
+For the purposes of regulation 6, an individual has—
+(a)
+limited ability to carry out mobility activities where the individual obtains a score of at least 8 points and no more than 11 points in relation to mobility activities,
+(b)
+severely limited ability to carry out mobility activities where the individual obtains a score of at least 12 points in relation to mobility activities.
+Scoring: further provision
+10)
+(1)
+The descriptor which applies to an individual in relation to each activity in the tables referred to in regulations 8(2) and 9(2) is—
+(a)
+where one descriptor is satisfied on over 50% of the days of the required period, that descriptor,
+(b)
+where two or more descriptors are each satisfied on over 50% of the days of the required period, the descriptor which scores the higher or highest number of points, and
+(c)
+where no descriptor is satisfied on over 50% of the days of the required period but two or more descriptors (other than a descriptor which scores 0 points) are satisfied for periods which, when added together, amount to over 50% of the days of the required period—
+(i)
+the descriptor which is satisfied for the greater or greatest proportion of days of the required period, or
+(ii)
+where both or all descriptors are satisfied for the same proportion, the descriptor which scores the higher or highest number of points.
+(2)
+For the purposes of paragraph (1), a descriptor is satisfied on a day in the required period if the descriptor has been satisfied for any part of the day which is not minimal or fleeting.
+(3)
+In these Regulations, “required period” means—
+(a)
+where an individual’s entitlement to Adult Disability Payment falls to be determined, the period of 13 weeks ending with the relevant date together with—
+(i)
+in relation to an application after an interval (see regulations 14 and 23), the period of 39 weeks beginning with the date on which that application is made,
+(ii)
+in relation to any other application, the period of 39 weeks beginning with the day after the relevant date.
+(b)
+where Adult Disability Payment has been awarded to an individual—
+(i)
+during the period of 13 weeks following a determination of entitlement in the circumstances where regulation 14 or 23 applies, the period of 13 weeks ending with the relevant date together with, for each day of the award, the period of 39 weeks beginning with the day after each day of the award,
+(ii)
+in any other case, for each day of the award, the period of 13 weeks ending with that day of the award together with the period of 39 weeks beginning with the day after that date.
+PART 4
+Required Period Condition
+Required Period Condition: daily living component
+11)
+An individual meets the required period condition for the purposes of regulation 5 where, if the individual’s ability to carry out the daily living activities were determined every day in the required period, it is likely that the Scottish Ministers would determine on all of those days that the individual had limited or, as the case may be, severely limited ability to carry out the daily living activities.
+Required Period Condition: mobility component
+12)
+An individual meets the required period condition for the purposes of regulation 6 where, if the individual’s ability to carry out the mobility activities were determined every day in the required period, it is likely that the Scottish Ministers would determine on all of those days that the individual had limited or, as the case may be, severely limited ability to carry out the mobility activities.
+The relevant date
+13)
+Except where regulation 14 or 23 applies, in these Regulations, the “relevant date” is—
+(a)
+where the individual has made an application for Adult Disability Payment which has not been determined—
+(i)
+the date of that application, or
+(ii)
+if later, the earliest date in relation to which, if the individual’s ability to carry out daily living activities or, as the case may be, mobility activities, had been determined on every day in the previous 13 weeks, it is likely that the Scottish Ministers would have determined on all of those days that the individual has limited ability or, as the case may be, severely limited ability to carry out those activities, and
+(b)
+where the individual has an award of either or both components, each day of that award.
+The relevant date: Adult Disability Payment after an interval
+14)
+(1)
+This regulation does not apply where regulation 23 (Adult Disability Payment after an interval and after reaching the relevant age) applies.
+(2)
+Paragraphs (3) and (4) apply where—
+(a)
+an individual makes an application for Adult Disability Payment (“the application”),
+(b)
+that individual had a previous award of—
+(i)
+Adult Disability Payment,
+(ii)
+Child Disability Payment,
+(iii)
+Disability Living Allowance, or
+(iv)
+Personal Independence Payment,
+which ended not more than two years before the date on which the application is made,
+(c)
+the previous award referred to in sub-paragraph (b) consisted of the same component as the one to which the individual is entitled (or would be entitled if the individual met the required period condition) under the application, and
+(d)
+the Scottish Ministers determine that the entitlement under the application results from—
+(i)
+substantially the same physical or mental condition or conditions for which the previous award was made, or
+(ii)
+a new physical or mental condition or conditions which developed as a result of a condition for which the previous award was made.
+(3)
+In relation to determination of entitlement under the application, the relevant date for the purpose of regulation 10(3) is the date on which the previous award ended.
+(4)
+Where an individual is awarded either or both components under the application, in relation to continued entitlement to that component or, as the case may be, those components, the relevant date for the purpose of regulation 10(3) is—
+(a)
+during the period of 13 weeks following the date of the application, the date on which the previous award ended,
+(b)
+in any other case, each day of the award.
+(5)
+For the purposes of this regulation—
+(a)
+an award of any of the following is to be treated as though it were an award of the daily living component of Adult Disability Payment—
+(i)
+the care component of Child Disability Payment,
+(ii)
+the care component of Disability Living Allowance, or
+(iii)
+the daily living component of Personal Independence Payment,
+(b)
+an award of any of the following is to be treated as though it were an award of the mobility component of Adult Disability Payment—
+(i)
+the mobility component of Child Disability Payment,
+(ii)
+the mobility component of Disability Living Allowance, or
+(iii)
+the mobility component of Personal Independence Payment.
+PART 5
+Residence and Presence Conditions
+Residence and presence conditions
+15)
+(1)
+An individual satisfies the residence and presence conditions where on any day that individual—
+(a)
+is ordinarily resident in Scotland,
+(b)
+is habitually resident in the common travel area,
+(c)
+is not a person subject to immigration control within the meaning of section 115(9) of the Immigration and Asylum Act 1999,
+(d)
+is present in the common travel area, and
+(e)
+has been present in the common travel area for a period of, or for periods amounting in the aggregate to, not less than 26 weeks out of the 52 weeks immediately preceding that day.
+(2)
+In this Part, “common travel area” has the meaning given in section 1(3) of the Immigration Act 1971.
+(3)
+The residence condition set out in paragraph (1)(a) does not apply in relation to the daily living component where on any day the individual—
+(a)
+is habitually resident in Ireland,
+(b)
+has a genuine and sufficient link to Scotland, and
+(c)
+is an individual—
+(i)
+to whom the Convention on Social Security between the Government of the United Kingdom of Great Britain and Northern Ireland and the Government of Ireland signed at Dublin on 1 February 2019, as modified from time to time in accordance with any provision of it, applies, and
+(ii)
+in respect of whom the United Kingdom is, as a result, competent for payment of long term care benefits.
+(4)
+The reference in paragraph (3)(b) to an individual’s link to Scotland being sufficient is to it being sufficiently close that if the individual were not entitled to Adult Disability Payment, paragraph (3) would be incompatible with the Convention on Social Security between the Government of the United Kingdom of Great Britain and Northern Ireland and the Government of Ireland signed at Dublin on 1 February 2019.
+(5)
+Paragraph (1)(c) does not apply to a person subject to immigration control within the meaning of section 115(9) of the Immigration and Asylum Act 1999 where the person—
+(a)
+is lawfully working in United Kingdom and is a national of a state with which the United Kingdom has concluded an agreement which replaces in whole or in part an agreement under Article 217 of the Treaty on the Functioning of the European Union which has ceased to apply to, and in, the United Kingdom, providing, in the field of social security, for the equal treatment of workers who are nationals of the signatory state and their families,
+(b)
+is a member of the family of, and living with, a person specified in sub-paragraph (a), or
+(c)
+has been given leave to enter, or remain in, the United Kingdom by the Secretary of State upon an undertaking by another person or persons pursuant to the immigration rules, to be responsible for their maintenance and accommodation.
+(6)
+The past presence condition in paragraph (1)(e) does not apply where an individual has a terminal illness within the meaning of regulation 26.
+(7)
+The residence and presence conditions set out in paragraphs (1)(b) and (1)(e) do not apply where an individual is a person who—
+(a)
+has leave to enter or remain in the United Kingdom granted under the immigration rules by virtue of—
+(i)
+the Afghan Relocations and Assistance Policy, or
+(ii)
+the previous scheme for locally-employed staff in Afghanistan (sometimes referred to as the ex-gratia scheme),
+(b)
+has been granted discretionary leave outside the immigration rules as a dependant of a person referred to in sub-paragraph (a), ...
+(c)
+has leave granted under the Afghan Citizens Resettlement Scheme, ...
+d)
+has leave to enter or remain in the United Kingdom granted under or outside the immigration rules, has a right of abode in the United Kingdom within the meaning given in section 2 of the Immigration Act 1971 or does not require leave to enter or remain in the United Kingdom in accordance with section 3ZA of that Act, where the individual—
+i)
+was residing in Ukraine immediately before 1 January 2022, and
+ii)
+left Ukraine in connection with the Russian invasion which took place on 24February 2022 , ...
+e)
+has leave to enter or remain in the United Kingdom granted under or outside the immigration rules, has a right of abode in the United Kingdom within the meaning given in section 2 of the Immigration Act 1971 or does not require leave to enter or remain in the United Kingdom in accordance with section 3ZA of that Act, where the individual—
+i)
+was residing in Sudan before 15 April 2023, and
+ii)
+left Sudan in connection with the violence which rapidly escalated on 15 April 2023 in Khartoum and across Sudan, or
+f)
+has leave to enter or remain in the United Kingdom granted under or outside the immigration rules, has a right of abode in the United Kingdom within the meaning given in section 2 of the Immigration Act 1971 or does not require leave to enter or remain in the United Kingdom in accordance with section 3ZA of that Act, where the individual—
+i)
+was residing in Israel, the West Bank, the Gaza Strip, East Jerusalem, the Golan Heights or Lebanon immediately before 7 October 2023, and
+ii)
+left Israel, the West Bank, the Gaza Strip, East Jerusalem, the Golan Heights or Lebanon in connection with the Hamas terrorist attack in Israel on 7 October 2023 or the violence which rapidly escalated in the region following the attack
+(8)
+For the purposes of paragraph (7), “the Afghan Citizens Resettlement Scheme” means the scheme announced by the United Kingdom Government on 18 August 2021.
+Temporary absence from the common travel area
+16)
+(1)
+Where an individual is temporarily absent from the common travel area, the individual is to be treated as present in the common travel area for—
+(a)
+the first 13 weeks of that absence for any reason, or
+(b)
+the first 26 weeks of that absence where—
+(i)
+after the first 13 weeks, the absence is in connection with arrangements made for the medical treatment of the individual for a disease or bodily or mental disablement which commenced before leaving the common travel area, and
+(ii)
+the arrangements relate to medical treatment—
+(aa)
+outside the common travel area,
+(bb)
+during the period when the individual is temporarily absent from the common travel area, and
+(cc)
+by, or under the supervision of, a person appropriately qualified to carry out that treatment.
+(2)
+For the purposes of paragraph (1)—
+(a)
+an individual is “temporarily absent” if, at the beginning of the period of absence, that absence is unlikely to exceed 52 weeks, and
+(b)
+“medical treatment” means medical, surgical, psychological or rehabilitative treatment (including any course or diet regimen).
+Serving members of Her Majesty’s forces, civil servants and their family members
+17)
+(1)
+A relevant individual is treated as meeting the residence and presence conditions set out in regulations 15(1)(a), (b) and (d) where on any day that individual is outside the common travel area—
+(a)
+by reason of their capacity mentioned in paragraph (3)(a) provided that the individual satisfied the residence and presence conditions set out in regulation 15(1)(a), (b) and (d) immediately prior to the start of their employment mentioned in paragraph (3)(a), or
+(b)
+by reason of being a person mentioned in paragraph (3)(b) living with an individual to whom paragraph (3)(a) applies.
+(2)
+The past presence condition set out in regulation 15(1)(e) does not apply to a relevant individual.
+(3)
+A “relevant individual” in paragraph (1) and (2) means an individual who is—
+(a)
+outside of the common travel area in their capacity as a—
+(i)
+serving member of Her Majesty’s forces, or
+(ii)
+civil servant, or
+(b)
+living with a person mentioned in sub-paragraph (a) and—
+(i)
+is the child, step-child or child in care of that person,
+(ii)
+is the parent, step-parent or parent-in-law of that person, or
+(iii)
+is married to or in a civil partnership with that person, or is living together with that person as if they were married or in a civil partnership.
+(4)
+In this regulation—
+“child in care” means—
+under the law of Scotland, a child in respect of whom a relevant individual listed in paragraph (3)(a)—
+is a foster carer within the meaning of regulation 2 of the Looked After Children (Scotland) Regulations 2009,
+is a kinship carer within the meaning of regulation 2 of the Looked After Children (Scotland) Regulations 2009,
+has a kinship care order within the meaning of section 72 of the Children and Young People (Scotland) Act 2014, or
+under the law of England and Wales and Northern Ireland, a child in respect of whom a person listed in paragraph (3)(a) has a relationship equivalent to those listed under the law of Scotland,
+...
+“civil servant” has the meaning given by section 1(4) of the Constitutional Reform and Governance Act 2010,
+...
+“serving member of Her Majesty’s forces” means a member of a regular force or a reserve force (“M”) as defined, in each case, by section 374 (definitions applying for purposes of the whole Act) of the Armed Forces Act 2006, unless—
+M is under the age of 16,
+M is committing an offence under section 8 of the Armed Forces Act 2006 (desertion),
+the force concerned is one of Her Majesty’s naval forces which M locally entered at an overseas base without—
+previously being an insured person under the National Insurance Act 1965, or
+paying or having previously paid one or more of the following classes of contributions under the Social Security Act 1975 or the Social Security Contributions and Benefits Act 1992—
+primary Class 1,
+Class 2, or
+Class 3, or
+the force concerned is one of Her Majesty’s military forces or Her Majesty’s air forces which M entered, or was recruited for, outside the United Kingdom and—
+where that force is one of Her Majesty’s military forces, the depot for M’s unit is outside the United Kingdom, or
+where that force is one of Her Majesty’s air forces, M is liable under the terms of M’s engagement to serve only in a specified area outside the United Kingdom.
+Aircraft workers, mariners and continental shelf operations
+18)
+(1)
+An individual is to be treated as meeting the presence conditions set out in regulation 15(1)(d) and (e) for any period where that individual is—
+(a)
+outside the common travel area in their capacity as an aircraft worker or a mariner, or
+(b)
+in employment prescribed for the purposes of section 120 (employment at sea (continental shelf operations)) of the Social Security Contributions and Benefits Act 1992 in connection with continental shelf operations.
+(2)
+In this regulation—
+“aircraft worker” means a person who is, or has been, employed under a contract of service either as a pilot, commander, navigator or other member of the crew of any aircraft, or in any other capacity on board any aircraft where—
+the employment in that other capacity is for the purposes of the aircraft or its crew or of any passengers or cargo or mail carried on that aircraft, and
+the contract is entered into in the United Kingdom with a view to its performance (in whole or in part) while the aircraft is in flight,
+but does not include a person so far as that employment is as a serving member of Her Majesty’s forces, and
+“mariner” means a person who is, or has been, in employment under a contract of service either as a master or member of the crew of any ship or vessel, or in any other capacity on board any ship or vessel where—
+the employment in that other capacity is for the purposes of that ship or vessel or its crew or any passengers or cargo or mail carried by the ship or vessel, and
+the contract is entered into in the United Kingdom with a view to its performance (in whole or in part) while the ship or vessel is on voyage,
+but does not include a person in so far as that employment is as a serving member of Her Majesty’s forces.
+Persons residing in the United Kingdom to whom a relevant EU regulation applies
+19)
+The past presence condition set out in regulation 15(1)(e) does not apply where on any day the individual is—
+(a)
+ordinarily resident in Scotland,
+(b)
+habitually resident in the United Kingdom,
+(c)
+an individual—
+(i)
+to whom the rules set out in a relevant EU regulation apply by virtue of—
+(aa)
+Title III of Part 2 of the EU withdrawal agreement,
+(bb)
+Part 3 or Article 23(4) of the Swiss citizens’ rights agreement (as defined in section 39(1) of the European Union (Withdrawal Agreement) Act 2020 (“the 2020 Act”),
+(cc)
+Title III of the EEA EFTA separation agreement (as defined in section 39(1) of the 2020 Act), or
+(dd)
+the agreement constituted by the exchange of letters set out in the schedule of the Family Allowances, National Insurance and Industrial Injuries (Gibraltar) Order 1974, and
+(ii)
+in respect of whom the United Kingdom is, as a result, competent for payment of sickness benefits in cash.
+Persons residing outside the United Kingdom to whom a relevant EU regulation applies
+20)
+(1)
+The residence and presence conditions set out in regulation 15(1) do not apply in relation to the daily living component where on any day the individual satisfies the conditions in paragraph (2).
+(2)
+The conditions referred to in paragraph (1) are that the individual must—
+(a)
+be an individual—
+(i)
+to whom the rules set out in a relevant EU regulation apply by virtue of—
+(aa)
+Title III of Part 2 of the EU withdrawal agreement,
+(bb)
+Part 3 or Article 23(4) of the Swiss citizens’ rights agreement (as defined in section 39(1) of the European Union (Withdrawal Agreement) Act 2020 (“the 2020 Act”)),
+(cc)
+Title III of the EEA EFTA separation agreement (as defined in section 39(1) of the 2020 Act), or
+(dd)
+the agreement constituted by the exchange of letters set out in the schedule of the Family Allowances, National Insurance and Industrial Injuries (Gibraltar) Order 1974, and
+(ii)
+in respect of whom the United Kingdom is, as a result, competent for payment of sickness benefits in cash,
+(b)
+be habitually resident in—
+(i)
+Switzerland,
+(ii)
+an EEA state, or
+(iii)
+Gibraltar, and
+(c)
+have a genuine and sufficient link to Scotland.
+(3)
+The reference in paragraph (2)(c) to an individual’s link to Scotland being sufficient is to it being sufficiently close that if the individual were not entitled to Adult Disability Payment, paragraph (2) would be incompatible with the applicable agreement mentioned in sub-paragraph (a)(i) of that paragraph.
+(4)
+In this regulation, “EEA State” means—
+(a)
+any member state of the European Union, or
+(b)
+any other state that is party to the agreement on the European Economic Area signed at Oporto on 2 May 1992, together with the Protocol adjusting that Agreement signed at Brussels on 17 March 1993, as modified or supplemented from time to time.
+No entitlement to daily living component where UK is not competent state
+20A)
+An individual to whom a relevant EU Regulation applies is not entitled to the daily living component for a period unless during that period the United Kingdom is competent for payment of sickness benefits in cash to the individual for the purposes of the relevant EU Regulation in question.
+Refugees
+21)
+The residence and presence conditions set out in regulations 15(1)(b) and (e) do not apply where an individual has—
+(a)
+been granted refugee status or humanitarian protection under the immigration rules, or
+(b)
+leave to enter or remain in the United Kingdom as the dependant of a person granted refugee status or humanitarian protection under the immigration rules.
+PART 6
+Entitlement under rules relating to age
+Age Criteria
+22)
+(1)
+Adult Disability Payment may be paid in respect of an individual who—
+(a)
+is at least 16 years of age, and
+(b)
+has not reached the relevant age.
+(2)
+In this Part, “the relevant age” means—
+(a)
+pensionable age (within the meaning given by the rules in paragraph 1 of schedule 4 to the Pensions Act 1995), or
+(b)
+if higher, 65.
+(3)
+Where an individual was born on 29 February, their birthday is to be taken to fall on 28February in a year which is not a leap year.
+(4)
+Paragraph (1)(b) is subject to the exceptions provided in regulations 23 and 24.
+Exceptions: Adult Disability Payment after an interval and after reaching the relevant age
+23)
+(1)
+This regulation applies where—
+(a)
+an individual has reached the relevant age,
+(b)
+the individual makes an application for Adult Disability Payment and—
+(i)
+they had a previous award of Adult Disability Payment which ended not more than one year before the day the new application is made, or
+(ii)
+they had a previous award of Personal Independence Payment or Disability Living Allowance which ended not more than one year before the day the new application is made,
+(c)
+the previous award referred to in sub-paragraph (b) consisted of the same component as the one to which the individual is entitled (or would be entitled if they met the required period condition) under the new application, and
+(d)
+the Scottish Ministers determine that the entitlement under the new application results from—
+(i)
+substantially the same physical or mental condition or conditions for which the previous award was made, or
+(ii)
+a new physical or mental condition or conditions which developed as a result of a condition for which the previous award was made.
+(2)
+Where an application for Adult Disability Payment is made in terms of paragraph (1)—
+(a)
+regulation 22(1)(b) does not apply, and
+(b)
+paragraphs (5) and (6) apply to the determination of entitlement under the new application.
+(3)
+In relation to determination of entitlement under the new application, the relevant date for the purpose of regulation 10(3) is the date on which the previous award ended.
+(4)
+Where an individual is awarded either or both components under the new application, in relation to continued entitlement to that component or, as the case may be, those components, the relevant date for the purpose of regulation 10(3) is—
+(a)
+during the period of 13 weeks following the date of the new application, the date on which the previous award ended,
+(b)
+in any other case, each day of the award.
+(5)
+Where the Scottish Ministers determine that the individual has severely limited ability to carry out mobility activities—
+(a)
+the individual is entitled to the enhanced rate of the mobility component only if they were entitled to that rate of that component under the previous award, and
+(b)
+where the individual is not entitled to the enhanced rate of that component because of sub-paragraph (a), they are entitled to the standard rate of that component provided that they were entitled to that rate of that component under the previous award.
+(6)
+Where the Scottish Ministers determine that the individual has limited ability to carry out mobility activities, the individual is entitled to the standard rate of the mobility component only if they were entitled to that component, at either rate, under the previous award.
+(7)
+For the purposes of this regulation—
+(a)
+an award of either of the following is to be treated as though it were an award of the daily living component of Adult Disability Payment—
+(i)
+the care component of Disability Living Allowance, or
+(ii)
+the daily living component of Personal Independence Payment, and
+(b)
+an award of either of the following is to be treated as though it were an award of the mobility component of Adult Disability Payment—
+(i)
+the mobility component of Daily Living Allowance, or
+(ii)
+the mobility component of Personal Independence Payment.
+Persons who have reached the relevant age: other exceptions
+24)
+Regulation 22(1)(b) does not apply where the individual has reached the relevant age, including for the purposes of any determination of their entitlement to Adult Disability Payment made after they have reached the relevant age, if they—
+(a)
+were entitled to an award of either or both components of Adult Disability Payment on the day preceding the day on which they reached the relevant age,
+(b)
+made an application for Adult Disability Payment before reaching the relevant age and that application was not determined before they reached that age, but an award of either or both components would be made in respect of the individual but for regulation 22(1)(b), ...
+(c)
+are a transferring individual in terms of Part 3 of schedule 2 , or
+d)
+are a transferring individual in terms of the Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022.
+Determination of an award after the person has reached the relevant age
+25)
+(1)
+This regulation applies where—
+(a)
+the individual—
+(i)
+has reached the relevant age, and
+(ii)
+is entitled to an award (“the original award”) ... of Adult Disability Payment, pursuant to an exception in regulation 23 or 24, and
+(b)
+the Scottish Ministers are under a duty to make a subsequent determination of their entitlement by way of a determination without an application under regulation 48(a).
+(2)
+The restrictions in paragraph (3) apply in relation to a determination referred to in paragraph (1)(b) where—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+the determination is being made under regulation 48(a) in relation to—
+(i)
+a change of circumstances which occurred after the person reached the relevant age, or
+(ii)
+a material fact which the Scottish Ministers were not previously aware of, or medical evidence received from a healthcare professional or other person approved by the Scottish Ministers, where the Scottish Ministers become aware of the material fact or medical evidence after the individual reached the relevant age.
+(3)
+The restrictions referred to in paragraph (2) are—
+(a)
+where the original mobility component award is for the standard rate then, regardless of whether the award would otherwise have been for the enhanced rate, the Scottish Ministers—
+(i)
+may only make an award for the standard rate of that component, and
+(ii)
+may only make such an award where entitlement results from substantially the same condition or conditions in respect of which the mobility component in the original award was given,
+(b)
+where the original mobility component award is for the enhanced rate, the Scottish Ministers may only award that rate of that component where entitlement results from substantially the same condition or conditions in respect of which the mobility component in the original award was given.
+c)
+where the original award did not include an award of the mobility component, the Scottish Ministers may not award that component at either the standard or enhanced rate.
+(4)
+Where the original award does not include an award of the mobility component but the individual had—
+(a)
+a previous award of—
+(i)
+the mobility component of Adult Disability Payment,
+(ii)
+the mobility component of Personal Independence Payment, or
+(iii)
+the mobility component of Disability Living Allowance, and
+(b)
+the previous award of the component under sub-paragraph (a) ceased no more than 1 year prior to the date on which the determination referred to in paragraph (1)(b) takes or would take effect,
+for the purpose of this regulation, entitlement under that previous award is to be treated as if it were under the original award.
+(5)
+Paragraph (2)(b)(ii) does not include medical evidence in the form of a clinical judgement which was made in accordance with regulation 26(7) and (8) before the individual reached the relevant age.
+(6)
+In this regulation, “healthcare professional” means a—
+(a)
+registered medical practitioner,
+(b)
+registered nurse, or
+(c)
+healthcare professional who is registered by the Health and Care Professions Council.
+PART 7
+Entitlement under special rules for terminal illness
+Entitlement under special rules for terminal illness
+26)
+(1)
+An individual who has a terminal illness is to be treated as satisfying the conditions for the enhanced rate of both the daily living component and the mobility component of Adult Disability Payment.
+(2)
+Paragraph (1) applies regardless of the period of time for which the individual has had the terminal illness.
+3)
+An individual to whom this regulation applies is to be treated as though—
+a)
+they have obtained the maximum points for each activity listed in column 1 of the tables in Part 2 and Part 3 of schedule 1, and
+b)
+they have satisfied regulations 5(3) and 6(3).
+4)
+Subject to paragraphs (5) and (6), the individual’s entitlement to the rates referred to in paragraph (1) begins on the date on which—
+(a)
+the individual’s application for Adult Disability Payment was made, where the application included information about the individual’s terminal illness,
+(b)
+the Scottish Ministers became aware of the individual’s terminal illness (whether as a result of the individual notifying a change in circumstances or otherwise), where the individual was previously awarded, and has an ongoing entitlement to, Adult Disability Payment, on the basis of a determination that the individual was entitled to the daily living component or the mobility component or both in relation to a condition other than terminal illness, or
+(c)
+the clinical judgement was made in accordance with paragraphs (7) and (8) (“the judgement”),
+whichever is the earlier.
+5)
+Where the judgement mentioned in paragraph (4)(c) is dated not more than 26 weeks earlier than whichever date in paragraph (4)(a) or (b) applies (“the applicable date”), the Scottish Ministers have the power, when making their determination, to specify that an individual’s entitlement begins—
+(a)
+up to a maximum of 26 weeks prior to the applicable date, and
+(b)
+on or after the day these Regulations come into force.
+6)
+Where the judgement mentioned in paragraph (4)(c)—
+(a)
+is dated more than 26 weeks earlier than whichever date in paragraph (4)(a) or (b) applies (“the applicable date”), and
+(b)
+an appropriate healthcare professional confirms that the judgement is still accurate by making a judgement in accordance with paragraphs (7) and (8),
+an individual’s entitlement can only begin—
+(c)
+up to a maximum of 26 weeks prior to the applicable date, and
+(d)
+on or after the day these Regulations come into force.
+(7)
+For the purposes of these Regulations an individual is to be regarded as having a terminal illness for the purpose of determining entitlement to Adult Disability Payment if it is the clinical judgement of an appropriate healthcare professional that the individual has a progressive disease that can reasonably be expected to cause the individual’s death.
+(8)
+Subject to paragraph (9), an appropriate healthcare professional exercising the judgement described in paragraph (7) must have regard to the guidance prepared and made publically available by the Chief Medical Officer of the Scottish Administration in accordance with paragraph 1(3) of schedule 5 of the 2018 Act.
+(9)
+Where regulation 20 (persons residing outside the United Kingdom to whom a relevant EU regulation applies) applies to the individual, an appropriate healthcare professional mentioned in paragraph 10(b) need not have regard to the guidance mentioned in paragraph (8) where it would not be reasonable in the circumstances to insist on the judgement being formed with regard to that guidance.
+(10)
+In this regulation, “an appropriate healthcare professional” means—
+(a)
+a registered medical practitioner or a registered nurse who is—
+(i)
+involved in the diagnosis or care of the individual, and
+(ii)
+acting in their professional capacity, or
+(b)
+where regulation 20 applies to the individual, a person who—
+(i)
+has equivalent qualifications to a registered medical practitioner or a registered nurse in an EEA state, Gibraltar or Switzerland,
+(ii)
+is a member of the professional body equivalent to the General Medical Council or Nursing and Midwifery Council in that EEA state, Gibraltar or Switzerland, and
+(iii)
+meets the requirements of sub-paragraph (a)(i) and (ii).
+(11)
+Where an individual has previously received Adult Disability Payment or a benefit listed in paragraph 12(a) for a period and a determination is subsequently made that the individual is entitled to Adult Disability Payment at a higher rate for that period by virtue of this regulation, that individual will be entitled to the difference between the value of entitlement to Adult Disability Payment under the subsequent determination and the value of Adult Disability Payment or the benefit listed in paragraph 12(a) to which that individual was previously entitled for that period.
+(12)
+For the purpose of paragraph 11—
+(a)
+the benefits are—
+(i)
+armed forces independence payment,
+(ii)
+Attendance Allowance,
+(iii)
+Child Disability Payment,
+(iv)
+Disability Living Allowance, or
+(v)
+Personal Independence Payment, and
+(b)
+regulation 4 (entitlement to other benefits) is treated as omitted.
+PART 8
+Effect of time spent in care homes, hospital and legal detention
+Effect of admission to a care home on ongoing entitlement to daily living component
+27)
+(1)
+This regulation applies where an individual who has an ongoing entitlement to the daily living component of Adult Disability Payment becomes a resident of a care home.
+(2)
+Subject to paragraphs (4) and (5) and regulation 29, on the day after the day on which the individual has been resident in a care home for 28 days, and for so long as the individual continues to reside in such a home, the value of the daily living component of Adult Disability Payment that is to be given to the individual is to be £0 instead of the values set out in regulation 34 (amount and form of Adult Disability Payment).
+(3)
+The 28 days referred to in paragraph (2) may comprise two or more separate periods, provided that there is no more than 28 days between each period.
+(4)
+Paragraph (2) does not apply to a resident in a care home, where the full costs of any qualifying services are met—
+(a)
+entirely out of the resources of the individual for whom the qualifying services are provided,
+(b)
+partly out of the resources of the individual for whom the qualifying services are provided and partly out of the resources of another person (other than a local authority) or assistance from a charity, or
+(c)
+entirely out of the resources of another person (other than a local authority) or assistance from a charity.
+(5)
+For the purposes of this regulation, an individual is not resident in a care home during any period when the individual is being looked after by a local authority and—
+(a)
+has been placed temporarily in a private dwelling with a family, relative or some other suitable person while aged between 16 and 18 and receiving services under Part II of the Children (Scotland) Act 1995 by virtue of being a child in need within the meaning of section 93(4)(a)(ii) (impairment of health), or 93(4)(a)(iii) (disability) of that Act, or
+(b)
+is accommodated in a care home outside the United Kingdom, where the costs of any qualifying services are met wholly or partly by a local authority exercising its powers under section 25 of the Education (Additional Support for Learning) (Scotland) Act 2004 (attendance at establishments outwith the United Kingdom).
+(6)
+For the purposes of this regulation and regulation 32 (entitlement beginning while in alternative accommodation), reference to an individual being “looked after by a local authority” is to be construed, as the case may be, in accordance with—
+(a)
+section 17(6) of the Children (Scotland) Act 1995,
+(b)
+section 105(4) of the Children Act 1989, or
+(c)
+article 25 of the Children (Northern Ireland) Order 1995.
+Effect of admission to hospital on ongoing entitlement to Adult Disability Payment
+28)
+(1)
+This regulation applies where an individual who is aged 18 years or older and has an ongoing entitlement to either component of Adult Disability Payment—
+(a)
+is undergoing medical or other treatment as an in-patient at a hospital or similar institution, and
+(b)
+any of the costs of the treatment, accommodation and any related services provided for them are borne out of public funds.
+(2)
+Subject to regulation 29, on the day after the day on which the individual has been an in-patient in a hospital or similar institution for 28 days, and for so long as the individual continues to be an in-patient in such an institution, the value of each component of Adult Disability Payment that is to be given to the individual is £0 instead of the values set out in regulation 34 (amount and form of Adult Disability Payment).
+(3)
+The 28 days referred to in paragraph (2) may comprise two or more separate periods, provided that there is no more than 28 days between each period.
+(4)
+For the purposes of paragraph (1), the costs of treatment, accommodation or any related services are borne out of public funds if the individual is undergoing medical or other treatment as an in-patient in—
+(a)
+a hospital or similar institution under—
+(i)
+the National Health Service Act 2006,
+(ii)
+the National Health Service (Wales) Act 2006, or
+(iii)
+the National Health Service (Scotland) Act 1978, or
+(b)
+a hospital or similar institution maintained or administered by the Defence Council.
+(5)
+This regulation does not apply where an individual was under the age of 18 on the day on which they began their current period undergoing medical or other treatment as an in-patient at a hospital or similar institution.
+Exception: Hospices
+29)
+(1)
+Regulations 27(2) and 28(2) do not apply where the individual is residing in a hospice and has a terminal illness.
+(2)
+In this regulation, “hospice” means a hospital or other institution whose primary function is to provide palliative care for persons resident there who are suffering from a progressive disease in its final stages, other than—
+(a)
+a health service hospital (within the meaning of section 108(1) of the National Health Service (Scotland) Act 1978) in Scotland,
+(b)
+a health service hospital (within the meaning of section 275(1) of the National Health Service Act 2006) in England,
+(c)
+a hospital in Wales vested in—
+(i)
+an NHS trust,
+(ii)
+a Local Health Board, or
+(iii)
+the Welsh Ministers,
+for the purpose of functions under the National Health Service (Wales) Act 2006,
+(d)
+a hospital maintained or administered by the Defence Council, or
+(e)
+an institution similar to a hospital mentioned in any of the preceding sub-paragraphs.
+(3)
+In this regulation—
+“NHS trust” means a body established under section 18 of the National Health Service (Wales) Act 2006, and
+“Local Health Board” means a body established under section 11 of that Act.
+Effect of legal detention on ongoing entitlement to Adult Disability Payment
+30)
+(1)
+This regulation applies where an individual who has an ongoing entitlement to Adult Disability Payment begins a period of legal detention.
+(2)
+For the purposes of this regulation, an individual is to be treated as though they are not in legal detention on any day on which they are an in-patient in a hospital or in a hospice.
+(3)
+On the day after the day on which the individual has been in legal detention for 28 days, and for so long as the individual continues to be in legal detention, instead of the values set out in regulation 34 (amount and form of Adult Disability Payment)—
+(a)
+where the individual is aged 18 or over, the value of each component of Adult Disability Payment that is to be given to the individual is to be £0, or
+(b)
+where the individual is aged 16 or 17, the value of the daily living component of Adult Disability Payment that is to be given to the individual is to be £0.
+(4)
+The 28 days referred to in paragraph (3) may comprise two or more separate periods, provided there is no more than one year between each period.
+(5)
+Paragraph (3) of this regulation does not apply to an individual where—
+(a)
+the individual is undergoing legal detention outside the United Kingdom, and
+(b)
+in similar circumstances in Scotland, the individual would have been excepted from the application of that paragraph by virtue of the operation of any provision of this regulation.
+Calculation of periods of time spent in a care home, hospital or legal detention
+31)
+(1)
+Subject to paragraphs (3) to (6), a period during which an individual is—
+(a)
+resident in a care home for the purpose of regulation 27,
+(b)
+an in-patient in hospital or similar institution for the purpose of regulation 28,
+(c)
+in legal detention for the purpose of regulation 30, or
+(d)
+resident in a care home, an in-patient in a hospital or similar institution, or in legal detention for the purposes of regulation 32,
+is to be determined in accordance with this regulation.
+(2)
+Such a period is to be taken to—
+(a)
+begin on the day after the day on which the individual enters the place, and
+(b)
+end on the day before the day on which the individual leaves the place.
+(3)
+Where an individual takes a period of leave from a place mentioned in paragraph (1), the days on which the individual begins and returns from leave are not to be counted as days of residence in that place.
+(4)
+Days constituting a period of leave are not to be counted as days of residence in a place.
+(5)
+Where an individual enters a place (“the second place”) under paragraph (1) as a result of transfer from another place (“the first place”) under that paragraph—
+(a)
+the day of transfer is to be counted as a day of residence in the second place, and
+(b)
+for the purposes of calculating when the individual has been in the second place for 28 days for the purposes of regulations 27(2), 28(2) and 30(3)—
+(i)
+the days that they were resident in the first place are to be treated as days of residence in the second place,
+(ii)
+if they were resident in the first place for more than 28 days, the individual is to be treated as though they have been resident in the second place for 28 days on the day before the day of transfer, and
+(c)
+the period of residence in the first place is deemed to end on the day on which the period of residence in the second place ends.
+(6)
+For the purposes of this regulation, ‘days of residence’ means—
+(a)
+days resident in a care home in terms of regulation 27 or 32,
+(b)
+days as an in-patient in hospital or similar institution in terms of regulation 28 or 32, and
+(c)
+days in legal detention in terms of regulation 30 or 32.
+Entitlement beginning while in alternative accommodation
+32)
+(1)
+This regulation applies where an individual is resident in a care home, an in-patient in a hospital or similar institution, or in legal detention on the day on which their entitlement to Adult Disability Payment begins.
+(2)
+On and after that day, and for so long as the individual continues to reside in a place mentioned in paragraph (1), instead of the values set out in regulation 34 (amount and form of Adult Disability Payment), the individual is to be given the value of £0—
+(a)
+where the individual is resident in a care home, in respect of the daily living component of Adult Disability Payment,
+(b)
+where the individual is—
+(i)
+aged 18 or over,
+(ii)
+undergoing medical or other treatment as an in-patient in a hospital or similar institution, and
+(iii)
+any of the costs of the treatment, accommodation and any related services provided for them are borne out of public funds within the meaning of regulation 28(4),
+in respect of each component of Adult Disability Payment, or
+(c)
+where the individual is in legal detention and—
+(i)
+aged 18 or over, in respect of either component of Adult Disability Payment,
+(ii)
+aged 16 or 17, in respect of the daily living component of Adult Disability Payment.
+(3)
+Paragraphs (1) and (2) do not apply where the individual is a resident in a care home, and the full costs of any qualifying services are met—
+(a)
+entirely out of the resources of the individual for whom the qualifying services are provided,
+(b)
+partly out of the resources of the individual for whom the qualifying services are provided and partly out of the resources of another person (other than a local authority) or assistance from a charity, or
+(c)
+entirely out of the resources of another person (other than a local authority) or assistance from a charity.
+(4)
+For the purposes of this regulation, an individual is not resident in a care home during any period when the individual is being looked after by a local authority and—
+(a)
+has been placed temporarily in a private dwelling with a family, relative or some other suitable person while aged between 16 and 18 and receiving services under Part II of the Children (Scotland) Act 1995 by virtue of being a child in need within the meaning of section 93(4)(a)(ii) (impairment of health), or 93(4)(a)(iii) (disability) of that Act, or
+(b)
+is accommodated in a care home outside the United Kingdom, where the costs of any qualifying services are met wholly or partly by a local authority pursuant to their powers under section 25 of the Education (Additional Support for Learning) (Scotland) Act 2004 (attendance at establishments outwith the United Kingdom).
+PART 9
+Making of applications and payments and duration of eligibility
+Making Payments
+33)
+(1)
+Where Adult Disability Payment is payable in respect of an individual, the Scottish Ministers may, where they consider it appropriate, make the payment to another person to be used for the benefit of the individual.
+(2)
+Where the Scottish Ministers consider, for any reason, that it is no longer appropriate for a particular person who falls within paragraph (1) to continue to receive the payment, they may cease making payment to that person.
+Amount and form of Adult Disability Payment
+34)
+(1)
+The weekly rate of payment of the daily living component is, where the individual is entitled to—
+(a)
+the standard rate, £68.10, or
+(b)
+the enhanced rate, £101.75.
+(2)
+The weekly rate of the mobility component is, where the individual is entitled to—
+(a)
+the standard rate, £26.90, or
+(b)
+the enhanced rate, £71.00.
+(3)
+Where an individual is entitled to payment of the daily living component or the mobility component for a period shorter than one week, payment of that component is to be made at one-seventh of the relevant weekly rate, for each day of entitlement.
+(4)
+For any week where an individual is entitled to—
+(a)
+the daily living component of Adult Disability Payment, and
+(b)
+payment of an amount in respect of constant attendance under section 104 of the Social Security Contributions and Benefits Act 1992,
+the amount of the daily living component of Adult Disability Payment that is to be given to the individual is to be reduced by the amount paid under that section.
+(5)
+For the purpose of calculating the amount of the daily living component that is to be given to the individual, in accordance with paragraph (3), where the amount in respect of constant attendance is equal to or greater than the amount of the daily living component of Adult Disability Payment, the value of the daily living component of Adult Disability Payment that is to be given to the individual is to be £0.
+(6)
+For any week where an individual is entitled to—
+(a)
+the mobility component of Adult Disability Payment, and
+(b)
+payment of War Pensioners’ Mobility Supplement within the meaning of—
+(i)
+the Naval, Military and Air Forces etc. (Disablement and Death) Service Pensions Order 1983 (“1983 Order”),
+(ii)
+the Personal Injuries (Civilians) Scheme 1983,
+(iii)
+the 1983 Order by virtue of the War Pensions (Naval Auxiliary Personnel) Scheme 1964,
+(iv)
+the Pensions (Polish Forces) Scheme 1964,
+(v)
+the War Pensions (Mercantile Marine) Scheme 1964, or
+(vi)
+an Order of Her Majesty in relation to the Home Guard dated 21 December 1964 or 22 December 1964, or in relation to the Ulster Defence Regiment dated 4 January 1971,
+the amount of the mobility component of Adult Disability Payment that is to be given to the individual is to be £0.
+(7)
+Adult Disability Payment is only to be given in the form of money, except as provided for by regulation 44 (Form of payment – giving Adult Disability Payment by way of deduction).
+When an application is to be treated as made and beginning of entitlement to assistance
+35)
+(1)
+An application for Adult Disability Payment is to be treated as made—
+(a)
+on the day it is received by the Scottish Ministers, or
+(b)
+if applicable, on the day identified by the Scottish Ministers in accordance with paragraph (2).
+(2)
+If, before making a determination on the basis of an application, the Scottish Ministers consider that the individual in respect of whom the application is made—
+(a)
+would not satisfy a requirement in—
+(i)
+regulation 5 (daily living component),
+(ii)
+regulation 6 (mobility component),
+(iii)
+regulation 11 (required period condition: daily living component),
+(iv)
+regulation 12 (required period condition: mobility component),
+(v)
+Part 5 (residence and presence conditions), or
+(vi)
+regulation 22 (age criteria),
+if the application were treated as made on the day it was received, and
+(b)
+would likely be entitled to receive Adult Disability Payment if those requirements were satisfied within a 13-week period beginning on the day it was received,
+the Scottish Ministers may choose the date within that 13 week period on which the application is to be treated as made.
+(3)
+Where, on the basis of an application (other than where regulation 58(1) applies), a determination is made that an individual is entitled to Adult Disability Payment, the date on which entitlement begins is to be identified in accordance with paragraphs (4) to (6).
+(4)
+Where an application is made within 8 weeks of the day on which the full name and date of birth of an individual (“the required data”) is submitted by, or on behalf of, the individual to the Scottish Ministers for the purpose of an application for Adult Disability Payment, entitlement begins on whichever is the later of the day—
+(a)
+on which the required data was submitted, or
+(b)
+identified in accordance with paragraph (2).
+(5)
+Subject to paragraph (6), where an application is made after the 8 week period described in paragraph (4), entitlement begins on the day on which the application is treated as made in accordance with paragraph (1).
+(6)
+Where the Scottish Ministers are satisfied that there is a good reason why an application was made after the 8 week period described in paragraph (4), they may treat the application as having been made within that period.
+(7)
+For the purposes of section 38(3) of the 2018 Act, the period covered by an application for Adult Disability Payment—
+(a)
+under paragraph (1)(a)—
+(i)
+begins on the day on which the application is treated as having been made, and
+(ii)
+ends on the day on which the determination of entitlement is made, and
+(b)
+under paragraph (1)(b)—
+(i)
+is deemed to begin on the day before the determination of entitlement is made provided that the requirements are satisfied, and
+(ii)
+ends on the day on which the determination of entitlement is made.
+Time of Payment
+36)
+Where an award of Adult Disability Payment is made, the Scottish Ministers are to make—
+(a)
+the first payment of assistance on a date specified in the notice of determination, and
+(b)
+any subsequent payment—
+(i)
+4 weekly in arrears, or
+(ii)
+where regulation 26 (entitlement under special rules for terminal illness) applies, weekly in advance.
+Continuing Eligibility
+37)
+(1)
+Subject to paragraphs (3) and (4), a determination that an individual is entitled to Adult Disability Payment in respect of a period is to be made on the basis that the individual has an ongoing entitlement to Adult Disability Payment after the end of that period, except where paragraph (2) applies.
+(2)
+This paragraph applies where, after the end of the period mentioned in paragraph (1), the individual no longer satisfies the eligibility rules.
+(3)
+A determination of ongoing entitlement is made on the basis that—
+(a)
+the individual will continue to be entitled to Adult Disability Payment for a fixed or indefinite period as specified in the notice of determination, and
+(b)
+the decision that the individual is entitled to Adult Disability Payment for each subsequent 4-week period is to be taken in accordance with these Regulations, on the strength of the assumptions set out in paragraph (4).
+(4)
+The assumptions are that—
+(a)
+the individual continues to satisfy the eligibility criteria which were satisfied to be entitled to Adult Disability Payment under the determination mentioned in paragraph (1),
+(b)
+the information on which the determination mentioned in paragraph (1) was made still applies and is relevant in the individual’s case, and
+(c)
+there is no change in circumstances of the individual which would require to be notified under section 56 (duty to notify change of circumstances) of the 2018 Act.
+Circumstances in which assistance may be suspended
+38)
+(1)
+The Scottish Ministers may decide that an individual who has an ongoing entitlement to Adult Disability Payment in respect of a period by virtue of regulation 37 (continuing eligibility) is not to become entitled to be given some or all of either component or both components of that assistance at the time at which the individual otherwise would in accordance with that regulation, as read with regulation 36 (time of payment) (referred to in these Regulations as a decision to suspend the individual’s Adult Disability Payment).
+(2)
+Where such a decision is made in respect of an individual, payments of Adult Disability Payment to that individual are to be suspended until such a time as the Scottish Ministers decide that the individual is once again to become entitled to be given Adult Disability Payment.
+(3)
+The Scottish Ministers may decide to suspend an individual’s Adult Disability Payment only in the circumstances where—
+(a)
+section 54(1A) of the 2018 Act applies, or
+(b)
+the Scottish Ministers have made arrangements (whether under section 85A of the 2018 Act, section 85B of the 2018 Act or otherwise) for a person to receive the Adult Disability Payment on the individual’s behalf, and the Scottish Ministers consider that it is necessary to suspend the Adult Disability Payment—
+(i)
+in order to protect the individual from the risk of financial abuse, or
+(ii)
+because the person with whom the Scottish Ministers have made arrangements is unable to continue to receive the Adult Disability Payment.
+(4)
+In this regulation, “financial abuse” includes—
+(a)
+having money or other property stolen,
+(b)
+being defrauded,
+(c)
+being put under pressure in relation to money or other property,
+(d)
+having money or other property misused.
+Having regard to financial circumstances
+39)
+The Scottish Ministers must have regard to an individual’s financial circumstances prior to making a decision to suspend payment to the individual of some or all of either component or both components of Adult Disability Payment.
+Information to be given following suspension
+40)
+(1)
+Having made a decision to suspend an individual’s Adult Disability Payment, the Scottish Ministers must inform the individual of—
+(a)
+their decision to suspend the individual’s Adult Disability Payment,
+(b)
+the reasons for their decision,
+(c)
+any steps which might be taken by the individual in order for the Scottish Ministers to consider ending the suspension, and
+(d)
+the individual’s right under regulation 41 to require the Scottish Ministers to review their decision to suspend the individual’s Adult Disability Payment.
+(2)
+The Scottish Ministers must fulfil their duty under paragraph (1) in a way that leaves the individual with a record of the information which the individual can show to, or otherwise share with, others.
+Right to review suspension
+41)
+(1)
+An individual may require the Scottish Ministers to review their decision to suspend that individual’s Adult Disability Payment.
+(2)
+The Scottish Ministers must—
+(a)
+complete a review mentioned in paragraph (1) within 31 days beginning with the day when they received notice from the individual requiring them to review their decision,
+(b)
+inform the individual of the outcome of the review including reasons for their decision.
+(3)
+The Scottish Ministers must fulfil their duty under paragraph (2)(b) in a way that leaves the individual with a record of the information which the individual can show to, or otherwise share with, others.
+Ending a suspension
+42)
+The Scottish Ministers are to make a decision to end a suspension where—
+(a)
+the individual provides the information requested under section 54(1) of the 2018 Act and the Scottish Ministers consider that they do not require to make a determination without application,
+(b)
+regulation 38(3)(a) applies and the Scottish Ministers make a determination without application under regulation 47 (consideration of entitlement after specified period), 48 (determination following change of circumstances, etc.), 49 (determination following official error – underpayments), 50 (determination following error – overpayments) or 51 (determination to effect a deduction decision),
+(c)
+the Scottish Ministers make a determination under section 54(2) of the 2018 Act,
+(d)
+the circumstances mentioned in regulation 38(3)(b) no longer apply, or
+(e)
+the Scottish Ministers consider it appropriate in the circumstances, including having regard to the financial circumstances of the individual.
+Effect of suspension ending
+43)
+When—
+(a)
+the suspension of an individual’s Adult Disability Payment ends, and
+(b)
+under the latest determination of the individual’s entitlement to Adult Disability Payment relating to the period of the suspension the individual would have become entitled to be given Adult Disability Payment during that period,
+the individual is immediately to be given the Adult Disability Payment that the individual would have become entitled to be given under the determination during the period of suspension.
+Form of payment – giving Adult Disability Payment by way of deduction
+44)
+(1)
+Where an individual has a liability to the Scottish Ministers under section 63 of the 2018 Act (liability for assistance given in error), the individual’s payment of Adult Disability Payment may be given (in whole or in part) by way of deduction, at a reasonable level, from that liability either—
+(a)
+with the agreement of the individual, or
+(b)
+without the individual’s agreement, where the individual has unreasonably refused to agree to the assistance being given in that form.
+(2)
+For the purpose of paragraph (1), “reasonable level” means a level that is reasonable having regard to the financial circumstances of the individual.
+When an increase in level of entitlement takes effect
+45)
+(1)
+Where, as a result of a determination without an application, the amount of Adult Disability Payment payable in respect of an individual is increased or their entitlement to a component is awarded, the change takes effect—
+(a)
+in the case of an increase pursuant to a determination made under regulation 48(c), 48(d) or 48(e) (determination following change of circumstances etc.) on the day after the day on which Personal Independence Payment or Disability Living Allowance ceased to be paid in respect of the individual,
+(b)
+in the case of an award of entitlement to a component or an increase pursuant to a determination made in accordance with regulation 48(a) that affects their eligibility under regulation 5 (daily living component) or regulation 6 (mobility component), on the date when—
+(i)
+if as a result of the individual reporting the change—
+(aa)
+if the individual reports the change within one month of the change occurring, the individual first satisfies the requirements for a higher rate of the daily living or mobility component,
+(bb)
+if the individual reports the change within more than one month but not more than 13 months of the change occurring, the individual first satisfies the requirements for a higher rate of the daily living or mobility component, but only if the Scottish Ministers consider that the individual had good reason for not notifying the change within one month, or
+(cc)
+in any other case, the individual reports the change.
+(ii)
+if as a result of the Scottish Ministers becoming aware that a determination of an individual’s entitlement was made in ignorance of a material fact, on the date when the Scottish Ministers make the determination.
+(c)
+in the case of an earlier determination which was based on official error ... within the meaning of regulation 49 (determination following official error – underpayments) or on error within the meaning of regulation 50 (determination following error – overpayments), ... on the date when the earlier determination took effect, ...
+ca)
+in the case of a determination made in accordance with regulation 48(a), where the period that an individual has been—
+i)
+resident in a care home for the purpose of regulation 27,
+ii)
+an in-patient in hospital or similar institution for the purpose of regulation 28,
+iii)
+in legal detention for the purpose of regulation 30, or
+iv)
+resident in a care home, an in-patient in a hospital or similar institution, or in legal detention for the purposes of regulation 32,
+has come to an end, on the day on which the individual leaves the place, or
+(d)
+in any other case, on the date when the Scottish Ministers make the determination.
+(2)
+Where the Scottish Ministers consider that in all the circumstances it would be unjust not to do so, they may, when making their determination, set an earlier date for the purposes of paragraph (1)(b), (c) or (d).
+(3)
+This regulation does not apply to an individual to whom regulation 26 (entitlement under special rules for terminal illness) applies.
+(4)
+Where an individual has previously received Adult Disability Payment for a period and a determination without application has subsequently been made that the same individual is entitled to Adult Disability Payment at a higher rate for that period, that individual will be entitled to the difference between the value of entitlement to Adult Disability Payment under the subsequent determination and the value of Adult Disability Payment to which that individual was previously entitled for that period.
+When a decrease in level or cessation of entitlement takes effect
+46)
+(1)
+Where, as a result of determination without an application, the amount of Adult Disability Payment payable in respect of an individual is decreased or their entitlement to a component is ceased, the change takes effect—
+(a)
+in the case of a decrease pursuant to a determination made under regulation 48(c), 48(d) or 48(e) (determination following change of circumstances etc.) on the day after the day on which Personal Independence Payment or Disability Living Allowance ceased to be paid in respect of the individual,
+aa)
+in the case of a determination without application under regulation 48(b), on the date of the individual’s death,
+(b)
+in the case of a determination without application under regulation 47 or 48(a), on the date—
+(i)
+where the individual was required to notify a change under section 56 of the 2018 Act, if the individual—
+(aa)
+knowingly fails to notify a change, or
+(bb)
+fails to notify the change as soon as reasonably practicable after it occurred,
+the individual should have notified the Scottish Ministers of the change, or
+(ii)
+in any other case, the Scottish Ministers make the determination,
+(c)
+in the case of an earlier determination which was based on official error ... within the meaning of regulation 49 (determination following official error – underpayments) or on error within the meaning of regulation 50 (determination following error – overpayments), on the date when the earlier determination took effect,
+(d)
+in any other case, on the date when the Scottish Ministers make the determination.
+(2)
+Where the Scottish Ministers consider that in all the circumstances it would be unjust not to do so, they may, when making their determination, set a later date for the purposes of paragraph (1)(b), (c) or (d).
+PART 10
+Determination of entitlement to Adult Disability Payment without application
+Consideration of entitlement after specified period
+47)
+The Scottish Ministers must make a determination of an individual’s entitlement to Adult Disability Payment, without receiving an application, after the end of the period specified (if any) in—
+(a)
+the individual’s notice of determination under section 40 or notice of re-determination under section 44 (as the case may be), or
+(b)
+a determination made by the First-tier Tribunal for Scotland under section 49,
+of the 2018 Act.
+Determination following change of circumstances etc.
+48)
+The Scottish Ministers must make a determination of an individual’s entitlement to Adult Disability Payment, without receiving an application, where the individual has an ongoing entitlement to Adult Disability Payment and they become aware—
+(a)
+of a change of circumstances, whether or not notified by the individual in accordance with section 56 of the 2018 Act, or where the Scottish Ministers become aware that a determination of an individual’s entitlement was made in ignorance of a material fact, which would possibly result in an alteration to the component or rate of Adult Disability Payment payable to the individual or which is likely to mean that the individual is no longer entitled to Adult Disability Payment,
+(b)
+that the individual has died,
+(c)
+of an alteration of the component or rate of award of Personal Independence Payment which the individual was entitled to immediately before the date of transfer to Adult Disability Payment in accordance with Part 3 of schedule 2 (transitional provisions) as a result of a decision made pursuant to—
+(i)
+a revision under Part 2 of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013,
+(ii)
+a supersession under Part 3 of those Regulations,
+(iii)
+an appeal under section 12 of the Social Security Act 1998 (“the 1998 Act”),
+(iv)
+a re-consideration under section 13 of the 1998 Act, or
+(v)
+an appeal to the Upper Tribunal under section 14 of the 1998 Act,
+(vi)
+a revision under article 10 of the Social Security (Northern Ireland) Order 1998 (“the 1998 Order”),
+(vii)
+a supersession under article 11 of the 1998 Order,
+(viii)
+an appeal under article 13 of the 1998 Order, or
+(ix)
+an appeal to the Commissioner under article 15 of the 1998 Order,
+(d)
+of an alteration of the component or rate of award of Personal Independence Payment which the individual was entitled to immediately before moving to Scotland in circumstances in which regulation 52 (individuals in respect of whom Personal Independence Payment is paid in another part of the United Kingdom immediately before moving to Scotland) applies, as a result of a decision made pursuant to—
+(i)
+a revision under Part 2 of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013,
+(ii)
+a supersession under Part 3 of those Regulations,
+(iii)
+an appeal under section 12 of the Social Security Act 1998 (“the 1998 Act”),
+(iv)
+a re-consideration under section 13 of the 1998 Act,
+(v)
+an appeal to the Upper Tribunal under section 14 of the 1998 Act,
+(vi)
+a revision under article 10 of the Social Security (Northern Ireland) Order 1998 (“the 1998 Order”),
+(vii)
+a supersession under article 11 of the 1998 Order,
+(viii)
+an appeal under article 13 of the 1998 Order, or
+(ix)
+an appeal to the Commissioner under article 15 of the 1998 Order.
+e)
+of an alteration of the component or rate of award of Disability Living Allowance which the individual was entitled to immediately before the date of transfer to Adult Disability Payment in accordance with regulation 4 (determination without application of entitlement to Adult Disability Payment) of the Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022, as a result of a decision made pursuant to—
+i)
+revision under regulation 3 of the Social Security and Child Support (Decisions and Appeals) Regulations 1999 (“the 1999 Regulations”),
+ii)
+a supersession under regulation 6 of the 1999 Regulations,
+iii)
+an appeal under section 12 of the Social Security Act 1998 (“the 1998 Act”),
+iv)
+a re-consideration under section 13 of the 1998 Act ,
+v)
+an appeal to the Upper Tribunal under section 14 of the 1998 Act,
+vi)
+a revision under article 10 of the Social Security (Northern Ireland) Order 1998 (“the 1998 Order”),
+vii)
+a supersession under article 11 of the 1998 Order,
+viii)
+an appeal under article 13 of the 1998 Order, or
+ix)
+an appeal to the Commissioner under article 15 of the 1998 Order.
+Determination following official error – underpayments
+49)
+(1)
+The Scottish Ministers are to make a determination of an individual’s entitlement to Adult Disability Payment, without receiving an application, where—
+(a)
+they have previously made a determination of the individual’s entitlement to Adult Disability Payment (“the original determination”),
+(b)
+they establish that, due to an official error, the original determination was incorrect resulting in the individual—
+(i)
+not being given an award of Adult Disability Payment, or
+(ii)
+being given a lower award than that,
+to which the individual was entitled,
+(c)
+the Scottish Ministers are not considering a request for a re-determination of the individual’s entitlement to the Payment, and
+(d)
+the individual has not appealed to the First-tier Tribunal for Scotland against the Scottish Ministers’ determination of the individual’s entitlement to Adult Disability Payment.
+(2)
+In making a determination required by paragraph (1) the Scottish Ministers are to use—
+(a)
+the information—
+(i)
+provided in the application that led to the original determination,
+(ii)
+any other information they have obtained in connection with that application, and
+(b)
+any other information they have obtained in connection with the individual’s entitlement to Adult Disability Payment.
+(3)
+In this regulation, “official error” means an error made by someone acting on behalf of the Scottish Ministers or on behalf of a Minister of the Crown that was not materially contributed to by anyone else.
+Determination following error – overpayments
+50)
+(1)
+The Scottish Ministers are to make a determination of an individual’s entitlement to Adult Disability Payment, without receiving an application, where—
+(a)
+they have previously made a determination of the individual’s entitlement to Adult Disability Payment (“the original determination”),
+(b)
+they establish that, due to an error, the original determination was incorrect resulting in the individual being given—
+(i)
+an award of Adult Disability Payment to which the individual was not entitled, or
+(ii)
+a higher award than that to which the individual was entitled,
+(c)
+the Scottish Ministers are not considering a request for a re-determination of the individual’s entitlement to the Payment, and
+(d)
+the individual has not made an appeal to the First-tier Tribunal for Scotland or Upper Tribunal against the Scottish Ministers’ determination off the individual’s entitlement to Adult Disability Payment, that has not yet been determined.
+(2)
+In making a determination required by paragraph (1) the Scottish Ministers are to use—
+(a)
+the information—
+(i)
+provided in the application that led to the original determination, and
+(ii)
+any other information they have obtained in connection with that application,
+(b)
+any other information they have obtained in connection with the individual’s entitlement to Adult Disability Payment, and
+(c)
+any other information available to them that is relevant to their consideration of whether the individual is entitled to Adult Disability Payment.
+(3)
+In this regulation references to an “error” are to—
+(a)
+an error in the performance of a function conferred by these Regulations or the 2018 Act, including a determination being made—
+(i)
+wrongly, or
+(ii)
+correctly but on the basis of—
+(aa)
+incorrect information, or
+(bb)
+an assumption which proves to be wrong, or
+(b)
+a new determination having not been made after an assumption on the basis of which an earlier determination was made has proven to be wrong.
+Determination to effect a deduction decision
+51)
+(1)
+The Scottish Ministers are to make a determination of an individual’s entitlement to Adult Disability Payment, without receiving an application, where the circumstances in paragraphs (2) and (3) apply.
+(2)
+This paragraph applies where—
+(a)
+regulation 44 (form of payment – giving Adult Disability Payment by way of deduction) allows Adult Disability Payment to be given to the individual by way of deduction, or
+(b)
+Adult Disability Payment is being given to the individual by way of deduction, and the Scottish Ministers consider that may no longer be appropriate.
+(3)
+This paragraph applies where the Scottish Ministers have decided to—
+(a)
+vary the amount of Adult Disability Payment to be given by way of deduction (including introducing a deduction, where the full amount of Adult Disability Payment was previously given as money),
+(b)
+vary any period for which the individual’s Adult Disability Payment is to be given by way of deduction, that may have been specified in a previous determination of the individual’s entitlement, or
+(c)
+cease making deductions, and instead give the individual’s Adult Disability Payment in the form of money.
+(4)
+The Scottish Ministers are to make a determination, without receiving an application, where an individual who is receiving Adult Disability Payment by way of deduction under a previous determination of entitlement notifies the Scottish Ministers that the individual—
+(a)
+withdraws their agreement to their Adult Disability Payment being given by way of deduction,
+(b)
+wishes the Scottish Ministers to increase the amount of their Adult Disability Payment that is given by way of deduction,
+(c)
+wishes the Scottish Ministers to decrease the amount of their Adult Disability Payment that is given by way of deduction (including ceasing the deduction), or
+(d)
+wishes the Scottish Ministers to amend the length of any period referred to in paragraph (3)(b).
+PART 11
+Movement of individuals between Scotland and the rest of the United Kingdom
+Individuals in respect of whom Personal Independence Payment is paid in another part of the United Kingdom immediately before moving to Scotland
+52)
+(1)
+Where an individual—
+(a)
+becomes resident in Scotland,
+(b)
+was resident in another part of the United Kingdom, and
+(c)
+was entitled to Personal Independence Payment immediately before the date of the move,
+the Scottish Ministers are to make a determination without application of the individual’s entitlement to Adult Disability Payment.
+(2)
+Entitlement to Adult Disability Payment under paragraph (1) begins on the day after the day on which the individual’s entitlement to Personal Independence Payment ends.
+(3)
+In this regulation, “the date of the move” is the date when the individual becomes resident in Scotland, as notified by the individual or otherwise communicated to the Scottish Ministers (whether the notification takes place before or after the date of the move).
+Individuals in respect of whom Adult Disability Payment is paid at the time of moving to another part of the United Kingdom
+53)
+(1)
+Where the Scottish Ministers become aware that an individual who is entitled to Adult Disability Payment has moved or is to move to become resident in another part of the United Kingdom, the individual is to be treated as though the individual meets the condition under regulation 15(1)(a) of being ordinarily resident in Scotland for a period of 13 weeks beginning in accordance with paragraph (4).
+(2)
+Subject to Part 8 (effect of time spent in care homes, hospital and legal detention), where the Scottish Ministers become aware that an individual has moved or is to move to another part of the United Kingdom mentioned in paragraph (1), they are to make a determination without application at the end of the 13 week period mentioned in paragraph (1) that the individual’s entitlement to Adult Disability Payment is to terminate.
+(3)
+Where before the end of the 13-week period, the Scottish Ministers become aware that the individual is no longer to move to become resident in another part of the United Kingdom, the duty in paragraph (2) does not apply.
+(4)
+The 13-week period mentioned in paragraph (1) begins on the date the individual ceases to be ordinarily resident in Scotland.
+(5)
+On the day after the 13-week period specified in paragraph (4) ends—
+(a)
+entitlement to Adult Disability Payment ceases, and
+(b)
+regulation 50 (determination following error – overpayments) applies to any Adult Disability Payment paid to an individual in relation to a period after the end of that 13-week period.
+PART 12
+Periods in respect of a re-determination request
+Periods in respect of a re-determination request
+54)
+(1)
+The period for requesting a re-determination of entitlement to Adult Disability Payment under section 41 of the 2018 Act (right to request re-determination) is 42 days beginning with the day that the individual is informed, in accordance with section 40 of the 2018 Act (notice of determination), of the right to make the request.
+(2)
+In relation to determining entitlement to Adult Disability Payment, the period allowed for re-determination (within the meaning of section 43 of the 2018 Act (duty to re-determine)) is 56 days beginning with—
+(a)
+the day that the request for a re-determination is received by the Scottish Ministers,
+(b)
+in a case where the request for a re-determination is received by the Scottish Ministers outwith the period prescribed in paragraph (1), the day on which it is decided by the Scottish Ministers or (as the case may be) the First-tier Tribunal for Scotland that the individual in question has a good reason for not requesting a re-determination sooner, or
+(c)
+in a case where the Scottish Ministers have informed the individual of their decision that the request for re-determination was not made in such form as the Scottish Ministers require, the day on which it is subsequently decided by the First-Tier Tribunal for Scotland that the individual in question has made the request in such form as the Scottish Ministers require.
+PART 13
+Provision of vehicles
+Payment of mobility component to authorised providers of vehicles for individuals with disabilities
+55)
+(1)
+Where—
+(a)
+an individual is entitled to the enhanced rate of the mobility component of Adult Disability Payment, and
+(b)
+the individual has entered into an agreement with an authorised provider of vehicles for persons with disabilities for the hire or hire-purchase of a vehicle,
+the Scottish Ministers may, with the consent of the individual, pay that component (in whole or in part) to the provider to be used to meet, or contribute towards meeting, the individual’s liability under the agreement.
+(2)
+The Scottish Ministers must cease to make payments in accordance with paragraph (1) in the event that—
+(a)
+the agreement is brought to an end in accordance with the terms of the agreement, or
+(b)
+the individual withdraws their consent.
+Vehicles for persons with disabilities – powers of appointees
+56)
+(1)
+Where a person (“an appointee”) is appointed by the Scottish Ministers under the 2018 Act to act on an individual’s behalf in connection with the determination of the individual’s entitlement to assistance under section 24 (duty to give assistance) of the 2018 Act, in addition to the powers conferred on the appointee by that Act the appointee can, on behalf of the individual—
+(a)
+enter into an agreement with an authorised provider of vehicles for the hire or hire-purchase of a vehicle,
+(b)
+terminate any such agreement,
+(c)
+for the purpose of regulation 55(1), give consent to the Scottish Ministers to pay (in whole or in part) the mobility component to which the individual is entitled to the provider, and
+(d)
+withdraw any such consent.
+(2)
+An appointee may exercise the powers conferred by paragraphs (1)(b) and (d) whether the agreement was entered into, or the consent given, by the appointee or by any other person.
+PART 14
+Initial period for applications
+Initial period for applications
+57)
+Part 2 of schedule 2 makes provision about the initial period for applications.
+PART 15
+Applications for Adult Disability Payment by individuals entitled to Child Disability Payment
+Applications by individuals entitled to Child Disability Payment
+58)
+1)
+This regulation applies where an individual who is entitled to Child Disability Payment submits the required data in terms of regulation 35(4) on a day on which the individual is still entitled to Child Disability Payment and makes an application for Adult Disability Payment—
+a)
+on a day on which the individual is still entitled to Child Disability Payment,
+b)
+on a day on which the individual is no longer entitled to Child Disability Payment, where that day falls within the period of 8 weeks starting on the day on which the individual submitted the required data, or
+c)
+on a day on which the individual is no longer entitled to Child Disability Payment, where that day is after the expiry of the 8 week period mentioned in sub-paragraph (b) and the Scottish Ministers are satisfied that there is good reason why the application was not made sooner.
+2)
+Where, on the basis of that application, the Scottish Ministers make a determination of the individual’s entitlement to Adult Disability Payment (“Adult Disability Payment determination”), and on the date of that determination—
+a)
+the individual is still entitled to Child Disability Payment, the date on which their entitlement to Adult Disability Payment begins is to be—
+i)
+the day after the first day on which the individual is to be paid Child Disability Payment after the date of the Adult Disability Payment determination in accordance with regulation 25(b)(i) of the Disability Assistance for Children and Young People (Scotland) Regulations 2021, or
+ii)
+7 days after the first day on which the individual is to be paid Child Disability Payment after the date of the Adult Disability Payment determination in accordance with regulation 25(b)(ii) of the Disability Assistance for Children and Young People (Scotland) Regulations 2021,
+b)
+the individual is no longer entitled to Child Disability Payment, the date on which their entitlement to Adult Disability Payment begins is to be the date on which the Scottish Ministers make the Adult Disability Payment determination.
+3)
+Where an individual receives a determination that they are entitled to a rate of Adult Disability Payment which is higher than the rate of Child Disability Payment they were entitled to immediately before their entitlement to Adult Disability Payment begins, paragraph (4) applies.
+4)
+The individual is to receive a payment equal to the value of Adult Disability Payment they would have received for the period specified in paragraph (5), reduced by the amount of Child Disability Payment that they were entitled to for the same period.
+5)
+The period specified for the purposes of paragraph (4) is the period between the date—
+a)
+their entitlement to Adult Disability Payment would have begun if this regulation did not apply to the individual, in terms of regulation 35(4) to (6), and
+b)
+their entitlement to Adult Disability Payment begins in terms of paragraph (2).
+Determination without an application - terminal illness
+59)
+(1)
+Where an individual is entitled to Child Disability Payment and has a terminal illness in terms of regulation 15 of the Disability Assistance for Children and Young People (Scotland) Regulations 2021, the Scottish Ministers are to make a determination of the individual’s entitlement to Adult Disability Payment, without receiving an application, where—
+(a)
+the individual—
+(i)
+has reached the age of 16, and
+(ii)
+makes a request that the Scottish Ministers make a determination of their entitlement to Adult Disability Payment, or
+(b)
+the individual—
+(i)
+has reached the age of 18, and
+(ii)
+has not informed the Scottish Ministers that they do not want to receive Adult Disability Payment.
+(2)
+Where the Scottish Ministers make a determination under paragraph (1)—
+(a)
+no judgement will be required in terms of regulation 26(7) and (8) (entitlement under special rules for terminal illness), and
+(b)
+regulation 26 applies with the following modifications—
+(i)
+for paragraph (4), read “The individual’s entitlement to the rates referred to in paragraph (1) begins on the date on which the Scottish Ministers make the determination in terms of regulation 58(1).”, and
+(ii)
+paragraph (5) and (6) are omitted.
+PART 16
+Transfer from Personal Independence Payment to Adult Disability Payment
+Transfer from Personal Independence Payment to Adult Disability Payment
+60)
+Part 3 of schedule 2 makes provision about transferring from Personal Independence Payment to Adult Disability Payment.
+PART 17
+Qualifications and experience necessary to carry out assessments
+Qualifications and experience necessary to carry out assessments
+61)
+(1)
+A person is to be regarded as a suitably qualified person, within the meaning of section 13(1) of the 2018 Act, for the purpose of carrying out assessments if they satisfy the requirements specified in paragraph (2) or (4).
+(2)
+A person is a suitably qualified person for the purpose of carrying out assessments under this paragraph if—
+(a)
+the person meets one of the conditions under paragraph (3),
+(b)
+the person has been employed in a capacity described in paragraph (3) in the provision to individuals of health care or social care services,
+(c)
+where the assessment will involve consideration of the individual’s mental condition or conditions, the person’s employment in the provision of health care or social care services under paragraph (2)(b) included the provision of health care or social care services to individuals with mental conditions, and
+(d)
+where the assessment will involve consideration of the individual’s learning disability or disabilities, the person’s employment in the provision of health care or social care services under paragraph (2)(b) included the provision of health care or social care services to individuals with learning disabilities.
+(3)
+The conditions referred to in paragraph (2)(a) are that the person, at the time of carrying out the assessment—
+(a)
+is an allied health professional with valid registration in the register maintained by the Health and Care Professions Council under article 5 of the Health Professions Order 2001,
+(b)
+is an adult, learning disability, or mental health nurse with valid registration in the register maintained by the Nursing and Midwifery Council under article 5 of the Nursing and Midwifery Order 2001, or
+(c)
+is a social worker with valid registration in the register maintained by the Scottish Social Services Council under section 44 of the Regulation of Care (Scotland) Act 2001.
+(4)
+A person is a suitably qualified person for the purpose of carrying out assessments under this paragraph if—
+(a)
+the person has achieved a social care qualification to a minimum of Level 9 of the Scottish Credit and Qualifications Framework,
+(b)
+immediately prior to their employment for the purpose of carrying out assessments, the person was registered as a social service worker in the register maintained by the Scottish Social Services Council under section 44 of the Regulation of Care (Scotland) Act 2001,
+(c)
+the person has been employed, in the provision to individuals of health care or social care services, as a social service worker with valid registration in the register maintained by the Scottish Social Services Council under section 44 of the Regulation of Care (Scotland) Act 2001,
+(d)
+where the assessment will involve consideration of the individual’s mental condition or conditions, the person’s employment in the provision of health care or social care services under paragraph (4)(c) included the provision of health care or social care services to individuals with mental conditions, and
+(e)
+where the assessment will involve consideration of the individual’s learning disability or disabilities, the person’s employment in the provision of health care or social care services under paragraph (4)(c) included the provision of health care or social care services to individuals with learning disabilities.
+(5)
+In this regulation, “health and social care services” means services which require to be provided by an individual meeting the conditions under paragraph (3) or (4)(c).
+PART 18
+Short-term assistance
+Entitlement to short-term assistance
+62)
+Part 1 of schedule 2 makes provision about short-term assistance.
+PART 19
+Consequential amendment
+Consequential amendment
+63)
+The amendment specified in Part 4 of schedule 2 has effect.
+PART 20
+Transitory provision
+Transitory provision – initial period for applications
+64)
+(1)
+During the initial period for applications, in addition to meeting the residence and presence conditions in Part 5, an individual must be resident in one of the local authority areas specified in relation to the relevant phase of that period in paragraph 6 of Part 2 of schedule 2 on the date their application is received by the Scottish Ministers.
+(2)
+In this regulation and in Part 2 of schedule 2, “initial period for applications” means the period beginning with 21 March 2022 and ending with 29 August 2022.
+(3)
+The initial period for applications comprises three phases—
+(a)
+phase 1, beginning with 21 March 2022 and ending with 19 June 2022,
+(b)
+phase 2, beginning with 20 June 2022 and ending with 24 July 2022, and
+(c)
+phase 3, beginning with 25 July 2022 and ending with 29 August 2022.
+Exclusion to transitory provision
+65)
+(1)
+An individual who has made a claim for Personal Independence Payment prior to 21 March 2022 which has not yet been decided is not entitled to be paid Adult Disability Payment during the initial period for applications.
+(2)
+In paragraph (1) a claim for Personal Independence Payment is decided if it has—
+(a)
+been decided by the Secretary of State under section 8 (decisions by Secretary of State) of the Social Security Act 1998,
+(b)
+been withdrawn in accordance with regulation 31 (withdrawal of claim) of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Claims and Payments) Regulations 2013, or
+(c)
+otherwise is no longer to be decided by the Secretary of State as mentioned in sub-paragraph (a).
+BEN MACPHERSON
+Authorised to sign by the Scottish Ministers
+St Andrew’s House,
+Edinburgh
+SCHEDULE 1
+ADULT DISABILITY PAYMENT DETERMINATION
+Regulation 2
+PART 1
+Interpretation
+1)
+In this schedule—
+“aided” means with—
+the use of an aid or appliance, or
+supervision, prompting or assistance,
+“assistance” means physical intervention by another person and does not include speech,
+“assistance dog” means a dog trained to guide or assist a person with a sensory impairment,
+“basic verbal information” means information in the individual’s native language conveyed verbally in a simple sentence and excludes information that is not communicated orally or received aurally,
+“basic written information” means signs, symbols and dates written or printed in standard size text in the individual’s native language,
+“bathe” includes get into or out of an unadapted bath or shower,
+“communication support” means support from a person trained or experienced in communicating with people in general, or the individual in particular, with specific communication needs, including interpreting verbal information into a non-verbal form and vice versa,
+“complex budgeting decisions” means decisions involving—
+calculating household and personal budgets,
+managing and paying bills, and
+planning future purchases,
+“complex verbal information” means information in the individual’s native language conveyed verbally in either more than one sentence or one complicated sentence and excludes information that is not communicated orally or received aurally,
+“complex written information” means more than one sentence of written or printed standard size text in the individual’s native language,
+“cook” means heat food at or above waist height,
+“dress” includes put on socks and shoes,
+“engage socially” means—
+interact with others in a contextually and socially appropriate manner,
+understand body language, and
+establish relationships,
+“follow the route of a journey” means for an individual to navigate and make their way along a planned route to a planned destination,
+“manage incontinence” means manage involuntary evacuation of the bowel or bladder, including using a collecting device or self-catheterisation, and clean oneself afterwards,
+“manage medication” means take medication which improves the individual’s symptoms or health, or, take medication where failure to do so is likely to result in a deterioration in the individual’s health,
+“manage therapy” means undertake therapy which improves the individual’s symptoms or health, or, undertake therapy where a failure to do so is likely to result in a deterioration in the individual’s health,
+“medication” means medication to be taken at home which is prescribed or recommended by a—
+registered—
+medical practitioner,
+nurse,
+pharmacist, or
+health professional who is registered by the Health and Care Professions Council,
+“monitor a health condition” means—
+detect significant changes in the individual’s health condition which are likely to lead to a deterioration in the individual’s health, and
+take action advised by a—
+registered medical practitioner,
+registered nurse, or
+health professional who is registered by the Health and Care Professions Council,
+without which the individual’s health is likely to deteriorate,
+“orientation aid” means a specialist aid designed to assist disabled people to follow a route safely,
+“prepare”, in the context of food, means make food ready for cooking or eating,
+“prompting” means reminding, encouraging or explaining by another person,
+“psychological distress” means distress related to an enduring mental condition or an intellectual or cognitive impairment,
+“read” includes read signs, symbols and words but does not include read Braille,
+“simple budgeting decisions” means decisions involving—
+calculating the cost of goods, and
+calculating change required after a purchase,
+“simple meal” means a cooked one-course meal for one using fresh ingredients,
+“social support” means support from a person trained or experienced in assisting people in general, or the individual in particular, to engage in social situations,
+“stand” means stand upright with at least one biological foot on the ground,
+“supervision” means the continuous presence of another person for the purpose of ensuring an individual’s safety,
+“take nutrition” means—
+cut food into pieces, convey food and drink to one’s mouth and chew and swallow food and drink, or
+ingest nutrition by using a therapeutic source,
+“therapeutic source” means parenteral or enteral tube feeding, using a rate-limiting device such as a delivery system or feed pump,
+“therapy” means therapy to be undertaken at home which is prescribed or recommended by a—
+registered—
+medical practitioner,
+nurse, or
+pharmacist, or
+health professional regulated by Health and Care Professions Council,
+but does not include taking or applying, or otherwise receiving or administering, medication (whether orally, topically or by any other means), or any action which, in the individual’s case, falls within the definition of “monitor a health condition”,
+“toilet needs” means—
+getting on and off an unadapted toilet,
+evacuating the bladder and bowel, and
+cleaning oneself afterwards,
+“unaided” means without—
+the use or aid of an appliance, or
+supervision, prompting or assistance,
+“undress” includes take off socks and shoes.
+PART 2
+Daily Living Activities
+Column 1
+Activity
+|
+Column 2
+Descriptors
+|
+Column 3
+Points
+|
+1. Preparing food. | a. Can prepare and cook a simple meal unaided. | 0 |
+b. Needs to use an aid or appliance to be able to either prepare or cook a simple meal. | 2 |
+c. Cannot cook a simple meal using a conventional cooker but is able to do so using a microwave. | 2 |
+d. Needs prompting to be able to either prepare or cook a simple meal. | 2 |
+e. Needs supervision or assistance to either prepare or cook a simple meal. | 4 |
+f. Cannot prepare and cook food. | 8 |
+2. Taking nutrition. | a. Can take nutrition unaided. | 0 |
+b. Needs—
+(i) to use an aid or appliance to be able to take nutrition, or
+(ii) supervision to be able to take nutrition, or
+(iii) assistance to be able to cut up food.
+| 2 |
+c. Needs a therapeutic source to be able to take nutrition. | 2 |
+d. Needs prompting to be able to take nutrition. | 4 |
+e. Needs assistance to be able to manage a therapeutic source to take nutrition. | 6 |
+f. Cannot convey food and drink to their mouth and needs another person to do so. | 10 |
+3. Managing therapy or monitoring a health condition. |
+a. Either—
+(i) does not receive medication or therapy or need to monitor a health condition, or
+(ii) can manage medication or therapy or monitor a health condition unaided.
+| 0 |
+b. Needs any one or more of the following—
+(i) to use an aid or appliance to be able to manage medication,
+(ii) supervision, prompting or assistance to be able to manage medication,
+(iii) supervision, prompting or assistance to be able to monitor a health condition.
+| 1 |
+c. Needs supervision, prompting or assistance to be able to manage therapy that takes no more than 3.5 hours a week. | 2 |
+d. Needs supervision, prompting or assistance to be able to manage therapy that takes more than 3.5 but no more than 7 hours a week. | 4 |
+e. Needs supervision, prompting or assistance to be able to manage therapy that takes more than 7 but no more than 14 hours a week. | 6 |
+f. Needs supervision, prompting or assistance to be able to manage therapy that takes more than 14 hours a week. | 8 |
+4. Washing and bathing. | a. Can wash and bathe unaided. | 0 |
+b. Needs to use an aid or appliance to be able to wash or bathe. | 2 |
+c. Needs supervision or prompting to be able to wash or bathe. | 2 |
+d. Needs assistance to be able to wash either their hair or body below the waist. | 2 |
+e. Needs assistance to be able to get in or out of an unadapted bath or shower. | 3 |
+f. Needs assistance to be able to wash their body between the shoulders and waist. | 4 |
+g. Cannot wash and bathe at all and needs another person to wash their entire body. | 8 |
+5. Managing toilet needs or incontinence. | a. Can manage toilet needs or incontinence unaided. | 0 |
+b. Needs to use an aid or appliance to be able to manage toilet needs or incontinence. | 2 |
+c. Needs supervision or prompting to be able to manage toilet needs. | 2 |
+d. Needs assistance to be able to manage toilet needs. | 4 |
+e. Needs assistance to be able to manage incontinence of either bladder or bowel. | 6 |
+f. Needs assistance to be able to manage incontinence of both bladder and bowel. | 8 |
+6. Dressing and undressing. | a. Can dress and undress unaided. | 0 |
+b. Needs to use an aid or appliance to be able to dress or undress. | 2 |
+c. Needs either—
+(i) prompting to be able to dress, undress or determine appropriate circumstances for remaining clothed, or
+(ii) prompting or assistance to be able to select appropriate clothing.
+| 2 |
+d. Needs assistance to be able to dress or undress their lower body. | 2 |
+e. Needs assistance to be able to dress or undress their upper body. | 4 |
+f. Cannot dress or undress at all. | 8 |
+7. Communicating verbally. | a. Can express and understand basic and complex verbal information unaided. | 0 |
+b. Needs to use an aid or appliance to be able to speak or hear. | 2 |
+c. Needs communication support to be able to express or understand complex verbal information. | 4 |
+d. Needs communication support to be able to express or understand basic verbal information. | 8 |
+e. Cannot express or understand verbal information at all even with communication support. | 12 |
+8. Reading and understanding signs, symbols and words. | a. Can read and understand basic and complex written information either unaided or using spectacles or contact lenses. | 0 |
+b. Needs to use an aid or appliance, other than spectacles or contact lenses, to be able to read or understand either basic or complex written information. | 2 |
+c. Needs prompting to be able to read or understand complex written information. | 2 |
+d. Needs prompting to be able to read or understand basic written information. | 4 |
+e. Cannot read or understand signs, symbols or words at all. | 8 |
+9. Engaging socially with other people face to face. | a. Can engage socially with other people unaided. | 0 |
+b. Needs prompting to be able to engage socially with other people. | 2 |
+c. Needs social support to be able to engage socially with other people. | 4 |
+d. Cannot engage socially with other people due to such engagement causing either—
+(i) overwhelming psychological distress to the individual, or
+(ii) the individual to exhibit behaviour which would result in substantial risk of harm to the individual or another person.
+| 8 |
+10. Making budgeting decisions. | a. Can manage complex budgeting decisions unaided. | 0 |
+b. Needs prompting or assistance to be able to make complex budgeting decisions. | 2 |
+c. Needs prompting or assistance to be able to make simple budgeting decisions. | 4 |
+d. Cannot make any budgeting decisions at all. | 6 |
+PART 3
+Mobility Activities
+Column 1
+Activity
+|
+Column 2
+Descriptors
+|
+Column 3
+Points
+|
+1. Planning and following journeys. | a. Can plan and follow the route of a journey unaided. | 0 |
+b. Needs the prompting of another person to be able to undertake any journey to avoid overwhelming psychological distress to the individual. | 4 |
+c. Cannot plan the route of a journey. | 8 |
+d. Cannot follow the route of an unfamiliar journey without another person, assistance dog or orientation aid. | 10 |
+e. Cannot undertake any journey because it would cause overwhelming psychological distress to the individual. | 10 |
+f. Cannot follow the route of a familiar journey without another person, an assistance dog or an orientation aid. | 12 |
+2. Moving around. | a. Can stand and then move more than 200 metres, either aided or unaided. | 0 |
+b. Can stand and then move more than 50 metres but no more than 200 metres, either aided or unaided. | 4 |
+c. Can stand and then move unaided more than 20 metres but no more than 50 metres either aided or unaided. | 8 |
+d. Can stand and then move using an aid or appliance more than 20 metres but no more than 50 metres, either aided or unaided. | 10 |
+e. Can stand and then move more than 1 metre but no more than 20 metres, either aided or unaided. | 12 |
+f. Cannot, either aided or unaided,—
+(i) stand, or
+(ii) move more than 1 metre.
+| 12 |
+SCHEDULE 2
+PART 1
+Short-term assistance
+Regulation 2
+Entitlement to short-term assistance
+1)
+(1)
+Subject to sub-paragraph (2), an individual who is, or was, entitled to Adult Disability Payment under a determination made on the basis that the individual has ongoing entitlement is entitled to short-term assistance where—
+(a)
+a determination of the individual’s entitlement to Adult Disability Payment (“earlier determination”) has been superseded by a subsequent determination (“subsequent determination”) which has the effect that the individual is—
+(i)
+no longer entitled to Adult Disability Payment, or
+(ii)
+entitled to a lower amount of Adult Disability Payment,
+(b)
+the individual’s entitlement to Adult Disability Payment is under review within the meaning of—
+(i)
+paragraph 1(2) of schedule 10 of the 2018 Act, or
+(ii)
+sub-paragraph (2), and
+(c)
+the individual—
+(i)
+continues to meet the conditions as to residence and presence set out in Part 5, or
+(ii)
+has transferred to become resident in another part of the United Kingdom, and the matter under review is the determination of entitlement for the 13-week period beginning in accordance with regulation 53(4) (individuals in respect of whom Adult Disability Payment is paid at the time of moving to another part of the United Kingdom).
+(2)
+An individual’s entitlement to Adult Disability Payment is under review in terms of sub-paragraph (1)(b)(ii) if—
+(a)
+a decision of the First-tier Tribunal for Scotland under section 49 of the 2018 Act, in relation to the subsequent determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), is set aside after a review under section 43(2) of the Tribunals (Scotland) Act 2014 (“the 2014 Act”), and
+(b)
+the First-tier Tribunal for Scotland decide not to uphold a determination of an individual’s entitlement to Adult Disability Payment in an appeal under section 46 of the 2018 Act and the First-tier Tribunal for Scotland are to make a determination of the individual’s entitlement to Adult Disability Payment under section 49 of the 2018 Act.
+(3)
+Where—
+(a)
+an individual’s entitlement to Adult Disability Payment is set aside after a review in terms of sub-paragraph (2)(a), and
+(b)
+the individual had previously been awarded short-term assistance on the basis that their entitlement to Adult Disability Payment was under review by the First-tier Tribunal prior to it making the decision that has been set aside,
+the Scottish Ministers are to make a determination without application of the individual’s entitlement to short-term assistance.
+(4)
+Where—
+(a)
+the First-tier Tribunal for Scotland set aside a decision by the Scottish Ministers not to accept a request for a re-determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), and
+(b)
+the Scottish Ministers had previously determined, pursuant to an application made by the individual, that the individual was not entitled to short-term assistance on the basis that the subsequent determination referred to in sub-paragraph (1)(a) was not under review,
+the Scottish Ministers are to make a determination without application of the individual’s entitlement to short-term assistance.
+(5)
+An individual is not entitled to short-term assistance where the individual is no longer entitled to Adult Disability Payment as a result of a subsequent determination made under regulation 48(b) (determination following change of circumstances etc.).
+(6)
+An individual to whom regulation 27(2) (effect of admission to a care home on ongoing entitlement to daily living component), regulation 28(2) (effect of admission to hospital on ongoing entitlement to Adult Disability Payment), regulation 30(3) (effect of legal detention on ongoing entitlement to daily living component), or regulation 32(2) (entitlement beginning while in alternative accommodation) applies is not entitled to short-term assistance in respect of the component or components for which the value is to be £0 under those regulations.
+(7)
+Where the Scottish Ministers have made a determination under section 37 of the 2018 Act (duty to make determination) that an individual is entitled to short-term assistance, entitlement to short-term assistance begins—
+(a)
+where a request is made under section 41 of the 2018 Act (right to request re-determination) for a re-determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), on the day that request is made,
+(b)
+where a notice of appeal is submitted under section 47 of the 2018 Act (initiating an appeal) against the determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), on the day that request is made,
+(c)
+where a decision of the Scottish Ministers is made not to accept a request for a re-determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), on the day that decision is set aside by the First-tier Tribunal for Scotland,
+(d)
+where a request is made under section 48(1)(b) of the 2018 Act (deadline for appealing) for permission to appeal the determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), on the day that request is made, or
+(e)
+where a decision of the First-tier Tribunal for Scotland under section 49 of the 2018 Act, in relation to the subsequent determination of the individual’s entitlement to Adult Disability Payment mentioned in sub-paragraph (1)(a), is set aside after a review under section 43(2) of the 2014 Act (review of decisions) and the First-tier Tribunal for Scotland are to make a determination of the individual’s entitlement to Adult Disability Payment under section 49 of the 2018 Act, on the day that the decision is set aside.
+(8)
+Regulation 54 (periods in respect of a re-determination request) applies to short-term assistance in the same way as it applies to Adult Disability Payment.
+Value and form
+2)
+(1)
+The value of short-term assistance payable is to be the difference between the amount of Adult Disability Payment to which the individual was entitled under the earlier determination mentioned in paragraph 1(1)(a), and the amount of Adult Disability Payment the individual is entitled to under the subsequent determination mentioned in paragraph 1(1)(a).
+(2)
+The form in which the short-term assistance is to be given is to be the same as the form in which Adult Disability Payment was given under the earlier determination.
+(3)
+Where the mobility component was being paid by the Scottish Ministers to an authorised provider of vehicles for persons with disabilities in accordance with regulation 55(1) (payment of mobility component to authorised provider of vehicles for individuals with disabilities) on the day before an individual’s entitlement to the mobility component ended as a result of a subsequent determination mentioned in paragraph 1(1)(a)—
+(a)
+the amount of short-term assistance that is payable in respect of the mobility component may be paid by the Scottish Ministers to the authorised provider, and
+(b)
+paragraphs (1) and (2) of regulation 55 apply to the payment of short-term assistance as they had applied to the payment of mobility component prior to the individual’s entitlement ending.
+(4)
+Regulations 44 (form of payment - giving Adult Disability Payment by way of deduction), 49 (determination following official error – underpayments), 50 (determination following error – overpayments) and 51 (determination to effect a deduction decision) apply to short-term assistance in the same way as they apply to Adult Disability Payment.
+End of entitlement
+3)
+(1)
+When an individual’s entitlement to short-term assistance is to end under sub-paragraph (2), the Scottish Ministers are to make a determination without application.
+(2)
+Entitlement to short-term assistance ends on the day—
+(a)
+a determination of an individual’s entitlement to short-term assistance is cancelled under section 26(2) of the 2018 Act (individual’s right to stop receiving assistance),
+(b)
+a re-determination of an individual’s entitlement to Adult Disability Payment is made by the Scottish Ministers under section 43 of the 2018 Act (duty to re-determine),
+(c)
+the First-tier Tribunal for Scotland makes a determination under section 49 of the 2018 Act (First-tier Tribunal’s power to determine entitlement) in relation to the subsequent determination of the individual’s entitlement to Adult Disability Payment mentioned in paragraph 1(1)(a),
+(d)
+that the First-tier Tribunal for Scotland makes a determination to refuse permission under section 48(1)(b) of the 2018 Act (deadline for appealing) to bring an appeal against the subsequent determination of the individual’s entitlement to Adult Disability Payment mentioned in paragraph 1(1)(a), or
+(e)
+where the individual withdraws their application to bring an appeal against the subsequent determination of the individual’s entitlement to Adult Disability Payment mentioned in paragraph 1(1)(a), on that day.
+Reduction of Adult Disability Payment where short-term assistance is paid
+4)
+Where an individual has received short-term assistance for a period and a determination is subsequently made that the individual is entitled to Adult Disability Payment for the same period, any payment of Adult Disability Payment to be made as a result of the subsequent determination for that period—
+a)
+where the individual is to be paid Adult Disability Payment at the same rate as or a lower rate than any short-term assistance and any Adult Disability Payment already paid to that individual for that period, is to be reduced to £0, and
+b)
+in any other case, is to be reduced by any short-term assistance and any Adult Disability Payment already paid to that individual for that period.
+PART 2
+Initial period for applications
+Regulation 57
+Initial period for applications
+5)
+(1)
+These Regulations apply to an individual who is resident in one of the local authority areas mentioned in paragraph 6 when the individual makes an application for Adult Disability Payment during the initial period for applications.
+(2)
+An individual who is awarded Adult Disability Payment pursuant to an application made during the initial period for applications will continue to be entitled if that person moves to another local authority area in Scotland.
+Local authority areas for initial period for applications
+6)
+The local authority areas specified for the purposes of regulation 64 are—
+(a)
+in phase 1, Perthshire and Kinross, City of Dundee and Western Isles,
+(b)
+in phase 2, Perthshire and Kinross, City of Dundee, Western Isles, Angus, North Lanarkshire and South Lanarkshire,
+(c)
+in phase 3, Perthshire and Kinross, City of Dundee, Western Isles, Angus, North Lanarkshire, South Lanarkshire, Fife, City of Aberdeen, Aberdeenshire, Moray, North Ayrshire, East Ayrshire and South Ayrshire.
+PART 3
+Transfer from Personal Independence Payment to Adult Disability Payment
+Regulation 60
+Interpretation
+7)
+In this Part of the schedule—
+“date of transfer” means the date when a transferring individual’s entitlement to Adult Disability Payment begins by virtue of a determination made under paragraph 9(1),
+“relevant individual” means an individual—
+who has an award of Personal Independence Payment who appears to the Scottish Ministers to be likely to be eligible for Adult Disability Payment, and
+who is—
+ordinarily resident in Scotland, or
+someone to whom regulation 15(3) (residence and presence conditions) or 20(2) (persons residing outside the United Kingdom to whom a relevant EU regulation applies) applies,
+“sufficient” means a link to Scotland that is sufficiently close that regulations 15(3) or 20(2) would be incompatible with the applicable agreement mentioned in that regulation, if the relevant individual were not entitled to Adult Disability Payment,
+“transfer notice” means the notice required by paragraph 8, and
+“transferring individual” means an individual on whom the Scottish Ministers have served a notice of intention to transfer in accordance with paragraph 8.
+Notice of intention to transfer to Adult Disability Payment
+8)
+(1)
+The Scottish Ministers are to notify each relevant individual of their intention to transfer that individual’s entitlement to disability assistance from an entitlement to Personal Independence Payment to an entitlement to Adult Disability Payment.
+(2)
+Notice under sub-paragraph (1) must—
+(a)
+be given in a way that leaves the relevant individual with a record of the information which they can show to, or otherwise share with, others,
+(b)
+inform the relevant individual that—
+(i)
+they have been identified as a relevant individual for the purposes of transfer to Adult Disability Payment,
+(ii)
+the Scottish Ministers will make a determination, without receiving an application, to transfer the individual’s entitlement to Personal Independence Payment to an entitlement to Adult Disability Payment within a period to be specified within the notice (the individual will be notified when the determination is made and informed about their award and start date of Adult Disability Payment), and
+(iii)
+the individual’s award of Personal Independence Payment will cease immediately before the award of Adult Disability Payment begins.
+3)
+Where a notice under sub-paragraph (1) is given—
+a)
+to a transferring individual who, before a determination is made under paragraph 9(1), ceases to be ordinarily resident in Scotland, or
+b)
+in error where the individual is neither—
+i)
+ordinarily resident in Scotland, nor
+ii)
+an individual who is habitually resident in an EEA state, Gibraltar or Switzerland and has a genuine and sufficient link to Scotland,
+the duty on the Scottish Ministers in paragraph 9(1) does not apply.
+(4)
+Where sub-paragraph (3) applies in respect of an individual and a determination under paragraph 9(1) has not been made, the Scottish Ministers are to notify the individual that the duty on the Scottish Ministers in paragraph 9(1) does not apply.
+Determination without application of entitlement to Adult Disability Payment
+9)
+(1)
+The Scottish Ministers are to make a determination in respect of a transferring individual, without receiving an application, of that individual’s entitlement to Adult Disability Payment.
+(2)
+Entitlement to Adult Disability Payment under a determination under sub-paragraph (1) begins on the date specified in the notice of determination given to the transferring individual in accordance with section 40 of the 2018 Act.
+(3)
+Subject to sub-paragraph (4), the determination under sub-paragraph (1) is to be made on the basis of—
+(a)
+such information as the Scottish Ministers have received from the Secretary of State for Work and Pensions in respect of the transferring individual’s entitlement to Personal Independence Payment, and
+(b)
+any other information available to the Scottish Ministers that appears to them to be relevant.
+(4)
+The determination under sub-paragraph (1) does not need to be made on the basis of the information mentioned in sub-paragraph (3)(b) where—
+(a)
+the individual—
+(i)
+before receiving a notice under paragraph 8(1), reported a change of circumstances to the Secretary of State for Work and Pensions, which has not been taken into account for the individual’s entitlement to Personal Independence Payment, or
+(ii)
+has, since receiving a notice under paragraph 8(1), notified a change of circumstances to the Scottish Ministers, and
+(b)
+following the determination under sub-paragraph (1) a further determination is to be made under paragraph 12.
+(5)
+Subject to paragraph 11, a determination under sub-paragraph (1) must be made on the basis that the transferring individual is entitled to the components and rates of Adult Disability Payment that are equivalent to those components and rates of Personal Independence Payment to which the individual was entitled immediately before the date of transfer.
+(6)
+A determination under sub-paragraph (1)—
+(a)
+may be made on the assumption that whatever can be discerned about the transferring individual’s circumstances from the information mentioned in sub-paragraph (3) remains accurate on the date on which the determination is made,
+(b)
+notwithstanding the generality of head (a), is to be made on the assumption that the conditions relating to residence and presence set out in regulations 15 to 21 (residence and presence conditions etc.) are satisfied in the individual’s case, and
+(c)
+must be made not later than the end of the period specified within the notice under paragraph 8(1) unless the Scottish Ministers have—
+(i)
+good reason to extend that period,
+(ii)
+agreed the period for extension with the Secretary of State for Work and Pensions, and
+(iii)
+notified the transferring individual of the extension and the reason for it.
+Effect of determination on entitlement to Personal Independence Payment
+10)
+1)
+Where a determination is made under paragraph 9(1) that the transferring individual is entitled to Adult Disability Payment, the transferring individual’s entitlement to Personal Independence Payment will cease on—
+a)
+the date their entitlement to Adult Disability Payment begins,
+b)
+where a transferring individual was paid Personal Independence Payment one week in advance and 3 weekly in arrears, the date one week after the date their entitlement to Adult Disability Payment begins, or
+c)
+where paragraph 11 applies, the date their entitlement to Adult Disability Payment would have begun had paragraph 11(2) not applied to set an earlier date of entitlement.
+2)
+Where paragraph (1)(b) applies—
+a)
+section 77(4) (personal independence payment) of the Welfare Reform Act 2012, and
+b)
+regulation 4(e) of these Regulations (entitlement to other benefits),
+do not apply in respect of the first week of entitlement to Adult Disability Payment.
+Exceptions to paragraph 9(5)
+11)
+(1)
+Where the Scottish Ministers have—
+(a)
+received information from the Secretary of State for Work and Pensions that the transferring individual is terminally ill in terms of section 82 of the Welfare Reform Act 2012 immediately before the date of transfer, or
+(b)
+not received information from the Secretary of State for Work and Pensions that the transferring individual is terminally ill in terms of section 82 of the Welfare Reform Act 2012, but become aware, before they have made a determination under paragraph 9(1), that a transferring individual has a terminal illness in terms of regulation 26(7),
+except where sub-paragraph (1A) applies, the determination made under paragraph 9(1) must be made on the basis that the transferring individual satisfies the conditions for the enhanced rate of both the daily living component and the mobility component of Adult Disability Payment.
+1A)
+Where the transferring individual reached the relevant age as defined in regulation 22(2) when they became terminally ill under section 82 of the Welfare Reform Act 2012 or in terms of regulation 26(7), the restrictions in sub-paragraph (1B) apply in relation to the determination under paragraph 9(1).
+1B)
+The restrictions referred to in sub-paragraph (1A) are—
+a)
+where the transferring individual was entitled to the mobility component of Personal Independence Payment at the standard rate immediately before the date of transfer, then regardless of whether the award would otherwise have been for the enhanced rate, the Scottish Ministers—
+i)
+may only make an award for the standard rate of that component, and
+ii)
+may only make such an award where the entitlement results from substantially the same condition or conditions in respect of which the mobility component of Personal Independence payment was given,
+b)
+where the transferring individual was entitled to the mobility component of Personal Independence Payment at the enhanced rate immediately before the date of transfer, the Scottish Ministers may only award that rate of that component where entitlement results from substantially the same condition or conditions in respect of which the mobility component of Personal Independence Payment was given,
+c)
+where the transferring individual was not entitled to the mobility component of Personal Independence Payment immediately before the date of transfer, the Scottish Ministers may not award that component at either the standard or enhanced rate.
+(2)
+Where sub-paragraph (1) or (1A) applies—
+(a)
+paragraphs (4) to (6) of regulation 26 do not apply, and
+(b)
+the transferring individual’s entitlement to Adult Disability Payment will commence on whichever is the later of—
+(i)
+the date that these Regulations come into force,
+(ii)
+the day that the clinical judgement was made in accordance with regulation 26(7), or
+(iii)
+the day one year before the determination was made in accordance with paragraph 9(1).
+Change of Circumstances
+12)
+1)
+The Scottish Ministers must make a determination of an individual’s entitlement to Adult Disability Payment (the “review determination”), without receiving an application, where—
+a)
+the individual, before a determination under paragraph 9(1) (the “transfer determination”) is made, reported a change of circumstances to the Secretary of State for Work and Pensions, which had not been taken into account for the individual’s entitlement to Personal Independence Payment,
+b)
+the Scottish Ministers have made a transfer determination, and
+c)
+the individual has not requested a re-determination under section 41 of the 2018 Act, or appealed under section 46 of the 2018 Act, in relation to the transfer determination.
+(2)
+The review determination is to be made as soon as reasonably practicable after the transfer determination.
+(3)
+The change of circumstance notified under sub-paragraph (1)—
+(a)
+is not to be regarded as relating to the individual’s entitlement to Personal Independence Payment, and
+(b)
+is to be taken into consideration by the Scottish Ministers in making the review determination.
+(4)
+Where a transferring individual’s entitlement to Adult Disability Payment is determined in the review determination to be at a higher rate than the transfer determination, entitlement will begin—
+(a)
+if the individual notifies the change—
+(i)
+within one month of the change occurring, the date when the individual first satisfies the requirements for a higher rate of the daily living or mobility component,
+(ii)
+within more than one month but not more than 13 months of the change occurring, the date when the individual first satisfies the requirements for a higher rate of the daily living or mobility component, but only if the Scottish Ministers consider that the individual had good reason for not notifying the change within one month,
+(iii)
+in any other case, from the date of notification of the change, or
+(b)
+if the date under sub-paragraph 4(a) is before these Regulations come into force, the date that these Regulations come into force.
+(5)
+Where a transferring individual’s entitlement to Adult Disability Payment is determined in the review determination to be at a lower rate than or at the same rate as awarded by the transfer determination, entitlement under the review determination will take effect on the day that the Scottish Ministers make the review determination.
+(6)
+Where an individual has previously received Personal Independence Payment or Adult Disability Payment for a period and a review determination is subsequently made that the same individual is entitled to Adult Disability Payment at a higher rate for that period by virtue of this paragraph, that individual will be entitled to the difference between the value of entitlement to Adult Disability Payment under the review determination and the value of Personal Independence Payment or Adult Disability Payment to which that individual was previously entitled for that period.
+7)
+Where the change of circumstance notified under sub-paragraph (1) occurred after the person had reached the relevant age as defined in regulation 22(2), the restrictions in sub-paragraph (8) will apply in relation to the determination under sub-paragraph (1).
+8)
+The restrictions referred to in sub-paragraph (7) are—
+a)
+where the transfer determination awarded the mobility component at the standard rate then, regardless of whether the award would have otherwise been for the enhanced rate, the Scottish Ministers—
+i)
+may only make an award for the standard rate of that component, and
+ii)
+may only make such an award where entitlement results from substantially the same condition or conditions in respect of which the mobility component in the transfer determination was given,
+b)
+where the transfer determination awarded the mobility component at the enhanced rate, the Scottish Ministers may only award that rate of that component where entitlement results from substantially the same condition or conditions in respect of which the mobility component in the transfer determination was given,
+c)
+where the transfer determination did not include an award of the mobility component, the Scottish Ministers may not award that component at either the standard or enhanced rate.
+Effect of legal detention on payment of the mobility component: 16 and 17 year olds
+13)
+(1)
+Sub-paragraph (2) and (3) apply where a transferring individual—
+(a)
+is aged 16 or 17 on the date of transfer,
+(b)
+was in legal detention immediately before the date of transfer, and
+(c)
+was entitled to the mobility component of Personal Independence Payment immediately before the date of transfer.
+(2)
+Entitlement to the mobility component of Adult Disability Payment of a transferring individual mentioned in sub-paragraph (1) is to begin before the date of the determination under paragraph 9(1) but not before 13 June 2022.
+(3)
+Where the transferring individual has received payment of the mobility component of Personal Independence Payment for any period after the date on which their entitlement to the mobility component of Adult Disability Payment commences under sub-paragraph (2), any payment of Adult Disability Payment to be made for that period is to be reduced by the amount already paid to the transferring individual for the mobility component of Personal Independence Payment for that period.
+Modification of these Regulations: transferring individuals
+14)
+These Regulations apply to a transferring individual on and after the date of transfer with the following modifications—
+(a)
+regulation 32 (entitlement beginning while in alternative accommodation) is to be read as if—
+(i)
+in paragraph (1) after “begins” there are the words “in terms of Part 3 of schedule 2”, and
+(ii)
+in paragraph (2) for “that day” reads “the day on which the individual has been entitled to Adult Disability Payment for 28 days”,
+(b)
+regulation 35 (when an application is to be treated as made and beginning of entitlement to assistance) is treated as omitted,
+ba)
+in regulation 36, for sub-paragraph (b), substitute—
+b)
+any subsequent payment—
+i)
+4 weekly in arrears,
+ii)
+weekly in advance, or
+iii)
+where the Scottish Ministers consider that it would be unjust not to do so, at such intervals as may be specified in the notice of determination.
+,
+(c)
+in regulation 45—
+(i)
+for paragraph (4) substitute—
+(4)
+Where an individual has previously received Adult Disability Payment or Personal Independence Payment for a period and a determination without application has subsequently been made that the individual is entitled to Adult Disability Payment at a higher rate for that period, the individual will be entitled to the difference between the value of entitlement to Adult Disability Payment under the subsequent determination and the value of Adult Disability Payment or Personal Independence Payment to which that individual was previously entitled for that period.
+,
+(ii)
+where regulation 45(4) as substituted by sub-paragraph (1) applies, for the period between the date when the individual’s entitlement to a higher rate of Adult Disability Payment begins and the date of the determination under regulation 46, regulation 4 (entitlement to other benefits) is treated as omitted, and
+(d)
+where paragraph 11, 12(6) or 13(3) applies, for the period between the date when entitlement to Adult Disability Payment begins and the date of the determination under paragraph 9(1), regulation 4 (entitlement to other benefits) is treated as omitted.
+Appointees
+15)
+(1)
+A person appointed by the Secretary of State for Work and Pensions under regulation 57 of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Claims and Payments) Regulations 2013 to receive Personal Independence Payment on behalf of a transferring individual is to be treated on and after the date of transfer as though appointed by the Scottish Ministers to act on behalf of that transferring individual under section 85B of the 2018 Act.
+(2)
+As soon as reasonably practicable after the date of transfer, the Scottish Ministers must—
+(a)
+consider whether the conditions for making an appointment in respect of the transferring individual are met (having regard to section 85B(3) of the 2018 Act),
+(b)
+consider whether to terminate the appointment that is treated as having been made by virtue of sub-paragraph (1) and terminate it if they consider it appropriate, and
+(c)
+if they have terminated an appointment in pursuance of head (b), appoint under section 85B of the 2018 Act another person to act on the transferring individual’s behalf if they consider it appropriate to do so.
+3)
+The duty in sub-paragraph (2) does not apply where the Scottish Ministers have already appointed the person mentioned in sub-paragraph (1) to act on behalf of that transferring individual under section 85B of the 2018 Act.
+PART 4
+Consequential amendments
+Regulation 63
+16)
+(1)
+The Social Security Contributions and Benefits Act 1992 is amended in accordance with paragraph (2).
+(2)
+In section 70(2) (invalid care allowance), for “disability assistance by virtue of entitlement to the care component at the middle or highest rate under regulations made under section 31 of the Social Security (Scotland) Act 2018” substitute “adult disability payment by virtue of entitlement to the daily living component at the standard or enhanced rate or child disability payment by virtue of entitlement to the care component at the middle or highest rate”.
+EXPLANATORY NOTE
+(This note is not part of the Regulations)
+These Regulations make provision for Adult Disability Payment which is a type of disability assistance given by the Scottish Ministers under section 31 of the Social Security (Scotland) Act 2018.
+Part 2 provides an overview of arrangements for payment of disability assistance for working age people (“Adult Disability Payment”).
+Part 3 sets out the eligibility criteria for the daily living component and the mobility component of Adult Disability Payment.
+Part 4 sets out the required period condition for entitlement to the daily living component and mobility component.
+Part 5 sets out the residence and presence conditions for entitlement to the assistance.
+Part 6 sets out the entitlement rules relating to age.
+Part 7 sets out the rules for entitlement to the assistance on account of having a terminal illness.
+Part 8 sets out the effects on payment of the assistance when an individual is resident in a care home, hospital or legal detention.
+Part 9 deals with the making of applications, payments, the amount and form of Adult Disability Payment and ongoing eligibility. It also provides for circumstances in which assistance may be suspended, when increases or decreases of entitlement take effect, and giving assistance by way of deduction.
+Part 10 deals with reconsideration of entitlement, where an award of assistance has already been made and is being revisited. It provides for determinations without application to be made where a specified period has elapsed, there is a change in circumstances, to address error resulting in overpayments, official errors resulting in underpayments, or to effect a deduction decision.
+Part 11 provides for the situation where people in Scotland in receipt of Adult Disability Payment move to another part of the United Kingdom, or people in another part of the United Kingdom in receipt of the equivalent assistance, Personal Independence Payment, move to Scotland.
+Part 12 provides for time periods for dealing with requests for re-determination of entitlement.
+Part 13 makes provision for the Scottish Ministers to make payment to suppliers of adapted vehicles, with whom recipients of the assistance have entered agreements for hire or hire purchase. These suppliers must be accredited according to a scheme operated by the Scottish Ministers.
+Part 14 and Part 2 of schedule 2 make provision for an initial period for applications to take place before the full rollout of the assistance.
+Part 15 deals with applications for Adult Disability Payment made by individuals who are in receipt of Child Disability Payment . It also provides for a determination of entitlement to Adult Disability Payment without an application where an individual is in receipt of Child Disability Payment and is terminally ill.
+Part 16 and Part 3 of schedule 2 make provision to transfer individuals who meet the residence and presence conditions and are awarded Personal Independence Payment to become entitled to Adult Disability Payment.
+Part 17 sets out the qualifications and experience necessary to carry out assessments, where these are required to determine an individual’s entitlement to receive the assistance.
+Part 18 and Part 1 of schedule 2 deal with entitlement to short-term assistance, to bridge the gap, in the event that entitlement to the assistance is reduced or removed. This is payable, in certain circumstances, during the time when the change in entitlement is being challenged but the outcome is not yet known.
+Part 19 and Part 4 of schedule 2 make provision for a consequential amendment to the Social Security Contributions and Benefits Act 1992.
+Part 20 makes further provision for the initial period for applications by way of transitory provisions.
+Schedule 1 sets out the activities, descriptors and points to be applied when determining an individual’s entitlement to the daily living component and mobility component of the assistance.
+2018 asp 9 (“the 2018 Act”). Schedules 5, 10 and 11 of the 2018 Act, respectively make provision about the exercise of powers under sections 31, 36 and 51. Section 51 of the 2018 Act was amended by section 12(2) of the Social Security and Tribunal Membership (Scotland) Act 2020 (“the 2020 Act”). Schedule 5 of the 2018 Act was amended by sections 11(2)(a) and 13(3) of the 2020 Act. Schedule 11 of the 2018 Act was inserted by section 12(4) of the 2020 Act. The powers to make these Regulations are exercised together by virtue of section 33(2) of the Interpretation and Legislative Reform (Scotland) Act 2010 (asp 10). The Regulations are subject to the affirmative procedure by virtue of section 33(3) of that Act.
+S.I. 2011/517, amended by S.I. 2013/436, S.I. 2017/247 and S.I. 2021/285.
+1992 c. 4. Section 64 was amended by section 66(1) of the Welfare Reform and Pensions Act 1999 (c. 30), paragraph 41 of schedule 1 of the Pensions Act 2007 (c. 22), and paragraph 5(2) and 5(3) of schedule 9 of the Welfare Reform Act 2012 (c.5).
+2010 asp 8.
+S.S.I. 2021/174, amended by S.S.I. 2021/122, S.S.I. 2021/320 and S.S.I. 2021/416.
+1992 c. 4. Section 71 was amended by section 67(1) of the Welfare Reform and Pensions Act 1999 (c. 30) and S.I. 2021/804.
+1992 c. 7. Section 71 was amended by S.I. 1999/3147.
+1971 c. 77.
+1995 c. 46. Section 295 was amended by section 24(2) of the Criminal Justice (Scotland) Act 2003 (asp 7).
+2012 c. 5.
+S.I. 2015/2006.
+OJ L 28, 30.1.1997, p.1.
+OJ L 166, 30.4.2004, p.1.
+S.I. 1974/555.
+2018 c. 16. Section 3 was amended by section 25(2) of European Union (Withdrawal Agreement) Act 2020 (c. 1).
+1996 c. 56. Section 485 was amended by S.I. 2010/1158.
+2002 c. 32. Section 14 was amended by section 59(2), (3) and (4) of the Children Act 2004 (c. 31), paragraph 23(2) and (3) of schedule 14 of Education Act 2005 (c. 18), section 15(2) of the Education Act 2011 (c. 21), S.I. 2010/1158 and S.I. 2019/1027.
+1989 c. 39. Section 49 was amended by paragraph 8(9) of schedule 10 of the Self-Governing Schools etc. (Scotland) Act 1989 (c. 39) and section 5(1) of the Schools (Health Promotion and Nutrition) (Scotland) Act 2007 (asp 15). Section 73 was amended by section 3(2) of the Education (Graduate Endowment and Student Support) (Scotland) Act 2001 (asp 6).
+1992 c. 13. Section 65 was amended by section 27 of the Teaching and Higher Education Act 1998 (c. 30), section 34(1) of the Special Educational Needs and Disability Act 2001 (c. 10), paragraph 15 of schedule 11 of the Higher Education and Research Act 2017 (c. 29) and S.I. 2010/1158.
+2017 c. 29.
+2005 asp 6. Sections 4 and 11 were amended by paragraph 8 of schedule 1 of the Post-16 Education (Scotland) Act 2013 (asp 12).
+1998 c. 30. Section 22 was amended by section 146 and paragraph 1 of schedule 11 of the Learning and Skills Act 2000 (c.21), paragraph 236 of schedule 6 of the Income Tax (Earnings and Pensions) Act 2003 (c. 1), section 147 of the Finance Act 2003 (c. 14), sections 42 and 43 and paragraph 1 of schedule 7 of the Higher Education Act 2004 (c. 8), section 257 of the Apprenticeships, Skills, Children and Learning Act 2009 (c. 22), section 76 of the Education Act 2011 (c. 21), section 88 of the Higher Education and Research Act 2017 (c. 29) and S.I. 2013/1881.
+1999 c. 33.
+1971 c. 77.
+2019 CP 49.
+OJ C 202, 7.6.2016, p.146.
+Published at https://www.gov.uk/guidance/afghan-citizens-resettlement-scheme.
+S.S.I. 2009/210.
+2014 asp 8.
+2010 c. 25.
+2006 c. 52. Section 374 was relevantly amended by section 44(3) of the Defence Reform Act 2014 (c. 20).
+1965 c. 51.
+1975 c. 14.
+1992 c. 4.
+Section 120 was relevantly amended by paragraph 30 of schedule 4 of the Petroleum Act 1998 (c. 17), paragraph 26 of schedule 3 and paragraph 8 of schedule 7 of the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2), paragraph 70 of schedule 7 of the Social Security Act 1998 (c. 14), and sections 12(2) to (4) of the National Insurance Contributions Act 2014 (c. 7).
+2020 c. 1.
+S.I. 1974/555.
+Command Paper 2073 and OJ L 1, 3.1.1994, p.3.
+Command Paper 2183 and OJ L 1, 3.1.1994, p.572.
+1995 c. 26. Paragraph 1 of schedule 4 was amended by paragraph 39 of schedule 2 of the State Pension Credit Act 2002 (c.16), paragraph 13 of schedule 3 of the Welfare Reform Act 2007 (c. 5), paragraph 4 of schedule 3 of the Pensions Act 2007 (c. 22), section 1 of the Pensions Act 2011 (c. 19) and section 26 and paragraph 30 of schedule 12 of the Pensions Act 2014 (c. 19).
+2018 asp 9.
+1995 c. 36.
+2004 asp. 4.
+Section 17(6) was amended by paragraph 9(4)(b) of schedule 2 of the Adoption and Children (Scotland) Act 2007 (asp 4), paragraph 2(4) of schedule 5 of the Children’s Hearings (Scotland) Act 2011 (asp 1) and S.S.I. 2013/211.
+1989 c. 41. Section 105 was relevantly amended by S.I. 2016/413.
+S.I. 1995/755, amended by section 2(1) of the Children (Leaving Care) Act (Northern Ireland) 2002 (c. 11).
+2006 c. 41.
+2006 c. 42.
+1978 c. 29.
+The Defence Council was established by section 1 of the Defence (Transfer of Functions) Act 1964 (c. 15).
+1978 c. 29. Section 108(1) was relevantly amended by paragraph 6(a) of schedule 6 of the Health Services Act 1980 (c. 53) and paragraph 19(22)(b) of schedule 9 of the National Health Service and Community Care Act 1990 (c. 19).
+2006 c. 41. Section 275 was relevantly amended by paragraph 138(2)(b) of schedule 4(12) of the Health and Social Care Act 2012 (c. 7).
+2006 c. 42.
+1995 c. 36.
+2004 asp. 4.
+1992 c. 4.
+S.I. 1983/883.
+S.I. 1983/686.
+S.I. 1964/1985.
+S.I. 1964/2007.
+S.I. 1964/2058.
+2018 asp 9. Section 54(1A) was inserted by section 12(3)(b) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18).
+Section 85A was inserted by section 1(2) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18). Section 85B was inserted by section 2(4) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18).
+Section 54(1) was amended by section 12(3)(a) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18).
+Section 54(2) was amended by section 12(3)(c) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18).
+2018 asp 9.
+S.S.I. 2013/381.
+1998 c. 14. Section 12 was amended by paragraph 25 of schedule 7 and paragraph 1 of schedule 10 of the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2), S.I. 2008/2833, sections 102 and 105 of the Welfare Reform Act 2012 (c. 5) and S.I. 2014/886.
+Section 13 was amended by paragraph 26 of schedule 7 of the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2) and S.I. 2008/2833.
+Section 14 was amended by paragraph 1 of schedule 10 of the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2) and S.I. 2008/2833.
+S.I. 1998/1506 (N.I. 10). Article 10 was amended by S.I. 2015/2006.
+Article 11 was amended by S.I. 1999/671 and S.I. 2015/2006.
+Article 13 was amended by S.I. 1999/671, S.I. 2014/886, and 2015/2006.
+Article 15 was amended by paragraph 22(1) of schedule 7 of the Child Support, Pensions and Social Security Act (Northern Ireland) 2000 (c. 4) and S.I. 1999/671.
+Regulation 15 was amended by S.S.I. 2021/122.
+S.I. 2002/254.
+S.I. 2001/253, amended by S.I. 2009/1182 and S.I. 2018/838.
+2001 asp 8. Section 44 was relevantly amended by S.I. 2007/3101, S.I. 2019/593, and paragraph 1(2) of schedule 6 of the Coronavirus Act 2020 (c. 7).
+The levels are set in the SCQF Level Descriptors document dated August 2012 and available at ttp://www.sqa.org.uk/files_ccc/SCQF-LevelDescriptors.pdf.
+1998 c. 14. Section 8 was relevantly amended by paragraph 39 of schedule 9 and paragraph 1 of schedule 14 of the Welfare Reform Act 2012 (c. 5) and paragraph 22(3) of schedule 7 and paragraph 1 of schedule 10 of the Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2).
+S.I. 2013/380.
+2018 asp 9.
+2014 asp 10.
+2018 asp 9.
+2012 c. 5.
+S.I. 2013/380, amended by S.I. 2021/804.
+2018 asp 9. Section 85B was inserted by section 2(4) of the Social Security Administration and Tribunal Membership (Scotland) Act 2020 (asp 18).
+1992 c. 4.
+Subsection (2) was amended by S.I. 2013/388, S.I. 2013/796 and S.S.I. 2021/174.
+Reg. 1 in force at 21.3.2022, see reg. 1
+Reg. 27 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 16 in force at 21.3.2022, see reg. 1
+Reg. 15 in force at 21.3.2022, see reg. 1
+Reg. 2 in force at 21.3.2022, see reg. 1
+Reg. 3 in force at 21.3.2022, see reg. 1
+Reg. 4 in force at 21.3.2022, see reg. 1
+Reg. 5 in force at 21.3.2022, see reg. 1
+Reg. 6 in force at 21.3.2022, see reg. 1
+Reg. 7 in force at 21.3.2022, see reg. 1
+Reg. 8 in force at 21.3.2022, see reg. 1
+Reg. 9 in force at 21.3.2022, see reg. 1
+Reg. 10 in force at 21.3.2022, see reg. 1
+Reg. 11 in force at 21.3.2022, see reg. 1
+Reg. 12 in force at 21.3.2022, see reg. 1
+Reg. 13 in force at 21.3.2022, see reg. 1
+Reg. 14 in force at 21.3.2022, see reg. 1
+Reg. 16 in force at 21.3.2022, see reg. 1
+Reg. 17 in force at 21.3.2022, see reg. 1
+Reg. 18 in force at 21.3.2022, see reg. 1
+Reg. 19 in force at 21.3.2022, see reg. 1
+Reg. 20 in force at 21.3.2022, see reg. 1
+Reg. 21 in force at 21.3.2022, see reg. 1
+Reg. 22 in force at 21.3.2022, see reg. 1
+Reg. 23 in force at 21.3.2022, see reg. 1
+Reg. 24 in force at 21.3.2022, see reg. 1
+Reg. 25 in force at 21.3.2022, see reg. 1
+Reg. 26 in force at 21.3.2022, see reg. 1
+Reg. 28 in force at 21.3.2022, see reg. 1
+Reg. 29 in force at 21.3.2022, see reg. 1
+Reg. 30 in force at 21.3.2022, see reg. 1
+Reg. 31 in force at 21.3.2022, see reg. 1
+Reg. 32 in force at 21.3.2022, see reg. 1
+Reg. 33 in force at 21.3.2022, see reg. 1
+Reg. 34 in force at 21.3.2022, see reg. 1
+Reg. 35 in force at 21.3.2022, see reg. 1
+Reg. 36 in force at 21.3.2022, see reg. 1
+Reg. 37 in force at 21.3.2022, see reg. 1
+Reg. 38 in force at 21.3.2022, see reg. 1
+Reg. 39 in force at 21.3.2022, see reg. 1
+Reg. 40 in force at 21.3.2022, see reg. 1
+Reg. 41 in force at 21.3.2022, see reg. 1
+Reg. 42 in force at 21.3.2022, see reg. 1
+Reg. 43 in force at 21.3.2022, see reg. 1
+Reg. 44 in force at 21.3.2022, see reg. 1
+Reg. 45 in force at 21.3.2022, see reg. 1
+Reg. 46 in force at 21.3.2022, see reg. 1
+Reg. 47 in force at 21.3.2022, see reg. 1
+Reg. 48 in force at 21.3.2022, see reg. 1
+Reg. 49 in force at 21.3.2022, see reg. 1
+Reg. 50 in force at 21.3.2022, see reg. 1
+Reg. 51 in force at 21.3.2022, see reg. 1
+Reg. 52 in force at 21.3.2022, see reg. 1
+Reg. 53 in force at 21.3.2022, see reg. 1
+Reg. 54 in force at 21.3.2022, see reg. 1
+Reg. 55 in force at 21.3.2022, see reg. 1
+Reg. 56 in force at 21.3.2022, see reg. 1
+Reg. 57 in force at 21.3.2022, see reg. 1
+Reg. 58 in force at 21.3.2022, see reg. 1
+Reg. 59 in force at 21.3.2022, see reg. 1
+Reg. 60 in force at 21.3.2022, see reg. 1
+Reg. 61 in force at 21.3.2022, see reg. 1
+Reg. 62 in force at 21.3.2022, see reg. 1
+Reg. 63 in force at 21.3.2022, see reg. 1
+Reg. 64 in force at 21.3.2022, see reg. 1
+Reg. 65 in force at 21.3.2022, see reg. 1
+Sch. 1 para. 1 in force at 21.3.2022, see reg. 1
+Sch. 1 Pt. 2 in force at 21.3.2022, see reg. 1
+Sch. 1 Pt. 3 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 1 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 2 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 3 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 5 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 6 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 7 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 8 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 9 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 11 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 12 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 13 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 14 in force at 21.3.2022, see reg. 1
+Sch. 2 para. 15 in force at 21.3.2022, see reg. 1
+Word in reg. 15(7)(b) omitted (22.3.2022 at 5.40 p.m.) by virtue of The Social Security (Residence Requirements) (Ukraine) (Scotland) Regulations 2022 (S.S.I. 2022/108), regs. 1(1), 8(2)(a)
+Reg. 15(7)(d) and word inserted (22.3.2022 at 5.40 p.m.) by The Social Security (Residence Requirements) (Ukraine) (Scotland) Regulations 2022 (S.S.I. 2022/108), regs. 1(1), 8(2)(b)
+Reg. 26(4)-(6) excluded (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 9(2)(a)
+Reg. 4(d) excluded (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 7(2)(b)
+Regulations applied (with modifications) (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 10 (as amended (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), reg. 5(3))
+Words in reg. 2 omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(2)(a)
+Words in reg. 2 omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(2)(b)
+Words in reg. 2 inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(2)(c)
+Words in reg. 7(2)(a) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(3)
+Words in reg. 17(4) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(4)(a)
+Words in reg. 17(4) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(4)(b)
+Reg. 24(d) and word inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(5)(b)
+Word in reg. 24(b) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(5)(a)
+Words in reg. 25(1)(a)(ii) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(6)(a)
+Reg. 25(2)(a) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(6)(b)
+Reg. 25(3)(c) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(6)(c)
+Reg. 26(3) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(7)
+Words in reg. 45(1)(a) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(a)(i)
+Words in reg. 45(1)(a) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(a)(ii)
+Words in reg. 45(1)(b)(i)(bb) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(b)
+Words in reg. 45(1)(c) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(c)(i)
+Word in reg. 45(1)(c) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(c)(ii)
+Word in reg. 45(1)(c) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(c)(iii)
+Reg. 45(1)(ca) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(8)(d)
+Words in reg. 46(1)(a) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(9)(a)(i)
+Words in reg. 46(1)(a) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(9)(a)(ii)
+Words in reg. 46(1)(c) omitted (29.8.2022) by virtue of The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(9)(b)
+Reg. 48(e) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(10)
+Reg. 58(3)-(5) substituted for reg. 58(3) (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(11)
+Sch. 2 para. 4 substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(12)
+Words in sch. 2 para. 7 substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(a)
+Sch. 2 para. 10 substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(b)
+Words in sch. 2 para. 11(1) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(c)(i)
+Sch. 2 para. 11(1A)(1B) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(c)(ii)
+Words in sch. 2 para. 11(2) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(c)(iii)
+Words in sch. 2 para. 12(4)(a)(i) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(d)(i)
+Words in sch. 2 para. 12(4)(a)(ii) substituted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(d)(ii)
+Sch. 2 para. 12(7)(8) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(d)(iii)
+Sch. 2 para. 14(ba) inserted (29.8.2022) by The Disability Assistance for Working Age People (Transitional Provisions and Miscellaneous Amendment) (Scotland) Regulations 2022 (S.S.I. 2022/217), regs. 1(1), 19(13)(e)
+Words in reg. 15(7)(d) substituted (14.11.2022) by The Social Security (Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022 (S.S.I. 2022/336), regs. 1(1), 9(a)
+Words in reg. 15(7)(d) inserted (14.11.2022) by The Social Security (Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022 (S.S.I. 2022/336), regs. 1(1), 9(b)
+Sum in reg. 34(1)(a) substituted (10.4.2023) by The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023 (S.S.I. 2023/111), regs. 1(4), 2(2)(a)
+Sum in reg. 34(1)(b) substituted (10.4.2023) by The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023 (S.S.I. 2023/111), regs. 1(4), 2(2)(b)
+Sum in reg. 34(2)(a) substituted (10.4.2023) by The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023 (S.S.I. 2023/111), regs. 1(4), 2(2)(c)
+Sum in reg. 34(2)(b) substituted (10.4.2023) by The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023 (S.S.I. 2023/111), regs. 1(4), 2(2)(d)
+Reg. 15(7)(e) and word inserted (17.5.2023 at 5.54 p.m.) by The Social Security (Residence Requirements) (Sudan) (Scotland) Regulations 2023 (S.S.I. 2023/149), regs. 1(1), 8(2)(b)
+Word in reg. 15(7)(c) omitted (17.5.2023 at 5.54 p.m.) by virtue of The Social Security (Residence Requirements) (Sudan) (Scotland) Regulations 2023 (S.S.I. 2023/149), regs. 1(1), 8(2)(a)
+Word in reg. 15(7)(d) omitted (26.10.2023 at 5.38 p.m.) by virtue of The Social Security (Residence and Presence Requirements) (Israel, the West Bank, the Gaza Strip, East Jerusalem, the Golan Heights and Lebanon) (Scotland) Regulations 2023 (S.S.I. 2023/309), regs. 1(2), 8(2)(a)
+Reg. 15(7)(f) and word inserted (26.10.2023 at 5.38 p.m.) by The Social Security (Residence and Presence Requirements) (Israel, the West Bank, the Gaza Strip, East Jerusalem, the Golan Heights and Lebanon) (Scotland) Regulations 2023 (S.S.I. 2023/309), regs. 1(2), 8(2)(b)
+Reg. 45 excluded (20.11.2023) by S.S.I. 2022/217, reg. 15(3) (as inserted by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 5(6))
+Reg. 46 excluded (20.11.2023) by S.S.I. 2022/217, reg. 16(2) (as substituted by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 5(7))
+Reg. 20A inserted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(2)
+Reg. 46(1)(aa) inserted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(3)
+Reg. 58(1) substituted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(4)(a)
+Reg. 58(2) substituted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(4)(b)
+Sch. 2 para. 8(3) substituted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(5)
+Sch. 2 para. 12(1) substituted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(6)
+Sch. 2 para. 15(3) inserted (20.11.2023) by The Disability Assistance (Miscellaneous Amendment) (Scotland) Regulations 2023 (S.S.I. 2023/346), regs. 1, 4(7)

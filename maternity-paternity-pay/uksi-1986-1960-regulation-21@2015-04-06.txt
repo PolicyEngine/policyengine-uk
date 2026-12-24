@@ -1,0 +1,36 @@
+https://www.legislation.gov.uk/uksi/1986/1960/regulation/21/2015-04-06
+PART IV
+GENERAL PROVISIONS
+Normal weekly earnings
+(21)
+(1)
+For the purposes of Part XII of the Contributions and Benefits Act, a woman's normal weekly earnings shall be calculated in accordance with the following provisions of this regulation.
+(2)
+In this regulation—
+“the appropriate date” means the first day of the 14th week before the expected week of confinement, or the first day in the week in which the woman is confined, whichever is the earlier,... ;
+“normal pay day” means a day on which the terms of a woman's contract of service require her to be paid, or the practice in her employment is for her to be paid, if any payment is due to her; and
+“day of payment” means a day on which the woman was paid.
+(3)
+Subject to paragraph (4), the relevant period for the purposes of section 171(4) of the Contributions and Benefits Act is the period between—
+(a)
+the last normal pay day to fall before the appropriate date; and
+(b)
+the last normal pay day to fall at least 8 weeks earlier than the normal pay day mentioned in sub-paragraph (a),
+including the normal pay day mentioned in sub-paragraph (a) but excluding that first mentioned in sub-paragraph (b).
+(4)
+In a case where a woman has no identifiable normal pay day, paragraph (3) shall have effect as if the words “day of payment” were substituted for the words “normal pay day” in each place where they occur.
+(5)
+In a case where a woman has normal pay days at intervals of or approximating to one or more calendar months (including intervals of or approximating to a year) her normal weekly earnings shall be calculated by dividing her earnings in the relevant period by the number of calendar months in that period (or, if it is not a whole number, the nearest whole number), multiplying the result by 12 and dividing by 52.
+(6)
+In a case to which paragraph (5) does not apply and the relevant period is not an exact number of weeks, the woman's normal weekly earnings shall be calculated by dividing her earnings in the relevant period by the number of days in the relevant period and multiplying the result by 7.
+7)
+In any case where—
+a)
+a woman is awarded a pay increase (or would have been awarded such an increase had she not then been absent on statutory maternity leave); and
+b)
+that pay increase applies to the whole or any part of the period between the beginning of the relevant period and the end of her period of statutory maternity leave,
+her normal weekly earnings shall be calculated as if such an increase applied in each week of the relevant period.
+Words in reg. 21(1) substituted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Social Security Maternity Benefits and Statutory Sick Pay (Amendment) Regulations 1994 (S.I. 1994/1367), regs. 1(2), 5(2)
+Words in reg. 21(2) omitted (with effect in accordance with reg. 1(3) of the amending S.I.) by virtue of The Social Security Maternity Benefits and Statutory Sick Pay (Amendment) Regulations 1994 (S.I. 1994/1367), regs. 1(2), 5(3)
+Words in reg. 21(3) substituted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Social Security Maternity Benefits and Statutory Sick Pay (Amendment) Regulations 1994 (S.I. 1994/1367), regs. 1(2), 5(4)
+Reg. 21(7) substituted (6.4.2005) by The Statutory Maternity Pay (General) (Amendment) Regulations 2005 (S.I. 2005/729), regs. 1(1), 3

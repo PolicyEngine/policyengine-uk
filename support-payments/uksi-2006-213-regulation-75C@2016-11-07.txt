@@ -1,0 +1,21 @@
+https://www.legislation.gov.uk/uksi/2006/213/regulation/75C/2016-11-07
+PART 8A
+Benefit cap
+Manner of calculating the amount of welfare benefits
+75C)
+1)
+When calculating the total amount of welfare benefits, the relevant authority must use the amount of a welfare benefit to which a person is entitled unless paragraph (2), (3) or (4) applies.
+2)
+Where the welfare benefit is housing benefit, the relevant authority—
+a)
+where the dwelling is accommodation specified in regulation 75H (specified accommodation), must use the amount of nil; and
+b)
+in any other case, must not take account of any reduction under regulation 75D and must use the amount to which the claimant would be entitled by virtue of section 130 of the Act.
+3)
+Where the welfare benefit is an employment and support allowance, the relevant authority must disregard that benefit where a person is disqualified for receiving it by virtue of section 18 of the Welfare Reform Act.
+4)
+Where an amount of a welfare benefit other than jobseeker’s allowance or employment and support allowance is taken into account as income in accordance with Part 6 (income and capital), or would be so taken into account if the relevant authority were required to calculate the claimant’s income, the relevant authority must use that amount.
+5)
+The amount of a welfare benefit for the purpose of paragraph (4) includes any amount of that benefit which would have been payable but for any loss of benefit under, or by virtue of, section 6B, 7 or 9 of the Social Security Fraud Act 2001.
+Pt. 8A inserted (15.4.2013) by The Benefit Cap (Housing Benefit) Regulations 2012 (S.I. 2012/2994), regs. 1, 2(5) (as amended by S.I. 2013/388, reg. 2, Sch. para. 51; S.I. 2013/546, regs. 1, 2; and S.I. 2013/591, art. 2(1), Sch. para. 48(2))
+Words in reg. 75C(2)(a) substituted (10.4.2014) by The Housing Benefit and Universal Credit (Supported Accommodation) (Amendment) Regulations 2014 (S.I. 2014/771), regs. 1(2), 3(2)

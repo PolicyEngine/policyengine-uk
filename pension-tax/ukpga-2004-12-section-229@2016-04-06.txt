@@ -1,0 +1,55 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/229/2016-04-06
+Part 4
+Pension schemes etc
+Chapter 5
+Registered pension schemes: tax charges
+Annual allowance charge
+Total pension input amount
+229)
+(1)
+The total pension input amount is arrived at by aggregating the pension input amounts in respect of each arrangement relating to the individual under a registered pension scheme of which the individual is a member.
+(2)
+The pension input amount in respect of an arrangement—
+(a)
+is the amount arrived at under sections 230 to 232 if it is a cash balance arrangement,
+(b)
+is the amount arrived at under section 233 if it is any other sort of money purchase arrangement,
+(c)
+is the amount arrived at under sections 234 to 236A if it is a defined benefits arrangement, and
+(d)
+is the amount arrived at under section 237 if it is a hybrid arrangement.
+3)
+But there is no pension input amount in respect of an arrangement if, before the end of the tax year, the individual—
+a)
+satisfies the severe ill-health condition, or
+(b)
+has died.
+4)
+For the purposes of subsection (3)(a) the individual satisfies the severe ill-health condition if the individual—
+a)
+becomes entitled to all the benefits to which the individual is entitled under the arrangement in consequence of the scheme administrator having received evidence from a registered medical practitioner that the individual is suffering from ill-health which makes the individual unlikely to be able (otherwise than to an insignificant extent) to undertake gainful work (in any capacity) before reaching pensionable age,
+b)
+becomes entitled to a serious ill-health lump sum under the arrangement, or
+c)
+is a member of the armed forces of the Crown who becomes entitled under the arrangement to a benefit on which no liability to income tax arises by virtue of section 641(1) of ITEPA 2003.
+5)
+Subsection (2) is subject to section 237ZA (calculation of pension input amounts for input periods ending in 2015-16).
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+S. 229(4) inserted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 6(4)
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+S. 229(5) inserted (18.11.2015) by Finance (No. 2) Act 2015 (c. 33), Sch. 4 para. 8
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+S. 229(3) modified (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 4(1)
+Word in s. 229(2)(c) substituted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 6(2)
+Ss. 160-274, 281, Schs. 30-35 in force at 6.4.2006 but any power to make an order or regulations under those provisions may be exercised at any time after Royal Assent, see s. 284
+S. 229(3)(a) substituted (with effect in accordance with Sch. 17 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 17 para. 6(3)
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12

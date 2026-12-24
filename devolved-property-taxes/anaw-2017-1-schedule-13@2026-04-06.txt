@@ -1,0 +1,225 @@
+https://www.legislation.gov.uk/anaw/2017/1/schedule/13/2026-04-06
+SCHEDULE 13
+RELIEF FOR ACQUISITIONS INVOLVING MULTIPLE DWELLINGS
+(as introduced by section 30(1))
+Overview
+1)
+This Schedule makes provision about relief available for acquisitions involving multiple dwellings.
+2)
+This Schedule is arranged as follows—
+(a)
+paragraph 3 identifies the transactions to which this Schedule applies,
+(b)
+paragraph 4 defines key terms,
+(c)
+paragraph 5 provides for the amount of tax chargeable,
+(d)
+paragraphs 6 and 7 make further provision about how the tax is calculated, and
+(e)
+paragraph 8 provides for certain buildings which are yet to be constructed or adapted to be treated as dwellings for the purposes of this Schedule.
+Transactions to which this Schedule applies
+3)
+(1)
+This Schedule applies to a relevant transaction.
+(2)
+A ““relevant transaction”” is a chargeable transaction that is—
+(a)
+within sub-paragraph (3) or (4), and
+(b)
+not excluded by sub-paragraph (5).
+(3)
+A transaction is within this sub-paragraph if its main subject-matter consists of—
+(a)
+an interest in at least two dwellings, or
+(b)
+an interest in at least two dwellings and other property.
+(4)
+A transaction is within this sub-paragraph if—
+(a)
+its main subject-matter consists of—
+(i)
+an interest in a dwelling, or
+(ii)
+an interest in a dwelling and other property,
+(b)
+it is one of a number of linked transactions, and
+(c)
+the main subject-matter of at least one of the other linked transactions consists of —
+(i)
+an interest in some other dwelling or dwellings, or
+(ii)
+an interest in some other dwelling or dwellings and other property.
+(5)
+A transaction is excluded by this sub-paragraph if—
+(a)
+paragraph 10 (relief for transactions entered into by persons exercising collective rights) of Schedule 14 applies to it, or
+(b)
+relief under Schedule 16 (group relief), Schedule 17 (reconstruction and acquisition relief) or Schedule 18 (charities relief) is available for it (even if such a relief is withdrawn).
+(6)
+A reference in this Schedule to an interest in a dwelling is to any chargeable interest in or over a dwelling.
+(7)
+But, in the case of a dwelling subject to a lease granted for an initial term of more than 21 years, any interest that is a superior interest in relation to the lease is not to be treated as an interest in a dwelling for the purposes of paragraphs 4 and 5.
+(8)
+Sub-paragraph (7) does not apply where—
+(a)
+the seller is a qualifying body within the meaning given by paragraph 9(3) of Schedule 15 (relief for certain acquisitions of residential properties by tenants),
+(b)
+the transaction is a sale under a sale and leaseback arrangement within the meaning of paragraph 2 of Schedule 9 (sale and leaseback arrangements),
+(c)
+that sale is the grant of a leasehold interest, and
+(d)
+the leaseback element of that arrangement is relieved from tax under Schedule 9 (sale and leaseback relief).
+Key terms
+4)
+(1)
+““The consideration attributable to dwellings”” is—
+(a)
+for a single dwelling transaction, so much of the chargeable consideration for the transaction as is attributable to the dwelling;
+(b)
+for a multiple dwelling transaction, so much of the chargeable consideration for the transaction as is attributable to the dwellings in total.
+(2)
+““The remaining consideration”” is the chargeable consideration for the transaction less the consideration attributable to dwellings.
+(3)
+A relevant transaction is a ““single dwelling transaction”” if its main subject-matter consists of—
+(a)
+an interest in a dwelling, or
+(b)
+an interest in a dwelling and other property.
+(4)
+A relevant transaction is a ““multiple dwelling transaction”” if its main subject-matter consists of—
+(a)
+an interest in at least two dwellings, or
+(b)
+an interest in at least two dwellings and other property.
+(5)
+“"Attributable”” means attributable on a just and reasonable apportionment.
+The amount of tax chargeable
+5)
+(1)
+If relief under this Schedule is claimed for a relevant transaction, the amount of tax chargeable in respect of the transaction is the sum of—
+(a)
+the tax related to the consideration attributable to dwellings, and
+(b)
+the tax related to the remaining consideration (if any).
+(2)
+If the whole or part of the chargeable consideration for a relevant transaction is rent, sub-paragraph (1) has effect subject to Part 5 of Schedule 6 (leases: calculation of tax chargeable).
+Determining the tax related to the consideration attributable to dwellings
+6)
+(1)
+For the purposes of paragraph 5(1)(a), ““the tax related to the consideration attributable to dwellings”” is determined as follows—
+Step 1 Determine the amount of tax that would be chargeable under section 27 on the assumption that—
+the chargeable transaction is a residential property transaction, and
+the chargeable consideration were the fraction produced by dividing total dwellings consideration by total dwellings.
+Step 2 Multiply the amount determined at Step 1 by total dwellings.
+Step 3 If the relevant transaction is one of a number of linked transactions, go to Step 4. Otherwise, the amount found at Step 2 is the tax related to the consideration attributable to dwellings.
+Step 4 Multiply the amount found at Step 2 by—
+CD
+TDC
+Figure 12 where—
+““CD”” is the consideration attributable to dwellings for the relevant transaction, and
+““TDC”” is total dwellings consideration.
+(2)
+But if the amount found at Step 2 of sub-paragraph (1) is less than 3% of total dwellings consideration, for the purposes of paragraph 5(1)(a) ““the tax related to the consideration attributable to dwellings”” is an amount equal to 3% of the consideration attributable to dwellings.
+(3)
+”Total dwellings consideration” means—
+(a)
+for a transaction that is not one of a number of linked transactions, the consideration attributable to dwellings for that transaction;
+(b)
+for one of a number of linked transactions—
+(i)
+the total of the consideration attributable to dwellings for that transaction and all the other linked transactions that are relevant transactions, plus
+(ii)
+so much of the chargeable consideration for any of the linked transactions (whether or not relevant transactions) as is not included in the calculation under paragraph (i) but is attributable to the same dwellings by reference to which that calculation is made.
+(4)
+“"Total dwellings”” means the total number of dwellings by reference to which total dwellings consideration is calculated.
+(5)
+In the application of sub-paragraph (1), no account is to be taken of—
+(a)
+section 72(9) (transfer of 6 or more separate dwellings treated as non-residential property), or
+(b)
+paragraph 34 (tax chargeable for consideration other than rent: mixed leases) of Schedule 6 (leases).
+(6)
+In the application of sub-paragraph (1), where a relevant transaction is a higher rates residential property transaction (as provided for in Schedule 5), the amount of tax that would be chargeable under section 27 is to be determined on that basis.
+(7)
+The Welsh Ministers may by regulations amend sub-paragraph (2) so as to substitute for the percentages for the time being specified there, different percentages.
+Determining the tax related to the remaining consideration
+7)
+(1)
+For the purposes of paragraph 5(1)(b), ““the tax related to the remaining consideration”” is the appropriate fraction of the amount of tax which (but for this Schedule) would be due in respect of the relevant transaction.
+(2)
+In sub-paragraph (1), “"the appropriate fraction”” means—
+RC
+TDC
++
+TRC
+Figure 13 where—
+““RC”” is the remaining consideration for the relevant transaction,
+““TDC”” is total dwellings consideration, and
+““TRC”” is total remaining consideration.
+(3)
+The ““total remaining consideration”” is—
+(a)
+for a transaction that is not one of a number of linked transactions, the remaining consideration for that transaction;
+(b)
+for one of a number of linked transactions—
+(i)
+the total of the chargeable consideration for all those transactions, less
+(ii)
+total dwellings consideration.
+Circumstances in which subsidiary dwellings do not count as separate dwellings
+7A)
+1)
+Sub-paragraph (3) applies in relation to a chargeable transaction—
+a)
+where—
+i)
+the buyer is an individual, and
+ii)
+the main subject-matter of the transaction consists of a major interest in two or more dwellings (“purchased dwellings”),
+b)
+where only one of the purchased dwellings is a qualifying dwelling, and
+c)
+to which paragraph 15 of Schedule 5 does not apply.
+2)
+But sub-paragraph (3) does not apply in relation to a chargeable transaction that—
+a)
+is within sub-paragraph (1), and
+b)
+to which paragraph 18 of Schedule 5 applies (intermediate transaction treated as a higher rates residential property transaction).
+3)
+For the purposes of this Schedule, the interests in the qualifying dwelling mentioned in sub-paragraph (1)(b) and a purchased dwelling (or more than one) that is subsidiary to it are treated as if they were an interest in a single dwelling.
+4)
+For the purposes of this paragraph, a purchased dwelling (“dwelling A”) is subsidiary to a qualifying dwelling (“dwelling B”) if dwelling A would be subsidiary to dwelling B for the purposes of Schedule 5 (see paragraph 14 of that Schedule).
+5)
+In this paragraph, “qualifying dwelling” means a dwelling that is a qualifying dwelling for the purposes of Part 3 of Schedule 5 (see paragraph 13 of that Schedule).
+Certain buildings not yet constructed or adapted to count as a dwelling
+8)
+(1)
+For the purposes of this Schedule, the main subject-matter of a transaction is to be taken to consist of or include an interest in a dwelling if—
+(a)
+substantial performance of a contract constitutes the effective date of that transaction by virtue of a relevant deeming provision,
+(b)
+the main subject-matter of the transaction consists of or includes an interest in a building, or a part of a building, that is to be constructed or adapted under the contract for use as a dwelling, and
+(c)
+construction or adaptation of the building, or the part of a building, has not begun by the time the contract is substantially performed.
+(2)
+In sub-paragraph (1)—
+“"contract”” (“"contract”") includes any agreement;
+““relevant deeming provision””(““darpariaeth dybio berthnasol””) means any of—
+section 10 (contract and transfer),
+section 11 (contract providing transfer to third party),
+paragraph 8(1) to (5) of Schedule 2 (assignment of rights: transferor treated as making a separate acquisition), or
+paragraph 20 of Schedule 6 (agreement for lease);
+“"substantially performed”” (“"cyflawni'n sylweddol”") has the meaning given by section 14.
+(3)
+Subsections (4) to (7) of section 72 (meaning of residential property) apply for the purposes of this paragraph as they apply for the purposes of subsection (1)(a) of that section.
+Sch. 13 para. 1 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 2 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 3 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 4 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 5 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 6 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 7 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 8 in force at 1.4.2018 by S.I. 2018/34, art. 3
+Sch. 13 para. 7A inserted (7.2.2025) by The Land Transaction Tax (Modification of Relief for Acquisitions Involving Multiple Dwellings) (Wales) Regulations 2025 (S.I. 2025/119), regs. 1(2), 3 (with reg. 4)
+Word in Sch. 13 para. 6(2) substituted (13.2.2026) by The Land Transaction Tax (Modification of Relief for Acquisitions Involving Multiple Dwellings) (Wales) Regulations 2026 (W.S.I. 2026/40), regs. 1(2), 2 (with reg. 3)

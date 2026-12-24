@@ -1,0 +1,74 @@
+https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg15800
+Public updated: 2026-12-11T10:11:21+00:00
+Explains when a capital loss is
+allowable and directs readers to guidance on notifying, deducting and
+restricting losses.
+An allowable loss is a capital loss
+that the tax rules allow to be deducted from chargeable gains when working out
+the amount on which tax is due.
+For an introduction to the main rules,
+see Capital Gains Tax: what you pay it on, rates
+and allowances - If you make a loss (GOV.UK).
+Work out whether a loss is allowable
+Section 16(1) of the Taxation of Chargeable
+Gains Act (TCGA) 1992 provides
+that a loss is generally calculated in the same way as a gain, unless
+legislation states otherwise.
+A loss is normally
+allowable only if a gain arising in the same circumstances would have been
+chargeable. This follows from section 1E TCGA 1992 and section 16(2) TCGA 1992.
+When calculating a
+gain or loss, it may be necessary to consider:
+whether a disposal has occurred - see CG12700P
+the date of disposal - see CG14250P
+the consideration for the disposal -
+ see CG14480P
+allowable expenditure - see CG15150P
+any exemption, relief or restriction that
+ applies
+A deemed disposal
+can also produce a loss. For example, a negligible value claim may create a
+deemed disposal. The resulting loss must be notified separately before it
+becomes an allowable loss. 
+See CG13120P and HS286: Negligible
+value claims and Income Tax losses on disposals of shares (GOV.UK).
+Notify and quantify the loss
+A loss arising in a year of assessment is not an allowable loss unless
+the person gives HMRC a notice quantifying it. 
+The notice is treated as a claim for the procedural purposes specified
+by section 16(2A) TCGA 1992.
+See CG15805.
+Deduct allowable losses
+Allowable losses are generally deducted from chargeable gains.
+Current year losses are deducted before losses brought forward. Losses
+brought forward are used only to the extent required by the applicable
+legislation.
+See:
+CG15808 for the order of deduction
+CG15816 for examples involving individuals
+CG18000C for the annual exempt amount
+Treat specified amounts as allowable losses
+Sections 261B and 261D TCGA 1992 and section 263ZA TCGA 1992 can treat specified amounts associated with
+income relief as allowable losses, subject to their statutory conditions.
+See CG15815.
+Separate
+legislation may allow an allowable loss on qualifying shares to be relieved
+against income. See HS286: Negligible
+value claims and Income Tax losses on disposals of shares (GOV.UK) and VCM70000.
+Apply restrictions
+Legislation may:
+prevent a loss from being allowable
+reduce the amount of a loss
+restrict the gains from which a loss may be
+deducted
+restrict a company’s use of losses
+See:
+CG15818 for restrictions on allowable losses 
+CG15835 for losses arising from tax advantage arrangements
+CG15836 for examples of how section 16A TCGA 1992 applies
+Apply special and historical rules
+Special rules apply
+to some losses involving non-residents, foreign losses and periods before Self
+Assessment.
+See CG15840.
+Introduction and computation: computation: allowable losses: overview
