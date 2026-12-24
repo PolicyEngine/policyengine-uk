@@ -1,0 +1,303 @@
+- name: report 400
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 1248
+
+- name: report 440
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1262.4
+
+- name: exact limit 400
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1200
+    uc_latent_deduction_rate: 0.3
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 1440
+
+- name: exact limit 440
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1200
+    uc_latent_deduction_rate: 0.3
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1464
+
+- name: fills before and after 400
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1500
+    uc_latent_deduction_rate: 0.3
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 1440
+
+- name: fills before and after 440
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1500
+    uc_latent_deduction_rate: 0.3
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1584
+
+- name: all shares 440
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 0
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: THIRD_PARTY_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1478.4
+
+- name: zero advance
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 0
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 713.23
+
+- name: omitted advance uses unreformed allowance
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: -1
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1338.75
+
+- name: 15 percent cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 864
+
+- name: 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 950.4
+
+- name: latent exactly 25
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6000
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.25
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1320
+
+- name: all but a penny low
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 600
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 599.88
+
+- name: all but a penny high
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 600
+    uc_advance_repayment_amount: 1104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 599.88
+
+- name: two units in one run
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+    benunits:
+      u:
+        members: [a]
+        would_claim_uc: true
+        universal_credit_pre_benefit_cap: 6_000
+        uc_advance_repayment_amount: 1_104
+        uc_latent_deduction_rate: 0.28
+        uc_has_deduction: true
+        uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+      v:
+        members: [b]
+        would_claim_uc: true
+        universal_credit_pre_benefit_cap: 6_000
+        uc_advance_repayment_amount: 0
+        uc_latent_deduction_rate: 0.28
+        uc_has_deduction: false
+        uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+      w:
+        members: [c]
+        would_claim_uc: true
+        universal_credit_pre_benefit_cap: 6_000
+        uc_advance_repayment_amount: 1_104
+        uc_latent_deduction_rate: 0.28
+        uc_has_deduction: false
+        uc_deduction_combination: ADVANCE_ONLY
+    households:
+      h: {members: [a, b, c]}
+  output:
+    uc_deductions: [1_478.40, 0, 1_104]
+
+- name: capped family with cash only low
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.standard_allowance.amount.COUPLE_OLD: 628.1
+    people:
+      p1: {age: 35, is_claimant_or_partner: true, child_tax_credit_reported: 3_000}
+      p2: {age: 33, is_claimant_or_partner: true}
+      c1: {age: 13}
+      c2: {age: 11}
+      c3: {age: 9}
+      c4: {age: 7}
+    benunits:
+      f:
+        members: [p1, p2, c1, c2, c3, c4]
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: true
+        uc_advance_repayment_amount: 600
+        uc_latent_deduction_rate: 0.1
+        uc_has_deduction: true
+        uc_deduction_combination: ADVANCE_ONLY
+    households:
+      h: {members: [p1, p2, c1, c2, c3, c4], rent: 30_000, tenure_type: RENT_FROM_COUNCIL, region: LONDON}
+  output:
+    uc_deductions: 600
+    universal_credit: 20_677.40
+
+- name: capped family with cash only high
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.standard_allowance.amount.COUPLE_OLD: 690.91
+    people:
+      p1: {age: 35, is_claimant_or_partner: true, child_tax_credit_reported: 3_000}
+      p2: {age: 33, is_claimant_or_partner: true}
+      c1: {age: 13}
+      c2: {age: 11}
+      c3: {age: 9}
+      c4: {age: 7}
+    benunits:
+      f:
+        members: [p1, p2, c1, c2, c3, c4]
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: true
+        uc_advance_repayment_amount: 600
+        uc_latent_deduction_rate: 0.1
+        uc_has_deduction: true
+        uc_deduction_combination: ADVANCE_ONLY
+    households:
+      h: {members: [p1, p2, c1, c2, c3, c4], rent: 30_000, tenure_type: RENT_FROM_COUNCIL, region: LONDON}
+  output:
+    uc_deductions: 600
+    universal_credit: 20_677.40
+
