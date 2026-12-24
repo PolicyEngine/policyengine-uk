@@ -182,6 +182,87 @@ def test_new_isa_income_uses_the_ordinary_counterpart_index(
         assert simulation.calculate(isa, 2027).tolist() == [300]
 
 
+ISA_TOTAL = "individual_savings_account_interest_income"
+ISA_DETAIL = "non_cash_isa_cash_interest"
+
+
+def isa_interest(*people):
+    """One adult for each (ISA totals by year, non-cash details by year)."""
+    members = {
+        f"person{i}": {
+            "age": {2026: 40},
+            **({ISA_TOTAL: dict(totals)} if totals else {}),
+            **({ISA_DETAIL: dict(details)} if details else {}),
+        }
+        for i, (totals, details) in enumerate(people)
+    }
+    return Simulation(
+        situation={
+            "people": members,
+            "benunits": {name: {"members": [name]} for name in members},
+            "households": {name: {"members": [name]} for name in members},
+        },
+        reform={"gov.hmrc.isa.cash_interest_charge.in_effect": {"2027": True}},
+    )
+
+
+# Interest grows by 6.00% into 2027-28 and by 4.96% into 2028-29, so a part of
+# £475 in 2026-27 grows to £503.50 and then £528.47.
+@pytest.mark.parametrize(
+    "totals, details, in_2027, in_2028",
+    [
+        # The total entered again for 2027 bounds the part: 500, then
+        # 500 x 1.0496.
+        ({2026: 500, 2027: 500}, {2026: 475}, 500, 524.80),
+        ({2026: 500, 2027: 0}, {2026: 475}, 0, 0),
+        # A total above the part leaves it alone, and so does no new total.
+        ({2026: 500, 2027: 600}, {2026: 475}, 503.50, 528.47),
+        ({2026: 500}, {2026: 475}, 503.50, 528.47),
+        # Only the detail is entered, so it is the total.
+        ({}, {2026: 475}, 503.50, 528.47),
+        # A part entered for the year stays as entered. Carried on from there,
+        # it is at most the total: 500 x 1.0496, not 550 x 1.0496.
+        ({2026: 500, 2027: 500}, {2026: 475, 2027: 550}, 550, 524.80),
+        # A detail newer than the total supplies the total: 700 x 1.0496.
+        ({2026: 500}, {2026: 475, 2027: 700}, 700, 734.72),
+        # A total first entered for a later year: 510 x 1.0496 = 535.30.
+        ({2027: 490}, {2026: 475}, 490, 514.30),
+        ({2027: 510}, {2026: 475}, 503.50, 528.47),
+    ],
+)
+def test_a_carried_isa_detail_is_at_most_the_total(totals, details, in_2027, in_2028):
+    simulation = isa_interest((totals, details))
+    for year, expected in ((2028, in_2028), (2027, in_2027)):
+        detail = simulation.calculate(ISA_DETAIL, year)[0]
+        assert detail == pytest.approx(expected, abs=0.02), year
+    assert simulation.calculate(ISA_DETAIL, 2026).tolist() == [475]
+    # The optional manager charge is 24% of the part.
+    assert simulation.calculate("isa_cash_interest_flat_rate_charge", 2027)[
+        0
+    ] == pytest.approx(0.24 * in_2027, abs=0.02)
+
+
+def test_another_persons_isa_total_does_not_bound_the_detail():
+    """Core stores 0 for a person left out of an input that another has."""
+    simulation = isa_interest(
+        ({2026: 500, 2027: 500}, {2026: 475}),
+        ({2026: 500}, {2026: 475}),
+        ({}, {2026: 475}),
+        ({2026: 500, 2027: 0}, {2026: 475}),
+    )
+    expected = [500, 503.50, 503.50, 0]
+    for source in (simulation, simulation.clone()):
+        assert source.calculate(ISA_DETAIL, 2027).tolist() == pytest.approx(
+            expected, abs=0.02
+        )
+    # An array set directly gives every person a total.
+    simulation.reset_calculations()
+    simulation.set_input(ISA_TOTAL, 2027, [500, 490, 480, 0])
+    assert simulation.calculate(ISA_DETAIL, 2027).tolist() == pytest.approx(
+        [500, 490, 480, 0], abs=0.02
+    )
+
+
 def test_uprated_isa_components_reach_income_once():
     inputs = {
         name: {2026: 100}

@@ -82,8 +82,10 @@ from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
     ISA_INTEREST,
+    ISA_INTEREST_DETAIL,
     SAVINGS_INTEREST,
     TAX_FREE_INTEREST,
+    bounded_isa_interest_detail,
     contract_envelope,
     contracts_for_years,
     has_isa_interest_detail_input,
@@ -1154,6 +1156,15 @@ class Simulation(CoreSimulation):
                 return stored
         result = super()._run_formula(variable, population, period)
         if (
+            result is None
+            and variable.name == ISA_INTEREST_DETAIL
+            and period.unit == "year"
+        ):
+            # Which years hold the detail or the total decides the result.
+            self._record_derived(variable.name)
+            self._record_derived(ISA_INTEREST)
+            return bounded_isa_interest_detail(self, period)
+        if (
             result is not None
             or variable.name != SAVINGS_INTEREST
             or period.unit != "year"
@@ -1192,7 +1203,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE, ISA_INTEREST):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
@@ -1747,6 +1758,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_split_omissions(self.persons, situation, builder, [ISA_INTEREST])
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
