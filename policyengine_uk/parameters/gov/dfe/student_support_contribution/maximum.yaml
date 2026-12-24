@@ -1,4 +1,4 @@
-description: Largest contribution a student makes in a year.
+description: Largest contribution a student makes in a year. The model applies it to the contribution that reduces the grants for dependants.
 values:
   2025-01-01: 6_210
   2026-01-01: 6_210

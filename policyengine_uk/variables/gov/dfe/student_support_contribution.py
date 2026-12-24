@@ -15,7 +15,11 @@ class student_support_contribution(Variable):
         "residual income, or a dependent student's sponsoring parents' income, "
         "less an amount for each of the couple's dependent children (Sch 4 "
         "paras 3 to 6). Students in a couple who share the household income "
-        "split the contribution (para 10). It reduces Adult Dependants' "
+        "split the contribution (para 10). For a student who began since August "
+        "2016 the law limits this contribution and the one that reduces the "
+        "maintenance loan to the maximum together (para 9(1B) and (2)), without "
+        "saying which gives way. The model applies the maximum to this one "
+        "alone. It reduces Adult Dependants' "
         "Grant first, then Childcare Grant, then Parents' Learning Allowance "
         "except its first £50 (reg 103)."
     )
