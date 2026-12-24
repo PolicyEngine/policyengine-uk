@@ -12,10 +12,6 @@ from policyengine_core.model_api import WEEKS_IN_YEAR
 # to this many 32-bit steps.
 STEPS = 4
 
-# Adding two stored numbers in 32 bits moves the result by up to this many: half
-# a step for each number, and half for rounding the sum.
-STEPS_OF_A_SUM = 1.5
-
 
 def whole_pence(amount):
     """Compare a calculated amount and its limit to the nearest penny."""
@@ -52,23 +48,19 @@ def exact_amount_if_unique(stored):
     """The whole-penny amount that a stored amount stands for, where only one
     does, in 64 bits.
 
-    An amount a formula worked out in 32 bits, such as pay plus statutory pay,
-    can be a 32-bit step off its penny, so the nearest penny within
-    ``STEPS_OF_A_SUM`` steps counts. An amount further from a penny is a genuine
-    fraction, and stays as stored.
+    An amount that isn't stored exactly as a whole penny is, is a genuine
+    fraction or a 32-bit sum of its own. The two can't be told apart, so it
+    stays as stored.
 
     From £131,072 the steps are wider than a penny, so a stored amount can
     stand for two whole-penny amounts. It then stays as stored, which is
     within half a step of either. Use this for amounts that are added before a
     limit is tested, and exact_difference for amounts that are subtracted.
     """
-    wide = np.asarray(stored, dtype=np.float32).astype(np.float64)
-    step = _step(stored)
-    pennies = np.round(wide * 100) / 100
-    # An infinite amount has no step, and stays as it is.
-    with np.errstate(invalid="ignore"):
-        snap = (step < 0.01) & (np.abs(wide - pennies) <= STEPS_OF_A_SUM * step)
-    return np.where(snap, pennies, wide)
+    stored = np.asarray(stored, dtype=np.float32)
+    return np.where(
+        _one_penny_fits(stored), exact_amount(stored), stored.astype(np.float64)
+    )
 
 
 def exact_difference(amount, *deductions):
@@ -76,21 +68,18 @@ def exact_difference(amount, *deductions):
 
     Where one of them can stand for two whole-penny amounts, subtract them all
     in 32 bits as stored. Taking the pennies of the others alone would bring
-    out the error in that one, which 32-bit rounding tends to absorb. With
-    nothing to subtract, the amount stays as stored.
+    out the error in that one, which 32-bit rounding tends to absorb.
     """
     exact = exact_amount_if_unique(amount)
     plain = np.asarray(amount, dtype=np.float32)
     every_one_fits = _one_penny_fits(amount)
-    any_deduction = False
     # Infinite inputs give the same result as an ordinary subtraction.
     with np.errstate(invalid="ignore"):
         for deduction in deductions:
             exact = exact - exact_amount_if_unique(deduction)
             plain = plain - np.asarray(deduction, dtype=np.float32)
             every_one_fits = every_one_fits & _one_penny_fits(deduction)
-            any_deduction = any_deduction | (np.asarray(deduction) != 0)
-    return np.where(every_one_fits & any_deduction, exact, plain)
+    return np.where(every_one_fits, exact, plain)
 
 
 def _one_penny_fits(stored):
@@ -103,9 +92,7 @@ def _step(stored):
     # The step at zero is subnormal, which numpy reports as an underflow, and
     # the largest 32-bit number has no next one.
     with np.errstate(invalid="ignore", under="ignore", over="ignore"):
-        step = np.spacing(np.abs(np.asarray(stored, dtype=np.float32)))
-    # In 64 bits, a multiple of the smallest step doesn't underflow.
-    return step.astype(np.float64)
+        return np.spacing(np.abs(np.asarray(stored, dtype=np.float32)))
 
 
 def exact_weekly_pence(stored):

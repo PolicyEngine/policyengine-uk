@@ -191,17 +191,19 @@ def test_an_income_built_from_two_inputs_counts_to_the_penny():
             },
         )
     ]
-    # Many more: pay and maternity pay, or pay less expenses, with a pension
-    # that makes up £100,000.
+    # Many more: pay and maternity pay, pay less expenses, profit less capital
+    # allowances, or two kinds of interest, with a pension that makes up £100,000.
     for step in range(1, 61):
         pay = 5_000_000 + 41_237 * step
         other = 300_007 + 12_343 * step
-        for name, sign in (
-            ("statutory_maternity_pay", 1),
-            ("employment_expenses", -1),
+        for first, name, sign in (
+            ("employment_income", "statutory_maternity_pay", 1),
+            ("employment_income", "employment_expenses", -1),
+            ("self_employment_income", "capital_allowances", -1),
+            ("savings_interest_income", "other_investment_income", 1),
         ):
             member = {
-                "employment_income": pay / 100,
+                first: pay / 100,
                 name: other / 100,
                 "private_pension_income": (10_000_000 - pay - sign * other) / 100,
             }
@@ -209,7 +211,7 @@ def test_an_income_built_from_two_inputs_counts_to_the_penny():
     simulation = simulate(2026, families)
     income = of_first_members(simulation, "adjusted_net_income", 2026, families)
     np.testing.assert_array_equal(
-        income, [100_000, 60_200, 50_270, 0] + [100_000] * 120
+        income, [100_000, 60_200, 50_270, 0] + [100_000] * 240
     )
 
 

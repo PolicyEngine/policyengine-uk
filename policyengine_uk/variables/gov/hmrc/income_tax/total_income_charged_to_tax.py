@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
+from policyengine_uk.utils.income_tax import (
+    add_exact_with_statutory_marriage_allowance,
+)
 from policyengine_uk.utils.single_precision import exact_difference
 
 
@@ -50,13 +52,17 @@ class total_income_charged_to_tax(Variable):
             for deduction in p.bases.taxable_self_employment_income_deductions
             if deduction != "loss_relief"
         ]
-        deductions = add_with_statutory_marriage_allowance(
+        # Worked out as taxable_self_employment_income is, so that the two differ
+        # only by losses brought forward.
+        deductions = add_exact_with_statutory_marriage_allowance(
             person,
             period,
             other_deductions,
             "taxable_self_employment_income_deductions",
         )
-        profits_before_carry_forward = max_(0, profits - deductions)
+        profits_before_carry_forward = max_(
+            0, exact_difference(profits, deductions)
+        ).astype(np.float32)
         losses_brought_forward_deducted = profits_before_carry_forward - person(
             "taxable_self_employment_income", period
         )
