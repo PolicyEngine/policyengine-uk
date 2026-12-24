@@ -42,6 +42,9 @@ says which descriptor applies, and the user enters that one:
 - if none is, but descriptors that score points together cover over half the
   days, the one met on the most days (on a tie, the one that scores the most).
 
+The model has no PIP rates before April 2015, so enter descriptors for 2015
+or later years.
+
 The model doesn't work out the days. Nor does it re-rank descriptors under a
 reform: if a change in points would make another descriptor the highest, the
 user has to enter that one.
@@ -54,6 +57,11 @@ are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
 - Total points given for the same year take precedence, and so does a
   category given for the year. Descriptors for a later year replace an
   earlier year's total or category.
+- A category given for one person in a year is stored for everyone in the
+  simulation, with NONE for anyone not given one. It hides the others' points
+  and descriptors for that year and earlier ones. In a household where one
+  person has a category, give everyone a category for that year, or enter
+  points or descriptors for everyone instead.
 - A descriptor carries forward to later years until the person has a new one
   for that activity.
 
