@@ -23,11 +23,21 @@ The model covers the scheme from April 2021.
 |------|------|------|
 | Universal Credit, with earned income of £408 a month or less | Yes | Yes |
 | Pension Credit with the amount for a child | Yes | Yes |
-| Other Pension Credit | No | Yes |
+| Other Pension Credit | No | The claimant and partner only |
 | Income Support or income-based Jobseeker's Allowance | Yes | Yes |
 | Child Tax Credit without Working Tax Credit, with income of £16,190 or less | Yes | Yes |
 | Income-related Employment and Support Allowance | No | Yes |
 
+- Each benefit's own rules decide which children it covers. None covers a foster
+  child: flag one with `is_looked_after_by_local_authority`. A child placed for
+  adoption (`is_placed_for_adoption`) counts for Universal Credit and Pension
+  Credit but not for the older benefits.
+- In pregnancy a benefit covers the claimant, their partner, and a young person
+  they are responsible for, such as a daughter of 18 who is still at school. It
+  does not cover a grown-up daughter, who needs an award of her own. The model
+  reads her own Income Support, income-based Jobseeker's Allowance and
+  income-related Employment and Support Allowance. A partner who cannot be a
+  joint claimant for Universal Credit is not covered by it.
 - Pregnancy counts once it has lasted more than ten weeks. Enter those weeks of
   the fiscal year in `healthy_start_pregnancy_paid_weeks`. Surveys do not record
   them. A later year with nothing entered keeps the last number, so enter zero
@@ -35,12 +45,38 @@ The model covers the scheme from April 2021.
 - For a child, Income Support and income-based Jobseeker's Allowance also need no
   Working Tax Credit award. Its four-week run-on does not count as an award.
 - A pregnant person under 18 needs no qualifying benefit. Once the baby is born,
-  the family needs one.
+  the family needs one. The model reads age on 6 October and applies it to all
+  the weeks entered. If the 18th birthday falls during the pregnancy and no
+  benefit qualifies, enter the amount for the weeks before it in
+  `healthy_start_vouchers` instead.
+- Child Tax Credit's income limit applies to the income the award was based on.
+  The model has only this year's income and uses that.
 - Earned income is the amount Universal Credit uses, after tax, National
   Insurance and pension contributions, for both members of a couple, and before
   the work allowance. The regulations look at the latest two monthly
-  assessment periods. The model uses the year's average month.
+  assessment periods. The model uses the year's average month. Where one member
+  of a couple claims as a single person, the regulations count only that
+  person's earnings, but the model counts both members'.
 - The model prorates the amounts by date of birth.
+
+## The first year
+
+The regulations give a child under one a weekly amount, and give the child's
+mother a second one. If she does not have parental responsibility, the child
+gets hers too. The NHS describes this as double the amount from birth to one.
+
+- The mother must be 16 or over and covered by a qualifying benefit. The model
+  does not know who a child's mother is, so it pays the second amount for every
+  eligible child under one. By the letter of the regulations that is too much if
+  no qualifying benefit covers the mother, as with some lone fathers, or a
+  mother who cannot be a joint claimant for her partner's Universal Credit.
+- Where a parent under 16 on 6 October is flagged with `is_parent`, the model
+  leaves out the second amount for every child under one in the benefit unit. The baby still
+  gets the first amount through the grandparents' benefit.
+- On Income Support, income-based Jobseeker's Allowance or Child Tax Credit, the
+  second amount for a baby born early runs to the first anniversary of the due
+  date. Enter that date in `healthy_start_estimated_delivery_date`. Universal
+  Credit and Pension Credit have no such rule.
 
 ## Supplied amounts and take-up
 
@@ -68,6 +104,19 @@ The model covers the scheme from April 2021.
   have a British child under four. The model does not hold immigration status.
 - The immigration exclusion for pregnant people under 18, and the eight-week
   run-on after earnings rise above £408.
+- The weeks after a birth and before the family reports it. A mother whose
+  family got one of the older benefits just before the birth can get a weekly
+  amount in those weeks, up to four months after the due date. The model pays
+  for the child from birth if the family's benefit qualifies then, and nothing
+  if it does not.
+- A young mother's baby outside her parents' benefit unit. The regulations cover
+  the baby of a child under 16 through her parents' benefit. The model pays it
+  only where the baby is in the same benefit unit and that benefit covers the
+  baby.
+- Awards that someone other than the claimant and partner gets in their own
+  right. The exception is a pregnant person's own Income Support, income-based
+  Jobseeker's Allowance or income-related Employment and Support Allowance. A
+  grown-up daughter's own award does not cover her baby in the model.
 
 ## Sources
 

@@ -2,8 +2,8 @@ description: The Department of Health and Social Care multiplies the Healthy Sta
 values:
   # The regulations give a child in the first year one weekly amount
   # (paragraph (3)(e) or (f)) and the child's mother a second one (paragraph
-  # (3)(d), (da) or (db)), which goes to the child where the mother cannot
-  # have it (paragraph (5)).
+  # (3)(d), (da) or (db)), which goes to the child where the mother does not
+  # have parental responsibility (paragraph (5)).
   2005-11-28: 2
 metadata:
   unit: /1

@@ -113,7 +113,7 @@ def test_a_dataset_keeps_its_reported_amounts(reported):
     simulation = Simulation(
         dataset=dataset(person_inputs={"healthy_start_vouchers": [0.0, reported]})
     )
-    assert simulation.calculate("healthy_start_eligible_for_children", YEAR)[0]
+    assert simulation.calculate("healthy_start_eligible_for_children", YEAR)[1]
     for year in (YEAR, YEAR + 1):
         np.testing.assert_allclose(paid(simulation, year), [0, reported], atol=0.01)
 
