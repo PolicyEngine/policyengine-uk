@@ -1,0 +1,11 @@
+description: The Department of Health and Social Care credits Healthy Start in pregnancy without a qualifying benefit to people below this age.
+values:
+  2005-11-28: 18
+metadata:
+  unit: year
+  label: Healthy Start age limit for pregnancy without a qualifying benefit
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(3)(b)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(3)(b)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

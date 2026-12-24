@@ -1,0 +1,351 @@
+# Healthy Start (SI 2005/3262; SR (NI) 2006/478). Weekly amounts: 4.25 from
+# April 2021 and 4.65 from April 2026, doubled in a child's first year. A child
+# whose age is a whole number has a birthday on 6 April, the first day of the
+# model's year, so a child of three is under four all year.
+
+- name: Child rates and 12 weeks of pregnancy at the 2026-27 amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 12}
+      baby: {age: 0}
+      child_1: {age: 1}
+      child_3: {age: 3}
+      child_4: {age: 4}
+    benunits:
+      benunit:
+        members: [parent, baby, child_1, child_3, child_4]
+        universal_credit: 1_000
+    households:
+      household:
+        members: [parent, baby, child_1, child_3, child_4]
+        region: LONDON
+  output:
+    # 12 x 4.65; 52 x 9.30; 52 x 4.65; 52 x 4.65; none from the fourth birthday.
+    healthy_start_vouchers: [55.80, 483.60, 241.80, 241.80, 0]
+
+- name: Child rates at the amounts before April 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      baby: {age: 0}
+      child: {age: 1}
+    benunits:
+      benunit: {members: [parent, baby, child], universal_credit: 1_000}
+    households:
+      household: {members: [parent, baby, child], region: LONDON}
+  output:
+    # 52 x 8.50; 52 x 4.25.
+    healthy_start_vouchers: [0, 442, 221]
+
+- name: Birth, the first birthday and the fourth birthday fall inside the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      born_july: {age: 0.25}
+      one_in_january: {age: 0.75}
+      four_in_january: {age: 3.75}
+    benunits:
+      benunit:
+        members: [parent, born_july, one_in_january, four_in_january]
+        universal_credit: 1_000
+    households:
+      household:
+        members: [parent, born_july, one_in_january, four_in_january]
+        region: LONDON
+  output:
+    # Nine months is 39 weeks and three months 13.
+    # 39 x 9.30; 39 x 9.30 + 13 x 4.65; 39 x 4.65.
+    healthy_start_vouchers: [0, 362.70, 423.15, 181.35]
+
+- name: Universal Credit qualifies with earned income of 408 a month or less
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 30}
+      child_at: {age: 1}
+      parent_over: {age: 30}
+      child_over: {age: 1}
+    benunits:
+      # 408 x 12 = 4,896.
+      at_limit:
+        members: [parent_at, child_at]
+        universal_credit: 1_000
+        uc_earned_income_before_work_allowance: 4_896
+      over_limit:
+        members: [parent_over, child_over]
+        universal_credit: 1_000
+        uc_earned_income_before_work_allowance: 4_897
+    households:
+      household_at: {members: [parent_at, child_at], region: LONDON}
+      household_over: {members: [parent_over, child_over], region: LONDON}
+  output:
+    healthy_start_eligible_for_children: [true, false]
+    healthy_start_vouchers: [0, 241.80, 0, 0]
+
+- name: Wages count before the Universal Credit work allowance
+  # 7,200 a year is 600 a month, below the income tax and National Insurance
+  # thresholds. It is above 408 but below the 2026-27 work allowance, so
+  # testing the income after the allowance would pay this family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 7_200}
+      child: {age: 1}
+    benunits:
+      benunit:
+        members: [parent, child]
+        universal_credit: 1_000
+        uc_housing_costs_element: 0
+    households:
+      household: {members: [parent, child], region: LONDON}
+  output:
+    uc_earned_income_before_work_allowance: 7_200
+    uc_earned_income: 0
+    healthy_start_vouchers: [0, 0]
+
+- name: A family without a qualifying benefit gets nothing
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 12}
+      child: {age: 1}
+    benunits:
+      benunit: {members: [parent, child], universal_credit: 0}
+    households:
+      household: {members: [parent, child], region: LONDON}
+  output:
+    healthy_start_vouchers: [0, 0]
+
+- name: Under 18, pregnancy needs no qualifying benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aged_17: {age: 17, healthy_start_pregnancy_paid_weeks: 20}
+      aged_18: {age: 18, healthy_start_pregnancy_paid_weeks: 20}
+    benunits:
+      benunit_17: {members: [aged_17], universal_credit: 0}
+      benunit_18: {members: [aged_18], universal_credit: 0}
+    households:
+      household_17: {members: [aged_17], region: LONDON}
+      household_18: {members: [aged_18], region: LONDON}
+  output:
+    # 20 x 4.65.
+    healthy_start_vouchers: [93, 0]
+
+- name: Income-related Employment and Support Allowance qualifies a pregnancy and not a child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 10}
+      child: {age: 1}
+    benunits:
+      benunit:
+        members: [parent, child]
+        universal_credit: 0
+        claimant_or_partner_esa_income: 5_000
+    households:
+      household: {members: [parent, child], region: LONDON}
+  output:
+    # 10 x 4.25.
+    healthy_start_vouchers: [42.50, 0]
+
+- name: Pension Credit qualifies a child only with the amount for a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant_with: {age: 70}
+      partner_with: {age: 40, healthy_start_pregnancy_paid_weeks: 10}
+      child_with: {age: 1}
+      claimant_without: {age: 70}
+      partner_without: {age: 40, healthy_start_pregnancy_paid_weeks: 10}
+      child_without: {age: 1}
+    benunits:
+      with_child_amount:
+        members: [claimant_with, partner_with, child_with]
+        universal_credit: 0
+        pension_credit: 2_000
+        child_minimum_guarantee_addition: 3_000
+      without_child_amount:
+        members: [claimant_without, partner_without, child_without]
+        universal_credit: 0
+        pension_credit: 2_000
+        child_minimum_guarantee_addition: 0
+    households:
+      household_with:
+        members: [claimant_with, partner_with, child_with]
+        region: LONDON
+      household_without:
+        members: [claimant_without, partner_without, child_without]
+        region: LONDON
+  output:
+    # Any Pension Credit qualifies the pregnancy: 10 x 4.65.
+    healthy_start_vouchers: [0, 46.50, 241.80, 0, 46.50, 0]
+
+- name: Income Support qualifies a child and a pregnancy
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 10}
+      child: {age: 1}
+    benunits:
+      benunit:
+        members: [parent, child]
+        universal_credit: 0
+        income_support: 4_000
+    households:
+      household: {members: [parent, child], region: LONDON}
+  output:
+    # 10 x 4.25; 52 x 4.25.
+    healthy_start_vouchers: [42.50, 221]
+
+- name: Income-based Jobseeker's Allowance qualifies a pregnancy, and a child only without Working Tax Credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 10}
+      child: {age: 1}
+      parent_wtc: {age: 30, healthy_start_pregnancy_paid_weeks: 10}
+      child_wtc: {age: 1}
+    benunits:
+      without_working_tax_credit:
+        members: [parent, child]
+        universal_credit: 0
+        claimant_or_partner_jsa_income: 4_000
+        working_tax_credit: 0
+      with_working_tax_credit:
+        members: [parent_wtc, child_wtc]
+        universal_credit: 0
+        claimant_or_partner_jsa_income: 4_000
+        working_tax_credit: 500
+    households:
+      household: {members: [parent, child], region: LONDON}
+      household_wtc: {members: [parent_wtc, child_wtc], region: LONDON}
+  output:
+    # 10 x 4.25; 52 x 4.25. Regulation 3(3)(a)(ii) puts no Working Tax Credit
+    # condition on the pregnancy; regulation 3(3)(e)(ii)(bb) puts one on the
+    # child.
+    healthy_start_vouchers: [42.50, 221, 42.50, 0]
+
+- name: Child Tax Credit qualifies up to 16,190 without Working Tax Credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 30}
+      child_at: {age: 1}
+      parent_over: {age: 30}
+      child_over: {age: 1}
+      parent_wtc: {age: 30}
+      child_wtc: {age: 1}
+      parent_run_on: {age: 30}
+      child_run_on: {age: 1}
+    benunits:
+      at_limit:
+        members: [parent_at, child_at]
+        universal_credit: 0
+        child_tax_credit: 3_000
+        working_tax_credit: 0
+        tax_credits_current_year_income: 16_190
+      over_limit:
+        members: [parent_over, child_over]
+        universal_credit: 0
+        child_tax_credit: 3_000
+        working_tax_credit: 0
+        tax_credits_current_year_income: 16_191
+      with_working_tax_credit:
+        members: [parent_wtc, child_wtc]
+        universal_credit: 0
+        child_tax_credit: 3_000
+        working_tax_credit: 500
+        tax_credits_current_year_income: 10_000
+      in_run_on:
+        members: [parent_run_on, child_run_on]
+        universal_credit: 0
+        child_tax_credit: 3_000
+        working_tax_credit: 500
+        working_tax_credit_run_on: true
+        tax_credits_current_year_income: 10_000
+    households:
+      household_at: {members: [parent_at, child_at], region: LONDON}
+      household_over: {members: [parent_over, child_over], region: LONDON}
+      household_wtc: {members: [parent_wtc, child_wtc], region: LONDON}
+      household_run_on: {members: [parent_run_on, child_run_on], region: LONDON}
+  output:
+    healthy_start_vouchers: [0, 221, 0, 0, 0, 0, 0, 221]
+
+- name: Wales and Northern Ireland have Healthy Start and Scotland has Best Start Foods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_wales: {age: 30}
+      child_wales: {age: 1}
+      parent_ni: {age: 30}
+      child_ni: {age: 1}
+      parent_scotland: {age: 30}
+      child_scotland: {age: 1}
+    benunits:
+      wales: {members: [parent_wales, child_wales], universal_credit: 1_000}
+      ni: {members: [parent_ni, child_ni], universal_credit: 1_000}
+      scotland:
+        members: [parent_scotland, child_scotland]
+        universal_credit: 1_000
+    households:
+      household_wales: {members: [parent_wales, child_wales], region: WALES}
+      household_ni: {members: [parent_ni, child_ni], region: NORTHERN_IRELAND}
+      household_scotland:
+        members: [parent_scotland, child_scotland]
+        region: SCOTLAND
+  output:
+    healthy_start_vouchers: [0, 241.80, 0, 241.80, 0, 0]
+    healthy_start_vouchers_in_income: [0, 241.80, 0, 241.80, 0, 0]
+    # 52 x 5.60.
+    best_start_foods: [0, 0, 0, 0, 0, 291.20]
+
+- name: A supplied amount wins, zero included
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child_some: {age: 1, healthy_start_vouchers: 100}
+      child_none: {age: 2, healthy_start_vouchers: 0}
+    benunits:
+      benunit:
+        members: [parent, child_some, child_none]
+        universal_credit: 1_000
+    households:
+      household: {members: [parent, child_some, child_none], region: LONDON}
+  output:
+    healthy_start_eligible_for_children: true
+    healthy_start_vouchers: [0, 100, 0]
+    healthy_start_vouchers_in_income: [0, 100, 0]
+
+- name: A family that would not claim gets nothing
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, healthy_start_pregnancy_paid_weeks: 12}
+      child: {age: 1}
+    benunits:
+      benunit:
+        members: [parent, child]
+        universal_credit: 1_000
+        would_claim_healthy_start: false
+    households:
+      household: {members: [parent, child], region: LONDON}
+  output:
+    healthy_start_eligible_for_children: true
+    healthy_start_vouchers: [0, 0]

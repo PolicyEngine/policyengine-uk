@@ -1,0 +1,11 @@
+description: The Department of Health and Social Care credits the higher Healthy Start rate until a child reaches this age.
+values:
+  2005-11-28: 1
+metadata:
+  unit: year
+  label: Healthy Start higher-rate age limit
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(3)(d), (da) and (db)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(3)(d), (da) and (db)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

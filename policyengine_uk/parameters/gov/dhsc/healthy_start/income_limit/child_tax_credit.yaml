@@ -1,0 +1,14 @@
+description: The Department of Health and Social Care qualifies Child Tax Credit claimants who get no Working Tax Credit for Healthy Start if their income does not exceed this amount.
+values:
+  2010-04-06: 16_190
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Healthy Start Child Tax Credit income limit
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(3)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2010, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2010/434/regulation/2
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(3)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4
