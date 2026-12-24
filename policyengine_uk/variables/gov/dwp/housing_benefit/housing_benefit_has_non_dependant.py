@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    is_long_term_patient,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
@@ -66,7 +69,7 @@ class housing_benefit_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         # Reg 74(7)(f): such a patient is "not residing with the claimant".
-        resident = ~person("is_hospital_patient_for_over_52_weeks", period)
+        resident = ~is_long_term_patient(person, period)
         within_benefit_unit = benunit.any(in_unit & ~child_or_young_person & resident)
         return within_benefit_unit | has_other_family_non_dependant(
             benunit, period, resident
