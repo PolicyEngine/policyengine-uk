@@ -49,7 +49,8 @@ class carers_allowance(Variable):
 
     def formula(person, period, parameters):
         pre_overlap = person("carers_allowance_pre_overlap", period)
-        overlapping = person("carers_allowance_overlapping_benefits", period)
+        # A negative input never raises the payment.
+        overlapping = max_(person("carers_allowance_overlapping_benefits", period), 0)
         parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
         if len(parts) == 1 or not calculated_by_model(
             person, period, carers_allowance_pre_overlap
