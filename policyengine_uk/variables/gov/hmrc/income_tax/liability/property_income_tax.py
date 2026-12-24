@@ -3,6 +3,9 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    scottish_rates_on_uk_limits,
+    uses_scottish_income_tax,
+    uses_scottish_rates_on_uk_limits,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -15,11 +18,19 @@ class property_income_tax(Variable):
     from 2027-28.
     """
 
+    documentation = (
+        "Property income uses the UK main scale up to 2015-16. In 2016-17 a "
+        "Scottish taxpayer pays the Scottish rates within the UK limits. "
+        "From 2017-18, property income uses the applicable national main "
+        "scale until separate property rates apply from 2027-28. Property "
+        "income is stacked after other non-savings income."
+    )
+
     value_type = float
     entity = Person
     label = "Income tax on property income"
     definition_period = YEAR
-    reference = [
+    reference = (
         dict(
             title="Income Tax (Trading and Other Income) Act 2005, s. 268",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/268",
@@ -52,7 +63,23 @@ class property_income_tax(Variable):
             title="Budget 2026, paragraph 6.246 (property rates of 24%, 44% and 49%)",
             href="https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=142",
         ),
-    ]
+        dict(
+            title="Income Tax Act 2007, s. 11A as at 6 April 2016",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06",
+        ),
+        dict(
+            title=(
+                "The Scotland Act 2012, Section 25 (Appointed Years) Order 2015, art. 3"
+            ),
+            href="https://www.legislation.gov.uk/uksi/2015/2000/article/3/made",
+        ),
+        dict(
+            title="Scottish Rate of Income Tax Resolution 2016-17 (S4M-15497)",
+            href="https://www.parliament.scot/chamber-and-committees/official-report/"
+            "search-what-was-said-in-parliament/meeting-of-parliament-11-02-2016"
+            "?iob=95367&meeting=10365",
+        ),
+    )
     unit = GBP
 
     def formula(person, period, parameters):
@@ -77,6 +104,19 @@ class property_income_tax(Variable):
             welsh_scale, other_earned_taxable + property_after_allowances, gross_gift
         ) - calc_income_tax_with_gift_aid(welsh_scale, other_earned_taxable, gross_gift)
         ruk_tax = where(uses_welsh_income_tax(person, period), welsh_tax, ruk_tax)
+        scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+        if scottish_on_uk_limits.any():
+            scale = scottish_rates_on_uk_limits(person, period, rates)
+            ruk_tax = where(
+                scottish_on_uk_limits,
+                calc_income_tax_with_gift_aid(
+                    scale, other_earned_taxable + property_after_allowances, gross_gift
+                )
+                - calc_income_tax_with_gift_aid(
+                    scale, other_earned_taxable, gross_gift
+                ),
+                ruk_tax,
+            )
         first_extended = first_extended_scottish_threshold(rates.scotland.rates)
         scottish_tax = calc_income_tax_with_gift_aid(
             rates.scotland.rates,
@@ -91,7 +131,7 @@ class property_income_tax(Variable):
             first_extended,
             len(rates.scotland.rates.thresholds),
         )
-        return where(person("pays_scottish_income_tax", period), scottish_tax, ruk_tax)
+        return where(uses_scottish_income_tax(person, period), scottish_tax, ruk_tax)
 
     def formula_2027(person, period, parameters):
         """

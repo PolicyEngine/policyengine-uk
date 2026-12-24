@@ -561,3 +561,49 @@
   output:
     pension_annual_allowance_chargeable_amount: 15_000
     personal_pension_contributions_tax: 15_000 * 0.4
+
+- name: Scottish taxpayers use the UK basic rate limit in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: [45, 45]
+    employment_income: [42_000, 42_000]
+    employer_pension_contributions: [42_000, 42_000]
+    region: [SCOTLAND, NORTH_EAST]
+  output:
+    # FA 2004 s. 227(4A) as at 6 April 2016 slices the excess at the basic
+    # rate limit for every taxpayer: £32,000. RNI is £42,000 - £11,000 =
+    # £31,000. The £2,000 above the £40,000 annual allowance has £1,000 at
+    # 20% and £1,000 at 40%. A limit of £31,500 would give £700.
+    # https://www.legislation.gov.uk/ukpga/2004/12/section/227/2016-04-06
+    personal_pension_contributions_tax: [600, 600]
+
+- name: A reform of the Scottish rates in 2016-17 reaches the charge on the UK limits
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.41
+    gov.hmrc.income_tax.rates.scotland.rates[4].rate: 0.46
+    age: [45, 45]
+    employment_income: [42_000, 42_000]
+    employer_pension_contributions: [42_000, 42_000]
+    region: [SCOTLAND, NORTH_EAST]
+  output:
+    # The same £2,000 as in the case above: £1,000 on each side of £32,000.
+    # Scotland: £1,000 x 21% + £1,000 x 41% = £620.
+    personal_pension_contributions_tax: [620, 600]
+
+- name: A rise in the UK basic rate in 2016-17 reaches a Scottish taxpayer's charge
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].rate: 0.22
+    age: [45, 45]
+    employment_income: [42_000, 42_000]
+    employer_pension_contributions: [42_000, 42_000]
+    region: [SCOTLAND, NORTH_EAST]
+  output:
+    # ITA 2007 s. 6A works the Scottish basic rate out from the UK one, so it is
+    # 22% too: £1,000 x 22% + £1,000 x 40% = £620.
+    personal_pension_contributions_tax: [620, 620]
