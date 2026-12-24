@@ -1,15 +1,14 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.compared_choices import (
+    choice_being_compared,
+    compare_choice,
+)
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     cps_debit_for_comparison,
-)
-from policyengine_uk.utils.property_allowance_route import (
-    COMPARED_ROUTE,
-    drop_proposed_election,
 )
 from policyengine_uk.utils.supplied_inputs import set_model_value
 
@@ -37,11 +36,6 @@ ROUTE_INPUTS = [
     "deductible_property_finance_costs",
     "property_finance_costs_relievable",
 ]
-# How many comparisons can sit inside one another: the landlord's own, and the
-# one a counterfactual makes with inputs changed. A counterfactual made inside
-# that one keeps the route it is given. Each level calls the whole tax calculation
-# again, and Python limits how deep calls can go.
-MOST_NESTED_ROUTES = 2
 # Rounds of decisions within a household before the routes are taken as
 # settled. Members' routes interact only through small amounts (such as the
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
@@ -113,73 +107,20 @@ def ceiling_bounds_the_charge(simulation, period):
 def compare_route(branch, period, route, inputs, debit, *, fixed):
     """Set the property allowance route that ``branch`` works out tax on.
 
-    A caller's route is an input, which every counterfactual made from the
-    simulation keeps. The route compared here is the model's own, tried before it
-    chooses. So the branch stores it as a value it calculated. A counterfactual
-    made from the branch with inputs changed (a reform's charge on income without
-    earnings, say) then chooses its own route, as one made from the simulation
-    does once the choice is made. ``fixed`` stores it as an input instead: then
-    every counterfactual keeps it.
-
-    ``inputs`` are the values the choice reads. The branch records them with
-    the route, so a counterfactual that leaves them as they are keeps the
-    route (``route_being_compared``)."""
+    A counterfactual made from the branch with inputs changed chooses its own
+    route (``compare_choice``), as one made from the simulation does once the
+    choice is made. ``fixed`` stores the route as an input instead: then every
+    counterfactual keeps it, as it keeps a caller's. ``inputs`` are the values the
+    choice reads."""
     name = "uses_property_allowance"
-    # Under the CPS full transfer the debit held below stands for the election.
-    if debit is None:
-        drop_proposed_election(branch, period)
     # Setting an input drops the values that may have been calculated from
     # another route.
     branch.set_input(name, period, route)
     # Hold the original debit afterwards, in the order of the people here.
     if debit is not None:
         set_model_value(branch, CPS_RESTORED_STATUTORY_DEBIT, period, debit)
-    if fixed:
-        return
-    branch.delete_arrays(name, period)
-    branch.get_holder(name).put_in_cache(
-        np.array(route), period, branch.branch_name, derived=True
-    )
-    outer = getattr(branch, COMPARED_ROUTE, None)
-    setattr(
-        branch,
-        COMPARED_ROUTE,
-        SimpleNamespace(
-            period=period,
-            system=branch.tax_benefit_system,
-            people=branch.populations["person"].ids,
-            route=np.array(route),
-            inputs=inputs,
-            nested=1 if outer is None else outer.nested + 1,
-            kept=False,
-        ),
-    )
-
-
-def route_being_compared(person, period):
-    """Where this simulation is a counterfactual made while a route was being
-    compared, the households it leaves as they were there, and that route.
-
-    Their choice is the one already being made. Making it again would go round in
-    a circle, so they keep the route being compared. So does everyone where the
-    tax is worked out again for a benefit (``keep_compared_route``)."""
-    nobody = np.zeros(person.count, dtype=bool)
-    compared = getattr(person.simulation, COMPARED_ROUTE, None)
-    if compared is None or compared.period != period:
-        return nobody, nobody
-    # A branch of some households holds fewer people than the comparison did.
-    order = np.argsort(compared.people)
-    position = order[np.searchsorted(compared.people, person.ids, sorter=order)]
-    route = compared.route[position]
-    if compared.kept or compared.nested >= MOST_NESTED_ROUTES:
-        return ~nobody, route
-    # A measurement under other rules is another question.
-    if person.simulation.tax_benefit_system is not compared.system:
-        return nobody, route
-    changed = np.zeros(person.count, dtype=bool)
-    for variable, values in compared.inputs.items():
-        changed |= np.asarray(person(variable, period)) != values[position]
-    return ~person.household.any(changed), route
+    if not fixed:
+        compare_choice(branch, name, period, route, inputs)
 
 
 def with_route(
@@ -327,7 +268,9 @@ class uses_property_allowance(Variable):
         simulation = person.simulation
         # In a counterfactual made while a route is being compared, whoever's
         # inputs are unchanged keeps that route.
-        settled, compared = route_being_compared(person, period)
+        settled, compared = choice_being_compared(
+            person, "uses_property_allowance", period
+        )
         choosing = choosing & ~settled
         uses = where(settled, compared, uses)
         if not choosing.any():
