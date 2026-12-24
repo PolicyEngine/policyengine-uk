@@ -18,7 +18,9 @@ class uc_benefit_cap_reduction(Variable):
         "uc_benefit_cap_reduction_after_floor, is the smaller of the two "
         "under current law. A binding protected floor can lower that amount "
         "further. That applied amount is the Universal Credit part of "
-        "benefit_cap_reduction."
+        "benefit_cap_reduction. It is multiplied by the share of the year the "
+        "cap is in operation where the family lives "
+        "(benefit_cap_share_of_year_in_operation)."
     )
     definition_period = YEAR
     unit = GBP
@@ -39,4 +41,5 @@ class uc_benefit_cap_reduction(Variable):
         excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
         reduction = max_(excess - benunit("uc_childcare_element", period), 0)
         has_award = benunit("universal_credit_pre_benefit_cap", period) > 0
-        return where(has_award, reduction, 0)
+        share = benunit("benefit_cap_share_of_year_in_operation", period)
+        return where(has_award, reduction * share, 0)
