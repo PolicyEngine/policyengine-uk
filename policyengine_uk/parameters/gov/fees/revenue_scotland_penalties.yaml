@@ -71,3 +71,569 @@ lbtt_late_return_daily:
     metadata:
       unit: currency-GBP
       label: "LBTT late return daily penalty"
+# Scottish landfill and aggregates tax late return and late payment penalties, and the
+# information notice penalty (Revenue Scotland and Tax Powers Act 2014), read 24 December
+# 2026. Not coded: the return penalties at 6 and 12 months (the greater of £300 and 5% of the
+# tax, or 100% where information is deliberately withheld), which need each case's tax; and
+# the daily information penalty (up to £60 a day), a maximum.
+slft_sat_late_return_initial:
+  description: "Return not made by the filing date: £100 (RSTPA 2014 s.164(2)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026) returns. The person who fails to make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax return late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Late Scottish landfill tax and aggregates tax returns that start a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax return late in force"
+  amount:
+    description: "Scottish landfill or aggregates tax return late."
+    values:
+      2015-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.164, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/164
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill or aggregates tax return late"
+slft_sat_late_return_second:
+  description: "The first further late return of the same tax in the penalty period: £200 (RSTPA 2014 s.165(4)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026) returns. The person who fails to make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax return late, first further failure in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Late Scottish landfill tax and aggregates tax returns that are the first further failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax return late, first further failure in the penalty period in force"
+  amount:
+    description: "Scottish landfill or aggregates tax return late, first further failure in the penalty period."
+    values:
+      2015-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.165, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/165
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill or aggregates tax return late, first further failure in the penalty period"
+slft_sat_late_return_third:
+  description: "The second further late return of the same tax in the penalty period: £300 (RSTPA 2014 s.165(5)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026) returns. The person who fails to make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax return late, second further failure in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Late Scottish landfill tax and aggregates tax returns that are the second further failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax return late, second further failure in the penalty period in force"
+  amount:
+    description: "Scottish landfill or aggregates tax return late, second further failure in the penalty period."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.165, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/165
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill or aggregates tax return late, second further failure in the penalty period"
+slft_sat_late_return_fourth_or_later:
+  description: "The third or later further late return of the same tax in the penalty period: £400 (RSTPA 2014 s.165(6)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026) returns. The person who fails to make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax return late, third or later further failure in the penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Late Scottish landfill tax and aggregates tax returns that are the third or later further failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax return late, third or later further failure in the penalty period in force"
+  amount:
+    description: "Scottish landfill or aggregates tax return late, third or later further failure in the penalty period."
+    values:
+      2015-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.165, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/165
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill or aggregates tax return late, third or later further failure in the penalty period"
+slft_sat_late_payment_initial:
+  description: "Tax not paid by the penalty date: 1% of the unpaid tax (RSTPA 2014 s.170(2)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax paid late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax and aggregates tax unpaid at the penalty date, for defaults that start a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax paid late in force"
+  rate:
+    description: "Scottish landfill or aggregates tax paid late."
+    values:
+      2015-04-01:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.170, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/170
+    metadata:
+      unit: /1
+      label: "Scottish landfill or aggregates tax paid late"
+slft_sat_late_payment_second_default:
+  description: "The first further default in the penalty period: 2% of the amount of the default (RSTPA 2014 s.171(4)); it counts only for a tax period of less than 6 months (s.171(7)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax paid late, first further default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax and aggregates tax unpaid in first further defaults in a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax paid late, first further default in the penalty period in force"
+  rate:
+    description: "Scottish landfill or aggregates tax paid late, first further default in the penalty period."
+    values:
+      2015-04-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.171, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/171
+    metadata:
+      unit: /1
+      label: "Scottish landfill or aggregates tax paid late, first further default in the penalty period"
+slft_sat_late_payment_third_default:
+  description: "The second further default in the penalty period: 3% of the amount of the default (RSTPA 2014 s.171(5)); it counts only for a tax period of less than 6 months (s.171(7)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax paid late, second further default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax and aggregates tax unpaid in second further defaults in a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax paid late, second further default in the penalty period in force"
+  rate:
+    description: "Scottish landfill or aggregates tax paid late, second further default in the penalty period."
+    values:
+      2015-04-01:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.171, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/171
+    metadata:
+      unit: /1
+      label: "Scottish landfill or aggregates tax paid late, second further default in the penalty period"
+slft_sat_late_payment_fourth_or_later_default:
+  description: "The third or later further default in the penalty period: 4% of the amount of the default (RSTPA 2014 s.171(6)); it counts only for a tax period of less than 6 months (s.171(7)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax paid late, third or later further default in the penalty period"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax and aggregates tax unpaid in third or later further defaults in a penalty period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax paid late, third or later further default in the penalty period in force"
+  rate:
+    description: "Scottish landfill or aggregates tax paid late, third or later further default in the penalty period."
+    values:
+      2015-04-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.171, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/171
+    metadata:
+      unit: /1
+      label: "Scottish landfill or aggregates tax paid late, third or later further default in the penalty period"
+slft_sat_late_payment_6_and_12_months:
+  description: "5% of the tax still unpaid 6 months after the penalty date, and 5% more of what is still unpaid at 12 months (RSTPA 2014 ss.172 and 173). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill or aggregates tax still unpaid at 6 and 12 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax and aggregates tax still unpaid 6 months after the penalty date, plus what is still unpaid 12 months after it, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill or aggregates tax still unpaid at 6 and 12 months in force"
+  rate:
+    description: "Scottish landfill or aggregates tax still unpaid at 6 and 12 months."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) ss.172 and 173, revised text read 24 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/172
+    metadata:
+      unit: /1
+      label: "Scottish landfill or aggregates tax still unpaid at 6 and 12 months"
+lbtt_late_payment:
+  description: "Land and buildings transaction tax not paid by the penalty date: 5% of the unpaid tax, 5% more of what is still unpaid 5 months after the penalty date and 5% more at 11 months (RSTPA 2014 s.169). The person who fails to pay is liable, which can be a business buyer. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
+  metadata:
+    label: "LBTT paid late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Land and buildings transaction tax unpaid at the penalty date, plus what is still unpaid 5 months and 11 months after it, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "LBTT paid late in force"
+  rate:
+    description: "LBTT paid late."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.169, revised text read 24 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/169
+    metadata:
+      unit: /1
+      label: "LBTT paid late"
+information_notice_penalty:
+  description: "Failing to comply with a Revenue Scotland information notice, or deliberately obstructing an inspection: £300 (RSTPA 2014 s.195(2)). The person who fails is liable, which can be a business. The later daily penalty (up to £60 a day, s.196) is a maximum and is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Revenue Scotland information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Revenue Scotland information notices not complied with, or inspections obstructed"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Revenue Scotland information notice penalty in force"
+  amount:
+    description: "Revenue Scotland information notice penalty."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.195, revised text read 24 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/195
+    metadata:
+      unit: currency-GBP
+      label: "Revenue Scotland information notice penalty"
+sat_exempt_aggregate_notice:
+  description: "Scottish aggregates tax, not notifying Revenue Scotland of producing exempt aggregate: £1,000 (RSTPA 2014 s.216A), from 1 April 2026; the s.211 offset applies (s.216A(3)). The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not notifying Revenue Scotland of producing exempt aggregate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not notifying Revenue Scotland of producing exempt aggregate"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not notifying Revenue Scotland of producing exempt aggregate in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not notifying Revenue Scotland of producing exempt aggregate."
+    values:
+      2026-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216A, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216A
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not notifying Revenue Scotland of producing exempt aggregate"
+sat_exempt_aggregate_records:
+  description: "Scottish aggregates tax, not keeping or preserving records of exempt aggregate: £1,000 (RSTPA 2014 s.216B), from 1 April 2026. The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not keeping or preserving records of exempt aggregate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not keeping or preserving records of exempt aggregate"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not keeping or preserving records of exempt aggregate in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not keeping or preserving records of exempt aggregate."
+    values:
+      2026-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216B, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216B
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not keeping or preserving records of exempt aggregate"
+sat_tax_representative_approval:
+  description: "Scottish aggregates tax, not asking Revenue Scotland to approve a tax representative: £10,000 (RSTPA 2014 s.216C), from 1 April 2026. The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not asking Revenue Scotland to approve a tax representative"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not asking Revenue Scotland to approve a tax representative"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not asking Revenue Scotland to approve a tax representative in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not asking Revenue Scotland to approve a tax representative."
+    values:
+      2026-04-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216C, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216C
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not asking Revenue Scotland to approve a tax representative"
+sat_group_or_establishment_notice:
+  description: "Scottish aggregates tax, not notifying loss of group eligibility or of a UK place of business: £500 (RSTPA 2014 s.216D), from 1 April 2026. The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not notifying loss of group eligibility or of a UK place of business"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not notifying loss of group eligibility or of a UK place of business"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not notifying loss of group eligibility or of a UK place of business in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not notifying loss of group eligibility or of a UK place of business."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216D, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216D
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not notifying loss of group eligibility or of a UK place of business"
+sat_group_change_notice:
+  description: "Scottish aggregates tax, not telling Revenue Scotland that a group application or notification has become inaccurate: £250 (RSTPA 2014 s.216E), from 1 April 2026. The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not telling Revenue Scotland that a group application or notification has become inaccurate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not telling Revenue Scotland that a group application or notification has become inaccurate"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not telling Revenue Scotland that a group application or notification has become inaccurate in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not telling Revenue Scotland that a group application or notification has become inaccurate."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216E, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216E
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not telling Revenue Scotland that a group application or notification has become inaccurate"
+sat_security:
+  description: "Scottish aggregates tax, not giving security Revenue Scotland requires: £20,000 (RSTPA 2014 s.216F), from 1 April 2026. The person who commits the failure is liable: taxpayers, groups and non-resident firms. A reasonable excuse is a defence (s.216G). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax penalty: not giving security Revenue Scotland requires"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax failures: not giving security Revenue Scotland requires"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax penalty: not giving security Revenue Scotland requires in force"
+  amount:
+    description: "Scottish aggregates tax penalty: not giving security Revenue Scotland requires."
+    values:
+      2026-04-01:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.216F, revised text read 24 December 2026; inserted from 1 April 2026 (SSI 2026/84)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/216F
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax penalty: not giving security Revenue Scotland requires"

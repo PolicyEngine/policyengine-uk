@@ -79,3 +79,12 @@
     firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [1]
   output:
     firm_fee__pensions_regulator__information_notice_fixed_penalty: [0]
+
+- name: pensions_regulator.information_notice_fixed_penalty applies in Northern Ireland too (SR 2021/243), two units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__information_notice_fixed_penalty: [800]
