@@ -139,7 +139,9 @@ SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
 
 # A UK total sums a column at the household weights, so it grows with both. Its
 # own series, uk_totals, has no growth before the indices of the two start. The
-# projection grows them in those years too, so it reads their series.
+# projection grows them in those years too, so it reads their series. In a
+# dataset without weights each household counts as one in every year, so its
+# totals grow with the column alone.
 POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
 UK_TOTAL_COLUMN_GROWTH = {
     f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
@@ -170,10 +172,15 @@ def growth_rate(
     return parameters.get_child(index_name)(year)
 
 
-def uk_total_growth_rate(parameters: ParameterNode, index_name: str, year) -> float:
+def uk_total_growth_rate(
+    parameters: ParameterNode, index_name: str, year, weights_grow: bool
+) -> float:
     """Growth into ``year`` of the UK totals listed under ``index_name``: the
-    growth of the column they sum and of the household weights, combined."""
+    growth of the column they sum, combined with that of the household weights
+    where ``weights_grow``."""
     column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
+    if not weights_grow:
+        return column
     weights = parameters.get_child(POPULATION_GROWTH)(year)
     return (1 + column) * (1 + weights) - 1
 
@@ -599,6 +606,9 @@ def apply_uprating(
     _materialize_in_place_enum_tables(dataset)
 
     first_year = min(dataset.datasets.keys())
+    # Weights that the first year stores grow in every later year. Where a
+    # later year stores none, Core carries them forward by population.
+    weights_grow = "household_weight" in dataset.datasets[first_year].household
     for year in dataset.datasets.keys():
         if year == first_year:
             continue  # Don't uprate the first year
@@ -609,6 +619,7 @@ def apply_uprating(
             prev_year,
             tax_benefit_system_parameters,
             base_year=first_year,
+            weights_grow=weights_grow,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -628,10 +639,13 @@ def apply_single_year_uprating(
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
     base_year: int | None = None,
+    weights_grow: bool | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
-    # year); without it, the previous year is taken as that year.
+    # year); without it, the previous year is taken as that year. weights_grow
+    # is whether that year stores household weights, which the UK totals then
+    # grow with; without it, the previous year decides.
 
     # Before any write, the enum decoding and the URL cache release among
     # them, so a refused year is left as it was.
@@ -666,11 +680,13 @@ def apply_single_year_uprating(
             current_year.savings_income_projection,
         ]
     )
+    if weights_grow is None:
+        weights_grow = "household_weight" in previous_year.household
     uprating = _uprating_index_map()
     for index_name, variables in uprating.items():
         if index_name in UK_TOTAL_COLUMN_GROWTH:
             index_rel_change = uk_total_growth_rate(
-                parameters, index_name, current_year.time_period
+                parameters, index_name, current_year.time_period, weights_grow
             )
         else:
             index_rel_change = growth_rate(
@@ -747,7 +763,7 @@ def apply_single_year_uprating(
 
     # Stored arrays take precedence over Core's variable-level uprating.
     # Reproduce the index growth Core used after the old dataset horizon for
-    # inputs missing from the projection map (for example salary sacrifice).
+    # inputs missing from the projection map (_unmapped_uprating_indices).
     if int(current_year.time_period) > LEGACY_PROJECTION_END_YEAR:
         for variable, index_name in _unmapped_uprating_indices(uprating).items():
             # Handled above for new additive data; deliberately unchanged for
