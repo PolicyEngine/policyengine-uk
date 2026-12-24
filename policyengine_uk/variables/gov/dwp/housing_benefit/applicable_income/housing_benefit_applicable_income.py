@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
@@ -266,6 +267,11 @@ class housing_benefit_applicable_income(Variable):
     unit = GBP
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "housing_benefit_applicable_income"
+        )
+        if without is not None:
+            return without
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )

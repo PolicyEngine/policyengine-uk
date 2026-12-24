@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     ctr_applicant_is_uc_claimant,
@@ -177,6 +178,11 @@ class council_tax_reduction_applicable_income(Variable):
     ]
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "council_tax_reduction_applicable_income"
+        )
+        if without is not None:
+            return without
         # Members whose income counts: the applicant and partner (CTR
         # (Prescribed Requirements) (England) Regs 2012 Sch 1 para 11; WSI
         # 2013/3029 Sch 1 para 5; SSI 2012/319 reg 21; SSI 2021/249 reg 36(1)).

@@ -193,6 +193,58 @@ def test_universal_credit_ignores_carried_interest_and_its_class_4():
         assert received.calculate(name, 2026)[0] == pytest.approx(value, abs=0.02)
 
 
+@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"])
+def test_means_tests_ignore_carried_interest_and_the_tax_on_it(region):
+    # Pensioners: one with a small profit, one with a small wage, and one
+    # with a State Pension and a profit who claims help with rent.
+    def households(carried):
+        people = [
+            manager(0, carried, age=70, self_employment_income=6_000),
+            manager(6_000, carried, age=70),
+            manager(
+                0, carried, age=70, state_pension=13_500, self_employment_income=9_000
+            ),
+        ]
+        names = [f"person_{i}" for i in range(3)]
+        return Simulation(
+            situation={
+                "people": {
+                    name: {key: {2026: value} for key, value in person.items()}
+                    for name, person in zip(names, people)
+                },
+                "benunits": {f"unit_{n}": {"members": [n]} for n in names},
+                "households": {
+                    f"home_{n}": {
+                        "members": [n],
+                        "region": {2026: region},
+                        "rent": {2026: 9_000},
+                        "council_tax": {2026: 1_800},
+                        "tenure_type": {2026: "RENT_FROM_COUNCIL"},
+                    }
+                    for n in names
+                },
+            }
+        )
+
+    without, received = households(0), households(60_000)
+    assert (without.calculate("pension_credit_income", 2026) > 0).all()
+    for name in (
+        "pension_credit_income",
+        "housing_benefit_applicable_income",
+        "income_support_applicable_income",
+        "council_tax_reduction_applicable_income",
+        "pension_credit",
+        "housing_benefit",
+        "council_tax_benefit",
+    ):
+        np.testing.assert_allclose(
+            received.calculate(name, 2026),
+            without.calculate(name, 2026),
+            atol=0.05,
+            err_msg=name,
+        )
+
+
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
     """Income Tax and Class 4 match those on the same profits entered as
     self-employment above the trading allowance's reach."""

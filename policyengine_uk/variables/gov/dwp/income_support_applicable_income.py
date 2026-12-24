@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -51,6 +52,11 @@ class income_support_applicable_income(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "income_support_applicable_income"
+        )
+        if without is not None:
+            return without
         # Members whose income counts: the claimant and partner (IS Regs 1987
         # reg 23(1)). The income of a child or young person in the claimant's
         # family "shall not be treated as the income or capital of the
