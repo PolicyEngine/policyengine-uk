@@ -148,8 +148,12 @@ class uses_property_allowance(Variable):
         "allowance keeps full relief even where electing out would carry "
         "finance costs forward. Without finance costs to relieve, the "
         "allowance is used whenever it lowers taxable property income, "
-        "without comparing tax. That is always the lower tax before the "
-        "winter fuel payment charge. While the charge has effect it can "
+        "without comparing tax. That is the lower tax before the "
+        "winter fuel payment charge, with one rare exception: a spouse with "
+        "savings and dividends whose income after allowances is just above "
+        "the basic rate limit can gain the Marriage Allowance only at a "
+        "slightly higher income (ITA 2007 s. 55B(2)(ba)). "
+        "While the charge has effect it can "
         "rarely cost more: the lower tax can lower the income tax the "
         "Pension Credit formula deducts "
         "(legacy_means_test_deducted_income_tax), which raises the income "
@@ -195,7 +199,8 @@ class uses_property_allowance(Variable):
             person("property_finance_costs_relievable", period) > 0
         ) & (profit > 0)
         # Without a reduction at stake, lower taxable property income means
-        # lower tax before the winter fuel payment charge, so the allowance
+        # lower tax before the winter fuel payment charge (outside the narrow
+        # Marriage Allowance case in the documentation), so the allowance
         # is used without comparing. The charge can rarely reverse that
         # (lower tax can lower the tax the Pension Credit formula deducts,
         # and so end Pension Credit and with it the exemption, s.681I(4));

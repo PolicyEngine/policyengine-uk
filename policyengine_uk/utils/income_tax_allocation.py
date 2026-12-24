@@ -88,8 +88,8 @@ the search for 32 in 2026-27 (by up to £181.70) and 38 in 2027-28 (by up to
 The Marriage Allowance adds one term. Parliament gives it as a tax reduction
 at Step 6 (ss. 23 and 55B(1)), and only to a person liable at the rates it
 lists (s. 55B(2)(b)), with dividends tested as if the dividend nil rate were
-omitted (s. 55B(2)(ba)). The share decides those rates, so the share can win
-or lose the reduction. Section 25(2) asks for the greatest reduction in
+omitted (s. 55B(2)(ba)). The share decides the rates the person pays, so the
+share can win or lose the reduction. Section 25(2) asks for the greatest reduction in
 liability, and s. 23 fixes liability at Step 7, so the search compares ``f``:
 the Step 5 tax less the reduction ``M`` where the share meets the rate test.
 No share moves the other Step 6 reductions ``R``, and all the reductions
@@ -98,17 +98,36 @@ together leave ``max(0, f - R)`` of Step 5 tax, so the share with the least
 than one share, the search can still move the share for a saving no one
 receives.
 
+Section 55B(2)(ba) asks what the person would pay without the dividend nil rate.
+It omits s. 13A and nothing else, so s. 25(2) still applies, and the share that
+gives the least tax without s. 13A can differ from the share the person has.
+``_nil_rate_dividends`` finds that share with the same search, run with a
+dividend allowance of nil. A person whose share leaves no dividends above the
+basic rate limit would not pay the dividend upper or additional rate, so (ba) is
+met. Their own share then meets the test with dividends above the limit as long
+as the dividend nil rate covers all the dividends it leaves. A person who would
+pay those rates fails with any dividends left above the limit, and meets the
+test with none left, because they then pay no dividend nil rate and (ba) does not
+apply. Only a person with dividends, and with income after the deductions
+above the basic rate limit by no more than the savings and dividend allowances,
+can turn on this, so the second search runs on few people.
+
 Where all the income left after the deductions exceeds the basic rate limit,
-the rate test allows no dividends left, so the share lies on the line where
-``w`` equals the Step 3 income, and the savings nil rate must cover any
-savings above the limit. Under current rates that holds only with savings
-left within the savings allowance (``w - x`` at most ``A``); a reform that
-sets the basic rate limit below the starting rate limit plus the allowance
-can make it hold all along that line. Otherwise only the limit on
-non-savings income binds. So ``_candidates`` adds one vertical line, at that
-limit, and the test's other edges already lie among the lines listed. On
-each side of those edges ``f`` differs from the Step 5 tax by a constant, so
-the least ``f`` again lies where two lines cross.
+the rate test allows no dividends left to a person who fails (ba), so the share
+lies on the line where ``w`` equals the Step 3 income, and the savings nil rate
+must cover any savings above the limit. Under current rates that holds only with
+savings left within the savings allowance (``w - x`` at most ``A``); a reform
+that sets the basic rate limit below the starting rate limit plus the allowance
+can make it hold all along that line. A person who meets (ba) can have dividends
+left up to the dividend allowance (``w`` at least ``T`` less ``DA``), with the
+savings below the limit or covered by the savings nil rate. Where the income
+left does not exceed the limit, only the limit on non-savings income binds. So
+``_candidates`` adds a vertical line at that limit and, for people who meet
+(ba), the horizontal lines at the basic rate limit and at the top of the savings
+nil rate band, both measured from the non-savings income the test reads. The
+test's other edges already lie among the lines listed. On each side of those
+edges ``f`` differs from the Step 5 tax by a constant, so the least ``f`` again
+lies where two lines cross.
 
 The rate test lets income reach each limit (s. 10(2)): income at a limit
 passes, and income above it fails. A share that leaves non-savings income at
@@ -521,7 +540,7 @@ def _inputs(person, period, income_tax):
             & (partner_offer > 0)
             & person("would_claim_marriage_allowance", period)
         )
-    return dict(
+    inputs = dict(
         savings=savings,
         marriage_allowance_candidate=candidate,
         dividends=values("taxable_dividend_income"),
@@ -550,6 +569,67 @@ def _inputs(person, period, income_tax):
             person, period, income_tax, limits, earned_exclusions
         ),
     )
+    nil_rate_dividends = _nil_rate_dividends(person, period, income_tax, limits, inputs)
+    if nil_rate_dividends.any():
+        inputs["rate_test_nil_rate_dividends"] = nil_rate_dividends
+        inputs["old_order_meets_rate_test"] = _old_order_meets_rate_test(
+            person, period, limits, nil_rate_dividends
+        )
+    return inputs
+
+
+def _nil_rate_dividends(person, period, income_tax, limits, inputs):
+    """The most dividends each person can have left where they pass the basic
+    rate limit and still meet the Marriage Allowance rate test.
+
+    That is the dividend allowance for a person who would pay neither the
+    dividend upper rate nor the dividend additional rate if s. 13A (dividend nil
+    rate) were omitted (s. 55B(2)(ba)), and nil for anyone else. Without s. 13A
+    the taxpayer still sets the reliefs and allowances in the way that gives the
+    least tax (s. 25(2)), so the function runs the search again with no dividend
+    allowance and reads whether its share leaves any dividends. Dividends are the
+    top slice of income (s. 16), so where income passes the basic rate limit, any
+    dividends left would bear one of those rates.
+
+    ``inputs`` are the amounts ``_inputs`` gives, with the old order's answer to
+    the test for no dividends above the limit. The function searches only for
+    people whose answer can matter. With income after the deductions up to the
+    basic rate limit no dividends pass it. With more than the savings and
+    dividend allowances above the highest limit, every share fails
+    s. 55B(2)(b). A pound either side covers float32 rounding."""
+    allowance = limits.dividend_allowance
+    dividends = np.maximum(0, inputs["dividends"])
+    result = np.zeros_like(dividends)
+    if not allowance > 0:
+        return result
+    savings = np.maximum(0, inputs["savings"])
+    income = np.maximum(inputs["net_income"] + inputs["relief"], savings + dividends)
+    left = income - inputs["relief"] - inputs["allowances"]
+    basic_rate_limit = income_tax.rates.uk.thresholds[1] + inputs["gift"]
+    highest_limit = np.maximum(
+        np.maximum(basic_rate_limit, inputs["rate_test_non_savings_limit"]),
+        limits.starting,
+    )
+    most = highest_limit + inputs["rate_test_savings_allowance"] + allowance
+    near = (dividends > 0) & (left > basic_rate_limit - 1) & (left < most + 1)
+    if not near.any():
+        return result
+    default = default_order_deductions(person, period)
+    without_nil_rate = {name: values[near] for name, values in inputs.items()}
+    without_nil_rate["dividend_allowance"] = np.zeros(np.count_nonzero(near))
+    to_savings, to_dividends = least_tax_deductions(
+        without_nil_rate, income_tax, default.savings[near], default.dividends[near]
+    )
+    c = _build(without_nil_rate, income_tax)
+    share = _share_left(c, to_savings[:, None], to_dividends[:, None])
+    # A share stored in float32 can leave a float32 step of dividends it clears.
+    clears = share[2] <= np.spacing(c.dividends.astype(np.float32))
+    # The amounts held for a spouse the test holds to room (``_with_room``) may
+    # hide a penny over a limit, which would leave a penny of dividends at the
+    # upper rate. So their share must meet the whole test with the room.
+    met = clears & (~_with_room(c) | _meets_rate_test(c, *share))
+    result[near] = np.where(met[:, 0], allowance, 0)
+    return result
 
 
 def _context(person, period, parameters):
@@ -649,7 +729,9 @@ def _build(inputs, income_tax):
         starting_limit=rates.savings_starter_rate.allowance,
         phase_out=rates.savings_starter_rate.phase_out,
         savings_allowance=columns["savings_allowance"],
-        dividend_allowance=income_tax.allowances.dividend_allowance,
+        dividend_allowance=columns.get(
+            "dividend_allowance", income_tax.allowances.dividend_allowance
+        ),
     )
     if c.other_first:
         # s. 25(3A): other non-savings income takes the deductions first.
@@ -674,6 +756,8 @@ def _build(inputs, income_tax):
         "marriage_allowance_candidate", False
     )
     c.rate_test_savings_allowance = columns.get("rate_test_savings_allowance", zero)
+    # The dividends that can pass the basic rate limit (``_nil_rate_dividends``).
+    c.rate_test_nil_rate_dividends = columns.get("rate_test_nil_rate_dividends", zero)
     # The model's own answer to the test for the old order, which it gives a
     # person the search leaves there (``_old_order_meets_rate_test``).
     c.old_order_meets_rate_test = columns.get("old_order_meets_rate_test", zero > 0)
@@ -1068,6 +1152,7 @@ def _meets_rate_test(c, x, s, v):
         s,
         np.maximum(0, v - TIE),
         c.rate_test_limits,
+        c.rate_test_nil_rate_dividends,
     )
 
 
@@ -1135,10 +1220,11 @@ def _candidates(c):
         ]
     if np.any(c.marriage_allowance_reduction > 0):
         # The Marriage Allowance rate test's limit on non-savings income. Its
-        # other edges, no dividends left (w = total) and savings left at the
-        # savings allowance (w - x = allowance), already have lines. Everyone
-        # else repeats the line x = 0, so the search finds them the same share
-        # whoever else it searches.
+        # other edges with no dividends above the basic rate limit, no dividends
+        # left (w = total) and savings left at the savings allowance
+        # (w - x = allowance), already have lines. Everyone else repeats the
+        # line x = 0, so the search finds them the same share whoever else it
+        # searches.
         recipient = c.marriage_allowance_reduction > 0
         # With room for a person the test holds below the limit.
         limit = np.where(
@@ -1147,6 +1233,21 @@ def _candidates(c):
             c.rate_test_non_savings_limit,
         )
         vertical.append(np.where(recipient, limit - c.non_savings_below_first, zero))
+        # Where dividends within the dividend allowance can pass the basic rate
+        # limit, the savings below them must end by that limit or by the top of
+        # the savings nil rate band above the starting rate limit. Everyone
+        # else repeats the line w = total.
+        nil_rated = recipient & (c.rate_test_nil_rate_dividends > 0)
+        if np.any(nil_rated):
+            limits = c.rate_test_limits
+            basic_rate = np.where(c.low_precision, limits.basic_rate, basic_limit)
+            for edge in (
+                basic_rate,
+                limits.starting + c.rate_test_savings_allowance,
+            ):
+                horizontal.append(
+                    np.where(nil_rated, edge - c.non_savings_below_first, total)
+                )
     xs = np.concatenate([np.broadcast_to(v, zero.shape) for v in vertical], axis=1)
     ws = np.concatenate([np.broadcast_to(h, zero.shape) for h in horizontal], axis=1)
     ds = np.concatenate([np.broadcast_to(d, zero.shape) for d in diagonal], axis=1)
@@ -1359,14 +1460,20 @@ def _marriage_allowance_in_reach(c):
 
 def _exact_where_the_rate_test_reads(c, s, v):
     """Savings and dividends left, with a recipient's savings at the savings
-    allowance, or dividends at nil, set exactly, so that float32 rounding keeps
-    them there."""
+    allowance, or dividends at nil or at the dividends that can pass the basic
+    rate limit, set exactly, so that float32 rounding keeps them there."""
     recipient = c.marriage_allowance_reduction > 0
     allowance = c.rate_test_savings_allowance
     s = np.where(
         recipient & (np.abs(s - allowance) <= TIE),
         np.minimum(c.savings, allowance),
         s,
+    )
+    nil_rate = c.rate_test_nil_rate_dividends
+    v = np.where(
+        recipient & (np.abs(v - nil_rate) <= TIE),
+        np.minimum(c.dividends, nil_rate),
+        v,
     )
     return s, np.where(recipient & (v <= TIE), 0, v)
 
@@ -1406,6 +1513,7 @@ def _float32_meets_rate_test(c, to_savings, to_dividends):
             starting=c.starting_limit,
             savings_allowance=np.asarray(c.rate_test_savings_allowance).astype(single),
         ),
+        c.rate_test_nil_rate_dividends,
     )
 
 
@@ -1649,14 +1757,15 @@ def _old_order_non_savings_left(person, period):
     )
 
 
-def _old_order_meets_rate_test(person, period, limits):
+def _old_order_meets_rate_test(person, period, limits, nil_rate_dividends=0):
     """Whether the old order meets the Marriage Allowance rate test, in the
     arithmetic the model has always applied to that order: in float32, on net
     income less savings, dividends and allowances, against ``limits`` rounded
-    to float32. Where the statutory limit is a float32 amount, that is the
-    float32 sum of the limit and the gift, as on ``main``. The Scottish higher
-    rate threshold is not one from 2029-30, and with a gift the rounded limit
-    can then sit a float32 step from that sum."""
+    to float32. ``nil_rate_dividends`` are the dividends that can pass the basic
+    rate limit (``_nil_rate_dividends``). Where the statutory limit is a float32
+    amount, the limit used is the float32 sum of the limit and the gift, as on
+    ``main``. The Scottish higher rate threshold is not one from 2029-30, and
+    with a gift the rounded limit can then sit a float32 step from that sum."""
     default = default_order_deductions(person, period)
     savings = income_tax_base(person, "taxable_savings_interest_income", period)
     dividends = income_tax_base(person, "taxable_dividend_income", period)
@@ -1670,6 +1779,7 @@ def _old_order_meets_rate_test(person, period, limits):
             starting=limits.starting,
             savings_allowance=limits.savings_allowance,
         ),
+        nil_rate_dividends,
     )
 
 

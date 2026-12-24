@@ -824,6 +824,34 @@
     makes_marriage_allowance_election: [false, false]
     income_tax: [7_500, 0]
 
+- name: s. 55B(2)(ba) - dividends the allowance would clear without the nil rate do not bar the recipient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 50_000
+        savings_interest_income: 300
+        dividend_income: 100
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # The whole allowance against pay leaves 37,430, 300 of savings and 100 of
+    # dividends at their nil rates: 7,486. The dividends run from 37,730 to
+    # 37,830, above the 37,700 limit. If s. 13A were omitted they would bear
+    # 35.75%, so s. 25(2) would set 100 of the allowance against them, at 20% on
+    # pay, and leave 37,530 of pay and no dividends. So no dividends would bear
+    # the upper rate, and the recipient gains: 7,486 - 252 = 7,234.
+    received_allowances_dividend_income: [0, 0]
+    meets_marriage_allowance_income_conditions: [true, true]
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [7_234, 0]
+
 - name: Savings in the savings nil rate above the basic rate limit do not bar the recipient
   period: 2026
   input:

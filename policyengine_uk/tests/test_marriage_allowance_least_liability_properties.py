@@ -26,6 +26,17 @@ Check 1 bounds the tax from below: it is the law's liability at a share the
 model holds. Between the strict and loose tests the law itself lets income
 reach each limit (s. 10(2)).
 
+The rate test has two parts for dividends. A person liable at the dividend upper
+rate fails s. 55B(2)(b). A person who pays the dividend nil rate must also be
+one who would pay no dividend upper or additional rate if s. 13A were omitted
+(s. 55B(2)(ba)). The oracle works that second question out as a whole liability
+of its own (``Law.clears_dividends``): it takes the dividend allowance away,
+prices every share where the edges of the bands and of the rate test cross, and
+asks whether the least liability leaves no dividends above the limit. The
+strict answer needs the share without dividends to win by more than the
+tolerance and to meet the rate test a penny inside its limits. The loose answer
+allows both the other way.
+
 Check 1 first asks that the model's share is one the law allows: each
 deduction within its component. The model works the share from the amounts it
 holds, so a deduction can pass its component by the float32 error in those
@@ -61,18 +72,19 @@ shares. So check 2 requires the reduction only where a share leaves the
 savings a penny inside the band, as it does only where one leaves pay a penny
 under the limit.
 
-In the first three explicit examples one share qualifies, and it leaves pay at
-the basic rate limit, where only the loose test passes, so neither check
-requires the reduction. In the fourth, the qualifying shares leave pay from 2p
-under the limit up to it, and savings from the top of the band down to 2p
-inside it. The strict test passes the one that leaves pay a penny under the
-limit and savings a penny inside the band, so check 2 fails a model that
-denies the reduction, which ``main`` does. In the last three, one share
-qualifies: it sets nothing against the £37,500 of pay and leaves £500 of
+In the first three explicit examples one share would win the reduction without
+the dividend nil rate, and it leaves pay at the basic rate limit, where only the
+loose test passes, so neither check requires the reduction. In the fourth, the
+shares that would win it leave pay from 2p under the limit up to it, and savings
+from the top of the band down to 2p inside it. The strict test passes the one
+that leaves pay a penny under the limit and savings a penny inside the band, so
+the checks fail a model that denies the reduction, and check 2 fails one that
+gives it only at the share without dividends. In the next three, one share would
+win it: it sets nothing against the £37,500 of pay and leaves £500 of
 savings, the whole band. The model holds their savings and dividends 0.024p,
 0.024p and 0.049p over the £13,070 entered, and it denies all three the
-reduction, as ``main`` does. The strict test fails that share, so check 2
-does not require the reduction.
+reduction. The strict test fails that share, so neither check requires the
+reduction.
 
 The last two examples, in 2027-28, pin the feasibility bound. In the first,
 pay takes £8,542.77 of the Personal Allowance and savings the other £4,027.23.
@@ -221,6 +233,8 @@ class Law:
         e=1e-6,
         inside=0.0,
         feasibility=None,
+        clears=False,
+        nil_rate=True,
     ):
         """Step 5 tax, rate-test result with every limit moved by ``margin``,
         and feasibility, for each share (arrays broadcast). ``e`` is what the
@@ -230,7 +244,9 @@ class Law:
         unless given: for the model's share, the float32 error in the amounts
         the model works the share from (``feasibility_margin``). ``inside`` is
         how far under the top of the savings nil rate band the savings above
-        the limit must sit."""
+        the limit must sit. ``clears`` says who meets s. 55B(2)(ba)
+        (``clears_dividends``): they can have dividends above the limit within
+        the dividend allowance. ``nil_rate`` false omits s. 13A."""
         n = net_income(pay, prop, sav, div)
         d = np.minimum(self.pa(n), n)
         g = e if feasibility is None else feasibility
@@ -251,22 +267,91 @@ class Law:
         tax = scale_tax(*self.uk, O) + banded(O, X, B, H, self.prop)
         Z = np.minimum(X + S, np.maximum(X, self.L) + psa)  # ss. 12, 12A
         tax += banded(Z, X + S, B, H, self.sav)
-        top_nil = X + S + np.minimum(self.DA, V)  # s. 13A
+        allowance = self.DA if nil_rate else 0.0
+        top_nil = X + S + np.minimum(allowance, V)  # s. 13A
         tax += scale_tax(*self.div, X + S + V) - scale_tax(*self.div, top_nil)
         limit = B + margin
         band_top = np.maximum(X, self.L) + psa  # ss. 12, 12A
         meets = (
             (X <= limit)
             & ~((X + S > limit) & (X + S > band_top - inside + e))
-            & ~((V > e) & (X + S + V > limit))
+            & ~((V > np.where(clears, allowance, 0.0) + e) & (X + S + V > limit))
         )
         return tax, meets, feasible
 
-    def least(self, pay, prop, sav, div, to_s, to_v, margin):
-        """The least liability over the shares given, with the rate test's limits
-        moved by ``margin``."""
+    def corners(self, pay, prop, sav, div):
+        """Deductions from savings and dividends at every point where the edges
+        of the bands and of the rate test cross for a taxpayer with no dividend
+        nil rate, a column each. The Step 5 tax less the reduction is linear
+        between those edges, so its least value lies at one of them."""
+        pay, prop, sav, div = (a[:, None] for a in (pay, prop, sav, div))
+        n = net_income(pay, prop, sav, div)
+        d = np.minimum(self.pa(n), n)
+        psa = self.savings_allowance(n)
+        other = np.maximum(0, pay - d) if self.other_first else 0 * pay
+        first = prop if self.other_first else pay + prop
+        total = n - d - other
+        # Non-savings income left, the top of the savings, and savings left.
+        xs = [
+            0 * n,
+            first,
+            self.B - other,
+            self.B - PENNY - other,
+            self.L - other,
+            self.B - psa - other,
+        ]
+        ws = [total - div, total, self.L + psa - other, self.B - other]
+        ds = [0 * n, sav, psa, psa - PENNY]
+        points = (
+            [(x, w) for x in xs for w in ws]
+            + [(x, x + s) for x in xs for s in ds]
+            + [(w - s, w) for w in ws for s in ds]
+        )
+        x = np.column_stack([x for x, _ in points])
+        w = np.column_stack([w for _, w in points])
+        x = np.clip(x, np.maximum(0, total - sav - div), np.minimum(first, total))
+        w = np.clip(w, np.maximum(x, total - div), np.minimum(x + sav, total))
+        return sav - (w - x), div - (total - w)
+
+    def clears_dividends(self, pay, prop, sav, div, margin):
+        """Whether the least liability without s. 13A leaves no dividends, for
+        each recipient (s. 55B(2)(ba)). With a negative ``margin`` the share
+        without dividends must also meet the rate test inside its limits and win
+        by more than the tolerance; with a positive one it can lose by as
+        much."""
+        to_s, to_v = self.corners(pay, prop, sav, div)
+        columns = (a[:, None] for a in (pay, prop, sav, div))
         tax, meets, ok = self.liability(
-            pay, prop, sav, div, to_s, to_v, margin, inside=max(0.0, -margin)
+            *columns,
+            to_s,
+            to_v,
+            margin,
+            inside=max(0.0, -margin),
+            nil_rate=False,
+        )
+        liability = np.where(ok, np.maximum(0, tax - self.ma * meets), np.inf)
+        cleared = div[:, None] - to_v <= 1e-6
+        if margin < 0:
+            without = np.where(cleared & meets, liability, np.inf).min(axis=1)
+        else:
+            without = np.where(cleared, liability, np.inf).min(axis=1)
+        others = np.where(cleared, np.inf, liability).min(axis=1)
+        tol = 0.02 + 1e-6 * net_income(pay, prop, sav, div)
+        return without < others + np.sign(margin) * tol
+
+    def least(self, pay, prop, sav, div, to_s, to_v, margin, clears):
+        """The least liability over the shares given, with the rate test's limits
+        moved by ``margin``. ``clears`` is the answer to ``clears_dividends``."""
+        tax, meets, ok = self.liability(
+            pay,
+            prop,
+            sav,
+            div,
+            to_s,
+            to_v,
+            margin,
+            inside=max(0.0, -margin),
+            clears=clears,
         )
         liability = np.maximum(0, tax - self.ma * meets)
         return np.where(ok, liability, np.inf), liability
@@ -354,10 +439,14 @@ def check(year, drawn):
     # The share must be one the law allows, within the float32 error in the
     # amounts the model works it from. The rate test keeps its half penny.
     within = feasibility_margin(pay, prop, sav, div, m_s, m_v)
+    clears = law.clears_dividends(pay, prop, sav, div, -PENNY)
+    may_clear = law.clears_dividends(pay, prop, sav, div, PENNY)
     step_5, strict, ok = law.liability(
-        pay, prop, sav, div, m_s, m_v, -PENNY, 0.005, feasibility=within
+        pay, prop, sav, div, m_s, m_v, -PENNY, 0.005, feasibility=within, clears=clears
     )
-    _, loose, _ = law.liability(pay, prop, sav, div, m_s, m_v, PENNY, 0.005)
+    _, loose, _ = law.liability(
+        pay, prop, sav, div, m_s, m_v, PENNY, 0.005, clears=may_clear
+    )
     assert np.all(ok | ~steady), (
         "model share infeasible",
         [data[i].tolist() for i in np.flatnonzero(~ok & steady)],
@@ -386,7 +475,12 @@ def check(year, drawn):
         ]
     )
     v_opts = np.column_stack(
-        [np.minimum(div, shared)[:, None] * f, div, np.minimum(div, shared)]
+        [
+            np.minimum(div, shared)[:, None] * f,
+            div,
+            np.minimum(div, shared),
+            np.maximum(0, div - law.DA),
+        ]
     )
     to_s = np.repeat(s_opts, v_opts.shape[1], axis=1)
     to_v = np.tile(v_opts, s_opts.shape[1])
@@ -418,7 +512,7 @@ def check(year, drawn):
         return a[:, None]
 
     shares = (col(pay), col(prop), col(sav), col(div), to_s, to_v)
-    strict_options, strict_liability = law.least(*shares, -PENNY)
+    strict_options, strict_liability = law.least(*shares, -PENNY, col(clears))
     strict_least = strict_options.min(axis=1)
     old = strict_liability[:, -3]
     # The grid holds the least liability only approximately, so it bounds the

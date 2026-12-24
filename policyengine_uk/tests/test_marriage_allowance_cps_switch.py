@@ -522,9 +522,12 @@ def test_the_switched_on_reform_is_the_expanded_reform(simulation_for, drawn):
 # against pay gives the least Step 5 tax: 27,430 x 20% = 5,486, 8,500 of savings
 # above the £500 savings allowance x 20% = 1,700, and 770 x 8.75% + 300 x 33.75%
 # = 168.625, or 7,354.625. Without the reform that share fails the rate test,
-# and a share leaving £37,500 of pay and £500 of savings passes it: 7,500 less
-# the £252 reduction, 7,248. With the income condition removed, the couple have
-# the £252 at any share and keep the lower Step 5 tax: 7,102.625.
+# because £300 of dividends bear the upper rate. A share that sets £1,070 against
+# dividends leaves £500 of them, all at the dividend nil rate, and passes it:
+# (28,500 + 8,500) x 20% = 7,400 less the £252 reduction, 7,148. (Without the
+# dividend nil rate the least tax would leave no dividends, so ITA 2007
+# s. 55B(2)(ba) is met.) With the income condition removed, the couple have the
+# £252 at any share and keep the lower Step 5 tax: 7,102.625.
 SHARE_COUPLE = {
     "people": {
         "recipient": {
@@ -543,15 +546,15 @@ SHARE_COUPLE = {
 
 
 @pytest.mark.parametrize(
-    "reform, at_stake, to_savings, income_tax",
+    "reform, at_stake, to_dividends, income_tax",
     [
-        (None, 252, 8_500, 7_248),
+        (None, 252, 1_070, 7_148),
         (change((REMOVE_INCOME_CONDITION, True)), 0, 0, 7_102.625),
     ],
     ids=["current-law", "income-condition-removed"],
 )
 def test_the_share_weighs_the_allowance_only_where_the_share_decides_it(
-    reform, at_stake, to_savings, income_tax
+    reform, at_stake, to_dividends, income_tax
 ):
     simulation = Simulation(situation=SHARE_COUPLE, reform=reform)
     assert (
@@ -560,8 +563,8 @@ def test_the_share_weighs_the_allowance_only_where_the_share_decides_it(
     )
     assert simulation.calculate("marriage_allowance", YEAR)[0] == 1_260
     assert (
-        simulation.calculate("received_allowances_savings_income", YEAR)[0]
-        == to_savings
+        simulation.calculate("received_allowances_dividend_income", YEAR)[0]
+        == to_dividends
     )
     assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
         income_tax, abs=0.01

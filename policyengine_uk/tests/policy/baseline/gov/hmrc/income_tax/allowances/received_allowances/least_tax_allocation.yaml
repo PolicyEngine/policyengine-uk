@@ -424,22 +424,25 @@
     # fixes liability after the Step 6 tax reductions. The whole allowance
     # against pay gives the least Step 5 tax, but £300 of dividends then bear
     # the dividend upper rate, so the recipient fails the rate test
-    # (s. 55B(2)(b) and (ba)): 27,430 x 20% = 5,486, 8,500 of savings x 20%
+    # (s. 55B(2)(b)): 27,430 x 20% = 5,486, 8,500 of savings x 20%
     # = 1,700, and 770 x 10.75% + 300 x 35.75% = 190.025, £7,376.025 in all.
-    # Setting £2,500 against pay, £8,500 against savings and all £1,570
-    # against dividends leaves £37,500 of pay at 20%, £500 of savings at the
-    # savings nil rate and no dividends. The rate test then holds, and the
-    # tax is 7,500 less 20% of 1,260 = 252: £7,248.
-    received_allowances_earned_income: [2_500, 0]
-    received_allowances_savings_income: [8_500, 0]
-    received_allowances_dividend_income: [1_570, 0]
-    income_tax_pre_charges: [7_500, 0]
+    # Setting £11,500 against pay and £1,070 against dividends leaves £500 of
+    # dividends, all at the dividend nil rate, £9,000 of savings with £500 at
+    # the savings nil rate, and £28,500 of pay: 37,000 x 20% = 7,400. Without
+    # the dividend nil rate (s. 55B(2)(ba)) the least tax would leave £37,500 of
+    # pay, £500 of savings and no dividends, 7,500 less 252, so no dividends
+    # would bear the upper rate. The rate test then holds, and the tax is
+    # 7,400 less 20% of 1,260 = 252: £7,148.
+    received_allowances_earned_income: [11_500, 0]
+    received_allowances_savings_income: [0, 0]
+    received_allowances_dividend_income: [1_070, 0]
+    income_tax_pre_charges: [7_400, 0]
     meets_marriage_allowance_income_conditions: [true, true]
     marriage_allowance: [1_260, 0]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_248, 0]
+    income_tax: [7_148, 0]
 
-- name: Case 20, a recipient clears dividends and stops savings at the nil rate
+- name: Case 20, a recipient stops savings at the nil rate and keeps dividends at theirs
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -456,17 +459,19 @@
       is_married: true
   output:
     # £38,100 is left after the allowance, above the £37,700 basic rate limit,
-    # so any dividends left fail the rate test, and savings left above the
-    # £500 savings allowance fail it too. Setting £200 against dividends and
-    # £100 against savings leaves £37,600 of pay at 20% = 7,520 and £500 of
-    # savings at the nil rate. The tax is 7,520 less 252 = 7,268, against
-    # 7,500 under the old order, which keeps the £200 of dividends and fails.
-    received_allowances_earned_income: [12_270, 0]
+    # so savings left above the £500 savings allowance fail the rate test. The
+    # £200 of dividends bear the dividend nil rate. Without it, the least tax
+    # would clear them: £37,600 of pay and £500 of savings, 7,520 less 252. So
+    # they do not fail the test (s. 55B(2)(ba)). Setting £100 against savings
+    # leaves £37,400 of pay at 20% = 7,480, £500 of savings and £200 of
+    # dividends at their nil rates. The tax is 7,480 less 252 = 7,228, against
+    # 7,500 under the old order, which leaves £600 of savings and fails.
+    received_allowances_earned_income: [12_470, 0]
     received_allowances_savings_income: [100, 0]
-    received_allowances_dividend_income: [200, 0]
-    income_tax_pre_charges: [7_520, 0]
+    received_allowances_dividend_income: [0, 0]
+    income_tax_pre_charges: [7_480, 0]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_268, 0]
+    income_tax: [7_228, 0]
 
 - name: Case 21, no share wins the Marriage Allowance when pay alone exceeds the limit
   period: 2026
@@ -515,16 +520,16 @@
   output:
     # Section 25(3A) sets the deductions against other income first, and this
     # recipient has none, so the allowance can come off property, savings or
-    # dividends. As in Case 20, clearing dividends and stopping savings at the
-    # £500 savings allowance meets the rate test: £37,600 of property income
-    # at 24% = 9,024, less 252 = 8,772. The old order fails it and charges
-    # 37,300 x 24% = 8,952 plus £100 of savings above the limit at 44% = 44:
-    # 8,996.
+    # dividends. As in Case 20, stopping savings at the £500 savings allowance
+    # meets the rate test, and the £200 of dividends stay at the dividend nil
+    # rate: £37,400 of property income at 24% = 8,976, less 252 = 8,724. The
+    # old order fails it and charges 37,300 x 24% = 8,952 plus £100 of savings
+    # above the limit at 44% = 44: 8,996.
     received_allowances_savings_income: [100, 0]
-    received_allowances_dividend_income: [200, 0]
-    income_tax_pre_charges: [9_024, 0]
+    received_allowances_dividend_income: [0, 0]
+    income_tax_pre_charges: [8_976, 0]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [8_772, 0]
+    income_tax: [8_724, 0]
 
 - name: Case 23, a recipient the old order qualifies exactly at the basic rate limit keeps that order
   period: 2026
@@ -555,7 +560,7 @@
     marriage_allowance_tax_reduction: [252, 0]
     income_tax: [7_088, 0]
 
-- name: Case 24, a recipient's only qualifying share leaves pay exactly at the basic rate limit
+- name: Case 24, without the dividend nil rate a recipient's only qualifying share leaves pay exactly at the basic rate limit
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -573,21 +578,24 @@
   output:
     # Income after the allowance is 50,770 - 12,570 = 38,200, above the basic
     # rate limit, so the savings allowance is £500 in every share (s. 12B).
-    # The rate test (s. 55B(2)(b) and (ba)) needs no dividends left, at most
-    # £500 of savings left and at most £37,700 of pay left, so one share meets
-    # it: £2,500 against pay, £8,500 against savings and £1,570 against
-    # dividends. Its tax is 37,700 x 20% = 7,540, less 252: £7,288. Without
-    # the reduction the least tax is £7,440 (£11,500 against pay and £1,070
-    # against dividends).
-    received_allowances_earned_income: [2_500, 0]
-    received_allowances_savings_income: [8_500, 0]
-    received_allowances_dividend_income: [1_570, 0]
-    income_tax_pre_charges: [7_540, 0]
+    # Without the dividend nil rate, the rate test needs no dividends left, at
+    # most £500 of savings left and at most £37,700 of pay left, so one share
+    # meets it: £2,500 against pay, £8,500 against savings and £1,570 against
+    # dividends. Its tax would be 37,700 x 20% = 7,540, less 252: £7,288, less
+    # than any share that leaves dividends. So the recipient would pay no
+    # dividend upper rate (s. 55B(2)(ba)). At the real rates the least tax sets
+    # £11,500 against pay and £1,070 against dividends, which leaves £500 of
+    # dividends and £500 of savings at their nil rates: 37,200 x 20% = 7,440,
+    # less 252: £7,188.
+    received_allowances_earned_income: [11_500, 0]
+    received_allowances_savings_income: [0, 0]
+    received_allowances_dividend_income: [1_070, 0]
+    income_tax_pre_charges: [7_440, 0]
     meets_marriage_allowance_income_conditions: [true, true]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_288, 0]
+    income_tax: [7_188, 0]
 
-- name: Case 25, a recipient's share leaves pay 2p below the basic rate limit
+- name: Case 25, without the dividend nil rate a recipient's share leaves pay 2p below the basic rate limit
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -603,17 +611,16 @@
       members: [recipient, partner]
       is_married: true
   output:
-    # As Case 24 with 2p less pay. The same deductions leave £37,699.98 of pay
-    # and £500 of savings at the savings nil rate: 37,699.98 x 20% =
-    # 7,539.996, less 252: £7,287.996.
-    received_allowances_earned_income: [2_500, 0]
-    received_allowances_savings_income: [8_500, 0]
-    received_allowances_dividend_income: [1_570, 0]
+    # As Case 24 with 2p less pay. The same deductions leave £28,699.98 of pay
+    # and £8,500 of savings at 20%, 7,439.996, less 252: £7,187.996.
+    received_allowances_earned_income: [11_500, 0]
+    received_allowances_savings_income: [0, 0]
+    received_allowances_dividend_income: [1_070, 0]
     meets_marriage_allowance_income_conditions: [true, true]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_287.996, 0]
+    income_tax: [7_187.996, 0]
 
-- name: Case 26, a recipient sets the allowance against dividends to stop pay at the basic rate limit
+- name: Case 26, a recipient keeps the whole allowance against pay where only the dividend nil rate leaves dividends
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -630,20 +637,21 @@
       is_married: true
   output:
     # The old order leaves £37,430 of pay, £500 of savings at the savings nil
-    # rate and £270 of dividends within the dividend allowance, for the least
-    # Step 5 tax, 37,430 x 20% = 7,486. Its £270 of dividends end above the
-    # basic rate limit, so it fails the rate test (s. 55B(2)(ba)). Setting
-    # £270 against dividends and £12,300 against pay leaves £37,700 of pay and
-    # £500 of savings: 37,700 x 20% = 7,540, less 252: £7,288.
-    received_allowances_earned_income: [12_300, 0]
+    # rate and £270 of dividends at the dividend nil rate, for the least
+    # Step 5 tax, 37,430 x 20% = 7,486. The dividends sit above the basic rate
+    # limit. Without the dividend nil rate they would cost 270 x 35.75% there,
+    # so the least tax would set £270 against them, at 270 x 20% on pay, and
+    # leave £37,700 of pay and £500 of savings. No dividends would bear the
+    # upper rate, so the recipient meets s. 55B(2)(ba): 7,486 less 252: £7,234.
+    received_allowances_earned_income: [12_570, 0]
     received_allowances_savings_income: [0, 0]
-    received_allowances_dividend_income: [270, 0]
-    income_tax_pre_charges: [7_540, 0]
+    received_allowances_dividend_income: [0, 0]
+    income_tax_pre_charges: [7_486, 0]
     meets_marriage_allowance_income_conditions: [true, true]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_288, 0]
+    income_tax: [7_234, 0]
 
-- name: Case 27, a recipient sets a penny against dividends to stop pay at the basic rate limit
+- name: Case 27, without the dividend nil rate a recipient would clear a penny of dividends
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -663,15 +671,15 @@
     # rate limit, so the savings allowance is £500 in every share (s. 12B).
     # The old order leaves £37,699.99 of pay, £500 of savings at the savings
     # nil rate and 1p of dividends within the dividend allowance, for the
-    # least Step 5 tax, 37,699.99 x 20% = 7,539.998. Its 1p of dividends ends
-    # above the basic rate limit, so it fails the rate test (s. 55B(2)(ba)).
-    # Only one share meets the test: 1p against dividends and £12,569.99
-    # against pay, which leaves £37,700 of pay and £500 of savings: 37,700 x
-    # 20% = 7,540, less 252: £7,288.
-    received_allowances_earned_income: [12_569.99, 0]
+    # least Step 5 tax, 37,699.99 x 20% = 7,539.998. Without the dividend nil
+    # rate the 1p would end above the basic rate limit, and only one share would
+    # win the reduction: 1p against dividends and £12,569.99 against pay, which
+    # leaves £37,700 of pay and £500 of savings. That would be the least tax, so
+    # the recipient meets s. 55B(2)(ba): 7,539.998 less 252: £7,287.998.
+    received_allowances_earned_income: [12_570, 0]
     received_allowances_savings_income: [0, 0]
-    received_allowances_dividend_income: [0.01, 0]
-    income_tax_pre_charges: [7_540, 0]
+    received_allowances_dividend_income: [0, 0]
+    income_tax_pre_charges: [7_539.998, 0]
     meets_marriage_allowance_income_conditions: [true, true]
     marriage_allowance_tax_reduction: [252, 0]
-    income_tax: [7_288, 0]
+    income_tax: [7_287.998, 0]

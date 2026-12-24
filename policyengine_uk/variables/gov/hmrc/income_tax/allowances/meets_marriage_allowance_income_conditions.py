@@ -10,8 +10,12 @@ def liable_only_at_marriage_allowance_rates(person, period, parameters):
     Apply the rates Parliament permits for the tax year (s. 55B(2)(b) and
     s. 55C(1)(c)). From 2016-17 these include the savings nil rate; from
     2018-19 the Scottish list includes rates below basic and the intermediate
-    rate. Where s. 55B(2)(ba) and s. 55C(1)(ca) apply, test dividends as if
-    s. 13A were omitted.
+    rate. A person who pays the dividend nil rate must also be one who would
+    pay no dividend upper or additional rate if s. 13A were omitted
+    (s. 55B(2)(ba) and s. 55C(1)(ca)). Those words omit s. 13A alone, so
+    s. 25(2) still decides how reliefs and allowances would be set without it:
+    the test works out that share again with no dividend nil rate
+    (income_tax_allocation._nil_rate_dividends).
 
     Parliament extends the rate limits by the grossed-up Gift Aid gift
     (s. 414(2)(b)); the gift does not reduce taxable income. Before 2017-18

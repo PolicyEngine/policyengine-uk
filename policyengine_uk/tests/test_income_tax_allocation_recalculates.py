@@ -23,11 +23,16 @@ DEDUCTIONS = [
 
 
 def couple(gift_aid=None):
+    # With an 800 gift the basic rate limit is 38,700, and income after the
+    # 12,570 allowance is 39,200: the limit plus the 500 savings allowance. The
+    # recipient wins the Marriage Allowance by setting 2,500 against dividends,
+    # which leaves 500 at the dividend nil rate: 38,200 x 20% - 252 = 7,388. The
+    # whole allowance against pay costs 7,533.75 and does not win it.
     recipient = {
         "age": {YEAR: 45},
-        "employment_income": {YEAR: 41_200},
+        "employment_income": {YEAR: 39_770},
         "savings_interest_income": {YEAR: 9_000},
-        "dividend_income": {YEAR: 1_570},
+        "dividend_income": {YEAR: 3_000},
         "makes_marriage_allowance_election": {YEAR: False},
     }
     if gift_aid is not None:
@@ -64,6 +69,7 @@ def deductions(simulation):
 def test_deleting_gift_aid_and_the_deductions_recalculates_them():
     simulation = couple(gift_aid=800)
     first = deductions(simulation)
+    assert first == [[0, 0], [2_500, 0]]
     simulation.delete_arrays("gift_aid", period(YEAR))
     for name in DEDUCTIONS:
         simulation.delete_arrays(name, period(YEAR))

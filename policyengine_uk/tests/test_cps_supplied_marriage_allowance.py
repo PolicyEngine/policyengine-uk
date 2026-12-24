@@ -520,9 +520,11 @@ def test_custom_masked_zero_preserves_uncovered_rate_test_precision(amount):
 def test_custom_masked_zero_preserves_uncovered_statutory_award():
     """The partner's £1,260 offer saves £252 at 20%.
 
-    Set £2,500 of the allowance against pay, £8,500 against savings and
-    £1,570 against dividends. The remaining £500 of savings is taxed at nil
-    and £37,700 of pay at 20% is £7,540, leaving £7,288 after the reduction.
+    Set £11,500 of the allowance against pay and £1,070 against dividends. The
+    remaining £500 of dividends and £500 of the savings are taxed at nil, and
+    £28,700 of pay and £8,500 of savings at 20% is £7,440, leaving £7,188
+    after the reduction. Without the dividend nil rate the least tax would
+    leave no dividends, so the award stands (ITA 2007 s. 55B(2)(ba)).
     """
     simulation = masked_rate_test_population(name=TRANSFERABLE)
     election = simulation.calculate("makes_marriage_allowance_election", YEAR)
@@ -531,11 +533,11 @@ def test_custom_masked_zero_preserves_uncovered_statutory_award():
     assert tax[2] == pytest.approx(972, abs=0.01)
     assert election[1]
     assert reduction[0] == pytest.approx(252, abs=0.01)
-    assert tax[0] == pytest.approx(7_288, abs=0.01)
+    assert tax[0] == pytest.approx(7_188, abs=0.01)
 
 
 def test_uncovered_award_does_not_depend_on_a_covered_unit_elsewhere():
-    """The uncovered recipient keeps a zero bound, £252 award and £7,288 tax."""
+    """The uncovered recipient keeps a zero bound, £252 award and £7,188 tax."""
 
     def recipient_results(simulation):
         bound, _ = held_precision(simulation)
@@ -548,7 +550,7 @@ def test_uncovered_award_does_not_depend_on_a_covered_unit_elsewhere():
     alone = recipient_results(
         masked_rate_test_population(mixed=False, name=TRANSFERABLE)
     )
-    assert off == pytest.approx((0, 252, 7_288), abs=0.01)
+    assert off == pytest.approx((0, 252, 7_188), abs=0.01)
     assert mixed == alone == off
 
 

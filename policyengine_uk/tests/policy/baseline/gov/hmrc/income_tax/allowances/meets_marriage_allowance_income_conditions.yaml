@@ -132,6 +132,51 @@
   output:
     meets_marriage_allowance_income_conditions: false
 
+- name: Dividends the allowance would clear without the dividend nil rate meet the conditions (s. 55B(2)(ba))
+  period: 2026
+  input:
+    # 50,000 - 12,570 = 37,430 of pay, 500 of savings to 37,930 and 270 of
+    # dividends to 38,200, the last two at their nil rates. If s. 13A were
+    # omitted, the 270 would bear 35.75% above the 37,700 limit. Section 25(2)
+    # would then set 270 of the allowance against them, which costs 20% on pay,
+    # and leave 37,700 of pay, 500 of savings and no dividends.
+    employment_income: 50_000
+    savings_interest_income: 500
+    dividend_income: 270
+  output:
+    received_allowances_dividend_income: 0
+    dividend_income_tax: 0
+    meets_marriage_allowance_income_conditions: true
+
+- name: Dividends the allowance could not all clear at the basic rate fail the conditions (s. 55B(2)(ba))
+  period: 2026
+  input:
+    # 50,100 - 12,570 = 37,530 of pay, 300 of savings and 200 of dividends. If
+    # s. 13A were omitted, clearing dividends would lift pay to the 37,700 limit
+    # after 170 of them. The next pound would cost 40% on pay and save 35.75%,
+    # so 30 of dividends would bear the dividend upper rate.
+    employment_income: 50_100
+    savings_interest_income: 300
+    dividend_income: 200
+  output:
+    dividend_income_tax: 0
+    meets_marriage_allowance_income_conditions: false
+
+- name: Transferor whose cut allowance would clear the dividends without the nil rate meets the conditions (s. 55C(1)(ca))
+  period: 2026
+  input:
+    # Allowance 11,310 leaves 37,390 of pay, 400 of savings and 300 of
+    # dividends, 38,090 in all. If s. 13A were omitted, 300 of the allowance
+    # would move to the dividends, at 20% on pay against 35.75%, and leave
+    # 37,690 of pay, 400 of savings and no dividends.
+    employment_income: 48_700
+    savings_interest_income: 400
+    dividend_income: 300
+    marriage_allowance_relinquished: 1_260
+  output:
+    personal_allowance: 11_310
+    meets_marriage_allowance_income_conditions: true
+
 - name: Savings charged at the savings higher rate fail the conditions
   period: 2026
   input:
@@ -245,9 +290,10 @@
 
 # ITA 2007 s. 55B(2)(b) and (ba): the person receiving the allowance may be
 # liable only at the basic rates, the Scottish starter and intermediate rates
-# (from 2018-19, SI 2018/459 art. 6(2)), the dividend ordinary rate and the nil
-# and starting rates for savings, and dividends count as if the dividend nil
-# rate (s. 13A) did not exist. From 2021-22 to 2026-27 Parliament sets the
+# (from 2018-19, SI 2018/459 art. 6(2)), the dividend ordinary rate, the
+# dividend nil rate and the nil and starting rates for savings. A person who
+# pays the dividend nil rate must also be one who would pay no dividend upper or
+# additional rate if that nil rate (s. 13A) did not exist. From 2021-22 to 2026-27 Parliament sets the
 # personal allowance at £12,570 and the basic rate limit at £37,700, and the
 # Scottish Parliament starts the Scottish higher rate at £31,092 of taxable
 # income (S6M-16531 for 2025-26, S6M-20844 for 2026-27). In 2026-27 Parliament

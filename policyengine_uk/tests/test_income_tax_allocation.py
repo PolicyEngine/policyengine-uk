@@ -38,7 +38,8 @@ reduction at Step 6:
     variable and the search, not the law.
 11. The vertex search finds the least Step 5 tax less the reduction a share
     wins, checked against a dense grid and the thin sets on which the rate test
-    can hold: no dividends left, and savings left at the savings allowance.
+    can hold or stops holding: no dividends left, dividends left at the dividend
+    allowance, and savings left at the savings allowance.
 12. Fast path: invariant 7 holds with recipients among the people.
 """
 
@@ -814,7 +815,8 @@ FORCED_SHARE = (
 COUPLE_GRID = 11
 # Hand-built recipients: (year, region, (pay, savings, dividends, property)).
 RECIPIENTS = [
-    # The share wins the reduction: all dividends and most savings covered.
+    # The share wins the reduction with savings and dividends at their nil rates
+    # above the basic rate limit.
     (2026, "LONDON", (40_000, 9_000, 1_570, 0)),
     (2026, "LONDON", (49_870, 600, 200, 0)),
     (2026, "LONDON", (45_000, 300, 200, 5_000)),
@@ -998,7 +1000,9 @@ def test_rate_test_survives_float32_rounding(couple_sims):
 def with_marriage_allowance(income_tax, year, inputs, default, seed):
     """``inputs`` with a reduction at stake for about half the people, the rate
     test's limits for them, and the old order's answer to the test, in float32
-    as the model computes it (``_old_order_meets_rate_test``)."""
+    as the model computes it (``_old_order_meets_rate_test``). About half can
+    have dividends up to the dividend allowance above the basic rate limit, as
+    a person who meets s. 55B(2)(ba) can."""
     rng = np.random.default_rng(seed)
     count = len(inputs["savings"])
     f32 = np.float32
@@ -1010,6 +1014,8 @@ def with_marriage_allowance(income_tax, year, inputs, default, seed):
     limits = marriage_allowance_rate_limits(
         lambda name, period: arrays[name], periods.period(year), income_tax
     )
+    reduction = rng.choice([0.0, 2.0, 100.0, 252.0], count)
+    nil_rate_dividends = rng.choice([0.0, float(limits.dividend_allowance)], count)
     savings = inputs["savings"].astype(f32)
     dividends = inputs["dividends"].astype(f32)
     non_savings_left = np.maximum(
@@ -1029,9 +1035,11 @@ def with_marriage_allowance(income_tax, year, inputs, default, seed):
             starting=limits.starting,
             savings_allowance=limits.savings_allowance,
         ),
+        nil_rate_dividends,
     )
     return inputs | dict(
-        marriage_allowance_reduction=rng.choice([0.0, 2.0, 100.0, 252.0], count),
+        marriage_allowance_reduction=reduction,
+        rate_test_nil_rate_dividends=nil_rate_dividends,
         rate_test_non_savings_limit=np.asarray(limits.non_savings, dtype=np.float64),
         rate_test_savings_allowance=np.broadcast_to(
             np.asarray(limits.savings_allowance, dtype=np.float64), (count,)
@@ -1063,7 +1071,7 @@ def test_fast_path_equals_full_search_with_marriage_allowance(system, year, seed
 @pytest.mark.parametrize("year", [2018, 2026, 2027])
 def test_vertex_search_weighs_the_marriage_allowance(system, year):
     """Invariant 11. The share found is feasible and no point on a 101 x 101
-    grid, or on the thin sets where the rate test can hold, beats it."""
+    grid, or on the thin sets at the rate test's edges, beats it."""
     income_tax = system.parameters(str(year)).gov.hmrc.income_tax
     limit = income_tax.rates.uk.thresholds[1]
     wins = 0
@@ -1085,11 +1093,13 @@ def test_vertex_search_weighs_the_marriage_allowance(system, year):
         line_x = low + (high - low) * fractions
         grid_x = line_x.repeat(101, axis=1)
         grid_s = np.tile(c.savings * fractions, 101)
-        all_x = np.concatenate([grid_x, line_x, line_x], axis=1)
+        nil_rated = total - c.rate_test_nil_rate_dividends
+        all_x = np.concatenate([grid_x, line_x, line_x, line_x], axis=1)
         all_w = np.concatenate(
             [
                 grid_x + grid_s,
                 np.broadcast_to(total, line_x.shape),
+                np.broadcast_to(nil_rated, line_x.shape),
                 line_x + c.rate_test_savings_allowance,
             ],
             axis=1,
@@ -1835,16 +1845,18 @@ def test_rate_test_denies_a_penny_over_the_limit_that_float32_cannot_hold():
     income is £50,770.01, the Personal Allowance stays £12,570, and the basic
     rate limit rises to £137,755 (ss. 58 and 414(2)(b)). Income after the
     allowance is £138,255.01, a penny over that limit plus the £500 savings
-    allowance, so no share meets the rate test. The least tax leaves £500 of
-    savings and £500 of dividends at their nil rates and £137,255.01 of pay at
-    20%: £27,451.00.
+    allowance. Without the dividend nil rate no share would meet the rate test
+    and win the reduction, and the least tax would leave dividends above the
+    limit (s. 55B(2)(ba)). So the law denies the reduction. The least tax leaves
+    £500 of savings and £500 of dividends at their nil rates and £137,255.01 of
+    pay at 20%: £27,451.00.
 
     Float32 holds pay of £190,529.99 as £190,529.984375, and the model sums
     net income to £150,825, a penny under. So the model holds income of
     £138,255 after the allowance, the limit plus the savings allowance, and a
     search that let income reach the limit gave this recipient the £252
     reduction. Pay of £190,529.98 stores as the same float32 value. For that
-    pay the law gives the reduction and charges £27,299. The model cannot
+    pay the law gives the reduction and charges £27,199. The model cannot
     tell the two apart, and denies both, as ``main`` does."""
     year = 2026
     common = dict(
@@ -2225,7 +2237,8 @@ PENNY_HIDDEN_BEHIND_THE_INCOME_TESTED = [
 # 2026-27 recipients the model holds at the limit, for whom the amounts behind
 # the income tested give no bound under a penny, so the rate test keeps room
 # and the model denies the reduction, as ``main`` does. Each has £9,000 of
-# savings and £1,570 of dividends and is charged £7,440.
+# savings and £1,570 of dividends and is charged £7,440. The law, which gives
+# the reduction where the pay or dividends sit at the limit, charges £7,188.
 KEEPS_ROOM_AT_THE_LIMIT = [
     # Pay of £148,609.45 less expenses of £108,409.45 is £40,200, at the limit,
     # so the law gives the reduction. Float32 holds that pay as it holds
@@ -2238,29 +2251,35 @@ KEEPS_ROOM_AT_THE_LIMIT = [
 ]
 
 # 2026-27 recipients entered at the limit, with amounts behind the income
-# tested that float32 holds to well under a penny. The law gives each the
-# reduction, and so does the model; ``main`` denies each. Each row ends with
-# the law's tax.
+# tested that float32 holds to well under a penny. Income after the allowance is
+# £38,200. Without the dividend nil rate, the least tax would leave £37,700 of
+# pay and £500 of savings, and no dividends to bear the upper rate: 37,700 x 20%
+# less £252. So s. 55B(2)(ba) is met, and the law gives each the reduction. The
+# share each then has is the one with the least tax at the real rates: £1,070 of
+# the allowance against dividends and the rest against pay, which leaves £500 of
+# dividends at the nil rate, £9,000 of savings with £500 at the nil rate, and
+# £28,700 of pay. Each row ends with the law's tax.
 REACHES_THE_LIMIT = [
-    # Pay less expenses of £40,200: 37,700 x 20% less £252.
-    (dict(employment_income=45_200, employment_expenses=5_000), 7_288.00),
+    # Pay less expenses of £40,200: (28,700 + 8,500) x 20% less £252.
+    (dict(employment_income=45_200, employment_expenses=5_000), 7_188.00),
     # Float32 holds £100,000.37 0.28p under and £59,800.37 0.11p over, so
     # taxable pay 0.39p under £40,200. The bound is 0.39p.
-    (dict(employment_income=100_000.37, employment_expenses=59_800.37), 7_288.00),
+    (dict(employment_income=100_000.37, employment_expenses=59_800.37), 7_188.00),
     # Pension contributions of £5,000 under net pay.
     (
         dict(employment_income=45_200, employee_pension_contributions_reported=5_000),
-        7_288.00,
+        7_188.00,
     ),
     # A trading loss of £5,000 against pay of £45,200.
     (
         dict(
             employment_income=45_200, trading_loss=5_000, uses_trading_allowance=False
         ),
-        7_288.00,
+        7_188.00,
     ),
-    # An £800 gift raises the limit to £38,700: 38,700 x 20% less £252.
-    (dict(employment_income=41_200, gift_aid=800), 7_488.00),
+    # An £800 gift raises the limit to £38,700, and £1,000 more pay leaves
+    # £39,200: (29,700 + 8,500) x 20% less £252.
+    (dict(employment_income=41_200, gift_aid=800), 7_388.00),
 ]
 
 
@@ -2378,12 +2397,13 @@ def test_rate_test_reads_an_amount_supplied_in_place_of_its_formula_as_an_entry(
     supplied amount in place of the formula, so it is an entry.
     ``_held_error`` bounds it by its distance from whole pence, nil here, and
     reads none of the pay, benefits and expenses the formula would. The rate
-    test keeps no room, and one share meets it: £2,500 of the £12,570
-    Personal Allowance against pay, £8,500 against savings and £1,570 against
-    dividends. That leaves £37,700 of pay at 20%, £7,540, and £500 of savings
-    at the savings nil rate: £7,288 after the £252 reduction (ITA 2007
-    ss. 10, 12B, 25 and 55B). ``main`` denies the reduction and charges
-    £7,440."""
+    test keeps no room. Without the dividend nil rate the least tax would leave
+    £37,700 of pay, £500 of savings and no dividends, so s. 55B(2)(ba) is met.
+    At the real rates the least tax sets £11,500 of the £12,570 Personal
+    Allowance against pay and £1,070 against dividends. That leaves £28,700 of
+    pay and £8,500 of savings at 20%, £7,440, and £500 each of savings and
+    dividends at their nil rates: £7,188 after the £252 reduction (ITA 2007
+    ss. 10, 12B, 13A, 25 and 55B)."""
     year = 2026
     sim = explicit_couples(
         year,
@@ -2398,7 +2418,7 @@ def test_rate_test_reads_an_amount_supplied_in_place_of_its_formula_as_an_entry(
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     reduction = sim.calculate("marriage_allowance_tax_reduction", year)[0]
     assert reduction == pytest.approx(252)
-    assert sim.calculate("income_tax", year)[0] == pytest.approx(7_288.00, abs=0.01)
+    assert sim.calculate("income_tax", year)[0] == pytest.approx(7_188.00, abs=0.01)
     period = periods.period(year)
     income_tax = sim.tax_benefit_system.parameters(str(year)).gov.hmrc.income_tax
     known = {}
@@ -2433,11 +2453,11 @@ def test_rate_test_reads_pay_set_as_an_input_as_an_entry():
     employment_income up from it. ``Simulation.set_input`` stores the pay in
     employment_income itself, as a YAML test does, with nothing behind it.
     Either way the pay is an entry in whole pence, so the rate test keeps no
-    room. One share meets the test: £2,500 of the £12,570 Personal Allowance
-    against pay, £8,500 against savings and £1,570 against dividends. It
-    leaves £37,700 of pay at 20%, £7,540, and £500 of savings at the savings
-    nil rate: £7,288 after the £252 reduction (ITA 2007 ss. 10, 12B, 25 and
-    55B). ``_held_error`` reads pay set as an input as it stands, and none of
+    room, and the recipient meets it as the first of ``REACHES_THE_LIMIT``
+    does: £11,500 of the £12,570 Personal Allowance against pay and £1,070
+    against dividends leave £37,200 of pay and savings at 20%, £7,440, or
+    £7,188 after the £252 reduction (ITA 2007 ss. 10, 12B, 13A, 25 and 55B).
+    ``_held_error`` reads pay set as an input as it stands, and none of
     the amounts employment_income adds up."""
     year = 2026
     others = dict(savings_interest_income=9_000, dividend_income=1_570)
@@ -2449,7 +2469,7 @@ def test_rate_test_reads_pay_set_as_an_input_as_an_entry():
         reduction = sim.calculate("marriage_allowance_tax_reduction", year)[0]
         assert reduction == pytest.approx(252)
         tax = sim.calculate("income_tax", year)[0]
-        assert tax == pytest.approx(7_288.00, abs=0.01)
+        assert tax == pytest.approx(7_188.00, abs=0.01)
         bound, known = held_errors(sim, year, "net_income")
         assert bound[0] == pytest.approx(0, abs=1e-9)
         assert ("employment_income_before_lsr" in known) == adds_pay_up
@@ -2498,7 +2518,7 @@ def test_rate_test_keeps_room_where_a_reform_replaces_a_formula(system):
     over a penny. The rate test keeps room, and the model denies the reduction
     and charges £7,440: £37,200 at 20%, with £500 of savings and £500 of
     dividends at their nil rates. The reformed law gives the reduction and
-    £7,288, so the £152 is the cost of the room."""
+    £7,188, so the £252 is the cost of the room."""
     model = type(system.variables["taxable_employment_income"])
 
     class taxable_employment_income(model):
@@ -2540,8 +2560,8 @@ def test_rate_test_bounds_the_amounts_behind_a_supplied_net_income():
     £200,000 of deficiency relief. Each of those is £131,072 or more and gets
     no bound, so the test keeps room, and the model denies the reduction and
     charges £7,440, as it does without the supplied net income
-    (``KEEPS_ROOM_AT_THE_LIMIT``). The second gets the reduction: £7,288. The
-    law gives both the reduction and £7,288, so the first's £152 is the cost
+    (``KEEPS_ROOM_AT_THE_LIMIT``). The second gets the reduction: £7,188. The
+    law gives both the reduction and £7,188, so the first's £252 is the cost
     of the room."""
     year = 2026
     common = dict(
@@ -2559,7 +2579,7 @@ def test_rate_test_bounds_the_amounts_behind_a_supplied_net_income():
     reduction = sim.calculate("marriage_allowance_tax_reduction", year)[0::2]
     assert reduction == pytest.approx([0, 252])
     tax = sim.calculate("income_tax", year).astype(float)[0::2]
-    assert tax == pytest.approx([7_440.00, 7_288.00], abs=0.01)
+    assert tax == pytest.approx([7_440.00, 7_188.00], abs=0.01)
     bound, known = held_errors(sim, year, "net_income")
     assert bound[0::2] == pytest.approx([0, 0], abs=1e-9)
     assert "taxable_dividend_income" not in known
@@ -2571,9 +2591,9 @@ def test_rate_test_reads_a_gross_gift_supplied_as_an_input_as_an_entry():
     limit to £38,700 (s. 414(2)(b)), as an £800 gift does
     (``REACHES_THE_LIMIT``). With pay of £41,200, £9,000 of savings and £1,570
     of dividends in 2026-27, the Personal Allowance leaves £39,200, the limit
-    plus the £500 savings allowance. The one share that meets the test leaves
-    £38,700 of pay at 20%, £7,740: £7,488 after the £252 reduction. The gross
-    gift is an entry in whole pence, so the rate test keeps no room, though
+    plus the £500 savings allowance. £500 each of savings and dividends bear
+    their nil rates and the other £38,200 bears 20%, £7,640: £7,388 after the
+    £252 reduction. The gross gift is an entry in whole pence, so the rate test keeps no room, though
     no gift stands behind it."""
     year = 2026
     sim = explicit_couples(
@@ -2590,7 +2610,7 @@ def test_rate_test_reads_a_gross_gift_supplied_as_an_input_as_an_entry():
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     reduction = sim.calculate("marriage_allowance_tax_reduction", year)[0]
     assert reduction == pytest.approx(252)
-    assert sim.calculate("income_tax", year)[0] == pytest.approx(7_488.00, abs=0.01)
+    assert sim.calculate("income_tax", year)[0] == pytest.approx(7_388.00, abs=0.01)
     assert not can_hide_an_excess(sim, year).any()
 
 

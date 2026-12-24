@@ -28,7 +28,9 @@ baseline nil-rate amounts and with reformed limits and amounts, for every
 single person in England and Scotland, they hold exactly when
 the liability charges no income at a rate s. 55B(2)(b) forbids and, with the
 dividend allowance removed (s. 55B(2)(ba)), none at the dividend upper or
-additional rate. So savings at the savings nil rate or the starting rate for
+additional rate. Removing the allowance works the whole liability again, the
+share of the Personal Allowance set against dividends included: s. 55B(2)(ba)
+omits s. 13A alone, so s. 25(2) still sets that share. So savings at the savings nil rate or the starting rate for
 savings never stop the allowance. The reforms start the dividend upper rate at
 the basic rate limit, where Parliament starts it (s. 13(2)), and hold the
 starting rate limit for savings at or below the basic rate limit. In that
@@ -337,16 +339,17 @@ def test_savings_allowance_does_not_read_the_band():
 # savings and dividend nil rates.
 MA_YEARS = list(range(2016, 2027))
 MA_COUNTRIES = ["SCOTLAND", "ENGLAND"]
-# The rates Parliament forbids in s. 55B(2)(b), other than the dividend rates:
-# the Scottish higher, advanced and top rates, the higher and additional rates,
-# and the savings higher and additional rates. Each person pays at most one of
-# the Scottish and rest-of-UK schedules on non-savings income.
+DIVIDEND_UPPER = [DIVIDENDS.format(i) for i in (1, 2, 3)]
+# The rates Parliament forbids in s. 55B(2)(b): the Scottish higher, advanced
+# and top rates, the higher and additional rates, and the savings and dividend
+# rates above basic. Each person pays at most one of the Scottish and
+# rest-of-UK schedules on non-savings income.
 FORBIDDEN = (
     [SCOTTISH.format(i) for i in (3, 4, 5)]
     + [UK.format(i) for i in (1, 2, 3)]
     + [SAVINGS.format("higher"), SAVINGS.format("additional")]
+    + DIVIDEND_UPPER
 )
-DIVIDEND_UPPER = [DIVIDENDS.format(i) for i in (1, 2, 3)]
 DIVIDEND_ALLOWANCE = "gov.hmrc.income_tax.allowances.dividend_allowance"
 BASIC_RATE_LIMIT = "gov.hmrc.income_tax.rates.uk[1].threshold"
 DIVIDEND_UPPER_START = "gov.hmrc.income_tax.rates.dividends[1].threshold"
@@ -380,6 +383,55 @@ NIL_RATE[1] = (50_070, 0, 500, 0, 0)
 NIL_RATE[3] = (50_270, 0, 0, 0, 0)
 WITNESS_LIMITS = {"gov.hmrc.income_tax.rates.scotland.rates[3].threshold": 37_702}
 
+# Two draws in which the dividend nil rate changes the share of the Personal
+# Allowance set against dividends (#2915). In each, a Scottish taxpayer's pay
+# above the basic rate limit still bears the 21% intermediate rate, because the
+# reform starts the Scottish higher rate further up.
+#
+# 2019-20: pay of 50,270 and dividends of 917, with the basic rate limit at
+# 31,138, the Scottish higher rate from 42,661 and a dividend allowance of
+# 2,458. The nil rate covers all the dividends, so the whole 12,500 allowance
+# comes off pay. Without the nil rate, 917 of it saves 32.5% on dividends and
+# costs 21% on pay, which leaves 38,687 of pay and no dividends.
+DIVIDENDS_CLEARED_2019 = [(0, 0, 0, 0, 0)] * PEOPLE
+DIVIDENDS_CLEARED_2019[0] = (50_270, 0, 0, 917, 0)
+LIMITS_2019 = {
+    BASIC_RATE_LIMIT: 31_138,
+    "gov.hmrc.income_tax.rates.scotland.rates[3].threshold": 42_661,
+    DIVIDEND_ALLOWANCE: 2_458,
+    STARTING_RATE_LIMIT: 23_279,
+    "gov.hmrc.income_tax.allowances.personal_savings_allowance.basic": 2_840,
+    "gov.hmrc.income_tax.allowances.personal_savings_allowance.higher": 2_692,
+}
+# 2024-25: the ninth person has pay of 50,270, 7 of interest and 234 of
+# dividends, with the Scottish higher rate from 48,621 and a dividend allowance
+# of 453. Without the nil rate, 234 of the allowance saves 33.75% on dividends
+# and costs 21% on pay, which leaves 37,934 of pay and no dividends.
+DIVIDENDS_CLEARED_2024 = [
+    (0, 0, 0, 0, 0),
+    (2_391, 0, 0, 0, 0),
+    (0, 0, 0, 0, 0),
+    (0, 0, 0, 0, 0),
+    (3_881, 0, 0, 0, 0),
+    (2_387, 0, 0, 0, 0),
+    (403, 0, 0, 0, 0),
+    (0, 10_748, 542, 0, 0),
+    (50_270, 0, 7, 234, 0),
+    (6_494, 46_902, 32, 0, 0),
+    (240, 0, 148, 14_603, 0),
+    (969, 78, 0, 87, 2_844),
+    (27_491, 0, 0, 309, 0),
+    (7, 1_655, 547, 49_763, 0),
+    (100_001, 0, 0, 0, 4),
+    (15_397, 0, 0, 115, 2_472),
+]
+LIMITS_2024 = {
+    "gov.hmrc.income_tax.allowances.personal_savings_allowance.basic": 296,
+    DIVIDEND_ALLOWANCE: 453,
+    "gov.hmrc.income_tax.rates.scotland.rates[3].threshold": 48_621,
+    "gov.hmrc.income_tax.allowances.personal_savings_allowance.higher": 4_434,
+}
+
 
 @pytest.fixture(scope="module")
 def mixed_sim():
@@ -405,6 +457,8 @@ def mixed_sim():
 @given(people, st.sampled_from(MA_YEARS), limits)
 @example(NIL_RATE, 2025, WITNESS_LIMITS)
 @example(NIL_RATE, 2025, {})
+@example(DIVIDENDS_CLEARED_2019, 2019, LIMITS_2019)
+@example(DIVIDENDS_CLEARED_2024, 2024, LIMITS_2024)
 def test_marriage_allowance_follows_the_liability_with_nil_rates(
     mixed_sim, drawn, period, changes
 ):
@@ -437,6 +491,7 @@ def test_marriage_allowance_follows_the_liability_with_nil_rates(
             sim.calculate("meets_marriage_allowance_income_conditions", period)
         )
         forbidden = charged_at(sim, period, FORBIDDEN)
+        # s. 55B(2)(ba): the whole liability again without s. 13A.
         with law(sim, period, {DIVIDEND_ALLOWANCE: 0}):
             dividends_above_basic = charged_at(sim, period, DIVIDEND_UPPER)
     np.testing.assert_array_equal(
@@ -444,6 +499,35 @@ def test_marriage_allowance_follows_the_liability_with_nil_rates(
         (forbidden < SOME) & (dividends_above_basic < SOME),
         err_msg=f"{drawn} in {period} with {changes}",
     )
+
+
+@pytest.mark.parametrize(
+    "drawn, period, changes, person",
+    [
+        (DIVIDENDS_CLEARED_2019, 2019, LIMITS_2019, 0),
+        (DIVIDENDS_CLEARED_2024, 2024, LIMITS_2024, 8),
+    ],
+    ids=["2019-20", "2024-25"],
+)
+def test_dividends_cleared_without_the_nil_rate_meet_the_dividend_test(
+    mixed_sim, drawn, period, changes, person
+):
+    """The two draws above, with the answer worked by hand rather than read off
+    the model's own liability."""
+    set_people(mixed_sim, drawn, period)
+    changes = changes | {
+        DIVIDEND_UPPER_START: changes.get(BASIC_RATE_LIMIT, 37_700),
+    }
+    with law(mixed_sim, period, changes):
+        meets = mixed_sim.calculate(
+            "meets_marriage_allowance_income_conditions", period
+        )
+        # The person's own share still sets the whole allowance against pay.
+        to_dividends = mixed_sim.calculate(
+            "received_allowances_dividend_income", period
+        )
+    assert meets[person]
+    assert to_dividends[person] == 0
 
 
 def test_rate_probe_keeps_baseline_allowance_allocation(sim):

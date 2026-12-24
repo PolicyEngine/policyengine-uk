@@ -5,6 +5,15 @@ so it depends on how s. 25(2) shares them. ``income_tax_allocation`` applies
 it to each share it compares and, for
 ``meets_marriage_allowance_income_conditions``, to the share the model
 settles on.
+
+Section 55B(2)(ba) asks a second question of a person who pays the dividend nil
+rate: would they pay the dividend upper or additional rate "if section 13A
+(dividend nil rate) were omitted". Only s. 13A is omitted, so s. 25(2) still sets
+the reliefs and allowances in the way that gives the least tax, which can be
+another share. ``income_tax_allocation`` finds that share, and this module
+takes the answer as the dividends the person can have above the basic rate limit:
+the dividend allowance where they would not pay those rates, and none where they
+would.
 """
 
 from types import SimpleNamespace
@@ -50,18 +59,32 @@ def marriage_allowance_rate_limits(person, period, income_tax):
         savings_allowance = 0
     else:
         savings_allowance = person("savings_allowance", period)
+    # Parliament gave the dividend nil rate and s. 55B(2)(ba) effect from
+    # 2016-17 too (FA 2016 s. 5).
+    if period.start.year < 2016:
+        dividend_allowance = 0
+    else:
+        dividend_allowance = income_tax.allowances.dividend_allowance
     return SimpleNamespace(
         non_savings=non_savings_limit,
         basic_rate=basic_rate_limit,
         starting=rates.savings_starter_rate.allowance,
         savings_allowance=savings_allowance,
+        dividend_allowance=dividend_allowance,
     )
 
 
-def meets_marriage_allowance_rate_test(non_savings, savings, dividends, limits):
+def meets_marriage_allowance_rate_test(
+    non_savings, savings, dividends, limits, nil_rate_dividends=0
+):
     """Whether non-savings income, savings and dividends left after the
     deductions bear only the rates Parliament permits (s. 55B(2)(b) and (ba)),
-    against ``marriage_allowance_rate_limits``."""
+    against ``marriage_allowance_rate_limits``.
+
+    ``nil_rate_dividends`` is the most dividends the person can have where they
+    pass the basic rate limit: the dividend allowance for a person who would pay
+    no dividend upper or additional rate without s. 13A, and nil, the default,
+    for anyone else."""
     # Savings sit above non-savings income (s. 16) and take the rest-of-UK
     # limits (s. 11D(6)). Up to the basic rate limit they bear a basic rate or
     # the starting rate for savings, both permitted: Parliament charges the
@@ -85,11 +108,15 @@ def meets_marriage_allowance_rate_test(non_savings, savings, dividends, limits):
     )
     savings_at_forbidden_rates = savings_above_basic - nil_rate_above_basic > 0
     # Dividends form the top slice, above all non-savings income and savings
-    # (s. 16); count them before the dividend allowance. Parliament charges the
-    # dividend upper rate on dividends that would otherwise bear the higher
-    # rate (s. 13(2)), and the higher rate starts at the basic rate limit plus
-    # the gross gift (ss. 10(3) and 414(2)(b)).
-    dividends_above_basic = (dividends > 0) & (
+    # (s. 16). Parliament charges the dividend upper rate on dividends that would
+    # otherwise bear the higher rate (s. 13(2)), and the higher rate starts at
+    # the basic rate limit plus the gross gift (ss. 10(3) and 414(2)(b)). The
+    # dividend nil rate covers the lowest dividends (s. 13A(2)), so dividends
+    # that pass the limit bear only that rate where they fit the dividend
+    # allowance. A person who would bear the upper rate without s. 13A fails
+    # with any dividends above the limit (s. 55B(2)(ba)). One with no dividends
+    # left pays no dividend nil rate, so (ba) does not apply to them.
+    dividends_above_basic = (dividends > nil_rate_dividends) & (
         below_dividends + dividends > limits.basic_rate
     )
     return (

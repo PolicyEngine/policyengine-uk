@@ -44,7 +44,14 @@ Scotland:
    The finance-cost reduction is at the property basic rate (the basic rate
    before 2027-28; ITTOIA 2005 s. 274AA), so more property profit taxed
    below that rate (the Scottish starter rate, and from 2027-28 the Scottish
-   basic and intermediate rates too) can lower tax.
+   basic and intermediate rates too) can lower tax. One rule of the Act can
+   break this, by at most the reduction. A person who pays the dividend nil
+   rate can gain only if they would pay no dividend upper rate without it
+   (s. 55B(2)(ba)), and s. 25(2) would then set their allowances against the
+   dividends once enough of them bore that rate. So a little more income can
+   bring the reduction to someone whose savings and dividends take their
+   income just past the basic rate limit (DIVIDEND_TEST_COUPLE). The electing
+   spouse meets the same test (s. 55C(1)(ca)).
 6. No one outside a married couple gives up or receives anything.
 7. Differential against the tax bands: outside Scotland, with no dividends or
    property income, a person meets the income conditions exactly when the
@@ -53,7 +60,7 @@ Scotland:
    2007 s. 414(2)(b)) in play.
 8. Without finance costs, the property allowance route the model takes
    without comparing tax never gives the couple more income tax than taking
-   no property allowance.
+   no property allowance, apart from the case in invariant 5.
 """
 
 import numpy as np
@@ -225,6 +232,32 @@ CHILD_BENEFIT_COUPLE = [
         married_couples_allowance=0.0,
     )
 ]
+# Pay of 46,810, 300 of savings and 3,400 of dividends in 2026-27 leave 37,940
+# after the Personal Allowance, 240 over the basic rate limit. Without the
+# dividend nil rate, setting 3,400 more of the allowance against dividends would
+# cost 3,400 x 20% = 680 on pay and save 3,160 x 10.75% + 240 x 35.75% = 425.50.
+# That costs 254.50, more than the 252 reduction it would win, so 240 of
+# dividends would bear the upper rate and the person cannot gain
+# (s. 55B(2)(ba)). With 20 more pay it would save 3,140 x 10.75% + 260 x 35.75%
+# = 430.50 and cost 249.50, less than the reduction, so no dividends would be
+# left to bear that rate and the person can gain.
+DIVIDEND_TEST_COUPLE = [
+    dict(
+        adults=[
+            dict(
+                age=40,
+                employment_income=46_810.0,
+                savings_interest_income=300.0,
+                dividend_income=3_400.0,
+            ),
+            dict(age=38),
+        ],
+        married=True,
+        children=[],
+        region="LONDON",
+        married_couples_allowance=0.0,
+    )
+]
 ELECTION = "makes_marriage_allowance_election"
 TAKE_UP = "would_claim_marriage_allowance"
 # The tax the election weighs (makes_marriage_allowance_election.COMPARED_TAX).
@@ -265,8 +298,17 @@ VARIABLES = [
     "CB_HITC",
     TAKE_UP,
     "uses_property_allowance",
+    "net_income",
+    "allowances",
+    "savings_interest_income",
+    "dividend_income",
 ]
 TOLERANCE = 0.01
+# How far past the basic rate limit a person's income can go with savings and
+# dividends within their nil rates: the personal savings allowance for a person
+# with higher rate income (s. 12B) and the dividend allowance (s. 13A).
+BASIC_RATE_LIMIT = {2019: 37_500, 2026: 37_700, 2027: 37_700}
+NIL_RATES = {2019: 500 + 2_000, 2026: 500 + 500, 2027: 500 + 500}
 
 
 def amounts(cap):
@@ -378,6 +420,25 @@ def couple_total(values, variable):
     """Each person's couple total of ``variable``."""
     total = np.bincount(values["benunit"], weights=values[variable])
     return total[values["benunit"]]
+
+
+def won_by_the_dividend_test(values, year):
+    """The couple's Marriage Allowance reduction where either spouse's income is
+    in the narrow range in which s. 55B(2)(ba), or s. 55C(1)(ca) for the elector,
+    can let more income win it, and nil for every other couple (invariant 5)."""
+    past_limit = values["net_income"] - values["allowances"] - BASIC_RATE_LIMIT[year]
+    in_range = (
+        (values["savings_interest_income"] > 0)
+        & (values["dividend_income"] > 0)
+        & (past_limit > 0)
+        & (past_limit <= NIL_RATES[year] + TOLERANCE)
+    )
+    couple_in_range = couple_total(
+        dict(benunit=values["benunit"], in_range=in_range), "in_range"
+    )
+    return couple_total(values, "marriage_allowance_tax_reduction") * (
+        couple_in_range > 0
+    )
 
 
 def spouses_by_order(values):
@@ -624,14 +685,34 @@ def test_marriage_allowance_accounting(units, year):
     ),
     year=2026,
 )
+@example(
+    case=(DIVIDEND_TEST_COUPLE, (0, 0, "employment_income", 20.0)),
+    year=2026,
+)
 def test_couples_tax_never_falls_with_more_income(case, year):
     units, bump = case
     low = calculate(units, year)
     high = calculate(units, year, bump=bump)
-    assert np.all(couple_total(high, TAX) >= couple_total(low, TAX) - TOLERANCE), (
+    most_fall = won_by_the_dividend_test(high, year) + TOLERANCE
+    assert np.all(couple_total(high, TAX) >= couple_total(low, TAX) - most_fall), (
         bump,
         units,
     )
+
+
+def test_more_income_can_meet_the_dividend_test():
+    # DIVIDEND_TEST_COUPLE, worked by hand above. At 46,810 of pay: 34,240 x 20%
+    # + 2,660 x 10.75% on dividends above the 500 allowance up to the limit
+    # + 240 x 35.75% = 7,219.75. At 46,830 of pay, 500 of dividends are left
+    # within the dividend allowance and 300 of savings within the savings
+    # allowance: 37,160 x 20% = 7,432, less 252 = 7,180.
+    low = calculate(DIVIDEND_TEST_COUPLE, 2026)
+    assert low[ELECTION].tolist() == [False, False]
+    np.testing.assert_allclose(low[TAX], [7_219.75, 0], atol=TOLERANCE)
+    bump = (0, 0, "employment_income", 20.0)
+    high = calculate(DIVIDEND_TEST_COUPLE, 2026, bump=bump)
+    assert high[ELECTION].tolist() == [False, True]
+    np.testing.assert_allclose(high[TAX], [7_180, 0], atol=TOLERANCE)
 
 
 @st.composite
@@ -669,14 +750,16 @@ def test_property_allowance_without_finance_costs_never_raises_couples_tax(units
     # Without finance costs the model takes the property allowance wherever
     # it lowers taxable property income, without comparing tax
     # (uses_property_allowance). That must never cost the couple tax, with
-    # the election each route brings.
+    # the election each route brings, beyond a reduction that only the higher
+    # income wins (invariant 5).
     model = calculate(units, year)
     pinned = calculate(
         units,
         year,
         pins={"uses_property_allowance": np.zeros(len(model[TAX]), dtype=bool)},
     )
-    assert np.all(couple_total(model, TAX) <= couple_total(pinned, TAX) + TOLERANCE), (
+    most_loss = won_by_the_dividend_test(pinned, year) + TOLERANCE
+    assert np.all(couple_total(model, TAX) <= couple_total(pinned, TAX) + most_loss), (
         units
     )
 

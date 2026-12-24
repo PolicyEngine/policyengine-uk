@@ -529,9 +529,10 @@ REVIEWED_READERS = {
         # Route the raw aggregate, check its provenance for comparisons,
         # and read it through the effective or pooled allowance amount.
         "income_tax.py": 4,
-        # Four routed reads, three uses of the resulting allocation column,
-        # and one rounding check of the raw aggregate and its components.
-        "income_tax_allocation.py": 8,
+        # Four routed reads, four uses of the resulting allocation column (one
+        # picks who needs a second search for the Marriage Allowance dividend
+        # test), and one rounding check of the raw aggregate and its components.
+        "income_tax_allocation.py": 9,
         # A branch output and three reads that check the cut lowers the
         # elector's aggregate. The full transfer adds a transfer that is zero
         # for uncovered couples, and covered spouses have no transferable
