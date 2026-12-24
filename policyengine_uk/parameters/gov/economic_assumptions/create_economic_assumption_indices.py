@@ -12,11 +12,11 @@ UNROUNDED_INDICES = (
 
 # The year and level some indices are counted from, forwards and backwards. An
 # index with no entry is 1 in its series' first year. Later levels are rounded,
-# so counting from another level shifts the ratios between them, by up to
-# 0.0015%, and a limit that moves by pence can move a person across it. These
-# are the levels the indices had before CPI and RPI growth to 2021 was corrected
-# (#3244). A correction to growth up to the base year leaves them, and every
-# later level, as they were.
+# so counting from another level shifts the ratios between them a little, and a
+# limit that moves by pence can move a person across it. These are the levels
+# the indices had before CPI and RPI growth to 2021 was corrected (#3244). A
+# correction to growth up to the base year leaves them, and every later level,
+# as they were.
 INDEX_BASES = {
     "gov.economic_assumptions.yoy_growth.obr.consumer_price_index": (2021, 1.29848),
     "gov.economic_assumptions.yoy_growth.obr.rpi": (2021, 1.30407),
