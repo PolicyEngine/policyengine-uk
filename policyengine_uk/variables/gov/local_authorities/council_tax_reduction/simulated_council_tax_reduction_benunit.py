@@ -1,12 +1,17 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
 from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
+    is_newham_working_age,
     is_scotland_scheme,
     is_wales_scheme,
+)
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
 )
 
 LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES = [
@@ -22,8 +27,22 @@ class simulated_council_tax_reduction_benunit(Variable):
     value_type = float
     entity = BenUnit
     label = "Simulated Council Tax Reduction"
+    documentation = (
+        "Reductions on a joint bill cannot exceed the tax due (Local Government "
+        "Finance Act 1992, section 13A(1)(a)). A Newham working-age claim can "
+        "count a student whom a pensioner's claim leaves out. Neither the "
+        "regulations nor Newham's scheme says how to share the bill in this "
+        "case. The model keeps the pensioner's award and divides any remaining "
+        "tax between those working-age claims in proportion to their awards "
+        "if the total would exceed the bill."
+    )
     definition_period = YEAR
     unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/14/section/13A",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+    )
 
     def formula(benunit, period, parameters):
         local_authority_parameters = parameters(period).gov.local_authorities
@@ -46,9 +65,11 @@ class simulated_council_tax_reduction_benunit(Variable):
             "council_tax_reduction_claimant_benunit", period
         )
         would_claim = benunit("would_claim_council_tax_reduction", period)
-        liability = benunit.household(
+        bill = benunit.household(
             "council_tax_reduction_maximum_eligible_liability", period
-        ) * benunit("council_tax_reduction_joint_liability_share", period)
+        )
+        share = benunit("council_tax_reduction_joint_liability_share", period)
+        liability = bill * share
         # Scotland's working-age scheme and the Welsh rules for persons who
         # are not pensioners have their own applicable amounts and income.
         devolved_working_age = benunit(
@@ -122,14 +143,16 @@ class simulated_council_tax_reduction_benunit(Variable):
         # deemed income under SPC reg 17(8)(b), the award's only use of
         # capital. The model omits local recalculation during an assessed
         # income period.
-        capital = capital + where(
+        # Recover both amounts' pennies, so that binary noise can't put a total
+        # of exactly the limit above it.
+        capital = exact_amount(capital) + where(
             scotland
             & has_pensioner
             & ~(applicant_family & pension_credit_supplies_capital(benunit, period)),
             part_2_capital,
             0,
         )
-        capital_eligible = capital <= capital_limit
+        capital_eligible = exact_total(capital) <= capital_limit
         national_ctr = (
             national_scheme
             * is_household_head_benunit
@@ -138,4 +161,25 @@ class simulated_council_tax_reduction_benunit(Variable):
             * preliminary_award
         )
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
-        return national_ctr + local_ctr
+        award = national_ctr + local_ctr
+        newham = is_newham_working_age(
+            benunit.household("local_authority", period), country, has_pensioner
+        )
+        if not (newham & (local_ctr > 0) & (share < 1)).any():
+            return award
+
+        # Newham para 29(5) counts students excluded by SI 2012/2885
+        # Sch 1 para 7(5). Only claims counting more people have a smaller share.
+        person = benunit.members
+        pensioner_share = benunit.max(
+            person.household.max(benunit.project(share * (national_ctr > 0)))
+        )
+        limited = newham & (share < pensioner_share)
+        other_awards = household_total_over_families(benunit, award, ~limited)
+        claims = household_total_over_families(benunit, award, limited)
+        remaining = max_(0, bill - other_awards)
+        return where(
+            limited & (claims > remaining),
+            award * remaining / where(claims > 0, claims, 1),
+            award,
+        )

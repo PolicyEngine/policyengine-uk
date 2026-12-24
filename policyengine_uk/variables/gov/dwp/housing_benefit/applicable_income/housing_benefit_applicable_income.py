@@ -4,6 +4,7 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
 )
 from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
     legacy_applicable_income_tax,
@@ -15,7 +16,10 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 
 def hb_income_before_deductions(benunit, period, parameters):
-    """Ordinary income before childcare/disregards and the income floor."""
+    """Ordinary income before childcare/disregards and the income floor.
+
+    Add up the amounts that the stored 32-bit numbers stand for, so that an
+    income in whole pennies reaches the minimum award test unmoved."""
     # Members whose income counts: the claimant and partner (SSCBA 1992
     # s.136(1); HB Regs 2006 reg 25(1), HB (SPC) Regs 2006 reg 23(1)). "The
     # income and capital of a child or young person shall not be treated as
@@ -24,6 +28,10 @@ def hb_income_before_deductions(benunit, period, parameters):
     # Anyone else in the benefit unit does not count either.
     person = benunit.members
     members = person("is_claimant_or_partner", period)
+
+    def add_exactly(variables):
+        return add_for_members(benunit, period, variables, members, exact=True)
+
     # Only the claimant's and partner's income-related awards: their income is
     # the claimant's (SSCBA s.136(1); HB Regs 2006 reg 25(1)). A member outside
     # the family who has an award of their own claims in their own right.
@@ -71,6 +79,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         "employment_income",
         "self_employment_income",
         "private_pension_income",
+        "legacy_benefits_miscellaneous_income",
         # Rent for letting part of the home, less the sub-tenant disregard.
         # At working age councils treat ordinary income from capital as
         # capital (HB Regs 2006 reg 46(4), Sch 5 para 17). The separate Part 2
@@ -79,10 +88,10 @@ def hb_income_before_deductions(benunit, period, parameters):
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
     # Add personal benefits, credits and total benefits to income
-    benefits = add_for_members(benunit, period, BENUNIT_MEANS_TESTED_BENEFITS, members)
-    income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-    personal_benefits = add_for_members(benunit, period, PERSONAL_BENEFITS, members)
-    credits = add_for_members(benunit, period, ["tax_credits"], members)
+    benefits = add_exactly(BENUNIT_MEANS_TESTED_BENEFITS)
+    income = add_exactly(INCOME_COMPONENTS)
+    personal_benefits = add_exactly(PERSONAL_BENEFITS)
+    credits = add_exactly(["tax_credits"])
     # Maintenance paid to the claimant or partner by a spouse, civil partner
     # or former partner is income other than earnings (HB Regs 2006 reg 40(1);
     # HB (SPC) Regs 2006 reg 29(1)(o)), less £15 a week where the family
@@ -90,13 +99,13 @@ def hb_income_before_deductions(benunit, period, parameters):
     # full (HB Regs 2006 Sch 5 para 47A) or is not listed as income (reg
     # 29(1)), so maintenance_income is not counted.
     spousal_maintenance = benunit.sum(
-        max_(0, person("spousal_maintenance_income", period)) * members
-    ) - benunit("housing_benefit_maintenance_disregard", period)
+        max_(0, exact_amount(person("spousal_maintenance_income", period))) * members
+    ) - exact_amount(benunit("housing_benefit_maintenance_disregard", period))
     # Widowed parent's allowance less £15 a week (HB Regs 2006 Sch 5 para
     # 16(b); HB (SPC) Regs 2006 Sch 5 para 7), the claimant's and partner's
     # only.
-    widowed_parents_allowance = benunit(
-        "housing_benefit_widowed_parents_allowance_income", period
+    widowed_parents_allowance = exact_amount(
+        benunit("housing_benefit_widowed_parents_allowance_income", period)
     )
     pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
     in_great_britain = benunit.household("country", period) != Country.NORTHERN_IRELAND
@@ -110,7 +119,10 @@ def hb_income_before_deductions(benunit, period, parameters):
         part_2_capital,
         "part_2_capital_income_disregarded_for_housing_benefit",
     )
-    part_2_income_adjustment = benunit.sum(sum(counted.values()) - pension_disregard)
+    part_2_income_adjustment = benunit.sum(
+        sum(exact_amount(amount) for amount in counted.values())
+        - exact_amount(pension_disregard)
+    )
     increased_income = (
         income
         + personal_benefits
@@ -123,12 +135,11 @@ def hb_income_before_deductions(benunit, period, parameters):
 
     if not bi.interactions.include_in_means_tests:
         # Basic income is already in personal benefits, deduct if needed
-        increased_income -= add_for_members(benunit, period, ["basic_income"], members)
+        increased_income -= add_exactly(["basic_income"])
     # Reduce increased income by pension contributions and tax
     p = parameters(period).gov.dwp.housing_benefit.means_test
     pension_contributions = (
-        add_for_members(benunit, period, ["pension_contributions"], members)
-        * p.pension_contribution_deduction_rate
+        add_exactly(["pension_contributions"]) * p.pension_contribution_deduction_rate
     )
 
     def estimated_tax(people):
@@ -152,7 +163,10 @@ def hb_income_before_deductions(benunit, period, parameters):
                 people,
                 counted,
                 pension_disregard,
-                miscellaneous_disregard,
+                # At pension age deduct tax only on counted income, including
+                # in Northern Ireland (SR 2006/406 reg 31), where the model
+                # does not add back Part 2 receipts under the GB rules.
+                miscellaneous_disregard * benunit.project(pension_age),
             )
             - uncounted_rent_tax
         )
@@ -167,11 +181,11 @@ def hb_income_before_deductions(benunit, period, parameters):
         statutory_pay_is_earnings=True,
         estimated_tax=estimated_tax,
     )
-    tax = income_tax + add_for_members(benunit, period, ["national_insurance"], members)
+    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
-    tariff_income = benunit("housing_benefit_tariff_income", period)
+    tariff_income = exact_amount(benunit("housing_benefit_tariff_income", period))
     return increased_income_reduced_by_tax_and_pensions + tariff_income
 
 
@@ -190,7 +204,8 @@ class housing_benefit_applicable_income(Variable):
         "assessment of income plus the savings credit payable, less childcare "
         "charges and the earnings disregards. Otherwise it is the family's "
         "income under the Housing Benefit rules, including the separate "
-        "Working Tax Credit disregard before childcare. For working-age "
+        "Working Tax Credit disregard before childcare. The model counts "
+        "miscellaneous income outside Part 2 capital as other income. For working-age "
         "claimants, councils treat ordinary rent, interest and dividends as "
         "capital under regulation 46(4) and Schedule 5 paragraph 17. On the "
         "pension-age general route in Great Britain, the formula applies "
@@ -228,6 +243,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/32",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/21",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/27",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/31",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/4",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/4",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
@@ -265,7 +281,10 @@ class housing_benefit_applicable_income(Variable):
         )
         income_under_general_rules = max_(
             0,
-            income_before_deductions - disregard - wtc_disregard - childcare_element,
+            income_before_deductions
+            - exact_amount(disregard)
+            - exact_amount(wtc_disregard)
+            - exact_amount(childcare_element),
         )
         # SI 2006/214 reg 27 (NI: SR 2006/406 reg 25): where the award of
         # Pension Credit is savings credit only, the Secretary of State's

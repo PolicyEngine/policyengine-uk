@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import max_, min_, where
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
+from policyengine_uk.utils.single_precision import exact_pence
 
 PART_2_CAPITAL_SCHEDULES = (
     "https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II",
@@ -30,7 +32,9 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
         income, max_(0, person("part_2_capital_income_in_private_pension", period))
     )
     pension = min_(pension_tag, max_(0, person("private_pension_income", period)))
-    remaining = income - pension_tag
+    # Keep the balance in pence so a fully matched source cannot leave a
+    # fraction of a penny of ordinary income at an award threshold.
+    remaining = exact_pence(income) - exact_pence(pension_tag)
     matched = {}
     source_tag = person("part_2_capital_income_source", period)
     sources = source_tag.possible_values
@@ -38,9 +42,10 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
         eligible = (source_tag == sources.UNSPECIFIED) | (
             source_tag == sources[source.upper()]
         )
-        amount = min_(remaining, max_(0, person(source, period)))
-        matched[source] = where(eligible, amount, 0)
-        remaining = remaining - matched[source]
+        amount = min_(remaining, max_(0, exact_pence(person(source, period))))
+        used = where(eligible, amount, 0)
+        remaining -= used
+        matched[source] = (used / 100).astype(income.dtype)
 
     disregard = person("part_2_capital_income_disregarded", period)
     if council_disregard is not None:
@@ -54,17 +59,17 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
 def part_2_capital_total(benunit, period, members, *, wales=None):
     """Sum the Part 2 values of the people the claim covers."""
     person = benunit.members
-    total = benunit.sum(max_(0, person("part_2_capital_value", period)) * members)
+    values = max_(0, exact_amount(person("part_2_capital_value", period)))
+    total = benunit.sum(values * members)
     if wales is not None:
         total += where(wales, equitable_life_capital_total(benunit, period, members), 0)
-    return total
+    return exact_total(total)
 
 
 def equitable_life_capital_total(benunit, period, members):
     """Sum retained Equitable Life payments for the people the claim covers."""
-    return benunit.sum(
-        max_(0, benunit.members("equitable_life_payment_capital", period)) * members
-    )
+    payments = benunit.members("equitable_life_payment_capital", period)
+    return benunit.sum(max_(0, exact_amount(payments)) * members)
 
 
 def allocate_part_2_disregard(matched, disregard):
@@ -94,9 +99,9 @@ def council_part_2_income(benunit, period, members, applies, value, council_disr
     excluded_pension = where(
         covered, where(above_threshold, pension_disregard, pension), 0
     )
-    excluded_misc = where(
-        covered, matched["miscellaneous_income"] - counted["miscellaneous_income"], 0
-    )
+    # The ordinary income calculation already leaves out all matched
+    # miscellaneous receipts. Only the retained share is added back.
+    excluded_misc = matched["miscellaneous_income"] - counted["miscellaneous_income"]
     return counted, excluded_pension, excluded_misc
 
 

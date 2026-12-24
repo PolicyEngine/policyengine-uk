@@ -59,7 +59,7 @@ NIL_OUTPUTS = (
         "council_tax_reduction_income_tax_on_other_counted_income",
     )
 )
-UNCOUNTED_SOURCES = st.sampled_from(
+PART_2_SOURCES = st.sampled_from(
     [
         "miscellaneous_income",
         "other_investment_income",
@@ -195,8 +195,9 @@ def test_nil_part_2_inputs_preserve_means_tests(
 
 
 @PROPERTY_SETTINGS
-@given(YEARS, UNCOUNTED_SOURCES, MONEY, MONEY, MONEY, MONEY, st.integers(-4_000, 0))
+@given(YEARS, PART_2_SOURCES, MONEY, MONEY, MONEY, MONEY, st.integers(-4_000, 0))
 @example(2026, "other_investment_income", 3_000, 1_000, 0, 3_000, -2_000)
+@example(2026, "miscellaneous_income", 2_000, 0, 1_000, 0, 0)
 def test_part_2_income_counts_once_and_respects_reported_sources(
     year, source, reported, pension, requested, private_tag, property_loss
 ):
@@ -223,8 +224,8 @@ def test_part_2_income_counts_once_and_respects_reported_sources(
         situation=situation(year, general_cases(people) + general_cases(tagged))
     )
     # The excess private tag cannot spill into the other reported source.
-    # The part attributed to private pension already enters the base total.
-    expected = min(requested, reported)
+    # Private pension and miscellaneous income already count in full.
+    expected = 0 if source == "miscellaneous_income" else min(requested, reported)
     for variable in INCOME_TESTS:
         before, after = np.split(simulation.calculate(variable, year), 2)
         change = after - before
@@ -235,7 +236,7 @@ def test_part_2_income_counts_once_and_respects_reported_sources(
 @PROPERTY_SETTINGS
 @given(
     YEARS,
-    UNCOUNTED_SOURCES,
+    PART_2_SOURCES,
     MONEY,
     MONEY,
     MONEY,
@@ -268,22 +269,23 @@ def test_part_2_disregard_covers_income_at_or_below_threshold(
     simulation = Simulation(
         situation=situation(year, general_cases(people) + general_cases(tagged))
     )
-    # Up to and including £10,000, HB and CTR add none of the receipt and
-    # remove the tagged part of the private pension. Pension Credit adds the
-    # newly counted receipt and keeps the full reported private pension.
-    # The child's capital and income contribute to none of the three tests.
+    # At or below £10,000 HB and CTR remove both shares that would
+    # otherwise count. Pension Credit counts the receipt at every value.
+    already_counted = receipt if source == "miscellaneous_income" else 0
+    excluded = min(pension, private_tag) + already_counted
     for variable, expected in (
-        (PC_INCOME, receipt),
-        (HB_INCOME, -min(pension, private_tag)),
-        (CTR_INCOME, -min(pension, private_tag)),
+        (PC_INCOME, receipt - already_counted),
+        (HB_INCOME, -excluded),
+        (CTR_INCOME, -excluded),
     ):
         before, after = np.split(simulation.calculate(variable, year), 2)
         np.testing.assert_array_equal(after - before, expected, err_msg=variable)
 
 
 @PROPERTY_SETTINGS
-@given(YEARS, UNCOUNTED_SOURCES, MONEY, MONEY, MONEY, MONEY, st.booleans())
-def test_part_2_income_is_monotone_at_fixed_private_attribution(
+@given(YEARS, PART_2_SOURCES, MONEY, MONEY, MONEY, MONEY, st.booleans())
+@example(2026, "miscellaneous_income", 2_000, 0, 500, 1_000, False)
+def test_part_2_income_change_at_fixed_private_attribution(
     year, source, reported, pension, low, increase, above_threshold
 ):
     private_tag = pension // 2
@@ -305,10 +307,14 @@ def test_part_2_income_is_monotone_at_fixed_private_attribution(
     simulation = Simulation(
         situation=situation(year, cases(low) + cases(low + increase))
     )
+    extra = min(reported, low + increase) - min(reported, low)
+    already_counted = extra if source == "miscellaneous_income" else 0
     for variable in INCOME_TESTS:
         before, after = np.split(simulation.calculate(variable, year), 2)
-        assert np.all(after >= before), variable
-        assert np.all(after - before <= increase), variable
+        retained = extra if above_threshold or variable == PC_INCOME else 0
+        np.testing.assert_array_equal(
+            after - before, retained - already_counted, err_msg=variable
+        )
 
 
 @PROPERTY_SETTINGS
@@ -672,7 +678,7 @@ def test_pension_credit_part_2_receipt_counts_once_under_income_source_reform():
 
 
 @PROPERTY_SETTINGS
-@given(YEARS, UNCOUNTED_SOURCES, st.integers(0, 2_000), st.integers(0, 2_000))
+@given(YEARS, PART_2_SOURCES, st.integers(0, 2_000), st.integers(0, 2_000))
 def test_nil_separate_payment_disregard_matches_round_one(
     year, source, receipt, pension
 ):
@@ -991,15 +997,19 @@ def test_ctr_counts_only_tax_on_retained_receipts_with_supplied_tax_bases(
     simulation = Simulation(situation=situation(year, cases))
     simulation.set_input(subtotal, year, supplied)
     # WSI 2013/3029 Sch 1 para 11(13) and SSI 2012/319 reg 31(12).
-    # £1,000 of the receipt remains taxable at 20% and 19% respectively.
+    # £740 outside the trust plus £1,000 retained bears 20% or 19% tax.
     for variable, expected in (
-        (CTR_INCOME, [13_370, 13_380]),
-        ("council_tax_reduction_tax_deduction", [200, 190]),
+        (CTR_INCOME, [13_962, 13_979.40]),
+        ("council_tax_reduction_tax_deduction", [348, 330.60]),
         (subtotal, supplied),
         ("income_tax", [400, 380]),
     ):
-        np.testing.assert_array_equal(
-            simulation.calculate(variable, year), expected, err_msg=variable
+        np.testing.assert_allclose(
+            simulation.calculate(variable, year),
+            expected,
+            atol=0.01,
+            rtol=0,
+            err_msg=variable,
         )
     assert simulation.branches == {}
 
@@ -1013,16 +1023,20 @@ def test_ctr_adjusts_supplied_liability_only_for_the_tagged_benefit_unit():
         income_tax_before_winter_fuel_payment_charge=350,
     )
     tagged = dict(recipient, part_2_capital_value=12_000, part_2_capital_income=1_000)
-    cases = [(LOCATIONS[1], [person], 0, False) for person in (recipient, tagged)]
+    excluded = dict(tagged, part_2_capital_value=10_000)
+    cases = [
+        (LOCATIONS[1], [person], 0, False) for person in (recipient, tagged, excluded)
+    ]
     simulation = Simulation(situation=situation(year, cases))
-    # The untagged unit keeps the ordinary supplied result. For the tagged
-    # unit subtract £200 calculated tax on the excluded half from £350.
+    # Only the last unit excludes £1,000 of the £2,000, reducing the
+    # supplied £350 deduction by £200 at the basic rate.
     np.testing.assert_array_equal(
-        simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 150]
+        simulation.calculate("council_tax_reduction_tax_deduction", year),
+        [350, 350, 150],
     )
     np.testing.assert_array_equal(
         simulation.calculate("income_tax_before_winter_fuel_payment_charge", year),
-        [350, 350],
+        [350, 350, 350],
     )
 
 
