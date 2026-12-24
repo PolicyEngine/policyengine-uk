@@ -1,0 +1,1 @@
+Stop income that pensioner Council Tax Reduction leaves out from creating a Pension Tax Allowance, an allowance transfer between spouses or a higher Personal Allowance when working out the tax to deduct, and never deduct more income tax than the applicant and partner pay.
