@@ -1,7 +1,14 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
+from policyengine_uk.utils.single_precision import exact_amount
+
+
+def add_exact(entity, period, variables):
+    """Add variables in 64 bits, from the amounts the stored numbers stand for."""
+    return sum(exact_amount(add(entity, period, [name])) for name in variables)
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -32,31 +39,36 @@ class wales_childcare_offer_parent_condition(Variable):
         # Benefits paid to the benefit unit count too, shared equally between
         # the claimant and any partner (a lone parent counts all of it).
         claimant_or_partner = person("is_claimant_or_partner", period)
-        benunit_income = add(
+        # Add the exact pence that the stored 32-bit amounts stand for: added
+        # as stored, £100,000.00 can come out a fraction of a penny higher.
+        benunit_income = add_exact(
             person.benunit, period, p.income.benunit_gross_income_sources
         )
         parents = person.benunit.sum(claimant_or_partner)
         benunit_share = where(claimant_or_partner, benunit_income / max_(parents, 1), 0)
         gross_income = (
-            add(person, period, p.income.gross_income_sources) + benunit_share
+            add_exact(person, period, p.income.gross_income_sources) + benunit_share
         )
         # The model reads the limit as a test of recurring income, so it
         # leaves out the first month's Bereavement Support Payment, a lump
         # sum, where the calculated award identifies it.
         if "bsp" in p.income.gross_income_sources:
             gross_income = gross_income - bsp_initial_payment_in_award(person, period)
-        within_income_limit = gross_income <= p.income.limit
+        # Some sources, such as statutory pay, are themselves 32-bit sums and can
+        # be a step off the penny. Allow for that, but not for half a penny.
+        within_income_limit = gross_income <= p.income.limit + 0.004
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
-        weekly_earnings = (
-            add(person, period, p.income.countable_sources) / WEEKS_IN_YEAR
-        )
+        # Compare over a year, to the penny: earnings that equal the minimum in
+        # pounds and pence can come out a fraction of a penny below it.
+        earnings = add(person, period, p.income.countable_sources)
         minimum_weekly_earnings = (
             person("minimum_wage", period) * p.income.minimum_weekly_hours
         )
         working = person("in_work", period) & (
-            weekly_earnings >= minimum_weekly_earnings
+            whole_pence(earnings)
+            >= whole_pence(minimum_weekly_earnings * WEEKS_IN_YEAR)
         )
 
         # Para 71: enrolled on a further or higher education course.
