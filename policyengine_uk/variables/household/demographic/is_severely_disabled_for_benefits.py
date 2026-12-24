@@ -62,7 +62,7 @@ class is_severely_disabled_for_benefits(Variable):
             aa_category == aa_categories.NONE,
             person("attendance_allowance", period)
             >= dwp.attendance_allowance.higher * WEEKS_IN_YEAR - THRESHOLD_SAFETY_GAP,
-            aa_category == aa_categories.HIGHER,
+            person("receives_higher_rate_attendance_allowance", period),
         )
         armed_forces_independence_payment = (
             person("armed_forces_independence_payment", period) > 0
