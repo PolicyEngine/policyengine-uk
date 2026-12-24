@@ -1,3 +1,19 @@
+## [3.19.0] - 2026-12-24
+
+### Added
+
+- Added a documentation view of the existing public reform receipts, with static charts, complete tables, explicit provenance gaps and a model-free refresh command integrated with fixture updates.
+
+### Fixed
+
+- Included reported Armed Forces Independence Payment cash in household income, HBAI income and fiscal totals, and raised it by CPI in later years as for other reported benefits.
+- Count miscellaneous income before the trading allowance in working-age Council Tax Reduction in Wales, and in Scotland before April 2022, for applicants without Universal Credit, and stop counting the untaxed part as earnings for Scottish applicants with Universal Credit.
+- Apply verified English council tax property interests and statutory disregard facts before Council Tax Reduction liability.
+- Give working-age couples who get Housing Benefit's severe disability premium through a hospital stay the £20 a week earnings disregard.
+- Universal Credit no longer treats a carer in full-time education as having regular and substantial caring responsibilities for the carer element, the minimum age of 16 and the childcare work condition, unless they are entitled to a carer benefit such as Carer Support Payment.
+- End the exemption from non-dependant deductions in Scottish Council Tax Reduction when a hospital stay stops the disability benefit.
+
+
 ## [3.18.0] - 2026-12-24
 
 ### Added
