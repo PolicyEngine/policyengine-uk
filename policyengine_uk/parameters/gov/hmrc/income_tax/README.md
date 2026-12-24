@@ -77,6 +77,8 @@ The beneficiary is taxed on the payment plus that tax, and is treated as having
 paid the tax.
 
 - `discretionary_trust_payments` is the input: the amount paid.
+  `discretionary_trust_payments_received` is the same with a negative entry
+  counted as nil. The rules below and the means tests read that one.
 - `discretionary_trust_tax_credit` is the tax treated as paid, 45/55 of the
   payment. A payment of £5,500 carries £4,500.
 - `discretionary_trust_income` is the two together, £10,000. It is non-savings

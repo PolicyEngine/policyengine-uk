@@ -11,11 +11,14 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     NO_EARNINGS,
+    NO_WAGES,
     PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
     earnings_sources,
     employment_tax_change,
+    trust_payment_tax,
+    trust_payment_tax_change,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_student_income_reduction import (
     counted_student_income,
@@ -196,6 +199,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "For English and Welsh working-age claims and families outside "
         "Great Britain, the formula starts with the applicant's and partner's "
         "legacy_means_test_deducted_income_tax and National Insurance. "
+        "In every scheme, any tax that pay or profit adds to payments from "
+        "discretionary trusts, by using up their allowance or band, is tax on "
+        "the payments and not on the earnings (trust_payment_tax_change). "
         "In Westminster, in Newham from 2023–24 and in Merton and Kingston "
         "upon Thames from 2025–26, paragraphs 52, 61 and 62 apply to "
         "applicants without Universal Credit. Westminster says that its "
@@ -326,9 +332,16 @@ class council_tax_reduction_tax_deduction(Variable):
                         name: where(use_report, 0, person(name, period)) for name in pay
                     }
 
+                    def tax_beside_trust_payments(people, period):
+                        return people(PRE_CHARGE_TAX, period) - trust_payment_tax(
+                            people, period
+                        )
+
                     wage_tax = calculated_income_tax(
-                        person, period, {}
-                    ) - calculated_income_tax(person, period, without_pay)
+                        person, period, {}, tax_beside_trust_payments
+                    ) - calculated_income_tax(
+                        person, period, without_pay, tax_beside_trust_payments
+                    )
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
@@ -372,6 +385,9 @@ class council_tax_reduction_tax_deduction(Variable):
                 # Measure the tax on profit with pay set to nil. Removing it
                 # keeps the tax added by pay and the tax on other counted income.
                 # A payroll report already leaves the tax on profit out.
+                on_trust_payments = trust_payment_tax_change(
+                    person, period, parameters, NO_EARNINGS
+                ) - trust_payment_tax_change(person, period, parameters, NO_WAGES)
                 profit_tax = benunit.sum(
                     (
                         person(
@@ -379,6 +395,7 @@ class council_tax_reduction_tax_deduction(Variable):
                             period,
                         )
                         - person("pension_credit_income_tax_without_earnings", period)
+                        - on_trust_payments
                     )
                     * without_report
                 )
@@ -417,6 +434,7 @@ class council_tax_reduction_tax_deduction(Variable):
         if with_universal_credit.any():
             tax_after_removing_earnings = total(
                 assessed_tax(person, period, parameters, NO_EARNINGS)
+                + trust_payment_tax_change(person, period, parameters, NO_EARNINGS)
             )
         else:
             tax_after_removing_earnings = tax
