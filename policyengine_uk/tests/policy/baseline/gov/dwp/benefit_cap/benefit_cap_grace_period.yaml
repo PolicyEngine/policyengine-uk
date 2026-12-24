@@ -187,6 +187,9 @@
           2025: NORTH_EAST
           2026: NORTH_EAST
   output:
+    uc_benefit_cap_grace_period_months:
+      2025: 9
+      2026: 0
     benefit_cap_reduction:
       2025: 1_012.21
       2026: 4_048.84
@@ -222,8 +225,10 @@
 
 - name: Case 7, deductions come out of each month's own award.
   # The award is 8,580 / 12 = 715 a month and the cap takes 7,980 / 12 = 665
-  # of it, leaving 50. Deductions of 25% of the couple's standard allowance
-  # are 0.25 x 628.10 = 157.025 a month. In a capped month they stop a penny
+  # of it, leaving 50. The case enters a deduction rate of 25%, which stands
+  # in place of the rate the model works out and its limit (15% from 30 April
+  # 2025; cases 18 and 19 test the limit). 25% of the couple's standard
+  # allowance is 0.25 x 628.10 = 157.025 a month. In a capped month they stop a penny
   # short of the 50 left (SI 2013/380 Sch 6 para 3(1)(a)): 49.99. So
   #   deductions    9 x 157.025 + 3 x 49.99 = 1,563.195
   #   cap reduction 3 x 665                 = 1,995
@@ -507,6 +512,9 @@
           2024: NORTH_EAST
           2025: NORTH_EAST
   output:
+    housing_benefit_benefit_cap_grace_period_weeks:
+      2024: 39
+      2025: 0
     housing_benefit_benefit_cap_reduction:
       2024: 1_243.50
       2025: 4_974
@@ -564,3 +572,70 @@
         region: NORTH_EAST
   output:
     benefit_cap_reduction: 4_048.84
+
+- name: Case 18, the 25% limit on deductions applies in the uncapped months of 2024-25.
+  # As case 7, but the rate is the model's own. An advance to repay at 4,000 a
+  # year is 333.33 a month, above the limit: 0.25 x 617.60 = 154.40.
+  #   deductions    9 x 154.40 + 3 x 49.99 = 1,539.57
+  #   cap reduction 3 x 665                = 1,995
+  #   paid          8,580 - 1,539.57 - 1,995 = 5,045.43.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 8_580
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_has_deduction: false
+        uc_advance_repayment_amount: 4_000
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_deductions: 1_539.57
+    uc_benefit_cap_reduction_after_floor: 1_995
+    universal_credit: 5_045.43
+
+- name: Case 19, the 15% limit on deductions applies in the uncapped months of 2025-26.
+  # As case 18, a year later. The limit is 0.15 x 628.10 = 94.215 a month.
+  #   deductions    9 x 94.215 + 3 x 49.99 = 997.905
+  #   cap reduction 3 x 665                = 1,995
+  #   paid          8,580 - 997.905 - 1,995 = 5,587.095.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 8_580
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_has_deduction: false
+        uc_advance_repayment_amount: 4_000
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_deductions: 997.905
+    uc_benefit_cap_reduction_after_floor: 1_995
+    universal_credit: 5_587.095
