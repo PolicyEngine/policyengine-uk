@@ -15,6 +15,10 @@
 # Where the couple meet the test only through these rules, the premium is the
 # single rate.
 #
+# The rules do not reach anyone else who lives with the couple. England and Wales
+# para 6(6)(a) and Scotland para 7(6)(a) disregard a resident "receiving" a
+# qualifying benefit, so a resident whose benefit stopped in hospital counts.
+#
 # 2026-27 weekly amounts, the same in all three nations: single rate 86.05
 # (4,474.60 a year), double rate 172.10 (8,949.20 a year), couple's personal
 # allowance 383.35 (19,934.20 a year). In England that allowance is for a couple
@@ -22,13 +26,18 @@
 #
 # In the English and Welsh full awards each partner has a State Pension of
 # 14,000. Income tax is 20% * (14,000 - 12,570) = 286 each, so income is 28,000 -
-# 572 = 27,428. Pension Credit is nil: with one severe disability addition the
-# standard amount is (363.25 + 86.05) * 52 = 23,363.60, below the income, and 40%
-# of the difference is at least 1,625.76, more than the largest savings credit
-# for a couple, 20.10 * 52 = 1,045.20.
+# 572 = 27,428. Both pay tax at the one rate, so a marriage allowance election
+# would move 252 of tax from one partner to the other and leave the total the
+# same. Pension Credit is nil: with one severe disability addition the standard
+# amount is (363.25 + 86.05) * 52 = 23,363.60, below the income, and 40% of the
+# difference is at least 1,625.76, more than the largest savings credit for a
+# couple, 20.10 * 52 = 1,045.20.
 #
 # In the Scottish full award each has 16,000. Income tax is 19% * (16,000 -
-# 12,570) = 651.70 each, so income is 32,000 - 1,303.40 = 30,696.60. Pension Age
+# 12,570) = 651.70 each, so income is 32,000 - 1,303.40 = 30,696.60. A marriage
+# allowance election would save this couple 5.37: the partner giving up 1,260 of
+# allowance pays 246.63 more, partly at 19%, and the other pays 252 less. The case
+# says that they do not claim it, to keep the sum simple. Pension Age
 # Disability Payment has replaced Attendance Allowance for new claims in
 # Scotland; the model represents an award in payment through aa_category. Pension
 # Credit keeps two severe disability additions when that payment stops in
@@ -153,9 +162,11 @@
         age: 80
         state_pension: 16_000
         aa_category: HIGHER
+        would_claim_marriage_allowance: false
       partner:
         age: 78
         state_pension: 16_000
+        would_claim_marriage_allowance: false
         would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
     benunits:
       benunit:
@@ -512,5 +523,216 @@
         council_tax: 2_000
         savings: 0
   output:
-    council_tax_reduction_pensioner: true
-    council_tax_reduction_premiums: 0
+    # The couple's benefit unit, then the resident's.
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_premiums: [0, 0]
+
+- name: A resident who receives PIP does not bar the premium of a couple with one partner in hospital
+  # Para 6(6)(a): no account is taken of a person receiving the daily living
+  # component.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+
+- name: A resident whose PIP stopped in hospital bars the premium of a couple with one partner in hospital
+  # The resident is no longer receiving the daily living component, and para 6(7)
+  # treats only the applicant and partner as still receiving a benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: A resident who receives PIP leaves the double rate for a couple who both receive a benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: LOWER
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    # 172.10 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [8_949.20, 0]
+
+- name: A resident whose PIP stopped in hospital bars the premium of a couple who both receive a benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: LOWER
+      resident:
+        age: 40
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: A Welsh resident whose Attendance Allowance stopped in hospital bars a couple's premium
+  # WSI 2013/3029 Sch 2 para 6(6)(a) and (7).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: LOWER
+      resident:
+        age: 75
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, true]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: A Scottish resident whose Adult Disability Payment stopped in hospital bars a couple's premium
+  # SSI 2012/319 Sch 1 para 7(6)(a) and (7).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: LOWER
+      resident:
+        age: 40
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]

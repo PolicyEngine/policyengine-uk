@@ -20,6 +20,52 @@ Do not treat every string as a remote URL. Local file paths are valid dataset
 sources when an upstream package has downloaded or materialized a remote dataset
 to disk.
 
+## Input-frame source year
+
+A frame exported by a data-built simulation declares its source year as the
+integer `frame.attrs["policyengine_uk.data_year"]`. The loader uses that
+declaration to keep earlier supplied inputs from changing the dataset's origin.
+Those earlier values and identifiers remain supplied inputs, replayed in the
+frame's column order; later dataset years remain materialized. An explicit
+declaration must be an integer from 1 through 9999, excluding booleans.
+
+pandas copies `attrs` to column selections, so a declaration can outlive the
+declared year's columns. When the frame has recognized whole-year inputs for
+later years but none for the declared year, use the first of those later years
+and warn. An empty first year would make the reported State Pension zero.
+Identifier-only frames, and frames whose only inputs come before the declared
+year, keep the declared year.
+
+For an annual variable given only for whole years, replay just the years before
+the source year. Setting its later years again from the frame would undo what
+the dataset load did to them, such as the freeze under
+`no_economic_assumptions`.
+
+Gate automatic export on the population's `built_from_data` provenance, not on
+the presence of an internal dataset object. UK situations hold internal
+single-year snapshots, and a dataset clone rebuilt through
+`build_from_situation` is a situation. Neither gains an observed source year.
+
+Keep the per-year ISA contract for replay-only earlier years, including its
+normalized representation and original projection. Every materialized year,
+including an explicitly declared anchor with no annual data, must satisfy the
+existing contract-coverage rules. Earlier data must not be relabelled as
+unnormalized gross interest or lose its projection origin on a later export.
+
+Unmarked frames retain the existing earliest-whole-year inference. After
+validation and dataset construction succeed, warn with a standard `UserWarning`
+if recognized nonidentifier inputs span multiple whole calendar years. Report
+the earliest and latest input years, the inferred earliest year, and the remedy
+of restoring a known `policyengine_uk.data_year` attribute. This notice does not
+recover provenance or change any values. Marked frames and frames without that
+annual span stay quiet; identifier, monthly and unknown-column years do not
+make the frame ambiguous for this notice.
+
+This metadata contract does not add an H5 schema or infer lost provenance from cash
+amounts, identifiers, filenames or model versions. External writers that drop
+DataFrame attributes, including CSV writers, must preserve and restore the
+source-year, ISA-income and savings-projection declarations themselves.
+
 ## Remote Datasets
 
 UK directly supports `hf://` dataset URLs through the PolicyEngine Core
@@ -381,8 +427,8 @@ dataset provenance, which copies inherit. Use UK `build_from_situation` instead.
 
 Dataset projection grows existing `council_tax_benefit_reported` person inputs
 by their household's council tax bill factor, using `person_household_id` to
-map the factor. The factor uses each country's council tax receipts growth
-net of household weight growth; UNKNOWN uses England's series. Reported
+map the factor. The factor uses each country's council tax uprating series
+net of household weight growth. UNKNOWN uses England's series. Reported
 reductions therefore retain their share of the bill. Northern Ireland's
 factor remains one, so both its supplied bill and reduction stay flat. This
 does not classify any Northern Ireland report as domestic rate relief.
