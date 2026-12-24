@@ -1,0 +1,113 @@
+# Merton (Sch 3 para 4A) and Newham (Sch 3 para 4(1)(a)) keep the family premium
+# on claims that they protected when they ended it for new ones. Kingston upon
+# Thames sets it at nil for every week after 1 May 2016 (Sch 3 para 4(1A)(b)).
+# Each figure is 52 x (the child's weekly amount + the premium).
+
+- name: Merton and Newham keep the premium on a protected claim and Kingston does not
+  # Merton 52 x (87.88 + 20.22) = 5,621.20. Newham 52 x (87.88 + 17.45) =
+  # 5,477.16. Kingston 52 x 87.88 = 4,569.76.
+  # Pay of 11,000 at 16 hours bears no tax or National Insurance. Merton's Sch 7
+  # para 18(2)(b)(ii) asks for the family premium, so the protected couple keep
+  # 52 x (10 + 17.10) = 1,409.20. Newham asks only for a child. Kingston's
+  # couple keep 520.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 38, employment_income: 11_000, weekly_hours: 16}
+      mp: {age: 39}
+      mc: {age: 12}
+      n: {age: 38, employment_income: 11_000, weekly_hours: 16}
+      np: {age: 39}
+      nc: {age: 12}
+      k: {age: 38, employment_income: 11_000, weekly_hours: 16}
+      kp: {age: 39}
+      kc: {age: 12}
+    benunits:
+      m: {members: [m, mp, mc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+      n: {members: [n, np, nc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+      k: {members: [k, kp, kc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+    households:
+      m: {members: [m, mp, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [n, np, nc], region: LONDON, local_authority: NEWHAM}
+      k: {members: [k, kp, kc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [5_621.20, 5_477.16, 4_569.76]
+    council_tax_reduction_working_age_earnings_disregard: [1_409.20, 1_409.20, 520]
+    council_tax_reduction_applicable_income: [9_590.80, 9_590.80, 10_480]
+
+- name: An unprotected claim gets no premium
+  # 52 x 87.88 in each council, and 520 of Merton's 11,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 38, employment_income: 11_000, weekly_hours: 16}
+      mp: {age: 39}
+      mc: {age: 12}
+      n: {age: 38, employment_income: 11_000, weekly_hours: 16}
+      np: {age: 39}
+      nc: {age: 12}
+    benunits:
+      m: {members: [m, mp, mc], would_claim_uc: false}
+      n: {members: [n, np, nc], would_claim_uc: false}
+    households:
+      m: {members: [m, mp, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [n, np, nc], region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_569.76, 4_569.76]
+    council_tax_reduction_working_age_earnings_disregard: [520, 1_409.20]
+
+- name: A protected claim loses the premium when no child is left in the family
+  # Merton Sch 3 para 4A(2)(a). Sch 7 para 8 leaves 520.
+  period: 2026
+  input:
+    people:
+      worker: {age: 45, employment_income: 11_000, weekly_hours: 16}
+      partner: {age: 46}
+    benunits:
+      family: {members: [worker, partner], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+    households:
+      home: {members: [worker, partner], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 0
+    council_tax_reduction_working_age_earnings_disregard: 520
+
+- name: The protected amounts in 2025
+  # Merton 52 x (84.66 + 19.48) = 5,415.28. Newham 52 x (84.66 + 17.45) =
+  # 5,309.72.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 38}
+      mc: {age: 12}
+      n: {age: 38}
+      nc: {age: 12}
+    benunits:
+      m: {members: [m, mc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+      n: {members: [n, nc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+    households:
+      m: {members: [m, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [n, nc], region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [5_415.28, 5_309.72]
+
+- name: A protected claim gets one premium while the council still pays it to everyone
+  # In April 2016 every family has 17.45: 52 x (66.90 + 17.45) = 4,386.20.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 38}
+      mc: {age: 12}
+      n: {age: 38}
+      nc: {age: 12}
+    benunits:
+      m: {members: [m, mc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+      n: {members: [n, nc], would_claim_uc: false, council_tax_reduction_family_premium_protected: true}
+    households:
+      m: {members: [m, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [n, nc], region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_386.20]

@@ -13,6 +13,12 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     working_age_applicant_or_partner,
     working_age_child,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    london_disregard_schemes,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
+    london_childcare_deduction,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
@@ -69,7 +75,9 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
     label = "Working-age council tax reduction childcare charges deduction"
     documentation = (
         "Annual relevant childcare charges deducted from a working-age "
-        "applicant's income in Scotland or Wales. Without Universal Credit, "
+        "applicant's income in Scotland or Wales, in Newham from 2023–24, and "
+        "in Merton and Kingston upon Thames from 2025–26. "
+        "In Scotland and Wales, without Universal Credit, "
         "the formula deducts the charges, up to a weekly maximum, where a "
         "lone parent, or both members of a couple, work 16 hours or more a "
         "week (remunerative work). Wales deducts "
@@ -103,9 +111,20 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "with positive childcare_expenses, and takes the two-or-more-children "
         "cap only where at least two of them have charges. Where the family's "
         "charges sit on an adult rather than on any child, the formula still "
-        "deducts them, at the one-child cap. The formula does not model the "
-        "incapacity, hospital and "
-        "prison cases for couples."
+        "deducts them, at the one-child cap. In Scotland and Wales the formula "
+        "does not model the incapacity, hospital and prison cases for "
+        "couples. "
+        "The three London schemes allow the charges, up to £175 a week for "
+        "one child and £300 for more, to an applicant without Universal "
+        "Credit who is a lone parent working 16 hours or more a week, or a "
+        "couple where both do or one does and the other is incapacitated. "
+        "The model reads incapacity from a disability premium, an ESA "
+        "component or a listed disability benefit, including one that "
+        "stopped in hospital. It has no input for any other hospital "
+        "patient, or for a partner in prison. The charges come off "
+        "earnings after the earnings disregards, then off tax credits, as in "
+        "Wales (council_tax_reduction_applicable_income). In other English "
+        "councils nothing reads this amount."
     )
     definition_period = YEAR
     unit = GBP
@@ -119,6 +138,10 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "https://www.legislation.gov.uk/wsi/2012/3144/schedule/6/paragraph/20/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/21",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
     )
 
     def formula(benunit, period, parameters):
@@ -173,6 +196,13 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
             (children > 0) & all_claimants_in_work,
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
+        )
+        # Merton and Kingston paras 57 and 58, Newham paras 57 and 58B.
+        areas, _ = london_disregard_schemes(benunit, period, parameters)
+        legacy = where(
+            np.logical_or.reduce(areas),
+            london_childcare_deduction(benunit, period, parameters),
+            legacy,
         )
         # Reg 78(3): the element divided by the share of costs it covers and
         # by 52, to the nearest penny. The model rounds half a penny up.

@@ -148,3 +148,20 @@ family_premium:
         href: *scheme_2026
       - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
         href: *housing_benefit
+protected_family_premium:
+  description: Weekly family premium that Newham's working-age Council Tax Reduction scheme keeps for a family with a child or young person that had the premium immediately before 6 April 2017, or that was claiming then and had a first child between 6 April 2017 and 31 March 2018. The council has not raised the amount.
+  values:
+    2017-04-06: 17.45
+  metadata:
+    label: Newham working-age CTR protected family premium
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2017, Sch. 3 para. 4(1)(a)
+        href: *scheme_2017
+      - title: Newham Council Tax Reduction Scheme 2023, Sch. 3 para. 4(1)(a)
+        href: *scheme_2023
+      - title: Newham Council Tax Reduction Scheme 2025, Sch. 3 para. 4(1)(a)
+        href: *scheme_2025
+      - title: Newham Council Tax Reduction Scheme 2026, Sch. 3 para. 4(1)(a)
+        href: *scheme_2026

@@ -3,6 +3,9 @@ from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     ctr_applicant_is_uc_claimant,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    london_disregard_schemes,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
     is_scotland_scheme,
@@ -29,8 +32,9 @@ class council_tax_reduction_applicable_income(Variable):
         "Britain disregard Child Benefit, for pensioners and for working-age "
         "applicants without Universal Credit, and count statutory sick and "
         "maternity pay as earnings. We omit the other "
-        "adjustments these provisions allow (childcare charges, the £20 "
-        "earnings disregards and the rest). Spousal maintenance counts less one "
+        "adjustments these provisions allow (childcare charges in other "
+        "schemes, the £20 earnings disregards and the rest). Spousal "
+        "maintenance counts less one "
         "£15 weekly disregard where the applicant's family includes a child "
         "or young person (the statutory family-premium condition in England's "
         "default and Welsh schemes). Oxford also applies the disregard to "
@@ -49,7 +53,9 @@ class council_tax_reduction_applicable_income(Variable):
         "to its single or joint claimants. Merton, Newham and Kingston upon "
         "Thames deduct the Schedule 7 working-age earnings disregard from "
         "net earnings where paragraph 37's Universal Credit assessment "
-        "does not apply. Oxford's fallback before the "
+        "does not apply, and then relevant childcare charges from what is "
+        "left of the earnings and from tax credits. Oxford's fallback before "
+        "the "
         "modelled Appendix 3 rules and other routes through this income "
         "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
@@ -466,11 +472,35 @@ class council_tax_reduction_applicable_income(Variable):
             benunit("council_tax_reduction_working_age_earnings_disregard", period),
             benunit("council_tax_reduction_pensioner_earnings_disregard", period),
         )
+        # Merton, Newham and Kingston para 57(1)(c): the childcare charges come
+        # off "any earnings which form part of the average weekly income", net
+        # and after the disregard. Where those are less than the charges, para
+        # 57(2) lets the rest come off tax credits. They never reduce other
+        # income or the tariff income. As in the Welsh scheme, whose words are
+        # the same, the model reads the singular "credit" as covering both.
+        areas, _ = london_disregard_schemes(benunit, period, parameters)
+        childcare_charges = np.logical_or.reduce(areas) * benunit(
+            "council_tax_reduction_working_age_childcare_deduction", period
+        )
+        earnings_after_disregard = max_(
+            0,
+            benunit("council_tax_reduction_working_age_earned_income", period)
+            - earnings_disregard,
+        )
+        childcare_deduction = min_(
+            childcare_charges,
+            earnings_after_disregard + max_(0, credits),
+        )
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for
         # people under pension age add their own.
         income_under_general_rules = max_(
-            0, increased_income - tax - pension_contributions - earnings_disregard
+            0,
+            increased_income
+            - tax
+            - pension_contributions
+            - earnings_disregard
+            - childcare_deduction,
         ) + benunit("council_tax_reduction_tariff_income", period)
         # SI 2012/2885 Sch 1 para 13, WSI 2013/3029 Sch 1 para 7 and SSI
         # 2012/319 reg 24: a guarantee credit recipient's whole income is
