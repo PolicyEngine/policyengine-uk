@@ -125,12 +125,57 @@ def test_ten_weeks_at_the_flat_rate(year, rate):
         # Nothing, and negative entries.
         ({"statutory_maternity_pay": 0, "statutory_paternity_pay": 0}, 0),
         ({"statutory_maternity_pay": -500}, 0),
-        ({"statutory_maternity_pay": 500, "statutory_maternity_pay_weeks": -3}, 500),
+        # Negative weeks mean not given: 500 - 100 x 500 / 184.03 = 228.31.
+        (
+            {"statutory_maternity_pay": 500, "statutory_maternity_pay_weeks": -3},
+            228.31,
+        ),
+        ({"statutory_maternity_pay": 500, "statutory_maternity_pay_weeks": 0}, 500),
+        # 39 weeks at £110.70, 90% of the £123 earnings limit: £10.70 a week.
+        (
+            {"statutory_maternity_pay": 4_317.30, "statutory_maternity_pay_weeks": 39},
+            417.30,
+        ),
+        # Only the first 20 weeks fall in the year: 6 at £540 and 14 at
+        # £184.03 are £5,816.42, less £2,000.
+        (
+            {"statutory_maternity_pay": 5_816.42, "statutory_maternity_pay_weeks": 20},
+            3_816.42,
+        ),
     ],
 )
 def test_parental_pay_above_100_pounds_a_week(facts, counted):
     total = income({"employment_income": 10_000, **facts})
     assert total == pytest.approx(10_000 + counted, abs=0.01)
+
+
+@pytest.mark.parametrize("payment, weeks", [("maternity", 10), ("paternity", 2)])
+def test_weeks_given_for_one_person_leave_others_estimated(payment, weeks):
+    # Everyone has flat-rate pay, so £84.03 a week counts. One person says
+    # so, a partner and another family don't.
+    name = f"statutory_{payment}_pay"
+    pay = {name: {2024: weeks * 184.03}}
+    situation = {
+        "people": {
+            "a": {**pay, f"{name}_weeks": {2024: weeks}},
+            "b": pay,
+            "c": pay,
+        },
+        "benunits": {"one": {"members": ["a", "b"]}, "two": {"members": ["c"]}},
+        "households": {"h1": {"members": ["a", "b"]}, "h2": {"members": ["c"]}},
+    }
+    counted = weeks * 84.03
+    totals = Simulation(situation=situation).calculate(INCOME, 2024)
+    assert totals.tolist() == pytest.approx([2 * counted, counted], abs=0.01)
+
+
+def test_given_weeks_carry_to_later_years_with_the_pay():
+    pay = {"statutory_maternity_pay": 3_000, "statutory_maternity_pay_weeks": 30}
+    sim = simulate(pay, year=2023)
+    assert sim.calculate(INCOME, 2023)[0] == 0
+    later = sim.calculate("statutory_maternity_pay", 2024)[0]
+    assert later > 3_000
+    assert sim.calculate(INCOME, 2024)[0] == pytest.approx(later - 3_000, abs=0.01)
 
 
 def test_a_couple_adds_both_and_a_child_does_not_count():
