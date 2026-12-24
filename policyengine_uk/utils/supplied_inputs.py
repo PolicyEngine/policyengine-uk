@@ -82,6 +82,8 @@ from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
 from policyengine_core.simulations.simulation import _latest_input_key
 
+from policyengine_uk.utils.unrelated_inputs import told_not_supplied, unrelated_rows
+
 
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
@@ -293,6 +295,7 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
             and _supplied_without_reading(
                 simulation, holder, (name, branch_name, period)
             )
+            and not told_not_supplied(population, variable_name, period)
         },
         key=lambda period: period.start,
     )
@@ -350,7 +353,23 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     _check_registered(variable_name)
     holder = population.get_holder(variable_name)
     branch_name = holder._branch_storing(period, population.simulation.branch_name)
-    return branch_name is not None and holder._is_input(period, branch_name)
+    return (
+        branch_name is not None
+        and holder._is_input(period, branch_name)
+        and not told_not_supplied(population, variable_name, period)
+    )
+
+
+def rows_given(population, variable_name: str, period: Period) -> np.ndarray:
+    """The rows whose value for ``period`` was set as an input
+    (``stored_as_input``): every row, or, where a situation gave the input to
+    some households only, the rows of those households."""
+    if not stored_as_input(population, variable_name, period):
+        return np.zeros(population.count, dtype=bool)
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, population.simulation.branch_name
+    )
+    return np.ones(population.count, dtype=bool) if missing is None else ~missing
 
 
 def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
@@ -495,12 +514,25 @@ def is_supplied_input(population, variable_name: str, period: Period, value) -> 
     if variable.is_neutralized:
         return False
     supplied = _supplied_value(population, variable_name, period)
-    return supplied is not None and np.array_equal(supplied, value)
+    if supplied is None:
+        return False
+    # The engine works out the rows of households the input was not given for
+    # (see ``utils.unrelated_inputs``), so only the other rows hold it.
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, population.simulation.branch_name
+    )
+    if missing is None:
+        return np.array_equal(supplied, value)
+    return np.shape(value) == np.shape(supplied) and np.array_equal(
+        np.asarray(supplied)[~missing], np.asarray(value)[~missing]
+    )
 
 
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
     simulation = population.simulation
+    if told_not_supplied(population, variable_name, period):
+        return None
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
     holder = population.get_holder(variable_name)
     for branch_name in _visible_branch_names(simulation):
