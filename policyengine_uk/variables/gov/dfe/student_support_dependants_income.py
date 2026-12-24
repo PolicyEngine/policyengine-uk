@@ -32,13 +32,16 @@ class student_support_dependants_income(Variable):
             - exact_amount(person("income_tax", period))
             - exact_amount(person("national_insurance", period)),
         )
-        child_income = child_net_income * person(
-            "is_dependent_child_for_student_support", period
+        claimant_or_partner = person("student_support_is_claimant_or_partner", period)
+        is_child = (
+            person("is_dependent_child_for_student_support", period)
+            & ~claimant_or_partner
         )
+        child_income = child_net_income * is_child
         # A student living with their parents has brothers and sisters there, not
         # children.
         children_income = where(
-            person("student_support_is_claimant_or_partner", period),
+            claimant_or_partner,
             person.benunit.sum(child_income),
             0,
         )

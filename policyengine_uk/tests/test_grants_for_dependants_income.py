@@ -227,18 +227,48 @@ def test_a_student_in_their_parents_benefit_unit():
     families = [
         ([{"age": 26, **course}, father, mother], {}, {}),
         ([{"age": 19, **course, **dependant}, father, mother], {}, {}),
+        # The student's pay doesn't count, and £5,000 of interest counts once:
+        # 2,887 steps leave £658.
+        (
+            [
+                {"age": 19, **course, **dependant, "employment_income": 5_000},
+                father,
+                mother,
+            ],
+            {},
+            {},
+        ),
+        (
+            [
+                {"age": 19, **course, **dependant, "savings_interest_income": 5_000},
+                father,
+                mother,
+            ],
+            {},
+            {},
+        ),
     ]
     _, adult = awards(families)
-    np.testing.assert_allclose(adult, [0, 1_231], atol=0.002)
+    np.testing.assert_allclose(adult, [0, 1_231, 1_231, 658], atol=0.002)
 
 
 def test_a_couple_far_apart_in_age():
     # £3,545 - (£12,746 - £8,746) / 2 = £1,545.
     student = {"age": 30, "maintenance_loan_in_higher_education": True}
     partner = {"age": 51, "employment_income": 12_746}
-    families = [([student, partner], {"is_couple": True}, {})]
+    child = {"age": 18, "current_education": "UPPER_SECONDARY"}
+    families = [
+        (members, {"is_couple": True}, {})
+        for members in (
+            [student, partner],
+            [{**student, "age": 38}, {**partner, "age": 59}, child],
+            [{**student, "age": 51}, {**partner, "age": 30}],
+            # The student's own pay doesn't count.
+            [{**student, "employment_income": 3_000}, partner],
+        )
+    ]
     _, adult = awards(families)
-    np.testing.assert_allclose(adult, [1_545], atol=0.002)
+    np.testing.assert_allclose(adult, [1_545] * 4, atol=0.002)
 
 
 def test_an_unmarried_student_under_25_does_not_share_the_contribution():

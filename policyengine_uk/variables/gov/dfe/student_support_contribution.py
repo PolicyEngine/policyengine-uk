@@ -48,14 +48,26 @@ class student_support_contribution(Variable):
             | (claimant_or_partner & person.benunit("is_couple", period))
             | person("is_parent", period)
         )
+        # In the parents' benefit unit, their income as the model adds it up
+        # includes the student's own, which is counted separately.
+        own_in_parents_income = where(
+            claimant_or_partner, 0, exact_amount(person("net_income", period))
+        )
         parents_income = where(
             depends_on_parents,
-            exact_amount(person("maintenance_loan_sponsor_income", period)),
+            max_(
+                0,
+                exact_amount(person("maintenance_loan_sponsor_income", period))
+                - own_in_parents_income,
+            ),
             0,
         )
         children = where(
             claimant_or_partner,
-            person.benunit("parents_learning_allowance_dependent_children", period),
+            person.benunit.sum(
+                person("is_dependent_child_for_student_support", period)
+                & ~claimant_or_partner
+            ),
             0,
         )
         household_income = (
