@@ -49,7 +49,8 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "tax that the Welsh and earlier Scottish schemes disregard. It does "
         "not use this amount for their applicants with Universal Credit, "
         "whose income is the Secretary of State's figure plus the award (WSI "
-        "2013/3029 Sch 6 para 9; SSI 2012/303 reg 26). "
+        "2013/3029 Sch 6 para 9; SSI 2012/303 reg 26), except where a caller "
+        "supplies the award in Scotland before April 2022. "
         "Wales still counts Working Tax Credit in full; its "
         "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
     )
