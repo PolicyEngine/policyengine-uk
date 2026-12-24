@@ -133,6 +133,20 @@ def test_a_loss_the_nations_and_age():
     np.testing.assert_array_equal(loans(families), [977, 0, 0, 0, 977])
 
 
+def test_a_reform_of_the_step():
+    # £15,000 is 3,574 complete steps of £4.196: £4,582 - £3,574 = £1,008.
+    reform = Reform.from_dict(
+        {
+            "gov.dfe.maintenance_loans.over_60.reduction_per_pound": {
+                "2026-01-01.2027-12-31": 4.196
+            }
+        },
+        country_id="uk",
+    )
+    families = [([{**STUDENT, "private_pension_income": 40_000}], {}, {})]
+    np.testing.assert_array_equal(loans(families, reform=reform), [1_008])
+
+
 def test_a_reform_of_the_maximum():
     # £6,000 - 4,807 steps in £20,000 = £1,193.
     reform = Reform.from_dict(

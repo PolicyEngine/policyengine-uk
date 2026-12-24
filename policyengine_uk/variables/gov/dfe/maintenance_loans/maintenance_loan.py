@@ -135,11 +135,12 @@ class maintenance_loan(Variable):
 
         over_60 = p.over_60
         # Reg 80C(2) takes off £1 for every complete £4.16 (2026/27) above the
-        # threshold, so count whole steps in pence. Reg 80C(3) pays nothing
+        # threshold. Rounding to six places first keeps an exact number of steps
+        # from falling a hair short. Reg 80C(3) pays nothing
         # where that leaves less than £50. There is no upper income figure.
         over_60_excess = max_(0, whole_pence(income) - whole_pence(threshold))
         over_60_reduction = np.floor(
-            over_60_excess / whole_pence(over_60.reduction_per_pound)
+            np.round(over_60_excess / (100 * over_60.reduction_per_pound), 6)
         )
         over_60_loan = over_60.max_amount - over_60_reduction
         over_60_amount = where(over_60_loan < over_60.minimum_amount, 0, over_60_loan)
