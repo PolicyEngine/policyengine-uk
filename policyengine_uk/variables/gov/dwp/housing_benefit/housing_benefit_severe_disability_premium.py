@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic._severe_disability_rent import (
+    blocked_after_rent_rules,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_commercial_payer,
+)
 
 
 def _has_counted_resident(benunit, period, counted):
@@ -72,10 +78,22 @@ def _assessed_hospital_rates(
         & ~actual_receipt
         & ~person("is_blind", period)
     )
-    actual_blocker = _has_counted_resident(benunit, period, actual_counted)
-    deemed_blocker = _has_counted_resident(
-        benunit, period, actual_counted & ~hospital_receipt
-    )
+    payer = hb_commercial_payer(person, period)
+
+    def blocker(counted):
+        # Reg 3(2)(e) and (4): a commercial lodger or landlord doesn't count.
+        return blocked_after_rent_rules(
+            benunit,
+            period,
+            lambda excluded: _has_counted_resident(
+                benunit, period, counted & ~excluded
+            ),
+            payer,
+            payers_household=False,
+        )
+
+    actual_blocker = blocker(actual_counted)
+    deemed_blocker = blocker(actual_counted & ~hospital_receipt)
     actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
     actual_cared_for = benunit.sum(actual_qualifying_member & actual_carer)
     deemed_cared_for = benunit.sum(
@@ -124,9 +142,12 @@ class housing_benefit_severe_disability_premium(Variable):
     documentation = (
         "Annual severe disability component of the Housing Benefit applicable "
         "amount, not a paid award. Covered working-age claims in Great Britain "
-        "and Northern Ireland use the shared severe_disability_premium "
-        "baseline. The established pension-age and uncovered-route baseline is "
-        "pension_age_severe_disability_premium. GB SI 2006/213 Schedule 3 "
+        "and Northern Ireland use "
+        "housing_benefit_severe_disability_premium_before_hospital_rules, "
+        "which leaves out commercial lodgers and resident landlords. "
+        "The established pension-age and uncovered-route baseline is "
+        "pension_age_severe_disability_premium, and a pension-age claim "
+        "leaves out the same lodgers and landlords. GB SI 2006/213 Schedule 3 "
         "paragraph 14(5) and NI SR 2006/405 Schedule 4 paragraph 14(5) deem "
         "covered disability receipt and patient-attributed carer awards for "
         "the couple head. Their premium item 6 caps a couple at one rate when "
@@ -164,9 +185,13 @@ class housing_benefit_severe_disability_premium(Variable):
     def formula(benunit, period, parameters):
         pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
         working_age_scope = _working_age_hospital_scope(benunit, period, parameters)
+        shared = benunit("severe_disability_premium", period)
+        after_rent_rules = benunit(
+            "housing_benefit_severe_disability_premium_before_hospital_rules", period
+        )
         baseline = where(
-            working_age_scope,
-            benunit("severe_disability_premium", period),
+            working_age_scope | (pension_age & (after_rent_rules != shared)),
+            after_rent_rules,
             benunit("pension_age_severe_disability_premium", period),
         )
         p = parameters(period).gov.dwp.disability_premia
