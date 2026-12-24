@@ -1,0 +1,1 @@
+Which partner a carer looks after, which of two partners gets a winter fuel payment, and the ranking of equal capital gains no longer depend on who is entered first where age or being the head tells them apart.

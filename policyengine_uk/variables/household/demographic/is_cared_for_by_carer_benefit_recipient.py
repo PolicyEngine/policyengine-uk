@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
 
 
 class is_cared_for_by_carer_benefit_recipient(Variable):
@@ -27,8 +28,9 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         "child. Every other carer in the household, including one left over "
         "in their own unit, cares for a claimant or partner not yet cared for "
         "in another benefit unit if there is one, taking the units in "
-        "descending order of their eldest member's age (ties in person order, "
-        "the order people are listed in the input or dataset); otherwise the "
+        "descending order of their eldest member's age (the household head's "
+        "unit first where ages are equal, then the order people are listed in "
+        "the input or dataset); otherwise the "
         "award is taken to be for someone outside the household. The data "
         "cannot say whether a carer cares for a claimant or partner or for "
         "another disabled member, such as a child, so putting claimants and "
@@ -38,7 +40,7 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         "withholds a premium or addition the law would pay, or for a couple "
         "pays the single rate instead of the double rate. Where not "
         "everyone can have a carer, those who are not carers themselves come "
-        "first, then person order; the number cared for in a benefit unit "
+        "first, then the eldest, then the head of the family; the number cared for in a benefit unit "
         "does not depend on that choice. The model does not observe carers "
         "outside the household, nor a carer whose allowance runs on for up to "
         "eight weeks after the person they cared for has died (s.70(1A)). The "
@@ -105,8 +107,8 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         carer = receives | carer_element
         age = person("age", period)
         # Who takes a carer when not everyone can: someone who is not a carer
-        # themselves, then person order (get_rank breaks ties by position).
-        priority = carer.astype(int)
+        # themselves, then the eldest, then the head of the family.
+        priority = (carer, -age)
 
         # Within the benefit unit: claimants and partners, then other members.
         cp_target = claimant_or_partner & could_be_cared_for
@@ -117,25 +119,26 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         cp_cared_for_within = min_(cp_targets, person.benunit.sum(can_care_for_cp))
         cared_for_within = min_(targets, person.benunit.sum(can_care_within))
         cp_within = cp_target & (
-            person.get_rank(person.benunit, priority, condition=cp_target)
-            < cp_cared_for_within
+            rank_members(person, period, cp_target, *priority) < cp_cared_for_within
         )
         other_target = could_be_cared_for & ~claimant_or_partner
         other_within = other_target & (
-            person.get_rank(person.benunit, priority, condition=other_target)
+            rank_members(person, period, other_target, *priority)
             < cared_for_within - cp_cared_for_within
         )
 
         # Every carer not placed in their own unit cares for a claimant or
         # partner of another unit. Units take them in descending order of
-        # their eldest member's age, each taking as many as it needs from the
+        # their eldest member's age, the household head's unit first where two
+        # are equal, each taking as many as it needs from the
         # carers of other units that are not yet placed.
         left_over = person.benunit.sum(carer) - cared_for_within
         eldest = person.get_rank(person.benunit, -age) == 0
         left_over_in_household = person.household.sum(where(eldest, left_over, 0))
         needed = cp_targets - cp_cared_for_within
+        other_unit = ~person.benunit("benunit_contains_household_head", period)
         unit_order = person.benunit.max(
-            where(eldest, person.get_rank(person.household, -age, condition=eldest), -1)
+            rank_members(person, period, eldest, -age, other_unit, group="household")
         )
         from_other_units = np.zeros_like(needed)
         placed_in_household = np.zeros_like(needed)
@@ -154,7 +157,6 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
             )
         cp_not_yet = cp_target & ~cp_within
         cp_from_other_units = cp_not_yet & (
-            person.get_rank(person.benunit, priority, condition=cp_not_yet)
-            < from_other_units
+            rank_members(person, period, cp_not_yet, *priority) < from_other_units
         )
         return cp_within | other_within | cp_from_other_units
