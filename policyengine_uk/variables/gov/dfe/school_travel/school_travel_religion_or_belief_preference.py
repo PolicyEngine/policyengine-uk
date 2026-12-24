@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelFact
+from policyengine_uk.utils.school_travel import SchoolTravelChoice, SchoolTravelFact
 
 
-class school_travel_religion_or_belief_preference(Variable):
+class school_travel_religion_or_belief_preference(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelFact
     default_value = SchoolTravelFact.UNKNOWN

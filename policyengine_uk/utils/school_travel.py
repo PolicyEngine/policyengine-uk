@@ -4,8 +4,12 @@ These helpers combine evidence about distinct statutory conditions. They do
 not infer missing facts, calculate transport costs, or certify a final award.
 """
 
+from datetime import date, datetime, time
+import re
+
 import numpy as np
-from policyengine_core.model_api import Enum
+from policyengine_core.enums import EnumArray
+from policyengine_core.model_api import Enum, Variable
 
 
 # The position stored for an integer that isn't a member's position.
@@ -13,21 +17,151 @@ OFF_LIST = -1
 
 
 class SchoolTravelInput(Enum):
-    """An input whose stored positions are checked before Core narrows them.
+    """A list of values, checked before Core stores a position in 16 bits.
 
-    Core stores positions in 16 bits, where 65,536 would become 0, the first
-    member. A position that isn't on the list is stored as OFF_LIST instead.
+    There 65,536 would become 0, the first member. A position that isn't on the
+    list is stored as OFF_LIST instead. A member of another list is refused:
+    Core would store its position, which means something else here.
     """
 
     @classmethod
     def encode(cls, array):
         encoded = array
+        if isinstance(array, EnumArray):
+            foreign = array.possible_values not in (None, cls)
+        elif array.dtype == object:
+            members = [isinstance(value, cls) for value in array]
+            others = [isinstance(value, Enum) for value in array]
+            foreign = any(others) and not all(members)
+        else:
+            foreign = False
+        if foreign:
+            raise ValueError(f"Every member given must belong to {cls.__name__}.")
         if array.dtype.kind in "iu":
             given = np.asarray(array)
             listed = (given >= 0) & (given < len(cls))
             encoded = np.full(given.shape, OFF_LIST, dtype=np.int16)
             encoded[listed] = given[listed]
         return super().encode(encoded)
+
+    @classmethod
+    def position(cls, value):
+        """The position of one value, given as a name or as a whole number."""
+        if isinstance(value, str) and value in cls.__members__:
+            return cls[value].index
+        whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
+        if isinstance(value, (float, np.floating)):
+            whole = float(value).is_integer()
+        if not whole:
+            raise ValueError(
+                f"{value!r} is not a known value. Give the position as a whole "
+                f"number, or one of {list(cls.__members__)}."
+            )
+        return int(value) if 0 <= value < len(cls) else OFF_LIST
+
+
+class ChoicePositions(EnumArray):
+    """Positions that check each value written to them.
+
+    Core writes the steps of an axis into an array of default positions, which
+    would cut 0.5 down to 0.
+    """
+
+    def __setitem__(self, key, value):
+        if np.ndim(value):
+            value = [self.possible_values.position(item) for item in value]
+        else:
+            value = self.possible_values.position(np.asarray(value)[()])
+        super().__setitem__(key, value)
+
+
+class SchoolTravelChoice(Variable):
+    """An input that takes one value from a list."""
+
+    def check_set_value(self, value):
+        try:
+            return self.possible_values.position(value)
+        except ValueError as error:
+            raise ValueError(f"{self.name}: {error}") from None
+
+    def default_array(self, array_size):
+        return super().default_array(array_size).view(ChoicePositions)
+
+
+class SchoolTravelDate(Variable):
+    """An input that takes a full calendar date."""
+
+    def check_set_value(self, value):
+        try:
+            return calendar_day(value)
+        except ValueError:
+            raise ValueError(
+                f"Can't deal with date: {value!r} for {self.name}. Give the year, "
+                "month and day as YYYY-MM-DD."
+            ) from None
+
+
+class SchoolTravelMeasure(Variable):
+    """An input that takes a distance or a count."""
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable=baseline_variable)
+        # Keep a distance just over a limit above it, and a fraction that shows
+        # a count is not whole.
+        self.dtype = np.float64
+
+    def check_set_value(self, value):
+        not_a_number = (bool, np.bool_, np.datetime64, np.timedelta64)
+        try:
+            if np.ndim(value) or isinstance(value, not_a_number):
+                raise ValueError
+            return super().check_set_value(
+                float(value) if isinstance(value, str) else value
+            )
+        except ValueError:
+            raise ValueError(
+                f"Can't deal with {value!r} for {self.name}. Give one number."
+            ) from None
+
+
+# A full date, alone or with a time of midnight.
+FULL_DATE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})([T ]00(:00(:00(\.0+)?)?)?)?")
+
+
+def calendar_day(value):
+    """One full date as numpy's day, or NaT for a missing one.
+
+    numpy reads 2026-06 as 1 June, 2026 as a day in 1975, and "today" as the day
+    it runs. None of them is a date that anyone certified.
+    """
+    missing = np.datetime64("NaT", "D")
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return missing
+    if isinstance(value, np.datetime64):
+        if np.isnat(value):
+            return missing
+        # A year, a month or a week isn't a day.
+        text = "" if np.datetime_data(value.dtype)[0] in "YMW" else str(value)
+    elif isinstance(value, datetime):
+        # pandas' missing date is a datetime that doesn't equal itself.
+        if value != value:
+            return missing
+        if value.tzinfo is not None or value.time() != time():
+            raise ValueError("not a full date")
+        text = value.date().isoformat()
+    elif isinstance(value, date):
+        text = value.isoformat()
+    elif isinstance(value, str):
+        if value in ("", "NaT"):
+            return missing
+        text = value
+    else:
+        text = ""
+    full = FULL_DATE.fullmatch(text)
+    # Python's date refuses a day that doesn't exist, and the year 0.
+    if full is None:
+        raise ValueError("not a full date")
+    return np.datetime64(date.fromisoformat(full[1]), "D")
 
 
 class SchoolTravelFact(SchoolTravelInput):

@@ -1,9 +1,10 @@
 from datetime import date
 import numpy as np
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.school_travel import SchoolTravelDate
 
 
-class school_travel_verified_date_of_birth(Variable):
+class school_travel_verified_date_of_birth(SchoolTravelDate):
     value_type = date
     entity = Person
     label = "School travel verified date of birth"
