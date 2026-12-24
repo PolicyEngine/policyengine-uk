@@ -11,7 +11,7 @@ great_britain:
       - title: Housing Benefit (Amendment) Regulations 2013 (SI 2013/665) regs 1, 2 and 3
         href: https://www.legislation.gov.uk/uksi/2013/665/made
 northern_ireland:
-  description: Whether Housing Benefit makes no deduction in Northern Ireland for a non-dependant who is away on armed forces operations.
+  description: Whether Housing Benefit makes no deduction in Northern Ireland for a non-dependant who is away on armed forces operations. The model reads the value on 30 April for each year, so the exemption applies from 2017-18.
   values:
     2006-03-06: false
     2017-02-20: true
