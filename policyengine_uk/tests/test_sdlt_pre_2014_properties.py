@@ -231,6 +231,31 @@ def test_2014_first_purchase_flag_does_not_read_the_2017_relief(raw_residential)
     )
 
 
+@pytest.mark.parametrize(
+    "buyer, variable",
+    [
+        ("first", sdlt_on_residential_property_transactions),
+        ("main", main_residence_sdlt_if_first_purchase),
+    ],
+    ids=["actual", "assumed"],
+)
+def test_raising_the_first_buyer_limit_alone_gives_no_relief_in_2014(
+    raw_residential, buyer, variable
+):
+    # Schedule 6ZA has no rates before 22 November 2017, so the ordinary charge
+    # stands: 425,000 x 3% = 12,750.
+    raw = raw_residential.clone()
+    raw.purchase.main.first.max.update(period="2014", value=550_000)
+    np.testing.assert_allclose(
+        actual_formula(
+            raw, date(2014, 1, 1), np.array([425_000.0]), buyer, variable=variable
+        ),
+        [12_750],
+        rtol=0,
+        atol=1e-8,
+    )
+
+
 def test_2014_regime_can_be_reformed_to_charge_slices(raw_residential):
     raw = raw_residential.clone()
     raw.purchase_charged_on_whole_price.update(period="2014", value=False)

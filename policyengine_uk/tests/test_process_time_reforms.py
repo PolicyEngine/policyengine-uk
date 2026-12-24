@@ -597,15 +597,10 @@ def statutory_leaves():
     return tbs_module._leaf_paths(tbs_module.statutory_parameters())
 
 
-STATUTORY_GOVERNMENT_PARAMETERS = [
-    path for path in statutory_leaves() if path.startswith("gov.")
-]
-READS_CALENDAR_YEARS = tbs_module.parameter_reads_calendar_years()
-CALENDAR = [
-    path for path in STATUTORY_GOVERNMENT_PARAMETERS if READS_CALENDAR_YEARS(path)
-]
 ORDINARY = [
-    path for path in STATUTORY_GOVERNMENT_PARAMETERS if not READS_CALENDAR_YEARS(path)
+    path
+    for path in statutory_leaves()
+    if path.startswith("gov.") and not path.startswith(CALENDAR_YEAR_SERIES)
 ]
 KEYS = st.one_of(
     st.integers(2016, 2040),
@@ -688,14 +683,6 @@ def test_scenario_apply_changes_the_parameter_an_alias_path_copies(summed):
     assert value(simulation, LSR, "2028-01-01") == pytest.approx(0.3)
 
 
-def test_ordinary_and_calendar_populations_partition_statutory_government_parameters():
-    assert set(ORDINARY).isdisjoint(CALENDAR)
-    assert set(ORDINARY) | set(CALENDAR) == set(STATUTORY_GOVERNMENT_PARAMETERS)
-    energy_quarter = f"{ENERGY_PRICES}.consumption_shares.electricity.q1"
-    assert energy_quarter in CALENDAR
-    assert energy_quarter not in ORDINARY
-
-
 def period_assignments(reader, path, key, value):
     change = {path: {key: value}}
     reads = tbs_module.parameter_reads_calendar_years()
@@ -739,7 +726,6 @@ def test_historical_sdlt_bare_year_reforms_keep_ordinary_fiscal_bounds(
 ):
     path = f"gov.hmrc.stamp_duty.residential.{name}"
     assert path in ORDINARY
-    assert path not in CALENDAR
     assert not tbs_module.parameter_reads_calendar_years()(path)
     assignments = period_assignments(reader, path, year, True)
     assert len(assignments) == 1

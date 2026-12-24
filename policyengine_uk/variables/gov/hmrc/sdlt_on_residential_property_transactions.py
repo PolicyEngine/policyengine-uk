@@ -22,8 +22,9 @@ def main_residence_sdlt(price, first_home, residential):
         return np.zeros_like(price)
     ordinary_tax = ordinary_residential_sdlt(price, residential)
     first = residential.purchase.main.first
-    # The relief has no rate schedule before 22 November 2017.
-    if first.max <= 0:
+    # The relief has no rates before 22 November 2017, so raising its price limit
+    # alone in an earlier year gives no relief.
+    if first.max <= 0 or len(first.rate.thresholds) == 0:
         return ordinary_tax
     return where(
         first_home & (price <= first.max),
