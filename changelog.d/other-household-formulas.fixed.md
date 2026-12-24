@@ -1,0 +1,1 @@
+A formula that takes another route once an input is supplied now decides household by household, so one household's disability benefit category, adjusted net income, bus trips, Marriage Allowance or childcare entry no longer changes another's results.

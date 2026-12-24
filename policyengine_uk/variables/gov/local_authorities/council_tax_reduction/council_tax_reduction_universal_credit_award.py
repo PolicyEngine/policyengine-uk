@@ -17,7 +17,8 @@ class council_tax_reduction_universal_credit_award(Variable):
         "of Universal Credit. The applicant or partner must be a single or "
         "joint Universal Credit claimant. Universal Credit is paid, including "
         "a supplied payment, or the family claims it and is entitled before "
-        "the benefit cap. "
+        "the benefit cap. An award that student income alone ends still "
+        "counts (student_income_ends_uc_award). "
         "The benefit cap reduces the award. Debt recovery reduces the amount paid. "
         "Oxford's scheme, Appendix 3, covers applicants who would be awarded "
         "Universal Credit but for deductions or adjustments. Scottish model "
@@ -52,4 +53,5 @@ class council_tax_reduction_universal_credit_award(Variable):
             ~benunit("council_tax_reduction_head_applies_alone", period),
             ctr_applicant_is_uc_claimant(benunit, period),
         )
-        return (paid | entitled_claimant) & applicant_owns_award
+        ended = benunit("student_income_ends_uc_award", period)
+        return (paid | entitled_claimant | ended) & applicant_owns_award
