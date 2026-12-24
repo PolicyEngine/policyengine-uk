@@ -1936,7 +1936,7 @@ northern_ireland_digital_waste_tracking_full:
       nations: NORTHERN_IRELAND
       units:
         input:
-          label: "Northern ireland digital waste tracking fixed monetary penalty notices paid in full"
+          label: "Northern Ireland digital waste tracking fixed monetary penalty notices paid in full"
           unit: notice
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -1969,7 +1969,7 @@ northern_ireland_digital_waste_tracking_late:
       nations: NORTHERN_IRELAND
       units:
         input:
-          label: "Northern ireland digital waste tracking fixed monetary penalty notices paid late"
+          label: "Northern Ireland digital waste tracking fixed monetary penalty notices paid late"
           unit: notice
   in_force:
     description: Whether the model has a verified amount for this charge.

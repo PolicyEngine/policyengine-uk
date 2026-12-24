@@ -10,7 +10,7 @@ metadata:
 # allowances the firm must still surrender (firm_uk_ets_cost).
 # The £20 penalty per allowance of understated emissions (art 52(10)) is not coded: art
 # 48(1) lets the regulator impose "a non-escalating penalty of an amount lower than the
-# amount referred to", and art 48(3)(a) excludes only the excess emissions penalty. The
+# amount referred to", and of the art 52 penalties art 48(3)(a) excludes only the excess emissions penalty. The
 # other civil penalties (arts 54 to 68) are documented, not coded: arts 54, 59 and 65A(a)
 # are formulas on the carbon price, and the rest fall under art 48.
 excess_emissions:

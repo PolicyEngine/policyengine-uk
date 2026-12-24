@@ -926,7 +926,7 @@ fees_other:
 penalty_notice_fundamental_standards:
   description: "CQC penalty notice to a service provider for breaching the fundamental standards in regs 11, 12, 13(1) to (4) or 14 (SI 2014/2936 reg 22(1)(a) or (2)): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
   metadata:
-    label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to"
+    label: "CQC penalty notice, fundamental standards breach"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -943,9 +943,9 @@ penalty_notice_fundamental_standards:
       2015-04-01: true
     metadata:
       unit: bool
-      label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to in force"
+      label: "CQC penalty notice, fundamental standards breach in force"
   amount:
-    description: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to."
+    description: "CQC penalty notice, fundamental standards breach."
     values:
       2015-04-01:
         value: 4000
@@ -955,7 +955,7 @@ penalty_notice_fundamental_standards:
               href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
     metadata:
       unit: currency-GBP
-      label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to"
+      label: "CQC penalty notice, fundamental standards breach"
 penalty_notice_unregistered_activity:
   description: "CQC penalty notice for carrying on a regulated activity without being registered (Health and Social Care Act 2008 s.10(1)): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
   metadata:
@@ -1058,7 +1058,7 @@ penalty_notice_activity_while_suspended:
 penalty_notice_registration_regulations:
   description: "CQC penalty notice to a service provider for breaching the Care Quality Commission (Registration) Regulations 2009 regs 12 and 14 to 20 (reg 25 of those Regulations): £1,250. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
   metadata:
-    label: "CQC penalty notice, breaching the Care Quality Commission"
+    label: "CQC penalty notice, Registration Regulations 2009 breach"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -1075,9 +1075,9 @@ penalty_notice_registration_regulations:
       2015-04-01: true
     metadata:
       unit: bool
-      label: "CQC penalty notice, breaching the Care Quality Commission in force"
+      label: "CQC penalty notice, Registration Regulations 2009 breach in force"
   amount:
-    description: "CQC penalty notice, breaching the Care Quality Commission."
+    description: "CQC penalty notice, Registration Regulations 2009 breach."
     values:
       2015-04-01:
         value: 1250
@@ -1087,11 +1087,11 @@ penalty_notice_registration_regulations:
               href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
     metadata:
       unit: currency-GBP
-      label: "CQC penalty notice, breaching the Care Quality Commission"
+      label: "CQC penalty notice, Registration Regulations 2009 breach"
 penalty_notice_duty_of_candour:
-  description: "CQC penalty notice for breaching the duty of candour, reg 20(2)(a) and (3) (SI 2014/2936 reg 22(1)(d)): £1,250. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  description: "CQC penalty notice for breaching the duty of candour, reg 20(2)(a) and (3) (SI 2014/2936 reg 22(1)(d)): £1,250. Coded from 1 April 2015, when the duty reached all providers; health service bodies were covered from 27 November 2014. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
   metadata:
-    label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and"
+    label: "CQC penalty notice, duty of candour breach"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -1108,19 +1108,19 @@ penalty_notice_duty_of_candour:
       2015-04-01: true
     metadata:
       unit: bool
-      label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and in force"
+      label: "CQC penalty notice, duty of candour breach in force"
   amount:
-    description: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and."
+    description: "CQC penalty notice, duty of candour breach."
     values:
       2015-04-01:
         value: 1250
         metadata:
           reference:
-            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force for health service bodies from 27 November 2014 (reg 1(3) and (4)(g)) and for all other providers from 1 April 2015 (SI 2015/64)"
               href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
     metadata:
       unit: currency-GBP
-      label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and"
+      label: "CQC penalty notice, duty of candour breach"
 penalty_notice_complaints_governance:
   description: "CQC penalty notice for breaching regs 16(3) or 17(3) on complaints and governance records (SI 2014/2936 reg 22(1)(b) or (c)): £300. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
   metadata:

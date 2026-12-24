@@ -246,7 +246,7 @@ northern_ireland_hazardous_waste_paperwork:
       nations: NORTHERN_IRELAND
       units:
         input:
-          label: "Northern ireland hazardous waste paperwork fixed penalty notices"
+          label: "Northern Ireland hazardous waste paperwork fixed penalty notices"
           unit: notice
   in_force:
     description: Whether the model has a verified amount for this charge.
