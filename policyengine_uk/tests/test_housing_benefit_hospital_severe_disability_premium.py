@@ -272,19 +272,25 @@ def test_a_childs_hospital_and_carer_facts_cannot_change_the_parents_premium():
 
 
 @pytest.mark.parametrize("hospital_flag", HOSPITAL_FLAGS)
-def test_hospital_deemed_resident_allows_one_premium_for_an_actual_qualifying_couple(
+def test_a_resident_whose_benefit_stopped_in_hospital_bars_the_couples_premium(
     hospital_flag,
 ):
-    """Sch3 paras6(6)-(7) apply to the resident within the couple condition.
+    """Sch 3 para 6(6)(a) disregards only a resident receiving a benefit.
 
-    Both claimants actually qualify. The complete para6(2)(b) condition succeeds
-    only with the resident exception after hospital deeming, so para12(1)(b)(i)
-    pays86.05 weekly, not the double rate. This is the independent primary-text
-    inference recorded in the policy-1 disposition, not a production-derived
-    expected amount.
+    Both members of the couple receive Attendance Allowance. The resident's own
+    benefit has stopped, so it is not received (para 11), and para 6(7) treats
+    only the claimant and partner as still receiving one. No premium is due.
+
+    The award, by hand: State Pensions of 14,800 each, less tax of 446 each (20%
+    of 14,800 less 12,570), give income of 28,708. The couple's allowance is
+    383.35 * 52 = 19,934.20. Housing Benefit is 6,240 less 65% of the difference,
+    8,773.80, so 537.03. One premium (4,474.60) would make it 3,445.52.
     """
     situation = _couple_situation()
     situation["people"]["person2"]["aa_category"] = {YEAR: "LOWER"}
+    for person in situation["people"].values():
+        person["state_pension"] = {YEAR: 14_800}
+    situation["benunits"]["benunit"]["would_claim_housing_benefit"] = {YEAR: True}
     situation["people"]["person3"] = {
         "age": {YEAR: 40},
         hospital_flag: {YEAR: True},
@@ -307,15 +313,16 @@ def test_hospital_deemed_resident_allows_one_premium_for_an_actual_qualifying_co
         _values(simulation, "is_cared_for_by_carer_benefit_recipient"),
         [False, False, False],
     )
-    # The generic blocker and shared premium remain unchanged for other schemes.
     np.testing.assert_array_equal(
         _values(simulation, "has_non_dependant_for_severe_disability_premium"),
         [True],
     )
     assert _values(simulation, "pension_age_severe_disability_premium")[0] == 0
-    assert _values(simulation, "benefits_premiums")[0] == pytest.approx(
-        4_474.60, abs=0.01
-    )
+    assert _values(simulation, "benefits_premiums")[0] == 0
+    # The couple's Attendance Allowance rules out a deduction for the resident.
+    assert _values(simulation, "housing_benefit_non_dep_deductions")[0] == 0
+    assert _values(simulation, "pension_credit")[0] == 0
+    assert _values(simulation, "housing_benefit")[0] == pytest.approx(537.03, abs=0.01)
 
 
 @pytest.mark.parametrize("hospital_flag", HOSPITAL_FLAGS)
@@ -757,31 +764,47 @@ def test_working_age_singleton_never_uses_the_couple_hospital_head(
 
 
 @pytest.mark.parametrize("country", ["ENGLAND", "NORTHERN_IRELAND"])
-@pytest.mark.parametrize("remaining_blocker", [False, True])
-def test_working_age_resident_deeming_uses_the_claimants_household_rule(
-    country, remaining_blocker
+@pytest.mark.parametrize(
+    "resident_receives, other_adult, expected",
+    [(False, False, 0), (False, True, 0), (True, False, 8_949.20)],
+    ids=["stopped-in-hospital", "stopped-beside-another-adult", "still-paid"],
+)
+def test_a_resident_counts_for_a_working_age_couple_unless_their_benefit_is_paid(
+    country, resident_receives, other_adult, expected
 ):
+    """GB Sch 3 and NI Sch 4 paras 14(4)(a), 14(5) and 19.
+
+    Both members of the couple receive PIP, so they get two rates
+    (172.10 * 52 = 8,949.20) if the resident still receives Attendance
+    Allowance, and none once it has stopped in hospital.
+    """
     situation = _working_age_situation(country)
     situation["people"]["person2"]["pip_dl_category"] = {YEAR: "STANDARD"}
-    # This resident has their own pension-age benefit unit. The claimant
-    # couple's working-age rule, not that resident's route, governs exclusion.
+    # This resident has their own pension-age benefit unit. The couple's
+    # working-age rule, not that resident's, decides whether they count.
     situation["people"]["resident"] = {
         "age": {YEAR: 70},
         HOSPITAL_FLAGS[0]: {YEAR: True},
         DEEMED_CARER_FACT: {YEAR: True},
     }
+    if resident_receives:
+        situation["people"]["resident"]["aa_category"] = {YEAR: "HIGHER"}
     situation["benunits"]["resident_unit"] = {"members": ["resident"]}
     situation["households"]["household"]["members"].append("resident")
-    if remaining_blocker:
+    if other_adult:
         situation["people"]["other_adult"] = {"age": {YEAR: 40}}
         situation["benunits"]["other_unit"] = {"members": ["other_adult"]}
         situation["households"]["household"]["members"].append("other_adult")
     simulation = Simulation(situation=situation)
     assert _values(simulation, "housing_benefit_pension_age_regulations_apply")[0] == 0
     assert _values(simulation, "housing_benefit_pension_age_regulations_apply")[1] == 1
-    assert _values(simulation, "has_non_dependant_for_severe_disability_premium")[0]
-    assert _values(simulation, "severe_disability_premium")[0] == 0
-    expected = 0 if remaining_blocker else 4_474.60
+    assert (
+        _values(simulation, "has_non_dependant_for_severe_disability_premium")[0]
+        != resident_receives
+    )
+    assert _values(simulation, "severe_disability_premium")[0] == pytest.approx(
+        expected, abs=0.01
+    )
     assert _values(simulation, "housing_benefit_severe_disability_premium")[0] == (
         pytest.approx(expected, abs=0.01)
     )

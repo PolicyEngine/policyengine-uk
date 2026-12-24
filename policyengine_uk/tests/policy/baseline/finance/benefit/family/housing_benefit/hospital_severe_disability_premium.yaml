@@ -555,7 +555,9 @@
     has_non_dependant_for_severe_disability_premium: false
     benefits_premiums: 4_474.60
 
-- name: Case 20, a residents hospital fact does not alter the preserved non dependant test.
+- name: Case 20, a resident whose benefits stopped in hospital bars the premium of a couple with one partner in hospital.
+  # The hospital rule covers the partner (SI 2006/214 Sch 3 para 6(7)(a)), not the
+  # resident, who no longer receives a benefit (paras 6(6)(a) and 11).
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -585,7 +587,7 @@
         council_tax: 2_000
   output:
     has_non_dependant_for_severe_disability_premium: true
-    benefits_premiums: 4_474.60
+    benefits_premiums: 0
 
 - name: Case 21, the new deemed carer fact defaults false for an ordinary qualifying pair.
   period: 2_026
@@ -1049,12 +1051,12 @@
     pension_age_benefits_premiums: 123
     benefits_premiums: 123
 
-# Policy-1: SI2006/214 Sch3 paras6(2)(b)(iii),6(6)(a),6(7),12(1)(b)(i).
-# For the couple condition, hospital-deemed receipt also reaches resident adults.
-# A resident-only exemption necessary for the complete condition pays one rate;
-# this rate interpretation is a primary-text inference, not model-generated data.
+# Residents: SI 2006/214 Sch 3 paras 6(2)(b)(iii), 6(6)(a), 6(7) and 11.
+# Para 6(6)(a) disregards only a resident "receiving" a benefit, and a person
+# receives one only while it is paid (para 11). Para 6(7) treats the claimant and
+# partner as still receiving a benefit that stopped in hospital, not a resident.
 
-- name: Case 36, a resident qualifying only through the AA or DLA hospital head leaves one couple rate.
+- name: Case 36, a resident whose AA or DLA stopped in hospital bars the couple's premium.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -1088,9 +1090,9 @@
     is_cared_for_by_carer_benefit_recipient: [false, false, false]
     has_non_dependant_for_severe_disability_premium: true
     pension_age_severe_disability_premium: 0
-    benefits_premiums: 4_474.60
+    benefits_premiums: 0
 
-- name: Case 37, a resident qualifying only through the PIP group hospital head leaves one couple rate.
+- name: Case 37, a resident whose PIP group benefit stopped in hospital bars the couple's premium.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -1124,9 +1126,9 @@
     is_cared_for_by_carer_benefit_recipient: [false, false, false]
     has_non_dependant_for_severe_disability_premium: true
     pension_age_severe_disability_premium: 0
-    benefits_premiums: 4_474.60
+    benefits_premiums: 0
 
-- name: Case 38, a healthy resident remaining alongside a hospital deemed resident still blocks the award.
+- name: Case 38, a healthy resident beside one whose benefits stopped in hospital still blocks the award.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -1196,7 +1198,7 @@
     pension_age_severe_disability_premium: 8_949.20
     benefits_premiums: 8_949.20
 
-- name: Case 40, the single head cannot disregard a resident solely through hospital deeming.
+- name: Case 40, a resident whose benefits stopped in hospital bars a single claimant's premium too.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -1227,7 +1229,7 @@
     has_non_dependant_for_severe_disability_premium: true
     benefits_premiums: 0
 
-- name: Case 41, the same hospital fact exempts a resident for the couple but not their own single claim.
+- name: Case 41, a resident's hospital facts help neither the couple nor the resident's own single claim.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -1264,7 +1266,41 @@
     receives_severe_disability_premium_qualifying_benefit: [true, true, false]
     has_non_dependant_for_severe_disability_premium: [true, false]
     pension_age_severe_disability_premium: [0, 0]
-    benefits_premiums: [4_474.60, 0]
+    benefits_premiums: [0, 0]
+
+- name: A resident who receives PIP leaves one rate for a couple with one partner in hospital.
+  # Para 6(6)(a) disregards the resident. Para 12(1)(b)(i): 86.05 * 52.
+  period: 2_026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 80
+        state_pension: 13_000
+        aa_category: HIGHER
+      person2:
+        age: 78
+        state_pension: 13_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      person3:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_240
+        council_tax: 2_000
+  output:
+    is_claimant_or_partner: [true, true, false]
+    receives_severe_disability_premium_qualifying_benefit: [true, false, true]
+    has_non_dependant_for_severe_disability_premium: false
+    benefits_premiums: 4_474.60
 
 # Blind-head repairs: Sch3 para6(3) tests partner receipt, not the complete
 # couple carer condition. Covered receipt under6(7) can end that absence.

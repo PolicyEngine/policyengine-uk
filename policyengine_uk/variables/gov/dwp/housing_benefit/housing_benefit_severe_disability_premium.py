@@ -2,7 +2,7 @@ from policyengine_uk.model_api import *
 
 
 def _has_counted_resident(benunit, period, counted):
-    """Apply the shared resident premises to actual or hospital-deemed receipt."""
+    """Whether a counted resident is outside the family, on the shared premises."""
     person = benunit.members
     family = person("is_claimant_or_partner", period) | person(
         "is_child_or_qualifying_young_person_for_child_benefit", period
@@ -72,10 +72,12 @@ def _assessed_hospital_rates(
         & ~actual_receipt
         & ~person("is_blind", period)
     )
+    # Residents are tested on actual receipt for the hospital rules too. SI
+    # 2006/214 Sch 3 para 6(6)(a), SI 2006/213 Sch 3 para 14(4)(a) and SR
+    # 2006/405 Sch 4 para 14(4)(a) disregard only a person "receiving" a
+    # benefit, which means one it is paid for (paras 11, 19 and 19). The
+    # hospital rules are about what the claimant and partner receive.
     actual_blocker = _has_counted_resident(benunit, period, actual_counted)
-    deemed_blocker = _has_counted_resident(
-        benunit, period, actual_counted & ~hospital_receipt
-    )
     actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
     actual_cared_for = benunit.sum(actual_qualifying_member & actual_carer)
     deemed_cared_for = benunit.sum(
@@ -90,7 +92,7 @@ def _assessed_hospital_rates(
         & (actual_cared_for < 2)
     )
     deemed_couple_head = couple & (benunit.sum(deemed_qualifying_member) == 2)
-    deemed_condition = deemed_couple_head & ~deemed_blocker & (deemed_cared_for < 2)
+    deemed_condition = deemed_couple_head & ~actual_blocker & (deemed_cared_for < 2)
     actual_qualifying = benunit.sum(actual_qualifying_member)
     actual_partner_treated_as_absent = benunit.any(
         claimant_or_partner & ~actual_receipt & person("is_blind", period)
@@ -109,7 +111,7 @@ def _assessed_hospital_rates(
         * ~actual_blocker
     )
     deemed_rates = where(deemed_condition, max_(2 - deemed_cared_for, 0), 0)
-    # Both schedules cap the complete couple condition, including residents.
+    # Both schedules cap a couple who meet the condition only through deeming.
     depends_on_hospital_deeming = deemed_condition & ~actual_condition
     deemed_rates = where(
         depends_on_hospital_deeming, min_(deemed_rates, 1), deemed_rates
@@ -130,8 +132,10 @@ class housing_benefit_severe_disability_premium(Variable):
         "paragraph 14(5) and NI SR 2006/405 Schedule 4 paragraph 14(5) deem "
         "covered disability receipt and patient-attributed carer awards for "
         "the couple head. Their premium item 6 caps a couple at one rate when "
-        "the complete condition, including any resident exception, needs "
-        "hospital deeming. One attributable carer gives one rate; two give "
+        "the condition needs hospital deeming. The deeming does not reach a "
+        "resident: one whose own benefit stopped in hospital is no longer "
+        "receiving it, so they count and bar the premium. "
+        "One attributable carer gives one rate; two give "
         "none. Actual qualifying receipt takes precedence over a redundant "
         "disability hospital flag. A singleton gets no couple-only deeming. "
         "The existing GB pension-age paragraph 6(7)/12 assessment and the "
@@ -196,8 +200,8 @@ class housing_benefit_severe_disability_premium(Variable):
             coverage = parameters(
                 period
             ).gov.dwp.housing_benefit.hospital_severe_disability_premium
-            # A resident is assessed under the claimant household's country,
-            # not the resident's own benefit unit's pension-age route.
+            # The country of each claimant's or partner's household sets the
+            # dates from which the deeming covers them.
             person_country = person.household("country", period)
             person_gb = _in_great_britain(person_country)
             person_ni = (
