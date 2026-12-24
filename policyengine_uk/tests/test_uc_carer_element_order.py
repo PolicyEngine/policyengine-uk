@@ -1,0 +1,172 @@
+"""Which partner holds the carer element does not depend on listing order.
+
+Partners who care for the same person get one Universal Credit carer element
+between them. The model gives it to the elder; for partners of the same age the
+order they were entered used to decide, and with it extended childcare (#3339).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+COUPLE = {"is_claimant_or_partner": True, "is_parent": True}
+CHILD = {"is_claimant_or_partner": False}
+
+
+def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options):
+    """Each variable's results with ``people`` as entered, reversed, and with
+    the children first: one household each, in one simulation. A person's
+    variable gives a dictionary by name, and a family's the first family's
+    number."""
+    families = options.pop("families", {"family": list(people)})
+    family = options.pop("family", {})
+    names = list(people)
+    orders = [names, names[::-1], names[2:] + names[1::-1]]
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, order in enumerate(orders):
+        for name in order:
+            situation["people"][f"{name} {i}"] = {
+                key: {year: value} for key, value in people[name].items()
+            }
+        for unit, members in families.items():
+            situation["benunits"][f"{unit} {i}"] = {
+                "members": [f"{name} {i}" for name in order if name in members],
+                **{key: {year: value} for key, value in family.items()},
+            }
+        situation["households"][f"home {i}"] = {
+            "members": [f"{name} {i}" for name in order],
+            "region": {year: region},
+        }
+    simulation = Simulation(situation=situation, **options)
+    results = [{} for _ in orders]
+    for variable in variables:
+        entity = simulation.tax_benefit_system.variables[variable].entity.key
+        values = np.asarray(simulation.calculate(variable, year)).reshape(3, -1)
+        for order, row, result in zip(orders, values.tolist(), results):
+            result[variable] = (
+                dict(zip(order, row)) if entity == "person" else float(row[0])
+            )
+    return results
+
+
+HOLDER = "uc_carer_element_included_for_claimant"
+HOURS = "extended_childcare_entitlement"
+# 30 hours a week for 38 weeks at 2026-27's £9.9467 an hour for a child of 2,
+# and the 15 extended hours at £10.34 for a child of 3.
+AGED_2 = 30 * 38 * 9.946667
+AGED_3 = 15 * 38 * 10.34
+SAME_PERSON = {"partners_care_for_same_severely_disabled_person": True}
+WORKER = {"employment_income_before_lsr": 30_000, "hours_worked": 1_900}
+
+
+def family(first, second, child_age=2, **both):
+    carer = {"care_hours": 35, "would_claim_carers_allowance": False}
+    return {
+        "first": {"age": 35, **COUPLE, **carer, **both, **first},
+        "second": {"age": 35, **COUPLE, **carer, **both, **second},
+        "disabled": {"age": 8, **CHILD, "dla_sc_category": "HIGHER"},
+        "toddler": {"age": child_age, **CHILD},
+    }
+
+
+def holders(result):
+    return [name for name, holds in result[HOLDER].items() if holds]
+
+
+@pytest.mark.parametrize("child_age, amount", [(2, AGED_2), (3, AGED_3)])
+def test_partner_out_of_work_holds_it_so_the_family_gets_childcare(child_age, amount):
+    people = family(WORKER, {}, child_age)
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(amount, abs=0.5)
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [
+        ({"hours_worked": 1_820}, {"hours_worked": 1_819}),
+        ({"self_employment_income": 1}, {}),
+        (
+            {"employment_income_before_lsr": 9_001},
+            {"employment_income_before_lsr": 9_000},
+        ),
+        ({}, {"self_employment_income": -500}),
+        ({"is_benunit_head": False}, {"is_benunit_head": True}),
+    ],
+    ids=["hours", "in work", "earnings", "loss", "head"],
+)
+def test_whoever_works_less_holds_it_and_then_the_head(first, second):
+    people = family(first, second)
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+
+
+def test_the_elder_still_comes_first():
+    people = family({**WORKER, "age": 36}, {})
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["first"]
+        assert result[HOURS] == 0
+
+
+def test_partners_caring_for_different_people_both_keep_it():
+    people = family(WORKER, {})
+    apart = {"partners_care_for_same_severely_disabled_person": False}
+    for result in in_every_order(people, [HOLDER], family=apart):
+        assert sorted(holders(result)) == ["first", "second"]
+
+
+def test_one_limited_capability_element_leaves_the_worker_the_carer_element():
+    # Both have limited capability and care for different people. The LCWRA
+    # element goes to the one out of work, so the worker keeps the other.
+    limited = {"uc_limited_capability_for_WRA": True}
+    people = family(WORKER, {}, **limited)
+    apart = {"partners_care_for_same_severely_disabled_person": False}
+    for result in in_every_order(people, [HOLDER], family=apart):
+        assert holders(result) == ["first"]
+
+
+@pytest.mark.parametrize(
+    "year, region",
+    [
+        (2015, "NORTH_EAST"),
+        (2018, "LONDON"),
+        (2021, "NORTHERN_IRELAND"),
+        (2024, "WALES"),
+        (2029, "SCOTLAND"),
+    ],
+)
+def test_holder_and_award_are_the_same_across_years_and_nations(year, region):
+    award = "universal_credit"
+    results = in_every_order(
+        family(WORKER, {}), [HOLDER, award], year, region, family=SAME_PERSON
+    )
+    assert all(holders(result) == ["second"] for result in results)
+    assert [r[award] for r in results] == pytest.approx([results[0][award]] * 3)
+
+
+def test_a_second_family_does_not_change_the_holder():
+    people = {
+        **family(WORKER, {}),
+        "lodger": {"age": 35, "is_claimant_or_partner": True},
+    }
+    families = {
+        "family": ["first", "second", "disabled", "toddler"],
+        "lodgers": ["lodger"],
+    }
+    results = in_every_order(
+        people, [HOLDER, HOURS], families=families, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
+def test_a_reform_to_the_element_leaves_the_holder_alone():
+    reform = {
+        "gov.dwp.universal_credit.elements.carer.amount": {"2026-01-01.2026-12-31": 0}
+    }
+    results = in_every_order(
+        family(WORKER, {}), [HOLDER], family=SAME_PERSON, reform=reform
+    )
+    assert all(holders(result) == ["second"] for result in results)

@@ -1,0 +1,1 @@
+Partners of the same age who care for the same person now have the Universal Credit carer element held by the one who works less, not the one entered first, so extended childcare no longer depends on the order.

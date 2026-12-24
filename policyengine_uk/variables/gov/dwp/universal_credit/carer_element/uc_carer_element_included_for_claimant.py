@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -29,7 +30,11 @@ class uc_carer_element_included_for_claimant(Variable):
         "each unless they care for the same severely disabled person "
         "(`partners_care_for_same_severely_disabled_person`); then only one "
         "is included, which they elect or the Secretary of State decides, "
-        "and the model takes the elder."
+        "and the model takes the elder. Between two of the same age, here and "
+        "for the LCWRA element, it takes the one who works fewer hours, then "
+        "the one who is not in work, then the one who earns less, then the "
+        "head of the family. So the order in which the couple are listed does "
+        "not decide it."
     )
     definition_period = YEAR
     reference = [
@@ -53,7 +58,13 @@ class uc_carer_element_included_for_claimant(Variable):
 
     def formula(person, period, parameters):
         benunit = person.benunit
-        age = person("age", period)
+        # The elder comes first, then whoever works less.
+        elder_then_less_work = (
+            -person("age", period),
+            person("hours_worked", period),
+            person("in_work", period),
+            add(person, period, ["employment_income", "self_employment_income"]),
+        )
         # Reg. 29(1): "where a claimant has regular and substantial caring
         # responsibilities for a severely disabled person" (reg. 30).
         claimant = person(
@@ -69,8 +80,8 @@ class uc_carer_element_included_for_claimant(Variable):
         # one LCWRA element (reg. 27(4)); in respect of whom it is included
         # matters only when it is included.
         lcwra_included = benunit("uc_LCWRA_element", period) > 0
-        lcwra_rank = person.get_rank(
-            benunit, where(carer, 1_000, 0) - age, condition=limited_capability
+        lcwra_rank = rank_members(
+            person, period, limited_capability, carer, *elder_then_less_work
         )
         lcwra_claimant = limited_capability & lcwra_included & (lcwra_rank == 0)
         qualifies = carer & ~lcwra_claimant
@@ -78,5 +89,5 @@ class uc_carer_element_included_for_claimant(Variable):
         # only if they are not caring for the same severely disabled person";
         # reg. 29(3): otherwise one, by election or the Secretary of State.
         same_person = benunit("partners_care_for_same_severely_disabled_person", period)
-        carer_rank = person.get_rank(benunit, -age, condition=qualifies)
+        carer_rank = rank_members(person, period, qualifies, *elder_then_less_work)
         return qualifies & (~same_person | (carer_rank == 0))
