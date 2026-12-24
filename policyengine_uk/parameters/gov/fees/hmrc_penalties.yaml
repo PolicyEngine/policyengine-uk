@@ -2100,3 +2100,36 @@ information_notice_failure:
     metadata:
       unit: currency-GBP
       label: "Information notice failure penalty"
+vat_records_not_preserved:
+  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily breach-of-regulations penalty (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "VAT records not preserved penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "VAT record-keeping failures penalised"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "VAT records not preserved penalty in force"
+  amount:
+    description: "VAT records not preserved penalty."
+    values:
+      2026-12-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT records not preserved penalty"
