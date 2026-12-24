@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class meets_working_tax_credit_criteria_for_targeted_childcare_entitlement(Variable):
@@ -20,5 +21,7 @@ class meets_working_tax_credit_criteria_for_targeted_childcare_entitlement(Varia
         # the nil income a passported award is tested on would let any
         # passported award through, whatever the family's income.
         income = benunit("tax_credits_current_year_income", period)
+        # A calculated income can be stored slightly off its whole pennies.
+        within_limit = whole_pence(income) <= whole_pence(p.income_limit.tax_credits)
 
-        return working_tax_credit & (income <= p.income_limit.tax_credits)
+        return working_tax_credit & within_limit

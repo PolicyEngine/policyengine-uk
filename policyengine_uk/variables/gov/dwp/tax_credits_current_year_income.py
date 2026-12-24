@@ -63,7 +63,10 @@ class tax_credits_current_year_income(Variable):
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
         "the income test for a claimant on a prescribed benefit. The model "
         "takes it as the relevant income (s.7(3)). Employment income is net "
-        "of qualifying Payroll Giving donations (reg. 4(5)). "
+        "of qualifying Payroll Giving donations (reg. 4(5)) and includes "
+        "statutory sick pay (reg. 4(1)(g)). It leaves out statutory maternity "
+        "and paternity pay, which count only above £100 a week (reg. "
+        "4(1)(h)): the model holds no weekly amounts. "
         "Registered member pension contributions and gross Gift Aid are "
         "deducted under SI 2002/2006 reg. 3(7). The model already records "
         "personal pension contributions gross of relief at source and "
@@ -91,8 +94,8 @@ class tax_credits_current_year_income(Variable):
         person = benunit.members
         members = person("is_claimant_or_partner", period)
         TC = parameters(period).gov.dwp.tax_credits
-        # Whole pennies must add up to whole pennies, because the targeted
-        # childcare criteria compare this income with an exact limit.
+        # Add the pennies that the stored numbers stand for. The targeted
+        # childcare criteria compare the result to the nearest penny.
         income = add_for_members(benunit, period, STEP_ONE_INCOME, members, exact=True)
         # "If the result of this step is £300 or less, it is treated as nil. If
         # the result of this step is more than £300, only the excess is taken
@@ -104,6 +107,7 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
+            "statutory_sick_pay",
             "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",
