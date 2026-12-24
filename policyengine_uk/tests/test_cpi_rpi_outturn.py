@@ -13,9 +13,11 @@ files released on 16 December 2026:
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import Scenario
 from policyengine_uk.system import system
 
 GROWTH = system.parameters.gov.economic_assumptions.yoy_growth.obr
+INDICES = system.parameters.gov.economic_assumptions.indices.obr
 
 FIRST_LEVEL_YEAR = 2008
 ONS_LEVELS = {
@@ -42,8 +44,7 @@ def ons_growth(series, year):
 @pytest.mark.parametrize("series", ONS_LEVELS)
 def test_growth_to_2021_is_ons_calendar_year_growth(series, year):
     stored = getattr(GROWTH, series)(f"{year}-01-01")
-    # Stored to four decimal places.
-    assert stored == pytest.approx(ons_growth(series, year), abs=6e-5)
+    assert stored == round(ons_growth(series, year), 4)
 
 
 @pytest.mark.parametrize("year", range(2022, 2026))
@@ -87,3 +88,57 @@ def test_private_pension_entered_for_2021_rises_by_rpi_in_2022():
     pension = sim.calculate("private_pension_income", 2022)[0]
     # The stored growth is rounded to four decimal places.
     assert pension == pytest.approx(10_404.53, abs=0.6)
+
+
+def test_worked_household_real_income_rises_from_2020_to_2025():
+    # In 2026 prices, with the CPI index at 1.66019 in 2026, 1.61012 in 2025
+    # and 1.29848 / 1.0258 = 1.26582 in 2020: 20,000 x 1.66019 / 1.26582 =
+    # £26,231 and 25,700 x 1.66019 / 1.61012 = £26,499.
+    real_incomes = []
+    for year, net_income in ((2020, 20_000), (2025, 25_700)):
+        entered = situation(year)
+        entered["households"]["household"]["household_net_income"] = {year: net_income}
+        sim = Simulation(situation=entered)
+        real_incomes.append(sim.calculate("real_household_net_income", year)[0])
+    assert real_incomes == pytest.approx([26_231.02, 26_499.19], abs=0.05)
+
+
+# The levels these indices had before CPI and RPI growth to 2021 was corrected:
+# in the last year whose growth the correction changes, and in 2025.
+LEVELS_BEFORE = {
+    "consumer_price_index": {2021: 1.29848, 2025: 1.61012},
+    "rpi": {2021: 1.30407, 2025: 1.72166},
+    "lagged_cpi": {2022: 1.29848, 2025: 1.55763},
+    "private_pension_index": {2022: 1.05315, 2025: 1.20278},
+}
+
+
+@pytest.mark.parametrize("series", LEVELS_BEFORE)
+def test_later_index_levels_are_the_ones_before_the_correction(series):
+    index = getattr(INDICES, series)
+    for year, level in LEVELS_BEFORE[series].items():
+        assert index(f"{year}-01-01") == level
+
+
+@pytest.mark.parametrize("series", LEVELS_BEFORE)
+def test_earlier_index_levels_follow_the_stored_growth(series):
+    index, growth = getattr(INDICES, series), getattr(GROWTH, series)
+    first = 2021 if series == "private_pension_index" else 2016
+    for year in range(first, min(LEVELS_BEFORE[series]) + 1):
+        step = index(f"{year}-01-01") / index(f"{year - 1}-01-01")
+        assert step == pytest.approx(1 + growth(f"{year}-01-01"), rel=1e-12)
+
+
+def test_a_reform_to_past_growth_leaves_later_index_levels():
+    cpi = "gov.economic_assumptions.yoy_growth.obr.consumer_price_index"
+    scenario = Scenario(parameter_changes={cpi: {"2018": 0.05}})
+    sim = Simulation(situation=situation(2026), scenario=scenario)
+    reformed = sim.tax_benefit_system.parameters.gov.economic_assumptions.indices.obr
+    for series in LEVELS_BEFORE:
+        for year in (2022, 2026, 2031, 2074):
+            date = f"{year}-01-01"
+            assert getattr(reformed, series)(date) == getattr(INDICES, series)(date)
+    # 2018 keeps its level, so prices in 2017 are lower: 1.23284 / 1.05.
+    assert reformed.consumer_price_index("2017-01-01") == pytest.approx(
+        INDICES.consumer_price_index("2018-01-01") / 1.05, rel=1e-12
+    )
