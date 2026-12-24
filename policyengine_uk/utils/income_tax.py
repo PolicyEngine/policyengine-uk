@@ -558,11 +558,16 @@ def uk_or_scottish_basic_rate(person, period, rates):
     rate (``scottish_rates_on_uk_limits``). From 2017-18 it is the second
     bracket of the Scottish scale, after the starter rate. Read it from the
     parameter tree, which keeps the null starter bracket of 2017-18 in place.
+
+    Always give one float64 rate a person. The benefit formulas multiply it by
+    float32 amounts, and a plain number would leave the product in float32. A
+    person's result would then depend on whether the simulation also holds a
+    Scottish taxpayer.
     """
     uk_rate = rates.uk.rates[0]
     scottish = person("pays_scottish_income_tax", period)
     if period.start.year < 2016 or not scottish.any():
-        return uk_rate
+        return np.full(scottish.shape, uk_rate, dtype=np.float64)
     if period.start.year == 2016:
         scottish_rate = scottish_rates_on_uk_limits(person, period, rates).rates[0]
     else:
