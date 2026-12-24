@@ -185,6 +185,8 @@ MAIN_UPRATING_EXCEPTIONS = {
     "basic_income": (),
     # Issue #235: the fixed historical GBP500 payment is not benefit-uprated.
     "tax_credit_covid_support_payment": (),
+    # A refund of tax relief, which benefit uprating does not reach.
+    "low_earners_pension_payment": (),
 }
 
 
@@ -294,10 +296,12 @@ def test_household_tax_variables_equal_main():
 
 def test_household_benefit_variables_equal_main():
     assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
-        "armed_forces_independence_payment"
+        "armed_forces_independence_payment",
+        "low_earners_pension_payment",
     ]
     assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
-        "armed_forces_independence_payment"
+        "armed_forces_independence_payment",
+        "low_earners_pension_payment",
     ]
 
 

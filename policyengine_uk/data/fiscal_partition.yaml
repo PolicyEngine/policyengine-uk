@@ -1207,6 +1207,13 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   # Childcare and education support
+  - id: low_earners_pension_payment
+    label: Low earner's pension payment
+    variable: low_earners_pension_payment
+    entity: person
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: tax_free_childcare
     label: Tax-Free Childcare
     variable: tax_free_childcare

@@ -216,6 +216,20 @@ programs:
     parameter_prefix: gov.hmrc.student_loans
     verified_start_year: 2022
 
+  - id: low_earners_pension_payment
+    name: Low earner's pension payment
+    full_name: Low earner's pension payment for net pay arrangements
+    category: Benefits
+    agency: HMRC
+    status: complete
+    coverage: UK
+    variable: low_earners_pension_payment
+    budget: benefit
+    budget_uprating: []
+    parameter_prefix: gov.hmrc.pensions.low_earners_pension_payment
+    verified_start_year: 2024
+    notes: The relief that people in net pay pension schemes miss compared with relief at source (Finance Act 2004 s. 193A). Counted in the year of the contributions, though HMRC pays it later, and assumes everyone claims.
+
   - id: tax_free_childcare
     name: Tax-Free Childcare
     full_name: Tax-Free Childcare
@@ -1463,3 +1477,4 @@ budget_order:
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
     - armed_forces_independence_payment
+    - low_earners_pension_payment
