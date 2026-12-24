@@ -282,6 +282,11 @@ def _restore(sim, variable, snapshot):
         set_model_value,
     )
 
+    if sim.get_holder(variable).variable.is_neutralized:
+        # Core stores no input for a neutralized variable, so the synthetic value
+        # was never stored. What the holder has are the original values, which
+        # count again if the variable is restored. Leave them and their records.
+        return
     origins = getattr(snapshot, "origins", {})
     if variable not in SUPPLIED_INPUT_VARIABLES and variable not in origins:
         sim.delete_arrays(variable)

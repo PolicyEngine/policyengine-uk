@@ -415,6 +415,40 @@ def test_the_aggregate_guard_restores_a_record_outside_the_registry(calculated):
     assert reads_nonderived_value(holder, YEAR, sim.branch_name) != calculated
 
 
+@pytest.mark.parametrize("name", [INCOME, "private_pension_income"])
+@pytest.mark.parametrize("model", [True, False])
+def test_the_aggregate_guard_leaves_the_inputs_a_neutralized_variable_hides(
+    name, model
+):
+    # A neutralized variable reads as its default, and core stores no input for
+    # it. The value supplied before still counts if the variable comes back.
+    sim = Simulation(situation=TWO_PEOPLE)
+    store = set_model_value if model else Simulation.set_input
+    store(sim, name, YEAR, [1_000.0, 2_000.0])
+    original = sim.tax_benefit_system.get_variable(name).__class__
+
+    class Neutralize(Reform):
+        def apply(self):
+            self.neutralize_variable(name)
+
+    class Restore(Reform):
+        def apply(self):
+            self.replace_variable(original)
+
+    sim.apply_reform(Neutralize)
+    snapshot = snapshot_inputs(sim, [name])
+    _set_guard_value(sim, name, YEAR, [1_100.0, 2_100.0])
+    _restore(sim, name, snapshot)
+    assert sim.calculate(name, 2026).tolist() == [0, 0]
+
+    sim.apply_reform(Restore)
+    stored = sim.get_holder(name).get_array(YEAR, sim.branch_name)
+    assert stored.tolist() == [1_000, 2_000]
+    assert is_model_value(sim, name, YEAR, stored) == model
+    person = sim.populations["person"]
+    assert is_supplied_input(person, name, YEAR, stored) != model
+
+
 def test_the_aggregate_guard_refuses_a_plain_snapshot_its_records_do_not_match():
     # The guard restores a recorded value from the simulation, not from the
     # mapping, so the two have to agree.
