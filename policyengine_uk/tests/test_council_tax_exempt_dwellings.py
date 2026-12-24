@@ -157,3 +157,25 @@ def test_age_reforms_move_only_their_own_test():
 def test_years_before_the_scottish_order_still_calculate():
     simulation = simulate([("SOUTH_EAST", ["adult"])], 1994)
     assert simulation.calculate(NET, 1994)[0] == pytest.approx(1_350)
+
+
+@pytest.mark.parametrize("year", [2015, 2025, 2026])
+def test_a_student_living_with_others_also_counts_for_the_discount(year):
+    """One counted adult gives 25%; a home where all are disregarded, 50%."""
+    cases = {
+        ("adult", "student"): 0.25,
+        ("adult", "adult", "student"): 0,
+        ("adult", "student", "impaired"): 0.25,
+        ("apprentice", "student"): 0.5,
+    }
+    homes = [
+        (region, list(kinds))
+        for region in ("SOUTH_EAST", "WALES", "SCOTLAND")
+        for kinds in cases
+    ]
+    simulation = simulate(homes, year)
+    rates = simulation.calculate("council_tax_discount_rate", year)
+    assert list(rates) == list(cases.values()) * 3
+    assert not simulation.calculate(EXEMPT, year).any()
+    net = simulation.calculate(NET, year)
+    assert list(net) == pytest.approx([1_800 * (1 - r) for r in rates])

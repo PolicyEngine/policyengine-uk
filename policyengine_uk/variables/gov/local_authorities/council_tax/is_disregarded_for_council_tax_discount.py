@@ -15,7 +15,10 @@ class is_disregarded_for_council_tax_discount(Variable):
         "Wales from April 2026), and someone whose severe mental impairment "
         "(paragraph 2) or student, apprentice, student nurse or youth trainee "
         "status (paragraph 4) has been verified in "
-        "council_tax_liability_disregard_category. It doesn't infer that "
+        "council_tax_liability_disregard_category. It also covers anyone in "
+        "is_relevant_person_for_council_tax_exemption: students, their "
+        "spouses and dependants without British citizenship, school leavers, "
+        "and care leavers in Scotland and Wales are disregarded too. It doesn't infer that "
         "status from education stage, apprenticeship or a disability benefit, "
         "since each has further conditions. The other categories, such as "
         "resident carers, hospital and care home residents, and recent school "
@@ -58,5 +61,8 @@ class is_disregarded_for_council_tax_discount(Variable):
             & person("is_child_benefit_payable_for_person", period)
             & person.benunit("would_claim_child_benefit", period)
         )
+        # Everyone whom the exemption treats as a student or similar is also
+        # disregarded for the discount.
+        relevant = person("is_relevant_person_for_council_tax_exemption", period)
         other = person("has_other_council_tax_discount_disregard", period)
-        return verified | child_benefit_adult | other
+        return verified | child_benefit_adult | relevant | other

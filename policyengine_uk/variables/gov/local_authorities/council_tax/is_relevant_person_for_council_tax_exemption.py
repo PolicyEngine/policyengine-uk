@@ -21,8 +21,9 @@ class is_relevant_person_for_council_tax_exemption(Variable):
         "year they leave;\n"
         "- a care leaver, in Scotland (aged 18 to 25, from 1 April 2018) and "
         "Wales (aged 24 or under, from 1 April 2019) but not in England.\n\n"
-        "It affects the exemption only, and doesn't change "
-        "council_tax_discount_rate.\n\n"
+        "Everyone in this list is also disregarded for the discount, so "
+        "council_tax_discount_rate reads it too, through "
+        "is_disregarded_for_council_tax_discount.\n\n"
         "The law tests each day, but the model applies the status to the "
         "whole year."
     )
