@@ -70,3 +70,75 @@
     firm_fee_units__scottish_councils__road_works_fixed_penalty_full: [2]
   output:
     firm_fee__scottish_councils__road_works_fixed_penalty_full: [0]
+
+- name: scottish_councils.statutory_nuisance_fixed_penalty_business, 2 units at 400 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__statutory_nuisance_fixed_penalty_business: [2]
+  output:
+    firm_fee__scottish_councils__statutory_nuisance_fixed_penalty_business: [800]
+
+- name: scottish_councils.sunbed_fixed_penalty_under_18, 2 units at 100 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__sunbed_fixed_penalty_under_18: [2]
+  output:
+    firm_fee__scottish_councils__sunbed_fixed_penalty_under_18: [200]
+
+- name: scottish_councils.sunbed_fixed_penalty_other, 2 units at 50 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__sunbed_fixed_penalty_other: [2]
+  output:
+    firm_fee__scottish_councils__sunbed_fixed_penalty_other: [100]
+
+- name: scottish_councils.horse_identification_fixed_penalty, 2 units at 80 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__horse_identification_fixed_penalty: [2]
+  output:
+    firm_fee__scottish_councils__horse_identification_fixed_penalty: [160]
+
+- name: scottish_councils.home_report_penalty_charge, 2 units at 500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__home_report_penalty_charge: [2]
+  output:
+    firm_fee__scottish_councils__home_report_penalty_charge: [1000]
+
+- name: scottish_councils.council_tax_information_penalty, 2 units at 50 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__council_tax_information_penalty: [2]
+  output:
+    firm_fee__scottish_councils__council_tax_information_penalty: [100]
+
+- name: scottish_councils.council_tax_information_penalty_repeat, 2 units at 200 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__council_tax_information_penalty_repeat: [2]
+  output:
+    firm_fee__scottish_councils__council_tax_information_penalty_repeat: [400]
+
+- name: scottish_councils.statutory_nuisance_fixed_penalty_business is 0 for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_councils__statutory_nuisance_fixed_penalty_business: [2]
+  output:
+    firm_fee__scottish_councils__statutory_nuisance_fixed_penalty_business: [0]

@@ -1664,3 +1664,36 @@ ni_abandoned_vehicle_fixed_penalty:
     metadata:
       unit: currency-GBP
       label: "Abandoned vehicle fixed penalty, Northern Ireland"
+dilapidation_fixed_penalty:
+  description: "Fixed penalty for breaching a maintenance notice (s.3(2)) or not giving information (s.16(4)): £500 for each (Dilapidation Act (Northern Ireland) 2026 s.19(4)), payable within 28 days. Given by a district council to the owner or occupier served, which can be a business. The 25% reduction within 14 days applies only where the notice so provides (Sch 1 para 4(2)), so it is not coded. Made but not yet in force: from 24 February 2027 (SR 2026/217 art 3(1)). Carried forward, not a forecast."
+  metadata:
+    label: "Dilapidation fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District councils (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dilapidation fixed penalty notices in Northern Ireland (maintenance notice or information offences)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-02-24: true
+    metadata:
+      unit: bool
+      label: "Dilapidation fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Dilapidation fixed penalty, Northern Ireland."
+    values:
+      2027-02-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "Dilapidation Act (Northern Ireland) 2026 s.19(4), prospective; commencement SR 2026/217 art 3(1), 24 February 2027"
+              href: https://www.legislation.gov.uk/nia/2026/11/section/19
+    metadata:
+      unit: currency-GBP
+      label: "Dilapidation fixed penalty, Northern Ireland"

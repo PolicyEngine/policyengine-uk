@@ -807,3 +807,12 @@
     firm_fee__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [0]
     firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty: [0]
     firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [0]
+
+- name: district_councils.dilapidation_fixed_penalty, 2 units at 500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__dilapidation_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__dilapidation_fixed_penalty: [1000]
