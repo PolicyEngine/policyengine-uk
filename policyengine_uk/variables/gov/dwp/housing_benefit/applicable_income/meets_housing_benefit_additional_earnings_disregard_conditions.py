@@ -1,6 +1,33 @@
 from policyengine_uk.model_api import *
 
 
+def meets_additional_earnings_disregard_conditions(
+    benunit, period, parameters, family_with_child
+):
+    """Whether the claimant or partner meets a work condition.
+
+    The pension-age Council Tax Reduction schemes share these conditions but
+    have their own definitions of family and lone parent, so the caller says
+    whether the benefit unit is a couple with a child or young person, or a
+    lone parent (family_with_child).
+    """
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    person = benunit.members
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    hours = person("weekly_hours", period)
+    works_hours = claimant_or_partner & (hours >= p.worker_hours)
+    works_lower_hours = claimant_or_partner & (hours >= p.worker_hours_lower)
+    # Para 17(2)(b)(i) and 9(2)(b)(i): one person meets both tests.
+    aged_worker = benunit.any(works_hours & (person("age", period) >= p.worker_age))
+    # Para 17(2)(b)(ii)-(iii) and 9(2)(b)(ii)-(iii).
+    family_worker = family_with_child & benunit.any(works_lower_hours)
+    # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
+    disabled_worker = benunit.any(
+        works_lower_hours & person("is_disabled_for_benefits", period)
+    )
+    return aged_worker | family_worker | disabled_worker
+
+
 class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     value_type = bool
     entity = BenUnit
@@ -37,24 +64,12 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-        person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        hours = person("weekly_hours", period)
-        works_hours = claimant_or_partner & (hours >= p.worker_hours)
-        works_lower_hours = claimant_or_partner & (hours >= p.worker_hours_lower)
-        # Para 17(2)(b)(i) and 9(2)(b)(i): one person meets both tests.
-        aged_worker = benunit.any(works_hours & (person("age", period) >= p.worker_age))
-        # Para 17(2)(b)(ii)-(iii) and 9(2)(b)(ii)-(iii).
         has_child = benunit.any(
-            person("is_child_or_young_person_for_legacy_benefits", period)
+            benunit.members("is_child_or_young_person_for_legacy_benefits", period)
         )
         family_with_child = (benunit("is_couple", period) & has_child) | benunit(
             "is_lone_parent", period
         )
-        family_worker = family_with_child & benunit.any(works_lower_hours)
-        # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
-        disabled_worker = benunit.any(
-            works_lower_hours & person("is_disabled_for_benefits", period)
+        return meets_additional_earnings_disregard_conditions(
+            benunit, period, parameters, family_with_child
         )
-        return aged_worker | family_worker | disabled_worker
