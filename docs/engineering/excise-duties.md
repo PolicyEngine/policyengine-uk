@@ -138,15 +138,16 @@ to March 2017, including the pre-23 March 2006 band-K cap; and first-year and
 standard rates from April 2017. The expensive-car supplement applies during
 the next five annual licences. Its zero-emission threshold rises to £50,000
 from 2026/27, including cars registered in 2025/26; zero-emission cars registered
-before April 2025 remain exempt from the supplement. The 2027/28 rates are those
-Budget 2026 announced; the model holds them after that, as no later rates were
-announced. The 2024/25 zero-emission
+before April 2025 remain exempt from the supplement. The 2024/25 zero-emission
 exemption and alternative-fuel discount are also represented. Vans, motorcycles
 and the proposed electric-vehicle mileage charge are outside this implementation.
 
 Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
+
+The 2027/28 rates are those announced at Budget 2026 (Annex A). The model holds
+them after that, as no later rates were announced.
 
 ## Road fuel gas inputs
 

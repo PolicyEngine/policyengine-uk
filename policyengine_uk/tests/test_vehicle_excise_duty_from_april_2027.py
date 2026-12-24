@@ -144,6 +144,10 @@ def test_a_couple_with_two_cars_in_every_nation(region):
     assert duties(2026, *cars, region=region) == [200, 170]
 
 
+def test_negative_emissions_count_as_zero():
+    assert duties(2027, new_car(-5), new_car(0)) == [10, 10]
+
+
 def test_no_car_and_an_exempt_car_pay_nothing():
     exempt = dict(first_registration_date="2020-05-01", is_ved_exempt=True)
     assert duties(2027, {}, exempt) == [0, 0]
