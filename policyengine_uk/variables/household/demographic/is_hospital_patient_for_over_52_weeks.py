@@ -13,9 +13,13 @@ class is_hospital_patient_for_over_52_weeks(Variable):
         "the deduction, where the gaps are 28 days or less, but Universal "
         "Credit goes by each absence, so this one input does not cover such a "
         "person. Set it for a non-dependant, such as an adult son or daughter. "
-        "It does nothing for the claimant or partner of a family liable for "
-        "the rent, or for that family's own child under 18 or qualifying "
-        "young person. No benefit is reduced for this "
+        "It does nothing in a claim for the claimant, the partner or a child "
+        "or young person of theirs. Each benefit has its own test of who that "
+        "is: someone of 18 who has left school can be a young person for "
+        "Housing Benefit but a non-dependant for Universal Credit, and a "
+        "pensioner can apply for Council Tax Reduction alone, so that the son "
+        "in the same benefit unit is a non-dependant there. "
+        "No benefit is reduced for this "
         "person as a non-dependant: Housing Benefit, the national Council Tax "
         "Reduction schemes and the local schemes in the model (Kingston upon "
         "Thames, Merton, Newham, Oxford and Westminster) make no deduction, "
@@ -30,8 +34,9 @@ class is_hospital_patient_for_over_52_weeks(Variable):
         "(housing_benefit_severe_disability_premium_applies) leaves them out "
         "too. The severe disability premiums and additions themselves still "
         "count them as a resident. "
-        "The value holds for the whole year. Any income entered for the "
-        "person still counts in household income. It is false unless supplied."
+        "The value holds for the whole year, and for later years until "
+        "another is entered. Any income entered for the person still counts "
+        "in household income. It is false unless supplied."
     )
     definition_period = YEAR
     default_value = False
