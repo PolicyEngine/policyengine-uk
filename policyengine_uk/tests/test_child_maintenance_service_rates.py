@@ -109,6 +109,36 @@ def test_the_rates_do_not_change_income_or_budgets():
 
 
 @pytest.mark.parametrize(
+    "name, entered, stored, after, refused",
+    [
+        # 21 x 6/7 = 18.
+        ("shared_care_nights", 51.999999, 52, 18, 51.99999),
+        # 21 / 2 - 2 x 7 is below the minimum of 7.
+        ("shared_care_nights", 366.00001, 366, 7, 366.0001),
+        # 104 nights: 21 x 5/7 = 15.
+        ("qualifying_children", 1.99999999, 2, 15, 1.999999),
+    ],
+)
+def test_a_count_is_checked_as_stored(name, entered, stored, after, refused):
+    # This is the limit of storage, not a rule of the scheme. The model keeps
+    # about seven digits of any number, so it cannot tell these counts from the
+    # whole numbers beside them. A difference within seven digits is refused.
+    simulation = _simulation(_income_route(156) | {name: entered})
+    assert simulation.calculate(f"{PREFIX}{name}", YEAR)[0] == stored
+    for output, amount in (
+        ("weekly_rate", 21),
+        ("weekly_rate_after_shared_care", after),
+    ):
+        assert simulation.calculate(f"{PREFIX}{output}_available", YEAR)[0], output
+        rate = simulation.calculate(f"{PREFIX}{output}", YEAR)[0]
+        assert rate == pytest.approx(amount), output
+
+    simulation = _simulation(_income_route(156) | {name: refused})
+    available = f"{PREFIX}weekly_rate_after_shared_care_available"
+    assert not simulation.calculate(available, YEAR)[0]
+
+
+@pytest.mark.parametrize(
     "income, before, after",
     [
         # Paragraph 8 leaves a flat rate set by income alone, whatever its size.
