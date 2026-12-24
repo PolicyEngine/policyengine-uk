@@ -738,11 +738,11 @@
     council_tax_reduction: 233.33
 
 - name: Before April 2022 the whole Universal Credit award counts
-  # SSI 2012/303 reg 26. Earnings of 23,000 and an award of 2,300 are 25,300 a
-  # year, 392 over £479 a week. Band E and a £1,640 bill: 1,640 - 1,640 / 1.075 -
-  # 392 x 20% = 36.02. The ordinary reduction is nil. Under reg 23 its applicable
-  # amount is the maximum award, 2,300 + 63% x 23,000 = 16,790, and 20% of the
-  # 8,510 above that is over £1,640.
+  # Both reductions use the income in SSI 2012/303 reg 26. Earnings of 23,000 and
+  # an award of 2,300 are 25,300 a year, 392 over £479 a week. Band E and a £1,640
+  # bill: 1,640 - 1,640 / 1.075 - 392 x 20% = 36.02. The ordinary reduction is nil.
+  # Under reg 23 its applicable amount is the maximum award, 2,300 + 63% x 23,000 =
+  # 16,790, and 20% of the 8,510 above that is over £1,640.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -758,7 +758,7 @@
         council_tax_reduction_working_age_has_universal_credit: true
         council_tax_reduction_working_age_universal_credit_award: 2_300
         council_tax_reduction_working_age_earned_income: 23_000
-        uc_earned_income_before_work_allowance: 23_000
+        uc_maximum_amount: 16_790
         uc_unearned_income: 0
     households:
       claimant_home:
@@ -769,6 +769,8 @@
         council_tax: 1_640
         savings: 0
   output:
+    council_tax_reduction_working_age_applicable_amount: 16_790
+    council_tax_reduction_working_age_applicable_income: 25_300
     council_tax_reduction: 36.02
 
 - name: The separate reduction alone brings a band F couple the 2022 Council Tax Rebate

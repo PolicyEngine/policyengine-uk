@@ -19,12 +19,17 @@ class council_tax_reduction_working_age_unearned_income_tax(Variable):
         "that come off the tax on earnings first and less the tax on their "
         "earnings, shared pro rata with taxable income the schemes do not count (the "
         "Scottish Carer Supplement). Wales disregards it from unearned income "
-        "(WSI 2013/3029 Sch 9 para 4); Scotland counts unearned income gross "
+        "(WSI 2013/3029 Sch 9 para 4), as Scotland did before April 2022 (SSI "
+        "2012/303 Sch 4 para 3), in both cases without Universal Credit. "
+        "Since then Scotland has counted unearned income gross "
         "(SSI 2021/249 reg 57)."
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4"
+    reference = (
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/3/2022-03-31",
+    )
 
     def formula(benunit, period, parameters):
         person = benunit.members

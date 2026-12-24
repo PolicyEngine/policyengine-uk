@@ -27,8 +27,8 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "severe disablement allowance, miscellaneous income and "
         "working and child tax credits count. Wales counts miscellaneous "
         "income in full, before the trading allowance, and so did Scotland "
-        "before April 2022 for applicants without Universal Credit. Scotland "
-        "otherwise counts only the part taxable under Part 5 of the Income "
+        "before April 2022 for applicants without Universal Credit. Since "
+        "then Scotland has counted only the part taxable under Part 5 of the Income "
         "Tax (Trading and Other Income) Act 2005, which is after the "
         "allowance. Spousal maintenance counts, less "
         "a single £15 weekly disregard where the applicant's family includes "
@@ -45,13 +45,12 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "than earnings less their disregards for applicants without Universal "
         "Credit (SSI 2012/303 reg 39 and Sch 4; WSI 2013/3029 Sch 6 paras 9 "
         "and 17 and Sch 9), of which the model counts the sources above. "
-        "Before April 2022 the model also uses these rules, except for "
-        "miscellaneous income, for Scottish "
-        "Universal Credit claims, which SSI 2012/303 reg 26 assessed "
-        "separately, mainly from the Secretary of State's income figure plus "
-        "all or part of the award. The model does not apply SSI 2012/303 "
-        "Sch 4 para 3, which disregards tax paid on income counted under "
-        "reg 39. Wales still counts Working Tax Credit in full; its "
+        "council_tax_reduction_working_age_applicable_income takes off the "
+        "tax that the Welsh and earlier Scottish schemes disregard. It does "
+        "not use this amount for their applicants with Universal Credit, "
+        "whose income is the Secretary of State's figure plus the award (WSI "
+        "2013/3029 Sch 6 para 9; SSI 2012/303 reg 26). "
+        "Wales still counts Working Tax Credit in full; its "
         "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
     )
     definition_period = YEAR
@@ -116,21 +115,10 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # relieves, so the whole receipt counts. Since then Scotland has
         # counted income that "is taxable under Part 5" of ITTOIA 2005 (SSI
         # 2021/249 reg 57(1)(o)), and the income the allowance relieves is not
-        # charged to tax (ITTOIA 2005 ss. 783A(2), 783AG and 783AJ). Before
-        # April 2022 SSI 2012/303 reg 26 took the Secretary of State's figure
-        # for applicants with Universal Credit, which also counts income
-        # "taxable under Part 5" (UC Regs 2013 reg 66(1)(m)). So the taxable
-        # part counts for Scottish applicants with Universal Credit in every
-        # year.
-        has_universal_credit = benunit(
-            "council_tax_reduction_working_age_has_universal_credit", period
-        )
+        # charged to tax (ITTOIA 2005 ss. 783A(2), 783AG and 783AJ).
         counts_taxable_part_only = is_scotland_scheme(
             benunit.household("country", period)
-        ) & (
-            has_universal_credit
-            | ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
-        )
+        ) & ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
         income = income + where(
             counts_taxable_part_only,
             add_for_members(benunit, period, ["taxable_miscellaneous_income"], members),

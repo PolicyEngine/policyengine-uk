@@ -15,6 +15,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_pre_2022_scottish_ctr,
 )
 
 
@@ -77,23 +78,17 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "the applicant family's counted Working Tax Credit and Child Tax "
         "Credit, never reducing those amounts below zero or reducing other "
         "income. "
-        "Scotland deducts them from earnings plus unearned income "
+        "Before April 2022 Scotland did the same (SSI 2012/303 regulation "
+        "27(1)(c) and (2)). Since then Scotland has deducted them from "
+        "earnings plus unearned income "
         "(council_tax_reduction_working_age_applicable_income). From "
         "April 2022 there is no separate tax credit limb under regulations "
         "38(2)(d) and (3), or 42(2)(c) and (3), because that income base "
         "already includes Working Tax Credit and Child Tax Credit. "
-        "The model does not separately implement the pre-April 2022 "
-        "Scottish low-earnings tax-credit deduction in SSI 2012/303 "
-        "regulation 27(1)(c) and (2) (#2937). Where earnings are below the "
-        "lower of relevant childcare charges and the applicable maximum "
-        "deduction, and the applicant or partner receives Working Tax "
-        "Credit or Child Tax Credit, those provisions deduct charges from "
-        "earnings plus the appropriate credit, subject to the family "
-        "maximum. The model applies its post-April 2022 Scottish "
-        "income-base treatment to earlier years. "
-        "A Scottish "
+        "From April 2022 a Scottish "
         "applicant with Universal Credit deducts the Universal Credit "
-        "childcare costs element grossed up to the full cost. The calculation "
+        "childcare costs element grossed up to the full cost; the earlier "
+        "scheme gave no deduction (SSI 2012/303 regulation 28(1A)). The calculation "
         "rounds weekly charges to the nearest penny, halves up, before "
         "applying each weekly cap. The deduction cannot be negative. "
         "A Welsh applicant with Universal Credit uses the Secretary of "
@@ -198,7 +193,11 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         )
         deduction = where(
             has_universal_credit,
-            where(scotland, scotland_uc, 0),
+            where(
+                scotland & ~uses_pre_2022_scottish_ctr(benunit, period, parameters),
+                scotland_uc,
+                0,
+            ),
             legacy,
         )
         return max_(deduction, 0)

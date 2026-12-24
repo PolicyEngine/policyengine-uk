@@ -12,6 +12,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_merton_working_age,
     is_newham_working_age,
     is_wales_scheme,
+    uses_pre_2022_scottish_ctr,
 )
 
 STATUTORY_PAY = [
@@ -147,9 +148,11 @@ def working_age_earnings(person, period, parameters):
     With an award of Universal Credit:
     - Wales uses the Secretary of State's figure for the award, which is the
       model's Universal Credit earned income before the work allowance, after
-      the minimum income floor (WSI 2013/3029 Sch 6 para 9);
-    - Scotland calculates earnings on the Universal Credit basis (SSI 2021/249
-      regs 49 and 51(2)): employed earnings including statutory sick,
+      the minimum income floor (WSI 2013/3029 Sch 6 para 9), and so did
+      Scotland before April 2022 (SSI 2012/303 reg 26);
+    - from April 2022 Scotland calculates earnings on the Universal Credit
+      basis (SSI 2021/249 regs 49 and 51(2)): employed earnings including
+      statutory sick,
       maternity and paternity pay, and self-employed profit, less the income
       tax and National Insurance paid in respect of them and relievable
       pension contributions, with no minimum income floor. Miscellaneous
@@ -175,8 +178,10 @@ def working_age_earnings(person, period, parameters):
     has_universal_credit = person.benunit(
         "council_tax_reduction_working_age_has_universal_credit", period
     )
-    wales = is_wales_scheme(person.household("country", period))
-    wales_universal_credit = person("uc_individual_earned_income", period)
+    uses_award_figure = is_wales_scheme(
+        person.household("country", period)
+    ) | uses_pre_2022_scottish_ctr(person.benunit, period, parameters)
+    award_figure = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
@@ -214,7 +219,7 @@ def working_age_earnings(person, period, parameters):
         where=(employed + self_employed) > 0,
     )
 
-    universal_credit = where(wales, wales_universal_credit, scotland_universal_credit)
+    universal_credit = where(uses_award_figure, award_figure, scotland_universal_credit)
     # The £17.10 additional disregard, the only reader of the employed part,
     # does not apply with Universal Credit.
     net = where(has_universal_credit, universal_credit, legacy)

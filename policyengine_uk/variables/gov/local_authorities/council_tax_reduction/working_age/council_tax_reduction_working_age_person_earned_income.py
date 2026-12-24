@@ -21,7 +21,8 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
         "causes, as in the income assessment. "
         "With Universal Credit, Wales uses the Universal "
         "Credit earned income the award is based on, after the minimum income "
-        "floor, and Scotland the Universal Credit measure without the floor. "
+        "floor, as Scotland did before April 2022. Since then Scotland has "
+        "used the Universal Credit measure without the floor. "
         "Without Universal Credit, self-employed profit is reduced by the "
         "schemes' notional basic-rate tax and Class 4 (and, before April "
         "2024, Class 2) contributions. The London schemes apply personal "
@@ -32,6 +33,7 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",

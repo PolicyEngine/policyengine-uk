@@ -52,8 +52,7 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     ([SI 2012/2885 Sch. 5 para. 20](https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/20)
     sets this for pension-age applicants in England). From April 2022
     Scotland's working-age scheme does the same, with or without Universal
-    Credit; before then it did so without Universal Credit, and the model
-    also applies it to those years' Universal Credit claims. The Welsh
+    Credit; before then it did so only without Universal Credit. The Welsh
     scheme does the same for applicants without Universal Credit, where
     the condition is a family premium in the applicable amount
     ([SSI 2021/249 reg. 57(1)(d) and (6)](https://www.legislation.gov.uk/ssi/2021/249/regulation/57);
@@ -66,8 +65,9 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     since April 2022
     ([#2935](https://github.com/PolicyEngine/policyengine-uk/issues/2935)).
     For working-age applicants with Universal Credit, the model counts it
-    in full in the five English council schemes it holds and in Wales:
-    Wales, Merton, Kingston upon Thames, Newham and Westminster count it
+    in full in the five English council schemes it holds, in Wales and, before
+    April 2022, in Scotland: Wales, Scotland, Merton, Kingston upon Thames,
+    Newham and Westminster count it
     through the Universal Credit income figure, and Oxford, from April
     2026, as other unearned income under its Appendix 3. For working-age
     applicants without Universal Credit in those five schemes, and for

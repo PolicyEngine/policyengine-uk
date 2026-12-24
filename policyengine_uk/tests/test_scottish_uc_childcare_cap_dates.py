@@ -66,11 +66,10 @@ FAMILIES = [(600, 0), (300, 300), (0, 0)]
 
 
 @pytest.mark.parametrize("year", [2015, 2020, 2021])
-def test_backdating_preserves_the_previous_model_limits(year):
-    # Check the model's backdating convention from its first year, 2015.
-    assert deductions(year, FAMILIES) == pytest.approx(
-        [175 * 52, 300 * 52, 0], abs=0.01
-    )
+def test_universal_credit_claims_had_no_deduction_before_april_2022(year):
+    # SSI 2012/303 reg 28(1A) disapplied the childcare rule for an applicant
+    # with an award of Universal Credit.
+    assert deductions(year, FAMILIES) == pytest.approx([0, 0, 0], abs=0.01)
 
 
 def test_june_limits_depend_on_children_with_charges_in_each_family():

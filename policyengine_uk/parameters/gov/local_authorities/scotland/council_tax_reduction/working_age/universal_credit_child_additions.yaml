@@ -1,0 +1,71 @@
+description: Weekly sums that Scotland's working-age council tax reduction scheme added to the Universal
+  Credit maximum amount for children, in the applicable amount of an applicant with Universal Credit.
+  The scheme that took over on 1 April 2022 has no such rule.
+each_child:
+  description: Weekly sum added for each child or young person in the family of an applicant with
+    Universal Credit under the Scottish working-age council tax reduction scheme.
+  values:
+    2013-04-01: 0
+    2017-04-01:
+      value: 16.73
+      reference:
+      - title: SSI 2017/41 reg 4(b)
+        href: https://www.legislation.gov.uk/ssi/2017/41/regulation/4/made
+    2020-04-01:
+      value: 17.07
+      reference:
+      - title: SSI 2020/25 reg 6(a)
+        href: https://www.legislation.gov.uk/ssi/2020/25/regulation/6/made
+    2021-04-01:
+      value: 17.15
+      reference:
+      - title: SSI 2021/51 reg 5(a)
+        href: https://www.legislation.gov.uk/ssi/2021/51/regulation/5/made
+    2022-04-01:
+      value: 0
+      reference:
+      - title: SSI 2021/249 reg 1
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/1/made
+  metadata:
+    label: Scotland working-age CTR addition to the Universal Credit maximum amount for each child
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 23(2A)(b) (to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2022-03-31
+child_over_universal_credit_limit:
+  description: Weekly sum added for each child or young person whom the two-child limit leaves out of
+    the Universal Credit maximum amount, under the Scottish working-age council tax reduction scheme.
+    It is paid on top of the sum for each child. It began on 26 November 2019, and the model reads
+    each year's rate at 30 April, so it first counts in 2020-21.
+  values:
+    2013-04-01: 0
+    2019-11-26:
+      value: 53.47
+      reference:
+      - title: SSI 2019/325 reg 2(a)
+        href: https://www.legislation.gov.uk/ssi/2019/325/regulation/2/made
+    2020-04-01:
+      value: 54.32
+      reference:
+      - title: SSI 2020/25 reg 6(b)
+        href: https://www.legislation.gov.uk/ssi/2020/25/regulation/6/made
+    2021-04-01:
+      value: 54.6
+      reference:
+      - title: SSI 2021/51 reg 5(b)
+        href: https://www.legislation.gov.uk/ssi/2021/51/regulation/5/made
+    2022-04-01:
+      value: 0
+      reference:
+      - title: SSI 2021/249 reg 1
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/1/made
+  metadata:
+    label: Scotland working-age CTR addition for each child over the Universal Credit child limit
+    unit: currency-GBP
+    period: week
+    reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 23(2A)(c) (to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2022-03-31
+metadata:
+  label: Scotland working-age CTR additions to the Universal Credit maximum amount for children

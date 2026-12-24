@@ -73,27 +73,8 @@ def _scottish_bands_e_to_h_reduction(
     )
 
     # Both reductions use the same income (SSI 2021/249 regs 38(2) and 42(2);
-    # SSI 2012/319 reg 28(1)). Before April 2022 a claim with Universal Credit
-    # counted the Secretary of State's income figure plus the whole award (SSI
-    # 2012/303 reg 26). applicable_income follows the 2021 rules for those
-    # claims (#2937), which leave most of the award out.
-    whole_award = (
-        pre_2022
-        & ~pensioner
-        & benunit("council_tax_reduction_working_age_has_universal_credit", period)
-    )
-    income = applicable_income
-    if whole_award.any():
-        income = where(
-            whole_award,
-            benunit("uc_earned_income_before_work_allowance", period)
-            + benunit("uc_unearned_income", period)
-            + benunit(
-                "council_tax_reduction_working_age_universal_credit_award", period
-            ),
-            income,
-        )
-    excess_income = max_(0, income - threshold * WEEKS_IN_YEAR)
+    # SSI 2012/319 reg 28(1); SSI 2012/303 regs 26 and 27(1)).
+    excess_income = max_(0, applicable_income - threshold * WEEKS_IN_YEAR)
     # Reg 14(5)(b) withdraws 2 6/7 per cent a day, as reg 13(6)(b) does.
     reduction = max_(0, maximum - excess_income * ctr.means_test.withdrawal_rate)
     return where(scotland, reduction, 0)

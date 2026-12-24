@@ -180,8 +180,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "The model does not track continuous claims that protect the "
         "family premium from 30 April 2016 under Schedule 3 paragraph 4A. "
         "The model does not track the eight weeks after a carer benefit ends. "
-        "Scotland applies the disregards to Universal Credit earnings too, "
-        "without the £17.10. Wales and the London schemes use the Secretary "
+        "From April 2022 Scotland applies the disregards to Universal Credit "
+        "earnings too, without the £17.10. Wales, the London schemes and "
+        "Scotland's earlier scheme (SSI 2012/303 reg 26) use the Secretary "
         "of State's Universal Credit income figure without further disregards. "
         "The London schemes also allow exempt work and disregard all earnings "
         "on passporting benefits. The model omits supervised work and special "
@@ -256,12 +257,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             (benunit("uc_LCWRA_element", period) > 0)
             | benunit("council_tax_reduction_working_age_uc_has_lcw_element", period)
         )
-        qualifies_through_uc = where(
-            uses_pre_2022_scottish_ctr(benunit, period, parameters),
-            benunit.any(claimant_or_partner & lcwra),
-            (scotland_working_age.uc_lcw_assessment_counts & applicant_has_assessment)
-            | (scot.uc_lcw_element_counts & applicant_has_award_element),
-        )
+        qualifies_through_uc = (
+            scotland_working_age.uc_lcw_assessment_counts & applicant_has_assessment
+        ) | (scot.uc_lcw_element_counts & applicant_has_award_element)
         scottish_uc_limited_capability = (
             scotland
             & has_universal_credit
@@ -409,7 +407,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         weekly = base + additional * additional_applies
         # Schedule 7 para 14 exempts earnings on the legacy benefits.
         passported = benunit("council_tax_reduction_working_age_passported", period)
-        weekly = where(has_universal_credit & ~scotland, 0, weekly)
+        disregards_uc_earnings = scotland & ~uses_pre_2022_scottish_ctr(
+            benunit, period, parameters
+        )
+        weekly = where(has_universal_credit & ~disregards_uc_earnings, 0, weekly)
         devolved = benunit("council_tax_reduction_devolved_working_age", period)
         annual = where(london & passported, earnings, weekly * WEEKS_IN_YEAR)
         return where(london | devolved, min_(earnings, annual), 0)

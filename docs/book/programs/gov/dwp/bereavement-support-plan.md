@@ -89,15 +89,14 @@ That means:
   who gets it in Council Tax Reduction too: in the English, Scottish and
   Welsh pension-age schemes, in the general income rules of the five English
   council schemes, in the Welsh working-age scheme for applicants without
-  Universal Credit and in Scotland's working-age scheme before April 2022.
-  Before April 2022 Scotland took the £15 off only for applicants without
-  Universal Credit; the model also applies it to those years' Universal
-  Credit claims
+  Universal Credit and, before April 2022, in Scotland's working-age scheme
+  for the same applicants
   ([SSI 2012/303 reg. 26](https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31)
   and [Sch. 4 para. 20](https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/20/2022-03-31)).
   The pension-age savings-credit-only route counts it less £10, through
   Pension Credit's figure. For working-age applicants without Universal
-  Credit, Wales also disregards income tax paid on the allowance. From
+  Credit, Wales also disregards income tax paid on the allowance, as Scotland
+  did before April 2022. From
   April 2022 Scotland's working-age scheme counts it in full and takes up to
   £15 for each recipient from the total of unearned income, tariff income
   and countable Universal Credit payments
@@ -106,7 +105,8 @@ That means:
   [Sch. 9 para. 4](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4)
   and [para. 21](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21)).
   For working-age applicants with Universal Credit, the model counts it in
-  full in Wales and in the five English council schemes it holds (Merton,
+  full in Wales, in Scotland before April 2022 and in the five English
+  council schemes it holds (Merton,
   Kingston upon Thames, Newham and Westminster, and Oxford from April
   2026). For working-age applicants in other English councils, the model
   uses the reported reduction in place of a local income assessment. It caps

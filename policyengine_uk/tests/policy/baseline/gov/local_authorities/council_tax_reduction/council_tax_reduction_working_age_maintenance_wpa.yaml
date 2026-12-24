@@ -478,10 +478,9 @@
 - name: Scotland 2021-22, the 2012 scheme's two £15 disregards
   # SSI 2012/303 Sch 4 para 20 (as at 31 March 2022) disregards up to £15 of
   # the allowance and para 48 up to £15 of the family's combined maintenance:
-  # 5,200 of each income less 780 each = 8,840. SSI 2012/303 Sch 4 para 3 disregarded tax on
-  # this income, which the route does not apply in Scotland; the allowance is
-  # below the 12,570 personal allowance, so no tax arises and the case does
-  # not depend on it. Applicable amount: lone parent 74.70 (SSI
+  # 5,200 of each income less 780 each = 8,840. SSI 2012/303 Sch 4 para 3 also
+  # disregarded tax on this income, but the allowance is below the 12,570
+  # personal allowance, so none arises. Applicable amount: lone parent 74.70 (SSI
   # 2021/51 reg 7(a)(i)) + child premium 85.75 (reg 7(b)) = 160.45 a week,
   # 8,343.40 a year. Excess 496.60; award 1,800 - 99.32 = 1,700.68. Tax
   # credits are pinned to nil to isolate the two incomes.
