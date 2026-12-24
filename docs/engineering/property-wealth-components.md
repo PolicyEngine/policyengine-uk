@@ -30,6 +30,15 @@ aggregate, benefit-capital list or purchase calculation:
 count let property twice. Its value should not exceed
 `other_residential_property_value`; the model does not check this.
 
+`additional_home_value` and `additional_home_country` describe one second home
+or let home for the High Value Council Tax Surcharge, which charges each home on
+its own band and only in England. `other_residential_property_value` cannot
+supply this: it can add several properties together, and it does not say where
+they are. No other result reads the two inputs. The household's share of the
+home also belongs in `other_residential_property_value`; the model does not
+check this. The value is the whole home's, so it can exceed that total where the
+home is jointly owned.
+
 The [WAS round-8 derived-variable specification](https://doc.ukdataservice.ac.uk/doc/7215/mrdoc/excel/7215_property_dv_spec_r8.xlsx),
 worksheet `DV_Spec_Property_R8`, defines `DVPropertyR8` as the sum of all
 seven source terms. This is gross property value. The separate `HpropWR8`
@@ -95,9 +104,10 @@ using the YAML map. Stored annual inputs take precedence over formula and
 fallback calculations.
 
 Current `main_residence_value` and `other_residential_property_value` use the
-model's annual OBR house-price index in both routes, and so does
-`buy_to_let_property_value`. Dataset projection moves all three from the
-observed year by one cumulative index ratio (`RESIDENTIAL_PROPERTY_INPUTS` in
+model's annual OBR house-price index in both routes, and so do
+`buy_to_let_property_value` and `additional_home_value`. Dataset projection moves
+all four from the observed year by one cumulative index ratio
+(`RESIDENTIAL_PROPERTY_INPUTS` in
 `policyengine_uk/data/economic_assumptions.py`), so the buy-to-let part keeps
 its share of `other_residential_property_value` and stays within it in every
 projected year. Non-residential property
@@ -220,7 +230,7 @@ citations. Paths are relative to `policyengine_uk/variables/`.
 | Domestic property purchases | `household/consumption/main_residential_property_purchased.py`, `additional_residential_property_purchased.py` and `non_residential_property_purchased.py` retain their separate transaction routing |
 | SDLT | `gov/hmrc/sdlt_on_residential_property_transactions.py` and `sdlt_on_non_residential_property_transactions.py` read transactions; `stamp_duty_land_tax.py` aggregates liabilities and `expected_sdlt.py` carries the household liability |
 | Annualised main residence SDLT | `gov/hmrc/annualised_main_residence_sdlt.py` weights the charges on `main_residence_value` by `main_residence_purchase_probability` and `main_residence_first_purchase_share`. Both inputs default to zero. This estimate is independent of the purchase flags and is excluded from tax totals. |
-| High Value Council Tax Surcharge | `gov/hmrc/high_value_council_tax_surcharge_liability.py` reads main residence and ownership tenure directly; `high_value_council_tax_surcharge_deferral_eligible.py` counts savings, investments, land and other property in the deferral's savings test |
+| High Value Council Tax Surcharge | `gov/hmrc/high_value_council_tax_surcharge_liability.py` reads main residence and ownership tenure directly, and adds `high_value_council_tax_surcharge_additional_home.py`, which reads `additional_home_value` and `additional_home_country`; `high_value_council_tax_surcharge_deferral_eligible.py` counts savings, investments, land and other property in the deferral's savings test |
 | Benefit capital | `gov/dwp/universal_credit/uc_assessable_capital.py` and `uc_property_capital.py`; the assessable-capital variables for Housing Benefit, Pension Credit, Income Support, JSA and ESA use the configured programme sources; `gov/local_authorities/council_tax_reduction/council_tax_reduction_assessable_capital.py` uses the Secretary of State's Universal Credit or Pension Credit assessment where the schemes require it, and otherwise values the household's savings, land and property from the council tax reduction capital sources |
 | UC unearned income | `gov/dwp/universal_credit/income/uc_unearned_income.py` reads configured claimant income sources, without a property-income gate |
 

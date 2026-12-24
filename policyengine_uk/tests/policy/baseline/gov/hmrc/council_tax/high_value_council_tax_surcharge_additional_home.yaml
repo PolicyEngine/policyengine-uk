@@ -1,0 +1,224 @@
+# The High Value Council Tax Surcharge on one additional home. Owners are
+# liable for each home in England worth £2m or more in 2026, whoever lives in
+# it. Bands in 2026 prices, and charges in 2028-29: £2.0m to £2.5m, £2,500;
+# £2.5m to £3.5m, £3,500; £3.5m to £5.0m, £5,000; £5.0m and over, £7,500.
+# House prices grow 5.29% from 2026 to 2028 (2.44%, then 2.78%; OBR October
+# 2026), so a 2028 value divides by 1.0529 to give its 2026 value.
+
+# £3.2m is £3.04m in 2026 prices. The main home, £900,000, is below the bands.
+- name: An owner of a modest main home pays on a let home in England
+  period: 2028
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 900_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_additional_home: 3_500
+    high_value_council_tax_surcharge_liability: 3_500
+    high_value_council_tax_surcharge: 3_500
+    household_tax: 3_500
+    gov_tax: 3_500
+
+- name: Only an additional home in England is charged, wherever the household lives
+  period: 2028
+  input:
+    people:
+      a: {age: 50}
+      b: {age: 50}
+      c: {age: 50}
+      d: {age: 50}
+      e: {age: 50}
+      f: {age: 50}
+    benunits:
+      benunit_a: {members: [a]}
+      benunit_b: {members: [b]}
+      benunit_c: {members: [c]}
+      benunit_d: {members: [d]}
+      benunit_e: {members: [e]}
+      benunit_f: {members: [f]}
+    households:
+      wales_owns_in_england:
+        members: [a]
+        region: WALES
+        additional_home_value: 3_200_000
+        additional_home_country: ENGLAND
+      england_owns_in_wales:
+        members: [b]
+        region: LONDON
+        additional_home_value: 3_200_000
+        additional_home_country: WALES
+      england_owns_in_scotland:
+        members: [c]
+        region: LONDON
+        additional_home_value: 3_200_000
+        additional_home_country: SCOTLAND
+      england_owns_in_northern_ireland:
+        members: [d]
+        region: LONDON
+        additional_home_value: 3_200_000
+        additional_home_country: NORTHERN_IRELAND
+      no_country_given:
+        members: [e]
+        region: LONDON
+        additional_home_value: 3_200_000
+      no_value_given:
+        members: [f]
+        region: LONDON
+        additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: [3_500, 0, 0, 0, 0, 0]
+
+# The rented home would be charged £2,500 if the household owned it.
+- name: A tenant pays on the home it owns and not on the home it rents
+  period: 2028
+  input:
+    region: LONDON
+    tenure_type: RENT_PRIVATELY
+    main_residence_value: 2_300_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: 3_500
+
+# £2.3m is £2.18m in 2026 prices: £2,500. £3.2m is £3.04m: £3,500. One charge
+# on the two together (£5.22m) would be £7,500.
+- name: Each home is charged on its own band, and the totals count the sum once
+  period: 2028
+  input:
+    region: LONDON
+    tenure_type: OWNED_WITH_MORTGAGE
+    main_residence_value: 2_300_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_additional_home: 3_500
+    high_value_council_tax_surcharge_liability: 6_000
+    high_value_council_tax_surcharge: 6_000
+    household_tax: 6_000
+    gov_tax: 6_000
+
+# £1.5m is £1.42m in 2026 prices. The two together are £2.85m.
+- name: Two homes below the first band are not added together
+  period: 2028
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 1_500_000
+    additional_home_value: 1_500_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: 0
+
+# £2.05m is £1.95m in 2026 prices.
+- name: An additional home is banded on its 2026 value
+  period: 2028
+  input:
+    region: LONDON
+    additional_home_value: 2_050_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: 0
+
+- name: An additional home is not charged before 2028
+  period: 2027
+  input:
+    region: LONDON
+    additional_home_value: 8_000_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge_additional_home: 0
+    high_value_council_tax_surcharge: 0
+
+# £3,500 x (1 + 2028 CPI growth of 2.10%, OBR October 2026) = £3,573.50.
+- name: The charge on an additional home is uprated from 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    additional_home_value: 3_300_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: 3_573.5
+
+- name: Other residential property alone is not charged
+  period: 2028
+  input:
+    region: LONDON
+    other_residential_property_value: 3_200_000
+  output:
+    high_value_council_tax_surcharge: 0
+
+# Both homes are worth £2m, or £1.90m in 2026 prices: 2 x £2,500.
+- name: A reform that lowers the first threshold reaches both homes
+  period: 2028
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.amount[1].threshold: 1_500_000
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_000_000
+    additional_home_value: 2_000_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge: 5_000
+
+- name: Abolishing council tax takes the charge on both homes out of the tax totals
+  period: 2028
+  input:
+    gov.contrib.abolish_council_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+    main_residential_property_purchased: 0
+    council_tax: 1_500
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge: 6_000
+    household_tax: 0
+    gov_tax: 0
+
+# The consultation (chapter 3) limits deferral to the owner's primary
+# residence. No income and no savings pass both tests here.
+- name: The charge on an additional home cannot be deferred
+  period: 2028
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 900_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+    high_value_council_tax_surcharge: 3_500
+
+# £6,000 owed, less the £2,500 on the main home.
+- name: A household that owes on both homes defers only the main home's charge
+  period: 2028
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    additional_home_value: 3_200_000
+    additional_home_country: ENGLAND
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_liability: 6_000
+    high_value_council_tax_surcharge_deferred: 2_500
+    high_value_council_tax_surcharge: 3_500
+    household_tax: 3_500
+    gov_tax: 3_500

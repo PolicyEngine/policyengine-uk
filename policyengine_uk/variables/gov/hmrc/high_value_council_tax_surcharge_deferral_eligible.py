@@ -31,6 +31,19 @@ def surcharge_abolished(household, period, parameters):
         return False
 
 
+def main_home_liability(household, period):
+    """The surcharge owed on the main home, the only part that can be deferred.
+
+    The consultation limits deferral to an owner's primary residence and rules
+    it out for second homes, and the government's response keeps its criteria.
+    """
+    return max_(
+        household("high_value_council_tax_surcharge_liability", period)
+        - household("high_value_council_tax_surcharge_additional_home", period),
+        0,
+    )
+
+
 class high_value_council_tax_surcharge_deferral_eligible(Variable):
     value_type = bool
     entity = Household
@@ -39,7 +52,8 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         "Whether a household that owes the surcharge on its main home can "
         "defer it: its income is at or below the income limit, or its capital "
         "is at or below the capital limit, or a member meets the disability "
-        "criteria. The criteria are those the government confirmed on 28 "
+        "criteria. The surcharge on an additional home cannot be deferred. "
+        "The criteria are those the government confirmed on 28 "
         "October 2026; regulations are to follow in 2027. The disability "
         "criteria are Council Tax's own: a certified severe mental impairment "
         "with a qualifying benefit, or a home with a room or space a disabled "
@@ -100,7 +114,5 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
             household.members("is_severely_disabled_for_benefits", period)
         )
 
-        owes_surcharge = (
-            household("high_value_council_tax_surcharge_liability", period) > 0
-        )
+        owes_surcharge = main_home_liability(household, period) > 0
         return owes_surcharge & (meets_means_test | meets_disability_criteria)

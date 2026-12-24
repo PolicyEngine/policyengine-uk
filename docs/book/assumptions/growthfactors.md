@@ -170,7 +170,7 @@ We use the OBR's house price growth (October 2026 EFO, economy Table 1.16).
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.3% | 0.4% | 0.7% | 2.6% | 2.1% | 2.4% | 2.8% | 2.8% | 2.8% | 2.8% |
 
-We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
+We apply this to: `additional_home_value`, `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
 
 ## Mortgage interest
 

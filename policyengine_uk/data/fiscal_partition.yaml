@@ -810,6 +810,7 @@ exclusions:
   # High Value Council Tax Surcharge
   - {variable: high_value_council_tax_surcharge_liability, kind: component, head: high_value_council_tax_surcharge, note: "The amount owed for the year, deferred or not; equal to the head unless gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax is true."}
   - {variable: high_value_council_tax_surcharge_deferred, kind: measure_within, head: high_value_council_tax_surcharge, note: "The part of the amount owed that is deferred. The head includes it and does not read it at current law; the head subtracts it only when deduct_from_tax is true."}
+  - {variable: high_value_council_tax_surcharge_additional_home, kind: component, head: high_value_council_tax_surcharge, note: "The part of the amount owed that is on an additional home. The liability includes it, and it cannot be deferred."}
   # Council tax net of a benefit
   - {variable: council_tax_less_benefit, kind: composite, spans: [council_tax], note: "Council tax net of Council Tax Reduction (the OBR's basis). The totals count gross council tax and credit the reduction as spending, so adding this would count council tax twice."}
 
