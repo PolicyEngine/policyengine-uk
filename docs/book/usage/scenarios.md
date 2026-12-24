@@ -24,7 +24,7 @@ income_tax = sim.calculate("income_tax", 2025).mean()
 print(f"Income tax under 15% basic rate: £{income_tax:.2f}")
 ```
 
-Under this scenario, this person would pay £2,486 instead of the current £4,486 - a reduction of £2,000 per year due to the lower tax rate.
+Under this scenario, this person would pay about £4,115 instead of the current £5,486 - a reduction of about £1,372 per year due to the lower tax rate.
 
 ```{note}
 Scenarios apply policy changes without modifying your original simulation, allowing easy comparison between different policy options.
@@ -39,17 +39,17 @@ PolicyEngine UK organises policy parameters in a hierarchical structure. Each pa
 "gov.hmrc.income_tax.rates.uk[0].rate"  # Basic rate (20%)
 
 "gov.hmrc.income_tax.rates.uk[1].rate"  # Higher rate (40%)
-"gov.hmrc.income_tax.personal_allowance"  # Personal allowance
+"gov.hmrc.income_tax.allowances.personal_allowance.amount"  # Personal allowance
 "gov.hmrc.income_tax.rates.uk[0].threshold"  # Basic rate threshold
 
 # Universal Credit parameters
-"gov.dwp.universal_credit.standard_allowance.single.OVER_25"  # Single person allowance
-"gov.dwp.universal_credit.elements.housing.max_monthly_cap"  # Housing cost cap
-"gov.dwp.universal_credit.means_test.income_disregard"  # Work allowance
+"gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD"  # Single person allowance
+"gov.dwp.universal_credit.elements.childcare.coverage_rate"  # Share of childcare costs covered
+"gov.dwp.universal_credit.means_test.work_allowance.with_housing"  # Work allowance
 
 # Child benefits
-"gov.hmrc.child_benefit.rates.first_child"  # First child rate
-"gov.hmrc.child_benefit.rates.additional_child"  # Additional children rate
+"gov.hmrc.child_benefit.amount.eldest"  # First child rate
+"gov.hmrc.child_benefit.amount.additional"  # Additional children rate
 ```
 
 ```{tip}
@@ -65,13 +65,13 @@ Real policy proposals often involve multiple changes. Here's how to create a com
 welfare_reform = Scenario(
     parameter_changes={
         # Increase UC standard allowances
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 500,
-        "gov.dwp.universal_credit.standard_allowance.single.UNDER_25": 400,
-        "gov.dwp.universal_credit.standard_allowance.couple": 700,
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 500,
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_YOUNG": 400,
+        "gov.dwp.universal_credit.standard_allowance.amount.COUPLE_OLD": 700,
         # Reduce UC taper rate (less benefit withdrawn per pound earned)
-        "gov.dwp.universal_credit.means_test.reduction_rate": 0.55,
+        "gov.dwp.universal_credit.means_test.reduction_rate": 0.50,
         # Increase income tax personal allowance
-        "gov.hmrc.income_tax.personal_allowance": 15_000,
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": 15_000,
         # Set the basic income tax rate to 22%
         "gov.hmrc.income_tax.rates.uk[0].rate": 0.22,
     }
@@ -87,7 +87,7 @@ family_situation = {
     "households": {
         "home": {
             "members": ["parent", "child"],
-            "housing_costs": {2025: 7200},  # Annual housing costs
+            "rent": {2025: 7200},  # Annual rent
         }
     },
 }
@@ -99,7 +99,7 @@ uc_amount = reformed_sim.calculate("universal_credit", 2025).mean()
 income_tax = reformed_sim.calculate("income_tax", 2025).mean()
 net_income = reformed_sim.calculate("household_net_income", 2025).mean()
 
-print(f"Universal Credit: £{uc_amount:.2f} per month")
+print(f"Universal Credit: £{uc_amount:.2f} per year")
 print(f"Income tax: £{income_tax:.2f} per year")
 print(f"Monthly net income: £{net_income / 12:.2f}")
 ```
@@ -114,21 +114,21 @@ You can combine different scenarios using the `+` operator, which is useful for 
 # Create separate scenarios for different policy areas
 tax_scenario = Scenario(
     parameter_changes={
-        "gov.hmrc.income_tax.personal_allowance": 15_000,
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": 15_000,
         "gov.hmrc.income_tax.rates.uk[0].rate": 0.18,
     }
 )
 
 benefits_scenario = Scenario(
     parameter_changes={
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 450,
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 450,
         "gov.dwp.universal_credit.means_test.reduction_rate": 0.50,
     }
 )
 
 childcare_scenario = Scenario(
     parameter_changes={
-        "gov.dwp.universal_credit.elements.childcare.max_proportion": 0.90
+        "gov.dwp.universal_credit.elements.childcare.coverage_rate": 0.90
     }
 )
 
@@ -203,7 +203,8 @@ supplied.
 Direct edits of the parameter tree require a separate array-cache boundary.
 After calling a parameter's `update` method on a built simulation, call
 `simulation.drop_computed_arrays()` before reading its results. This public
-method requires PolicyEngine Core 3.33.0 or later, the model's minimum version.
+method requires PolicyEngine Core 3.33.0 or later; the model's own minimum version
+is later than that.
 In a wrapper
 that runs a policy callback, late dynamic parameter updates and a dynamic
 callback, clear computed arrays after each operation in that order. This
@@ -217,7 +218,7 @@ that read or set household inputs belong after data load.
 
 ### Creating a two-child limit repeal scenario
 
-The two-child limit restricts Universal Credit child elements to the first two children. Here's how to build a scenario that removes this restriction:
+The two-child limit restricted Universal Credit child elements to the first two children until April 2026. Here's how to build a scenario that removes this restriction from 2025:
 
 ```{note}
 The two-child limit is controlled by this parameter - setting it to infinity effectively removes the limit.
@@ -232,7 +233,7 @@ from policyengine_uk import Scenario
 repeal_two_child_limit = Scenario(
     parameter_changes={
         "gov.dwp.universal_credit.elements.child.limit.child_count": {
-            "year:2026:10": np.inf  # From October 2026 onwards, no limit
+            "year:2025:10": np.inf  # No limit for ten years from January 2025
         }
     }
 )
@@ -240,16 +241,16 @@ repeal_two_child_limit = Scenario(
 # Test this on a family with three children
 large_family = {
     "people": {
-        "parent": {"age": {2026: 35}, "employment_income": {2026: 18_000}},
-        "child1": {"age": {2026: 12}},
-        "child2": {"age": {2026: 8}},
-        "child3": {"age": {2026: 4}},  # Third child - currently gets no UC support
+        "parent": {"age": {2025: 35}, "employment_income": {2025: 18_000}},
+        "child1": {"age": {2025: 12}},
+        "child2": {"age": {2025: 8}},
+        "child3": {"age": {2025: 4}},  # Third child - gets no UC child element in 2025
     },
     "benunits": {"family": {"members": ["parent", "child1", "child2", "child3"]}},
     "households": {
         "home": {
             "members": ["parent", "child1", "child2", "child3"],
-            "housing_costs": {2026: 10200},  # Annual housing costs
+            "rent": {2025: 10200},  # Annual rent
         }
     },
 }
@@ -258,17 +259,17 @@ large_family = {
 baseline_sim = Simulation(situation=large_family)
 reformed_sim = Simulation(situation=large_family, scenario=repeal_two_child_limit)
 
-baseline_uc = baseline_sim.calculate("universal_credit", 2026).mean()
-reformed_uc = reformed_sim.calculate("universal_credit", 2026).mean()
+baseline_uc = baseline_sim.calculate("universal_credit", 2025).mean()
+reformed_uc = reformed_sim.calculate("universal_credit", 2025).mean()
 
 increase = reformed_uc - baseline_uc
-print(f"UC increase from third child: £{increase:.2f} per month")
+print(f"UC increase from third child: £{increase:.2f} per year")
 ```
 
 ### Building a benefit cap reindexing scenario
 
 ```{warning}
-The benefit cap hasn't risen with inflation since 2016.
+The benefit cap has risen only once since 2016, in April 2023.
 ```
 
 Here's how to create a scenario that automatically indexes it to CPI:
@@ -319,7 +320,7 @@ benefit_cap_family = {
     "households": {
         "home": {
             "members": ["parent1", "parent2", "child1", "child2"],
-            "housing_costs": {2026: 14400},  # High annual housing costs
+            "rent": {2026: 14400},  # High annual rent
         }
     },
 }
@@ -417,9 +418,9 @@ situation = {
 
 sim = Simulation(situation=situation, scenario=phased_scenario)
 
-# Show how the tax burden decreases year by year
+# Show the allowance and the tax in each year (earnings grow too)
 for year in [2025, 2026, 2027, 2028]:
-    allowance = sim.calculate("income_tax_personal_allowance", year).mean()
+    allowance = sim.calculate("personal_allowance", year).mean()
     tax = sim.calculate("income_tax", year).mean()
     print(f"{year}: Personal allowance £{allowance:.0f}, annual tax £{tax:.2f}")
 ```
@@ -469,7 +470,7 @@ Each way of passing a reform reads period keys as it always has:
 | `"2027-04-06"` | that one day of the annualised value | that one day | from that day onwards |
 | a value with no period | from 1 January 2023 onwards | 2000 to 2099 | 2000 to 2099 |
 
-A single-date key in a `reform=` dict overrides the annualised value on that day only. Formulas read annual values on 1 January, so `"2027-01-01"` sets fiscal year 2027 and `"2027-04-06"` changes nothing. On a calendar-year series (below), a 1 January key names that calendar year instead. The model logs a warning when a key can change nothing. Use `"start.stop"` keys for dated measures.
+A single-date key in a `reform=` dict overrides the annualised value on that day only. Formulas read annual values on 1 January, so `"2027-01-01"` sets fiscal year 2027 and `"2027-04-06"` changes nothing. On a calendar-year series (below), a 1 January key names that calendar year instead. The model gives a `ReformPeriodWarning` when a key can change nothing. Use `"start.stop"` keys for dated measures.
 
 Some parameters hold one value per calendar year, dated 1 January, and are read there: the growth rates under `gov.economic_assumptions.yoy_growth`, the indices built from them under `gov.economic_assumptions.indices`, and the `household` parameters, which are not annualised. On these a bare year, or its 1 January, names the calendar year. So `{"gov.economic_assumptions.yoy_growth.obr.average_earnings": {"2027": 0.05}}` sets earnings growth in 2027: the 2027 earnings index, the May to July 2027 earnings input and the April 2028 triple lock all follow it.
 
@@ -477,7 +478,7 @@ Processing also builds some parameters from others: the triple lock rate (`gov.e
 
 A dataset's later years are projected from its first by the economic assumptions as the simulation is built. Dated changes that change what that projection reads (a growth rate, say, through `parameter_changes`, `"start.stop"` or bare-year keys, or a 1 January key on a calendar-year series) are written before the data is built, so incomes, rents and council tax follow them, as with `applied_before_data_load=True`. Other dated changes come just after the data is built, before the steps that read parameters while the simulation is built: the Universal Credit rebalancing awards and the structural reforms that parameters switch on. Other single-day keys and a scenario's own simulation modifier run after those steps, as they always have, and leave the data as built. Datasets loaded from `hf://` or `gs://` are cached once projected, under current law only: a simulation whose projection inputs differ builds its own, so a scenario never reaches its baseline or a later simulation. A sum with a part applied before data load applies all its parameter changes before the data is built (see "Combining scenarios" above).
 
-All of this applies when the scenario or reform is passed to `Simulation(...)`. `Scenario.apply(simulation)` on a simulation that is already built edits its annualised values instead, as it always has: a `"2027-04-06.2028-04-05"` key there overrides those dates of the fiscal-year values, so it does not set fiscal year 2027, and the model logs a warning saying so. Pass the scenario when constructing the simulation for dated measures.
+All of this applies when the scenario or reform is passed to `Simulation(...)`. `Scenario.apply(simulation)` on a simulation that is already built edits its annualised values instead, as it always has. It does not read period keys in `parameter_changes`, which raise an error there. For a scenario from `Scenario.from_reform`, a `"2027-04-06.2028-04-05"` key overrides those dates of the fiscal-year values, so it does not set fiscal year 2027, and the model logs a warning saying so. Pass the scenario when constructing the simulation for dated measures.
 The modifier returned by `Scenario.from_reform` behaves the same way on a built simulation for changes that are no longer effective, and raises if an external override key contains no 1 January annual value.
 
 During construction, the already-written statutory changes of an original dated reform keep the constructor's reading while their parameter paths remain untouched by foreign writes or direct parameter edits. This includes a value-equal reform called by a wrapper or a deep-copied scenario. The original modifiers still apply their single-day leftovers in order. If a user modifier edits those statutory paths and then requests the same reform, that request instead overrides the built, annualised values. An external composite replays its complete requested sequence; its children cannot skip a write merely because they equal an original constructor reform. Edits before data load remain foreign when a later modifier runs after data load. This boundary concerns parameter writes, not the different award values that Universal Credit rebalancing intentionally stores.
@@ -542,7 +543,7 @@ pip_recipient = {
     "people": {
         "person": {
             "age": {2025: 45},
-            "pip": {2025: 150},  # Weekly PIP payment
+            "pip_dl_category": {2025: "STANDARD"},  # Standard daily living rate
             "employment_income": {2025: 8_000},
         }
     },
@@ -559,7 +560,7 @@ for year in [2025, 2027, 2029]:
     baseline_pip = baseline_sim.calculate("pip", year).mean()
     reformed_pip = reformed_sim.calculate("pip", year).mean()
     print(
-        f"{year}: Baseline £{baseline_pip:.0f}/week, with phase-out £{reformed_pip:.0f}/week"
+        f"{year}: Baseline £{baseline_pip:.0f}/year, with phase-out £{reformed_pip:.0f}/year"
     )
 ```
 
@@ -583,7 +584,8 @@ def modify_uc_for_new_claimants(sim: Microsimulation):
     np.random.seed(42)
     uc_seed = np.random.random(len(sim.calculate("benunit_id")))
 
-    # Proportion of claimants who are "new" each year (based on real data)
+    # Proportion of claimants who are "new" each year
+    # (the values of the parameter rebalancing.new_claimant_share)
     new_claimant_rates = {
         2025: 0.00,  # No change in 2025
         2026: 0.11,  # 11% are new claimants
@@ -612,15 +614,15 @@ def modify_uc_for_new_claimants(sim: Microsimulation):
 
         sim.set_input("uc_LCWRA_element", year, current_health_element)
 
-        # General standard allowance uplifts are already handled in the
-        # uc_standard_allowance formula. Scenario modifiers only need to add
+        # The model already applies general standard allowance uplifts through
+        # the allowance's uprating. Scenario modifiers only need to add
         # claimant-specific overrides such as protected health elements.
 
 
 # Create the UC rebalancing scenario
 uc_rebalancing = Scenario(simulation_modifier=modify_uc_for_new_claimants)
 
-# This scenario needs the rebalancing parameters to be active
+# The rebalancing parameters are active by default; this sets them explicitly
 uc_rebalancing_active = (
     Scenario(parameter_changes={"gov.dwp.universal_credit.rebalancing.active": True})
     + uc_rebalancing
@@ -632,11 +634,12 @@ uc_claimant = {
         "person": {
             "age": {2026: 35},
             "employment_income": {2026: 8_000},
-            "uc_LCWRA_element": {2026: 390},  # Monthly health element
+            # Limited capability for work-related activity: gets the health element
+            "uc_limited_capability_for_WRA": {2026: True, 2028: True},
         }
     },
     "benunits": {"benunit": {"members": ["person"]}},
-    "households": {"home": {"members": ["person"], "housing_costs": {2026: 7200}}},
+    "households": {"home": {"members": ["person"], "rent": {2026: 7200}}},
 }
 
 baseline_sim = Simulation(situation=uc_claimant)
@@ -647,7 +650,7 @@ for year in [2026, 2028]:
     baseline_uc = baseline_sim.calculate("universal_credit", year).mean()
     reformed_uc = reformed_sim.calculate("universal_credit", year).mean()
     print(
-        f"{year}: Baseline UC £{baseline_uc:.0f}/month, reformed £{reformed_uc:.0f}/month"
+        f"{year}: Baseline UC £{baseline_uc:.0f}/year, reformed £{reformed_uc:.0f}/year"
     )
 ```
 
@@ -662,8 +665,8 @@ from policyengine_uk import Microsimulation
 major_scenario = Scenario(
     parameter_changes={
         "gov.hmrc.income_tax.rates.uk[0].rate": 0.15,  # Cut basic rate from 20% to 15%
-        "gov.hmrc.income_tax.personal_allowance": 16_000,  # Set the personal allowance to £16,000
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 600,  # Increase UC by £100/month
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": 16_000,  # Set the personal allowance to £16,000
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 600,  # Raise the UC allowance to £600/month
         "gov.dwp.universal_credit.means_test.reduction_rate": 0.45,  # Reduce taper from 55% to 45%
     }
 )
@@ -714,14 +717,14 @@ base_scenario = Scenario(parameter_changes={})
 with_tax_changes = base_scenario + Scenario(
     parameter_changes={
         "gov.hmrc.income_tax.rates.uk[0].rate": 0.18,
-        "gov.hmrc.income_tax.personal_allowance": 14_000,
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": 14_000,
     }
 )
 
 # Add UC changes
 with_uc_changes = with_tax_changes + Scenario(
     parameter_changes={
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 500,
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 500,
         "gov.dwp.universal_credit.means_test.reduction_rate": 0.50,
     }
 )
@@ -729,8 +732,8 @@ with_uc_changes = with_tax_changes + Scenario(
 # Add child benefit changes
 full_scenario = with_uc_changes + Scenario(
     parameter_changes={
-        "gov.hmrc.child_benefit.rates.first_child": 25,
-        "gov.hmrc.child_benefit.rates.additional_child": 18,
+        "gov.hmrc.child_benefit.amount.eldest": 25,
+        "gov.hmrc.child_benefit.amount.additional": 18,
     }
 )
 
@@ -742,8 +745,8 @@ test_situation = {
     },
     "benunits": {"family": {"members": ["parent", "child"]}},
     "households": {
-        "home": {"members": ["parent", "child"], "housing_costs": {2025: 8400}}
-    },  # Annual housing costs
+        "home": {"members": ["parent", "child"], "rent": {2025: 8400}}
+    },  # Annual rent
 }
 
 # Test each incremental addition to see cumulative effects

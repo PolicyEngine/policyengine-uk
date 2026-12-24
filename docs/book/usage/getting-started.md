@@ -9,13 +9,13 @@ If possible, use Google Colab - it's free and ensures everyone uses the same com
 The full microsimulation model needs just this snippet:
 
 ```python
-!export HUGGING_FACE_TOKEN=<your_token>
+%env HUGGING_FACE_TOKEN=<your_token>
 !pip install policyengine-uk
 ```
 
 ## Installing PolicyEngine UK
 
-Install the package like any other Python library (requires Python ≥3.7):
+Install the package like any other Python library (requires Python ≥3.11):
 
 ```bash
 pip install policyengine-uk
@@ -121,7 +121,7 @@ total_uc = sim.calculate("universal_credit", 2025).sum() / 1e9
 print(f"Total Universal Credit spending: £{total_uc:.1f}bn")
 ```
 
-This shows approximately £79.4bn in Universal Credit spending.
+An earlier run gave about £79.4bn of Universal Credit spending. Your figure depends on the model version and the dataset.
 
 ### Estimating revenue from reforms
 
@@ -143,10 +143,10 @@ print(f"Additional revenue: £{revenue:.1f}bn per year")
 ```
 
 ```{note}
-Revenue is calculated as the negative of household net income changes - when households have less net income, government revenue increases.
+Revenue is calculated as the negative of household net income changes - when households have less net income, government revenue increases. This is approximate for income tax reforms, because realised capital gains respond to them by default. Use `gov_balance` for those: see [Simulations](simulations.md).
 ```
 
-The reform would raise approximately £35.5bn annually.
+An earlier run gave about £35.5bn a year. Your figure depends on the model version and the dataset.
 
 ## Working with complex households
 
@@ -178,7 +178,7 @@ family_situation = {
     "households": {
         "home": {
             "members": ["parent_1", "parent_2", "child_1", "child_2"],
-            "housing_costs": {2025: 9600},  # Annual rent
+            "rent": {2025: 9600},  # Annual rent
         }
     },
 }

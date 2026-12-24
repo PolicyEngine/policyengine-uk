@@ -38,8 +38,9 @@ reform_scenario = Scenario(
 )
 
 # Create microsimulations
-baseline = Microsimulation(scenario=baseline_scenario)
-reformed = Microsimulation(scenario=reform_scenario)
+DATASET = "hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+baseline = Microsimulation(dataset=DATASET, scenario=baseline_scenario)
+reformed = Microsimulation(dataset=DATASET, scenario=reform_scenario)
 
 # Set up baseline link and apply dynamics
 reformed.baseline.apply_parameter_changes(baseline_scenario.parameter_changes)
@@ -66,7 +67,7 @@ The `apply_dynamics` method returns a `LabourSupplyResponseData` object containi
 ```python
 # Access progression responses (intensive margin)
 progression = dynamics.progression
-print(f"Workers affected: {len(progression):,}")
+print(f"People not excluded: {len(progression):,}")
 print(f"Average hours change: {progression['total_response_ftes'].mean():.3f} FTEs")
 
 # Access participation responses (extensive margin)
@@ -108,6 +109,8 @@ remains open in [issue #1836](https://github.com/PolicyEngine/policyengine-uk/is
 Combine dynamics with standard microsimulation analysis to understand how behavioural responses vary across the population:
 
 ```python
+import pandas as pd
+
 # Get individual responses
 progression = dynamics.progression
 
@@ -119,6 +122,7 @@ progression["age_group"] = pd.cut(
     reformed.calculate("age", 2025),
     bins=[0, 30, 50, 65, 100],
     labels=["Under 30", "30-49", "50-64", "65+"],
+    right=False,
 )
 
 # Analyse by income decile
@@ -175,8 +179,8 @@ reform_scenario = Scenario(
     }
 )
 
-baseline = Microsimulation(scenario=baseline_scenario)
-reformed = Microsimulation(scenario=reform_scenario)
+baseline = Microsimulation(dataset=DATASET, scenario=baseline_scenario)
+reformed = Microsimulation(dataset=DATASET, scenario=reform_scenario)
 reformed.baseline.apply_parameter_changes(baseline_scenario.parameter_changes)
 
 dynamics = reformed.apply_dynamics(2025)
@@ -261,7 +265,7 @@ The dynamics calculation proceeds through several steps:
 3. **Response calculation** - Determines employment income adjustments based on elasticities
 4. **FTE conversion** - Translates income changes to full-time equivalent employment
 
-The model follows OBR methodology when the `gov.dynamic.obr_labour_supply_assumptions` parameter is true (default for 2024 onwards).
+The model follows OBR methodology when the `gov.dynamic.obr_labour_supply_assumptions` parameter is true (the default for every year). When it is false, `apply_dynamics` returns `None`.
 
 ## Limitations and considerations
 
