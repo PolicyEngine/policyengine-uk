@@ -21,7 +21,7 @@ import pandas as pd
 import pytest
 import yaml
 from policyengine_core.model_api import Reform, Variable
-from policyengine_core.periods import YEAR
+from policyengine_core.periods import MONTH, YEAR
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
@@ -306,6 +306,32 @@ def test_a_reform_that_gives_a_stopped_input_a_formula_decides_its_value():
     )
     charges = values(simulation, CHARGE)
     assert [charges[year][0] for year in YEARS] == [5_000, 2_000, 2_000, 2_000]
+
+
+def test_an_input_never_entered_is_not_exported():
+    simulation = Simulation(situation=situation())
+    assert values(simulation, CHARGE)[2026] == [0, 0]
+    frame = simulation.to_input_dataframe(include_computed_variables=True)
+    assert CHARGE + "__2026" in frame
+    assert [c for c in frame if c.split("__")[0] in STOPS] == []
+
+
+def test_a_reform_that_makes_a_stopped_input_monthly_keeps_its_months():
+    class lifetime_isa_withdrawals(Variable):
+        value_type = float
+        entity = Person
+        label = "Gross Lifetime ISA withdrawals"
+        definition_period = MONTH
+
+    class withdraw_monthly(Reform):
+        def apply(self):
+            self.update_variable(lifetime_isa_withdrawals)
+
+    simulation = Simulation(situation=situation(), reform=withdraw_monthly)
+    simulation.set_input(WITHDRAWN, "2026-01", [100, 0])
+    simulation.set_input(WITHDRAWN, "2026-10", [500, 0])
+    months = ("2026-01", "2026-05", "2026-11")
+    assert [simulation.calculate(WITHDRAWN, m)[0] for m in months] == [100, 100, 500]
 
 
 def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
