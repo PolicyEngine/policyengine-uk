@@ -56,6 +56,7 @@ from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_i
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
+    HOUSEHOLD_YEAR_SPECIFIC_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
     YEAR_SPECIFIC_INPUTS,
     extend_single_year_dataset,
@@ -408,7 +409,7 @@ PROPERTY_PURCHASE_INPUTS = frozenset(
 
 
 def _purchases_from_data(simulation) -> bool:
-    """Whether the purchases ``simulation`` holds came from data: its own, or
+    """Whether the inputs ``simulation`` holds came from data: its own, or
     those of the simulation it took its populations from."""
     adopted = getattr(simulation, "_adopted_purchases_from_data", None)
     return built_from_data(simulation) if adopted is None else adopted
@@ -1185,9 +1186,16 @@ class Simulation(CoreSimulation):
 
     def _is_one_year_input(self, variable, period) -> bool:
         # A year-specific input that no formula decides in this period: neither
-        # its own nor one a reform gives it.
+        # its own nor one a reform gives it. Inputs that data supply too are
+        # year-specific only in a household situation.
         return (
-            variable.name in YEAR_SPECIFIC_INPUTS
+            (
+                variable.name in YEAR_SPECIFIC_INPUTS
+                or (
+                    variable.name in HOUSEHOLD_YEAR_SPECIFIC_INPUTS
+                    and not _purchases_from_data(self)
+                )
+            )
             and variable.definition_period == "year"
             and variable.get_formula(period) is None
             and not variable.adds

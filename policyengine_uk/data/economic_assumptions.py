@@ -264,6 +264,18 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "unused_pension_annual_allowance",
     }
 )
+# Amounts paid once for each birth, which survey data report. In a simulation of a
+# household situation they apply only to the year they are entered for. In a
+# dataset this year's recipients stand for each later year's, so there they are
+# projected like other income (#3286).
+HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "maternity_allowance_reported",
+        "ssmg_reported",
+        "statutory_maternity_pay",
+        "statutory_paternity_pay",
+    }
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:

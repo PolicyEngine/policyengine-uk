@@ -25,7 +25,10 @@ from policyengine_core.periods import MONTH, YEAR
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
-from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk.data.economic_assumptions import (
+    HOUSEHOLD_YEAR_SPECIFIC_INPUTS,
+    YEAR_SPECIFIC_INPUTS,
+)
 from policyengine_uk.entities import Person
 from policyengine_uk.system import system
 
@@ -33,6 +36,7 @@ JUDGED = yaml.safe_load(
     (Path(__file__).parent / "input_carry_over.yaml").read_text(encoding="utf-8")
 )
 STOPS = JUDGED["stops"]
+STOPS_IN_A_HOUSEHOLD = JUDGED["stops_in_a_household"]
 WITHDRAWN = "lifetime_isa_withdrawals"
 CHARGE = "lifetime_isa_withdrawal_charge"
 PREGNANT = "best_start_pregnancy_weeks"
@@ -48,7 +52,12 @@ def plain_inputs():
 
 
 def test_every_input_is_judged_once():
-    groups = [STOPS, *JUDGED["carries"].values(), *JUDGED["known_faults"].values()]
+    groups = [
+        STOPS,
+        STOPS_IN_A_HOUSEHOLD,
+        *JUDGED["carries"].values(),
+        *JUDGED["known_faults"].values(),
+    ]
     counts = Counter(name for group in groups for name in group)
     inputs = plain_inputs()
     assert sorted(inputs - set(counts)) == [], (
@@ -61,6 +70,7 @@ def test_every_input_is_judged_once():
 
 def test_the_inputs_listed_as_stopping_are_the_ones_that_stop():
     assert set(STOPS) == YEAR_SPECIFIC_INPUTS & plain_inputs()
+    assert set(STOPS_IN_A_HOUSEHOLD) == HOUSEHOLD_YEAR_SPECIFIC_INPUTS & plain_inputs()
 
 
 def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
@@ -100,7 +110,7 @@ def entry(name):
     return True if system.variables[name].value_type is bool else 7
 
 
-@pytest.mark.parametrize("name", STOPS)
+@pytest.mark.parametrize("name", STOPS + STOPS_IN_A_HOUSEHOLD)
 @pytest.mark.parametrize("years", [YEARS, YEARS[::-1]], ids=["forwards", "backwards"])
 def test_a_stopped_input_applies_to_its_own_year(name, years):
     variable = system.variables[name]

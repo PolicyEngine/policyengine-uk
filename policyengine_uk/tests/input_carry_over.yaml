@@ -9,7 +9,8 @@
 # To stop an input, add it to YEAR_SPECIFIC_INPUTS in
 # policyengine_uk/data/economic_assumptions.py and list it under `stops`. That
 # drops it from the years projected from a dataset too, so don't use it for an
-# input whose holders in the data stand for each later year's holders.
+# input whose holders in the data stand for each later year's holders. Add that
+# one to HOUSEHOLD_YEAR_SPECIFIC_INPUTS and `stops_in_a_household` instead.
 
 # In YEAR_SPECIFIC_INPUTS: it applies only to the year it is entered for.
 stops:
@@ -33,6 +34,14 @@ stops:
   - uc_is_in_pregnancy_or_post_confinement_period
   - uc_is_in_startup_period
   - uc_is_responsible_foster_parent_of_child_under_one
+
+# In HOUSEHOLD_YEAR_SPECIFIC_INPUTS: the same, but only in a household situation.
+# In a dataset this year's recipients stand for each later year's.
+stops_in_a_household:
+  - maternity_allowance_reported
+  - ssmg_reported
+  - statutory_maternity_pay
+  - statutory_paternity_pay
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
@@ -514,12 +523,8 @@ known_faults:
     - jsa_contrib_reported
     - lifetime_isa_months_since_first_payment
     - lump_sum_income
-    - maternity_allowance_reported
     - pension_annual_allowance_taxable_lump_sum_death_benefits
     - property_finance_costs_brought_forward
-    - ssmg_reported
-    - statutory_maternity_pay
-    - statutory_paternity_pay
     - statutory_sick_pay
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
     - uc_is_foster_parent_or_new_friend_or_family_carer
