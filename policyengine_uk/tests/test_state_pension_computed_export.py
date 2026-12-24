@@ -5,19 +5,27 @@ cash oracle uses the existing GBP 169.50 basic weekly rate and 52-week year.
 """
 
 import copy
+import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.data_storage import OnDiskStorage
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations import Simulation as CoreSimulation
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
+    with_identifiers_in_each_year,
+)
 from policyengine_uk.model_api import MONTH, YEAR, Person, Variable
 from policyengine_uk.tests.test_state_pension_components import year_dataset
 from policyengine_uk.tests.test_state_pension_legal_split import pensioner
+from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -26,6 +34,10 @@ BASIC = "basic_state_pension"
 NEW = "new_state_pension"
 ADDON = "additional_state_pension"
 COMPONENTS = (BASIC, NEW, ADDON)
+OVERLAPS = (
+    "overlapping_state_pension",
+    "carer_support_payment_overlapping_state_pension",
+)
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_BASE = "state_pension_addon_weekly_base"
 TOTAL = 8320.0
@@ -96,16 +108,24 @@ def computed_frame(simulation):
     return simulation.to_input_dataframe(include_computed_variables=True)
 
 
-def dictionary_frame(simulation):
-    """The computed input dictionary, as the frame a simulation loads."""
-    columns = simulation.to_input_dict(include_computed_variables=True)
-    return pd.DataFrame(
-        {
+def cells(exported):
+    """An export's amounts by column, named as in the frame."""
+    if isinstance(exported, dict):
+        return {
             f"{name}__{when}": amounts
-            for name, periods in columns.items()
+            for name, periods in exported.items()
             for when, amounts in periods.items()
         }
-    )
+    return {column: exported[column].tolist() for column in exported}
+
+
+def as_frame(dictionary):
+    return pd.DataFrame(cells(dictionary))
+
+
+def dictionary_frame(simulation):
+    """The computed input dictionary, as the frame a simulation loads."""
+    return as_frame(simulation.to_input_dict(include_computed_variables=True))
 
 
 def test_additional_only_export_keeps_the_native_8320_pension():
@@ -181,6 +201,9 @@ def test_a_dictionary_of_one_component_keeps_the_native_8320_pension(first):
     assert_same_pensions(original, reloaded)
 
 
+EXPORTS = [computed_frame, dictionary_frame]
+
+
 class AdditionalFromTheYearBefore(Reform):
     def apply(self):
         class additional_state_pension(Variable):
@@ -194,13 +217,13 @@ class AdditionalFromTheYearBefore(Reform):
         self.update_variable(additional_state_pension)
 
 
-@pytest.mark.parametrize("export", [computed_frame, dictionary_frame])
+@pytest.mark.parametrize("export", EXPORTS)
 @pytest.mark.parametrize("first", [BASIC, NEW])
 def test_completing_one_year_exports_no_part_of_the_year_before(export, first):
     original = native_simulation(reform=AdditionalFromTheYearBefore)
     values(original, first, DATA_YEAR + 1)
-    # Completing 2025 calculates 2024's additional pension, and nothing else of
-    # 2024's. On its own in the export, the reload would pay 8320 + 3913 in 2024.
+    # Working out 2025's additional pension calculates 2024's, and nothing else
+    # of 2024's. On its own in the export, the reload would pay 8320 + 3913.
     exported = export(original)
     for name in COMPONENTS:
         assert f"{name}__{DATA_YEAR + 1}" in exported
@@ -211,11 +234,202 @@ def test_completing_one_year_exports_no_part_of_the_year_before(export, first):
     )
     assert_same_pensions(original, reloaded, (DATA_YEAR, DATA_YEAR + 1))
 
-    # The second export finds that stored part, and completes its year too.
-    again = Microsimulation(
-        dataset=export(original), reform=AdditionalFromTheYearBefore
+    # Both years are calculated now, so a second export holds all their parts.
+    again = export(original)
+    for year in (DATA_YEAR, DATA_YEAR + 1):
+        assert all(f"{name}__{year}" in again for name in COMPONENTS)
+    reloaded = Microsimulation(dataset=again, reform=AdditionalFromTheYearBefore)
+    assert_same_pensions(original, reloaded, (DATA_YEAR, DATA_YEAR + 1))
+
+
+class AdditionalFromTheYearBeforeSinceTheDataYear(Reform):
+    def apply(self):
+        class additional_state_pension(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula_2024(person, period, parameters):
+                return person(ADDON, period.last_year)
+
+        self.update_variable(additional_state_pension)
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize("first", [BASIC, NEW])
+def test_an_export_does_not_move_the_data_year_back(export, first):
+    reform = AdditionalFromTheYearBeforeSinceTheDataYear
+    original = native_simulation(reform=reform)
+    values(original, first)
+    # 2024's additional pension reads 2023. A value for 2023 in the dictionary
+    # would make 2023 the reload's data year. It has no report, so every later
+    # year's pension would be nil.
+    exported = export(original)
+    assert not [column for column in exported if column.endswith("__2023")]
+    reloaded = Microsimulation(dataset=exported, reform=reform)
+    assert min(reloaded.dataset.years) == DATA_YEAR
+    # A redefined component sets the supplied split aside, so the whole GBP 160
+    # is basic pension: 160 / 169.50 of the full rate, which is 176.45 in 2025.
+    # 160 / 169.50 * 176.45 * 52 = 8661.14.
+    for year, amount in ((DATA_YEAR, TOTAL), (DATA_YEAR + 1, 8661.14)):
+        np.testing.assert_allclose(
+            values(reloaded, "state_pension", year), [amount], atol=0.01, rtol=0
+        )
+    assert_same_pensions(original, reloaded, (DATA_YEAR, DATA_YEAR + 1))
+
+
+def stored_periods(simulation):
+    return {
+        name: set(simulation.get_holder(name).get_known_branch_periods())
+        for name in simulation.tax_benefit_system.variables
+    }
+
+
+@pytest.mark.parametrize("split", [True, False])
+@pytest.mark.parametrize("first", COMPONENTS)
+@pytest.mark.parametrize(
+    "reform",
+    [None, AdditionalFromTheYearBefore, AdditionalFromTheYearBeforeSinceTheDataYear],
+)
+def test_an_export_adds_the_pension_and_nothing_else(first, reform, split):
+    original = native_simulation(reform=reform, split=split)
+    for year in (DATA_YEAR, DATA_YEAR + 1):
+        values(original, first, year)
+    # Core's own computed export can store weights for the periods it reads.
+    # From the second time on it stores nothing.
+    CoreSimulation.to_input_dict(original, include_computed_variables=True)
+    core_frame = with_identifiers_in_each_year(
+        CoreSimulation.to_input_dataframe(original, include_computed_variables=True),
+        original.tax_benefit_system,
     )
-    assert_same_pensions(original, again, (DATA_YEAR, DATA_YEAR + 1))
+    core_dictionary = CoreSimulation.to_input_dict(
+        original, include_computed_variables=True
+    )
+    before = stored_periods(original)
+    frame = original.to_input_dataframe(include_computed_variables=True)
+    dictionary = original.to_input_dict(include_computed_variables=True)
+    assert stored_periods(original) == before
+
+    for core, exported in (
+        (cells(core_frame), cells(frame)),
+        (cells(core_dictionary), cells(dictionary)),
+    ):
+        assert {column: exported[column] for column in core} == core
+        years = {
+            column.split("__")[1]
+            for column in core
+            if column.split("__")[0] in COMPONENTS
+        }
+        assert years >= {str(DATA_YEAR), str(DATA_YEAR + 1)}
+        names = (*COMPONENTS, *(OVERLAPS if split else ()))
+        assert set(exported) - set(core) == {
+            f"{name}__{when}" for when in years for name in names
+        } - set(core)
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize("calculated", [(ADDON,), COMPONENTS])
+def test_the_pension_that_overlaps_with_a_carer_benefit_survives(export, calculated):
+    original = native_simulation()
+    for name in calculated:
+        values(original, name)
+    reloaded = Microsimulation(dataset=export(original))
+    # The report of GBP 160 a week is below the full rate, so all of it counts
+    # as basic pension here, not only the GBP 4407 that the split gives.
+    for name in OVERLAPS:
+        for simulation in (original, reloaded):
+            np.testing.assert_allclose(
+                values(simulation, name), [TOTAL], atol=0.01, rtol=0
+            )
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+def test_a_year_without_parameters_still_exports_what_was_supplied(export):
+    original = native_simulation(weighted=False)
+    original.set_input(ADDON, 1990, [100])
+    with pytest.raises(ParameterNotFoundError):
+        values(original, BASIC, 1990)
+    exported = export(original)
+    assert exported[f"{ADDON}__1990"].tolist() == [100]
+    assert f"{BASIC}__1990" not in exported
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize("first", COMPONENTS)
+def test_a_part_the_simulation_does_not_store_is_exported(export, first):
+    # Leave each set of the other parts out of the cache in turn.
+    second, third = (name for name in COMPONENTS if name != first)
+    for unstored in ([second], [third], [second, third]):
+        original = native_simulation()
+        original.opt_out_cache = True
+        original.tax_benefit_system.cache_blacklist = unstored
+        values(original, first)
+        exported = export(original)
+        for name in unstored:
+            assert not original.get_holder(name).get_known_periods()
+        original.opt_out_cache = False
+        original.tax_benefit_system.cache_blacklist = None
+        # Without the basic pension, the reload pays 8320 + 3913 = 12233.
+        for name, amount in zip(COMPONENTS, PARTS):
+            np.testing.assert_allclose(
+                exported[f"{name}__{DATA_YEAR}"], [amount], atol=0.01, rtol=0
+            )
+        reloaded = Microsimulation(dataset=exported)
+        np.testing.assert_allclose(
+            values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+        )
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize("year", [DATA_YEAR - 1, DATA_YEAR, DATA_YEAR + 2])
+def test_a_part_of_any_year_reloads_with_the_data_year_declared(export, year):
+    original = native_simulation()
+    values(original, ADDON, year)
+    exported = export(original)
+    # A dictionary has no place for the data year, so the frame made from it
+    # must say it when the simulation has stored a value for an earlier year.
+    exported.attrs[DATA_YEAR_KEY] = DATA_YEAR
+    assert all(f"{name}__{year}" in exported for name in COMPONENTS)
+    reloaded = Microsimulation(dataset=exported)
+    assert_same_pensions(original, reloaded, range(DATA_YEAR - 1, DATA_YEAR + 4))
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+def test_an_export_does_not_repeat_the_ignored_split_warning(export):
+    original = native_simulation()
+    # A report of GBP 100 a week doesn't match the split of GBP 160.
+    original.set_input("state_pension_reported", DATA_YEAR, [5200])
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        values(original, ADDON)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", StatePensionSplitIgnoredWarning)
+        exported = export(original)
+    assert exported[f"{BASIC}__{DATA_YEAR}"].tolist() == [5200]
+
+
+def test_only_the_default_frame_keeps_the_report_for_a_new_calculation():
+    original = native_simulation()
+    values(original, ADDON)
+    rate = {
+        "gov.dwp.state_pension.basic_state_pension.amount": {
+            "2024-01-01.2100-12-31": 200
+        }
+    }
+    # Half of GBP 200 a week and the GBP 3913 of additional pension.
+    recalculated = Microsimulation(dataset=original.to_input_dataframe(), reform=rate)
+    np.testing.assert_allclose(
+        values(recalculated, "state_pension"), [9113], atol=0.01, rtol=0
+    )
+    supplied = Microsimulation(dataset=computed_frame(original), reform=rate)
+    np.testing.assert_allclose(
+        values(supplied, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+    # Core's default dictionary leaves out variables that have a formula, so the
+    # report is lost, and the pension with it.
+    defaults = original.to_input_dict()
+    assert not {"state_pension_reported", FLAT_SHARE, ADDON_BASE} & set(defaults)
+    without_report = Microsimulation(dataset=as_frame(defaults))
+    np.testing.assert_array_equal(values(without_report, "state_pension"), [0])
 
 
 def test_a_dictionary_adds_no_component_when_none_was_calculated():
@@ -334,9 +548,10 @@ def test_opaque_noncomputable_cache_extents_keep_existing_exportability(
     np.testing.assert_array_equal(holder.get_array(when, original.branch_name), [123])
 
 
+@pytest.mark.parametrize("export", EXPORTS)
 @pytest.mark.parametrize("clear_fast_cache", [False, True])
 def test_a_disk_only_calculated_component_gets_a_coherent_export(
-    clear_fast_cache, tmp_path
+    clear_fast_cache, export, tmp_path
 ):
     original = native_simulation()
     np.testing.assert_allclose(values(original, ADDON), [3913], atol=0.01, rtol=0)
@@ -362,7 +577,7 @@ def test_a_disk_only_calculated_component_gets_a_coherent_export(
     )
     if clear_fast_cache:
         original._fast_cache.pop((ADDON, queried), None)
-    exported = computed_frame(original)
+    exported = export(original)
     reloaded = Microsimulation(dataset=exported)
     assert_same_pensions(original, reloaded)
     np.testing.assert_allclose(
@@ -424,7 +639,8 @@ def test_mixed_people_keep_their_own_split_ids_inputs_and_export_metadata():
     )
 
 
-def test_population_axes_keep_each_replicated_pension_and_identifier():
+@pytest.mark.parametrize("export", EXPORTS)
+def test_population_axes_keep_each_replicated_pension_and_identifier(export):
     original = Simulation(
         situation={
             "people": {
@@ -472,7 +688,7 @@ def test_population_axes_keep_each_replicated_pension_and_identifier():
         original.set_input(name, DATA_YEAR, identifiers)
     original.drop_computed_arrays()
     values(original, ADDON)
-    exported = computed_frame(original)
+    exported = export(original)
     reloaded = Simulation(dataset=exported)
     assert len(exported) == 3
     np.testing.assert_array_equal(
