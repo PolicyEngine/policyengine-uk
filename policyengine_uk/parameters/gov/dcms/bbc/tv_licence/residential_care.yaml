@@ -1,0 +1,12 @@
+description: Annual TV licence fee for each dwelling or room covered by an Accommodation for Residential Care licence, before the free licence for residents aged 75 or over.
+values:
+  2007-04-01: 7.5
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Residential care TV Licence fee
+  reference:
+    - title: The Communications (Television Licensing) Regulations 2004 (SI 2004/692) sch. 4 para. 2
+      href: https://www.legislation.gov.uk/uksi/2004/692/schedule/4
+    - title: The Communications (Television Licensing) (Amendment) Regulations 2007 (SI 2007/718) reg. 11(1)
+      href: https://www.legislation.gov.uk/uksi/2007/718/regulation/11/made
