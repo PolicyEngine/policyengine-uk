@@ -11,6 +11,8 @@ from policyengine_uk.utils.school_travel import (
     any_route,
     attained_age,
     certified_fact,
+    compulsory_school_age_fact,
+    is_listed,
     measured_fact,
 )
 
@@ -52,6 +54,10 @@ class school_travel_eligibility_status(Variable):
         # The software supports the 2026 table only. This supplies the table,
         # not an assessment date inferred from a model or fiscal period.
         p = parameters("2026-01-01").gov.dfe.school_travel
+        # Core's default date and numpy's missing date both mean no date.
+        marker = np.datetime64("0001-01-01", "D")
+        assessment = np.where(np.isnat(assessment), marker, assessment)
+        birth = np.where(np.isnat(birth), marker, birth)
         age = attained_age(assessment, birth)
         walking_limit = where(
             age < p.walking_distance_age_boundary,
@@ -59,7 +65,7 @@ class school_travel_eligibility_status(Variable):
             p.walking_distance_at_or_above_age_boundary,
         )
         common = all_facts(
-            certified_fact(csa, csa.possible_values.YES),
+            compulsory_school_age_fact(csa, age),
             certified_fact(school, school.possible_values.YES),
         )
         no_nearer = certified_fact(nearer, nearer.possible_values.NO)
@@ -81,9 +87,10 @@ class school_travel_eligibility_status(Variable):
                 financial
                 == financial.possible_values.NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC,
                 financial == financial.possible_values.MAX_WTC_ONLY,
+                financial == financial.possible_values.UNKNOWN,
             ],
-            [TRUE, FALSE, UNSUPPORTED],
-            default=UNKNOWN,
+            [TRUE, FALSE, UNSUPPORTED, UNKNOWN],
+            default=INVALID,
         )
         ordinary = all_facts(
             common,
@@ -141,13 +148,13 @@ class school_travel_eligibility_status(Variable):
             secondary,
             religion_or_belief,
         )
-        marker = np.datetime64("0001-01-01", "D")
         assessment_missing = assessment == marker
         birth_missing = birth == marker
         unsupported_context = (
             territory == territory.possible_values.OTHER_TERRITORY
         ) | (
-            (context != context.possible_values.UNKNOWN)
+            is_listed(context)
+            & (context != context.possible_values.UNKNOWN)
             & (context != context.possible_values.REGISTERED_SINGLE_NEW_ASSESSMENT)
         )
         unsupported_date = (year.start.year != 2026) | (
@@ -160,14 +167,16 @@ class school_travel_eligibility_status(Variable):
             | (territory == territory.possible_values.UNKNOWN)
             | (context == context.possible_values.UNKNOWN)
         )
-        invalid_birth = ~assessment_missing & ~birth_missing & (birth > assessment)
+        invalid_essential = (
+            (birth > assessment) | ~is_listed(territory) | ~is_listed(context)
+        )
         status = SchoolTravelEligibilityStatus
         return select(
             [
                 unsupported_context,
                 unsupported_date,
                 missing_essential,
-                invalid_birth,
+                invalid_essential,
                 result == TRUE,
                 result == FALSE,
                 result == INVALID,

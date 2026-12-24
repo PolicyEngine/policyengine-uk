@@ -44,8 +44,16 @@ discretionary duties.
 YES/NO/UNKNOWN inputs distinguish certified negatives from absent facts.
 Distances and the nearer-school count use -1 for missing; zero is known.
 Other negative values, nonfinite values and fractional school counts are
-invalid when relevant. Malformed dates are input errors; null and 0001-01-01
-are missing. A verified birth date after assessment is invalid.
+invalid when relevant, and so is a number that isn't on an input's list of
+values. Malformed dates are input errors; null, NaT and 0001-01-01 are missing.
+A verified birth date after assessment is invalid.
+
+The certificate for compulsory school age must fit the verified birth date.
+[Section 8](https://www.legislation.gov.uk/ukpga/1996/56/section/8) starts it
+at five or on the next 31 August, 31 December or 31 March, and ends it on the
+last Friday in June, at 15 for a child who turns 16 that summer and otherwise at
+16. So YES is invalid below five and from 17, and NO is invalid from six to 14.
+At five, 15 and 16 the answer depends on the date, and the certificate stands.
 
 A proven category can establish eligibility despite missing, invalid or
 unsupported facts needed only by another category. Negative determinations

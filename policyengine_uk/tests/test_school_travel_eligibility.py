@@ -177,7 +177,7 @@ def test_public_setters_recompute_birthdays_counts_and_certified_facts():
     _assert_status(simulation, YES)  # Primary extended route starts at eight.
     csa = simulation.tax_benefit_system.variables[CSA].possible_values
     simulation.set_input(CSA, 2026, np.array([csa.NO]))
-    _assert_status(simulation, NO)
+    _assert_status(simulation, "INVALID_FACTS")  # Every eight-year-old is of age.
     simulation.set_input(CSA, 2026, np.array([csa.YES]))
     _assert_status(simulation, YES)
 
@@ -232,6 +232,112 @@ def test_nonfinite_relevant_facts_are_invalid_or_rejected_at_input(field, value)
         )
         return
     _assert_status(simulation, "INVALID_FACTS")
+
+
+def _within_walking_distance(**changes):
+    """Twelve, 1.5 miles from school, no nearer place and no low income."""
+    facts = _facts()
+    facts.update(
+        {
+            WALK: 1.5,
+            PREFIX + "road_distance": 1.5,
+            PREFIX + "nearer_school_arrangements": "NO",
+            FINANCIAL: "NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC",
+        }
+    )
+    facts.update({PREFIX + name: value for name, value in changes.items()})
+    return facts
+
+
+@pytest.mark.parametrize("field", ["mobility_assessment", "route_safety"])
+@pytest.mark.parametrize(
+    "position, expected", [(0, YES), (1, NO), (2, "MISSING_FACTS"), (3, YES)]
+)
+def test_stored_positions_keep_their_meaning(field, position, expected):
+    # Positions 0 to 2 are unable or unsafe, able or safe, and not reported. An
+    # input saved before the accompaniment value was added holds one of them.
+    simulation = Simulation(situation=_situation(_within_walking_distance()))
+    simulation.set_input(PREFIX + field, 2026, np.array([position]))
+    _assert_status(simulation, expected)
+
+
+@pytest.mark.parametrize("field", [ASSESSMENT, BIRTH])
+def test_a_numpy_missing_date_is_a_missing_fact(field):
+    simulation = Simulation(situation=_situation())
+    _assert_status(simulation, YES)
+    simulation.set_input(field, 2026, np.array(["NaT"], dtype="datetime64[D]"))
+    _assert_status(simulation, "MISSING_FACTS")
+
+
+# For each input, facts under which it alone decides the answer.
+DECISIVE = {
+    "assessment_territory": _facts(),
+    "assessment_context": _facts(),
+    "compulsory_school_age": _facts(),
+    "qualifying_school": _facts(),
+    "financial_basis": _facts(),
+    "mobility_assessment": _within_walking_distance(),
+    "route_safety": _within_walking_distance(),
+    "nearer_school_arrangements": _within_walking_distance(walking_distance=4),
+    "suitable_boarding_arrangements": _within_walking_distance(walking_distance=4),
+    "religion_or_belief_preference": _facts()
+    | {COUNT: 3, PREFIX + "road_distance": 10},
+    "nearer_suitable_belief_school": _facts()
+    | {
+        COUNT: 3,
+        PREFIX + "road_distance": 10,
+        PREFIX + "religion_or_belief_preference": "YES",
+    },
+}
+
+
+@pytest.mark.parametrize("field", list(DECISIVE))
+@pytest.mark.parametrize("position", [99, -1])
+def test_a_number_off_the_list_is_invalid(field, position):
+    simulation = Simulation(situation=_situation(DECISIVE[field]))
+    simulation.set_input(PREFIX + field, 2026, np.array([position]))
+    _assert_status(simulation, "INVALID_FACTS")
+
+
+@pytest.mark.parametrize(
+    "assessment, birth, certificate, expected",
+    [
+        ("2026-06-15", "1990-01-01", "YES", "INVALID_FACTS"),  # 36
+        ("2026-06-15", "2009-06-15", "YES", "INVALID_FACTS"),  # 17 that day
+        # 16 since 1 September 2025, so of age until 26 June 2026.
+        ("2026-06-15", "2009-09-01", "YES", YES),
+        ("2026-06-15", "2021-06-16", "YES", "INVALID_FACTS"),  # Five the next day
+        ("2026-06-15", "2014-01-15", "NO", "INVALID_FACTS"),  # 12
+        ("2026-06-15", "2020-06-15", "NO", "INVALID_FACTS"),  # Six that day
+        # Five on 1 June 2026, so not of age until 31 August.
+        ("2026-06-15", "2021-06-01", "NO", NO),
+        # 15, and 16 on 31 August 2026, so of age until 26 June.
+        ("2026-06-26", "2010-08-31", "YES", YES),
+        ("2026-06-27", "2010-08-31", "NO", NO),
+    ],
+)
+def test_the_school_age_certificate_must_fit_the_birth_date(
+    assessment, birth, certificate, expected
+):
+    # Education Act 1996 s. 8, SI 1998/1607 and SI 1997/1970.
+    # Four miles is over the ordinary limit at any age, so the certificate decides.
+    facts = _within_walking_distance(walking_distance=4)
+    facts |= {ASSESSMENT: assessment, BIRTH: birth, CSA: certificate}
+    _assert_status(Simulation(situation=_situation(facts)), expected)
+
+
+@pytest.mark.parametrize(
+    "facts, expected",
+    [
+        (_facts() | {WALK: 2.0000001}, YES),
+        (_within_walking_distance(walking_distance=3.0000001), YES),
+        (_facts() | {PREFIX + "road_distance": 6.0000001}, NO),
+        (_facts() | {COUNT: 2.00000001}, "INVALID_FACTS"),
+    ],
+    ids=["over two miles", "over three miles", "over six miles", "not a whole count"],
+)
+def test_a_measurement_just_over_a_limit_stays_over_it(facts, expected):
+    _assert_status(Simulation(situation=_situation(facts)), expected)
 
 
 def test_component_has_no_cash_proxy_dependencies():

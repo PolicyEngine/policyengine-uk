@@ -12,7 +12,9 @@ class school_travel_compulsory_school_age(Variable):
     quantity_type = STOCK
     reference = "https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B"
     documentation = (
-        "YES, NO, UNKNOWN; certified status at the explicit assessment date."
+        "YES, NO, UNKNOWN; certified status at the explicit assessment date. YES "
+        "is invalid below five and from 17, and NO is invalid from six to 14, "
+        "because the verified date of birth rules them out."
     )
 
     def formula(person, period, parameters):

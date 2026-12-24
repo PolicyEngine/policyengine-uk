@@ -567,9 +567,10 @@
   input:
     people:
       person1:
-        age: 12
+        # A reception child of four, below compulsory school age.
+        age: 4
         school_travel_assessment_date: "2026-06-15"
-        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_verified_date_of_birth: "2022-01-15"
         school_travel_assessment_territory: "ENGLAND"
         school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
         school_travel_compulsory_school_age: "NO"
