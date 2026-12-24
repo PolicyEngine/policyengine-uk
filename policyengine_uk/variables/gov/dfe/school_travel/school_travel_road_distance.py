@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.school_travel import SchoolTravelMeasure
 
 
-class school_travel_road_distance(Variable):
+class school_travel_road_distance(SchoolTravelMeasure):
     value_type = float
     entity = Person
     label = "School travel road distance"
@@ -11,11 +12,6 @@ class school_travel_road_distance(Variable):
     unit = "mile"
     reference = "https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B"
     documentation = "Native road-only miles for extended upper limits; -1 missing; finite>=0 valid; other negative/nonfinite invalid."
-
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable=baseline_variable)
-        # Keep a distance just over a limit above it.
-        self.dtype = np.float64
 
     def formula(person, period, parameters):
         return person.filled_array(-1)
