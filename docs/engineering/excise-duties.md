@@ -261,7 +261,7 @@ sticks in 2024-25 (March 2026 EFO) to 12,224.6 million in 2025-26 (October
 
 | Model year | Series | Source |
 | --- | --- | --- |
-| 2024 (2024-25) | Base year: 0, index 1 | The alcohol and tobacco duties start in model year 2024 |
+| 2024 (2024-25) | Base year: 0, index 1 | The indices start in model year 2024. Quantities for an earlier year must be entered for that year |
 | 2025 | Outturn | October 2026 Tables 4.11 and 4.12 (2025-26) over March 2026 Tables 3.11 and 3.12 (2024-25) |
 | 2026 to 2031 | Forecast | October 2026 Tables 4.11 and 4.12 |
 | 2032 on | Clearances held flat: 1 / (1 + p(t)) - 1 | As `road_fuel_volume` after the OBR's forecast |
