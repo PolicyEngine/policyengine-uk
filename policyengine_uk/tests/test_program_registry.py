@@ -37,9 +37,9 @@ def test_program_parameter_prefixes_exist(program, tax_benefit_system):
 
 
 def test_maternity_allowance_does_not_advertise_unrelated_parameters():
-    """Reported Maternity Allowance has no policy parameter subtree (#2116)."""
+    """Maternity Allowance advertises its own rates and no others (#2116)."""
     program = next(p for p in PROGRAMS if p["id"] == "maternity_allowance")
-    assert "parameter_prefix" not in program
+    assert program["parameter_prefix"] == "gov.dwp.maternity_allowance"
 
 
 def test_benefit_cap_does_not_advertise_unrelated_parameters(tax_benefit_system):

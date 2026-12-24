@@ -926,6 +926,30 @@ parameters:
       2024: 5
       2025: 5
       2026: 5
+  gov.dwp.maternity_allowance.earnings_threshold:
+    row: "Maternity Allowance | Maternity Allowance threshold"
+    values:
+      2018: 30
+      2019: 30
+      2020: 30
+      2021: 30
+      2022: 30
+      2023: 30
+      2024: 30
+      2025: 30
+      2026: 30
+  gov.dwp.maternity_allowance.standard_rate:
+    row: "Maternity Allowance | Standard rate"
+    values:
+      2018: 145.18
+      2019: 148.68
+      2020: 151.2
+      2021: 151.97
+      2022: 156.66
+      2023: 172.48
+      2024: 184.03
+      2025: 187.18
+      2026: 194.32
   gov.dwp.pension_credit.guarantee_credit.carer.addition:
     row: "Pension Credit | Additional amount for carers"
     values:

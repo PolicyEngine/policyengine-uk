@@ -1,0 +1,247 @@
+# Maternity Allowance worked out from entered facts (SSCBA 1992 ss. 35, 35A
+# and 35B; SI 2000/688). Standard weekly rate: £139.58 in 2015-16, £187.18 in
+# 2025-26 and £194.32 in 2026-27 (SI 1986/1960 reg. 6). 90% of the £30
+# threshold is £27.
+
+- name: Case 1, average earnings well over the standard rate give the standard rate for 39 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 90% of 310 is 279, over 194.32. 194.32 x 39 = 7,578.48.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 60
+    maternity_allowance_assessed_average_weekly_earnings: 310
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance_calculated: 7_578.48
+    maternity_allowance: 7_578.48
+    # Maternity Allowance is not taxable (ITEPA 2003 s. 677), and Universal
+    # Credit counts all of it (UC Regs 2013 reg. 66(1)(b)(viii)).
+    social_security_income: 0
+    uc_unearned_income: 7_578.48
+
+- name: Case 2, lower average earnings give 90% of them.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 90% of 150 is 135. 135 x 39 = 5,265.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 60
+    maternity_allowance_assessed_average_weekly_earnings: 150
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 5_265
+
+- name: Case 3, average earnings of exactly £30 qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 27 x 39 = 1,053.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 60
+    maternity_allowance_assessed_average_weekly_earnings: 30
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 1_053
+
+- name: Case 4, average earnings a penny under £30 do not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 60
+    maternity_allowance_assessed_average_weekly_earnings: 29.99
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 0
+
+- name: Case 5, 26 weeks in work are enough.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 26
+    maternity_allowance_assessed_average_weekly_earnings: 310
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 7_578.48
+
+- name: Case 6, 25 weeks in work are not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 25
+    maternity_allowance_assessed_average_weekly_earnings: 310
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 0
+
+- name: Case 7, a self-employed woman with 13 weeks of Class 2 contributions gets the standard rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Section 35A(5A). The average entered is not read.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: SELF_EMPLOYED_CLASS_2
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_average_weekly_earnings: 0
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 7_578.48
+
+- name: Case 8, a self-employed woman with no Class 2 contributions gets £27 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Section 35A(5)(c)(ii): each week counts as £30. 27 x 39 = 1,053.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: SELF_EMPLOYED_NO_CLASS_2
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 1_053
+
+- name: Case 9, a self-employed woman with six weeks of Class 2 contributions enters her average.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Six weeks at the 2026-27 rate count as 194.32 / 0.9 each and seven as 30:
+  # (6 x 215.9111 + 7 x 30) / 13 = 115.8051, or 115.81 to the penny. 90% of
+  # 115.81 is 104.229, and x 39 is 4,064.93.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_average_weekly_earnings: 115.81
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 4_064.93
+
+- name: Case 10, unpaid work in a partner's business gives £27 a week for 14 weeks at most.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Section 35B(3) and (4). 27 x 14 = 378, though 39 weeks are entered.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: PARTNERS_BUSINESS
+    maternity_allowance_assessed_weeks_in_work: 26
+    maternity_allowance_assessed_average_weekly_earnings: 310
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 378
+
+- name: Case 11, unpaid work in a partner's business for 25 weeks gives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: PARTNERS_BUSINESS
+    maternity_allowance_assessed_weeks_in_work: 25
+    maternity_allowance_assessed_payable_weeks: 14
+  output:
+    maternity_allowance: 0
+
+- name: Case 12, no award pays for more than 39 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: SELF_EMPLOYED_CLASS_2
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_payable_weeks: 52
+  output:
+    maternity_allowance: 7_578.48
+
+- name: Case 13, a negative number of weeks or a negative average pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_use_assessed_award: [true, true]
+    maternity_allowance_assessed_basis: [SELF_EMPLOYED_CLASS_2, AVERAGE_EARNINGS]
+    maternity_allowance_assessed_weeks_in_work: [40, 40]
+    maternity_allowance_assessed_average_weekly_earnings: [0, -310]
+    maternity_allowance_assessed_payable_weeks: [-5, 39]
+  output:
+    maternity_allowance: [0, 0]
+
+- name: Case 14, the reported amount stays the default whatever facts are entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_reported: 5_000
+    maternity_allowance_assessed_basis: SELF_EMPLOYED_CLASS_2
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance_calculated: 0
+    maternity_allowance: 5_000
+
+- name: Case 15, the calculated award replaces the reported amount and is not added to it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    maternity_allowance_reported: [5_000, 5_000]
+    maternity_allowance_use_assessed_award: [true, true]
+    maternity_allowance_assessed_basis: [SELF_EMPLOYED_CLASS_2, SELF_EMPLOYED_CLASS_2]
+    maternity_allowance_assessed_weeks_in_work: [40, 0]
+    maternity_allowance_assessed_payable_weeks: [39, 39]
+  output:
+    maternity_allowance: [7_578.48, 0]
+
+- name: Case 16, 20 weeks in 2025-26 are paid at that year's rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  # 187.18 x 20 = 3,743.60.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+    maternity_allowance_assessed_weeks_in_work: 60
+    maternity_allowance_assessed_average_weekly_earnings: 310
+    maternity_allowance_assessed_payable_weeks: 20
+  output:
+    maternity_allowance: 3_743.60
+
+- name: Case 17, the rates go back to 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  # 139.58 x 39 = 5,443.62.
+  input:
+    maternity_allowance_use_assessed_award: true
+    maternity_allowance_assessed_basis: SELF_EMPLOYED_CLASS_2
+    maternity_allowance_assessed_weeks_in_work: 40
+    maternity_allowance_assessed_payable_weeks: 39
+  output:
+    maternity_allowance: 5_443.62
+
+- name: Case 18, the award adds to the household's income and to public spending.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        maternity_allowance_use_assessed_award: true
+        maternity_allowance_assessed_basis: AVERAGE_EARNINGS
+        maternity_allowance_assessed_weeks_in_work: 60
+        maternity_allowance_assessed_average_weekly_earnings: 310
+        maternity_allowance_assessed_payable_weeks: 39
+    benunits:
+      benunit:
+        members: [mother]
+        would_claim_uc: false
+    households:
+      household:
+        members: [mother]
+        country: ENGLAND
+  output:
+    hbai_benefits: 7_578.48
+    # Plus the £100 Household Energy Payment: band D (the default) in England.
+    household_benefits: 7_678.48
+    gov_spending: 7_678.48
+    income_tax: 0

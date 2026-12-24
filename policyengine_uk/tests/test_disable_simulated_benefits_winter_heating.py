@@ -66,7 +66,7 @@ FIRST_PAWHP_YEAR = 2024
 NOT_IN_BENEFITS = {
     "winter_fuel_allowance": "set with pawhp from the one reported winter heating payment",
     "carers_allowance": "set with carer_support_payment from the one reported Carer's Allowance",
-    "maternity_allowance": "already the reported amount (adds maternity_allowance_reported)",
+    "maternity_allowance": "already the reported amount, with the switch to an assessed award held off",
     "employee_pension_contributions": "not a benefit",
     "tax": "not a benefit",
     "bus_fare_spending": "not a benefit (household bus and coach spending)",
@@ -172,6 +172,36 @@ def test_reform_sets_reported_benefits(simulation_class):
         )
         np.testing.assert_allclose(
             values(simulation, "state_pension", year), [10_000, 10_000]
+        )
+
+
+def test_reform_pays_reported_maternity_allowance_over_an_assessed_award():
+    """Both people report £1,000 of Maternity Allowance. The first also has an
+    assessed award: £172.48 x 10 = £1,724.80 in 2023-24."""
+    source = dataset(2023, ["LONDON", "LONDON"], [0, 0])
+    source.person["age"] = [30, 30]
+    source.person["state_pension_reported"] = [0.0, 0.0]
+    source.person["maternity_allowance_reported"] = [1_000.0, 1_000.0]
+    source.person["maternity_allowance_use_assessed_award"] = [True, False]
+    source.person["maternity_allowance_assessed_basis"] = ["SELF_EMPLOYED_CLASS_2"] * 2
+    source.person["maternity_allowance_assessed_weeks_in_work"] = [40, 40]
+    source.person["maternity_allowance_assessed_payable_weeks"] = [10, 10]
+
+    without_reform = Simulation(dataset=source.copy())
+    np.testing.assert_allclose(
+        values(without_reform, "maternity_allowance", 2023),
+        [1_724.80, 1_000],
+        rtol=1e-6,
+    )
+    simulation = Simulation(dataset=source, scenario=REFORM_ON)
+    np.testing.assert_allclose(
+        values(simulation, "maternity_allowance", 2023), [1_000, 1_000]
+    )
+    for year in [2026, 2032]:
+        reported = values(simulation, "maternity_allowance_reported", year)
+        assert (reported >= 1_000).all()
+        np.testing.assert_allclose(
+            values(simulation, "maternity_allowance", year), reported
         )
 
 

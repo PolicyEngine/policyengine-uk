@@ -1,0 +1,13 @@
+description: Average weekly earnings needed for Maternity Allowance, and the earnings counted for a week in which a self-employed woman could have paid a Class 2 contribution but did not.
+metadata:
+  economy: false
+  period: week
+  unit: currency-GBP
+  label: Maternity Allowance threshold
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35(1)(c) and (6A)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35
+    - title: The Social Security (Maternity Allowance) (Earnings) Regulations 2000, regulation 3(b)
+      href: https://www.legislation.gov.uk/uksi/2000/688/regulation/3
+values:
+  2015-04-01: 30

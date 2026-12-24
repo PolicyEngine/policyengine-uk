@@ -267,6 +267,57 @@ def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
     assert simulation.calculate("bsp_calculated", 2026).item() == 0
 
 
+MATERNITY_WEEKS = "maternity_allowance_assessed_payable_weeks"
+MATERNITY_FACTS = {
+    "maternity_allowance_use_assessed_award": True,
+    "maternity_allowance_assessed_basis": "AVERAGE_EARNINGS",
+    "maternity_allowance_assessed_weeks_in_work": 40,
+    "maternity_allowance_assessed_average_weekly_earnings": 310.0,
+}
+
+
+def test_a_projected_dataset_pays_maternity_allowance_weeks_once():
+    # 90% of £310 is over the 2026-27 standard rate: £194.32 x 39 = £7,578.48.
+    source = _with_person_facts(
+        _observation(2026, MATERNITY_WEEKS, 39), MATERNITY_FACTS
+    )
+    simulation = Simulation(
+        dataset=extend_single_year_dataset(source, parameters, end_year=2028)
+    )
+
+    assert simulation.calculate("maternity_allowance", 2026).item() == pytest.approx(
+        7_578.48, abs=0.01
+    )
+    for year in (2027, 2028):
+        switch = "maternity_allowance_use_assessed_award"
+        assert simulation.calculate(switch, year).item()
+        assert simulation.calculate("maternity_allowance", year).item() == 0
+
+
+def test_resetting_uprating_keeps_each_years_maternity_allowance_facts():
+    # Two awards. 2025-26: the last 20 weeks of one at £187.18 are £3,743.60.
+    # 2026-27: the first 19 weeks of another, on average earnings of £150, at
+    # 90% of them (£135) are £2,565.
+    earnings = "maternity_allowance_assessed_average_weekly_earnings"
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(
+                _observation(2025, MATERNITY_WEEKS, 20), MATERNITY_FACTS
+            ),
+            _with_person_facts(
+                _observation(2026, MATERNITY_WEEKS, 19), {earnings: 150.0}
+            ),
+        ]
+    )
+    dataset.reset_uprating()
+    simulation = Simulation(dataset=apply_uprating(dataset, parameters))
+
+    for year, award in ((2025, 3_743.60), (2026, 2_565.00)):
+        assert simulation.calculate(
+            "maternity_allowance", year
+        ).item() == pytest.approx(award, abs=0.01)
+
+
 def test_no_assessed_award_fact_is_uprated():
     # reset_uprating undoes uprating, so a fact that it keeps must have none.
     mapped = {

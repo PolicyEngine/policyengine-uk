@@ -1,0 +1,29 @@
+description: Standard weekly rate of Maternity Allowance, the most it pays for a week.
+metadata:
+  economy: false
+  period: week
+  unit: currency-GBP
+  label: Maternity Allowance standard rate
+  # An Up-rating Order amount (Social Security Administration Act 1992 s150).
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35A(1)(b)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35A
+    - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 6 (the rate prescribed under section 166(1)(b))
+      href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6
+    - title: Benefit and pension rates 2026 to 2027 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+values:
+  # Each year's rate is the one regulation 6 gave at 30 April of that year.
+  2015-04-01: 139.58
+  2016-04-01: 139.58
+  2017-04-01: 140.98
+  2018-04-01: 145.18
+  2019-04-01: 148.68
+  2020-04-01: 151.2
+  2021-04-01: 151.97
+  2022-04-01: 156.66
+  2023-04-01: 172.48
+  2024-04-01: 184.03
+  2025-04-01: 187.18
+  2026-04-01: 194.32

@@ -510,7 +510,9 @@ programs:
     coverage: UK
     variable: maternity_allowance
     budget: benefit
+    parameter_prefix: gov.dwp.maternity_allowance
     verified_start_year: 2022
+    notes: Reported amounts by default. An award can be worked out from entered facts instead (average earnings or self-employment, weeks in work and weeks payable); no dataset supplies them.
 
   - id: child_maintenance_service
     name: Child Maintenance Service

@@ -87,6 +87,11 @@ NOT_MOVED = [
     "esa_income_abolition_reached",
 ]
 
+# maternity_allowance is not in BENEFITS because it already pays the reported
+# amount, unless this switch replaces that with an award worked out from entered
+# facts. Holding the switch off keeps the reported amount.
+REPORTED_AWARD_SWITCHES = ["maternity_allowance_use_assessed_award"]
+
 # The first year in which the model pays a carer in Scotland Carer Support
 # Payment in place of Carer's Allowance: carers_allowance_pre_overlap and
 # carer_support_payment_pre_overlap both switch on period.start.year >= 2025.
@@ -186,7 +191,7 @@ def disable_simulated_benefits(parameters, period):
                             values[CLAIMANT_OR_PARTNER_AWARDS[variable]] = reported(
                                 variable, claimant_or_partner
                             )
-                    for variable in NOT_MOVED:
+                    for variable in NOT_MOVED + REPORTED_AWARD_SWITCHES:
                         entity = system.variables[variable].entity.key
                         count = simulation.populations[entity].count
                         values[variable] = np.zeros(count, dtype=bool)

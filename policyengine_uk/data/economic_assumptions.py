@@ -228,6 +228,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # belongs to the year its first assessment period starts (#1912). The weeks of
 # an assessed contributory JSA claim, and the instalments of a Bereavement
 # Support Payment award, are paid once, in the year they are given for (#3217).
+# So are the weeks of an assessed Maternity Allowance award (#218).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "bsp_higher_instalments",
@@ -236,6 +237,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "jsa_contrib_assessed_payable_weeks",
+        "maternity_allowance_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -258,6 +260,10 @@ ASSESSED_AWARD_FACTS = frozenset(
         "jsa_contrib_assessed_weekly_net_earnings",
         "jsa_contrib_assessed_weekly_pension",
         "jsa_contrib_use_assessed_award",
+        "maternity_allowance_assessed_average_weekly_earnings",
+        "maternity_allowance_assessed_basis",
+        "maternity_allowance_assessed_weeks_in_work",
+        "maternity_allowance_use_assessed_award",
         "would_claim_jsa_contrib",
     }
 )

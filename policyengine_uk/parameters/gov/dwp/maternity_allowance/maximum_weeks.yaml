@@ -1,0 +1,12 @@
+description: Longest time Maternity Allowance is paid to a woman who was employed or self-employed.
+metadata:
+  economy: false
+  unit: week
+  label: Maternity Allowance maximum weeks
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35(2)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35
+    - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 2(2)
+      href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/2
+values:
+  2015-04-01: 39

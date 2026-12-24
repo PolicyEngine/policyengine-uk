@@ -1,0 +1,12 @@
+description: Weeks a woman must have worked, in the 66 weeks before the week her baby is due, to get Maternity Allowance.
+metadata:
+  economy: false
+  unit: week
+  label: Maternity Allowance minimum weeks in work
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35(1)(b)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35
+    - title: Social Security Contributions and Benefits Act 1992, section 35B(1)(b)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35B
+values:
+  2015-04-01: 26

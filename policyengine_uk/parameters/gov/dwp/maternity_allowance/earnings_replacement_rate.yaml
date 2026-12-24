@@ -1,0 +1,12 @@
+description: Share of average weekly earnings that Maternity Allowance pays, up to its standard rate.
+metadata:
+  economy: false
+  unit: /1
+  label: Maternity Allowance earnings replacement rate
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35A(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35A
+    - title: Social Security Contributions and Benefits Act 1992, section 35B(3)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35B
+values:
+  2015-04-01: 0.9

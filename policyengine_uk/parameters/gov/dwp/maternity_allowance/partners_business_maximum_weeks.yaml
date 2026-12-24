@@ -1,0 +1,10 @@
+description: Longest time Maternity Allowance is paid to a woman who worked unpaid in the business of her self-employed spouse or civil partner.
+metadata:
+  economy: false
+  unit: week
+  label: Maternity Allowance maximum weeks for work in a partner's business
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 35B(4)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35B
+values:
+  2015-04-01: 14
