@@ -1,0 +1,148 @@
+# Rules registry for policyengine-uk.
+#
+# It names the source checks that pull requests to this repository must pass:
+# what each one says, the test or command that enforces it, and the CI job that
+# runs it. It also includes the formula rules that policyengine-core shares with
+# country packages, with the reads each is allowed to accept.
+#
+# The checks come from the installed policyengine-core. The Lint job in
+# .github/workflows/pr_code_changes.yaml runs both on every pull request and
+# merge queue group:
+#   policyengine-core rules guard      keeps this file true: every test file in
+#                                      policyengine_uk/tests/code_health has a
+#                                      rule, and every rule's test and CI job
+#                                      exist
+#   policyengine-core check-formulas   fails when an included formula rule has
+#                                      more findings than in the base branch
+#
+# When to run them, and how to add an exception:
+# docs/engineering/skills/model-structure.md#formulas-and-policyengine-core
+
+schema_version = 1
+repo = "policyengine-uk"
+issue_repository = "PolicyEngine/policyengine-uk"
+
+[repository]
+rule_prefix = "uk"
+pr_workflow = ".github/workflows/pr_code_changes.yaml"
+script_directories = [".github"]
+test_directories = ["policyengine_uk/tests"]
+packages = ["."]
+file_exception_directories = ["policyengine_uk/tests"]
+# No docs/generated/rules.md and no generated block in AGENTS.md: this file is
+# the list.
+generated_docs = false
+
+[[category]]
+id = "quality"
+title = "Code quality"
+
+[[category]]
+id = "formulas"
+title = "Formulas and variables"
+
+[[category]]
+id = "parameters"
+title = "Parameters and uprating"
+
+[[category]]
+id = "core"
+title = "Use of policyengine-core"
+
+[[category]]
+id = "tests"
+title = "Tests"
+
+[[category]]
+id = "ci"
+title = "CI workflows"
+
+[[category]]
+id = "releases"
+title = "Changelog and releases"
+
+[[category]]
+id = "docs"
+title = "Documentation"
+
+[discovery]
+# Every job of this workflow enforces a rule or is listed below with the reason
+# it doesn't.
+workflows = [".github/workflows/pr_code_changes.yaml"]
+# Every test here needs a rule.
+guard_test_globs = ["policyengine_uk/tests/code_health/test_*.py"]
+
+[[discovery.ignore_jobs]]
+job = "Changes"
+reason = "It decides whether the pull request changed code, and checks nothing."
+
+[[discovery.ignore_jobs]]
+job = "Python-Compat"
+reason = "It installs and imports the package on each supported Python version. It checks the package, not a rule about its source."
+
+[[discovery.ignore_jobs]]
+job = "Release-Build"
+reason = "It builds the package as a release does and checks the commit the wheel records. It checks the built files, not a rule about the source."
+
+[[discovery.ignore_jobs]]
+job = "Docs"
+reason = "It builds the documentation. The rule about the pages' links and table of contents is uk.docs.docs-toc."
+
+[[discovery.ignore_jobs]]
+job = "Test"
+reason = "It calls .github/workflows/test-suite.yaml, whose Python job the rules below name."
+
+# --- Code quality --------------------------------------------------------------
+
+[[rule]]
+id = "uk.quality.ruff-format"
+category = "quality"
+statement = "All Python files and Jupyter notebooks, except the notebook that pyproject.toml excludes, are formatted with ruff format, by the Ruff version that uv.lock pins."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["**/*.py", "**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = true
+[rule.enforcer]
+kind = "ruff"
+mode = "format"
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff format --check ."
+
+[[rule]]
+id = "uk.quality.ruff-lint"
+category = "quality"
+statement = "All Python files and Jupyter notebooks, except the notebook that pyproject.toml excludes, pass ruff check with Ruff's pycodestyle error rules (E) and Pyflakes rules (F), except the rules that pyproject.toml ignores."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["**/*.py", "**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "ruff"
+mode = "lint"
+codes = ["E", "F"]
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff check ."
+
+[[rule]]
+id = "uk.quality.ruff-lint-package"
+category = "quality"
+statement = "In policyengine_uk, no definition replaces an earlier one of the same name (F811) and no code uses an undefined name (F821). pyproject.toml ignores both rules, so the Lint job selects them by name."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "ruff"
+mode = "lint"
+codes = ["F811", "F821"]
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff check --select F811,F821 policyengine_uk"
