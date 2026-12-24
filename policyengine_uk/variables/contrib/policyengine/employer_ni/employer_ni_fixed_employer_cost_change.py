@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    CHARGE_VARIABLES,
+    current_law_reader,
     salary_sacrifice_cost_terms,
     secondary_class_1_threshold,
 )
@@ -19,17 +21,21 @@ class employer_ni_fixed_employer_cost_change(Variable):
         if employee_incidence == 0:
             return 0
 
-        if not person.simulation.compares_with_current_law:
+        simulation = person.simulation
+        if not simulation.compares_with_current_law:
             return 0
 
         # Compare the baseline and reformed charges first: where a reform
         # leaves employer NI alone, no pay changes, and the only baseline
-        # values worked out are Class 1A and who is liable for Class 1.
-        baseline_parameters = person.simulation.current_law_system.parameters(period)
+        # values worked out are Class 1A, who is liable for Class 1 and what
+        # decides their threshold. Each is current law's answer at this
+        # simulation's inputs.
+        current_law = current_law_reader(person, period, CHARGE_VARIABLES)
+        baseline_parameters = simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST where a zero rate applies.
-        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
+        t_b = secondary_class_1_threshold(current_law, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         reform_parameters = parameters(period)
@@ -46,10 +52,10 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # employers spread that cost over everyone's pay
         # (salary_sacrifice_broad_base_haircut), so a response by the people
         # who sacrifice would count it twice.
-        liable_b = person.current_law("ni_class_1_secondary_liable", period)
+        liable_b = current_law("ni_class_1_secondary_liable", period)
         liable_r = person("ni_class_1_secondary_liable", period)
         schedule_changes = (r_b != r_r) | (p_b != p_r) | (t_b != t_r)
-        baseline_class_1a = person.current_law("ni_class_1a", period)
+        baseline_class_1a = current_law("ni_class_1a", period)
         reform_class_1a = person("ni_class_1a", period)
         charge_changes = (
             (liable_b != liable_r)
