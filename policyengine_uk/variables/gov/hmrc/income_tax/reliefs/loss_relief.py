@@ -23,32 +23,69 @@ def first_year_of_history(person, period):
     ]
     if resets:
         return max(resets)
-    losses = [
-        supplied.start.year
-        for supplied in supplied_input_periods(person, "trading_loss")
-        if supplied.start.year < period.start.year
-        and (supplied_input(person, "trading_loss", supplied) > 0).any()
-    ]
-    return min(losses, default=None)
+    for supplied in supplied_input_periods(person, "trading_loss"):
+        if supplied.start.year >= period.start.year:
+            break
+        if (supplied_input(person, "trading_loss", supplied) > 0).any():
+            return supplied.start.year
+    return None
+
+
+def warn_of_missing_parameters(year, consequence):
+    """Say what a year before the model's parameters are complete leaves out.
+
+    Benefit formulas read earlier years, so an old loss must not stop them.
+    """
+    warnings.warn(
+        f"The model cannot work out {year}, so it {consequence}. Supply "
+        f"loss_relief for {FIRST_COMPLETE_YEAR} to give the right balance.",
+        stacklevel=3,
+    )
 
 
 def balance_after(person, period, parameters):
     """What is left of the losses at the end of the year."""
-    opening = max_(0, person("loss_relief", period))
-    profits = trading_profits_before_losses(person, period, parameters(period).gov.hmrc)
-    absorbed = min_(opening, profits)
+    year = period.start.year
+    balance = max_(0, person("loss_relief", period))
+    if balance.any():
+        try:
+            profits = trading_profits_before_losses(
+                person, period, parameters(period).gov.hmrc
+            )
+        except ParameterNotFoundError:
+            if year >= FIRST_COMPLETE_YEAR:
+                raise
+            # Profits before deductions are the most that a loss can have been
+            # set against, so no part of one is relieved twice.
+            profits = max_(0, person("self_employment_income", period))
+            if ((balance > 0) & (profits > 0)).any():
+                warn_of_missing_parameters(
+                    year,
+                    "sets earlier trading losses against that year's profits "
+                    "before any deductions",
+                )
+        balance = balance - min_(balance, profits)
+
     current_loss = supplied_input(person, "trading_loss", period)
     if current_loss is None or not (current_loss > 0).any():
-        return opening - absorbed
-    eligible_loss = where(
-        person("uses_trading_allowance", period),
-        0,
-        max_(0, current_loss),
-    )
-    used_against_general_income = person(
-        "trade_loss_relief_against_general_income", period
-    )
-    return opening - absorbed + max_(0, eligible_loss - used_against_general_income)
+        return balance
+    try:
+        eligible_loss = where(
+            person("uses_trading_allowance", period),
+            0,
+            max_(0, current_loss),
+        )
+        used_against_general_income = person(
+            "trade_loss_relief_against_general_income", period
+        )
+    except ParameterNotFoundError:
+        if year >= FIRST_COMPLETE_YEAR:
+            raise
+        warn_of_missing_parameters(
+            year, "does not carry forward a trading loss made in that year"
+        )
+        return balance
+    return balance + max_(0, eligible_loss - used_against_general_income)
 
 
 class loss_relief(Variable):
@@ -86,33 +123,24 @@ class loss_relief(Variable):
     quantity_type = STOCK
 
     def formula(person, period, parameters):
-        first = first_year_of_history(person, period)
-        if first is None:
-            return person.empty_array()
-
-        # Resolve each year's opening balance in order, from the latest one
-        # already calculated, so that the engine never recurses through many
-        # years and each year is worked out once.
-        previous = period.offset(-1, "year")
         holder = person.get_holder("loss_relief")
         branch = person.simulation.branch_name
-        year = previous
-        while year.start.year > first and holder.get_array(year, branch) is None:
-            year = year.offset(-1, "year")
-        while year.start.year < previous.start.year:
-            person("loss_relief", year)
-            year = year.offset(1, "year")
-        try:
-            return balance_after(person, previous, parameters)
-        except ParameterNotFoundError:
-            if previous.start.year >= FIRST_COMPLETE_YEAR:
-                raise
-            # Benefit formulas read earlier years, so an old loss must not
-            # stop them. Leave the loss out and keep any supplied balance.
-            warnings.warn(
-                f"The model cannot work out {previous.start.year}, so it does "
-                "not carry forward a trading loss made in that year. Supply "
-                f"loss_relief for {FIRST_COMPLETE_YEAR} to include it.",
-                stacklevel=2,
-            )
-            return max_(0, person("loss_relief", previous))
+
+        def is_worked_out(year):
+            return holder.get_array(year, branch) is not None
+
+        previous = period.offset(-1, "year")
+        if not is_worked_out(previous):
+            first = first_year_of_history(person, period)
+            if first is None:
+                return person.empty_array()
+            # Work out each year's opening balance in order, from the latest
+            # one known, so that the engine never recurses through many years.
+            # Each year then finds the one before it, and needs no search.
+            year = previous
+            while year.start.year > first and not is_worked_out(year):
+                year = year.offset(-1, "year")
+            while year.start.year < previous.start.year:
+                person("loss_relief", year)
+                year = year.offset(1, "year")
+        return balance_after(person, previous, parameters)
