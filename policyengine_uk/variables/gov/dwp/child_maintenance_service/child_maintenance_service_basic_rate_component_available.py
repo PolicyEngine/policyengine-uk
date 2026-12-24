@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.child_maintenance_service._assessed_count import (
+    is_assessed_count,
+)
 
 
 class child_maintenance_service_basic_rate_component_available(Variable):
@@ -52,8 +55,8 @@ class child_maintenance_service_basic_rate_component_available(Variable):
             & in_great_britain
             & np.isfinite(gross)
             & (gross >= p.minimum_gross_weekly_income)
-            & (qualifying >= 1)
-            & (other >= 0)
+            & is_assessed_count(qualifying, 1)
+            & is_assessed_count(other, 0)
         )
 
     def formula_2027_01_01(person, period, parameters):
