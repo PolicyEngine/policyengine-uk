@@ -53,6 +53,8 @@ to the annual value. Comparisons allow float32 rounding: the model stores values
 as float32.
 """
 
+from datetime import date
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -77,6 +79,9 @@ from policyengine_uk.model_api import (
     Reform,
     Scenario,
     Variable,
+)
+from policyengine_uk.tests.test_childcare_birthday_terms import (
+    situation as childcare_situation,
 )
 from policyengine_uk.tests.test_housing_benefit_accommodation_dates import (
     situation as housing_benefit_situation,
@@ -2989,4 +2994,133 @@ def test_zeroing_a_report_can_stop_a_supplied_state_pension_split_applying():
         )
 
     assert zeroed.tolist() == [0]
+    assert_unchanged(sim, before)
+
+
+class core_refuses_zero(CoreVariable):
+    label = "Core refuses zero"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        leaf = person("core_leaf", period)
+        if not leaf.all():
+            raise ValueError("the leaf is zero")
+        return leaf
+
+
+@pytest.mark.parametrize("target", ["core_leaf_and_double", "core_refuses_zero"])
+def test_a_core_simulation_keeps_its_own_record_of_model_values(target):
+    # A plain policyengine-core clone shares its parent's record of model
+    # values. The simulation has one, for core_input, and must gain none from
+    # the zeros the branch records, also when the recalculation raises.
+    sim = core_toy_simulation(
+        core_input, core_leaf, core_double, core_leaf_and_double, core_refuses_zero
+    )
+    sim.set_input("core_input", 2026, [5.0])
+    record_model_value(sim, "core_input", 2026, sim.branch_name)
+    sim.calculate(target, 2026)
+    before = snapshot(sim)
+    assert len(model_values(sim)) == 1
+
+    if target == "core_refuses_zero":
+        with pytest.raises(ValueError, match="the leaf is zero"):
+            calculate_dependency_contributions(sim, target, 2026)
+    else:
+        contributions = calculate_dependency_contributions(sim, target, 2026)
+        assert contributions.to_dict() == {"core_leaf": 10, "core_double": 20}
+    assert_unchanged(sim, before)
+
+
+class core_input_on_a_branch_and_double(CoreVariable):
+    label = "Core input on a branch and double"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        comparison = person.simulation.get_branch("comparison")
+        return comparison.calculate("core_input", period) + person(
+            "core_double", period
+        )
+
+
+@pytest.mark.parametrize(
+    "target,expected",
+    [
+        ("core_from_input", {"core_input": 10}),
+        ("core_input_on_a_branch_and_double", {"core_input": 10, "core_double": 20}),
+    ],
+)
+def test_a_neutralized_dependency_contributes_its_default(target, expected):
+    # core_input reads as its default, 10, whatever a simulation stores. Zeroing
+    # it takes 10 from a target that adds it, also where the target reads it on
+    # a branch it makes.
+    sim = core_toy_simulation(
+        core_input,
+        core_leaf,
+        core_double,
+        core_from_input,
+        core_input_on_a_branch_and_double,
+    )
+    sim.tax_benefit_system.neutralize_variable("core_input")
+    sim.calculate(target, 2026)
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(sim, target, 2026)
+
+    assert contributions.to_dict() == expected
+    assert sim.calculate("core_input", 2026) == 10
+    assert_unchanged(sim, before)
+
+
+def test_a_neutralized_childcare_usage_is_zeroed():
+    # A child who turned three on 31 March 2026 gets universal hours in all
+    # three terms from April: 570 hours x £6.61 = £3,767.70. Neutralized, the
+    # weekly hours used read as their default of 30, which is enough for all
+    # 570. With no hours used there is no entitlement.
+    year = 2026
+    target = "universal_childcare_entitlement"
+    hours = "max_free_entitlement_hours_used"
+    sim = Simulation(situation=childcare_situation(date(2023, 3, 31)), trace=True)
+    branch = sim.get_branch("neutralized", clone_system=True)
+    branch.tax_benefit_system.neutralize_variable(hours)
+    assert branch.calculate(target, year) == pytest.approx([3_767.70], abs=0.01)
+    before = snapshot(branch)
+
+    zeroed = calculate_with_dependency_zeroed(branch, target, hours, year)
+
+    assert zeroed.tolist() == [0]
+    assert branch.calculate(hours, year).tolist() == [30]
+    assert_unchanged(branch, before)
+
+
+class core_eternal_of_input(CoreVariable):
+    label = "Core eternal of input"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = ETERNITY
+
+    def formula(person, period):
+        year = period.this_year
+        return 2 * person("core_input", year) + person("core_leaf", year)
+
+
+def test_an_eternal_target_calculated_over_another_year():
+    # The input is 10 in 2025 and 30 in 2026. Calculated over 2025, the target
+    # is 2 x 10 + 10 = 30, and core keeps that value for every year. So over
+    # 2026 it still comes from 2025's reads: 2 x 10 from the input and 10 from
+    # the leaf. Over 2026 the formula would give 2 x 30 + 10 = 70.
+    sim = core_toy_simulation(core_input, core_leaf, core_eternal_of_input)
+    sim.set_input("core_input", 2025, [10.0])
+    sim.set_input("core_input", 2026, [30.0])
+    name = "core_eternal_of_input"
+    assert sim.calculate(name, 2025) == 30
+    assert sim.calculate(name, 2026) == 30
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(sim, name, 2026)
+
+    assert contributions.to_dict() == {"core_input": 20, "core_leaf": 10}
     assert_unchanged(sim, before)
