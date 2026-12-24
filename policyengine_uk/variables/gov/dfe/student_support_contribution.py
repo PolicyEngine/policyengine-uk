@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class student_support_contribution(Variable):
@@ -11,8 +11,11 @@ class student_support_contribution(Variable):
         "household income is high: £1 for each complete step of household "
         "income above a threshold, up to a maximum (Education (Student "
         "Support) Regulations 2011 Sch 4 para 9). Household income is the "
-        "model's estimate for the maintenance loan, less an amount for each "
-        "dependent child (Sch 4 para 3(3)). It reduces Adult Dependants' "
+        "student's own income other than pay for work, their partner's "
+        "residual income, or a dependent student's sponsoring parents' income, "
+        "less an amount for each of the couple's dependent children (Sch 4 "
+        "paras 3 to 6). Students in a couple who share the household income "
+        "split the contribution (para 10). It reduces Adult Dependants' "
         "Grant first, then Childcare Grant, then Parents' Learning Allowance "
         "except its first £50 (reg 103)."
     )
@@ -24,15 +27,46 @@ class student_support_contribution(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.student_support_contribution
-        children = person.benunit(
-            "parents_learning_allowance_dependent_children", period
-        )
-        # Count complete steps in whole pence.
-        excess = max_(
+        dfe = parameters(period).gov.dfe
+        p = dfe.student_support_contribution
+        # Para 4(1)(a): pay for work done during the course doesn't count.
+        own_income = max_(
             0,
-            whole_pence(person("maintenance_loan_household_income", period))
-            - whole_pence(p.child_deduction) * children
-            - whole_pence(p.threshold),
+            exact_amount(person("net_income_before_trade_loss_relief", period))
+            - exact_amount(person("taxable_employment_income", period))
+            - exact_amount(person("pension_contributions_relief", period)),
         )
-        return min_(np.floor(excess / whole_pence(p.income_step)), p.maximum)
+        partner_income = exact_amount(person("student_support_partner_income", period))
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        # Para 2: a student under 25 who has no partner or child depends on
+        # their parents.
+        depends_on_parents = ~(
+            (person("age", period) >= dfe.maintenance_loans.independent_student_age)
+            | person.benunit("is_couple", period)
+            | person("is_parent", period)
+        )
+        parents_income = where(
+            depends_on_parents,
+            exact_amount(person("maintenance_loan_sponsor_income", period)),
+            0,
+        )
+        children = where(
+            claimant_or_partner,
+            person.benunit("parents_learning_allowance_dependent_children", period),
+            0,
+        )
+        household_income = (
+            own_income + partner_income + parents_income - p.child_deduction * children
+        )
+        # Rounding to six places first keeps an exact number of steps from
+        # falling a hair short.
+        steps = np.floor(
+            np.round(max_(0, household_income - p.threshold) / p.income_step, 6)
+        )
+        student = claimant_or_partner & person(
+            "maintenance_loan_in_higher_education", period
+        )
+        shares = where(
+            student & (partner_income > 0), max_(1, person.benunit.sum(student)), 1
+        )
+        return min_(steps, p.maximum) / shares

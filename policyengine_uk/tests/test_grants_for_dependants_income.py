@@ -133,9 +133,10 @@ def test_the_students_own_income_does_not_count():
 def test_a_high_household_income_brings_a_contribution():
     # Sch. 4 paras 3(3) and 9: £1 for each complete £8.73 of household income
     # over £39,796, after £1,130 for the child, up to £6,210. Reg. 103: it comes
-    # off Adult Dependants' Grant, then Parents' Learning Allowance but £50.
+    # off Adult Dependants' Grant, then Parents' Learning Allowance but £50. The
+    # student's own income here is interest.
     cases = [
-        # A lone parent on £40,926 - £1,130 = £39,796, then one step more.
+        # A lone parent with £40,926 - £1,130 = £39,796, then one step more.
         (None, 40_926, 2_024, 0),
         (None, 40_934.72, 2_024, 0),
         (None, 40_934.73, 2_023, 0),
@@ -154,13 +155,37 @@ def test_a_high_household_income_brings_a_contribution():
     families = [
         family(
             None if partner is None else {"employment_income": partner},
-            {"employment_income": own},
+            {"savings_interest_income": own},
         )
         for partner, own, _, _ in cases
     ]
     learning, adult = awards(families)
     np.testing.assert_allclose(learning, [case[2] for case in cases], atol=0.002)
     np.testing.assert_allclose(adult, [case[3] for case in cases], atol=0.002)
+
+
+def test_who_counts_in_the_contribution():
+    interest = {"savings_interest_income": 30_000}
+    young = {"age": 22}
+    families = [
+        # Sch. 4 para 4(1)(a): the student's pay doesn't count.
+        family(student={"employment_income": 50_000}),
+        family({"employment_income": 12_746}, {"employment_income": 40_000}),
+        # Two students. £17,000 - £1,130 leaves £2,024 - £960 / 2 = £1,544.
+        # Household income is £30,000 + £15,870 - £1,130 = £44,740, or 566 steps
+        # over £39,796, shared between them (para 10): £1,544 - £283.
+        family(
+            {"employment_income": 17_000, "maintenance_loan_in_higher_education": True},
+            interest,
+        ),
+        # A partner's trading loss doesn't come off their income.
+        family({"employment_income": 20_000, "trading_loss": 5_000}),
+    ]
+    members, _, household = family({"employment_income": 90_000}, young)
+    families.append((members, {"is_married": False}, household))
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [2_024, 2_024, 1_261, 0, 2_024], atol=0.002)
+    np.testing.assert_allclose(adult, [0, 1_545, 0, 0, 0], atol=0.002)
 
 
 def test_another_adult_dependant_and_another_family():
