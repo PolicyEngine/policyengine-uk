@@ -55,3 +55,27 @@
     firm_fee_units__pensions_regulator__cdc_authorisation: [3]
   output:
     firm_fee__pensions_regulator__cdc_authorisation: [0]
+
+- name: pensions_regulator.information_notice_fixed_penalty, two units in 2027 at 400 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__information_notice_fixed_penalty: [800]
+
+- name: pensions_regulator, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [1]
+  output:
+    firm_penalties_and_awards: [400]
+
+- name: pensions_regulator, the industry-check rows read 0 before their first verified amount (2021).
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [1]
+  output:
+    firm_fee__pensions_regulator__information_notice_fixed_penalty: [0]

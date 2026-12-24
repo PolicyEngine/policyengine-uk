@@ -538,3 +538,246 @@ scaffolding_licences:
           href: https://www.legislation.gov.uk/ukpga/1980/66/section/169
         - title: "The Local Authorities (Transport Charges) Regulations 1998 (SI 1998/948)"
           href: https://www.legislation.gov.uk/uksi/1998/948/made
+street_works_fixed_penalty_full:
+  description: "Street works fixed penalty notice for a New Roads and Street Works Act 1991 notice offence, England: £240 (SI 2007/1952 Sch 2 col 4, as amended by SI 2025/1074 from 5 January 2026). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Street works fixed penalty notice for a New Roads and Street Works Act 1991 notice offence, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Street works fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Street works fixed penalty notice for a New Roads and Street Works Act 1991 notice offence, England in force"
+  amount:
+    description: "Street works fixed penalty notice for a New Roads and Street Works Act 1991 notice offence, England."
+    values:
+      2026-01-05:
+        value: 240
+        metadata:
+          reference:
+            - title: "Street and Road Works (Charges and Penalties) (Amendments) (England) Regulations 2025 (SI 2025/1074) reg 2(2), amending SI 2007/1952 Sch 2, in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Street Works (Fixed Penalty) (England) Regulations 2007 (SI 2007/1952) Sch 2"
+              href: https://www.legislation.gov.uk/uksi/2007/1952/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Street works fixed penalty notice for a New Roads and Street Works Act 1991 notice offence, England"
+street_works_fixed_penalty_discounted:
+  description: "Street works fixed penalty notice, England, paid early: £160 (SI 2007/1952 Sch 2 col 5, as amended). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Street works fixed penalty notice, England, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Street works fixed penalty notices paid at the discounted amount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Street works fixed penalty notice, England, paid early in force"
+  amount:
+    description: "Street works fixed penalty notice, England, paid early."
+    values:
+      2026-01-05:
+        value: 160
+        metadata:
+          reference:
+            - title: "Street and Road Works (Charges and Penalties) (Amendments) (England) Regulations 2025 (SI 2025/1074) reg 2(2), amending SI 2007/1952 Sch 2, in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Street Works (Fixed Penalty) (England) Regulations 2007 (SI 2007/1952) Sch 2"
+              href: https://www.legislation.gov.uk/uksi/2007/1952/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Street works fixed penalty notice, England, paid early"
+permit_scheme_no_permit_full:
+  description: "Permit scheme fixed penalty for working without a permit, England: £1,000 (SI 2007/3372 reg 24(1)(a), as amended by SI 2025/1074 from 5 January 2026). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Permit scheme fixed penalty for working without a permit, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Permit scheme penalties for working without a permit paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Permit scheme fixed penalty for working without a permit, England in force"
+  amount:
+    description: "Permit scheme fixed penalty for working without a permit, England."
+    values:
+      2026-01-05:
+        value: 1000
+        metadata:
+          reference:
+            - title: "SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Traffic Management Permit Scheme (England) Regulations 2007 (SI 2007/3372) Part 5"
+              href: https://www.legislation.gov.uk/uksi/2007/3372/part/5
+    metadata:
+      unit: currency-GBP
+      label: "Permit scheme fixed penalty for working without a permit, England"
+permit_scheme_no_permit_discounted:
+  description: "Permit scheme fixed penalty for working without a permit, England, paid early: £600 (SI 2007/3372 reg 25(2)(a), as amended). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Permit scheme fixed penalty for working without a permit, England, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Permit scheme penalties for working without a permit paid at the discounted amount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Permit scheme fixed penalty for working without a permit, England, paid early in force"
+  amount:
+    description: "Permit scheme fixed penalty for working without a permit, England, paid early."
+    values:
+      2026-01-05:
+        value: 600
+        metadata:
+          reference:
+            - title: "SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Traffic Management Permit Scheme (England) Regulations 2007 (SI 2007/3372) Part 5"
+              href: https://www.legislation.gov.uk/uksi/2007/3372/part/5
+    metadata:
+      unit: currency-GBP
+      label: "Permit scheme fixed penalty for working without a permit, England, paid early"
+permit_scheme_condition_breach_full:
+  description: "Permit scheme fixed penalty for breaching a permit condition, England: £240 (SI 2007/3372 reg 24(1)(b), as amended by SI 2025/1074 from 5 January 2026). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Permit scheme fixed penalty for breaching a permit condition, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Permit scheme penalties for breaching a permit condition paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Permit scheme fixed penalty for breaching a permit condition, England in force"
+  amount:
+    description: "Permit scheme fixed penalty for breaching a permit condition, England."
+    values:
+      2026-01-05:
+        value: 240
+        metadata:
+          reference:
+            - title: "SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Traffic Management Permit Scheme (England) Regulations 2007 (SI 2007/3372) Part 5"
+              href: https://www.legislation.gov.uk/uksi/2007/3372/part/5
+    metadata:
+      unit: currency-GBP
+      label: "Permit scheme fixed penalty for breaching a permit condition, England"
+permit_scheme_condition_breach_discounted:
+  description: "Permit scheme fixed penalty for breaching a permit condition, England, paid early: £160 (SI 2007/3372 reg 25(2)(b), as amended). The 2007 sums (£120 and £80; £500 and £300 without a permit) are not coded, so years before 2026-27 read 0. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Permit scheme fixed penalty for breaching a permit condition, England, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Permit scheme penalties for breaching a permit condition paid at the discounted amount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-05: true
+    metadata:
+      unit: bool
+      label: "Permit scheme fixed penalty for breaching a permit condition, England, paid early in force"
+  amount:
+    description: "Permit scheme fixed penalty for breaching a permit condition, England, paid early."
+    values:
+      2026-01-05:
+        value: 160
+        metadata:
+          reference:
+            - title: "SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026"
+              href: https://www.legislation.gov.uk/uksi/2025/1074/made
+            - title: "Traffic Management Permit Scheme (England) Regulations 2007 (SI 2007/3372) Part 5"
+              href: https://www.legislation.gov.uk/uksi/2007/3372/part/5
+    metadata:
+      unit: currency-GBP
+      label: "Permit scheme fixed penalty for breaching a permit condition, England, paid early"
+street_works_inspection_fee:
+  description: "Street works inspection fee, England: £50 for each chargeable inspection of works by the street authority (Street Works (Inspection Fees) (England) Regulations 2022 (SI 2022/830) reg 3(1)), in force 1 April 2023. Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Street works chargeable inspection fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Chargeable inspections of the firm's street works"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-01: true
+    metadata:
+      unit: bool
+      label: "Street works chargeable inspection fee in force"
+  amount:
+    description: "Street works chargeable inspection fee."
+    values:
+      2023-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Street Works (Inspection Fees) (England) Regulations 2022 (SI 2022/830) reg 3(1)"
+              href: https://www.legislation.gov.uk/uksi/2022/830/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Street works chargeable inspection fee"

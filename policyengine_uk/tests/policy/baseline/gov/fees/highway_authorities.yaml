@@ -261,3 +261,101 @@
     firm_scaffolding_licence_fees_paid: [3000]
   output:
     firm_fee_body__highway_authorities: [6000]
+
+- name: highway_authorities.street_works_fixed_penalty_full, two units in 2027 at 240 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_full: [2]
+  output:
+    firm_fee__highway_authorities__street_works_fixed_penalty_full: [480]
+
+- name: highway_authorities.street_works_fixed_penalty_discounted, two units in 2027 at 160 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_discounted: [2]
+  output:
+    firm_fee__highway_authorities__street_works_fixed_penalty_discounted: [320]
+
+- name: highway_authorities.permit_scheme_no_permit_full, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_full: [2]
+  output:
+    firm_fee__highway_authorities__permit_scheme_no_permit_full: [2000]
+
+- name: highway_authorities.permit_scheme_no_permit_discounted, two units in 2027 at 600 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_discounted: [2]
+  output:
+    firm_fee__highway_authorities__permit_scheme_no_permit_discounted: [1200]
+
+- name: highway_authorities.permit_scheme_condition_breach_full, two units in 2027 at 240 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_full: [2]
+  output:
+    firm_fee__highway_authorities__permit_scheme_condition_breach_full: [480]
+
+- name: highway_authorities.permit_scheme_condition_breach_discounted, two units in 2027 at 160 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_discounted: [2]
+  output:
+    firm_fee__highway_authorities__permit_scheme_condition_breach_discounted: [320]
+
+- name: highway_authorities.street_works_inspection_fee, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_inspection_fee: [2]
+  output:
+    firm_fee__highway_authorities__street_works_inspection_fee: [100]
+
+- name: highway_authorities, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_full: [1]
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_discounted: [1]
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_full: [1]
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_discounted: [1]
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_full: [1]
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_discounted: [1]
+  output:
+    firm_penalties_and_awards: [2400]
+
+- name: highway_authorities, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_inspection_fee: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [50]
+
+- name: highway_authorities, the industry-check rows read 0 before their first verified amount (2022).
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_full: [1]
+    firm_fee_units__highway_authorities__street_works_fixed_penalty_discounted: [1]
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_full: [1]
+    firm_fee_units__highway_authorities__permit_scheme_no_permit_discounted: [1]
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_full: [1]
+    firm_fee_units__highway_authorities__permit_scheme_condition_breach_discounted: [1]
+    firm_fee_units__highway_authorities__street_works_inspection_fee: [1]
+  output:
+    firm_fee__highway_authorities__street_works_fixed_penalty_full: [0]
+    firm_fee__highway_authorities__street_works_fixed_penalty_discounted: [0]
+    firm_fee__highway_authorities__permit_scheme_no_permit_full: [0]
+    firm_fee__highway_authorities__permit_scheme_no_permit_discounted: [0]
+    firm_fee__highway_authorities__permit_scheme_condition_breach_full: [0]
+    firm_fee__highway_authorities__permit_scheme_condition_breach_discounted: [0]
+    firm_fee__highway_authorities__street_works_inspection_fee: [0]

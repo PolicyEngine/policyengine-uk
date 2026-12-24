@@ -1,0 +1,370 @@
+description: "Fixed monetary penalties under environmental civil sanctions and the single-use vapes ban."
+metadata:
+  label: "Environmental fixed penalties"
+# England SI 2010/1157 (Environment Agency, Natural England) and SI 2024/1216 (vapes),
+# Scotland SSI 2015/383 (SEPA), read 24 December 2026. Not coded: variable monetary
+# penalties (set case by case), the Welsh order, and the Scottish vapes penalties (the
+# regulations were not read). Enter each notice once, at the stage it was paid.
+england_civil_sanction_full:
+  description: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate: £300 (SI 2010/1157 Sch 1 para 1(3)). The £100 sum for an individual is not coded. Variable monetary penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency or Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Environmental fixed monetary penalties, England, body corporate notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate in force"
+  amount:
+    description: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate."
+    values:
+      2010-04-06:
+        value: 300
+        metadata:
+          reference:
+            - title: "Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2)"
+              href: https://www.legislation.gov.uk/uksi/2010/1157/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate"
+england_civil_sanction_early:
+  description: "Environmental fixed monetary penalty, England, body corporate, paid within 28 days: £150 (50% discount, Sch 1). The £100 sum for an individual is not coded. Variable monetary penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Environmental fixed monetary penalty, England, body corporate, paid within 28 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency or Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Environmental fixed monetary penalties, England, body corporate, paid within 28 days notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "Environmental fixed monetary penalty, England, body corporate, paid within 28 days in force"
+  amount:
+    description: "Environmental fixed monetary penalty, England, body corporate, paid within 28 days."
+    values:
+      2010-04-06:
+        value: 150
+        metadata:
+          reference:
+            - title: "Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2)"
+              href: https://www.legislation.gov.uk/uksi/2010/1157/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Environmental fixed monetary penalty, England, body corporate, paid within 28 days"
+england_civil_sanction_late:
+  description: "Environmental fixed monetary penalty, England, body corporate, not paid within 56 days: £450 (increased by 50%, Sch 1 para 9(2)). The £100 sum for an individual is not coded. Variable monetary penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Environmental fixed monetary penalty, England, body corporate, not paid within 56 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency or Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Environmental fixed monetary penalties, England, body corporate, not paid within 56 days notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "Environmental fixed monetary penalty, England, body corporate, not paid within 56 days in force"
+  amount:
+    description: "Environmental fixed monetary penalty, England, body corporate, not paid within 56 days."
+    values:
+      2010-04-06:
+        value: 450
+        metadata:
+          reference:
+            - title: "Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2)"
+              href: https://www.legislation.gov.uk/uksi/2010/1157/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Environmental fixed monetary penalty, England, body corporate, not paid within 56 days"
+scotland_fixed_penalty_low:
+  description: "SEPA fixed monetary penalty, low level offence: £300 (SSI 2015/383 Sch 1 para 3(1)). The offence's level is set in Sch 4. Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, low level"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for low level offences paid on time"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, low level in force"
+  amount:
+    description: "SEPA fixed monetary penalty, low level."
+    values:
+      2015-11-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, low level"
+scotland_fixed_penalty_low_late:
+  description: "SEPA fixed monetary penalty, low level offence, paid late: £420 (increased by 40%, SSI 2015/383 Sch 1 para 10(1)). Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, low level, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for low level offences paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, low level, paid late in force"
+  amount:
+    description: "SEPA fixed monetary penalty, low level, paid late."
+    values:
+      2015-11-12:
+        value: 420
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, low level, paid late"
+scotland_fixed_penalty_medium:
+  description: "SEPA fixed monetary penalty, medium level offence: £600 (SSI 2015/383 Sch 1 para 3(1)). The offence's level is set in Sch 4. Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, medium level"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for medium level offences paid on time"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, medium level in force"
+  amount:
+    description: "SEPA fixed monetary penalty, medium level."
+    values:
+      2015-11-12:
+        value: 600
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, medium level"
+scotland_fixed_penalty_medium_late:
+  description: "SEPA fixed monetary penalty, medium level offence, paid late: £840 (increased by 40%, SSI 2015/383 Sch 1 para 10(1)). Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, medium level, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for medium level offences paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, medium level, paid late in force"
+  amount:
+    description: "SEPA fixed monetary penalty, medium level, paid late."
+    values:
+      2015-11-12:
+        value: 840
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, medium level, paid late"
+scotland_fixed_penalty_high:
+  description: "SEPA fixed monetary penalty, high level offence: £1,000 (SSI 2015/383 Sch 1 para 3(1)). The offence's level is set in Sch 4. Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, high level"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for high level offences paid on time"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, high level in force"
+  amount:
+    description: "SEPA fixed monetary penalty, high level."
+    values:
+      2015-11-12:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, high level"
+scotland_fixed_penalty_high_late:
+  description: "SEPA fixed monetary penalty, high level offence, paid late: £1,400 (increased by 40%, SSI 2015/383 Sch 1 para 10(1)). Carried forward, not a forecast."
+  metadata:
+    label: "SEPA fixed monetary penalty, high level, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "SEPA fixed monetary penalties for high level offences paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-12: true
+    metadata:
+      unit: bool
+      label: "SEPA fixed monetary penalty, high level, paid late in force"
+  amount:
+    description: "SEPA fixed monetary penalty, high level, paid late."
+    values:
+      2015-11-12:
+        value: 1400
+        metadata:
+          reference:
+            - title: "Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/383/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "SEPA fixed monetary penalty, high level, paid late"
+england_single_use_vapes_full:
+  description: "Fixed monetary penalty for supplying single-use vapes, England: £200 (SI 2024/1216 Sch para 1(1)(a)). Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Single-use vapes fixed monetary penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (trading standards)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Single-use vapes fixed monetary penalties paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Single-use vapes fixed monetary penalty, England in force"
+  amount:
+    description: "Single-use vapes fixed monetary penalty, England."
+    values:
+      2025-06-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (England) Regulations 2024 (SI 2024/1216) Sch para 1(1)(a) and 2(3)(b), in force 1 June 2025"
+              href: https://www.legislation.gov.uk/uksi/2024/1216/schedule/made
+    metadata:
+      unit: currency-GBP
+      label: "Single-use vapes fixed monetary penalty, England"
+england_single_use_vapes_early:
+  description: "Fixed monetary penalty for supplying single-use vapes, England, paid within 28 days of the notice of intent: £100 (SI 2024/1216 Sch para 2(3)(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Single-use vapes fixed monetary penalty, England, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (trading standards)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Single-use vapes fixed monetary penalties paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Single-use vapes fixed monetary penalty, England, paid early in force"
+  amount:
+    description: "Single-use vapes fixed monetary penalty, England, paid early."
+    values:
+      2025-06-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (England) Regulations 2024 (SI 2024/1216) Sch para 1(1)(a) and 2(3)(b), in force 1 June 2025"
+              href: https://www.legislation.gov.uk/uksi/2024/1216/schedule/made
+    metadata:
+      unit: currency-GBP
+      label: "Single-use vapes fixed monetary penalty, England, paid early"

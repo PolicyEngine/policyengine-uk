@@ -231,3 +231,143 @@ number_plate_supplier_registration:
     metadata:
       unit: currency-GBP
       label: "Number plate supplier registration"
+late_licensing_penalty_full:
+  description: "DVLA late licensing penalty (supplement) for a vehicle not relicensed or declared off the road in time: £80 (SI 2002/2742 reg 9A). The registered keeper pays. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "DVLA late licensing penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Late licensing penalties paid in full"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "DVLA late licensing penalty in force"
+  amount:
+    description: "DVLA late licensing penalty."
+    values:
+      2026-12-24:
+        value: 80
+        metadata:
+          reference:
+            - title: "Road Vehicles (Registration and Licensing) Regulations 2002 (SI 2002/2742) reg 9A, made under Vehicle Excise and Registration Act 1994 s.7A"
+              href: https://www.legislation.gov.uk/uksi/2002/2742/regulation/9A
+            - title: "DVLA enforcement of vehicle tax, registration and insurance offences (GOV.UK, updated 15 July 2026)"
+              href: https://www.gov.uk/government/publications/vehicle-enforcement-policy/dvla-enforcement-of-vehicle-tax-registration-and-insurance-offences
+    metadata:
+      unit: currency-GBP
+      label: "DVLA late licensing penalty"
+late_licensing_penalty_reduced:
+  description: "DVLA late licensing penalty paid early: £40 (SI 2002/2742 reg 9A: paid within 28 days; the DVLA page says 33 days). The out-of-court settlement of £30 plus 1.5 or 2 times the unpaid tax is an offer the DVLA chooses to make and is not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "DVLA late licensing penalty, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Late licensing penalties paid at the reduced amount"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "DVLA late licensing penalty, paid early in force"
+  amount:
+    description: "DVLA late licensing penalty, paid early."
+    values:
+      2026-12-24:
+        value: 40
+        metadata:
+          reference:
+            - title: "Road Vehicles (Registration and Licensing) Regulations 2002 (SI 2002/2742) reg 9A, made under Vehicle Excise and Registration Act 1994 s.7A"
+              href: https://www.legislation.gov.uk/uksi/2002/2742/regulation/9A
+            - title: "DVLA enforcement of vehicle tax, registration and insurance offences (GOV.UK, updated 15 July 2026)"
+              href: https://www.gov.uk/government/publications/vehicle-enforcement-policy/dvla-enforcement-of-vehicle-tax-registration-and-insurance-offences
+    metadata:
+      unit: currency-GBP
+      label: "DVLA late licensing penalty, paid early"
+continuous_insurance_fixed_penalty_full:
+  description: "Fixed penalty for a registered vehicle that is not insured (continuous insurance enforcement): £100 (Road Traffic Act 1988 s.144C(8)). The registered keeper is liable. England, Wales and Scotland. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Continuous insurance fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: GB
+      units:
+        input:
+          label: "Continuous insurance fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Continuous insurance fixed penalty in force"
+  amount:
+    description: "Continuous insurance fixed penalty."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Road Traffic Act 1988 s.144C(8)"
+              href: https://www.legislation.gov.uk/ukpga/1988/52/section/144C
+            - title: "Motor Vehicles (Insurance Requirements) Regulations 2011 (SI 2011/20) reg 6"
+              href: https://www.legislation.gov.uk/uksi/2011/20/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Continuous insurance fixed penalty"
+continuous_insurance_fixed_penalty_reduced:
+  description: "Continuous insurance fixed penalty paid early: £50 (SI 2011/20 reg 6: paid within 21 days; the DVLA page says 33 days). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Continuous insurance fixed penalty, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: GB
+      units:
+        input:
+          label: "Continuous insurance fixed penalty notices paid at the reduced amount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Continuous insurance fixed penalty, paid early in force"
+  amount:
+    description: "Continuous insurance fixed penalty, paid early."
+    values:
+      2026-12-24:
+        value: 50
+        metadata:
+          reference:
+            - title: "Road Traffic Act 1988 s.144C(8)"
+              href: https://www.legislation.gov.uk/ukpga/1988/52/section/144C
+            - title: "Motor Vehicles (Insurance Requirements) Regulations 2011 (SI 2011/20) reg 6"
+              href: https://www.legislation.gov.uk/uksi/2011/20/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Continuous insurance fixed penalty, paid early"

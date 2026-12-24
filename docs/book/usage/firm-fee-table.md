@@ -101,6 +101,8 @@ from model year 2026.
 | `companies_house.change_of_name` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 8(g)(iv) |
 | `companies_house.uk_establishment_registration` | Companies House | flat | input | UK | 1 Oct 2012 | SI 2012/1907 Sch 1 para 11(a) |
 | `ico.data_protection_fee` | Information Commission | banded | input: 1 if the firm must pay | UK | 25 May 2018 | SI 2018/480 reg 3 |
+| `ico.pecr_breach_notification_fixed_penalty_full` | Information Commission | flat | input: pECR breach notification fixed penalties paid in full | UK | 2026-12-24 | Privacy and Electronic Communications (EC Directive) Regulations 2003 (SI 2003/2426) reg 5C(2) and (5), revised text read 24 December 2026 |
+| `ico.pecr_breach_notification_fixed_penalty_early` | Information Commission | flat | input: pECR breach notification fixed penalties paid early | UK | 2026-12-24 | Privacy and Electronic Communications (EC Directive) Regulations 2003 (SI 2003/2426) reg 5C(2) and (5), revised text read 24 December 2026 |
 | `cic_regulator.incorporation` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
 | `cic_regulator.conversion` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
 | `cic_regulator.annual_report` | Regulator of Community Interest Companies | flat | input | UK | 1 Oct 2009 | SI 2005/1788 reg 36, Sch 5 |
@@ -193,6 +195,12 @@ from model year 2026.
 | `hmrc_penalties.senior_accounting_officer` | HM Revenue and Customs | flat | input: financial years for which the company failed to notify HMRC of its senior accounting officer | UK | 2009-07-21 | Finance Act 2009 Sch 46 para 7 |
 | `hmrc_penalties.cis_late_return_initial` | HM Revenue and Customs | flat | input: late CIS monthly returns | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
 | `hmrc_penalties.cis_late_return_2_months` | HM Revenue and Customs | flat | input: cIS monthly returns still outstanding after 2 months | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_within_3_months` | HM Revenue and Customs | flat | input: sDLT returns delivered late but within three months of the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_later` | HM Revenue and Customs | flat | input: sDLT returns delivered more than three months after the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
+| `hmrc_penalties.pillar_two_information_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
+| `hmrc_penalties.pillar_two_information_return_late_6_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted three to six months late | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
+| `hmrc_penalties.pillar_two_self_assessment_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two self-assessment returns or below-threshold notifications submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
+| `hmrc_penalties.pillar_two_self_assessment_return_late_6_months` | HM Revenue and Customs | flat | input: pillar Two self-assessment returns or below-threshold notifications submitted three to six months late | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `pensions_regulator.fixed_penalty` | The Pensions Regulator | flat | input: fixed penalty notices | UK | 2012-07-01 | Employers' Duties (Registration and Compliance) Regulations 2010 (SI 2010/5), reg 12 |
 | `pensions_regulator.escalating_1_to_4` | The Pensions Regulator | flat | input: days of escalating penalty, employer with 1 to 4 persons in its PAYE scheme | UK | 2012-07-01 | Employers' Duties (Registration and Compliance) Regulations 2010 (SI 2010/5), reg 13 Table 1 |
 | `pensions_regulator.escalating_5_to_49` | The Pensions Regulator | flat | input: days of escalating penalty, employer with 5 to 49 persons in its PAYE scheme | UK | 2012-07-01 | Employers' Duties (Registration and Compliance) Regulations 2010 (SI 2010/5), reg 13 Table 1 |
@@ -674,6 +682,10 @@ What the rows leave out:
 | `dvla.trade_licence_6_month_cycles` | Driver and Vehicle Licensing Agency | flat | input: 6-month trade licences for bicycles and tricycles only | UK | 1 Apr 2026 | Vehicle Excise and Registration Act 1994 ss11-12 |
 | `dvla.first_registration` | Driver and Vehicle Licensing Agency | flat | input: vehicles the firm registers and taxes for the first time | UK | 1 Apr 2026 | Vehicle Excise and Registration Act 1994 s21 |
 | `dvla.number_plate_supplier_registration` | Driver and Vehicle Licensing Agency | flat | input: places of business registered as number plate suppliers | UK | 2026-12-24 | GOV.UK, Register as a number plate supplier (read 24 December 2026) |
+| `dvla.late_licensing_penalty_full` | Driver and Vehicle Licensing Agency | flat | input: late licensing penalties paid in full | UK | 2026-12-24 | Road Vehicles (Registration and Licensing) Regulations 2002 (SI 2002/2742) reg 9A, made under Vehicle Excise and Registration Act 1994 s.7A |
+| `dvla.late_licensing_penalty_reduced` | Driver and Vehicle Licensing Agency | flat | input: late licensing penalties paid at the reduced amount | UK | 2026-12-24 | Road Vehicles (Registration and Licensing) Regulations 2002 (SI 2002/2742) reg 9A, made under Vehicle Excise and Registration Act 1994 s.7A |
+| `dvla.continuous_insurance_fixed_penalty_full` | Driver and Vehicle Licensing Agency | flat | input: continuous insurance fixed penalty notices paid in full | GB | 2026-12-24 | Road Traffic Act 1988 s.144C(8) |
+| `dvla.continuous_insurance_fixed_penalty_reduced` | Driver and Vehicle Licensing Agency | flat | input: continuous insurance fixed penalty notices paid at the reduced amount | GB | 2026-12-24 | Road Traffic Act 1988 s.144C(8) |
 | `each_water_and_sewerage_undertaker.new_connection_infrastructure_charges` | Water and sewerage undertaker | variable (`firm_water_infrastructure_charges_paid`) | amount supplied | England and Wales | 1 Jan 1991 | Water Industry Act 1991 ss144ZA, 146 |
 | `environment_agency.clean_heat_payment_in_lieu` | Environment Agency (administrator; paid into the Consolidated Fund) | variable (`firm_clean_heat_payment_in_lieu`) | see the variable | UK | 1 Apr 2025 | SI 2025/81 regs 12(2), 27, 28(1); SI 2025/1208 reg 8 |
 | `environment_agency.cca_annual_charge` | Environment Agency | flat | input: facilities in the firm's climate change agreements | UK | 1 Apr 2013 | Environment Agency CCA charging scheme (April 2013) |
@@ -1248,6 +1260,7 @@ What the rows leave out:
 | `payment_systems_regulator.value_share` | Payment Systems Regulator | share | input: value in pounds of the relevant transactions the firm made across PSR-regulated payment systems in the previous calendar year | UK | 1 Apr 2026 | FEES 9 Annex 1R; PS18/12 paras 4.18-4.25 |
 | `pensions_regulator.master_trust_authorisation` | The Pensions Regulator | flat | input: master trust authorisation applications (new schemes) | GB | 1 Oct 2018 | SI 2018/1030 reg 4(4) |
 | `pensions_regulator.cdc_authorisation` | The Pensions Regulator | flat | input: cDC scheme authorisation applications | GB | 1 Aug 2022 | SI 2022/255 reg 7 |
+| `pensions_regulator.information_notice_fixed_penalty` | The Pensions Regulator | flat | input: pensions Regulator section 77A fixed penalty notices | GB | 2021-10-01 | SI 2021/754 regs 1 and 5 |
 | `pharmaceutical_society_of_northern_irela.premises_retention_fee` | Pharmaceutical Society of Northern Ireland | flat | input: registered retail pharmacy premises | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76 |
 | `pharmaceutical_society_of_northern_irela.premises_registration` | Pharmaceutical Society of Northern Ireland | flat | input: premises registrations | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76 |
 | `pharmaceutical_society_of_northern_irela.late_payment_penalty` | Pharmaceutical Society of Northern Ireland | flat | input: late retention fee payments | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5 |
@@ -1912,6 +1925,13 @@ What the rows leave out:
 | `highway_authorities.section_278_agreements` | Highway authority | variable (`firm_section_278_highway_works_paid`) | amount supplied | England and Wales | 1 Apr 2026 | Highways Act 1980 s278 |
 | `highway_authorities.skip_permissions` | Highway authority | variable (`firm_skip_permission_fees_paid`) | amount supplied | England and Wales | 1 Apr 2026 | Highways Act 1980 s139; SI 1998/948 regs 3-4, Sch Table 1 item 1 |
 | `highway_authorities.scaffolding_licences` | Highway authority | variable (`firm_scaffolding_licence_fees_paid`) | amount supplied | England and Wales | 1 Apr 2026 | Highways Act 1980 s169; SI 1998/948 regs 3-4, Sch Table 1 item 2 |
+| `highway_authorities.street_works_fixed_penalty_full` | Highway authority | flat | input: street works fixed penalty notices paid in full | England | 2026-01-05 | Street and Road Works (Charges and Penalties) (Amendments) (England) Regulations 2025 (SI 2025/1074) reg 2(2), amending SI 2007/1952 Sch 2, in force 5 January 2026 |
+| `highway_authorities.street_works_fixed_penalty_discounted` | Highway authority | flat | input: street works fixed penalty notices paid at the discounted amount | England | 2026-01-05 | Street and Road Works (Charges and Penalties) (Amendments) (England) Regulations 2025 (SI 2025/1074) reg 2(2), amending SI 2007/1952 Sch 2, in force 5 January 2026 |
+| `highway_authorities.permit_scheme_no_permit_full` | Highway authority | flat | input: permit scheme penalties for working without a permit paid in full | England | 2026-01-05 | SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026 |
+| `highway_authorities.permit_scheme_no_permit_discounted` | Highway authority | flat | input: permit scheme penalties for working without a permit paid at the discounted amount | England | 2026-01-05 | SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026 |
+| `highway_authorities.permit_scheme_condition_breach_full` | Highway authority | flat | input: permit scheme penalties for breaching a permit condition paid in full | England | 2026-01-05 | SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026 |
+| `highway_authorities.permit_scheme_condition_breach_discounted` | Highway authority | flat | input: permit scheme penalties for breaching a permit condition paid at the discounted amount | England | 2026-01-05 | SI 2025/1074 reg 3(2) and (3), amending SI 2007/3372 regs 24(1) and 25(2), in force 5 January 2026 |
+| `highway_authorities.street_works_inspection_fee` | Highway authority | flat | input: chargeable inspections of the firm's street works | England | 2023-04-01 | Street Works (Inspection Fees) (England) Regulations 2022 (SI 2022/830) reg 3(1) |
 | `highway_authorities_with_a_permit_scheme.street_works_permit_fees` | Highway authorities with a permit scheme | variable (`firm_street_works_permit_fees_paid`) | amount supplied | England | 1 Apr 2008 | SI 2007/3372 reg 30(4)-(6) |
 | `hm_courts_and_tribunals_service.money_claim_up_to_300` | HM Courts and Tribunals Service | flat | input: money claims issued for up to £300 | England and Wales | 13 Jul 2026 | Civil Proceedings Fees Order 2008 (SI 2008/1053) Sch 1 as amended by SI 2026/642 fees 1.1, 1.4, 1.5, 3.1 |
 | `hm_courts_and_tribunals_service.money_claim_300_to_500` | HM Courts and Tribunals Service | flat | input: money claims for £300.01 to £500 | England and Wales | 13 Jul 2026 | Civil Proceedings Fees Order 2008 (SI 2008/1053) Sch 1 as amended by SI 2026/642 fees 1.1, 1.4, 1.5, 3.1 |
@@ -2390,6 +2410,27 @@ What the rows leave out:
 | `road_charge_penalties.dart_increased` | National Highways | flat | input: dart Charge penalty charge notices increased when not paid | UK | 2026-12-24 | GOV.UK, Dart Charge: fines (penalty charge notices) (read 24 December 2026; no start date given) |
 | `road_charge_penalties.bristol_caz_full` | Bristol City Council | flat | input: bristol Clean Air Zone penalty charge notices paid in full | UK | 2026-12-24 | Bristol City Council, pay the Bristol Clean Air Zone daily charge (read 24 December 2026; no start date given) |
 | `road_charge_penalties.bristol_caz_discounted` | Bristol City Council | flat | input: bristol Clean Air Zone penalty charge notices paid within 14 days | UK | 2026-12-24 | Bristol City Council, pay the Bristol Clean Air Zone daily charge (read 24 December 2026; no start date given) |
+| `road_charge_penalties.london_lez_band_1_full` | Transport for London | flat | input: london LEZ penalty charge notices for larger vans and minibuses paid in full | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_lez_band_1_discounted` | Transport for London | flat | input: london LEZ penalty charge notices for larger vans and minibuses paid within 14 days | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_lez_band_2_full` | Transport for London | flat | input: london LEZ penalty charge notices for heavy vehicles meeting Euro IV (PM) paid in full | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_lez_band_2_discounted` | Transport for London | flat | input: london LEZ penalty charge notices for heavy vehicles meeting Euro IV (PM) paid within 14 days | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_lez_band_3_full` | Transport for London | flat | input: london LEZ penalty charge notices for heavy vehicles not meeting Euro IV (PM) paid in full | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_lez_band_3_discounted` | Transport for London | flat | input: london LEZ penalty charge notices for heavy vehicles not meeting Euro IV (PM) paid within 14 days | UK | 2026-12-24 | TfL, Low Emission Zone penalty charges, read 24 December 2026 |
+| `road_charge_penalties.london_congestion_charge_full` | Transport for London | flat | input: london Congestion Charge penalty charge notices paid in full | UK | 2026-12-24 | TfL, Congestion Charge penalties and enforcement, read 24 December 2026 |
+| `road_charge_penalties.london_congestion_charge_discounted` | Transport for London | flat | input: london Congestion Charge penalty charge notices paid within 14 days | UK | 2026-12-24 | TfL, Congestion Charge penalties and enforcement, read 24 December 2026 |
+| `road_charge_penalties.london_congestion_charge_increased` | Transport for London | flat | input: london Congestion Charge penalty charge notices increased after a charge certificate | UK | 2026-12-24 | TfL, Congestion Charge penalties and enforcement, read 24 December 2026 |
+| `road_charge_penalties.scotland_lez_first_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a first contravention paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_first_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a first contravention paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_second_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a second contravention within 90 days paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_second_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a second contravention within 90 days paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_third_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a third contravention within 90 days paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_third_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a third contravention within 90 days paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fourth_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fourth contravention within 90 days paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fourth_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fourth contravention within 90 days paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fifth_car_van_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fifth_car_van_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fifth_heavy_full` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle paid in full | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
+| `road_charge_penalties.scotland_lez_fifth_heavy_discounted` | Local authority operating a low emission zone (Scotland) | flat | input: scottish LEZ penalty charges for a fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle paid within 14 days | UK | 2021-05-31 | Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021 |
 | `energy_certificate_penalties.england_wales_dwelling` | Local weights and measures authority | flat | input: energy performance certificate penalty charge notices, dwelling, England and Wales | England, Wales | 2026-12-24 | Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118) reg 38, revised text read 24 December 2026 |
 | `energy_certificate_penalties.england_wales_non_dwelling_flat` | Local weights and measures authority | flat | input: energy performance certificate penalty charge notices, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales | England, Wales | 2026-12-24 | Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118) reg 38, revised text read 24 December 2026 |
 | `energy_certificate_penalties.scotland_dwelling` | Local authority | flat | input: energy performance certificate penalty charge notices, dwelling or building ancillary to a dwelling, Scotland | Scotland | 2015-12-19 | Energy Performance of Buildings (Scotland) Regulations 2008 (SSI 2008/309) reg 17(4), as last amended by SSI 2015/386 from 19 December 2015 |
@@ -2413,11 +2454,32 @@ What the rows leave out:
 | `ipreg.registered_body_other` | Intellectual Property Regulation Board | flat | input: iPReg registered bodies other than single-attorney bodies | UK | 2027-01-01 | IPReg, Practice fees: 2027 fees approved 11 November 2026 |
 | `ipreg.registered_body_per_attorney` | Intellectual Property Regulation Board | flat | input: attorneys in IPReg registered bodies other than single-attorney bodies | UK | 2027-01-01 | IPReg, Practice fees: 2027 fees approved 11 November 2026 |
 | `ipreg.registered_body_per_other_professional` | Intellectual Property Regulation Board | flat | input: other professionals in IPReg registered bodies other than single-attorney bodies | UK | 2027-01-01 | IPReg, Practice fees: 2027 fees approved 11 November 2026 |
+| `environmental_fixed_penalties.england_civil_sanction_full` | Environment Agency or Natural England | flat | input: environmental fixed monetary penalties, England, body corporate notices | England | 2010-04-06 | Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2) |
+| `environmental_fixed_penalties.england_civil_sanction_early` | Environment Agency or Natural England | flat | input: environmental fixed monetary penalties, England, body corporate, paid within 28 days notices | England | 2010-04-06 | Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2) |
+| `environmental_fixed_penalties.england_civil_sanction_late` | Environment Agency or Natural England | flat | input: environmental fixed monetary penalties, England, body corporate, not paid within 56 days notices | England | 2010-04-06 | Environmental Civil Sanctions (England) Order 2010 (SI 2010/1157) Sch 1 paras 1(3), 3, 7 and 9(2) |
+| `environmental_fixed_penalties.scotland_fixed_penalty_low` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for low level offences paid on time | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.scotland_fixed_penalty_low_late` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for low level offences paid late | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.scotland_fixed_penalty_medium` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for medium level offences paid on time | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.scotland_fixed_penalty_medium_late` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for medium level offences paid late | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.scotland_fixed_penalty_high` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for high level offences paid on time | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.scotland_fixed_penalty_high_late` | Scottish Environment Protection Agency | flat | input: sEPA fixed monetary penalties for high level offences paid late | Scotland | 2015-11-12 | Environmental Regulation (Enforcement Measures) (Scotland) Order 2015 (SSI 2015/383) Sch 1 paras 3(1) and 10(1), in force 12 November 2015 |
+| `environmental_fixed_penalties.england_single_use_vapes_full` | Local authority (trading standards) | flat | input: single-use vapes fixed monetary penalties paid in full | England | 2025-06-01 | Environmental Protection (Single-use Vapes) (England) Regulations 2024 (SI 2024/1216) Sch para 1(1)(a) and 2(3)(b), in force 1 June 2025 |
+| `environmental_fixed_penalties.england_single_use_vapes_early` | Local authority (trading standards) | flat | input: single-use vapes fixed monetary penalties paid early | England | 2025-06-01 | Environmental Protection (Single-use Vapes) (England) Regulations 2024 (SI 2024/1216) Sch para 1(1)(a) and 2(3)(b), in force 1 June 2025 |
+| `department_for_infrastructure.goods_vehicle_operator_licence_application` | Department for Infrastructure (Northern Ireland) | flat | input: goods vehicle operator licence applications and publishable variations | Northern Ireland | 2026-12-24 | Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2 |
+| `department_for_infrastructure.goods_vehicle_operator_licence_grant` | Department for Infrastructure (Northern Ireland) | flat | input: goods vehicle operator licences granted | Northern Ireland | 2026-12-24 | Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2 |
+| `department_for_infrastructure.goods_vehicle_operator_licence_continuation` | Department for Infrastructure (Northern Ireland) | flat | input: goods vehicle operator licences continued | Northern Ireland | 2026-12-24 | Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2 |
+| `department_for_infrastructure.goods_vehicle_operator_interim_licence` | Department for Infrastructure (Northern Ireland) | flat | input: goods vehicle operator interim licences | Northern Ireland | 2026-12-24 | Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2 |
+| `department_for_infrastructure.bus_operator_licence_grant_per_vehicle` | Department for Infrastructure (Northern Ireland) | flat | input: vehicles on bus operator licences granted | Northern Ireland | 2026-12-24 | nidirect, Apply for a bus operator licence |
 
-## The industry check of 24 December 2026
+## The industry checks of 24 December 2026
 
-A check by industry found rules and fee lines the list did not have. Most of the
-fixed fees and fixed penalties are now rows above. These parts are not coded:
+Three checks (by industry, by payee and by penalty regime) found rules and fee
+lines the list did not have. Most of the fixed fees and fixed penalties in the
+first batch, and eleven of the twelve items ruled for the second, some in part,
+are now rows above. A penalty is a
+row only where the law states the sum or a formula and a business is liable;
+where the law gives only a maximum or range, a court, regulator or council
+chooses, or a person is liable, it is documented. These parts are not coded:
 
 - **Blocked until a person reads the source**, because the sites refused automated
   reading: Gas Safe Register registration fees, the Law Society of Scotland Client
@@ -2432,8 +2494,7 @@ fixed fees and fixed penalties are now rows above. These parts are not coded:
   seed potato fees (only the 2015 text is published) and the other lines of the
   Scottish seed fee schedules in SSI 2026/13 (three lines are coded); Scottish
   licensed premises gaming machine permits, prize gaming permits and the £50
-  gaming machine notification fee; congestion charge, LEZ and other Clean Air Zone
-  penalties. Family entertainment centre permit fees apply in England and Wales
+  gaming machine notification fee; Clean Air Zone penalties other than Bristol's. Family entertainment centre permit fees apply in England and Wales
   only (SI 2007/454 reg 3). The ULEZ and Bristol pages state no increased amount,
   so no increased row is coded for them.
 - **Fixed but not coded**: the energy certificate penalties for other breaches
@@ -2455,6 +2516,35 @@ fixed fees and fixed penalties are now rows above. These parts are not coded:
   fees (paid by a political party). Water company automatic penalties wait for the
   instrument to be made. The minimum energy efficiency penalties on business
   premises are maxima set case by case.
+- **Second check, built later or waiting for a read**: 26 further items are on the
+  list but not built yet. They include a Northern Ireland pass (environment agency,
+  HSENI, licence and register fees), Natural Resources Wales charges with the Welsh
+  waste carrier fee, LBTT and Land Transaction Tax late return penalties, business
+  rates information penalties, more London road penalties, plastic items, carrier
+  bag, fly-tipping and smoke-free sign penalties, and small DVSA and tribunal fees.
+  Four wait for a person to read the source: the HGV road user levy penalty, the
+  Scottish road works inspection fee, CILEx Regulation fees and the Law Society of
+  Northern Ireland Compensation Fund.
+- **Second check, not coded within built items**: the P11D(b) and employment-related
+  securities late return penalties (the provisions were not read); Pillar Two
+  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
+  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
+  only as made, with lower sums); the Scottish single-use vapes penalties (the
+  regulations were not read); the charge certificate stage of London LEZ and Scottish
+  LEZ penalties; the 2007 street works sums before 5 January 2026.
+- **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
+  for each nuclear operator, so they are an amount for the firm to supply; no row
+  is added yet. Self
+  Assessment, partnership return and Making Tax Digital penalties fall on the owner
+  (household side). DVSA graduated fixed penalties for drivers' hours and
+  overloading are given to the driver. Companies House penalties for Companies Act
+  offences are chosen by the registrar. Platform reporting, ESOS and single source
+  contract penalties set only maxima; such regimes are not searched further.
+
+The list will be called checked only when the closed tasks are done (the fixed-sum
+penalty regimes left to read, and a nation pass over every row that is not UK-wide)
+and two further searches on new cuts each find fewer than three new rules to build.
+Even then it will be described as checked that many ways, never as complete.
 
 ## Adding a row
 
