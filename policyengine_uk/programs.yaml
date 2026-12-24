@@ -1272,6 +1272,12 @@ budget_terms:
     kind: programme_measure
     program: cost_of_living_support
 
+  - variable: northern_ireland_energy_payment
+    name: Northern Ireland Energy Payment
+    budget: benefit
+    kind: programme
+    notes: One payment of £200 in March 2022. Not yet in the coverage list.
+
   - variable: winter_fuel_allowance
     name: Winter Fuel Payment
     budget: benefit
@@ -1463,3 +1469,4 @@ budget_order:
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
     - armed_forces_independence_payment
+    - northern_ireland_energy_payment
