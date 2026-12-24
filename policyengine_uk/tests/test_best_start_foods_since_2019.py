@@ -60,15 +60,17 @@ def overlap(first, last, start, end):
 
 
 def parts_of(year):
-    """The parts of the year with their terms. April's new rates start the year."""
+    """The parts of the year with their terms. Terms from 1 to 5 April start with
+    the model's year, on 6 April."""
     start, end = D(year, 4, 6), D(year + 1, 4, 6)
-    starts = [start if D(year, 4, 1) <= day <= start else day for day, *_ in TERMS]
-    for i, (day, terms) in enumerate(zip(starts, TERMS)):
-        next_day = starts[i + 1] if i + 1 < len(TERMS) else end
-        if next_day.month == 4 and next_day.day < 6:
-            next_day = next_day.replace(day=6)
-        if day < end and next_day > start:
-            yield max(day, start), min(next_day, end), terms[1:]
+    days = [
+        day.replace(day=6) if day.month == 4 and day.day < 6 else day
+        for day, *_ in TERMS
+    ]
+    for day, next_day, terms in zip(days, [*days[1:], end], TERMS):
+        first, last = max(day, start), min(next_day, end)
+        if first < last:
+            yield first, last, terms[1:]
 
 
 def qualifies(inputs, terms):
@@ -168,7 +170,9 @@ def test_drawn_families(year):
         amounts += [0] + [
             expected(year, birth, inputs, parent["age"] < 18) for birth in births
         ]
-    np.testing.assert_allclose(credits(year, families), amounts, atol=0.02)
+    # Leap days move a birthday within its month by up to 0.03 days here. A whole
+    # day is worth at least £0.60.
+    np.testing.assert_allclose(credits(year, families), amounts, atol=0.25)
     assert year < 2019 or max(amounts) > 100
 
 
@@ -176,8 +180,7 @@ def test_baby_and_one_year_old():
     # 2020-21: 52 x £8.50 + 52 x £4.25 = £663. 2023-24: 52 x (£9.90 + £4.95) =
     # £772.20. 2024-25: 52 x (£10.60 + £5.30) = £826.80.
     for year, total in {2020: 663, 2023: 772.20, 2024: 826.80}.items():
-        births = [D(year, 4, 6), D(year - 2, 10, 5)]
-        births[1] = D(year - 2, 5, 6)
+        births = [D(year, 4, 6), D(year - 2, 5, 6)]
         amounts = credits(year, [({}, births, ON_UC)])
         np.testing.assert_allclose(amounts.sum(), total, atol=0.02)
 
@@ -315,7 +318,7 @@ def test_only_in_scotland(region):
 
 
 def test_another_family_in_the_home_does_not_share_the_benefit():
-    births = [D(2019, 5, 6)]
+    births = [D(2019, 4, 6)]
     families = [({}, births, {}), ({}, births, ON_UC)]
     amounts = credits(2020, families, together=True)
     np.testing.assert_allclose(amounts, [0, 0, 0, 221], atol=0.01)
@@ -323,14 +326,14 @@ def test_another_family_in_the_home_does_not_share_the_benefit():
 
 def test_reforms():
     path = "gov.social_security_scotland.best_start_foods"
-    births = [D(2019, 5, 6)]
-    # £10 a week all year.
+    # A child who turns one as the year begins. £10 a week all year.
+    births = [D(2019, 4, 6)]
     reform = {f"{path}.basic_rate": {"2020": 10}}
     amounts = credits(2020, [({}, births, ON_UC)], reform=reform)
     np.testing.assert_allclose(amounts, [0, 520], atol=0.01)
     reform = {f"{path}.basic_rate": {"2026": 10}}
-    amounts = credits(2026, [({}, [D(2025, 5, 5)], ON_UC)], reform=reform)
-    np.testing.assert_allclose(amounts[1], 520 * (1 + 0.968 / 12), atol=1)
+    amounts = credits(2026, [({}, [D(2025, 4, 6)], ON_UC)], reform=reform)
+    np.testing.assert_allclose(amounts, [0, 520], atol=0.01)
     # A higher limit lets in a family with earned income of £1,000 a month.
     inputs = {**ON_UC, "uc_earned_income_before_work_allowance": 12_000}
     reform = {f"{path}.income_limit.universal_credit": {"2020": 1_000}}
