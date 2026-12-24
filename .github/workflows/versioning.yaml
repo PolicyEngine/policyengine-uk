@@ -4,7 +4,12 @@
 # main that adds changelog fragments:
 #
 # 1. Versioning makes the version commit on the latest main and pushes it,
-#    retrying if main moves (.github/prepare_release.py). One run at a time.
+#    retrying if main moves (.github/prepare_release.py). Automatic runs go
+#    one at a time. While the merge queue is testing groups they release
+#    nothing, because a version commit makes GitHub start them all again; a
+#    later push or the schedule then releases everything together. The first
+#    automatic run at least six hours after the last version commit releases
+#    even so. A dispatch or a re-run doesn't wait for the queue.
 # 2. Build checks out that exact commit, builds the wheel and sdist once, and
 #    checks that they hold exactly that commit's files
 #    (.github/release_artifacts.py check-dist). It attests their provenance.
@@ -41,6 +46,10 @@ on:
     paths:
       - changelog.d/**
       - pyproject.toml
+  # Releases what an earlier run left waiting for the merge queue, if no push
+  # follows it. With nothing to release it stops after Versioning.
+  schedule:
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
       release-sha:
@@ -77,14 +86,19 @@ jobs:
     timeout-minutes: 15
     # The version commit itself never starts another release. (Pushed with
     # GITHUB_TOKEN it triggers no workflows; pushed by the App it does.)
-    if: github.event_name != 'push' || github.event.head_commit.message != 'Update package version'
-    # One versioning run at a time, never cancelled once started. A run that
-    # is still queued is replaced by a newer one; that is safe, because each
-    # run versions the latest main, fragments and all. A queued release-sha
-    # dispatch or re-run is replaced too (it shows as cancelled): dispatch it
-    # again once the newer run has versioned.
+    # The schedule releases this repository only, not a fork of it.
+    if: >-
+      (github.event_name != 'push' || github.event.head_commit.message != 'Update package version')
+      && (github.event_name != 'schedule' || github.repository == 'PolicyEngine/policyengine-uk')
+    # One automatic run at a time, never cancelled once started. An automatic
+    # run that is still queued is replaced by a newer one; that is safe,
+    # because each versions the latest main, fragments and all. A dispatch or
+    # a re-run has a group of its own, so no other run replaces it: an
+    # automatic run may release nothing while the merge queue is busy, and
+    # the request would be lost. If two runs then push at once, the later
+    # push is rejected and that run looks at main again (prepare_release.py).
     concurrency:
-      group: ${{ github.event_name == 'pull_request' && format('release-dry-run-{0}', github.event.pull_request.number) || 'release-versioning' }}
+      group: ${{ github.event_name == 'pull_request' && format('release-dry-run-{0}', github.event.pull_request.number) || (github.event_name == 'workflow_dispatch' || github.run_attempt > 1) && format('release-asked-{0}', github.run_id) || 'release-versioning' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: write
@@ -179,9 +193,14 @@ jobs:
           else
             # The towncrier the lockfile pins, without installing the package.
             towncrier=$(uv export --frozen --extra dev --no-hashes --no-header | grep -E '^towncrier==' | cut -d' ' -f1)
+            hold=
+            if [ "$RUN_ATTEMPT" = 1 ] && [ "$EVENT" != workflow_dispatch ]; then
+              hold=--hold-for-queue=6
+            fi
             python3 .github/prepare_release.py \
               --towncrier "uvx --from $towncrier towncrier" \
-              --github-output "$RUNNER_TEMP/release.txt"
+              --github-output "$RUNNER_TEMP/release.txt" \
+              ${hold:+"$hold"}
             committed=$(grep '^committed=' "$RUNNER_TEMP/release.txt" | tail -n 1 | cut -d= -f2)
             {
               echo "release=$committed"
@@ -462,34 +481,6 @@ jobs:
           python3 .github/release_artifacts.py pypi-state \
             --manifest "$RUNNER_TEMP/release-manifest.json" \
             --version "$VERSION" --require complete --wait 600
-      # Tell policyengine.py (workstream W4's certify-uk-release.yaml) that
-      # this version is on PyPI, so it qualifies the release. That workflow
-      # reads only the version, resolves the rest from PyPI's file hashes,
-      # and catches up every two hours, so a lost dispatch only costs time:
-      # neither step can fail the release.
-      - name: Generate a token for policyengine.py
-        id: dispatch-token
-        continue-on-error: true
-        timeout-minutes: 2
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          owner: PolicyEngine
-          repositories: policyengine.py
-          # A repository dispatch needs contents: write and nothing more.
-          permission-contents: write
-      - name: Tell policyengine.py the release is on PyPI
-        if: steps.dispatch-token.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token }}
-          VERSION: ${{ needs.Versioning.outputs.version }}
-        run: |
-          gh api --method POST repos/PolicyEngine/policyengine.py/dispatches \
-            -f event_type=policyengine-uk-release \
-            -f "client_payload[version]=$VERSION"
       - name: Tag the version commit
         env:
           VERSION: ${{ needs.Versioning.outputs.version }}

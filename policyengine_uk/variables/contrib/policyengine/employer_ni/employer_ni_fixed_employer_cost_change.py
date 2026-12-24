@@ -19,10 +19,29 @@ class employer_ni_fixed_employer_cost_change(Variable):
         if employee_incidence == 0:
             return 0
 
-        if person.simulation.baseline is None:
+        if not person.simulation.compares_with_current_law:
             return 0
 
-        # First, calculate baseline and reformed employer NI contributions.
+        # Compare the baseline and reformed charge first: where a reform
+        # leaves employer NI alone, no pay changes, and no baseline value is
+        # worked out.
+        baseline_parameters = person.simulation.current_law_system.parameters(period)
+        baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
+        r_b = baseline_class_1.employer_scale.components[1].rate
+        # The secondary threshold, or the UST/AUST where a zero rate applies.
+        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
+        p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
+
+        reform_parameters = parameters(period)
+        reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
+        r_r = reform_class_1.employer_scale.components[1].rate
+        t_r = secondary_class_1_threshold(person, period, reform_class_1)
+        p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
+
+        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
+            return 0
+
+        # Calculate the earnings the baseline and reformed employer NI charge.
         prior_employment_income = person("employment_income_before_lsr", period)
         employment_income_behavioral_response = person(
             "employment_income_behavioral_response", period
@@ -42,9 +61,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Each schedule's salary sacrifice terms: returned pay and the
         # broad-base haircut are pay; the excess over the cap is NIC earnings
         # only, so it bears employer NI but is neither pay nor pension.
-        baseline_person = person.simulation.baseline.populations["person"]
         sacrifice_pay_b, ni_only_earnings_b = salary_sacrifice_cost_terms(
-            baseline_person, period
+            person, period, current_law=True
         )
         sacrifice_pay_r, ni_only_earnings_r = salary_sacrifice_cost_terms(
             person, period
@@ -60,15 +78,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
         )
 
         # Calculate baseline employer cost
-        baseline_parameters = person.simulation.baseline.tax_benefit_system.parameters(
-            period
-        )
-
-        baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = baseline_class_1.employer_scale.components[1].rate
-        # The secondary threshold, or the UST/AUST where a zero rate applies.
-        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
-        p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
         baseline_employer_ni = r_b * max_(
@@ -76,17 +85,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
         )
         c_b = ni_class_1_income + baseline_employer_ni
 
-        # Calculate reform employer cost
-        reform_parameters = parameters(period)
-        reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
-        r_r = reform_class_1.employer_scale.components[1].rate
-        t_r = secondary_class_1_threshold(person, period, reform_class_1)
-        p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
-
-        # Early return if no change in parameters
-        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
-            return 0
 
         # Calculate new NIC earnings keeping employer cost constant. Solve
         # c_b = x + r_r * max(x - k_r, 0) for x, the cost before employer NI,

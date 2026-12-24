@@ -12,8 +12,23 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
 - `maintenance_income` holds child maintenance received. Datasets fill it
   from the Family Resources Survey child maintenance module.
 - `spousal_maintenance_income` holds maintenance paid by a spouse, civil
-  partner, former spouse or former civil partner
+  partner, former spouse or former civil partner, under a court order, an
+  agreement or voluntarily
   ([#2572](https://github.com/PolicyEngine/policyengine-uk/issues/2572)).
+  The means tests below count the whole input. Universal Credit counts only
+  payments under a court order or maintenance agreement. Working-age Housing
+  Benefit's £15 disregard covers payments by a former partner, including a
+  former cohabiting partner outside this input. The pension-age rule names
+  spouses, civil partners, former spouses and former civil partners
+  ([UC reg. 66(1)(d)](https://www.legislation.gov.uk/uksi/2013/376/regulation/66);
+  [HB Sch. 5 para. 47](https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/47);
+  [HB (SPC) Sch. 5 para. 20](https://www.legislation.gov.uk/uksi/2006/214/schedule/5/paragraph/20)).
+  On the pension-age savings-credit-only route, the law adjusts Pension
+  Credit's income for maintenance from a former partner or a parent of a
+  child or young person in the family, except where that parent is the
+  claimant or the claimant's partner. The model instead applies its
+  paragraph 20 disregard to this pooled input
+  ([HB (SPC) reg. 27(4)(c)(ii)](https://www.legislation.gov.uk/uksi/2006/214/regulation/27)).
 - Both are added to `market_income`, `household_market_income` and
   `hbai_household_net_income`. `maintenance_expenses` (maintenance paid) is
   subtracted in `market_income` and `hbai_household_net_income`.
@@ -23,7 +38,8 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     ([UC Regulations 2013 reg. 66(1)(d)](https://www.legislation.gov.uk/uksi/2013/376/regulation/66));
   - Pension Credit income
     ([State Pension Credit Regulations 2002 reg. 15(5)(d)](https://www.legislation.gov.uk/uksi/2002/1792/regulation/15)),
-    but not savings credit qualifying income (reg. 9(f));
+    but not savings credit qualifying income
+    ([reg. 9(f)](https://www.legislation.gov.uk/uksi/2002/1792/regulation/9));
   - Income Support income, in full, as a liable relative payment
     ([IS Regulations 1987 regs. 54 to 58](https://www.legislation.gov.uk/uksi/1987/1967/part/V/chapter/VII));
   - Housing Benefit income, less £15 a week where the family includes a child
@@ -119,11 +135,16 @@ parent's gross weekly income
 | Paying parent's gross weekly income | Rate | Weekly amount |
 |---|---|---|
 | Below £7 | Nil | £0 |
-| £7 to £100, or on benefits | Flat | £7 |
+| £7 to £100, or receiving a prescribed benefit, pension or allowance | Flat | £7 |
 | £100.01 to £199.99 | Reduced | Formula |
 | £200 to £3,000 | Basic | 12% / 16% / 19% of income up to £800 for 1 / 2 / 3+ children, then 9% / 12% / 15% of income from £800 to £3,000 |
 | Above £3,000 | Basic, capped | Income above £3,000 is ignored; the receiving parent can apply to the courts |
 | Not enough information | Default | £39 / £51 / £64 ([SI 2012/2677 reg. 49](https://www.legislation.gov.uk/uksi/2012/2677/regulation/49); GOV.UK's guide shows £38 for one child) |
+
+The prescribed benefits, pensions and allowances, including the cases where
+receipt by the paying parent's partner qualifies, are listed in
+[SI 2012/2677 reg. 44](https://www.legislation.gov.uk/uksi/2012/2677/regulation/44)
+under [Child Support Act 1991 Sch. 1 para. 4](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/4).
 
 Then:
 
