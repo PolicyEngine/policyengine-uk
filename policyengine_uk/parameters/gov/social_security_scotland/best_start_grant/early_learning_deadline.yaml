@@ -1,0 +1,9 @@
+description: Social Security Scotland takes applications for the Best Start Grant Early Learning Payment until this many months after the birth, six months after the third birthday.
+values:
+  2019-04-29: 42
+metadata:
+  unit: month
+  label: Best Start Grant Early Learning Payment application deadline
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 3, paragraph 1(b)
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/1

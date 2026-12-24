@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.best_start_grant import best_start_grant_terms
 
 
 class best_start_grant_eligible(Variable):
@@ -14,7 +15,7 @@ class best_start_grant_eligible(Variable):
     reference = "https://www.legislation.gov.uk/ssi/2018/370/contents"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.social_security_scotland.best_start_grant
+        p = best_start_grant_terms(parameters, period)
         if not (
             p.pregnancy_and_baby_first_child_amount
             or p.pregnancy_and_baby_subsequent_child_amount

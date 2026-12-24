@@ -950,8 +950,8 @@ programs:
     variable: best_start_grant
     budget: benefit
     parameter_prefix: gov.social_security_scotland.best_start_grant
-    verified_start_year: 2024
-    notes: Annual approximation of Pregnancy and Baby, Early Learning and School Age Payments. Claim history is outside the model.
+    verified_start_year: 2018
+    notes: Annual approximation of Pregnancy and Baby, Early Learning and School Age Payments, which began on 10 December 2018, 29 April 2019 and 3 June 2019. Claim history is outside the model.
 
   - id: best_start_foods
     name: Best Start Foods

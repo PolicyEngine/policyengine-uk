@@ -1,11 +1,18 @@
 description: Social Security Scotland pays this one-off Early Learning Payment for each eligible child under the Best Start Grant.
 values:
   0001-01-01: 0
+  2019-04-29: 250
+  2021-04-01: 252.5
+  2022-04-01: 267.65
+  2023-04-01: 294.7
   2024-04-01: 314.45
   2025-04-01: 319.8
   2026-04-01: 331.95
 metadata:
   unit: currency-GBP
+  # Read on 31 December, so that a grant that began partway through a tax year
+  # counts in it. The amounts change on 1 April.
+  preserve_calendar_dates: true
   label: Best Start Grant Early Learning Payment
   uprating:
     parameter: gov.benefit_uprating_cpi
@@ -19,5 +26,13 @@ metadata:
   reference:
     - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 3, paragraph 4
       href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/4
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 3, paragraph 4, as first in force on 29 April 2019
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/4/2019-04-29
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2021, regulation 2 (amounts from 1 April 2021)
+      href: https://www.legislation.gov.uk/ssi/2021/170/regulation/2/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2022, regulation 4 (amounts from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2022/129/regulation/4/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023, regulation 5 (amounts from 1 April 2023)
+      href: https://www.legislation.gov.uk/ssi/2023/111/regulation/5/made
     - title: Scottish Government social security uprating for 2026-27
       href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/

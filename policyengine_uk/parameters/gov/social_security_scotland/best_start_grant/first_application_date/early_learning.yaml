@@ -1,0 +1,12 @@
+description: Social Security Scotland took applications for the Best Start Grant Early Learning Payment from this date, written as a YYYYMMDD number. A child who turned two earlier counts until six months after their third birthday.
+values:
+  0001-01-01: 20190425
+metadata:
+  unit: date
+  period: year
+  label: Best Start Grant Early Learning Payment first application date
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 3, paragraph 1(a) (applications from the day the 2019 amending regulations were made)
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/1/2019-04-29
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Amendment (No. 2) Regulations 2019 (made on 25 April 2019, in force from 29 April 2019)
+      href: https://www.legislation.gov.uk/ssi/2019/157/made

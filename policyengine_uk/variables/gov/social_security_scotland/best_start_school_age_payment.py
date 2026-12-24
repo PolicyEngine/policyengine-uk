@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.best_start_grant import best_start_grant_terms
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
 
 
@@ -17,7 +18,7 @@ class best_start_school_age_payment(Variable):
     reference = "https://www.legislation.gov.uk/ssi/2018/370/schedule/4"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.social_security_scotland.best_start_grant
+        p = best_start_grant_terms(parameters, period)
         if p.school_age_amount == 0:
             return 0
         first_birth_year = period.start.year - p.school_age_cohort

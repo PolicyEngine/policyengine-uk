@@ -1,0 +1,9 @@
+description: Social Security Scotland takes applications for the Best Start Grant Pregnancy and Baby Payment until this many months after the birth.
+values:
+  2018-12-10: 6
+metadata:
+  unit: month
+  label: Best Start Grant Pregnancy and Baby Payment application deadline
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 2, paragraph 2(1)(a)
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/2/paragraph/2

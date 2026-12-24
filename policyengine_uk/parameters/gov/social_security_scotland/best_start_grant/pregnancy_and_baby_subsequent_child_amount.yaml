@@ -1,11 +1,18 @@
 description: Social Security Scotland pays this one-off amount for each subsequent child and as the multiple pregnancy supplement under the Best Start Grant.
 values:
   0001-01-01: 0
+  2018-12-10: 300
+  2021-04-01: 303
+  2022-04-01: 321.2
+  2023-04-01: 353.65
   2024-04-01: 377.35
   2025-04-01: 383.75
   2026-04-01: 398.35
 metadata:
   unit: currency-GBP
+  # Read on 31 December, so that a grant that began partway through a tax year
+  # counts in it. The amounts change on 1 April.
+  preserve_calendar_dates: true
   label: Best Start Grant subsequent-child Pregnancy and Baby Payment
   uprating:
     parameter: gov.benefit_uprating_cpi
@@ -19,5 +26,13 @@ metadata:
   reference:
     - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 2, paragraphs 6 and 7
       href: https://www.legislation.gov.uk/ssi/2018/370/schedule/2
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 2, paragraphs 6 and 7, as first in force on 10 December 2018
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/2/2018-12-10
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2021, regulation 2 (amounts from 1 April 2021)
+      href: https://www.legislation.gov.uk/ssi/2021/170/regulation/2/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2022, regulation 4 (amounts from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2022/129/regulation/4/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023, regulation 5 (amounts from 1 April 2023)
+      href: https://www.legislation.gov.uk/ssi/2023/111/regulation/5/made
     - title: Scottish Government social security uprating for 2026-27
       href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/

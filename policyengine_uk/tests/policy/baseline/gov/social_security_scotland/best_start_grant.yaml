@@ -146,3 +146,145 @@
   output:
     best_start_pregnancy_and_baby_payment: 796.65
   absolute_error_margin: 0.01
+
+- name: Case 11, a later baby, a two-year-old and a five-year-old in 2019-20.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    # £300 + £250 + £250.
+    best_start_pregnancy_and_baby_payment: 300
+    best_start_early_learning_payment: [0, 0, 250, 0]
+    best_start_school_age_payment: [0, 0, 0, 250]
+    best_start_grant: 800
+  absolute_error_margin: 0.01
+
+- name: Case 12, the same family in 2021-22.
+  period: 2021
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    # £303 + £252.50 + £252.50.
+    best_start_grant: 808
+  absolute_error_margin: 0.01
+
+- name: Case 13, the same family in 2022-23.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    # £321.20 + £267.65 + £267.65.
+    best_start_grant: 856.50
+  absolute_error_margin: 0.01
+
+- name: Case 14, the same family in 2023-24.
+  period: 2023
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    # £353.65 + £294.70 + £294.70.
+    best_start_grant: 943.05
+  absolute_error_margin: 0.01
+
+- name: Case 15, first twins in 2020-21, when the amounts stayed at their first level.
+  period: 2020
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0, child_limit_multiple_birth_exception: true}
+      person3: {age: 0, child_limit_multiple_birth_exception: true}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    # £600 for one twin, £300 for the other and a £300 supplement.
+    best_start_pregnancy_and_baby_payment: 1_200
+  absolute_error_margin: 0.01
+
+- name: Case 16, babies born up to six months before applications opened on 10 December 2018.
+  period: 2018
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0, date_of_birth: 20180610}
+      person3: {age: 30}
+      person4: {age: 0, date_of_birth: 20180609}
+      person5: {age: 30}
+      person6: {age: 0, date_of_birth: 20180930}
+      person7: {age: 3}
+    benunits:
+      benunit1: {members: [person1, person2], universal_credit: 1_000}
+      benunit2: {members: [person3, person4], universal_credit: 1_000}
+      benunit3: {members: [person5, person6, person7], universal_credit: 1_000}
+    households:
+      household1: {members: [person1, person2], region: SCOTLAND}
+      household2: {members: [person3, person4], region: SCOTLAND}
+      household3: {members: [person5, person6, person7], region: SCOTLAND}
+  output:
+    # The deadline is the end of the day six months after the birth: 10 December
+    # and 9 December 2018. The third baby has an older brother or sister.
+    best_start_pregnancy_and_baby_payment: [600, 0, 300]
+  absolute_error_margin: 0.01
+
+- name: Case 17, no grant in 2018-19 after a Sure Start Maternity Grant.
+  period: 2018
+  input:
+    people:
+      person1: {age: 30, ssmg_reported: 500}
+      person2: {age: 0, date_of_birth: 20180930}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    ssmg: [500, 0]
+    best_start_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Case 18, no grant before the scheme began.
+  period: 2017
+  input:
+    people:
+      person1: {age: 30, best_start_pregnancy_weeks: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    best_start_grant: 0
