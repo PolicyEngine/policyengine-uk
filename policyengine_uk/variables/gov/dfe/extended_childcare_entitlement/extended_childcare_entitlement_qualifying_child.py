@@ -14,12 +14,16 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         "2016/1257 regs 3(1) and 35 before 1 December 2022; see "
         "extended_childcare_entitlement_term_share), and not yet at school "
         "for all of them: a reception place meets the entitlement "
-        "(early_years_term_share_before_school)."
+        "(early_years_term_share_before_school). A child whose birth or "
+        "adoption caused a parent's leave (is_child_parental_leave_is_for) "
+        "does not qualify while that parent has only the leave to rely on (SI "
+        "2022/1134 reg 16(3)(b))."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/13",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/16",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/27",
         "https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026",
     )
@@ -58,10 +62,31 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         # universal one, so both stop when it starts school.
         before_school = person("early_years_term_share_before_school", period)
 
+        # SI 2022/1134 reg 16(3)(b): the leave a child's own birth or adoption
+        # caused waives nothing for that child. It matters only for a parent
+        # with no other way to meet the conditions.
+        relies_on_leave = (
+            person("is_claimant_or_partner", period)
+            & person("extended_childcare_entitlement_on_specified_leave", period)
+            & ~(
+                person("in_work", period)
+                & person("extended_childcare_entitlement_meets_minimum_income", period)
+            )
+            & ~person("tax_free_childcare_self_employment_start_up_period", period)
+            & ~person(
+                "extended_childcare_entitlement_limited_capability_or_specified_benefit",
+                period,
+            )
+        )
+        leave_waives_nothing = person(
+            "is_child_parental_leave_is_for", period
+        ) & person.benunit.any(relies_on_leave)
+
         return (
             under_compulsory_school_age
             & in_england
             & meets_minimum_age
             & not_looked_after
             & (before_school > 0)
+            & ~leave_waives_nothing
         )

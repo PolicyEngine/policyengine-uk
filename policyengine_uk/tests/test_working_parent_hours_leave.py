@@ -13,6 +13,7 @@ import pytest
 from policyengine_uk import Simulation
 
 HOURS = "extended_childcare_entitlement"
+NEITHER = {}
 LEAVE = dict(tax_free_childcare_qualifying_temporary_absence=True)
 START_UP = dict(tax_free_childcare_self_employment_start_up_period=True)
 
@@ -89,12 +90,64 @@ def test_a_new_business_needs_no_minimum_income():
     assert result[HOURS] == pytest.approx([3_767.70, 0], abs=0.01)
 
 
-def test_a_start_up_period_needs_some_work():
-    """The start-up rule waives the income, not the work."""
+def test_a_new_business_can_make_a_loss():
+    """No profit yet, or a loss of £1,000: still a self-employed person."""
     result, _ = simulate(
-        2026, [("LONDON", [[adult(**START_UP), child(2026)]])], [HOURS]
+        2026,
+        [
+            (
+                "LONDON",
+                [[adult(self_employment_income=x, **START_UP), child(2026)]],
+            )
+            for x in (0, -1_000)
+        ],
+        [HOURS],
+    )
+    assert result[HOURS] == pytest.approx([3_767.70] * 2, abs=0.01)
+
+
+BABY = dict(age=0, date_of_birth=20251015, is_claimant_or_partner=False)
+PER_CHILD = "extended_childcare_entitlement_per_child"
+
+
+def test_the_leave_does_not_count_for_the_new_baby():
+    """Nine months old on 15 July 2026, a baby would have two terms at £12.04:
+    £12.04 x 38 x 30 x 2 / 3 = £9,150.40. The mother on leave for it has only
+    the leave to rely on, so the 3-year-old alone gets hours. If she earns
+    £30,000 as well, or the leave is for sickness, both do."""
+    earner, mother = adult(30_000), adult(**LEAVE)
+    sick = dict(BABY, is_child_parental_leave_is_for=False)
+    result, _ = simulate(
+        2026,
+        [
+            ("LONDON", [[earner, mother, child(2026), BABY]]),
+            ("LONDON", [[earner, adult(30_000, **LEAVE), child(2026), BABY]]),
+        ],
+        [PER_CHILD],
+    )
+    both = [0, 0, 3_767.70, 9_150.40]
+    assert result[PER_CHILD] == pytest.approx([0, 0, 3_767.70, 0] + both, abs=0.01)
+    result, _ = simulate(
+        2026, [("LONDON", [[earner, mother, child(2026), sick]])], [PER_CHILD]
+    )
+    assert result[PER_CHILD] == pytest.approx(both, abs=0.01)
+
+
+def test_an_older_adopted_child_can_be_the_one():
+    """With only that child, the family gets no working parent hours."""
+    adopted = dict(child(2026), is_child_parental_leave_is_for=True)
+    result, _ = simulate(
+        2026, [("LONDON", [[adult(30_000), adult(**LEAVE), adopted]])], [HOURS]
     )
     assert result[HOURS].tolist() == [0]
+
+
+@pytest.mark.parametrize("year, counts", [(2023, False), (2024, True)])
+def test_carers_leave_counts_from_april_2024(year, counts):
+    """SI 2022/1134 reg 16(4), for a lone parent too."""
+    carer = adult(tax_free_childcare_on_carers_leave=True)
+    result, _ = simulate(year, [("LONDON", [[carer, child(year)]])], [HOURS])
+    assert (result[HOURS][0] > 0) == counts
 
 
 def test_the_income_limit_still_applies():
@@ -136,10 +189,10 @@ def test_every_couple_and_nation_since_the_scheme_began(year):
 
     def states():
         for pay, waiver in itertools.product(
-            (30_000, 1_000, -1_000, 0), ({}, LEAVE, START_UP)
+            (30_000, 1_000, -1_000, 0), (NEITHER, LEAVE, START_UP)
         ):
             earns = pay == 30_000
-            meets = earns or waiver is LEAVE or (waiver is START_UP and pay > 0)
+            meets = earns or waiver is not NEITHER
             source = "employment_income" if pay >= 0 else "self_employment_income"
             yield dict(adult(), **{source: pay}, **waiver), meets
 
