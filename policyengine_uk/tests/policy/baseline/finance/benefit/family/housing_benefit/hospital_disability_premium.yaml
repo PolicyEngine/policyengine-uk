@@ -431,3 +431,133 @@
         region: NORTH_WEST
   output:
     housing_benefit_hospital_disability_premium: 0
+
+- name: A first PIP award made during the hospital stay gives no premium
+  # Para 13(1)(a)(iiia): "was in receipt of" the benefit. A new award that starts
+  # in hospital has never been paid (SI 2013/377 reg 30(2)).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 12_000
+        weekly_hours: 15
+        housing_benefit_reported: 5_200
+        is_liable_for_household_rent: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 10_400
+        savings: 0
+  output:
+    housing_benefit_hospital_disability_premium: 0
+    # 5 x 52.
+    housing_benefit_special_earnings_disregard_eligible: false
+    # 92.05 x 52.
+    housing_benefit_applicable_amount: 4_786.60
+    # 10,400 - 65% x (12,000 - 260 - 4,786.60).
+    housing_benefit: 5_880.29
+
+- name: The same claimant gets the premium where PIP was paid before the stay
+  # 43.20 x 52, and the £20 disregard, 20 x 52.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 12_000
+        weekly_hours: 15
+        housing_benefit_reported: 5_200
+        is_liable_for_household_rent: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: false
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 10_400
+        savings: 0
+  output:
+    housing_benefit_hospital_disability_premium: 2_246.40
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_applicable_amount: 7_033
+    # 10,400 - 65% x (12,000 - 1,040 - 7,033).
+    housing_benefit: 7_847.45
+
+- name: A first Attendance Allowance or DLA award made during the stay gives no premium
+  # Para 13(1)(a)(iii) has the same words.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 12_000
+        weekly_hours: 15
+        housing_benefit_reported: 5_200
+        is_liable_for_household_rent: true
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 10_400
+        savings: 0
+  output:
+    housing_benefit_hospital_disability_premium: 0
+    housing_benefit: 5_880.29
+
+- name: One partner's first award in hospital does not take away the other's premium
+  # Each partner's benefit has its own answer.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+      person2:
+        age: 43
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    # 61.65 x 52.
+    housing_benefit_hospital_disability_premium: 3_205.80
+    # Para 14(5) asks only whether they would receive it now: 82.90 x 52.
+    housing_benefit_severe_disability_premium: 4_310.80
