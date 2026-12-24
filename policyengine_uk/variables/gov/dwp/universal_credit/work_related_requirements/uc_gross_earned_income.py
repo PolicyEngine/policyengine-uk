@@ -10,8 +10,9 @@ class uc_gross_earned_income(Variable):
         "tax, National Insurance and pension contributions: employed "
         "earnings, self-employed profit (including a company's income "
         "treated as the owner's), and miscellaneous income that counts as "
-        "earned. The regulations compare monthly earnings, or an average "
-        "where they fluctuate; the model takes a twelfth of the year's."
+        "earned. The regulations compare monthly earnings (weekly until "
+        "November 2015), or an average where they fluctuate; the model takes "
+        "an even share of the year's."
     )
     definition_period = YEAR
     unit = GBP
