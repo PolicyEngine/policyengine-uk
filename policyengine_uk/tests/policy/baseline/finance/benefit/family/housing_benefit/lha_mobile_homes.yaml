@@ -57,7 +57,6 @@
 - name: Pension-age private renter in a caravan can claim Housing Benefit
   period: 2025
   input:
-    benunit_is_rent_liable: true
     age: 70
     tenure_type: RENT_PRIVATELY
     accommodation_type: MOBILE
@@ -69,7 +68,6 @@
   # SR 2006/405 and SR 2006/406 reg 14C(5)(d)(i).
   period: 2025
   input:
-    benunit_is_rent_liable: true
     age: 70
     region: NORTHERN_IRELAND
     tenure_type: RENT_PRIVATELY
@@ -82,7 +80,6 @@
   # Reg 13C(5)(d)(i) has no age condition.
   period: 2025
   input:
-    benunit_is_rent_liable: true
     age: 25
     housing_benefit_reported: 1
     would_claim_uc: false
@@ -106,7 +103,6 @@
     benunits:
       benunit:
         members: [adult, partner]
-        benunit_is_rent_liable: true
     households:
       household:
         members: [adult, partner]

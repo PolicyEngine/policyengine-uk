@@ -93,7 +93,7 @@ def families(draw, tenures=RENTING_TENURES, non_dependants=True, shapes=None):
     )
 
 
-def situation(units, bump=0.0, awards=None, ages=None, liability=None):
+def situation(units, bump=0.0, awards=None, ages=None):
     """Build a simulation with one claimant benefit unit per family, first in
     each household, followed by any non-dependant's own benefit unit.
 
@@ -136,8 +136,6 @@ def situation(units, bump=0.0, awards=None, ages=None, liability=None):
             "would_claim_uc": {YEAR: False},
             **{benefit: {YEAR: family_awards[benefit]} for benefit in BENEFITS},
         }
-        if liability is not None:
-            benunits[f"b{i}"]["benunit_is_rent_liable"] = {YEAR: bool(liability[i])}
         household_members = list(members)
         if unit["non_dependant_earnings"] is not None:
             name = f"n{i}"
@@ -282,12 +280,11 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amount):
     awards = [{**{b: 0.0 for b in BENEFITS}, benefit: amount} for _ in units]
     rents = np.array([unit["rent"] for unit in units])
-    rent_liable = np.asarray(rents, dtype=np.float32) > 0
     for first, second in [(40, 35), (70, 35), (70, 68)]:
         ages = [[first, second] for _ in units]
-        values = calculate(units, awards=awards, ages=ages, liability=rent_liable)
+        values = calculate(units, awards=awards, ages=ages)
         assert receipt(values).all()
-        np.testing.assert_array_equal(values["housing_benefit_eligible"], rent_liable)
+        assert values["housing_benefit_eligible"].all()
         assert np.allclose(
             values["housing_benefit_entitlement"],
             payable_hb(exact_pounds(rents)),

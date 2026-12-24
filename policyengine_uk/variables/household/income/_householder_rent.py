@@ -10,6 +10,48 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 )
 
 
+def liable_for_rent_or_site(person, period):
+    """People liable for the household's rent, or for an owner's site or
+    mooring payment.
+
+    An owner who pays for a site or a mooring may be recorded as not liable for
+    rent, because the home isn't rented. The household head's claimant and
+    partner still owe that payment (HB reg 12(1)(f)-(g), UC Sch 1 para 2(c)-(d))
+    where nobody else in the family is recorded as liable.
+    """
+    liable = person("is_liable_for_household_rent", period)
+    benunit = person.benunit
+    site = benunit("has_qualifying_site_or_mooring_liability", period)
+    if not site.any():
+        return liable
+    return liable | (
+        site
+        & benunit("benunit_is_rent_liable", period)
+        & benunit("benunit_contains_household_head", period)
+        & person("is_claimant_or_partner", period)
+        & ~benunit.any(liable)
+    )
+
+
+def shares_one_site_bill(benunit, period, direct):
+    """Families that each report the household's one site or mooring bill.
+
+    Return the families and the total they report, in pence. Families whose
+    amounts fit within the household's rent each keep their own amount.
+    """
+    site = benunit("has_qualifying_site_or_mooring_liability", period) & benunit(
+        "benunit_is_rent_liable", period
+    )
+    if not site.any():
+        return site, 0
+    amounts = exact_pence(max_(0, direct))
+    total = household_total_over_families(benunit, amounts, site)
+    families = household_total_over_families(benunit, amounts > 0, site)
+    bill = exact_pence(benunit.household("rent", period))
+    shared = site & (families > 1) & (bill > 0) & (np.rint(total) > np.rint(bill))
+    return shared, total
+
+
 def householder_rent_facts_known(person, period):
     """A supplied fact for the person or their claimant partner."""
     relationship = person("householder_relationship", period)
@@ -221,7 +263,7 @@ def direct_rent_weights(benunit, period, *, uc_listed=None):
     stand for an unsplit bill.
     """
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     if uc_listed is not None:
         claimant = person("is_uc_assessed_claimant", period)
         listed = uc_listed
@@ -310,7 +352,7 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
     gross = benunit("benunit_rent", period)
     lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     bill = benunit.household("rent", period)
     tenant_family = benunit.any(liable) | (
         benunit("share_of_household_rent", period) > 0
@@ -322,6 +364,9 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
     )
     head_family = benunit("benunit_contains_household_head", period)
     direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
+    one_site_bill, reported = shares_one_site_bill(benunit, period, direct)
+    # HB reg 12B(4): one bill, divided by the amounts the families report.
+    site_share = max_(0, direct) * 100 / where(one_site_bill, reported, 1)
     # HB reg 12B(4). Even if families report overlapping amounts,
     # their direct shares cannot exceed the bill between them.
     total = household_total_over_families(benunit, max_(0, direct), tenant_family)
@@ -351,6 +396,17 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
             bill * tenants / max_(1, all_tenants),
             direct,
         )
+        payers = benunit.sum(
+            liable
+            | (
+                benunit.project(~benunit.any(liable))
+                & person("is_uc_assessed_claimant", period)
+            )
+        )
+        site_share = payers / max_(
+            1, household_total_over_families(benunit, payers, one_site_bill)
+        )
+    direct = where(one_site_bill, bill * site_share, direct)
     share = claim_share_of_direct_rent(benunit, period, uc_listed=uc_listed)
     return direct * share + covered
 
