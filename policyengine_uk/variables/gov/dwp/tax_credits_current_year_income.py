@@ -9,7 +9,9 @@ from policyengine_uk.model_api import *
 # private_pension_income is pension income (reg 5(1)(b), (d): ITEPA ss.569,
 # 579A) or, for a foreign pension, foreign income (reg 12), which is also step
 # one. savings_interest_income, other_investment_income and dividend_income
-# are investment income (reg 10(1)(a), (d)), and
+# are investment income (reg 10(1)(a) to (d)). Exempt interest, such as from
+# National Savings Certificates, does not count (reg 10(2)), so it belongs in
+# tax_free_savings_income, which is not read here.
 # property_income_after_finance_costs retains the
 # model's deduction of property finance costs. Property income disregards
 # profits sheltered by rent-a-room relief (reg 11(2)), so of rent from
@@ -89,7 +91,9 @@ class tax_credits_current_year_income(Variable):
         person = benunit.members
         members = person("is_claimant_or_partner", period)
         TC = parameters(period).gov.dwp.tax_credits
-        income = add_for_members(benunit, period, STEP_ONE_INCOME, members)
+        # Whole pennies must add up to whole pennies, because the targeted
+        # childcare criteria compare this income with an exact limit.
+        income = add_for_members(benunit, period, STEP_ONE_INCOME, members, exact=True)
         # "If the result of this step is £300 or less, it is treated as nil. If
         # the result of this step is more than £300, only the excess is taken
         # into account in the following steps." The £300 is per claim, not per
@@ -109,19 +113,20 @@ class tax_credits_current_year_income(Variable):
             STEP_2_COMPONENTS.append("basic_income")
         # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
         income += add_for_members(
-            benunit, period, STEP_2_COMPONENTS, members
-        ) - add_for_members(benunit, period, ["payroll_giving"], members)
+            benunit, period, STEP_2_COMPONENTS, members, exact=True
+        ) - add_for_members(benunit, period, ["payroll_giving"], members, exact=True)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
         # reduce their joint income; a child's loss is not theirs.
         claimants = person("is_claimant_or_partner", period)
         return max_(
             0,
             income
-            - add_for_members(benunit, period, ["trading_loss"], claimants)
+            - add_for_members(benunit, period, ["trading_loss"], claimants, exact=True)
             - add_for_members(
                 benunit,
                 period,
                 ["pension_contributions", "gift_aid_grossed_up"],
                 claimants,
+                exact=True,
             ),
         )

@@ -40,3 +40,51 @@
         tax_credits_current_year_income: 16_191
   output:
     meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: false
+
+- name: Income worked out from pennies of pay and pension is exactly at the limit
+  # 17,190.05 of pay less 1,000.05 of pension contributions is 16,190.00.
+  period: 2024
+  input:
+    people:
+      person:
+        age: 30
+        employment_income: 17_190.05
+        personal_pension_contributions: 1_000.05
+    benunits:
+      benunit:
+        members: [person]
+        child_tax_credit: 1
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
+
+- name: Income worked out from pennies of pay and pension is a penny over the limit
+  # 17,190.06 of pay less 1,000.05 of pension contributions is 16,190.01.
+  period: 2024
+  input:
+    people:
+      person:
+        age: 30
+        employment_income: 17_190.06
+        personal_pension_contributions: 1_000.05
+    benunits:
+      benunit:
+        members: [person]
+        child_tax_credit: 1
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: false
+
+- name: Income worked out from pennies of pay and pension is a penny under the limit
+  # 17,190.04 of pay less 1,000.05 of pension contributions is 16,189.99.
+  period: 2024
+  input:
+    people:
+      person:
+        age: 30
+        employment_income: 17_190.04
+        personal_pension_contributions: 1_000.05
+    benunits:
+      benunit:
+        members: [person]
+        child_tax_credit: 1
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true

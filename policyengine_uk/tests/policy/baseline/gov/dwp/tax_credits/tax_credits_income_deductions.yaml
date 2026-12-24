@@ -482,3 +482,24 @@
     tax_credits_applicable_income: 18700
     pension_contributions: 1000
     gift_aid_grossed_up: 100
+- name: Exempt interest is entered apart from other investment income and does not count
+  # Reg 10(2) leaves out exempt interest, so only the pay is left.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 20000
+        tax_free_savings_income: 1000
+    benunits:
+      family:
+        members: &id020
+        - claimant
+        would_claim_uc: false
+    households:
+      home:
+        members: *id020
+  output:
+    tax_credits_current_year_income: 20000
+    tax_credits_applicable_income: 20000
