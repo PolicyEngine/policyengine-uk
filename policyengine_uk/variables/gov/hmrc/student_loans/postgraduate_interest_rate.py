@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.student_loan_interest import (
+    apply_market_rate_cap,
     average_over_tax_year,
     standard_interest_rate,
 )
@@ -31,9 +32,8 @@ class postgraduate_interest_rate(Variable):
         caps = gov.hmrc.student_loans.interest_rates
 
         def monthly_rate(date):
-            cap = min_(
-                caps.plan_2_and_postgraduate_cap(date), caps.market_rate_cap(date)
-            )
-            return min_(standard_interest_rate(gov, date) + additional_rate, cap)
+            rate = standard_interest_rate(gov, date) + additional_rate
+            rate = min_(rate, caps.plan_2_and_postgraduate_cap(date))
+            return apply_market_rate_cap(rate, gov, date)
 
         return average_over_tax_year(monthly_rate, period)

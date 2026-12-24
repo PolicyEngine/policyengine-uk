@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.student_loan_interest import (
+    apply_market_rate_cap,
     average_over_tax_year,
     standard_interest_rate,
 )
@@ -24,10 +25,9 @@ class plan_5_interest_rate(Variable):
 
     def formula(person, period, parameters):
         gov = person.simulation.tax_benefit_system.parameters.gov
-        caps = gov.hmrc.student_loans.interest_rates
         return average_over_tax_year(
-            lambda date: min_(
-                standard_interest_rate(gov, date), caps.market_rate_cap(date)
+            lambda date: apply_market_rate_cap(
+                standard_interest_rate(gov, date), gov, date
             ),
             period,
         )

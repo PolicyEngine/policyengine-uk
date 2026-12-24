@@ -1,7 +1,9 @@
 description: Rise in the retail price index over the year to March, dated 1 September, when the student loan interest rate based on it starts.
 values:
-  # ONS CZBH, the 12-month rate for March of the same year, as published. Add
-  # each March's figure when ONS publishes it in April.
+  # ONS CZBH, the 12-month rate for March of the same year, as published. When
+  # ONS publishes a March figure in April, put it in place of the null below and
+  # move the null to 1 September of the next year. Without a null at the end,
+  # the last figure would apply to every later year.
   2008-09-01: 0.038
   2009-09-01: -0.004
   2010-09-01: 0.044
