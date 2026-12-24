@@ -173,8 +173,6 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
             continue
         household = _household_of_rows(simulation, entity.key)
         for name, periods in given.items():
-            if name in OWN_RECORD:
-                continue
             holder = population.get_holder(name)
             omissions = {}
             for stored in holder.get_input_periods("default"):
@@ -390,11 +388,23 @@ def fill_rows(missing, value, stored):
     return _choose(missing, value, stored)
 
 
+def periods_told_of(population, variable_name, periods) -> list:
+    """``periods``, those a formula read from the variable's holder, without
+    the ones the households it is worked out for were given nothing for."""
+    return [
+        period
+        for period in periods
+        if not told_not_supplied(population, variable_name, period)
+    ]
+
+
 def told_not_supplied(population, variable_name, period) -> bool:
     """Whether the formula now running is worked out for households that were
     not given ``variable_name`` for ``period``. Notes that it asked."""
     answers = _answers.get()
     if answers is None or answers.simulation is not population.simulation:
+        return False
+    if variable_name in OWN_RECORD:
         return False
     holder = population.get_holder(variable_name)
     missing = unrelated_rows(holder, period, population.simulation.branch_name)
