@@ -42,10 +42,11 @@ def apply_market_rate_cap(rate, gov, date):
 
     SI 2009/470 reg. 20BA(2), from December 2023, caps only a rate at least 0.1
     percentage points above the cap. The earlier reg. 20B capped any higher rate.
+    ``rate`` must be in 64 bits: a 32-bit rate can fall on the wrong side.
     """
     p = gov.hmrc.student_loans.interest_rates
     cap = p.market_rate_cap(date)
-    # Rates are sums of rounded numbers. Without the tolerance, one exactly at
-    # the trigger could fall just short of it.
-    excess = p.market_rate_cap_trigger(date) - 1e-6
+    # In binary 0.086 - 0.085 comes out just under 0.001. The tolerance is far
+    # above that error, and far below the difference that a penny of income makes.
+    excess = p.market_rate_cap_trigger(date) - 1e-12
     return where(rate - cap >= excess, min_(rate, cap), rate)
