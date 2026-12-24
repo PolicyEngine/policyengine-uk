@@ -47,17 +47,24 @@ def latest_descriptors(person, period: Period, component: str):
     each person's latest descriptor for ``period`` or an earlier year. One
     activity's descriptor carries forward when another activity gets a new
     one, as inputs do. The second gives, for the start of each year with
-    descriptors, who has one for that year.
+    descriptors, who has one for that year. An activity with no descriptor
+    input up to ``period`` is left out of the first; with none at all, both
+    are empty.
     """
     descriptors = {}
     given_by_start = {}
     for activity in ACTIVITIES[component]:
         variable = f"pip_{component}_{activity}"
+        descriptor_periods = [
+            p
+            for p in supplied_input_periods(person, variable)
+            if p.start <= period.start
+        ]
+        if not descriptor_periods:
+            continue
         latest = np.full(person.count, NOT_GIVEN)
-        for descriptor_period in supplied_input_periods(person, variable):
+        for descriptor_period in descriptor_periods:
             start = descriptor_period.start
-            if start > period.start:
-                break
             values = np.asarray(supplied_input(person, variable, descriptor_period))
             given = values != NOT_GIVEN
             latest = np.where(given, values, latest)
@@ -137,7 +144,9 @@ def pip_category(
     Points are decided per person: one person's points for a year leave
     another person's carried category alone. A category supplied for a year
     is stored for the whole population, so it applies to everyone that year,
-    with NONE for anyone not given one, as before the points existed.
+    with NONE for anyone not given one, as before the points existed. So a
+    category for one person hides everyone else's points and descriptors for
+    that year and earlier ones.
     """
     category_variable = f"pip_{component}_category"
     points_variable = f"pip_{component}_points"
@@ -161,7 +170,9 @@ def pip_category(
         if p.start <= period.start
     }
     activity_total = person(f"pip_{component}_activity_points", period)
-    _, given_by_start = latest_descriptors(person, period, component)
+    given_by_start = {}
+    if (activity_total != NOT_ASSESSED).any():
+        _, given_by_start = latest_descriptors(person, period, component)
 
     # Without a descriptor these are NOT_ASSESSED, unless a caller sets
     # pip_{component}_activity_points for the period itself.
