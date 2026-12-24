@@ -31,6 +31,7 @@ YEAR = 2026
 ELEMENT = "uc_LCWRA_element"
 DISABLED = "is_disabled_for_benefits"
 STATUS = "uc_receives_new_claimant_health_element"
+DRAW = "uc_new_claimant_health_element_draw"
 PROTECTED_AMOUNT = "gov.dwp.universal_credit.rebalancing.protected_health_element"
 FORMULA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
 RESPONSE = "employment_income_behavioral_response"
@@ -88,9 +89,10 @@ def test_a_simulation_nobody_edits_pays_the_protected_amount_in_every_stored_yea
             assert value(owner, ELEMENT, year) >= PROTECTED - 0.01, year
 
 
-def employee_reform(changes):
-    """An employee earning £20,000 with the protected element, under a reform."""
-    people = situation(True)
+def employee_reform(changes, disabled=True):
+    """An employee earning £20,000, under a reform. With ``disabled``, the award
+    has the protected element."""
+    people = situation(disabled)
     people["people"]["adult"]["employment_income"] = {YEAR: 20_000}
     return Simulation(situation=people, scenario=Scenario(parameter_changes=changes))
 
@@ -137,6 +139,36 @@ def test_measuring_a_response_does_not_work_the_elements_out_again(monkeypatch):
     set_the_same_age(simulation)
     assert value(simulation, RESPONSE) > 0
     assert refreshed == ["default"]
+
+
+def test_a_reset_baseline_works_its_elements_out_once(monkeypatch):
+    simulation = employee_reform(
+        {INCOME_ELASTICITY: {str(YEAR): -0.1}, BASIC_RATE: {str(YEAR): 0.25}}
+    )
+    simulation.baseline.reset_calculations()
+    work_out = uc_reform._awards_from_inputs
+    worked_out = []
+
+    def record(sim, years):
+        worked_out.append(sim)
+        return work_out(sim, years)
+
+    monkeypatch.setattr(uc_reform, "_awards_from_inputs", record)
+    assert value(simulation, RESPONSE) > 0
+    assert worked_out == [simulation.baseline]
+
+
+def test_a_fact_changed_on_both_simulations_gives_a_new_simulations_response():
+    # The baseline is a simulation of its own. A change of fact has to be made on
+    # both, or the response also counts the element that only one of them pays.
+    changes = {INCOME_ELASTICITY: {str(YEAR): -0.1}, BASIC_RATE: {str(YEAR): 0.25}}
+    new = employee_reform(changes)
+    simulation = employee_reform(changes, disabled=False)
+    for owner in (simulation, simulation.baseline):
+        owner.set_input(DISABLED, 2025, [True])
+    for variable in (RESPONSE, ELEMENT, "universal_credit"):
+        assert value(simulation, variable) == value(new, variable)
+    assert value(simulation.baseline, ELEMENT) == pytest.approx(PROTECTED, abs=0.01)
 
 
 def test_the_rebalancing_run_again_stores_the_amounts_set_since():
@@ -220,6 +252,29 @@ def test_a_formula_amount_set_to_nil_leaves_the_stored_elements():
     assert_award(simulation, PROTECTED)
 
 
+@pytest.mark.parametrize("disabled", [True, False])
+def test_a_formula_amount_set_to_nil_does_not_stop_a_later_input(disabled):
+    simulation = built(not disabled)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", uc_reform.UCHealthElementOverrideWarning)
+        Scenario(parameter_changes={FORMULA_AMOUNT: 0}).apply(simulation)
+    simulation.set_input(DISABLED, 2025, [disabled])
+    assert_award(simulation, PROTECTED if disabled else 0)
+
+
+def test_a_formula_amount_of_nil_at_the_build_still_pays_nobody():
+    # A reform that is there when the simulation is built takes the element away
+    # from everybody, so an input set later brings none back.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", uc_reform.UCHealthElementOverrideWarning)
+        simulation = built(scenario=Scenario(parameter_changes={FORMULA_AMOUNT: 0}))
+    simulation.set_input(DISABLED, 2025, [True])
+    assert_award(simulation, 0)
+    assert_award(simulation.baseline, 0)
+    simulation.baseline.set_input(DISABLED, 2025, [True])
+    assert_award(simulation.baseline, PROTECTED)
+
+
 def test_a_dependency_branch_holds_the_stored_elements():
     # The dependency tools delete one value and hold every other one.
     simulation = built(True)
@@ -254,8 +309,41 @@ def test_a_failed_refresh_keeps_the_awards_and_runs_again(monkeypatch):
     assert_award(simulation, PROTECTED)
 
 
-def test_an_input_set_on_a_subsample_reaches_the_stored_elements():
-    ids = np.arange(1, 5)
+def test_an_element_that_cannot_be_stored_leaves_every_element_as_it_was(monkeypatch):
+    simulation = built()
+    simulation.set_input(DISABLED, 2025, [True])
+    store = uc_reform._store_rebalanced_award
+
+    def fail_in_the_second_year(sim, year, award):
+        store(sim, year, award)
+        if year == YEAR + 1:
+            raise RuntimeError("synthetic failure")
+
+    with monkeypatch.context() as context:
+        context.setattr(uc_reform, "_store_rebalanced_award", fail_in_the_second_year)
+        with pytest.raises(RuntimeError, match="synthetic failure"):
+            simulation.calculate(ELEMENT, YEAR)
+    for year in uc_reform.REBALANCING_YEARS:
+        stored = simulation.get_holder(ELEMENT).get_array(period(year))
+        np.testing.assert_array_equal(stored, [0], err_msg=str(year))
+    # The next calculation still knows the elements are the model's.
+    assert_award(simulation, PROTECTED)
+    assert_same_as_new(simulation, built(True))
+
+
+def test_an_equal_element_stored_through_a_holder_is_the_callers():
+    simulation = built()
+    simulation.get_holder(ELEMENT).set_input(period(YEAR), [0.0])
+    simulation.reset_calculations()
+    simulation.set_input(DISABLED, 2025, [True])
+    assert_award(simulation, 0)
+    # The model still sets the years the caller left alone.
+    assert value(simulation, ELEMENT, YEAR + 1) == value(built(True), ELEMENT, YEAR + 1)
+
+
+def adults(count, disabled, **benunit):
+    """A dataset of single adults aged 40, with these benefit unit columns."""
+    ids = np.arange(1, count + 1)
     data = UKSingleYearDataset(
         person=pd.DataFrame(
             {
@@ -263,17 +351,53 @@ def test_an_input_set_on_a_subsample_reaches_the_stored_elements():
                 "person_benunit_id": ids,
                 "person_household_id": ids,
                 "age": 40,
-                DISABLED: False,
+                DISABLED: disabled,
             }
         ),
-        # Give the status, so that no draw decides the rate.
-        benunit=pd.DataFrame({"benunit_id": ids, STATUS: False}),
+        benunit=pd.DataFrame({"benunit_id": ids, **benunit}),
         household=pd.DataFrame(
             {"household_id": ids, "household_weight": 1.0, "region": "WALES"}
         ),
         fiscal_year=YEAR,
     )
-    simulation = Simulation(dataset=UKMultiYearDataset(datasets=[data]))
+    return Simulation(dataset=UKMultiYearDataset(datasets=[data]))
+
+
+@pytest.mark.parametrize("before, after", [(0.9, 0.01), (0.01, 0.9)])
+def test_a_stored_draw_changed_later_changes_the_rate(before, after):
+    # The share of new claimants in 2026-27 is 11%, so a draw of 0.01 makes the
+    # claimant a new one and a draw of 0.9 does not.
+    element = {0.9: PROTECTED, 0.01: NEW_CLAIMANT}
+    simulation = adults(1, True, **{DRAW: [before]})
+    copies = simulation.clone(), simulation.get_branch("edited")
+    sample = adults(1, True, **{DRAW: [before]}).subsample(n=1, time_period=YEAR)
+    new = adults(1, True, **{DRAW: [after]})
+    for edited in (*copies, sample):
+        assert value(edited, ELEMENT) == pytest.approx(element[before], abs=0.01)
+        edited.set_input(DRAW, YEAR, [after])
+        assert value(edited, ELEMENT) == pytest.approx(element[after], abs=0.01)
+        assert_same_as_new(edited, new)
+    assert value(simulation, ELEMENT) == pytest.approx(element[before], abs=0.01)
+    # A status that a caller sets decides the rate, even one equal to the drawn one.
+    simulation.set_input(STATUS, YEAR, [before < 0.11])
+    simulation.set_input(DRAW, YEAR, [after])
+    assert value(simulation, ELEMENT) == pytest.approx(element[before], abs=0.01)
+
+
+def test_a_seeded_status_stays_when_another_input_changes():
+    # Without a stored draw the model draws each status once, when it is built.
+    simulation = adults(40, True)
+    status = np.asarray(simulation.calculate(STATUS, 2032)).copy()
+    assert 0 < status.sum() < 40
+    before = np.asarray(simulation.calculate(ELEMENT, 2032)).copy()
+    simulation.set_input("age", YEAR, np.full(40, 41))
+    np.testing.assert_array_equal(simulation.calculate(STATUS, 2032), status)
+    np.testing.assert_array_equal(simulation.calculate(ELEMENT, 2032), before)
+
+
+def test_an_input_set_on_a_subsample_reaches_the_stored_elements():
+    # Give the status, so that no draw decides the rate.
+    simulation = adults(4, False, **{STATUS: False})
     simulation.subsample(n=2, seed=0, time_period=YEAR)
     elements = np.asarray(simulation.calculate(ELEMENT, YEAR))
     np.testing.assert_array_equal(elements, np.zeros(len(elements)))

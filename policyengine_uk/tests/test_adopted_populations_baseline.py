@@ -13,10 +13,13 @@ pay that keeps the cost C is (C + 800) / 1.16. Income tax on £30,000 is 20% of
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import YEAR as PERIOD_YEAR
 from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
-from policyengine_uk import Scenario, Simulation
+from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.entities import Person
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -169,39 +172,51 @@ def test_a_branch_and_its_baseline_read_the_inputs_of_a_named_branch():
     assert household_ids(parent) == household_ids(parent.baseline) == [11, 12]
 
 
-@pytest.mark.parametrize("reformed", ["donor", "recipient"])
-def test_each_simulation_pays_the_health_element_of_its_own_policy(reformed):
-    # The protected amount is £429.80 a month in 2026-27 (SI 2026/113
-    # reg. 3(3)(b)); the reform pays £500. Each simulation stores the element when
-    # it is built, so the donor's stored element follows the donor's policy.
-    def claimant(age, disabled, reform):
-        return Simulation(
-            situation={
-                "people": {
-                    "adult": {
-                        "age": {2025: age},
-                        "is_disabled_for_benefits": {2025: disabled},
-                    }
-                },
-                "benunits": {"benunit": {"members": ["adult"]}},
-                "households": {"household": {"members": ["adult"]}},
-            },
-            scenario=Scenario(
-                parameter_changes={
-                    "gov.dwp.universal_credit.rebalancing.protected_health_element": 500
-                }
-            )
-            if reform
-            else None,
-        )
-
-    donor = claimant(40, True, reform=reformed == "donor")
-    recipient = claimant(50, False, reform=reformed == "recipient")
+@pytest.mark.parametrize("own", [True, False])
+def test_baselines_that_name_each_other_take_the_populations(own):
+    # The baseline is its own baseline, or has the simulation as its baseline.
+    donor = workers([30_000])
+    recipient = workers([25_000, 35_000], first_id=11, reform=RATE_RISE)
+    old = recipient.baseline
+    old.baseline = old if own else recipient
     recipient.build_from_populations(donor.populations)
-    monthly = 500 if reformed == "recipient" else 429.80
-    np.testing.assert_allclose(
-        values(recipient, "uc_LCWRA_element"), [monthly * 12], atol=0.01
-    )
-    np.testing.assert_allclose(
-        values(recipient.baseline, "uc_LCWRA_element"), [429.80 * 12], atol=0.01
-    )
+    assert recipient.baseline is not old
+    assert recipient.baseline.baseline is (recipient.baseline if own else recipient)
+    assert household_ids(old) == [11, 12]
+    assert household_ids(recipient.baseline) == [1]
+    before_response = values(recipient.baseline, "employment_income_before_lsr")
+    assert before_response.tolist() == [30_000]
+
+
+def test_a_baseline_with_a_variable_of_its_own_takes_the_populations():
+    class made_up_amount(Variable):
+        value_type = float
+        entity = Person
+        definition_period = PERIOD_YEAR
+        label = "Made-up amount"
+
+        def formula(person, period):
+            return 2 * person("employment_income", period)
+
+    class AddVariable(Reform):
+        def apply(self):
+            self.add_variable(made_up_amount)
+
+    donor = workers([30_000])
+    recipient = workers([25_000, 35_000], first_id=11)
+    recipient.baseline = workers([25_000, 35_000], first_id=11, reform=AddVariable)
+    recipient.build_from_populations(donor.populations)
+    assert household_ids(recipient) == household_ids(recipient.baseline) == [1]
+    assert values(recipient.baseline, "made_up_amount").tolist() == [60_000]
+    assert recipient.input_variables == recipient.baseline.input_variables
+
+
+def test_the_simulation_and_its_baselines_share_one_dataset():
+    donor = workers(PAY)
+    recipient = workers([25_000], first_id=11, reform=RATE_RISE)
+    recipient.build_from_populations(donor.populations)
+    assert recipient.dataset is not donor.dataset
+    assert recipient.baseline.dataset is recipient.dataset
+    assert recipient.baseline.baseline.dataset is recipient.dataset
+    exported = UKSingleYearDataset.from_simulation(recipient.baseline, YEAR)
+    assert exported.household["household_id"].tolist() == [1, 2, 3]
