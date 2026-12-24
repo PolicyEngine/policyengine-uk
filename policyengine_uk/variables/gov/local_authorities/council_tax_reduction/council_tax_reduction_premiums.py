@@ -23,10 +23,16 @@ class council_tax_reduction_premiums(Variable):
         "of the shared ones. In Scotland, Wales, Merton, Kingston upon Thames, "
         "Newham and Westminster the working-age disability premium also counts "
         "an applicant or partner whose disability benefit stopped because of a "
-        "hospital stay, unless the family has Universal Credit or the "
-        "applicant has limited capability for work "
-        "(council_tax_reduction_applicant_has_limited_capability_for_work). "
-        "The hospital inputs add no enhanced disability premium. "
+        "hospital stay, unless the applicant has limited capability for work "
+        "(council_tax_reduction_applicant_has_limited_capability_for_work) or "
+        "the family has Universal Credit. A Scottish applicant whose partner is "
+        "the patient and has no part in the Universal Credit award still gets "
+        "it. Limited capability for work and Universal Credit do not take away "
+        "a disability premium that disability_premium already gives. The "
+        "hospital inputs cover the care and daily living components, not a "
+        "mobility component, lowest rate care component or armed forces "
+        "independence payment that stopped, and they add no enhanced "
+        "disability premium. "
         "Where the household head applies "
         "alone (council_tax_reduction_head_applies_alone), they are the "
         "premiums of a single claimant on the head's own circumstances, under "
@@ -71,7 +77,9 @@ class council_tax_reduction_premiums(Variable):
         pensioner = benunit("council_tax_reduction_pensioner", period)
         disability = parameters(period).gov.dwp.disability_premia
         # Added only where the shared disability premium is not already due.
-        stopped_in_hospital = disability_benefit_stopped_in_hospital(benunit, period)
+        stopped_in_hospital = disability_benefit_stopped_in_hospital(
+            benunit, period, parameters
+        )
         hospital_disability_premium = (
             stopped_in_hospital
             * ~(benunit("disability_premium", period) > 0)
