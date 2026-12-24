@@ -60,9 +60,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
         "Its employer rate for 6 April 2022 and its secondary threshold "
         "disagree with the parameters."
     ),
-    "docs/book/programs/gov/ofgem/energy-price-guarantee.ipynb": (
-        "Its price cap series predates the parameters' current figures."
-    ),
     "docs/book/validation/validation.ipynb": (
         "Its chart comes from an old run that needs survey data to check."
     ),
