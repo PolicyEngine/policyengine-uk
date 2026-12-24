@@ -890,3 +890,191 @@
   output:
     council_tax_reduction_working_age_adult_premiums: 3_328
     council_tax_reduction: 835.16
+
+# A benefit first awarded during the stay and never paid. Attendance Allowance,
+# Disability Living Allowance and Personal Independence Payment count only for
+# someone who "was in receipt of" them: SSI 2021/249 Sch 1 para 12(1)(a)(iii);
+# SSI 2012/303 Sch 1 para 10(1)(a)(iii); WSI 2013/3029 Sch 7 para 10(1)(a)(iii)
+# and (iv). Scotland's own payments count for someone who "would be in receipt
+# of" them but for the hospital rule: para 12(1)(a)(iiia) to (iiic).
+
+- name: Wales, a first Personal Independence Payment award made during the stay gives no premium
+  # 2,000 - 20% * (9,000 - 101.85 * 52) = 1,259.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: &first_awarded_in_hospital
+        age: 60
+        private_pension_income: 9_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_welsh_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_259.24
+
+- name: Wales, the same applicant gets the premium where Personal Independence Payment was paid before the stay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        <<: *first_awarded_in_hospital
+        disability_benefit_first_awarded_during_hospital_stay: false
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_welsh_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 2_332.20
+    council_tax_reduction: 1_725.68
+
+- name: Wales, a first Attendance Allowance or Disability Living Allowance award made during the stay gives no premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: &first_dla_in_hospital
+        age: 60
+        private_pension_income: 9_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_welsh_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_259.24
+
+- name: Scotland, a first Attendance Allowance or Disability Living Allowance award made during the stay gives no premium
+  # 2,000 - 20% * (9,000 - 95.55 * 52) = 1,193.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: *first_dla_in_hospital
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_scottish_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_193.72
+
+- name: Scotland, a first Adult Disability Payment award made during the stay still gives the premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: *first_awarded_in_hospital
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_scottish_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 2_332.20
+    council_tax_reduction: 1_660.16
+
+- name: Scotland, before Adult Disability Payment a first award made during the stay gives no premium
+  # In 2019 the input can only mean Personal Independence Payment.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: *first_awarded_in_hospital
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_scottish_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: One partner's first award in hospital does not take away the other partner's premium
+  # Here and in the cases below with two patients, each has a paid carer, so no
+  # severe disability premium is due.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+      patient:
+        age: 58
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+
+- name: Wales, neither of two Personal Independence Payment patients meets every condition on the applicant
+  # One was never paid it. The other has limited capability for work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+      patient:
+        <<: *patient_with_pension
+        has_own_esa_award: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, no premium with Universal Credit for a partner whose benefit was first awarded during the stay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *universal_credit_worker
+      patient:
+        <<: *patient_outside_the_award
+        disability_benefit_first_awarded_during_hospital_stay: true
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, a Universal Credit applicant in hospital has limited capability for work even if their benefit was never paid
+  # UC Regs 2013 Sch 8 para 2 looks at the stay, not at the benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *universal_credit_worker
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        disability_benefit_first_awarded_during_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+      patient:
+        <<: *patient_outside_the_award
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_adult_premiums: 0
