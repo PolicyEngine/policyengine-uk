@@ -152,3 +152,32 @@ def holds_formula_award(benunit, period, award):
             for stored, formula in held
         ]
     )
+
+
+def holds_couple_esa_award(benunit, period):
+    """Whether each member is the person awarded the claimant's or partner's
+    income-related ESA, for a rule that looks at that person's own group: the
+    support group or the work-related activity group.
+
+    A support component (esa_includes_support_component) can outlast the award
+    it came with, so a partner whose own award has ended doesn't count. The
+    holder is the claimant or partner with an open report. With no open report
+    (an award entered directly), it is the head, or else the elder, of those
+    without a closed one. This names a person whether or not the award is
+    positive: the caller tests the award.
+    """
+    person = benunit.members
+    couple = person("is_claimant_or_partner", period)
+    reports = couple & (person("esa_income_reported", period) > 0)
+    closed = reports & person("esa_income_report_closed", period)
+    open_report = reports & ~closed
+    order = (
+        closed * 10_000
+        - person("is_benunit_head", period) * 1_000
+        - person("age", period)
+    )
+    return where(
+        benunit.project(benunit.any(open_report)),
+        open_report,
+        couple & (person.get_rank(benunit, order, condition=couple) == 0),
+    )

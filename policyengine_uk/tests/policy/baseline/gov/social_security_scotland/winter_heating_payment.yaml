@@ -69,3 +69,29 @@
   output:
     winter_heating_payment: 59.75
   absolute_error_margin: 0.01
+
+- name: Case 7, income-related ESA counts the group of the person whose award it is (reg. 4(3)(e)(ii)).
+  # In the first two couples one member has the £4,000 award and the other's
+  # award has ended. The support component is in the ended award of the first
+  # couple and in the current award of the second. The third couple's award is
+  # entered directly, with a support component for the claimant, the head.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1: {age: 45, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_income_report_closed: false, esa_includes_support_component: false}
+      partner1: {age: 42, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_income_report_closed: true, esa_includes_support_component: true}
+      claimant2: {age: 45, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_income_report_closed: true, esa_includes_support_component: false}
+      partner2: {age: 42, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_income_report_closed: false, esa_includes_support_component: true}
+      claimant3: {age: 45, is_claimant_or_partner: true, is_benunit_head: true, esa_includes_support_component: true}
+      partner3: {age: 42, is_claimant_or_partner: true, is_benunit_head: false, esa_includes_support_component: false}
+    benunits:
+      benunit1: {members: [claimant1, partner1], claimant_or_partner_esa_income: 4_000, universal_credit: 0}
+      benunit2: {members: [claimant2, partner2], claimant_or_partner_esa_income: 4_000, universal_credit: 0}
+      benunit3: {members: [claimant3, partner3], claimant_or_partner_esa_income: 4_000, universal_credit: 0}
+    households:
+      household1: {members: [claimant1, partner1], region: SCOTLAND}
+      household2: {members: [claimant2, partner2], region: SCOTLAND}
+      household3: {members: [claimant3, partner3], region: SCOTLAND}
+  output:
+    winter_heating_payment: [0, 55.05, 55.05]

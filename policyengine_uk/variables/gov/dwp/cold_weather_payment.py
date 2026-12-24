@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
+from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_couple_esa_award,
+)
 
 
 class cold_weather_payment(Variable):
@@ -97,23 +100,8 @@ class cold_weather_payment(Variable):
         esa_is_current = benunit.any(
             claimant & (person("esa_income_payable_share", period) == 1)
         )
-        # Only the group of the person awarded the allowance counts, and a
-        # partner's support component can outlast their own award. The holder
-        # is the claimant or partner with an open report. With no open report,
-        # it is the head, or else the elder, of those without a closed one.
-        reports = claimant & (person("esa_income_reported", period) > 0)
-        closed = reports & person("esa_income_report_closed", period)
-        open_report = reports & ~closed
-        order = (
-            closed * 10_000
-            - person("is_benunit_head", period) * 1_000
-            - person("age", period)
-        )
-        holder = where(
-            benunit.project(benunit.any(open_report)),
-            open_report,
-            claimant & (person.get_rank(benunit, order, condition=claimant) == 0),
-        )
+        # Only the group of the person awarded the allowance counts.
+        holder = holds_couple_esa_award(benunit, period)
         esa_group = benunit.any(
             holder & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)

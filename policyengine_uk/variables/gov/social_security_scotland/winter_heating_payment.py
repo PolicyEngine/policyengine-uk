@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
 from policyengine_uk.utils.qualifying_week import qualifying_week
+from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_couple_esa_award,
+)
 
 
 class winter_heating_payment(Variable):
@@ -81,8 +84,11 @@ class winter_heating_payment(Variable):
         esa_is_current = benunit.any(
             claimant & (person("esa_income_payable_share", period) == 1)
         )
+        # Reg 4(3)(e)(ii) asks about the group of the individual awarded the
+        # allowance, not their partner's.
         esa_group = benunit.any(
-            claimant & person("esa_includes_support_component", period)
+            holds_couple_esa_award(benunit, period)
+            & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
         esa_qualifies = (
             (benunit("claimant_or_partner_esa_income", period) > 0)
