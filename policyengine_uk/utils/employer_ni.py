@@ -1,5 +1,144 @@
 import numpy as np
+from policyengine_core.enums import EnumArray
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
+
+# Every variable that decides a person's secondary Class 1 liability and
+# threshold and their Class 1A: those the comparison reads under current law,
+# and all that those are worked out from.
+CHARGE_VARIABLES = (
+    "age",
+    "over_16",
+    "ni_class_1_secondary_liable",
+    "is_apprentice",
+    "company_car_list_price",
+    "company_car_capital_contributions",
+    "company_car_private_use_payments",
+    "company_car_availability",
+    "company_car_fuel_type",
+    "company_car_co2_emissions",
+    "company_car_electric_range",
+    "company_car_registered_from_6_april_2020",
+    "company_car_private_fuel_provided",
+    "has_company_car",
+    "company_car_appropriate_percentage",
+    "company_car_benefit",
+    "car_fuel_benefit",
+    "benefits_in_kind",
+    "ni_class_1a",
+)
+
+# The same for the salary sacrifice terms of an employer's cost.
+SALARY_SACRIFICE_VARIABLES = (
+    "employment_income_before_lsr",
+    "pension_contributions_via_salary_sacrifice",
+    "pension_contributions_via_bonus_sacrifice",
+    "pension_contributions_via_salary_sacrifice_from_pay",
+    "salary_sacrifice_pension_ni_excess",
+    "salary_sacrifice_returned_to_income",
+    "salary_sacrifice_broad_base_haircut",
+)
+
+
+def current_law_reader(person, period, variables):
+    """Read current-law values of `variables` for this simulation's people.
+
+    The rules are current law's and the inputs are this simulation's. The
+    baseline holds the inputs it was built with, so where one has since been
+    set, changed or deleted on this simulation, the values come from a branch
+    of the baseline that holds this simulation's inputs. An input describes the
+    household, so on its own it never makes a difference from current law.
+
+    `variables` must include every variable that those read are worked out from.
+    Returns a function of a variable and a period, as `person` is.
+    """
+    simulation = person.simulation
+    if not simulation.compares_with_current_law:
+        return person
+    baseline = simulation.current_law_simulation()
+    baseline_person = baseline.populations["person"]
+    if baseline_person.count != person.count:
+        # The simulation was rebuilt with another number of people, and its
+        # baseline still holds the first ones. It can say nothing about these,
+        # so the simulation's own values stand on both sides.
+        return person
+    inputs = {}
+    differs = False
+    for name in variables:
+        variable = simulation.tax_benefit_system.variables.get(name)
+        if (
+            variable is None
+            or variable.is_neutralized
+            or simulation._abolished(name, period)
+        ):
+            # The reform takes the variable away. Current law still has it.
+            continue
+        baseline_variable = baseline.tax_benefit_system.variables[name]
+        if _input_periods(person, variable, period) and _input_periods(
+            person, baseline_variable, period
+        ):
+            # The value for the period, whatever index it has grown with.
+            own = {period: _decoded(person(name, period))}
+            held = {period: _decoded(baseline_person(name, period))}
+        else:
+            # Nothing was entered, or only for an earlier year, which one of the
+            # two sets of rules carries forward and the other replaces with a
+            # formula. Current law reads what was entered.
+            own = _entered(person, baseline_variable, period)
+            held = _entered(baseline_person, baseline_variable, period)
+        inputs[name] = own
+        differs |= own.keys() != held.keys() or any(
+            not np.array_equal(values, held[known]) for known, values in own.items()
+        )
+    if not differs:
+        return person.current_law
+
+    branch_name = "employer_ni_inputs"
+    while branch_name in baseline.branches or branch_name == baseline.branch_name:
+        branch_name += "_"
+    branch = baseline.get_branch(branch_name)
+    # Only the caller holds the branch, so the next comparison starts afresh.
+    # A read-only baseline doesn't list it.
+    baseline.branches.pop(branch_name, None)
+    branch._refresh_calculated_values()
+    # Every input, also one that equals what the baseline works out: another
+    # input can change that.
+    for name, values in inputs.items():
+        branch.delete_arrays(name)
+        for known, value in values.items():
+            branch.set_input(name, known, value)
+    return branch.populations["person"]
+
+
+def _input_periods(population, variable, period) -> list:
+    """The periods of the inputs that can give the population's value of
+    `variable`: the period itself or, for a variable with no formula, an
+    earlier one."""
+    known = population.get_holder(variable.name).get_input_periods(
+        population.simulation.branch_name
+    )
+    return [
+        entered
+        for entered in known
+        if entered == period
+        or (variable.is_input_variable() and entered.start <= period.start)
+    ]
+
+
+def _entered(population, variable, period) -> dict:
+    """Those inputs, by period."""
+    holder = population.get_holder(variable.name)
+    branch_name = population.simulation.branch_name
+    return {
+        entered: _decoded(holder.get_array(entered, branch_name))
+        for entered in _input_periods(population, variable, period)
+    }
+
+
+def _decoded(values) -> np.ndarray:
+    """The values as an array, with an Enum's members by name."""
+    if isinstance(values, EnumArray):
+        return values.decode_to_str()
+    return np.asarray(values)
 
 
 def secondary_class_1_threshold(person, period, class_1):
@@ -14,7 +153,9 @@ def secondary_class_1_threshold(person, period, class_1):
     (s.9A(9)-(10), s.9B(7)).
 
     `class_1` is a Class 1 parameter node, so a variable can apply the
-    baseline and the reformed schedule with the same function.
+    baseline and the reformed schedule with the same function. For current
+    law's threshold, pass a `current_law_reader` as `person` too: a reform can
+    change who is an apprentice as well as the schedule.
     """
     thresholds = class_1.thresholds
     age_limits = class_1.secondary_zero_rate_age_limits
@@ -49,11 +190,15 @@ def salary_sacrifice_cost_terms(person, period, current_law=False):
     sacrifice above the cap (salary_sacrifice_pension_ni_excess), which bears
     employer NI but is neither cash pay nor an actual pension payment.
 
-    With `current_law`, each term is its value under current law, so a
-    variable can take each schedule's own terms. Returns the pay terms and
-    the NIC-only earnings.
+    With `current_law`, each term is its value under current law at this
+    simulation's inputs, so a variable can take each schedule's own terms.
+    Returns the pay terms and the NIC-only earnings.
     """
-    read = person.current_law if current_law else person
+    read = (
+        current_law_reader(person, period, SALARY_SACRIFICE_VARIABLES)
+        if current_law
+        else person
+    )
     pay = read("salary_sacrifice_returned_to_income", period) + read(
         "salary_sacrifice_broad_base_haircut", period
     )
