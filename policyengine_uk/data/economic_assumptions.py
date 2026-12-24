@@ -19,6 +19,9 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
+    UK_TOTAL_GROWTH,
+)
 
 import copy
 import hashlib
@@ -134,6 +137,17 @@ SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
     SAVINGS_INCOME_SERIES_YEARS[OBR_SAVINGS_INCOME_2022_2025]
 )
 
+# A UK total sums a column at the household weights, so it grows with both. Its
+# own series, uk_totals, has no growth before the indices of the two start. The
+# projection grows them in those years too, so it reads their series.
+POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
+UK_TOTAL_COLUMN_GROWTH = {
+    f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
+        f"gov.economic_assumptions.yoy_growth.{path}"
+    )
+    for name, (path, _) in UK_TOTAL_GROWTH.items()
+}
+
 
 def growth_rate(
     parameters: ParameterNode,
@@ -154,6 +168,14 @@ def growth_rate(
         if years is None or not years[0] <= int(str(year)[:4]) <= years[1]:
             index_name = GDP_PER_HEAD_GROWTH
     return parameters.get_child(index_name)(year)
+
+
+def uk_total_growth_rate(parameters: ParameterNode, index_name: str, year) -> float:
+    """Growth into ``year`` of the UK totals listed under ``index_name``: the
+    growth of the column they sum and of the household weights, combined."""
+    column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
+    weights = parameters.get_child(POPULATION_GROWTH)(year)
+    return (1 + column) * (1 + weights) - 1
 
 
 # The last year a single-year dataset is projected to: 2032, fiscal year
@@ -646,9 +668,14 @@ def apply_single_year_uprating(
     )
     uprating = _uprating_index_map()
     for index_name, variables in uprating.items():
-        index_rel_change = growth_rate(
-            parameters, index_name, current_year.time_period, savings_rule
-        )
+        if index_name in UK_TOTAL_COLUMN_GROWTH:
+            index_rel_change = uk_total_growth_rate(
+                parameters, index_name, current_year.time_period
+            )
+        else:
+            index_rel_change = growth_rate(
+                parameters, index_name, current_year.time_period, savings_rule
+            )
         for variable in variables:
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
