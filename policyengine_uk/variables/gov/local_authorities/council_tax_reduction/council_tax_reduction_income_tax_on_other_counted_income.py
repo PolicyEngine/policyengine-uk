@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
+    CPS_SPLIT_ELECTION,
     cps_debit_for_comparison,
 )
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
@@ -63,6 +64,10 @@ INCOME_TESTED_RELIEFS = (
     "marriage_allowance_reduction_at_stake",
 )
 
+# The same under the CPS reforms: the Personal Allowance one spouse passes to
+# the other, and the couple's choice to split their income.
+CPS_INCOME_TESTED_RELIEFS = ("cps_personal_allowance_transfer", CPS_SPLIT_ELECTION)
+
 
 def pensioner_assessments(benunit, period, parameters, members):
     """Choose the same residual tax base for the claim and each disregard."""
@@ -93,6 +98,10 @@ def tax_and_reliefs(person, period):
     tax = person(PRE_CHARGE_TAX, period)
     without_charges = max_(0, tax - add(person, period, STEP_7_CHARGES))
     reliefs = {name: person(name, period) for name in INCOME_TESTED_RELIEFS}
+    installed = person.simulation.tax_benefit_system.variables
+    for name in CPS_INCOME_TESTED_RELIEFS:
+        if name in installed:
+            reliefs[name] = person(name, period)
     # Under the CPS reforms, a fixed Personal Allowance would hide the
     # statutory debit behind a supplied total of allowances. Hold it as well.
     debit = cps_debit_for_comparison(person, period)
@@ -154,7 +163,9 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "income cannot create any of three reliefs: the formula "
         "keeps the Personal Allowance, the Marriage Allowance and the total "
         "income that tapers the Pension Tax Allowance as they are without "
-        "those earnings. The savings allowance still follows the income "
+        "those earnings. Under the CPS reforms it also keeps the Personal "
+        "Allowance passed between spouses and their choice to split income. "
+        "The savings allowance still follows the income "
         "that is left. Nor can the tax on the rest exceed the tax without "
         "those earnings, so a finance-cost reduction that goes with the "
         "property income does not raise it. The formula "
