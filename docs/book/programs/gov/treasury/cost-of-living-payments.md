@@ -24,10 +24,11 @@ spike in domestic energy prices. Two strands:
   Councils in all three nations also paid band E homes they charged at band
   D under the disabled band reduction. The model has no input for that
   reduction. In Scotland and Wales it pays those homes only when they also
-  receive Council Tax Reduction; in England it never pays them. The model
-  doesn't simulate Scotland's separate Council Tax Reduction for bands E to
-  H (regulation 14A; SSI 2016/253), so a Scottish household on that alone
-  misses the payment. Northern Ireland levies domestic rates, not
+  receive Council Tax Reduction; in England it never pays them. In Scotland
+  the reduction includes the separate one for bands E to H (regulation 14A;
+  SSI 2016/253). The model doesn't simulate second adult rebate, so a Scottish
+  household in band E or above on that alone misses the payment. Northern
+  Ireland levies domestic rates, not
   council tax, and had no Council Tax Rebate, so the model pays none there
   whatever the household's council tax band (the enhanced FRS gives every
   Northern Ireland household band A, the default policyengine-uk-data
@@ -180,12 +181,12 @@ in bands E to H are left out too.
 
 Scotland tests receipt of Council Tax Reduction on 30 November 2026. The model
 reads `council_tax_reduction` for the whole year, so it also pays a household
-in bands E to H whose reduction ended before that date or began after it. It
-doesn't simulate second adult rebate, which the guidance counts, or Scotland's
-separate reduction for bands E to H (SSI 2021/249 regulations
-[14](https://www.legislation.gov.uk/ssi/2021/249/regulation/14) and
-[79(2)](https://www.legislation.gov.uk/ssi/2021/249/regulation/79)). A Scottish
-household in band E or above on either alone misses the payment, even if its
+in bands E to H whose reduction ended before that date or began after it. The
+variable includes Scotland's separate reduction for bands E to H (SSI 2021/249
+regulations [14](https://www.legislation.gov.uk/ssi/2021/249/regulation/14) and
+[79(2)](https://www.legislation.gov.uk/ssi/2021/249/regulation/79)). It doesn't
+include second adult rebate, which the guidance counts. A Scottish
+household in band E or above on that alone misses the payment, even if its
 award is reported in `council_tax_benefit_reported`, because the model replaces
 that report with its own calculation. Entering `council_tax_reduction` directly
 pays it.

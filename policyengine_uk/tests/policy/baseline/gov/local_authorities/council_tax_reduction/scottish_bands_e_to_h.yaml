@@ -1,0 +1,805 @@
+# Scotland's separate Council Tax Reduction for homes in council tax bands E to
+# H: SSI 2021/249 regs 14 and 79(2) for people under pension age, SSI 2012/319
+# regs 14A and 47(1A) for pensioners, and SSI 2012/303 regs 14A and 66(1A) for
+# people under pension age from 1 April 2017 to 31 March 2022.
+#
+# The most it can be is A - A / C less any non-dependant deductions. A is the
+# claim's share of the bill, and C is 1.075, 1.125, 1.175 or 1.225 in band E, F,
+# G or H. It is paid in full up to £321 a week for a single person without
+# children (16,692 a year at the model's 52 weeks) or £479 for anyone else
+# (24,908), and then falls by 20% of the excess. A claim gets the larger of this
+# and the ordinary reduction, which is the bill less 20% of income above the
+# applicable amount.
+#
+# Weekly applicable amounts in 2026-27 (SSI 2026/56): £95.55 for a single person
+# aged 25 or over, £150.15 for a couple, and £95.55 + £109.85 for a lone parent
+# with one child. Most cases enter income directly, to set it at a threshold.
+#
+# The bills are ones that a Scottish council could send. Band D was £1,468 to
+# £1,816 in 2026-27 (Scottish Government, Council Tax datasets), and bands E, F,
+# G and H pay 473, 585, 705 and 882 360ths of it, less 25% for a home with one
+# adult. At £1,600 in band D, band F pays £2,600, or £1,950 with one adult.
+
+- name: A couple in band F with too much income for the ordinary reduction get the separate one
+  # Neither pays tax or National Insurance on £12,000. The couple's £10 a week
+  # disregard leaves 24,000 - 520 = 23,480, which is £451.54 a week. Ordinary:
+  # 2,600 - (23,480 - 7,807.80) x 20% = 2,600 - 3,134.44, so nil. Separate:
+  # 2,600 - 2,600 / 1.125 = 288.89. The model replaces the reported £500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+        weekly_hours: 18
+        council_tax_benefit_reported: 500
+      person2:
+        age: 38
+        employment_income: 12_000
+        weekly_hours: 18
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_600
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_amount: 7_807.80
+    council_tax_reduction_working_age_applicable_income: 23_480
+    simulated_council_tax_reduction_benunit: 288.89
+    council_tax_reduction: 288.89
+    household_energy_payment: 100
+
+- name: The same couple get nothing if they do not claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+        weekly_hours: 18
+      person2:
+        age: 38
+        employment_income: 12_000
+        weekly_hours: 18
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_600
+        savings: 0
+  output:
+    council_tax_reduction: 0
+
+- name: Each band takes off its own share of the bill
+  # Single people on £321 a week, where band D is £1,500 less 25%. The ordinary
+  # reduction is the bill less (16,692 - 4,968.60) x 20% = 2,344.68, so nil in
+  # bands D to G and 411.57 in band H. The separate one is the bill less the bill
+  # divided by C: 1,478.125 - 1,375, 1,828.125 - 1,625, 2,203.125 - 1,875 and
+  # 2,756.25 - 2,250. Those are what the bills rose by on 1 April 2017.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      band_d:
+        age: 40
+      band_e:
+        age: 40
+      band_f:
+        age: 40
+      band_g:
+        age: 40
+      band_h:
+        age: 40
+    benunits:
+      band_d_unit:
+        members: [band_d]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      band_e_unit:
+        members: [band_e]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      band_f_unit:
+        members: [band_f]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      band_g_unit:
+        members: [band_g]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      band_h_unit:
+        members: [band_h]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+    households:
+      band_d_home:
+        members: [band_d]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: D
+        council_tax: 1_125
+        savings: 0
+      band_e_home:
+        members: [band_e]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: E
+        council_tax: 1_478.125
+        savings: 0
+      band_f_home:
+        members: [band_f]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_828.125
+        savings: 0
+      band_g_home:
+        members: [band_g]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: G
+        council_tax: 2_203.125
+        savings: 0
+      band_h_home:
+        members: [band_h]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: H
+        council_tax: 2_756.25
+        savings: 0
+  output:
+    council_tax_reduction: [0, 103.13, 203.13, 328.13, 506.25]
+
+- name: A single person's reduction falls by 20% of weekly income above £321
+  # Band F and a £1,950 bill, so the most the separate reduction can be is
+  # 1,950 - 1,950 / 1.125 = 216.67. At £325 a week it is 216.67 - (16,900 -
+  # 16,692) x 20% = 175.07, and at £350 the taper, 301.60, uses it up. The
+  # ordinary one is nil at both. At £275 the ordinary one is 1,950 - (14,300 -
+  # 4,968.60) x 20% = 83.72, so the separate one is larger: the two are never
+  # added together. At £250 the ordinary one, 343.72, is larger.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_325:
+        age: 40
+      at_350:
+        age: 40
+      at_275:
+        age: 40
+      at_250:
+        age: 40
+    benunits:
+      at_325_unit:
+        members: [at_325]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_900
+      at_350_unit:
+        members: [at_350]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 18_200
+      at_275_unit:
+        members: [at_275]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 14_300
+      at_250_unit:
+        members: [at_250]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 13_000
+    households:
+      at_325_home:
+        members: [at_325]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+      at_350_home:
+        members: [at_350]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+      at_275_home:
+        members: [at_275]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+      at_250_home:
+        members: [at_250]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+  output:
+    council_tax_reduction: [175.07, 0, 216.67, 343.72]
+
+- name: Couples and lone parents have the £479 threshold
+  # Band F. The couples have a £2,600 bill, so at most 288.89. At £479 a week
+  # they get it all. At £500 it is 288.89 - (26,000 - 24,908) x 20% = 70.49.
+  # Their ordinary reduction is nil, as 20% of income above 7,807.80 is over
+  # £2,600. The lone parent has £400 a week and a £1,950 bill. Ordinary: 1,950 -
+  # (20,800 - 10,680.80) x 20%, so nil. Separate: 1,950 - 1,950 / 1.125 = 216.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      couple_479:
+        age: 40
+      partner_479:
+        age: 40
+      couple_500:
+        age: 40
+      partner_500:
+        age: 40
+      parent:
+        age: 35
+      child:
+        age: 5
+    benunits:
+      couple_479_unit:
+        members: [couple_479, partner_479]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+      couple_500_unit:
+        members: [couple_500, partner_500]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 26_000
+      lone_parent_unit:
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 20_800
+    households:
+      couple_479_home:
+        members: [couple_479, partner_479]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_600
+        savings: 0
+      couple_500_home:
+        members: [couple_500, partner_500]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_600
+        savings: 0
+      lone_parent_home:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+  output:
+    council_tax_reduction: [288.89, 70.49, 216.67]
+
+- name: A household head who applies alone has the single person's threshold
+  # The couple and the baby are not the grandmother's partner or children. At £400
+  # a week the taper is (20,800 - 16,692) x 20% = 821.60, more than the 216.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: 60
+        is_household_head: true
+      young_mother:
+        age: 17
+        is_parent: true
+        is_household_head: false
+      young_father:
+        age: 17
+        is_parent: true
+        is_household_head: false
+      baby:
+        age: 0
+        is_household_head: false
+    benunits:
+      family_unit:
+        members: [grandmother, young_mother, young_father, baby]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 20_800
+    households:
+      family_home:
+        members: [grandmother, young_mother, young_father, baby]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction: 0
+
+- name: Non-dependant deductions come off the separate reduction in full
+  # A son of 25 who is not working brings a deduction of £5.55 a week, 288.60 a
+  # year (reg 90(1)(b)). Each couple has £479 a week, and 20% of income above
+  # 7,807.80 is 3,420.04, so the ordinary reduction is nil after it. Where band D
+  # is £1,500, band H pays 3,675: 3,675 - 3,675 / 1.225 - 288.60 = 386.40. Band E
+  # pays 1,970.83, and 1,970.83 - 1,970.83 / 1.075 = 137.50 is less than the
+  # deduction, so nothing is left.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_h:
+        age: 50
+        is_claimant_or_partner: true
+      partner_h:
+        age: 50
+        is_claimant_or_partner: true
+      son_h:
+        age: 25
+        is_claimant_or_partner: false
+      parent_e:
+        age: 50
+        is_claimant_or_partner: true
+      partner_e:
+        age: 50
+        is_claimant_or_partner: true
+      son_e:
+        age: 25
+        is_claimant_or_partner: false
+    benunits:
+      band_h_unit:
+        members: [parent_h, partner_h, son_h]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+      band_e_unit:
+        members: [parent_e, partner_e, son_e]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+    households:
+      band_h_home:
+        members: [parent_h, partner_h, son_h]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: H
+        council_tax: 3_675
+        savings: 0
+      band_e_home:
+        members: [parent_e, partner_e, son_e]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: E
+        council_tax: 1_970.83
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deductions: [288.60, 288.60]
+    council_tax_reduction: [386.40, 0]
+
+- name: Two sharers each claim on half the bill and half the non-dependant deduction
+  # Regs 79(4) and 90(5). Each has £321 a week, so the ordinary reduction is nil:
+  # 20% of income above 4,968.60 is over £1,300. Separate, each: 1,300 - 1,300 /
+  # 1.125 = 144.44, less half of the 100 for the head's adult son.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_household_head: true
+      sharer:
+        age: 40
+      son:
+        age: 25
+        council_tax_reduction_individual_non_dep_deduction: 100
+    benunits:
+      head_family:
+        members: [head]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 16_692
+      sharer_family:
+        members: [sharer]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      son_family:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [head, sharer, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: RENT_PRIVATELY
+        rent: 12_000
+        council_tax_band: F
+        council_tax: 2_600
+        savings: 0
+  output:
+    council_tax_reduction_joint_liability_share: [0.5, 0.5, 1]
+    council_tax_reduction_non_dep_deductions: [50, 50, 0]
+    simulated_council_tax_reduction_benunit: [94.44, 94.44, 0]
+    council_tax_reduction: 188.89
+
+- name: Capital above £16,000 ends the separate reduction too
+  # Reg 66. £321 a week and a £1,950 bill in band F: 1,950 - 1,950 / 1.125 =
+  # 216.67, and no ordinary reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_limit:
+        age: 40
+      over_limit:
+        age: 40
+    benunits:
+      at_limit_unit:
+        members: [at_limit]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+      over_limit_unit:
+        members: [over_limit]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+    households:
+      at_limit_home:
+        members: [at_limit]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 16_000
+      over_limit_home:
+        members: [over_limit]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 16_001
+  output:
+    council_tax_reduction: [216.67, 0]
+
+- name: A Welsh home in band F has only the ordinary reduction
+  # The Welsh applicable amount is £101.85 a week, so on £321 a week the taper,
+  # (16,692 - 5,296.20) x 20% = 2,279.16, is more than the £2,200 bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      wales_unit:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 16_692
+    households:
+      wales_home:
+        members: [adult]
+        country: WALES
+        region: WALES
+        council_tax_band: F
+        council_tax: 2_200
+        savings: 0
+  output:
+    council_tax_reduction: 0
+
+- name: With Universal Credit the income is the ordinary reduction's
+  # Reg 42(2). Earnings of 16,952 less the £5 a week disregard are 16,692, or £321
+  # a week. The award has no child element, so none of it counts (reg 57(2)(d)).
+  # Band F and a £1,950 bill: 216.67 in full. Counting the award would leave nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_unit:
+        members: [claimant]
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_has_universal_credit: true
+        council_tax_reduction_working_age_universal_credit_award: 5_000
+        council_tax_reduction_working_age_earned_income: 16_952
+    households:
+      claimant_home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_income: 16_692
+    council_tax_reduction: 216.67
+
+- name: A pensioner couple who share a band G home get the larger reduction
+  # SSI 2012/319 regs 14A and 47(1A) and (2). The couple and her sister are
+  # jointly liable for a £3,150 bill, so the couple claim on a third, 1,050. Their
+  # income is £476.92 a week and their applicable amount 383.35 x 52 = 19,934.20.
+  # Ordinary: 1,050 - (24,800 - 19,934.20) x 20% = 76.84. Separate: 1,050 - 1,050 /
+  # 1.175 = 156.38. The sister does not claim.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+      person2:
+        age: 72
+      sister:
+        age: 70
+    benunits:
+      couple_unit:
+        members: [person1, person2]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        would_claim_pc: false
+        council_tax_reduction_applicable_income: 24_800
+      sister_unit:
+        members: [sister]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        would_claim_pc: false
+        liable_for_share_of_household_rent: true
+        council_tax_reduction_applicable_income: 24_800
+    households:
+      home:
+        members: [person1, person2, sister]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: RENT_PRIVATELY
+        rent: 12_000
+        council_tax_band: G
+        council_tax: 3_150
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, true]
+    council_tax_reduction_joint_liability_share: [0.333333, 0.333333]
+    council_tax_reduction_applicable_amount: [19_934.20, 13_312]
+    simulated_council_tax_reduction_benunit: [156.38, 0]
+    council_tax_reduction: 156.38
+
+- name: A foster child raises a pensioner's threshold but not a working-age applicant's
+  # SSI 2012/319 reg 10 makes a pensioner responsible for a child who normally
+  # lives with them. SSI 2021/249 reg 7(8) says a foster carer is not. Each has
+  # £460 a week and a £1,950 bill in band F. The ordinary reduction is nil: 20% of
+  # income above 13,312 for the pensioner is 2,121.60. The pensioner is under £479
+  # and gets 1,950 - 1,950 / 1.125 = 216.67. The other is £139 over £321, so the
+  # taper is (23,920 - 16,692) x 20% = 1,445.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_claimant_or_partner: true
+      child_1:
+        age: 8
+        is_claimant_or_partner: false
+        is_looked_after_by_local_authority: true
+        scottish_council_tax_reduction_child_placement: FOSTER_CARER
+      younger:
+        age: 40
+        is_claimant_or_partner: true
+      child_2:
+        age: 8
+        is_claimant_or_partner: false
+        is_looked_after_by_local_authority: true
+        scottish_council_tax_reduction_child_placement: FOSTER_CARER
+    benunits:
+      pensioner_unit:
+        members: [pensioner, child_1]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        would_claim_pc: false
+        council_tax_reduction_applicable_income: 23_920
+      younger_unit:
+        members: [younger, child_2]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 23_920
+    households:
+      pensioner_home:
+        members: [pensioner, child_1]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+      younger_home:
+        members: [younger, child_2]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_950
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction: [216.67, 0]
+
+- name: There is no separate reduction in 2016-17
+  # SSI 2016/253 reg 1: in force on 1 April 2017. The ordinary reduction is nil,
+  # as 20% of 24,908 - 114.85 x 52 is over £1,700.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+      person_partner:
+        age: 40
+    benunits:
+      couple_unit:
+        members: [person, person_partner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+        is_uc_entitled: false
+    households:
+      couple_home:
+        members: [person, person_partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_700
+        savings: 0
+  output:
+    council_tax_reduction: 0
+
+- name: The separate reduction starts in 2017-18
+  # £479 a week. Ordinary: nil, as in 2016-17. Separate: 1,900 - 1,900 / 1.125.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+      person_partner:
+        age: 40
+    benunits:
+      couple_unit:
+        members: [person, person_partner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+        is_uc_entitled: false
+    households:
+      couple_home:
+        members: [person, person_partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_900
+        savings: 0
+  output:
+    council_tax_reduction: 211.11
+
+- name: The thresholds are the same in 2021-22
+  # SSI 2012/303 reg 14A, its last year. The threshold is still £479 a week, and
+  # the ordinary reduction is nil, as 20% of 24,908 - 117.40 x 52 is over £2,100.
+  # Separate: 2,100 - 2,100 / 1.125.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+      person_partner:
+        age: 40
+    benunits:
+      couple_unit:
+        members: [person, person_partner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 24_908
+        is_uc_entitled: false
+    households:
+      couple_home:
+        members: [person, person_partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_100
+        savings: 0
+  output:
+    council_tax_reduction: 233.33
+
+- name: Before April 2022 the whole Universal Credit award counts
+  # SSI 2012/303 reg 26. Earnings of 23,000 and an award of 2,300 are 25,300 a
+  # year, 392 over £479 a week. Band E and a £1,640 bill: 1,640 - 1,640 / 1.075 -
+  # 392 x 20% = 36.02. The ordinary reduction is nil. Under reg 23 its applicable
+  # amount is the maximum award, 2,300 + 63% x 23,000 = 16,790, and 20% of the
+  # 8,510 above that is over £1,640.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      partner:
+        age: 40
+    benunits:
+      claimant_unit:
+        members: [claimant, partner]
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_has_universal_credit: true
+        council_tax_reduction_working_age_universal_credit_award: 2_300
+        council_tax_reduction_working_age_earned_income: 23_000
+        uc_earned_income_before_work_allowance: 23_000
+        uc_unearned_income: 0
+    households:
+      claimant_home:
+        members: [claimant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: E
+        council_tax: 1_640
+        savings: 0
+  output:
+    council_tax_reduction: 36.02
+
+- name: The separate reduction alone brings a band F couple the 2022 Council Tax Rebate
+  # No tax or National Insurance on £9,500 each. Income is 19,000 - 520 = 18,480,
+  # under £479 a week. Ordinary: 2,200 - (18,480 - 121.05 x 52) x 20% = 2,200 -
+  # 2,437.08, so nil. Separate: 2,200 - 2,200 / 1.125 = 244.44.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 9_500
+        weekly_hours: 19
+      person2:
+        age: 38
+        employment_income: 9_500
+        weekly_hours: 19
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 2_200
+        savings: 0
+  output:
+    council_tax_reduction: 244.44
+    ebr_council_tax_rebate: 150

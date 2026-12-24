@@ -708,7 +708,7 @@ programs:
     variable: council_tax_reduction
     parameter_prefix: gov.local_authorities
     verified_start_year: 2013
-    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), and each scheme's own non-dependant deductions and exemptions, with reported CTB/CTR retained for unsupported English working-age local schemes.
+    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), each scheme's own non-dependant deductions and exemptions, and Scotland's separate reduction for council tax bands E to H, with reported CTB/CTR retained for unsupported English working-age local schemes.
 
   # --- Treasury programs ---
   - id: cost_of_living_support
@@ -755,8 +755,8 @@ programs:
       Ireland's £200 Alternative Fuel Payment. It has no input for the
       disabled band reduction, so it pays band E homes that councils charged
       at band D only when they also receive Council Tax Reduction in Scotland
-      and Wales, and never in England. It leaves out Scotland's Council Tax
-      Reduction for bands E to H, Scotland's rules for exempt dwellings,
+      and Wales, and never in England. It leaves out second adult rebate,
+      Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
 
@@ -785,8 +785,7 @@ programs:
       so the model overstates recipients slightly in bands A to D and misses
       Scottish exempt groups in bands E to H). It reads Council Tax Reduction
       for the whole year, where Scotland tests it on 30 November 2026, and
-      does not simulate second adult rebate or Scotland's separate reduction
-      for bands E to H. It also omits local-authority
+      does not simulate second adult rebate. It also omits local-authority
       discretionary funds (£100 million in England and £8 million in Wales)
       and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
       input).
