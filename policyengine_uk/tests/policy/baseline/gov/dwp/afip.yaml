@@ -231,11 +231,13 @@
     hbai_benefits: 2_400
     household_gross_income: 3_120
     household_net_income: 3_120
-    # Existing spending and HBAI contracts sum the raw cash receipt.
+    # HBAI income sums the raw cash receipt.
     hbai_household_net_income_before_reset_to_zero: 2_400
     hbai_household_net_income: 2_400
-    gov_spending: 2_400
-    gov_balance: -2_400
+    # Government pays what the household receives, uprating included:
+    # 2,400 + 240 + 480.
+    gov_spending: 3_120
+    gov_balance: -3_120
 
 - name: Case 7, council tax abolition retains AFIP while dropping Council Tax Reduction.
   period: 2024
