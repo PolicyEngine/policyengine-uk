@@ -145,18 +145,27 @@ def test_a_fostered_child_brings_no_universal_credit_payment():
     assert payment[3] > 0
 
 
-def test_a_fostered_child_brings_no_housing_benefit_payment():
-    """The same at every age, as the model's Housing Benefit rules read it."""
-    ages = [16, 15, 17, 16]
-    units = [dict(adults=[35], children=[age], rent=30_000, uc=False) for age in ages]
-    inputs = situation(2023, units)
-    for i in range(3):
-        inputs["people"][f"c{i}_0"]["is_looked_after_by_local_authority"] = {2023: True}
+def test_a_placed_child_brings_the_housing_benefit_payment():
+    """Fostered or placed for adoption, at every age. SR 2016/178 reg. 3(2)
+    borrows the rule on who is responsible for a child (HB Regs 2006 reg. 20:
+    the child normally lives with them), not the rule that keeps a placed
+    child out of the claimant's household (reg. 21(3))."""
+    fostered = "is_looked_after_by_local_authority"
+    adopted = "is_placed_for_adoption"
+    children = [(16, fostered), (15, fostered), (3, fostered), (3, adopted), (16, None)]
+    units = [
+        dict(adults=[35], children=[age], rent=30_000, uc=False) for age, _ in children
+    ]
+    inputs = situation(2023, [*units, SINGLE_ON_HB])
+    for i, (_, placement) in enumerate(children):
+        if placement:
+            inputs["people"][f"c{i}_0"][placement] = {2023: True}
     simulation = Simulation(situation=inputs)
-    assert (simulation.calculate("benefit_cap_reduction", 2023) > 0).all()
+    reduction = simulation.calculate("housing_benefit_benefit_cap_reduction", 2023)
+    assert (reduction > 0).all()
     payment = simulation.calculate(PAYMENT, 2023)
-    np.testing.assert_array_equal(payment[:3], 0)
-    assert payment[3] > 0
+    np.testing.assert_allclose(payment[:5], reduction[:5], atol=0.01)
+    assert payment[5] == 0
 
 
 def test_payment_ends_after_2027_28():
