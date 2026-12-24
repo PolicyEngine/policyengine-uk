@@ -338,12 +338,15 @@ longer changes them. Use the default export to recalculate from the supplied dat
 - A benefit unit or household variable takes the value on its members' rows,
   which must all hold the same value.
 - Identifiers are whole numbers, and each person's `person_id` is their own.
-- The simulation's `dataset` is the `UKMultiYearDataset` the frame describes,
-  with a year for each year the frame gives values for (identifier columns
-  hold for every year, so they add none). Values for a month or another
-  period that is not one year are set on the simulation directly. A variable
-  given for both months and the year is set column by column in the frame's
-  order, since a year's value is spread over the months not already set.
+- Without an explicit source year, the simulation's `dataset` is the
+  `UKMultiYearDataset` the frame describes, with a year for each whole year
+  the frame gives values for (identifier columns hold for every year, so
+  they add none). With a declared source year, earlier inputs are retained
+  directly on the simulation instead of becoming earlier dataset years.
+  Values for a month or another period that is not one year are also set
+  directly. A variable given for both months and the year is set column by
+  column in the frame's order, since a year's value is spread over the
+  months not already set.
 - `to_input_dataframe()` gives the identifier columns for every year that one
   of its columns gives a whole year's value for, since a simulation built from
   the frame holds the identifiers in each of those years. So an exported frame
@@ -358,12 +361,46 @@ longer changes them. Use the default export to recalculate from the supplied dat
   their year of age, then read the same people and groups there as in the
   simulation its exported frame loads back to.
 
+Frames exported from data-built simulations carry their source year in
+`frame.attrs["policyengine_uk.data_year"]`. Reloading the frame keeps that year,
+even when it also holds inputs for earlier years. Those earlier facts remain
+supplied inputs; they do not move the source year used by calculations such as
+the State Pension. Exports from situations do not invent a source-year
+declaration.
+
+pandas keeps the attribute when you select, drop or rename columns. If the
+frame then gives whole-year inputs for later years but none for its declared
+source year, as when an exported frame is cut to its later years, the loader
+takes the first of those later years as the source year and emits a
+`UserWarning` that names both years.
+
+`no_economic_assumptions` holds a frame's later years at the source year's
+amounts, as it does for a dataset. An input for a year before the source year
+keeps its own amount and does not change the later ones.
+
+A caller can explicitly declare a known source year on a frame. It must be an
+integer from 1 through 9999; malformed declarations raise an error. Without
+the attribute, the loader retains its existing inference from the earliest
+whole-year data, then identifier years or the default input year if necessary.
+After validating the frame, the loader emits a `UserWarning` when an unmarked
+frame has recognized nonidentifier inputs for more than one whole calendar year.
+The notice gives the earliest and latest years and the earliest year used for
+inference. It does not change the supplied values or identify the intended source
+year. Marked frames, frames with one annual data year, and frames with only
+monthly, identifier or unknown-column years do not trigger this notice.
+
+Preserve DataFrame attributes when serializing or transforming an exported
+frame. CSV and other formats that discard `attrs` do not retain this declaration
+or the existing ISA-income and savings-projection contracts automatically.
+Restore those attributes before reloading when preserving the source's
+declarations. The loader cannot recover metadata that a writer discarded.
+
 ```{important}
 The model stores `person_household_id` and `person_benunit_id` as 32-bit
 floats, which round identifiers of `2**24` (16,777,216) or more, so a frame
 exported from a simulation with large identifiers holds them rounded. The
 loader takes the groups from the exact `household_id` and `benunit_id` columns,
-which also keeps an exported frame saved as CSV loading correctly. It refuses a
+preserving group membership when the frame is saved as CSV. It refuses a
 frame that names its groups only with 32-bit float identifiers that large, and
 warns when it names them only with wider floats that large, which may have
 been rounded before they were saved.
@@ -979,3 +1016,69 @@ instead supplies `council_tax_benefit` supplies an override and is rejected.
 The diagnostic identifies a computational source switch. It does not change
 the award, anchor a reform to reported cash, or establish that a cash difference
 is a policy effect.
+
+## English council tax joint liability
+
+The model can use verified person-level interests and statutory disregard facts
+when it decides who is liable for an English household's council tax. These
+facts apply before a Council Tax Reduction scheme assesses the claim.
+
+Set `council_tax_resident_interest` to the resident's first applicable class under
+[LGFA 1992 section 6(2)](https://www.legislation.gov.uk/ukpga/1992/14/section/6):
+
+| Value | Recorded fact |
+| --- | --- |
+| `FREEHOLDER` | Resident with a freehold interest |
+| `NON_INFERIOR_LEASEHOLDER` | Resident with a leasehold interest not inferior to another resident's |
+| `STATUTORY_SECURE_OR_INTRODUCTORY_TENANT` | Resident in this statutory tenancy class |
+| `CONTRACTUAL_LICENSEE` | Resident with a contractual licence |
+| `RESIDENT_ONLY` | Other resident |
+| `UNKNOWN` | Interest not established |
+
+Household tenure alone cannot identify each person's interest. The model uses
+these classes only when every resident aged 18 or over has a known class.
+Otherwise it retains its household-head, partner and rent-sharing inference.
+The existing limitation for non-resident owners remains.
+
+Set `council_tax_liability_disregard_category` from the complete applicable
+statutory qualification:
+
+- `SEVERELY_MENTALLY_IMPAIRED` means the permanent severe impairment, medical
+  certificate and prescribed qualifying conditions of
+  [Schedule 1 paragraph 2](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/2)
+  and [SI 1992/548 article 3](https://www.legislation.gov.uk/uksi/1992/548/article/3)
+  are satisfied. A disability benefit receipt alone does not prove this.
+- `STUDENTS_ETC` means the applicable student, language-assistant, apprentice,
+  student-nurse or youth-trainee conditions in
+  [paragraph 4](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/4)
+  and [the Order](https://www.legislation.gov.uk/uksi/1992/548/schedule/1)
+  are satisfied. The full-time course route also tests establishment, duration,
+  weeks, hours and work experience. HE/FE enrolment, a full-time flag or a
+  Universal Credit education status alone does not prove these conditions.
+- `NOT_DISREGARDED` records verified absence of those disregards.
+- `UNKNOWN` means the qualification is not established. The model imputes none
+  of these categories.
+
+Within the highest applicable interest class, the model removes disregarded
+people only when every primary member's category is known and the group contains
+both disregarded and ordinary members. All-disregarded primary groups stay
+jointly liable under section 6(3). A sole student owner therefore retains primary
+liability beside an ordinary lodger with a lower interest. A resident spouse or
+cohabiting partner can acquire liability under
+[section 9](https://www.legislation.gov.uk/ukpga/1992/14/section/9), unless that
+partner has a qualified paragraph 2 or 4 disregard. An unknown partner category
+keeps the existing inclusion assumption.
+
+Both inputs describe a constant status during the modeled year. Core carries
+earlier supplied values forward; callers update them when circumstances change.
+There is no daily proration. The source qualification and tests cover model
+years 2015 onward; this is not a new 2026 English rule. Wales, Scotland, Northern
+Ireland and UNKNOWN-country calculations retain their existing rules.
+
+These are property and statutory qualification facts, rather than overrides of
+CTR income, eligibility or an award. An explicit
+`council_tax_reduction_liable_person` input remains an authoritative final
+override: its caller must supply the liability after the statutory rules.
+Existing datasets without the new facts keep their legacy treatment; no release
+is reclassified or population effect measured here. Council tax inputs continue
+to describe the actual bill after discounts and exemptions.
