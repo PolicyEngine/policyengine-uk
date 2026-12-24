@@ -1,7 +1,7 @@
-description: Share of eligible Working Tax Credit recipients that participate. By
-  definition, this is 100%, because only current claimants are eligible (no new claims).
-  No model formula reads this rate; would_claim_WTC decides who claims. It is a modelling
-  choice with no law behind it.
+description: Share of eligible Working Tax Credit recipients that participate. No model
+  formula reads this rate; would_claim_WTC decides who claims, from reported awards or
+  claims_all_entitled_benefits. The rate of 100% is a modelling choice with no law
+  behind it.
 metadata:
   economy: false
   label: Working Tax Credit take-up rate

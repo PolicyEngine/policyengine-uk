@@ -45,6 +45,16 @@ STILL_WITHOUT_A_REFERENCE = {
 }
 
 
+class _Loader(yaml.SafeLoader):
+    """Read dates as text, so the timeless year 0000 loads, and nulls as nulls."""
+
+
+_Loader.add_constructor(
+    "tag:yaml.org,2002:timestamp",
+    lambda loader, node: loader.construct_scalar(node),
+)
+
+
 def _mappings(node):
     """Every mapping in a parsed file, at any depth."""
     if isinstance(node, dict):
@@ -56,19 +66,37 @@ def _mappings(node):
             yield from _mappings(child)
 
 
+def _has_text(node):
+    """Whether a reference holds anything but nulls, blanks and empty lists."""
+    if isinstance(node, dict):
+        return any(_has_text(child) for child in node.values())
+    if isinstance(node, list):
+        return any(_has_text(child) for child in node)
+    return node is not None and bool(str(node).strip())
+
+
 def _lacks_a_reference(text):
-    # BaseLoader leaves date keys as strings, including the timeless year 0000.
-    mappings = list(_mappings(yaml.load(text, Loader=yaml.BaseLoader)))
-    has_values = any(DATE_KEY.match(key) for mapping in mappings for key in mapping)
-    return has_values and not any(mapping.get("reference") for mapping in mappings)
+    mappings = list(_mappings(yaml.load(text, Loader=_Loader)))
+    has_values = any(
+        DATE_KEY.match(str(key)) for mapping in mappings for key in mapping
+    )
+    return has_values and not any(
+        _has_text(mapping.get("reference")) for mapping in mappings
+    )
+
+
+def _parameter_files(root):
+    """Core loads parameters from .yaml and .yml files."""
+    return sorted(
+        path
+        for suffix in ("yaml", "yml")
+        for path in root.rglob(f"*.{suffix}")
+        if path.relative_to(root).parts[0] != "contrib"
+    )
 
 
 def test_no_other_parameter_file_lacks_a_reference():
-    paths = [
-        path
-        for path in sorted(GOV_ROOT.rglob("*.yaml"))
-        if path.relative_to(GOV_ROOT).parts[0] != "contrib"
-    ]
+    paths = _parameter_files(GOV_ROOT)
     assert paths
     lacking = {
         path.relative_to(GOV_ROOT).as_posix()
@@ -89,6 +117,14 @@ def test_no_other_parameter_file_lacks_a_reference():
         ("values:\n  0000-01-01: 1\n", True),
         ("BELFAST:\n  2022-01-01: 1\n", True),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: []\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: null\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: ~\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: ' '\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: [{}]\n", True),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n  reference: [{title: ' '}]\n",
+            True,
+        ),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://a.uk\n", False),
         (
             "values:\n  2026-04-06:\n    value: 1\n    reference: https://a.uk\n",
@@ -104,6 +140,11 @@ def test_no_other_parameter_file_lacks_a_reference():
         "timeless-value",
         "nested-value",
         "empty-reference",
+        "null-reference",
+        "tilde-reference",
+        "blank-reference",
+        "reference-with-an-empty-entry",
+        "reference-with-a-blank-title",
         "reference-on-the-file",
         "reference-on-a-value",
         "reference-in-a-bracket",
@@ -112,3 +153,16 @@ def test_no_other_parameter_file_lacks_a_reference():
 )
 def test_the_check_reads_values_and_references_at_every_level(text, lacks):
     assert _lacks_a_reference(text) is lacks
+
+
+def test_the_check_finds_yaml_and_yml_files_outside_contrib(tmp_path):
+    for name in ("a/rate.yml", "a/rate.yaml", "contrib/rate.yml", "a/notes.md"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("values:\n  2026-04-06: 1\n")
+
+    names = [
+        path.relative_to(tmp_path).as_posix() for path in _parameter_files(tmp_path)
+    ]
+
+    assert names == ["a/rate.yaml", "a/rate.yml"]
