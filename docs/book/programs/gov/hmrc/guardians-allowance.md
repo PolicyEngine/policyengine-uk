@@ -91,10 +91,23 @@ interactions have been validated.
 
 Guardian's Allowance is [exempt from Income Tax](https://www.legislation.gov.uk/ukpga/2003/1/section/677)
 and is not subject to the High Income Child Benefit Charge. It is excluded
-from the model's UC, Housing Benefit, Pension Credit, Income Support and
-income-based JSA/ESA assessable-income sources. Cash is included once in each
+from the claimant's own assessable income for UC, Housing Benefit, Pension
+Credit, Income Support and income-based JSA/ESA. Cash is included once in each
 of the independent household-benefit, HBAI-benefit, HBAI-net-income and
 government-spending totals.
+
+Three tests of another kind do count the cash as income:
+
+- the gross income that sets a working non-dependant's deduction from Housing
+  Benefit or Council Tax Reduction. The rules list the payments to leave out,
+  and Guardian's Allowance is not on the lists for either age group in any
+  nation, for example [HB regulation 74(9)](https://www.legislation.gov.uk/uksi/2006/213/regulation/74)
+  and [pension-age regulation 55(10)](https://www.legislation.gov.uk/uksi/2006/214/regulation/55);
+- the [Childcare Offer for Wales £100,000 limit](https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7),
+  whose guidance names guardianship allowance;
+- [Oxford's Council Tax Reduction](https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4)
+  for applicants on Universal Credit, which ignores Guardian's Allowance only
+  for other applicants.
 
 The cap exemptions follow **legal entitlement**, including nil cash:
 

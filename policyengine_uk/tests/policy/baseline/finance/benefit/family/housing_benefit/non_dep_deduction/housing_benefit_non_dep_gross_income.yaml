@@ -639,3 +639,267 @@
     individual_savings_account_dividend_income: 30_000
   output:
     housing_benefit_non_dep_gross_income: 59_000
+
+# The rules list the payments left out of a non-dependant's gross income, and
+# Guardian's Allowance is not among them: HB Regs 2006 reg 74(9), pension-age
+# HB Regs 2006 reg 55(10) and Northern Ireland SR 2006/405 reg 72(9) and
+# SR 2006/406 reg 53(10).
+# Hand arithmetic: pay 270 x 52 = 14,040 and Guardian's Allowance 22.95 x 52 =
+# 1,193.40 (SI 2026/232) make 15,233.40, or 292.95 a week. That is in the band from 279
+# (64.35 a week, 3,346.20 a year). Pay alone, 270 a week, is in the band from
+# 192 (46.85 a week, 2,436.20 a year).
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with ENGLAND claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: ENGLAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with ENGLAND claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: ENGLAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with SCOTLAND claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: SCOTLAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with SCOTLAND claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: SCOTLAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with WALES claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: WALES
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with WALES claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: WALES
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with NORTHERN_IRELAND claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]
+
+- name: housing_benefit_non_dep_gross_income includes guardians_allowance with NORTHERN_IRELAND claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        housing_benefit_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        housing_benefit_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      non_dependant_family:
+        members: [non_dependant]
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_non_dep_gross_income: [0, 15_233.40]
+    household_benefits_individual_non_dep_deduction: [0, 3_346.20]
+    housing_benefit_non_dep_deductions: [3_346.20, 0]

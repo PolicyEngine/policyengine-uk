@@ -732,6 +732,7 @@ COUNTED_PERSON_RECEIPTS = [
     "incapacity_benefit",
     "sda",
     "bsp",
+    "guardians_allowance",
     "afcs",
     "war_widows_pension",
     "armed_forces_independence_payment",
