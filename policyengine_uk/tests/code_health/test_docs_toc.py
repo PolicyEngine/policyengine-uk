@@ -52,10 +52,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
     "docs/book/programs/gov/dwp/universal-credit.ipynb": (
         "Each stored amount sits a year earlier than the parameters give it."
     ),
-    "docs/book/programs/gov/hmrc/income-tax.ipynb": (
-        "Its worked examples and dividend chart disagree with the model, and "
-        "its allowance table reads each parameter's oldest value."
-    ),
     "docs/book/programs/gov/hmrc/national-insurance.ipynb": (
         "Its employer rate for 6 April 2022 and its secondary threshold "
         "disagree with the parameters."
