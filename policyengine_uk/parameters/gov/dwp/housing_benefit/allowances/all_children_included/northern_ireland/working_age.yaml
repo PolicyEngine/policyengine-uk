@@ -1,0 +1,25 @@
+description: >-
+  Whether the Housing Benefit applicable amount under Northern Ireland's
+  working-age regulations includes an amount for every child or young person
+  in the family. It is false while the two-child limit applied, and the model
+  then adds no child amounts, because it cannot tell which children were
+  protected or counted in a Child Tax Credit award. Annual formulas read the
+  value on 30 April, so 2018-19 to 2025-26 are the limited years. The limit
+  began on 11 May 2017, so on 30 April 2017 every child still counted.
+values:
+  2006-03-06: true
+  2017-05-11: false
+  2026-04-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Housing Benefit working-age applicable amount includes every child (Northern Ireland)
+  reference:
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 (SR 2006/405), regulation 20(1)(b)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/20
+    - title: SR 2006/405, regulation 20(b), as in force on 30 April 2017
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/20/2017-04-30
+    - title: The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) (Amendment) Regulations (Northern Ireland) 2017 (SR 2017/79), regulations 1(2) and 6
+      href: https://www.legislation.gov.uk/nisr/2017/79/made
+    - title: The Social Security (Removal of Two Child Limit) (Consequential Amendments) Regulations (Northern Ireland) 2026 (SR 2026/68), regulations 1 and 2
+      href: https://www.legislation.gov.uk/nisr/2026/68/made
