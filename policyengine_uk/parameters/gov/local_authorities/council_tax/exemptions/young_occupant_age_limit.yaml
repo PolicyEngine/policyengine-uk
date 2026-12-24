@@ -12,4 +12,7 @@ metadata:
     - title: "The Council Tax (Exempt Dwellings) (Scotland) Order 1997 (S.I. 1997/728), Schedule 1, paragraphs 10 and 18"
       href: https://www.legislation.gov.uk/uksi/1997/728/schedule/1
 values:
-  1997-04-01: 18
+  # Dated from the start of council tax so that every year has a value. Class S
+  # itself began on 1 April 1995 (S.I. 1995/619), and the Scottish Order cited
+  # here on 1 April 1997.
+  1993-04-01: 18

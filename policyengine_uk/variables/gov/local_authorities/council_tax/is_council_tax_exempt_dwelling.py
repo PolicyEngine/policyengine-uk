@@ -46,16 +46,21 @@ class is_council_tax_exempt_dwelling(Variable):
 
         occupied = household.nb_persons() > 0
         all_under_18 = ~household.any(~under_18)
-        # Class N looks at residents, who are 18 or over (LGFA 1992 s.6(5)).
+        # Class N: every resident, who is 18 or over (LGFA 1992 s.6(5)), or
+        # every occupant.
         residents_all_relevant = household.any(resident) & ~household.any(
             resident & ~relevant
         )
+        all_relevant = ~household.any(~relevant)
         # Class U looks at every occupant.
         all_impaired_or_relevant = household.any(impaired) & ~household.any(
             ~impaired & ~relevant
         )
         england_and_wales = (
-            all_under_18 | residents_all_relevant | all_impaired_or_relevant
+            all_under_18
+            | residents_all_relevant
+            | all_relevant
+            | all_impaired_or_relevant
         )
         scotland = ~household.any(~under_18 & ~impaired & ~relevant)
 

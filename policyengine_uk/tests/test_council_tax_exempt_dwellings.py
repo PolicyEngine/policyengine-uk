@@ -131,16 +131,29 @@ def test_age_reforms_move_only_their_own_test():
     homes = [
         (region, kinds)
         for region in ("SOUTH_EAST", "SCOTLAND")
-        for kinds in (["child"], ["just 18"], ["student", "child"])
+        for kinds in (["child"], ["just 18"], ["student", "child"], ["student"])
     ]
     for reform, england, scotland in [
-        ({root + "discounts.resident_minimum_age": {"2026": 16}}, [1, 0, 0], [1, 0, 1]),
-        ({root + "discounts.resident_minimum_age": {"2026": 21}}, [1, 0, 0], [1, 0, 1]),
+        (
+            {root + "discounts.resident_minimum_age": {"2026": 16}},
+            [1, 0, 0, 1],
+            [1, 0, 1, 1],
+        ),
+        (
+            {root + "discounts.resident_minimum_age": {"2026": 21}},
+            [1, 0, 0, 1],
+            [1, 0, 1, 1],
+        ),
         (
             {root + "exemptions.young_occupant_age_limit": {"2026": 19}},
-            [1, 1, 1],
-            [1] * 3,
+            [1] * 4,
+            [1] * 4,
         ),
     ]:
         results = simulate(homes, 2026, reform).calculate(EXEMPT, 2026)
         assert list(results) == england + scotland, reform
+
+
+def test_years_before_the_scottish_order_still_calculate():
+    simulation = simulate([("SOUTH_EAST", ["adult"])], 1994)
+    assert simulation.calculate(NET, 1994)[0] == pytest.approx(1_350)
