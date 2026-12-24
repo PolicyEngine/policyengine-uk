@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    liable_for_rent_or_site,
+)
 
 
 class uc_non_dependants_counted(Variable):
@@ -24,7 +27,7 @@ class uc_non_dependants_counted(Variable):
     def formula(benunit, period, parameters):
         # UC Regs 2013 Sch 4 para 9(2)(e)-(f).
         person = benunit.members
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
+        liable_family = benunit.any(liable_for_rent_or_site(person, period))
         claims = (
             liable_family
             & benunit("uc_householder_rent_is_allowed", period)
