@@ -142,6 +142,7 @@ carries:
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
+    - is_excluded_from_benefits_under_leaving_care_act
     - is_full_year_category_a_director
     - is_in_approved_training
     - is_in_full_time_education
