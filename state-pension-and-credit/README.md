@@ -23,7 +23,7 @@
 - Up-rating: 1992 c. 5 ss. 150, 150A (earnings link), 151A. Suspended for 2022-23 by `ukpga-2021-32@enacted`; `ukpga-2020-23@enacted` for 2021-22. The 2.5% and prices parts of the triple lock are policy, not in these texts.
 
 **Pension Credit**
-- Act ss. 1 to 17; regulations by number, and whole (`uksi-2002-1792...`). Capital: £1 a week for each £500 or part over £10,000 (reg. 15(6)). Awards under 10p aren't paid (reg. 13). Disregards: Schedules IV (income), V (capital), VI (earnings).
+- Act ss. 1 to 17; regulations by number, and whole (`uksi-2002-1792...`). Capital: £1 a week for each £500 or part over £10,000 (reg. 15(6)). Awards under 10p a week aren't paid unless another benefit is paid with them (reg. 13). Disregards: Schedules IV (income), V (capital), VI (earnings).
 - Housing costs for owners, such as service charges and ground rent, and the deductions for other adults: `-schedule-II@...`, each year.
 - Mixed-age couples: shut out from 15 May 2019 (s. 4(1A); `uksi-2019-37@made`), with a saving for those already entitled. `uksi-2024-604@made` keeps the saving after a migration notice.
 - Savings credit needs pension age before 6 April 2016 and age 65 (s. 3(1)). A couple split by that date gets it only if one of them has had it without a break since before then (s. 3ZA, reg. 7A).
@@ -32,3 +32,5 @@
 - To 2023: `uksi-2000-729-regulation-2@YYYY-09-22`: £200, or £300 at 80; £100, £200 or £150 when shared. The £300 or £150 cost of living extra of 2022 and 2023 is in `../support-payments`.
 - 2024: only with a listed benefit, or tax credits of £26 or more; no shared amounts: `uksi-2024-869@made`, in force 16 September 2024. It ended the payment for Scotland. 2025 on: everyone of pension age again, with shared amounts: `uksi-2025-969@made`, in force 15 September 2025. Northern Ireland: `nisr-2024-160@made`, `nisr-2025-142@made`.
 - The £35,000 charge from 2025-26: s. 681I in `../child-benefit`, and HMRC's notes here. Scotland's own payment: `../scottish-payments/ssi-2024-351@...`.
+
+**Missing.** DWP's tables for 2015-16 to 2018-19 are PDFs; use the regulations and orders. For Northern Ireland only the pension age, winter fuel, mixed-age and basic Pension Credit provisions are here, not its yearly rates. HMRC's equality note on the 2026 change to the winter fuel charge was not fetched. Regulation 2 of the 2000 winter fuel rules shows only dots from September 2024, because it was revoked.

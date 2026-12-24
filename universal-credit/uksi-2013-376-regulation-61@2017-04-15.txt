@@ -1,0 +1,40 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/61/2017-04-15
+PART 6
+CALCULATION OF CAPITAL AND INCOME
+CHAPTER 2
+EARNED INCOME
+Information for calculating earned income - real time information etc
+61)
+1)
+Unless paragraph (2) applies, a person must provide such information for the purposes of calculating their earned income at such times as the Secretary of State may require.
+2)
+Where a person is, or has been, engaged in an employment in respect of which their employer is a Real Time Information employer—
+a)
+the amount of the person’s employed earnings from that employment for each assessment period is to be based on the information which is reported to HMRC under the PAYE Regulations and is received by the Secretary of State from HMRC in that assessment period; and
+b)
+for an assessment period in which no information is received from HMRC, the amount of employed earnings in relation to that employment is to be taken to be nil.
+3)
+The Secretary of State may determine that paragraph (2) does not apply—
+a)
+in respect of a particular employment, where the Secretary of State considers that the information from the employer is unlikely to be sufficiently accurate or timely; or
+b)
+in respect of a particular assessment period where—
+i)
+no information is received from HMRC and the Secretary of State considers that this is likely to be because of a failure to report information (which includes the failure of a computer system operated by HMRC, the employer or any other person); or
+ii)
+the Secretary of State considers that the information received from HMRC is incorrect, or fails to reflect the definition of employed earnings in regulation 55, in some material respect.
+4)
+Where the Secretary of State determines that paragraph (2) does not apply, the Secretary of State must make a decision as to the amount of the person’s employed earnings for the assessment period in accordance with regulation 55 (employed earnings) using such information or evidence as the Secretary of State thinks fit.
+5)
+When the Secretary of State makes a decision in accordance with paragraph (4) the Secretary of State may—
+a)
+treat a payment of employed earnings received by the person in one assessment period as received in a later assessment period (for example where the Secretary of State has received the information in that later period or would, if paragraph (2) applied, have expected to receive information about that payment from HMRC in that later period); or
+b)
+where a payment of employed earnings has been taken into account in that decision, disregard information about the same payment which is received from HMRC.
+6)
+Paragraph (5) also applies where the Secretary of State makes a decision under regulation 41(3) of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013 in a case where the person disputes the information provided by HMRC.
+7)
+In this regulation “Real Time Information Employer” has the meaning in regulation 2A(1) of the PAYE Regulations.
+Pt. 6 Ch. 2 excluded in part (27.7.2013) by S.I. 2013/1508, regs. 1(2), 7(3)(b)
+Reg. 61 substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments (No.2) Regulations 2014 (S.I. 2014/2888), regs. 1(1), 4(4)
+Pt. 6 Ch. 2 applied (with modifications) by S.I. 2013/383, reg. 13(7) as substituted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments Regulations 2015 (S.I. 2015/1754), regs. 1(1), 7

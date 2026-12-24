@@ -1,0 +1,78 @@
+https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim86082
+Public updated: 2023-03-24T11:35:21+00:00
+Cemre, who has employment income from her full time job, also rents out an allotment in the village and sells various seeds for £100 a month. Cemre also teaches the flute once a week during the school year for a local youth group, earning £20 per lesson. Cemre incurs expenses of £500 in relation to her allotment and £100 in relation to her flute lessons.
+In relation to the trade of selling produce from her allotment Cemre has losses carried forward from earlier tax years of £800, from years when her crops failed.
+Cemre’s total relevant income is £2,000 (£100 x 12 months = £1,200 plus £20 x 40 weeks = £800) which exceeds the trading allowance of £1,000 so she does not qualify for full relief. Cemre’s expenses are less than £1,000 so she can benefit from making an election for partial relief meaning she can deduct a total of £1,000 from her relevant trades – this will then prevent her from deducting any allowable expenses.
+Cemre has four options as follows:
+Not to elect for partial relief to apply and to calculate her profits under normal rules
+To elect for partial relief to apply firstly against her produce trade and then flute teaching trade
+To elect for partial relief to apply firstly against her flute teaching trade and then produce trade
+To elect for partial relief to apply and set against her produce and flute teaching trades in other combinations (not considered below)
+The three calculations set out below illustrate why it is beneficial to elect for partial relief, and how best to use the partial relief between both of Cemre’s trades:
+ £’s | 
+ No Election | 
+ Partial Relief against Produce Trade First | 
+ Partial Relief against Flute Teaching Trade First | 
+ Seed Selling | 
+ - | 
+ - | 
+ - | 
+ Losses b/f | 
+ (800) | 
+ (800) | 
+ (800) | 
+ Gross Income | 
+ 1,200 | 
+ 1,200 | 
+ 1,200 | 
+ Allowable Expenses | 
+ (500) | 
+ - | 
+ - | 
+ Trading Allowance | 
+ - | 
+ (1000) | 
+ (200) | 
+ Profit | 
+ 700 | 
+ 200 | 
+ 1,000 | 
+ Loss Relief | 
+ (700) | 
+ (200) | 
+ (800) | 
+ Taxable Profit | 
+ Nil | 
+ Nil | 
+ 200 | 
+ Losses c/f | 
+ (100) | 
+ (600) | 
+ Nil | 
+ Flute Lessons | 
+ - | 
+ - | 
+ - | 
+ Gross Income | 
+ 800 | 
+ 800 | 
+ 800 | 
+ Allowable Expenses | 
+ (100) | 
+ - | 
+ - | 
+ Trading Allowance | 
+ - | 
+ Nil | 
+ (800) | 
+ Taxable Profit | 
+ 700 | 
+ 800 | 
+ Nil | 
+ Total Profit: | 
+ 700 | 
+ 800 | 
+ 200 | 
+In this case Cemre chooses to deduct as much of the trading allowance as possible against her flute teaching trade – i.e. £800 – reducing the profit from that trade to nil, she then uses the remaining £200 of the trading allowance against her produce selling trade. This means that she is more able to utilise her losses and further reduce her taxable profits for the tax year.
+Cemre must do this by completing a self-assessment tax return for the tax year.
+TMIA – Example: Individuals choose how to allocate the trading allowance

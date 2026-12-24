@@ -1,0 +1,5 @@
+https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim86030
+Public updated: 2018-12-14T02:00:25+00:00
+An individual who has income that falls within any of the exclusions that follows will not be eligible for the allowance on any sources of trading income or miscellaneous income for the tax year that they have this income.
+See BIM86074 for an illustration of how the exclusions work.
+TMIA- Exclusions

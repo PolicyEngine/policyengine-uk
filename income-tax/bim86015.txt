@@ -1,0 +1,10 @@
+https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim86015
+Public updated: 2018-12-14T02:00:25+00:00
+An individual qualifies for partial relief for a tax year if the individual has relevant income (trading and miscellaneous income) for the tax year which exceeds the trading allowance, and an election by the individual for partial relief has been made for the tax year. This election will be made by the individual completing a Self Assessment return.
+If your allowable business expenses exceed your taxable business income then you will usually make a loss for tax purposes. You can carry forward your loss, or the unused part of the loss, and any unused losses from earlier years to use against profits of the trade in later years. Using the trading allowance in a tax year does not affect your ability to use losses carried forward from an earlier year.
+If you are claiming partial relief you follow the alternative calculation to arrive at your taxable profits. After you have calculated your taxable profits in that way, you can use your losses carried forward from an earlier year to reduce the amount of tax you have to pay by applying the usual rules covered at BIM85060.
+If you are claiming full relief in a tax year, any losses carried forward from an earlier year will simply be carried forward for use against profits of the trade in a later year.
+More details on losses can be found at BIM85000.
+Individuals have discretion about how they allocate the allowance between their different trades, this is illustrated by the example in BIM86082.
+We assume that an election has been made in all the step by step guides that follow in this section.
+TMIA - Computation: Partial Relief

@@ -1,0 +1,38 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/83/2026-04-06
+Part 4
+Loss relief
+Chapter 2
+Trade losses
+Carry-forward trade loss relief
+Carry forward against subsequent trade profits
+83)
+(1)
+A person may make a claim for carry-forward trade loss relief if—
+(a)
+the person has made a loss in a trade in a tax year, and
+(b)
+relief for the loss has not been fully given under this Chapter or any other provision of the Income Tax Acts or under section 261B of TCGA 1992 (use of trading loss as a CGT loss).
+(2)
+The claim is for the part of the loss for which relief has not been given under any such provision (“the unrelieved loss”) to be deducted in calculating the person's net income for subsequent tax years (see Step 2 of the calculation in section 23).
+(3)
+But a deduction for that purpose is to be made only from profits of the trade.
+(4)
+In calculating a person's net income for a tax year, deductions under this section from the profits of a trade are to be made before deductions of any other reliefs from those profits.
+(5)
+This section applies to professions and vocations as it applies to trades (and section 84 is to be read accordingly).
+(6)
+This section needs to be read with—
+(a)
+section 84 (how relief works),
+(b)
+section 85 (use of trade-related interest and dividends if trade profits insufficient),
+(c)
+section 86 (trade transferred to a company),
+(d)
+section 87 (ring fence trades),
+(e)
+section 88 (carry forward of certain interest as loss), and
+(f)
+section 17(3) of ITTOIA 2005 (effect of becoming or ceasing to be UK resident).
+S. 83 excluded (with effect in accordance with Sch. 18 para. 63 of the amending Act) by Finance Act 2016 (c. 24), Sch. 18 para. 20(6)
+Words in s. 83(6)(f) substituted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by Finance Act 2022 (c. 3), Sch. 1 paras. 47, 61(1)

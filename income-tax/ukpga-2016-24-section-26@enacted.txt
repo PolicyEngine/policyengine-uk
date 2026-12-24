@@ -1,0 +1,169 @@
+https://www.legislation.gov.uk/ukpga/2016/24/section/26/enacted
+PART 1
+Income tax
+Trading and other income
+Relief for finance costs related to residential property businesses
+(26)
+(1)
+In ITTOIA 2005, for sections 274A and 274B and the preceding italic heading (tax reductions for non-deductible costs of dwelling-related loans: individuals, and accumulated or discretionary trust income) substitute—
+Tax reductions for non-deductible costs of a dwelling-related loan
+Reduction for individuals: entitlement
+(274A)
+(1)
+If for a tax year an individual has—
+(a)
+a relievable amount in respect of a property business, or
+(b)
+two or more relievable amounts each in respect of a different property business,
+the individual is entitled to relief under this section for that year in respect of that relievable amount or (as the case may be) each of those relievable amounts.
+(2)
+An individual has a relievable amount for a tax year in respect of a property business if for that year the individual has any one or more of the following in respect of that business—
+(a)
+a current-year amount;
+(b)
+a current-year estate amount;
+(c)
+a brought-forward amount.
+(3)
+An individual’s relievable amount for a tax year in respect of a property business is the total of—
+(a)
+the individual’s current-year amount (if any) for that year in respect of that business,
+(b)
+the individual’s current-year estate amounts (if any) for that year in respect of that business, and
+(c)
+the individual’s brought-forward amount (if any) for that year in respect of that business.
+(4)
+An individual has a current-year amount for a tax year in respect of a property business if—
+(a)
+an amount (“A”) would be deductible in calculating the profits for income tax purposes of that business for that year but for section 272A,
+(b)
+the individual is liable for income tax on N% of those profits, where N is a number—
+(i)
+greater than 0, and
+(ii)
+less than or equal to 100, and
+(c)
+that liability is not under Chapter 6 of Part 5 (estate income),
+in which event the individual’s current-year amount for that tax year in respect of that business is equal to N% of A.
+(5)
+An individual has a current-year estate amount for a tax year (“the current year”), in respect of a property business and a particular deceased person’s estate, if—
+(a)
+an amount (“A”) would, but for section 272A, be deductible in calculating the profits for income tax purposes of that business for a particular tax year (“the profits year”), whether that year is the current year or an earlier tax year,
+(b)
+the personal representatives of the deceased person are liable for income tax on N% of those profits, where N is a number—
+(i)
+greater than 0, and
+(ii)
+less than or equal to 100,
+(c)
+the individual is liable for income tax on estate income treated under Chapter 6 of Part 5 as arising in the current year from an interest in the estate, and
+(d)
+the basic amount of that estate income consists of, or includes, an amount representative of E% of the personal representatives’ N% of the profits of the business for the profits year, where E is a number—
+(i)
+greater than 0, and
+(ii)
+less than or equal to 100,
+in which event the individual’s current-year estate amount for the current tax year, in respect of that business and estate and the profits year, is equal to E% of N% of A.
+(6)
+As to whether an individual has a brought-forward amount for a tax year in respect of a property business, see section 274AA(4).
+(7)
+In this section and section 274AA—
+“estate income”, and
+“basic amount” in relation to any estate income,
+have the same meaning as in Chapter 6 of Part 5 (see sections 649 and 656(4)).
+Reduction for individuals: calculation
+(274AA)
+(1)
+This section applies if for a tax year an individual is entitled to relief under section 274A in respect of a relievable amount or in respect of each of two or more relievable amounts, and in the following subsections of this section “relievable amount” means that relievable amount or (as the case may be) any of those relievable amounts.
+(2)
+In respect of a relievable amount, the actual amount on which relief for the year is to be given is (subject to subsection (3)) the amount (“L”) that is the lower of—
+(a)
+the relievable amount, and
+(b)
+the total of—
+(i)
+the profits for income tax purposes of the property business concerned for the year after any deduction under section 118 of ITA 2007 (“the adjusted profits”) or, if less, the share (if any) of the adjusted profits on which the individual is liable to income tax otherwise than under Chapter 6 of Part 5, and
+(ii)
+so much (if any) of the relievable amount as consists of current-year estate amounts.
+(3)
+If S is greater than the individual’s adjusted total income for the year (“ATI”), the actual amount on which relief for the year is to be given in respect of a relievable amount is given by—
+ATIS×L
+where—
+S is the total obtained by identifying the amount that is L for each relievable amount and then finding the total of the amounts identified, and
+L has the same meaning as in subsection (2).
+(4)
+Where—
+(a)
+a relievable amount,
+is greater than—
+(b)
+the actual amount on which relief for the year is to be given in respect of the relievable amount,
+the difference is the individual’s brought-forward amount for the following tax year in respect of the property business concerned.
+(5)
+The amount of the relief for the year in respect of a relievable amount is given by—
+AA×BR
+where—
+AA is the actual amount on which relief for the year is to be given in respect of the relievable amount, and
+BR is the basic rate of income tax for the year,
+(6)
+For the purposes of this section, an individual’s adjusted total income for a tax year is identified as follows—
+Step 1
+Identify the individual’s net income for the year (see Step 2 of the calculation in section 23 of ITA 2007).
+Step 2
+Exclude from that net income—
+so much of it as is within section 18(3) or (4) of ITA 2007 (income from savings), and
+so much of it as is dividend income.
+Step 3
+Reduce what is left after Step 2 of this calculation by the amount of any allowances deducted for the year in the individual’s case at Step 3 of the calculation in section 23 of ITA 2007. The result is the individual’s adjusted total income for the year.
+Reduction for accumulated or discretionary trust income: entitlement
+(274B)
+(1)
+If for a tax year the trustees of a settlement have—
+(a)
+a relievable amount in respect of a property business, or
+(b)
+two or more relievable amounts each in respect of a different property business,
+the trustees of the settlement are entitled to relief under this section for that year in respect of that relievable amount or (as the case may be) each of those relievable amounts.
+(2)
+The trustees of a settlement have a relievable amount for a tax year in respect of a property business if for that year the trustees of the settlement have a current-year amount, or brought-forward amount, in respect of that business (or have both).
+(3)
+In the case of trustees of a settlement, their relievable amount for a tax year in respect of a property business is the total of—
+(a)
+their current-year amount (if any) for that year in respect of that business, and
+(b)
+their brought-forward amount (if any) for that year in respect of that business.
+(4)
+The trustees of a settlement have a current-year amount for a tax year in respect of a property business if—
+(a)
+an amount (“A”) would be deductible in calculating the profits for income tax purposes of that business for that year but for section 272A,
+(b)
+the trustees of the settlement are liable for income tax on N% of those profits, where N is a number—
+(i)
+greater than 0, and
+(ii)
+less than or equal to 100, and
+(c)
+in relation to the trustees of the settlement, that N% of those profits is accumulated or discretionary income,
+in which event the current-year amount of the trustees of the settlement for that tax year in respect of that business is equal to N% of A.
+(5)
+As to whether the trustees of a settlement have a brought-forward amount for a tax year in respect of a property business, see section 274C(3).
+(6)
+In this section and section 274C “accumulated or discretionary income” has the meaning given by section 480 of ITA 2007.
+Reduction for accumulated or discretionary trust income: calculation
+(274C)
+(1)
+This section applies if for a tax year the trustees of a settlement are entitled to relief under section 274B in respect of a relievable amount or in respect of each of two or more relievable amounts, and in the following subsections of this section “relievable amount” means that relievable amount or (as the case may be) any of those relievable amounts.
+(2)
+The amount of the relief in respect of a relievable amount is given by—
+L×BR
+where—
+BR is the basic rate of income tax for the year, and
+L is the lower of—
+the relievable amount, and
+the profits for income tax purposes of the property business concerned for the year after any deduction under section 118 of ITA 2007 (“the adjusted profits”) or, if less, the share of the adjusted profits—
+on which the trustees of the settlement are liable for income tax, and
+which, in relation to the trustees of the settlement, is accumulated or discretionary income.
+(3)
+Where L in the case of a relievable amount is less than the relievable amount, the difference between them is the brought-forward amount of the trustees of the settlement for the following tax year in respect of the property business concerned.
+(2)
+In consequence of the amendment made by subsection (1), in F(No.2)A 2015 omit section 24(5).

@@ -1,0 +1,56 @@
+https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-b-impact-assessments-in-tax-information-and-impact-notes
+Public updated: 2026-11-05T13:23:10+00:00
+Annex B: Impact Assessments in Tax Information and Impact Notes  
+Guide to impact assessment in TIINs  
+The impact assessment is found towards the end of the tax information and impact note (TIIN) and sets out a summary of the impacts relevant to each tax measure.  
+Exchequer impact  
+This section shows the impact of the measure on the forecast tax yield. Where the number is positive, it indicates that the measure is expected to increase overall tax yields by that amount, in line with the forecast. Where the number is negative, it indicates the measure is expected to decrease overall tax yields. Exchequer impact is shown in millions of pounds and, as most measures have a continuing impact, the table will always show the impacts for 5 future tax years.  
+Where exchequer impacts are significant, they are agreed with the Office for Budget Responsibility (OBR) and are shown in Table 4.1 of the Budget report. Where the exchequer impact is negligible, the impact is less than £10 million in any one year.  
+Macroeconomic impact  
+If the measure has a significant macroeconomic impact it is certified by the OBR. This will apply where, for example, a measure affects inflation or growth.  
+Individuals and households impact  
+This section shows the impact of the measure on individuals and households, and also the family and child poverty impact where appropriate. Where a measure imposes a significant additional cost to individuals to either take advantage of a tax relief or to perform their duties to HMRC, this is shown.  
+A quantitative impact will be shown where:  
+each individual’s one-off cost to comply is greater than two hours (cost equivalent £30)  
+each individual’s annual cost to comply is greater than one hour (cost equivalent £15)  
+the total affected population had one-off and annual costs exceeding £7.5 million a year 
+Equalities impact  
+This section shows the impact on protected groups, set out in the Equality Act 2010 and equivalent Northern Ireland legislation in section 75 of the Northern Ireland Act 1998. If relevant, any Welsh language impact is also shown here.  
+Section 149 of the Equality Act 2010 imposes a duty on public sector bodies to have due regard for three equality goals, which are to:  
+eliminate discrimination  
+advance equality of opportunity  
+foster good relations between persons who share relevant protected characteristics with other people  
+The relevant protected characteristics for the purposes of section 149 of the Equality Act 2010 are:  
+age  
+disability  
+gender reassignment  
+pregnancy and maternity  
+marriage and civil partnership  
+race (including nationality)  
+religion or belief  
+sex  
+sexual orientation  
+Legislation in section 75 of the Northern Ireland Act 1998 sets out an equality duty to have due regard to promoting equality between persons of different religious belief, political opinion, racial group, age, marital status or sexual orientation, and also between men and women, and those with dependents.  
+Administrative impacts on business and civil society organisations  
+This section shows the impact on costs for business and civil society organisations. Where relevant, this section will show the overall positive or negative impact on these organisations. It will also show the additional costs to businesses of implementing the measure, including familiarisation costs (for example, reading related legislation or learning new procedures and processes). For tax measures, costs are calculated using the ‘Standard Cost Model’. Where the costs are significant, they are set out in a compliance cost table. Most measures do not have a significant cost.  
+Consideration of the impact on business will take account of the following:  
+the number of affected businesses  
+sectoral and particular market impacts  
+annual and one-off compliance costs, where there is a compliance cost or saving greater than £100,000 a year or £5 million on a one-off basis 
+Three different levels will be shown:  
+no impact  
+negligible impact, where the impact is below the £100,000 annual and £5 million one-off cost or saving  
+significant impact, where the impact is over at least one of the thresholds and a cost table is shown  
+This section deals separately with the small and micro business impact (for businesses with up to 49 full time equivalent employees) and shows the extent to which they are included in the measure, consultation undertaken, and any steps taken to reduce the impact on this sector.  
+Operational impact  
+This section shows the cost to HMRC or other government departments in implementing the measure, and where relevant indicates how the measure will be implemented.  
+Other impacts  
+This section deals with the other impacts which may result from a measure. Impacts are only shown where relevant to a measure and include:  
+wider environmental impact and carbon assessment  
+justice impact  
+competition impact  
+health impact  
+Ministerial sign off for tax impact and information notes  
+I can confirm that Treasury Ministers have read the tax impact and information notes published on 28 October 2026 and are satisfied that, given the available evidence, each represents a reasonable view of the likely costs, benefits and impacts of the measures. 
+James Murray MP, Financial Secretary to the Treasury
+Annex B: impact assessments in tax information and impact notes

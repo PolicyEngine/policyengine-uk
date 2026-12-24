@@ -1,0 +1,47 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/21/2017-04-15
+PART 3
+AWARDS
+Assessment periods
+(21)
+(1)
+An assessment period is, subject to paragraph (5), a period of one month beginning with the first date of entitlement and each subsequent period of one month during which entitlement subsists.
+1A)
+Where regulation 19A (waiting days) applies, the first day of entitlement for the purposes of paragraph (1) is the first day after the expiry of the 7 days referred to in paragraph (1) of that regulation.
+(2)
+Each assessment period begins on the same day of each month except as follows—
+(a)
+if the first date of entitlement falls on the 31st day of a month, each assessment period begins on the last day of the month; and
+(b)
+if the first date of entitlement falls on the 29th or 30th day of a month, each assessment period begins on the 29th or 30th day of the month (as above) except in February when it begins on the 27th day or, in a leap year, the 28th day.
+3)
+Where a new award is made to a single person without a claim by virtue of regulation 9(6)(a) or (10) of the Claims and Payments Regulations (old award has ended when the claimant ceased to be a member of a couple) each assessment period for the new award begins on the same day of each month as the assessment period for the old award.
+3A)
+Where a new award is made to members of a couple jointly without claim by virtue of regulation 9(6)(b) or (7) of the Claims and Payments Regulations (two previous awards have ended when the claimants formed a couple) each assessment period for the new award begins on the same day of each month as the assessment period for whichever of the old awards ended earlier.
+3B)
+Where a claim is treated as made by virtue of regulation 9(8) of the Claims and Payments Regulations (old award ended when a claimant formed a couple with a person not entitled to universal credit), each assessment period in relation to the new award begins on the same day of each month as the assessment period for the old award.
+3C)
+Where a claim is made by a single person or members of a couple jointly and the claimant (or either joint claimant) meets the following conditions—
+a)
+the claimant was previously entitled to an award of universal credit the last day of which fell within the 6 months preceding the date on which the claim is made; and
+b)
+during that 6 months—
+i)
+the claimant has continued to meet the basic conditions in section 4 of the Act (disregarding the requirement to have accepted a claimant commitment and any temporary period of absence from Great Britain that would be disregarded during a period of entitlement to universal credit); and
+ii)
+the claimant was not excluded from entitlement by regulation 19 (restrictions on entitlement – prisoners etc.),
+each assessment period for the new award begins on the same day of each month as the assessment period for the old award or, if there was an old award in respect of each joint claimant, the assessment period that ends earlier in relation to the date on which the claim is made.
+3D)
+For the purposes of this regulation it does not matter if, at the beginning of the first assessment period of the new award, the following persons do not meet the basic conditions in section 4(1)(a) and (c) of the Act (at least 18 years old and in Great Britain) or if they are excluded from entitlement under regulation 19 (restrictions on entitlement – prisoners etc.) provided they meet those conditions (and are not so excluded) at the end of that assessment period—
+a)
+in a case to which paragraph (3B) applies, the member of the couple who was not entitled to universal credit; or
+b)
+in a case to which paragraph (3C) applies, the member of the couple who does not meet the conditions mentioned in that paragraph.
+3E)
+In this regulation “the Claims and Payments Regulations” means the Universal Credit, Personal Independence Payment, Jobseeker's Allowance and Employment and Support Allowance (Claims and Payments) Regulations 2013.
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Reg. 21(3)-(3E) substituted for reg. 21(3)(4) (26.11.2014) by The Universal Credit (Digital Service) Amendment Regulations 2014 (S.I. 2014/2887), regs. 1, 3(1)(b) (with reg. 5)
+Reg. 21(5)(6) omitted (26.11.2014) by virtue of The Universal Credit (Digital Service) Amendment Regulations 2014 (S.I. 2014/2887), regs. 1, 3(1)(c) (with reg. 5)
+Reg. 21(1A) inserted (3.8.2015) by The Universal Credit (Waiting Days) (Amendment) Regulations 2015 (S.I. 2015/1362), regs. 1, 2(1)(c)
