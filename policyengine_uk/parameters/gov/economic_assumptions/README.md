@@ -20,10 +20,10 @@ GDP and population assumptions remain supported.
 
 | Series                  | What it measures                                         | OBR/ONS source          |
 |-------------------------|----------------------------------------------------------|-------------------------|
-| `consumer_price_index`  | CPI year-on-year growth                                  | EFO Table 1.7           |
+| `consumer_price_index`  | CPI year-on-year growth                                  | ONS D7BT for 2009 to 2021, then EFO Table 1.7 |
 | `cpih`                  | CPI including owner-occupiers' housing costs             | EFO Table 1.7           |
 | `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 2863 to April 2025, then 3582; forecast derived by `utils/create_ahc_deflator.py` |
-| `rpi`                   | Retail Price Index year-on-year growth                   | EFO Table 1.7           |
+| `rpi`                   | Retail Price Index year-on-year growth                   | ONS CHAW for 2009 to 2021, then EFO Table 1.7 |
 | `average_earnings`      | Average weekly earnings growth                           | EFO Table 1.6           |
 | `national_living_wage`  | National living wage growth, for April of each year      | EFO economy Table 1.13  |
 | `non_labour_income`     | Non-labour household income growth                       | derived from EFO        |
@@ -141,7 +141,10 @@ Three horizons are stitched together for each OBR and ONS series (not
 `finance_ni.domestic_rates`, which has its own method, below):
 
 1. **Outturn** (history through 2025): ONS published data, copied from OBR
-   detailed forecast tables.
+   detailed forecast tables. For 2009 to 2021, `consumer_price_index` and
+   `rpi` come from ONS's monthly indices (D7BT and CHAW) instead: growth in
+   the average of the twelve months from January to December, to four
+   decimals.
 2. **EFO forecast** (2026-2031): latest OBR Economic and Fiscal Outlook
    supplementary tables. The version currently checked in is **October
    2026**; refresh after each new EFO.

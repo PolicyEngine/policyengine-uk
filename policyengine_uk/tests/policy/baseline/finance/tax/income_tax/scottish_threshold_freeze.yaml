@@ -6,7 +6,7 @@
 # 2029-30 onward resumes the existing CPI projection from2028, without catch-up.
 # Neither future rate continuity nor post-freeze CPI is a multi-year enacted rule.
 # Oracles independently sum band widths x rates, with PA12570 below100k and0at150k.
-# Current CPI index levels2026..2030 (OBR October 2026): {2026: 1.66019, 2027: 1.71697, 2028: 1.75303, 2029: 1.78984, 2030: 1.82582}
+# Current CPI index levels2026..2030 (OBR October 2026): {2026: 1.64746, 2027: 1.7038, 2028: 1.73958, 2029: 1.77611, 2030: 1.81181}
 
 - name: Scottish 2027 higher advanced and top thresholds stay frozen
   period: 2027
@@ -41,8 +41,8 @@
     employment_income: [45000, 80000, 150000]
   output:
     earned_taxable_income: [32430, 67430, 150000]
-    earned_income_tax: [6728.61, 21539.28, 59362.75]
-    income_tax: [6728.61, 21539.28, 59362.75]
+    earned_income_tax: [6728.60, 21539.27, 59362.73]
+    income_tax: [6728.60, 21539.27, 59362.73]
 
 - name: Scottish 2030 higher advanced and top thresholds project from the frozen base
   period: 2030
@@ -53,8 +53,8 @@
     employment_income: [45000, 80000, 150000]
   output:
     earned_taxable_income: [32430, 67430, 150000]
-    earned_income_tax: [6590.06, 21362.3, 59108.71]
-    income_tax: [6590.06, 21362.3, 59108.71]
+    earned_income_tax: [6590.07, 21362.3, 59108.72]
+    income_tax: [6590.07, 21362.3, 59108.72]
 
 - name: Scottish threshold freeze leaves the rest of UK unchanged
   period: 2028
