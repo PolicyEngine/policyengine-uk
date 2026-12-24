@@ -359,3 +359,97 @@ def test_axes_repeat_the_record():
     }
     allowance = Simulation(situation=situation).calculate("personal_allowance", 2026)
     assert allowance.tolist() == [12_570, 5] * 3
+
+
+@pytest.mark.parametrize(
+    "variable, first, second, read, growth",
+    [
+        ("care_hours", {2026: 35}, {"2026-06": 10}, 2027, 1),
+        ("care_hours", {2025: 35}, {"year:2025:2": 10}, 2026, 1),
+        ("personal_allowance", {2026: 500}, {"month:2026-01:12": 35}, 2026, 1),
+        ("personal_allowance", {"month:2026-01:12": 500}, {2026: 35}, 2026, 1),
+    ],
+)
+def test_another_spelling_of_the_year_next_door(variable, first, second, read, growth):
+    home = neighbour(**{variable: first})
+    home["people"] = {"first": home["people"]["neighbour"]}
+    home["benunits"] = {"first_family": {}}
+    simulation = simulate(2026, home, neighbour(**{variable: second}))
+    assert simulation.calculate(variable, read)[0] == pytest.approx(
+        first[next(iter(first))] * growth
+    )
+
+
+def test_a_monthly_marker_is_kept_in_every_month():
+    # -1 means the use isn't known; core spreads a year's array over months.
+    first = neighbour()
+    first["people"] = {"first": first["people"]["neighbour"]}
+    first["benunits"] = {"first_family": {}}
+    second = neighbour(household={"electricity_consumption_kwh": 1_200})
+    simulation = simulate(2022, first, second)
+    for month in ("2022-01", "2022-06", "2022-12"):
+        assert simulation.calculate("electricity_consumption_kwh", month).tolist() == (
+            pytest.approx([-1, 100])
+        )
+
+
+@pytest.mark.parametrize("listed_household", [True, False])
+def test_someone_listed_in_no_family_does_not_get_the_neighbours_award(
+    listed_household,
+):
+    situation = {
+        "people": {name: {"age": {2026: 40}} for name in "ab"},
+        "benunits": {"a": {"members": ["a"], "universal_credit": {2026: 100}}},
+        "households": {"a": {"members": ["a"], "rent": {2026: 6_000}}},
+    }
+    if listed_household:
+        situation["households"]["b"] = {"members": ["b"]}
+    simulation = Simulation(situation=situation)
+    # The single standard allowance of £424.90 a month.
+    assert simulation.calculate("universal_credit", 2026).tolist() == pytest.approx(
+        [100, 424.90 * 12], abs=0.05
+    )
+    assert simulation.calculate("rent", 2026).tolist() == [6_000, 0]
+
+
+def test_an_exported_simulation_reloads_the_same():
+    inputs = {
+        "first": dict(employment_income={2026: 24_000}, care_hours={2025: 35}),
+        "second": dict(
+            personal_allowance={2026: 1_000},
+            care_hours={2026: 10},
+            current_education={2026: "TERTIARY"},
+        ),
+    }
+    years = (2025, 2026)
+
+    def every(value):
+        return dict.fromkeys(years, value)
+
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for number, (name, given) in enumerate(inputs.items(), start=1):
+        situation["people"][name] = {
+            "age": every(40),
+            "person_id": every(number),
+            "person_benunit_id": every(number),
+            "person_household_id": every(number),
+            **given,
+        }
+        situation["benunits"][name] = {"members": [name], "benunit_id": every(number)}
+        situation["households"][name] = {
+            "members": [name],
+            "household_id": every(number),
+            "household_weight": every(1),
+        }
+    names = ("personal_allowance", "care_hours", "current_education", "income_tax")
+    original = Simulation(situation=situation)
+    exported = Simulation(situation=situation)
+    assert exported.to_input_dict()["care_hours"]["2026"] == [35, 10]
+    reloaded = Simulation(dataset=exported.to_input_dataframe())
+    for name in names:
+        assert (
+            np.asarray(reloaded.calculate(name, 2026)).tolist()
+            == np.asarray(original.calculate(name, 2026)).tolist()
+        ), name
+    # (£24,000 - £12,570) x 20%.
+    assert reloaded.calculate("income_tax", 2026)[0] == pytest.approx(2_286)
