@@ -143,7 +143,8 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
                         rows[list(indices)] = True
                 # Each axis cell repeats the prototype in row order.
                 rows = np.tile(rows, population.count // prototypes)
-                missing = ~np.isin(household, household[rows])
+                # A group without members belongs to no household.
+                missing = ~np.isin(household, household[rows]) & (household >= 0)
                 if missing.any() and not missing.all():
                     omissions["default", stored] = missing
             if omissions:
