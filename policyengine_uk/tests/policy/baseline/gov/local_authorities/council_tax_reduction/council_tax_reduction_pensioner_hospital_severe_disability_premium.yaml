@@ -20,7 +20,8 @@
 # qualifying benefit, so a resident whose benefit stopped in hospital counts.
 # A benefit counts only if the household's own scheme lists it: Wales lists no
 # Scottish benefits, England lists Adult Disability Payment from 2023-24, and
-# none lists Child Disability Payment for another resident.
+# none lists Child Disability Payment for another resident. Scotland lists it for
+# the applicant's partner.
 #
 # Only one person can be paid for caring for the same disabled person (SSCBA 1992
 # s.70(7ZA) and (7A)). So another paid carer in the home doesn't care for a patient
@@ -824,7 +825,7 @@
     council_tax_reduction: 501.24
 
 - name: One premium where the only paid carer is said to care for the patient
-  # is_cared_for_by_carer_benefit_recipient is supplied, so the model keeps it.
+  # is_cared_for_by_carer_benefit_recipient is supplied, so it says who is cared for.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1099,3 +1100,370 @@
   output:
     # 86.05 * 52.
     council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+
+- name: A Welsh partner named as cared for does not count where the carer gets only Carer Support Payment
+  # As in the last case, with the person cared for named. WSI 2013/3029 Sch 2 para
+  # 6(2)(b) doesn't list Carer Support Payment, whoever it is paid for.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: false
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: true
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carer_support_payment: true
+        is_cared_for_by_carer_benefit_recipient: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+    # 2,000 - 20% * (27,428 - 24,408.80).
+    council_tax_reduction: 1_396.16
+
+- name: A Welsh partner named as cared for counts where the carer gets Carer's Allowance
+  # The same couple. Each of them now has a carer who counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: false
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: true
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carers_allowance: true
+        is_cared_for_by_carer_benefit_recipient: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+    # 2,000 - 20% * (27,428 - 19,934.20).
+    council_tax_reduction: 501.24
+
+- name: A Welsh partner whose carer lives elsewhere does not count where the benefit is Carer Support Payment
+  # No carer is in the home, so carer_benefit_for_caring_for_this_person says which
+  # benefit theirs gets. Left out, the partner counts and there is no premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: false
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: true
+        carer_benefit_for_caring_for_this_person: CARER_SUPPORT_PAYMENT
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 4_474.60
+    council_tax_reduction: 1_396.16
+
+- name: A Welsh couple where Personal Independence Payment stopped in hospital gets the premium
+  # WSI 2013/3029 Sch 2 para 6(7)(b). Income tax is 20% * (16,000 - 12,570) = 686
+  # each, so income is 32,000 - 1,372 = 30,628.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 16_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 16_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_stopped_by_hospital_stay: PERSONAL_INDEPENDENCE_PAYMENT
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 4_474.60
+    # 2,000 - 20% * (30,628 - 24,408.80).
+    council_tax_reduction: 756.16
+    # Housing Benefit caps the couple at the single rate. Pension Credit doesn't for
+    # these benefits (SPC Regs 2002 reg 6(5)(b)): 172.10 * 52.
+    housing_benefit_severe_disability_premium: 4_474.60
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: A Welsh couple where Adult Disability Payment stopped in hospital does not get the premium
+  # The Welsh scheme doesn't list it. Housing Benefit and Pension Credit do, so their
+  # amounts are those of the case above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 16_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 16_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        disability_benefit_stopped_by_hospital_stay: ADULT_DISABILITY_PAYMENT
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: 0
+    # 20% * (30,628 - 19,934.20) = 2,138.76 is more than the bill.
+    council_tax_reduction: 0
+    # Housing Benefit caps the couple at the single rate. Pension Credit doesn't for
+    # these benefits (SPC Regs 2002 reg 6(5)(b)): 172.10 * 52.
+    housing_benefit_severe_disability_premium: 4_474.60
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: A Welsh couple whose carer's Carer's Allowance stopped get the single rate
+  # The claimant pays for the hospital stay, so both still receive Attendance
+  # Allowance. WSI 2013/3029 Sch 2 para 6(7)(d).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        carer_benefit_for_caring_for_this_person: CARERS_ALLOWANCE
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 4_474.60
+    housing_benefit_severe_disability_premium: 4_474.60
+
+- name: A Welsh couple whose carer's Carer Support Payment stopped do not leave the double rate
+  # Para 6(7)(d) doesn't list Carer Support Payment. Housing Benefit counts it (SI
+  # 2006/214 Sch 3 para 6(7)(b)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        carer_benefit_for_caring_for_this_person: CARER_SUPPORT_PAYMENT
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 172.10 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 8_949.20
+    housing_benefit_severe_disability_premium: 4_474.60
+
+- name: A Scottish applicant in hospital gets the premium where the partner receives Child Disability Payment
+  # SSI 2012/319 Sch 1 para 7(2)(b)(ii) lists it for the partner. Income tax is 19% *
+  # 3,967 + 20% * 12,463 - 252 of marriage allowance = 2,994.33, so income is
+  # 26,005.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        state_pension: 12_000
+        private_pension_income: 17_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: true
+      partner:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        has_middle_or_higher_cdp_care_award: true
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    is_couple: true
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_income: 26_005.67
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 4_474.60
+    # 2,000 - 20% * (26,005.67 - 24,408.80).
+    council_tax_reduction: 1_680.63
+
+- name: Naming the younger partner does not take the premium away
+  # The same couple, with the 18-year-old named. SSI 2012/319 applies to an applicant
+  # over the qualifying age (reg 12(1)), so in this scheme the 70-year-old is the
+  # applicant. The working-age scheme, for a younger applicant, also lists Child
+  # Disability Payment (SSI 2021/249 Sch 1 para 13(2)(b)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        state_pension: 12_000
+        private_pension_income: 17_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: false
+      partner:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        has_middle_or_higher_cdp_care_award: true
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: 4_474.60
+
+- name: A Scottish applicant's own Child Disability Payment does not count
+  # Para 7(2)(b)(i) doesn't list it for the applicant. Nobody over the qualifying age
+  # receives it: this checks only that the rule follows the person named.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        has_middle_or_higher_cdp_care_award: true
+        is_council_tax_reduction_applicant: true
+      partner:
+        age: 78
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        is_council_tax_reduction_applicant: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: 0
