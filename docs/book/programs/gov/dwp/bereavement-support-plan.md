@@ -111,9 +111,10 @@ That means:
   2026). For working-age applicants in other English councils, the model
   uses the reported reduction in place of a local income assessment. It caps
   the report at the claimant's share of the bill only when that share is
-  below the full bill, another claim in the household receives a positive
-  simulated reduction, and the model flags no one counted in the share as a
-  possible excluded student. The model also counts WPA in a
+  below the full bill and another family liable for the bill comes under a
+  scheme that the model simulates, whatever that family gets. If someone
+  counted in the share may be an excluded student, it does so only when the
+  household's reductions together exceed the bill. The model also counts WPA in a
   non-dependant's gross income for the Housing Benefit non-dependant
   deduction and the English pension-age, Scottish and Welsh Council Tax
   Reduction ones, but not in the five English council schemes. WPA ends at
