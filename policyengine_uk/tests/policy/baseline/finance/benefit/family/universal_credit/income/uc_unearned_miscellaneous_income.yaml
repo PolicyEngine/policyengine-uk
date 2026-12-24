@@ -1,0 +1,164 @@
+# Overseas pensions, trust income and royalties inside miscellaneous_income are
+# unearned income for Universal Credit: UC Regs 2013 reg 66(1)(a) with reg 67
+# and State Pension Credit Act 2002 s 16(1)(g), and reg 66(1)(da), (j) and (m).
+# Unearned income comes off the award pound for pound (reg 22(1)(a)); earned
+# income comes off at 55% after the work allowance (reg 22(1)(b)). The three
+# inputs are parts of miscellaneous_income, so every other rule still reads the
+# whole of it once. Odd jobs and spare-time work stay in earnings (reg 52).
+
+- name: Overseas pensions, trust income and royalties are unearned and the rest is earned
+  # 1,000 + 500 + 2,000 = 3,500 unearned; 5,000 - 3,500 = 1,500 earned. The
+  # 5,000 is within the personal allowance, so there is no tax. Income tax and
+  # the older means tests still count the whole 5,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: 5_000
+    miscellaneous_income_from_overseas_pensions: 1_000
+    miscellaneous_income_from_trusts: 500
+    miscellaneous_income_from_royalties: 2_000
+  output:
+    uc_unearned_miscellaneous_income: 3_500
+    uc_unearned_income: 3_500
+    uc_individual_earned_income_before_mif: 1_500
+    taxable_miscellaneous_income: 5_000
+    legacy_benefits_miscellaneous_income: 5_000
+
+- name: An overseas pension alone is unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: 4_000
+    miscellaneous_income_from_overseas_pensions: 4_000
+  output:
+    uc_unearned_income: 4_000
+    uc_individual_earned_income_before_mif: 0
+
+- name: Trust income alone is unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: 4_000
+    miscellaneous_income_from_trusts: 4_000
+  output:
+    uc_unearned_income: 4_000
+    uc_individual_earned_income_before_mif: 0
+
+- name: Miscellaneous income with no split supplied stays in earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: 5_000
+  output:
+    uc_unearned_miscellaneous_income: 0
+    uc_unearned_income: 0
+    uc_individual_earned_income_before_mif: 5_000
+
+- name: The parts count only up to miscellaneous income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: 1_000
+    miscellaneous_income_from_trusts: 3_000
+    miscellaneous_income_from_royalties: 1_000
+  output:
+    uc_unearned_miscellaneous_income: 1_000
+    uc_individual_earned_income_before_mif: 0
+
+- name: A net miscellaneous loss leaves no unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    miscellaneous_income: -500
+    miscellaneous_income_from_royalties: 1_000
+  output:
+    uc_unearned_miscellaneous_income: 0
+    uc_individual_earned_income_before_mif: 0
+
+- name: Royalties come off a lone parent's Universal Credit pound for pound
+  # Pay 15,600 and royalties 2,600. Income tax is 20% x (18,200 - 12,570) =
+  # 1,126, of which 20% x (15,600 - 12,570) = 606 is on the pay. National
+  # Insurance 8% x 3,030 = 242.40. Earned income 15,600 - 606 - 242.40 =
+  # 14,751.60. Maximum amount 424.90 x 12 + 2 x 303.94 x 12 = 12,393.36; no
+  # housing costs, so the higher work allowance, 710 x 12 = 8,520. Award
+  # 12,393.36 - 55% x (14,751.60 - 8,520) - 2,600 = 12,393.36 - 3,427.38 -
+  # 2,600 = 6,365.98. Counting the royalties as earnings gave 7,821.98.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_600
+        miscellaneous_income: 2_600
+        miscellaneous_income_from_royalties: 2_600
+      younger_child:
+        age: 5
+      older_child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, younger_child, older_child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, younger_child, older_child]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 0
+        savings: 0
+  output:
+    income_tax: [1_126, 0, 0]
+    uc_income_tax_on_earnings: [606, 0, 0]
+    uc_individual_earned_income_before_mif: [14_751.60, 0, 0]
+    uc_unearned_income: 2_600
+    universal_credit: 6_365.98
+
+- name: The trading allowance still relieves odd jobs held beside royalties
+  # Miscellaneous income 3,800: royalties 3,000 and odd jobs 800, which only
+  # ITTOIA 2005 s 687 charges and the trading allowance relieves in full.
+  # Taxable 3,000, all of it royalties. Income tax 20% x (15,600 + 3,000 -
+  # 12,570) = 1,206, of which 606 is on the pay. National Insurance 242.40.
+  # Universal Credit gives no trading allowance, so the 800 counts as earnings:
+  # 15,600 + 800 - 606 - 242.40 = 15,551.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 15_600
+    miscellaneous_income: 3_800
+    miscellaneous_income_from_royalties: 3_000
+    income_not_otherwise_charged: 800
+  output:
+    miscellaneous_income_trading_allowance_deduction: 800
+    taxable_miscellaneous_income: 3_000
+    income_tax: 1_206
+    uc_income_tax_on_earnings: 606
+    uc_individual_earned_income_before_mif: 15_551.60
+    uc_unearned_income: 3_000
+
+- name: Royalties do not stop a payroll report being used
+  # The employer took 700. Miscellaneous income in earnings makes the model
+  # keep its own estimate, because the report leaves out the tax on it.
+  # Royalties are outside earnings, so the report stands: 15,600 - 700 -
+  # 242.40 = 14,657.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 15_600
+    employment_income_tax_paid: 700
+    miscellaneous_income: 2_600
+    miscellaneous_income_from_royalties: 2_600
+  output:
+    uc_individual_earned_income_before_mif: 14_657.60
+    uc_unearned_income: 2_600

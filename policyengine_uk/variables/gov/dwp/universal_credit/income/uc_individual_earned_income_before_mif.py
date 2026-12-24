@@ -19,7 +19,9 @@ class uc_individual_earned_income_before_mif(Variable):
         "The employment tax deduction can use reported payroll tax for the "
         "year. The annual estimate continues to apply without a report or "
         "when it would also cover taxable miscellaneous income or taxable "
-        "basic income counted as earnings. "
+        "basic income counted as earnings. Miscellaneous income counts, "
+        "except the part that is unearned income "
+        "(uc_unearned_miscellaneous_income). "
         "The minimum income floor compares this with the net threshold. "
         "Regulation 55(4) also treats statutory adoption, "
         "shared parental, parental bereavement and neonatal care pay as "
@@ -58,7 +60,9 @@ class uc_individual_earned_income_before_mif(Variable):
         # not reduce pay, and before the trading allowance, an income tax
         # relief the UC earnings rules do not give (as a trade counts its
         # profit before it). uc_income_tax_on_earnings deducts the tax on it.
-        # Whether it is earnings at all is issue #1961.
+        # Overseas pensions, trust income and royalties within it are unearned
+        # income (reg. 66(1)), so uc_unearned_miscellaneous_income comes out
+        # below, and the tax on them is not deducted either.
         #
         # Reg. 55(4) treats statutory sick, maternity and paternity pay as
         # employed earnings, and reg. 55(5) takes the deductions off "the
@@ -111,6 +115,7 @@ class uc_individual_earned_income_before_mif(Variable):
         # relevant-employment limits, not a claim for arbitrary raw costs.
         employed = (
             add(person, period, earnings_components)
+            - person("uc_unearned_miscellaneous_income", period)
             - person("employment_expenses", period)
             - employment_tax_and_national_insurance
         )

@@ -16,8 +16,10 @@ description: >
   assumed income from capital, which the council adds only under paragraphs
   14 to 27 (para 15). DWP counts statutory sick, maternity and paternity pay
   in its net earned income (UC Regs 2013 reg 55(4)), and the model counts
-  miscellaneous income there too (uc_individual_earned_income_before_mif). So
-  the model leaves them off this list. Oxford City Council names some one-off
+  miscellaneous income there too (uc_individual_earned_income_before_mif),
+  except the part DWP counts as unearned (uc_unearned_miscellaneous_income).
+  So the model lists that part here and leaves the rest off. Oxford City
+  Council names some one-off
   payments as capital in Appendix 6: the first month's Bereavement Support
   Payment, Government payments to help with the cost of living, such as the
   Household Energy Payment, and payments for a personal injury. The model
@@ -102,11 +104,12 @@ values:
     # Student loans and grants after the deductions in Annex 8, which differ
     # from the ones DWP makes (uc_student_income).
     - oxford_council_tax_reduction_student_income
-    # The model leaves miscellaneous_income off this list because it already
-    # counts it in DWP's net earned income. DWP counts miscellaneous income as
-    # unearned income (reg 66(1)(m)). If the model moves it there (issue
-    # 1961), the model will take it off the award pound for pound, as DWP
-    # does, and must count it here again.
+    # Overseas pensions, trust income and royalties inside
+    # miscellaneous_income, which DWP counts as unearned income (reg 66(1)(a),
+    # (da), (j) and (m)) and takes off the award pound for pound. The rest of
+    # miscellaneous_income is in DWP's net earned income, so the model leaves
+    # it off this list.
+    - uc_unearned_miscellaneous_income
     # DWP replaces these awards with Universal Credit, so a claimant receives
     # none of them. The model lists them so that it counts any such receipt
     # as other unearned income.
