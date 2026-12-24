@@ -40,18 +40,8 @@ KNOWN_UNUPRATED = {
 }
 
 # Variables the YAML deliberately uprates by an index other than the one they
-# declare, with the reason.
-KNOWN_INDEX_OVERRIDES = {
-    # The savings income inputs. Dataset projection grows them by the OBR's
-    # savings income forecast per person to 2025-26 and by GDP per head after
-    # it (growth_rate in data/economic_assumptions.py), which no single
-    # declared index expresses. The first two declare
-    # ons.household_interest_income and the third obr.per_capita.gdp, which
-    # Core uses for direct inputs. Aligning those surfaces is #1862.
-    "savings_interest_income",
-    "non_cash_isa_cash_interest",
-    "other_investment_income",
-}
+# declare, with the reason. None today.
+KNOWN_INDEX_OVERRIDES = set()
 
 
 def _listed_indices():

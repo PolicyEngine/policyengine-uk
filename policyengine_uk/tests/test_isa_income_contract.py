@@ -441,7 +441,7 @@ def test_legacy_origin_core_fallback_after_projection_horizon_preserves_gross_an
 ):
     # Dataset projection ends in2032. A supplied multi-year container avoids
     # extending the observation, so2033 exercises actual Core fallback.
-    # Old gross G=2500+500=3000 doubles under the chosen ONS index ratio.
+    # Old gross G=2500+500=3000 doubles under the chosen savings income index ratio.
     # I had no old automatic index; future supplied I/T/detail still take priority.
     dataset = UKMultiYearDataset(
         datasets=[
@@ -453,7 +453,7 @@ def test_legacy_origin_core_fallback_after_projection_horizon_preserves_gross_an
             )
         ]
     )
-    index = "gov.economic_assumptions.indices.ons.household_interest_income"
+    index = "gov.economic_assumptions.indices.obr.per_capita.savings_income"
     macro = Scenario(
         parameter_changes={index: {"year:2032-01-01:1": 100, "year:2033-01-01:1": 200}},
         applied_before_data_load=True,
@@ -473,14 +473,14 @@ def test_legacy_origin_core_fallback_after_projection_horizon_preserves_gross_an
 @pytest.mark.parametrize(
     "contract, expected_i",
     [(NORMALIZED, 500), (ADDITIVE, 1_000)],
-    ids=["legacy-origin-carry", "new-additive-ons-growth"],
+    ids=["legacy-origin-carry", "new-additive-index-growth"],
 )
 def test_existing_isa_total_keeps_priority_over_its_same_period_of_which_detail(
     contract, expected_i
 ):
     # The explicit500 total already includes the100 detail. An earlier
     # component cannot replace that authoritative total in a later year.
-    # Legacy I had no automatic index; new additive I follows the ONS ratio.
+    # Legacy I had no automatic index; new additive I follows the index ratio.
     dataset = UKMultiYearDataset(
         datasets=[
             single(
@@ -492,7 +492,7 @@ def test_existing_isa_total_keeps_priority_over_its_same_period_of_which_detail(
             )
         ]
     )
-    index = "gov.economic_assumptions.indices.ons.household_interest_income"
+    index = "gov.economic_assumptions.indices.obr.per_capita.savings_income"
     macro = Scenario(
         parameter_changes={index: {"year:2032-01-01:1": 100, "year:2033-01-01:1": 200}},
         applied_before_data_load=True,
@@ -514,7 +514,7 @@ def gross_core_reference(savings_entries, exemptions, isa_interest):
     reference_system = system.clone()
     reference_system.parameters = deepcopy(system.parameters)
     reference_system.parameters.get_child(
-        "gov.economic_assumptions.indices.ons.household_interest_income"
+        "gov.economic_assumptions.indices.obr.per_capita.savings_income"
     ).update(period="year:2025:5", value=100)
     person = {
         "age": {2026: 35},

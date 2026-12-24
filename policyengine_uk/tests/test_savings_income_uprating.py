@@ -15,10 +15,13 @@ A dataset that declares the obr_savings_income_2022_2025 projection (an H5
 root attribute, savings_income_projection.py) grows savings_interest_income,
 non_cash_isa_cash_interest, other_investment_income and additive ISA interest
 by the per-person series from 2022 to 2025 and by obr.per_capita.gdp in other
-years: after 2025, and before 2022, where the series has no source and the
-parameter only repeats its first value. A dataset that declares nothing, as
-every dataset built before the declaration existed, grows them by GDP per
-head in every year, as before.
+years: after 2025, and before 2022, where the OBR series has no source. A
+dataset that declares nothing, as every dataset built before the declaration
+existed, grows them by GDP per head in every year, as before.
+
+An amount entered directly for one year and read in a later one grows by the
+index of the per-person series (#1862). Outside the OBR's years, 2022 to 2031,
+the series holds GDP per head growth.
 """
 
 from copy import deepcopy
@@ -33,7 +36,7 @@ from hypothesis import strategies as st
 
 from policyengine_core.data import Dataset
 
-from policyengine_uk import Microsimulation
+from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data.dataset_schema import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.filter_dataset import filter_dataset
 from policyengine_uk.data.savings_income_projection import (
@@ -101,6 +104,88 @@ def test_per_capita_savings_income_divides_by_population(year):
     )
     assert at(YOY.obr.per_capita.savings_income, year) == pytest.approx(
         expected, abs=1e-12
+    )
+
+
+@pytest.mark.parametrize("year", [2021, *range(2032, 2041)])
+def test_per_capita_savings_income_follows_gdp_per_head_outside_the_obr_years(year):
+    """Fails when obr.per_capita.gdp is revised without the copies of its 2021
+    and 2032 growth in obr.per_capita.savings_income."""
+    assert year not in OBR_SAVINGS_INCOME_GROWTH
+    assert at(YOY.obr.per_capita.savings_income, year) == at(
+        YOY.obr.per_capita.gdp, year
+    )
+
+
+def entered(year, amount):
+    """One adult per input, each with ``amount`` entered for ``year`` only."""
+    people = {
+        name: {"age": {year: 45}, name: {year: amount}}
+        for name in (*SAVINGS_INPUTS, "individual_savings_account_interest_income")
+    }
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {name: {"members": [name]} for name in people},
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        # GDP per head before the OBR's table: 1,000 x 1.0892.
+        (2020, 2021, 1_089.20),
+        # 1,000 x 1.4880.
+        (2021, 2022, 1_488.00),
+        # 1,000 x 1.3366 x 1.0032 = 1,340.877.
+        (2023, 2025, 1_340.88),
+        # 1,000 x 1.0047 x 1.0600 = 1,064.982.
+        (2025, 2027, 1_064.98),
+        # The OBR's last year, then GDP per head: 1,000 x 1.0564 x 1.0332
+        # = 1,091.472.
+        (2030, 2032, 1_091.47),
+        # GDP per head, not the OBR's 5.64% of 2031 held for good:
+        # 1,000 x 1.0332 x 1.0332 = 1,067.502.
+        (2032, 2034, 1_067.50),
+    ],
+)
+def test_an_entered_amount_grows_by_the_per_person_series(start, end, expected):
+    """Interest, ISA interest and other investment income entered for one year
+    and read in a later one all grow by obr.per_capita.savings_income."""
+    simulation = entered(start, 1_000)
+    column = {
+        "savings_interest_income": 0,
+        "non_cash_isa_cash_interest": 1,
+        "other_investment_income": 2,
+        "individual_savings_account_interest_income": 3,
+    }
+    for name, person in column.items():
+        assert simulation.calculate(name, start)[person] == 1_000, name
+        # Index levels are rounded to 5 decimals.
+        assert simulation.calculate(name, end)[person] == pytest.approx(
+            expected, abs=0.03
+        ), name
+
+
+def test_an_amount_entered_for_the_later_year_is_not_grown():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {2025: 45},
+                    "savings_interest_income": {2025: 1_000, 2026: 700},
+                }
+            },
+            "benunits": {"benunit": {"members": ["adult"]}},
+            "households": {"household": {"members": ["adult"]}},
+        }
+    )
+    assert simulation.calculate("savings_interest_income", 2026).tolist() == [700]
+    # 700 x 1.0600.
+    assert simulation.calculate("savings_interest_income", 2027)[0] == pytest.approx(
+        742, abs=0.02
     )
 
 

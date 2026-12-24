@@ -127,7 +127,7 @@ From 2023-24 to 2025-26 the OBR's savings income rises 35.8%, where per capita G
 
 The declaration matters because a dataset's savings income is fitted to targets its builder moved forward along some path. Growing it by a different path would miss those targets. Datasets store the declaration in the H5 root attribute `policyengine_uk.savings_income_projection`.
 
-We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `savings_interest_income`, and to ISA interest in datasets whose ISA income contract projects it additively. Datasets with the legacy gross contract grow gross interest, ISA interest included, and hold the ISA part flat. Inputs given directly to a calculation, and years after the dataset projection, use the index each variable declares: household interest income (ONS D.41) for interest and per capita GDP for other investment income.
+We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `savings_interest_income`, and to ISA interest in datasets whose ISA income contract projects it additively. Datasets with the legacy gross contract grow gross interest, ISA interest included, and hold the ISA part flat. An amount given directly to a calculation for one year grows into later years by the OBR's per person savings income growth in every year from 2022-23 to 2031-32, and by per capita GDP outside those years. Years after the dataset projection follow per capita GDP too.
 
 ## Council tax
 

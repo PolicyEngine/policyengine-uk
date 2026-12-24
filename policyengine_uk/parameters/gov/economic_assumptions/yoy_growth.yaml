@@ -1478,6 +1478,10 @@ obr:
         # - 1, rounded to 4 decimals. Dataset projection grows household
         # weights by population, so each person's savings income grows by
         # this from 2022 to 2025 (data/economic_assumptions.py, growth_rate).
+        # The index grows an amount entered for one year and read in a later
+        # one. The OBR's table covers 2022-23 to 2031-32. Outside it this
+        # series holds per_capita.gdp growth, as dataset projection does.
+        2021-01-01: 0.0892  # per_capita.gdp
         2022-01-01: 0.4880
         2023-01-01: 1.2681
         2024-01-01: 0.3366
@@ -1488,11 +1492,17 @@ obr:
         2029-01-01: 0.0472
         2030-01-01: 0.0530
         2031-01-01: 0.0564
+        2032-01-01: 0.0332  # per_capita.gdp, which holds its 2031 rate
       metadata:
+        # Anchor the index at 1 on 1 January 2020 so it includes the
+        # 2021 growth, the first listed (#2692).
+        index_base_year: 2020
         unit: /1
         label: Per capita savings income growth
         reference:
           - title: OBR, Economic and fiscal outlook October 2026, detailed forecast tables, receipts, Table 4.5, divided by ons.population growth
+            href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+          - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.4), divided by ons.population growth, for 2021 and from 2032
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
     # Alcohol and tobacco clearances per person (#2596), which project the

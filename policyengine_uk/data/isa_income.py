@@ -67,7 +67,7 @@ def isa_interest_income_default(simulation, period):
     Core gives a supplied total for this period priority before calling the
     formula. A newer detail can supply a new observation, but a same-period
     or older of-which amount cannot replace a supplied total. Earlier totals
-    carry under the legacy contract or grow by the actual ONS index under
+    carry under the legacy contract or grow by the savings income index under
     the additive contract. Calculated caches are never sources.
     """
     period = period_(period)
@@ -93,7 +93,7 @@ def isa_interest_income_default(simulation, period):
     ):
         return values
     index = simulation.tax_benefit_system.parameters.get_child(
-        "gov.economic_assumptions.indices.ons.household_interest_income"
+        "gov.economic_assumptions.indices.obr.per_capita.savings_income"
     )
     source_index = _uprating_index_value(index, source.start)
     target_index = _uprating_index_value(index, period.start)

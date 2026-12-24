@@ -14,6 +14,7 @@ class savings_interest_income(Variable):
     reference = "Income Tax (Trading and Other Income) Act 2005 s. 365(1)(a)"
     unit = GBP
     quantity_type = FLOW
-    # Use ONS household interest income growth (D.41g/HAXV series) for uprating
-    # as it captures the significant growth due to interest rate changes
-    uprating = "gov.economic_assumptions.indices.ons.household_interest_income"
+    # An amount entered for one year and read in a later one grows by the OBR's
+    # savings income forecast per person, the series uprating_indices.yaml
+    # lists for this input.
+    uprating = "gov.economic_assumptions.indices.obr.per_capita.savings_income"

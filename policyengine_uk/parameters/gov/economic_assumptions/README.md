@@ -9,7 +9,8 @@ generated from it by
 An index is 1 in its series' first listed year by default, so that year's
 growth is not in it. A series that sets `index_base_year` to the year before
 is 1 there instead, and its first step is the first listed growth (#2692).
-`obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
+`obr.per_capita.gdp`, `obr.per_capita.mixed_income`,
+`obr.per_capita.savings_income`, `obr.house_prices`,
 `obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
 `obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
 `ons.population` and the two `uk_totals` series set it to 2020,
@@ -665,11 +666,13 @@ uv run python -m policyengine_uk.utils.import_obr_forecasts \
 
 The October 2026 import also needed, by hand: 2031 entries added to
 `house_prices` and `rent` before the run, the 2032+ joins above, and the
-series the importer does not cover (population, per-capita GDP, mixed and
-non-labour income, household interest income, rail journeys per person,
-council tax, social and private rents, the AHC deflator, Ofwat water bills,
-road fuel volumes and the litre proxies, and the fuel duty RPI path in
+series the importer does not cover (population, per-capita GDP, mixed,
+non-labour and savings income, household interest income, rail journeys per
+person, council tax, social and private rents, the AHC deflator, Ofwat water
+bills, road fuel volumes and the litre proxies, and the fuel duty RPI path in
 `gov.hmrc.fuel_duty`). Each series' comments name its source and method.
+`obr.per_capita.savings_income` repeats `obr.per_capita.gdp` for 2021 and for
+the year after the OBR's savings income table ends, so update both together.
 The rail fare indices (`gov.dft.rail.fare_index` and `prior_law_fare_index`),
 Bank Rate (`gov.boe.base_rate`, economy Table 1.9) and households' financial
 assets (`household.wealth.financial_assets`, Table 1.11) also take October

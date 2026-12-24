@@ -111,7 +111,7 @@ Each of the variables above is either derived from other variables, or is a dire
 | `dividend_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `hbai_benefits` | Various | Different benefits use different uprating indices, mostly gov.obr.consumer_price_index |
 | `private_pension_income` | gov.obr.private_pension_index | Uprated based on OBR private pension index |
-| `savings_interest_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
+| `savings_interest_income` | gov.economic_assumptions.indices.obr.per_capita.savings_income | An entered amount grows by the OBR savings income forecast per person. Dataset projection uses OBR per capita GDP projections, except from 2022-23 to 2025-26 in datasets that declare the OBR savings income path |
 | `property_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `maintenance_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `spousal_maintenance_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
