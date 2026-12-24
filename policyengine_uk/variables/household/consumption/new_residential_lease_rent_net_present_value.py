@@ -7,11 +7,14 @@ class new_residential_lease_rent_net_present_value(Variable):
     documentation = (
         "The value the lease taxes charge: the rent payable over the term of a "
         "residential lease granted to the household this year, with "
-        "each year's rent discounted to the grant. The formula takes this "
-        "year's rent as the rent for every year of "
-        "the term. Enter the value itself if the lease sets a different rent "
-        "for later years, or if this year's rent covers only part of a year "
-        "or another tenancy as well."
+        "each year's rent discounted to the grant. It is the amount in "
+        "new_residential_lease_rent_net_present_value_reported "
+        "where the household gives one. Otherwise the formula takes this "
+        "year's rent as the rent for every year of the term, and "
+        "charges a part year at the end for that part of a year's rent. "
+        "Enter a known value in the reported input and not here: an amount "
+        "entered here for one household sets it to zero for every other "
+        "household in the simulation that has none."
     )
     entity = Household
     definition_period = YEAR
@@ -25,8 +28,12 @@ class new_residential_lease_rent_net_present_value(Variable):
     )
 
     def formula(household, period, parameters):
-        return lease_rent_net_present_value(
+        worked_out = lease_rent_net_present_value(
             annual_rent=household("rent", period),
             term=household("new_residential_lease_term", period),
             discount_rate=parameters(period).gov.lease_rent_discount_rate,
         )
+        reported = household(
+            "new_residential_lease_rent_net_present_value_reported", period
+        )
+        return where(reported >= 0, reported, worked_out)

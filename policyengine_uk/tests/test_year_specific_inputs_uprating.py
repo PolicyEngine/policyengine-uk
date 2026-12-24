@@ -143,8 +143,9 @@ def test_chargeable_amount_uses_each_years_unused_allowance_after_reset_and_upra
         # is worth £332,664.21, and 1% x (332,664.21 - 150,000) = £1,826.64.
         {"new_non_residential_lease_term": 10.0, "non_residential_rent": 40_000.0},
         {"new_non_residential_lease_rent_net_present_value": 332_664.21},
+        {"new_non_residential_lease_rent_net_present_value_reported": 332_664.21},
     ],
-    ids=["term", "value"],
+    ids=["term", "value", "reported-value"],
 )
 def test_a_projected_dataset_taxes_a_new_lease_once(facts):
     source = _observation(2026, "household_id")

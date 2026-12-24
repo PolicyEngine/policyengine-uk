@@ -21,7 +21,10 @@ residential lease rent: Land Transaction Tax and Anti-avoidance of Devolved
 Taxes (Wales) Act 2017 schedule 6 paragraph 27(1).
 
 England and Northern Ireland: Finance Act 2003 schedule 5 paragraph 2(3) bands a
-non-residential lease at 0% to £150,000, 1% to £5,000,000 and 2% above.
+non-residential lease at 0% to £150,000, 1% to £5,000,000 and 2% above, and a
+residential one at 0% to £125,000 and 1% above. The residential zero rate band
+was £500,000 on 30 April 2021 (Stamp Duty Land Tax (Temporary Relief) Act 2020
+section 1).
 
 The model reads each parameter at 30 April of the model year (the fiscal year
 starting that April).
@@ -31,14 +34,18 @@ Invariants, for households in all four countries:
 1. Value: the net present value equals a sum over the years of the term, worked
    out here one year at a time.
 2. Residential exemption: LBTT and LTT on residential lease rent are zero.
-3. Bands: SDLT, LBTT and LTT on non-residential lease rent equal the bands above
-   on that value. Each country charges only its own tax.
+3. Bands: SDLT, LBTT and LTT on non-residential lease rent, and SDLT on
+   residential lease rent, equal the bands above on that value. Each country
+   charges only its own tax.
 4. No lease: with a term of zero, no rent is charged, whatever its amount.
 5. Once: a lease entered for one year is charged in that year and in no later
    year, while its rent goes on.
+6. Reports: a value that one household reports replaces its own value and no
+   other household's.
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -187,13 +194,16 @@ def test_lease_rent_matches_bands_and_exemptions(leases, year):
     sdlt = banded(value, SDLT_RENT_BANDS)
     lbtt = np.where(country == "SCOTLAND", banded(value, lbtt_rent_bands(year)), 0)
     ltt = banded(value, ltt_rent_bands(year))
+    home_zero_band = 500_000 if year == 2021 else 125_000
+    home_sdlt = banded(values["residential"], [(0, 0), (home_zero_band, 0.01)])
     check(calc("sdlt_on_non_residential_property_rent"), sdlt)
+    check(calc("sdlt_on_residential_property_rent"), home_sdlt)
     check(calc("lbtt_on_rent"), lbtt)
     check(calc("ltt_on_rent"), ltt)
     check(calc("land_and_buildings_transaction_tax"), lbtt)
     check(calc("land_transaction_tax"), np.where(country == "WALES", ltt, 0))
-    outside_sdlt = np.isin(country, ["SCOTLAND", "WALES"])
-    assert np.all(calc("stamp_duty_land_tax")[outside_sdlt] == 0)
+    in_sdlt = np.isin(country, ["ENGLAND", "NORTHERN_IRELAND"])
+    check(calc("stamp_duty_land_tax"), np.where(in_sdlt, sdlt + home_sdlt, 0))
 
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
@@ -238,3 +248,42 @@ def test_a_lease_is_charged_only_in_the_year_of_its_grant(leases):
             assert np.all(tax > 0)
         else:
             assert np.all(tax == 0), year
+
+
+@pytest.mark.parametrize(
+    "kind, rent, nil_band",
+    [
+        ("residential", "rent", 125_000),
+        ("non_residential", "non_residential_rent", 150_000),
+    ],
+)
+@pytest.mark.parametrize("reported", [0, 400_000])
+@pytest.mark.parametrize("reports_first", [True, False])
+def test_a_reported_value_changes_only_its_own_household(
+    kind, rent, nil_band, reported, reports_first
+):
+    # 6. Only one household mentions the reported value at all, as in a request
+    # to the API. The other pays on the value of its own rent and term.
+    value = f"new_{kind}_lease_rent_net_present_value"
+    lease = {rent: {2026: 40_000}, f"new_{kind}_lease_term": {2026: 10}}
+    order = [True, False] if reports_first else [False, True]
+    simulation = Simulation(
+        situation=situation_for(
+            order,
+            lambda reports: {
+                "country": {2026: "ENGLAND"},
+                **lease,
+                **({f"{value}_reported": {2026: reported}} if reports else {}),
+            },
+        )
+    )
+    # £40,000 x 8.316605 = £332,664.21.
+    expected = np.where(order, reported, 332_664.21)
+    np.testing.assert_allclose(simulation.calculate(value, 2026), expected, atol=0.02)
+    np.testing.assert_allclose(
+        simulation.calculate("stamp_duty_land_tax", 2026),
+        0.01 * np.maximum(expected - nil_band, 0),
+        atol=0.01,
+    )
+    for year in (2027, 2025):
+        assert np.all(simulation.calculate(value, year) == 0)

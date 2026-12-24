@@ -112,17 +112,50 @@
     land_and_buildings_transaction_tax: [0, 0]
     stamp_duty_land_tax: [0, 0]
 
-- name: A value entered directly replaces the one worked out from the rent and term
-  # 1% x (400,000 - 150,000), for a lease whose rent rises after the first year.
+- name: A reported value replaces the one worked out, for that household only
+  # The first shop is worth £332,664.21 from its rent and term: 1% x 182,664.21.
+  # The second reports £400,000, because its rent rises: 1% x 250,000. The third
+  # reports zero. The fourth reports a value and gives no term.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: [LONDON, LONDON, LONDON, LONDON]
+    non_residential_rent: [40_000, 40_000, 40_000, 40_000]
+    new_non_residential_lease_term: [10, 10, 10, 0]
+    new_non_residential_lease_rent_net_present_value_reported: [-1, 400_000, 0, 400_000]
+  output:
+    new_non_residential_lease_rent_net_present_value: [332_664.21, 400_000, 0, 400_000]
+    stamp_duty_land_tax: [1_826.64, 2_500, 0, 2_500]
+
+- name: A reported value for a home lease replaces the one worked out, for that household only
+  # £24,000 a year for 10 years is worth £199,598.53: 1% x 74,598.53. The second
+  # household reports £225,000: 1% x 100,000.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    region: [LONDON, LONDON, LONDON]
+    rent: [24_000, 24_000, 24_000]
+    new_residential_lease_term: [10, 10, 10]
+    new_residential_lease_rent_net_present_value_reported: [-1, 225_000, 0]
+  output:
+    new_residential_lease_rent_net_present_value: [199_598.53, 225_000, 0]
+    stamp_duty_land_tax: [745.99, 1_000, 0]
+
+- name: A shop let for six months for £200,000 in all reports its value
+  # £200,000 / 1.035 = £193,236.72, and 1% x 43,236.72 = £432.37 in the year of
+  # the grant only.
   period: 2026
   absolute_error_margin: 0.01
   input:
     region: LONDON
-    non_residential_rent: 40_000
-    new_non_residential_lease_term: 10
-    new_non_residential_lease_rent_net_present_value: 400_000
+    non_residential_rent:
+      2026: 200_000
+    new_non_residential_lease_rent_net_present_value_reported:
+      2026: 193_236.72
   output:
-    stamp_duty_land_tax: 2_500
+    stamp_duty_land_tax:
+      2026: 432.37
+      2027: 0
 
 - name: A reform to the discount rate changes the value
   # At 0% the value is 10 x 250,000 = £2,500,000: 18,500 + 2% x 500,000.
