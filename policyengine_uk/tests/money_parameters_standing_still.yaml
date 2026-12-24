@@ -1,8 +1,8 @@
 # Amounts of money under parameters/gov with no value for the current tax year,
-# no uprating and no `held_flat` reason, on 24 December 2026 (#3284). Nobody has
-# checked that each is right to stand still. test_money_parameters_kept_current.py
+# no uprating that applies this year and no `held_flat` reason, on 24 December
+# 2026 (#3284). Nobody has checked that each is right to stand still. test_money_parameters_kept_current.py
 # reads this list. To take a name out, add the current value, uprating, or a
-# `held_flat` line in the metadata (or its scale's, or a node's above it) that says why it doesn't move.
+# `held_flat` line, on it or above it, that says why it doesn't move.
 - gov.contrib.conservatives.pensioner_personal_allowance
 - gov.contrib.scotland.household_energy_payment.amount
 - gov.contrib.ubi_center.wealth_tax[1].threshold
@@ -178,6 +178,7 @@
 - gov.hmrc.income_tax.charges.CB_HITC.phase_out_start
 - gov.hmrc.income_tax.charges.winter_fuel_payment.income_threshold
 - gov.hmrc.income_tax.rates.dividends[3].threshold
+- gov.hmrc.income_tax.rates.uk[1].threshold
 - gov.hmrc.income_tax.rates.uk[2].threshold
 - gov.hmrc.income_tax.rates.uk[3].threshold
 - gov.hmrc.income_tax.reliefs.cap.amount

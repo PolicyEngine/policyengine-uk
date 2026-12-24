@@ -2,16 +2,18 @@
 
 An amount of money in the parameters needs one of three things:
 
-1. a value for the current tax year: the one in force when the year ends is
-   dated in it (from 1 January, as some series are keyed to the calendar year
-   their tax year starts in);
-2. uprating, through its ``uprating`` metadata or a script that projects it;
+1. a value for the current tax year: the one in force on 31 March, before next
+   year's rates start, is dated in it (from 1 January, as some series are keyed
+   to the calendar year their tax year starts in);
+2. uprating that applies this year, through its ``uprating`` metadata or a
+   script that projects it. Uprating starts after the last stated value;
 3. a ``held_flat`` line that says why it stands still, in its own metadata or
    that of its scale or a node above it.
 
 The parameters that had none of them when this test was written are listed by
 name in ``money_parameters_standing_still.yaml``. The list is where the model
-stood, not a finding that each amount is right. It should only get shorter.
+stood, not a finding that each amount is right. When the tax year moves on, add
+a value, uprating or a reason for what it names, not a name to the list.
 
 The test finds a series that has run out. It can't tell that a value is wrong,
 or that a series with a value for this year stops too early after it.
@@ -29,7 +31,7 @@ import policyengine_uk
 from policyengine_uk.system import system
 
 # The tax year that starts in this year. Move it on each April, once the new
-# amounts are in, and update the list.
+# amounts are in, and deal with the amounts the test then names.
 CURRENT_TAX_YEAR = 2026
 # The last day before the test asks for the next tax year: 30 June after it
 # starts, which leaves twelve weeks to add the new amounts.
@@ -111,7 +113,7 @@ def standing_still(stated, processed, tax_year):
         started = [
             entry
             for entry in leaf.values_list
-            if entry.instant_str <= f"{tax_year + 1}-04-05"
+            if entry.instant_str <= f"{tax_year + 1}-03-31"
         ]
         # Not started yet.
         if not started:
@@ -149,7 +151,7 @@ def test_no_other_money_parameter_has_stopped(stopped, exceptions):
     new = sorted(stopped - set(exceptions))
     assert not new, (
         f"These amounts have no value for {CURRENT_TAX_YEAR}-"
-        f"{(CURRENT_TAX_YEAR + 1) % 100}, no uprating and no `held_flat` reason. "
+        f"{(CURRENT_TAX_YEAR + 1) % 100}, no uprating that applies this year and no `held_flat` reason. "
         "Add the current value, or uprating, or a `held_flat` line in the "
         "metadata that says why the amount stands still:\n" + "\n".join(new)
     )
@@ -222,6 +224,8 @@ def test_a_reason_has_to_say_something(reason):
 def test_a_later_value_is_not_this_year_s():
     assert names_of(fee=money({"2020-04-06": 10, "2035-04-06": 11})) == {"gov.fee"}
     assert names_of(fee=money({"2020-04-06": 10, "2027-04-06": 11})) == {"gov.fee"}
+    # Many rates change on 1 April, before the tax year does.
+    assert names_of(fee=money({"2010-04-01": 10, "2027-04-01": 11})) == {"gov.fee"}
 
 
 def test_a_unit_or_reason_on_a_node_covers_what_is_below_it():

@@ -41,7 +41,7 @@ and semantic review.
 ## Keep Amounts Of Money Current
 
 An amount of money under `parameters/gov` needs one of three things: a value for
-the current tax year, uprating, or a `held_flat` line in its metadata that says
+the current tax year, uprating that applies this year, or a `held_flat` line in its metadata that says
 why it stands still. The value in force this year has to be dated this year: one
 from years ago doesn't count because a later change is also stated. The line can
 sit on the parameter, on its scale, or on a node above it, where it covers
