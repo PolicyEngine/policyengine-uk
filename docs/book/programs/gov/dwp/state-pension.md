@@ -292,13 +292,26 @@ product of the rises by less than 0.001%.
 
 ### The triple lock
 
-The rise each April is the highest of:
+The rise each April to 2029 is the highest of:
 
 - **earnings growth**: average weekly earnings, total pay, whole economy, in
   May to July of the previous year on a year earlier (ONS KAC3);
 - **CPI inflation**: the 12-month rate in September of the previous year
   (ONS D7G7);
 - **2.5%**: `triple_lock/minimum_rate.yaml`.
+
+From April 2030 the model uses the adjusted triple lock announced at
+[Budget 2026](https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html)
+(paragraph 5.23 and Box 5A). CPI inflation and 2.5% stay. In place of the
+year's earnings growth comes the rise needed to keep the pension's value
+relative to earnings as reached in April 2029. If prices or 2.5% have lifted
+the pension faster than earnings since then, a later year of faster earnings
+growth first uses up that lead. In the parameters, `include_earnings` is false
+and `earnings_path_guarantee` true from April 2030. This is announced policy:
+Parliament has yet to change section 150A of the Social Security
+Administration Act 1992, which requires a rise of at least earnings growth
+each year. The model includes it, as it does
+[other announced changes](../../../policy/future-date-announcements.md).
 
 `create_triple_lock.py` computes each element from these statutory inputs,
 rounded to the one decimal place the ONS publishes. From them it reproduces
@@ -341,14 +354,19 @@ and pension-age Housing Benefit projections and reform behaviour.
 
 With the October 2026 EFO the baseline rises are 3.9% in April 2027 (the
 published May-July 2026 earnings), 3.4% in April 2028 (September 2027 CPI),
-2.5% in April 2029 to 2031 and 2.6% in April 2032, as in the OBR's triple
-lock row (EFO Table A.3). After the EFO horizon the gap is zero, so the
-inputs follow calendar-year growth. Smooth forecasts pay the higher of earnings, CPI and 2.5% each year,
-so the baseline has none of the extra cost the triple lock builds up when
-September CPI and May-July earnings take turns to spike; the OBR's long-run
-projections add 0.56 percentage points a year over earnings for it (Fiscal
-risks and sustainability, July 2026). To capture it, supply simulated paths
-of the statutory inputs, as below.
+2.5% in April 2029 to 2032, 2.8% in April 2033 and 3.1% in April 2034. The
+full triple lock would give 2.6% in April 2032, as in the OBR's triple lock row
+(EFO Table A.3, which still takes the highest of earnings, CPI and 2.5%), and
+2.9% in April 2033. Every other year is the same under both, so the full new
+State Pension is 25p a week lower in 2032-33, 55p a week lower in 2033-34 and
+about 0.2% lower after that than under the full triple lock. After the EFO
+horizon the gap is zero, so the inputs follow calendar-year growth. In smooth
+forecasts September CPI and May-July earnings do not take turns to spike, so
+they show little of what the full triple lock would cost over time, or of what
+the adjusted one saves. For the full triple lock, the OBR's long-run
+projections add 0.56 percentage points a year over earnings (Fiscal risks and
+sustainability, July 2026). To capture it, supply simulated paths of the
+statutory inputs, as below.
 
 `policyengine_uk/utils/import_obr_forecasts.py` regenerates the gaps with the
 calendar-year series, from the EFO economy and receipts tables
@@ -402,37 +420,39 @@ These changes, and the reform levers below, work through
 written onto the parameters before the rates are built. A rate can also be
 set directly, as `gov.economic_assumptions.yoy_growth.triple_lock` or the
 statutory override `triple_lock/outturn.yaml`; either uprates the pension
-from that April.
+from that April. For April 2030 or later, a rate set through `outturn` also
+counts towards the comparison with earnings, so it can change later rises; a
+rate set on the generated series changes only the year it names.
 
 ### Reform levers
 
 - `triple_lock/minimum_rate.yaml` sets the floor. A double lock, the higher
   of earnings and CPI, is the floor set to 0 (or below 0 to allow cash
-  cuts).
+  cuts), with the full triple lock kept from April 2030 (below).
 - `triple_lock/include_earnings.yaml` and
   `triple_lock/include_inflation.yaml` drop an element but keep the floor.
-  A CPI link is `include_earnings` false with the floor at or below 0.
+  A CPI link is `include_earnings` false with the floor at or below 0, and
+  `earnings_path_guarantee` false from April 2030.
 - `triple_lock/active.yaml` switches the triple lock off. The pension then
   rises by the statutory minimum from the review under the Social Security
   Administration Act 1992, section 150A: earnings growth, and nothing when
   earnings fall. The floor and the include flags no longer apply, and
   neither do the one-year changes to section 150A for April 2021 and April
-  2022.
-- `triple_lock/earnings_path_guarantee.yaml` (off under current law) keeps
+  2022. The earnings path then adds nothing, because the pension already
+  rises by at least earnings growth each year.
+- `triple_lock/earnings_path_guarantee.yaml` (on from April 2030) keeps
   the pension on or above an earnings path started from its level in the
-  year before the guarantee first applies. With `include_earnings` false,
-  it models a plan that drops the earnings element of the triple lock but
-  keeps the pension in line with earnings over time. The plan announced on
-  29 September 2026 gave no formula; one reading, from April 2030, is:
+  year before the guarantee first applies. Turning it on earlier starts the
+  path earlier. To keep the full triple lock from April 2030:
 
 ```python
 Scenario(
     parameter_changes={
         "gov.dwp.state_pension.triple_lock.include_earnings": {
-            "year:2030-01-01:100": False,
+            "year:2030-01-01:100": True,
         },
         "gov.dwp.state_pension.triple_lock.earnings_path_guarantee": {
-            "year:2030-01-01:100": True,
+            "year:2030-01-01:100": False,
         },
     },
     applied_before_data_load=True,

@@ -918,7 +918,7 @@
 "policyengine_uk/tests/test_scenario_sum_timing.py::test_a_sum_with_a_before_load_part_keeps_out_of_the_url_dataset_cache[False-gs://mock-bucket/MOCK_frs_2025_26.h5]" = 23
 "policyengine_uk/tests/test_scenario_sum_timing.py::test_no_economic_assumptions_plus_reform_freezes_the_parameters[reform first]" = 23
 "policyengine_uk/tests/test_targeted_childcare_guarantee_credit_properties.py::test_pension_credit_freeze_keeps_the_baseline_route" = 23
-"policyengine_uk/tests/test_triple_lock_statutory_inputs.py::test_plan_is_a_parameter_reform" = 23
+"policyengine_uk/tests/test_triple_lock_statutory_inputs.py::test_adjusted_triple_lock_lets_earnings_catch_up" = 23
 "policyengine_uk/tests/test_uc_deductions.py::TestReformLevers::test_jrf_2026_example_keeps_a_full_rate_deduction" = 23
 "policyengine_uk/tests/test_construction_reform_wrappers.py::test_equal_constructor_wrapper_after_edit_matches_apply[False-direct-False]" = 22
 "policyengine_uk/tests/test_construction_reform_wrappers.py::test_equal_constructor_wrapper_after_edit_matches_apply[False-legacy-True]" = 22

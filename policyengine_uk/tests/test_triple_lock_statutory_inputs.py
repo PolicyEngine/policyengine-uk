@@ -6,8 +6,8 @@ those inputs follow the OBR where it publishes them, fall back to
 calendar-year growth after, respond to macro scenarios applied before the
 data load, and can be set directly. They also check that Pension Credit uses
 the same May-July earnings input without inheriting the CPI and 2.5% elements
-of the State Pension triple lock, and that the earnings-path guarantee models
-one reading of the plan announced in September 2026 as a parameter reform.
+of the State Pension triple lock, and that the baseline follows Budget 2026's
+adjusted triple lock from April 2030, which a parameter reform can undo.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
@@ -26,6 +26,11 @@ INPUTS = "gov.economic_assumptions.statutory_uprating_inputs"
 OBR = "gov.economic_assumptions.yoy_growth.obr"
 TRIPLE_LOCK = "gov.dwp.state_pension.triple_lock"
 WEEKS_IN_YEAR = 52
+# Undoes Budget 2026's adjustment: the full triple lock carries on after 2029.
+FULL_TRIPLE_LOCK = {
+    f"{TRIPLE_LOCK}.include_earnings": {"year:2030-01-01:100": True},
+    f"{TRIPLE_LOCK}.earnings_path_guarantee": {"year:2030-01-01:100": False},
+}
 
 PENSIONER = {
     "people": {"person": {"age": {2026: 70}}},
@@ -201,10 +206,59 @@ def test_rule_reproduces_the_obr_triple_lock_forecast_from_its_own_inputs():
     """OBR October 2026 EFO, Table A.3, 'Triple-lock' guarantee: 3.9% in April
     2027 (May-July 2026 earnings, published before the forecast closed),
     3.4% in April 2028 (September 2027 CPI), 2.5% in April 2029-2031 and 2.6%
-    in April 2032 (May-July 2031 earnings). The rule gives the same rates."""
-    assert [uprating(system.parameters, year) for year in range(2027, 2033)] == (
+    in April 2032 (May-July 2031 earnings). The table's note 6 defines the row
+    as the highest of earnings, CPI and 2.5%, the full triple lock, which gives
+    the same rates."""
+    parameters = parameters_under(FULL_TRIPLE_LOCK)
+    assert [uprating(parameters, year) for year in range(2027, 2033)] == (
         pytest.approx([0.039, 0.034, 0.025, 0.025, 0.025, 0.026])
     )
+
+
+def test_adjusted_triple_lock_on_the_october_2026_forecast():
+    """Budget 2026, paragraph 5.23 and Box 5A: from April 2030 the rise is the
+    highest of 2.5%, inflation and the amount needed to keep the pension's
+    value relative to earnings as reached in April 2029.
+
+    May-July earnings growth for 2029 to 2033 is 2.3%, 2.5%, 2.6%, 2.9% and
+    3.1%, and September CPI is never above 2.2%. From the April 2029 level:
+
+    - April 2030 and 2031: 2.5%. Earnings reach 1.023 x 1.025 = 1.048575 and
+      the pension 1.025 x 1.025 = 1.050625.
+    - April 2032: earnings reach 1.048575 x 1.026 = 1.075838, which needs a
+      rise of 2.40%, so the 2.5% floor pays. The full triple lock pays 2.6%.
+    - April 2033: earnings reach 1.075838 x 1.029 = 1.107037 and the pension is
+      at 1.050625 x 1.025 = 1.076891, which needs 2.80%. The full triple lock
+      pays 2.9%.
+    - April 2034: the lead is used up, so both pay earnings growth, 3.1%.
+
+    The full new State Pension is £279.15 a week in 2031-32 under both. Then
+    £279.15 x 1.025 = £286.1288, £286.15 x 1.028 = £294.1622 and £294.15 x
+    1.031 = £303.2687, against £279.15 x 1.026 = £286.4079, £286.40 x 1.029 =
+    £294.7056 and £294.70 x 1.031 = £303.8357, each to the nearest 5p.
+    """
+    adjusted = system.parameters
+    full = parameters_under(FULL_TRIPLE_LOCK)
+    years = range(2030, 2035)
+
+    assert [uprating(adjusted, year) for year in years] == pytest.approx(
+        [0.025, 0.025, 0.025, 0.028, 0.031]
+    )
+    assert [uprating(full, year) for year in years] == pytest.approx(
+        [0.025, 0.025, 0.026, 0.029, 0.031]
+    )
+    assert [new_state_pension_weekly(adjusted, year) for year in range(2031, 2035)] == (
+        pytest.approx([279.15, 286.15, 294.15, 303.25], abs=1e-9)
+    )
+    assert [new_state_pension_weekly(full, year) for year in range(2031, 2035)] == (
+        pytest.approx([279.15, 286.40, 294.70, 303.85], abs=1e-9)
+    )
+    # Pension Credit's guarantee keeps its own link to each year's earnings.
+    for year in years:
+        for relation_type in ("SINGLE", "COUPLE"):
+            assert minimum_guarantee_weekly(
+                adjusted, relation_type, year
+            ) == minimum_guarantee_weekly(full, relation_type, year)
 
 
 def test_horizon_runs_to_the_end_of_the_economic_assumptions():
@@ -304,27 +358,22 @@ def test_setting_a_statutory_input_directly_overrides_its_forecast():
     )
 
 
-PLAN = {
-    f"{TRIPLE_LOCK}.include_earnings": {"year:2030-01-01:100": False},
-    f"{TRIPLE_LOCK}.earnings_path_guarantee": {"year:2030-01-01:100": True},
-}
-
-
-def test_plan_is_a_parameter_reform():
+def test_adjusted_triple_lock_lets_earnings_catch_up():
     """From April 2030: rises of at least max(CPI, 2.5%), and the pension
-    never below an earnings link from its 2029-30 level.
+    never below an earnings link from its April 2029 level.
 
     Earnings inputs of 1.0% (May-July 2029 and 2030) then 6.0% (2031) and
     3.0% (2032), CPI 2.0% throughout:
 
-    - April 2030 and 2031: the floor, 2.5%, is above earnings (the triple
-      lock would also pay 2.5%).
+    - April 2030 and 2031: the floor, 2.5%, is above earnings (the full
+      triple lock would also pay 2.5%).
     - April 2032: the earnings path has grown 1.01 x 1.01 x 1.06 = 1.0813
       from the 2029-30 level against 1.025 x 1.025 = 1.0506 for the pension,
       so it rises by 1.0813 / 1.0506 - 1 = 2.92%, rounded up to 3.0%, where
-      the triple lock pays 6.0%.
+      the full triple lock pays 6.0%.
     - April 2033: the path grows 3.0% to 1.1137 and the pension, at
-      1.0821, again needs 2.92%, rounded up to 3.0%, as the triple lock pays.
+      1.0821, again needs 2.92%, rounded up to 3.0%, as the full triple lock
+      pays.
 
     The guarantee holds for the uprating percentages. Each year's weekly rate
     is then the year before's raised by that percentage to the nearest 5p, as
@@ -342,43 +391,49 @@ def test_plan_is_a_parameter_reform():
         },
         f"{INPUTS}.cpi_september": {str(year): 0.02 for year in range(2029, 2033)},
     }
-    triple_lock = parameters_under(growth)
-    plan = parameters_under({**growth, **PLAN})
+    adjusted = parameters_under(growth)
+    full = parameters_under({**growth, **FULL_TRIPLE_LOCK})
 
-    assert [uprating(triple_lock, year) for year in range(2030, 2034)] == (
+    assert [uprating(full, year) for year in range(2030, 2034)] == (
         pytest.approx([0.025, 0.025, 0.06, 0.03])
     )
-    assert [uprating(plan, year) for year in range(2030, 2034)] == (
+    assert [uprating(adjusted, year) for year in range(2030, 2034)] == (
         pytest.approx([0.025, 0.025, 0.030, 0.030])
     )
     # Unchanged before the switch.
     for year in range(2027, 2030):
-        assert uprating(plan, year) == uprating(triple_lock, year)
+        assert uprating(adjusted, year) == uprating(full, year)
 
-    previous = new_state_pension_weekly(plan, 2029)
-    assert previous == new_state_pension_weekly(triple_lock, 2029)
+    previous = new_state_pension_weekly(adjusted, 2029)
+    assert previous == new_state_pension_weekly(full, 2029)
     level = earnings_path = 1.0
     for year in range(2030, 2034):
-        rise = uprating(plan, year)
+        rise = uprating(adjusted, year)
         level *= 1 + rise
         earnings_path *= 1 + [0.01, 0.01, 0.06, 0.03][year - 2030]
         assert level >= earnings_path * (1 - 1e-12)
-        rate = new_state_pension_weekly(plan, year)
+        rate = new_state_pension_weekly(adjusted, year)
         assert rate == pytest.approx(nearest_5p(previous * (1 + rise)), abs=1e-9)
-        assert rate <= new_state_pension_weekly(triple_lock, year)
+        assert rate <= new_state_pension_weekly(full, year)
         previous = rate
 
 
-def test_plan_is_off_under_current_law():
+def test_adjusted_triple_lock_starts_in_april_2030():
     triple_lock = system.parameters.gov.dwp.state_pension.triple_lock
     for year in range(2011, 2075):
-        assert not triple_lock.earnings_path_guarantee(f"{year}-04-30")
+        adjusted = year >= 2030
+        april = f"{year}-04-30"
+        assert triple_lock.earnings_path_guarantee(april) == adjusted, year
+        # The earnings element was also suspended for April 2022.
+        assert triple_lock.include_earnings(april) != (adjusted or year == 2022), year
 
 
 def test_without_the_triple_lock_the_pension_follows_earnings():
     """With the triple lock off, the statutory review (SSAA 1992 s150A)
     requires a rise of at least earnings growth, and none when earnings
-    fall: 1.2% and then 0%, where the triple lock pays its 2.5% floor."""
+    fall: 1.2% and then 0%, where the triple lock pays its 2.5% floor. From
+    April 2030 it is still each year's earnings growth: 2.3%, 2.5% and 2.6%
+    on the OBR's forecast for May-July 2029 to 2031."""
     growth = {
         f"{INPUTS}.awe_total_pay_may_july": {"2027": 0.012, "2028": -0.004},
         f"{INPUTS}.cpi_september": {"2027": 0.02, "2028": 0.02},
@@ -392,6 +447,9 @@ def test_without_the_triple_lock_the_pension_follows_earnings():
     )
     assert [uprating(no_triple_lock, year) for year in (2028, 2029)] == (
         pytest.approx([0.012, 0.0])
+    )
+    assert [uprating(no_triple_lock, year) for year in (2030, 2031, 2032)] == (
+        pytest.approx([0.023, 0.025, 0.026])
     )
     assert uprating(no_triple_lock, 2027) == uprating(triple_lock, 2027)
 
