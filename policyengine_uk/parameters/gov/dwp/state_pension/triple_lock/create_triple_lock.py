@@ -1,11 +1,16 @@
 """Build the State Pension uprating series from the statutory inputs.
 
-Each April the basic and new State Pension rise by the highest of:
+Each April to 2029 the basic and new State Pension rise by the highest of:
 
 - earnings growth: average weekly earnings, total pay, whole economy, the
   three months May to July of the previous year on a year earlier;
 - CPI inflation: the 12-month rate in September of the previous year;
 - the minimum rate (2.5%).
+
+From April 2030 the adjusted triple lock announced at Budget 2026 (paragraph
+5.23 and Box 5A) replaces the first of these with the rise needed to keep the
+pension's value relative to earnings as reached in April 2029:
+``include_earnings`` is false and ``earnings_path_guarantee`` true.
 
 The inputs live in ``gov.economic_assumptions.statutory_uprating_inputs``,
 which ``create_statutory_uprating_inputs`` completes with forecasts before
@@ -24,10 +29,9 @@ Years with a published rate that the rule cannot reproduce are overridden in
 rose by RPI during the switch to CPI, needs one; the April 2022 suspension of
 the earnings element is expressed through ``include_earnings``.
 
-``earnings_path_guarantee`` adds an optional floor for modelling reforms: in
-each year it applies, the pension also rises at least enough to stay on an
-earnings path started from its level in the year before the guarantee first
-applied. Current law leaves it off.
+In each year ``earnings_path_guarantee`` applies, the pension also rises at
+least enough to stay on an earnings path started from its level in the year
+before the guarantee first applied.
 
 The output parameter ``gov.economic_assumptions.yoy_growth.triple_lock`` holds
 the rate taking effect in April of each year, keyed to 1 January as the other
