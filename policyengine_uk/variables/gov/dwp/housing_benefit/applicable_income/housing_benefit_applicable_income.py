@@ -3,7 +3,11 @@ from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
 )
-from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.part_2_tax import (
+    calculated_tax,
+    part_2_legacy_income_tax,
+    retained_receipts,
+)
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
@@ -13,6 +17,42 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
     tax_on_disregarded_non_dependant_rent,
 )
 from policyengine_uk.variables.household.demographic.country import Country
+
+
+def taxable_part_2_income(person, period, counted):
+    """Taxable rent, interest and dividends from the counted Part 2 receipts.
+
+    The counted receipts take the allowances first, as in
+    part_2_legacy_income_tax, so receipts the council leaves out cannot use up
+    the property allowance. The finance costs relieved go with the same choice:
+    nobody gets both the allowance and the relief.
+    """
+    if not any((amount > 0).any() for amount in counted.values()):
+        return {}
+    letting = person("taxable_rent_a_room_income", period)
+
+    def taxable(people, period):
+        return {
+            # Rent for letting part of the home is counted separately.
+            "taxable_property_income": people("taxable_property_income", period)
+            - letting,
+            "taxable_savings_interest_income": people(
+                "taxable_savings_interest_income", period
+            ),
+            "taxable_dividend_income": people("taxable_dividend_income", period),
+            "property_finance_costs_relieved": people(
+                "property_finance_costs_relieved", period
+            ),
+        }
+
+    receipts = {
+        name: amount
+        for name, amount in counted.items()
+        if name != "miscellaneous_income"
+    }
+    return calculated_tax(
+        person, period, retained_receipts(person, period, receipts), taxable
+    )
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -171,6 +211,38 @@ def hb_income_before_deductions(benunit, period, parameters):
             - uncounted_rent_tax
         )
 
+    def counted_income_changes():
+        # What this test counts of the other income of a person whose payroll
+        # report covers the tax on their pay.
+        # The helper applies a non-dependant's share of the head's rent, here
+        # to the taxable rent and not to the tax on it.
+        disregarded_rent = where(
+            pension_age,
+            0,
+            tax_on_disregarded_non_dependant_rent(
+                benunit,
+                period,
+                members,
+                tax=person("taxable_rent_a_room_income", period),
+                housing_benefit=True,
+            ),
+        )
+        part_2 = taxable_part_2_income(person, period, counted)
+        return {
+            **part_2,
+            "taxable_pension_income": -pension_disregard,
+            # Not in PERSONAL_BENEFITS above. At either age the council counts
+            # every other benefit in taxable_social_security_income (widowed
+            # parent's allowance less a fixed amount).
+            "taxable_social_security_income": -person(
+                "scottish_carer_supplement", period
+            ),
+            "taxable_miscellaneous_income": counted.get("miscellaneous_income", 0),
+            "taxable_property_income": part_2.get("taxable_property_income", 0)
+            - benunit.project(disregarded_rent)
+            * person("is_resolved_household_head", period),
+        }
+
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
     income_tax = legacy_applicable_income_tax(
@@ -180,6 +252,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         p.pension_contribution_deduction_rate,
         statutory_pay_is_earnings=True,
         estimated_tax=estimated_tax,
+        counted_income_changes=counted_income_changes,
     )
     tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
     increased_income_reduced_by_tax_and_pensions = (
@@ -225,11 +298,14 @@ class housing_benefit_applicable_income(Variable):
         "earnings. Rent from other "
         "premises that councils disregard as capital also stays income, but the model "
         "cannot identify those premises. Under the general rules in Great "
-        "Britain, the model can use reported payroll tax when employment "
-        "is the person's only taxable source and they have no self-employment "
-        "income or charges included in the tax estimate. The deduction is "
-        "limited to their earnings after Class 1 National Insurance and "
-        "the pension deduction."
+        "Britain, the model can use reported payroll tax for the pay of a "
+        "person with no self-employment income. The report is limited to "
+        "their earnings after Class 1 National Insurance and the pension "
+        "deduction. Their other counted income then bears the rest of the "
+        "tax due on both, but no less than its tax without the pay and no "
+        "more than the tax it adds on top of the pay. The regulations do not "
+        "prescribe this split. The model leaves out tax on uncounted income, "
+        "and charges such as the High Income Child Benefit Charge."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
