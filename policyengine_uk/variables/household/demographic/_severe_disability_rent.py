@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import max_, where
+from policyengine_uk.utils.partly_entered_inputs import (
+    entered_or_worked_out,
+    rows_entered,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     outside_joint_occupiers,
     rent_shared_with_another_family,
@@ -8,9 +12,42 @@ from policyengine_uk.variables.household.demographic.has_non_dependant_for_sever
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     close_relative_of_householder,
+    commercial_agreement,
+    householder_is_childs_parent,
 )
 
 FIRST_PREMIUM_RATE_YEAR = 2015
+
+
+def rent_payers(person, period):
+    """Who owes the household head rent, as entered or worked out.
+
+    First settle each person. An entry for either member of a couple speaks
+    for both, and the model works out everyone else from the payments. Then a
+    claimant or partner shares the other's liability (HB reg 8(1)(b)), however
+    it was entered. Nobody in the head's own family gains a liability that way.
+    """
+    name = "pays_rent_to_householder"
+    couple = person("is_claimant_or_partner", period)
+    entered = rows_entered(person, name, period)
+    entered = entered | (couple & person.benunit.any(entered & couple))
+    owes = entered_or_worked_out(person, name, period, entered)
+    in_head_family = person.benunit("benunit_contains_household_head", period)
+    return owes | (couple & ~in_head_family & person.benunit.any(owes & couple))
+
+
+def commercial_rent_payers(person, period, *, housing_benefit):
+    """The payers whom the rent rules leave out, apart from close relatives
+    and people whose agreement isn't commercial. Housing Benefit also counts
+    someone responsible for the head's child (HB reg 9(1)(d))."""
+    payer = (
+        rent_payers(person, period)
+        & commercial_agreement(person, period)
+        & ~close_relative_of_householder(person, period)
+    )
+    if housing_benefit:
+        payer = payer & ~householder_is_childs_parent(person, period)
+    return payer
 
 
 def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household):
