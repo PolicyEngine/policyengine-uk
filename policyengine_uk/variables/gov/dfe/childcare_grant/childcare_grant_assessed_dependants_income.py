@@ -13,7 +13,7 @@ class childcare_grant_assessed_dependants_income(Variable):
         "covers. Use this input only for applicants covered by the continuing "
         "England 2011 Student Finance rules and eligible for the full year. "
         "Use this input from 2025 onwards. The household contribution is "
-        "separate: see dependants_grants_household_income. Use it for a "
+        "separate, and not modelled. Use it for a "
         "single claimant when all age-eligible dependent children need care "
         "for 52 weeks. Set "
         "would_claim_childcare_grant to false for the other parent. "
