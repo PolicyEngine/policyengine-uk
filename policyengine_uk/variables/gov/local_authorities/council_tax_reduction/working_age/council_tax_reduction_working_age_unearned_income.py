@@ -31,7 +31,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "otherwise counts only the part taxable under Part 5 of the Income "
         "Tax (Trading and Other Income) Act 2005, which is after the "
         "allowance. On those same Scottish claims payments from discretionary "
-        "trusts count at the amount paid (discretionary_trust_payments; reg "
+        "trusts count at the amount paid (discretionary_trust_payments_received; reg "
         "57(1)(k)). The other claims disregard them as voluntary payments. "
         "Spousal maintenance counts, less "
         "a single £15 weekly disregard where the applicant's family includes "
@@ -168,7 +168,9 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # that trustees pay at their discretion.
         income = income + where(
             counts_taxable_part_only,
-            add_for_members(benunit, period, ["discretionary_trust_payments"], members),
+            add_for_members(
+                benunit, period, ["discretionary_trust_payments_received"], members
+            ),
             0,
         )
         tax_credits = working_age_counted_tax_credits(benunit, period)
