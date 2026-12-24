@@ -16,9 +16,6 @@ class lbtt_on_residential_property_rent(Variable):
 
     def formula(household, period, parameters):
         lbtt = parameters(period).gov.revenue_scotland.lbtt
-        cumulative_rent = household("cumulative_residential_rent", period)
-        rent = household("rent", period)
-        lbtt_cumulative_rent = lbtt.rent.calc(cumulative_rent)
-        lbtt_total_rent = lbtt.rent.calc(cumulative_rent + rent)
-        charge = lbtt_total_rent - lbtt_cumulative_rent
+        rent_value = household("new_residential_lease_rent_net_present_value", period)
+        charge = lbtt.rent.calc(rent_value)
         return where(lbtt.residential_lease_exempt, 0, charge)

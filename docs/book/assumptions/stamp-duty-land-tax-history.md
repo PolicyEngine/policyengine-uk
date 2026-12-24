@@ -44,9 +44,31 @@ The model's first-time-buyer relief covers Schedule 6ZA from 22 November
 24 March 2012 remains unmodelled. The ordinary historical rates do not cover
 that relief, disadvantaged-area relief, linked transactions, contractual
 transitional elections, or distinct corporate, non-resident and short-lease
-rules. The Wales liability switch, lease-rent schedules and component
-arithmetic are unchanged.
+rules. The Wales liability switch is unchanged.
 The program registry's verified-year range is unchanged.
+
+## Lease rent
+
+A lease pays tax on its rent once, in the year it is granted. The bands apply
+to the net present value of the rent payable over the term, with each year's
+rent discounted at 3.5% a year (`gov.lease_rent_discount_rate`). This holds for
+SDLT, LBTT and Land Transaction Tax (LTT). Scotland exempts residential leases
+from LBTT, and Wales charges no LTT on their rent.
+
+To charge a lease, enter its term in years for the year of the grant, in
+`new_residential_lease_term` or `new_non_residential_lease_term`, with the
+annual rent in `rent` or `non_residential_rent`. The model takes that rent as
+the rent for every year of the term. If later years have a different rent,
+enter the value itself in `new_residential_lease_rent_net_present_value` or
+`new_non_residential_lease_rent_net_present_value`. The bands are those the
+model reads for that year, as for a purchase. A household with neither a term
+nor a value entered pays nothing on its rent, and that includes every survey
+household.
+
+The model doesn't work out LBTT's three-yearly returns, the extra tax when a
+tenancy runs on past its term, or the rules for linked leases. In Scotland and
+Wales a premium paid with a business lease can lose its nil band because of the
+rent; the model doesn't apply that rule either.
 
 Sources: [HMRC's historical SDLT tables](https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax),
 [Finance Act 2003 s. 55 as at 3 December 2014](https://www.legislation.gov.uk/ukpga/2003/14/section/55/2014-12-03),
@@ -58,4 +80,7 @@ Sources: [HMRC's historical SDLT tables](https://www.gov.uk/government/publicati
 [Scotland Act 2012 s. 29](https://www.legislation.gov.uk/ukpga/2012/11/section/29),
 [SI 2015/637 art. 2](https://www.legislation.gov.uk/uksi/2015/637/article/2/made),
 [SSI 2015/108 art. 2](https://www.legislation.gov.uk/ssi/2015/108/article/2/made),
-and [SSI 2014/377 arts. 3–4](https://www.legislation.gov.uk/ssi/2014/377/made).
+[SSI 2014/377 arts. 3–4](https://www.legislation.gov.uk/ssi/2014/377/made),
+[Finance Act 2003 Schedule 5](https://www.legislation.gov.uk/ukpga/2003/14/schedule/5),
+[Land and Buildings Transaction Tax (Scotland) Act 2013 schedule 19](https://www.legislation.gov.uk/asp/2013/11/schedule/19)
+and [Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Schedule 6](https://www.legislation.gov.uk/anaw/2017/1/schedule/6).

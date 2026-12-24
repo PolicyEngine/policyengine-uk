@@ -134,3 +134,28 @@ def test_chargeable_amount_uses_each_years_unused_allowance_after_reset_and_upra
     chargeable = "pension_annual_allowance_chargeable_amount"
     assert simulation.calculate(chargeable, 2025).tolist() == [8_000.0]
     assert simulation.calculate(chargeable, 2026).tolist() == [3_000.0]
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        # Finance Act 2003 Sch 5 paras 2, 3 and 8: £40,000 a year for 10 years
+        # is worth £332,664.21, and 1% x (332,664.21 - 150,000) = £1,826.64.
+        {"new_non_residential_lease_term": 10.0, "non_residential_rent": 40_000.0},
+        {"new_non_residential_lease_rent_net_present_value": 332_664.21},
+    ],
+    ids=["term", "value"],
+)
+def test_a_projected_dataset_taxes_a_new_lease_once(facts):
+    source = _observation(2026, "household_id")
+    for name, value in facts.items():
+        source.household[name] = value
+    simulation = Simulation(
+        dataset=extend_single_year_dataset(source, parameters, end_year=2028)
+    )
+
+    tax = "stamp_duty_land_tax"
+    assert simulation.calculate(tax, 2026).item() == pytest.approx(1_826.64, abs=0.01)
+    # The last projected year is 2028, so Core serves 2029 from it.
+    for year in (2027, 2028, 2029):
+        assert simulation.calculate(tax, year).item() == 0

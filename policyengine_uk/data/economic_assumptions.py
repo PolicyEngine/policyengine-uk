@@ -225,11 +225,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912).
+# belongs to the year its first assessment period starts (#1912). A lease pays
+# tax on its rent once, in the year it is granted, so its term and the value of
+# its rent belong to that year (#2332).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "new_non_residential_lease_rent_net_present_value",
+        "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value",
+        "new_residential_lease_term",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

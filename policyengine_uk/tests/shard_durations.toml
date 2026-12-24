@@ -49,7 +49,6 @@
 "policyengine_uk/tests/test_lha_bedroom_young_people_properties.py::test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim" = 299
 "policyengine_uk/tests/test_ni_class_1_age_properties.py::test_primary_class_1_stops_at_state_pension_age" = 298
 "policyengine_uk/tests/test_household_subset.py::test_the_election_does_not_depend_on_other_households" = 296
-"policyengine_uk/tests/test_lbtt_ltt_lease_rent_properties.py::test_rent_charged_over_two_years_telescopes" = 296
 "policyengine_uk/tests/test_date_of_birth.py::test_a_date_of_birth_input_matches_the_same_birthday_by_age" = 289
 "policyengine_uk/tests/test_ni_class_1_age_properties.py::test_secondary_class_1_continues_past_state_pension_age" = 284
 "policyengine_uk/tests/test_employer_ni_fixed_cost_properties.py::test_fixed_employer_cost_is_conserved_or_pay_is_floored" = 279
