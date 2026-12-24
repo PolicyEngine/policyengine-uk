@@ -134,13 +134,13 @@ from policyengine_uk.utils.state_pension import (
     record_split_omissions,
 )
 from policyengine_uk.utils.unrelated_inputs import (
+    after_move,
+    before_move,
     carries_filled_rows,
     fill_rows,
     forget_omission,
     has_omissions,
-    omissions_to_move,
     record_unrelated_omissions,
-    restore_moved_omissions,
     unrelated_rows,
     value_without_input,
 )
@@ -2495,9 +2495,9 @@ class Simulation(CoreSimulation):
             variable_donor: Variable to move values from.
             variable_target: Variable to move values to.
         """
-        # The rows a situation gave no donor value for stay unsupplied in the
-        # recipient, although the write covers the whole array.
-        omissions = omissions_to_move(self, variable_donor)
+        # The write covers the whole array, but a household that a situation
+        # gave no donor value keeps what it was given for the recipient.
+        kept = before_move(self, variable_donor, variable_target)
         if (
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
@@ -2506,7 +2506,7 @@ class Simulation(CoreSimulation):
         else:
             for simulation in list(self.branches.values()) + [self]:
                 simulation._move_cgt_values(variable_donor, variable_target)
-        restore_moved_omissions(self, variable_target, omissions)
+        after_move(self, variable_target, kept)
 
     def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
         """Move ordinary default slots using snapshots and actual input stores."""
@@ -2712,6 +2712,10 @@ class Simulation(CoreSimulation):
         filling = self.__dict__.setdefault("_filling_unrelated_rows", set())
         if (variable_name, period) in filling:
             return None
+        # Core skips the fast cache for a mapped or traced read.
+        kept = (getattr(self, "_fast_cache", None) or {}).get((variable_name, period))
+        if kept is not None:
+            return kept
         state = self._calculation_start()
         filling.add((variable_name, period))
         try:

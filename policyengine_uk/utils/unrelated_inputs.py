@@ -120,24 +120,51 @@ def forget_omission(holder, branch_name, period) -> None:
         )
 
 
-def omissions_to_move(simulation, donor) -> dict:
-    """The donor's record on the default branch, before its values move."""
-    population = simulation.get_variable_population(donor)
-    holder = population._holders.get(donor)
-    return dict(getattr(holder, ATTRIBUTE, None) or {})
-
-
-def restore_moved_omissions(simulation, target, omissions) -> None:
-    """Record the moved values' omissions on the variable they moved to."""
+def before_move(simulation, donor, target):
+    """What a move of ``donor``'s values to ``target`` would lose: the rows
+    the donor was not given for, and what the target already holds there."""
+    holder = simulation.get_variable_population(donor)._holders.get(donor)
+    omissions = dict(getattr(holder, ATTRIBUTE, None) or {})
     if not omissions or simulation.branch_name != "default":
+        return {}
+    recipient = simulation.get_holder(target)
+    inputs = set(recipient.get_input_periods("default"))
+    entered = getattr(recipient, ATTRIBUTE, None) or {}
+    kept = {}
+    for (branch, period), missing in omissions.items():
+        earlier = None
+        if period in inputs:
+            earlier = np.array(recipient.get_array(period, "default"))
+        kept[period] = missing, earlier, entered.get((branch, period))
+    return kept
+
+
+def after_move(simulation, target, kept) -> None:
+    """Restore what ``before_move`` kept. The write covered the whole array,
+    so without this a household given the target itself would lose it."""
+    if not kept:
         return
     holder = simulation.get_holder(target)
     held = set(holder.get_input_periods("default"))
-    moved = {slot: rows for slot, rows in omissions.items() if slot[1] in held}
-    if moved and holder.population.count == len(next(iter(moved.values()))):
-        setattr(
-            holder, ATTRIBUTE, {**(getattr(holder, ATTRIBUTE, None) or {}), **moved}
-        )
+    omissions = {}
+    for period, (missing, earlier, earlier_missing) in kept.items():
+        if period not in held or holder.population.count != len(missing):
+            continue
+        if earlier is not None:
+            moved = np.asarray(holder.get_array(period, "default"))
+            merged = np.where(missing, earlier, moved)
+            if not np.array_equal(merged, moved):
+                simulation.set_input(target, period, merged)
+            missing = (
+                missing & earlier_missing
+                if earlier_missing is not None
+                else np.zeros_like(missing)
+            )
+        if missing.any():
+            omissions["default", period] = missing
+    if omissions:
+        current = getattr(holder, ATTRIBUTE, None) or {}
+        setattr(holder, ATTRIBUTE, {**current, **omissions})
 
 
 def unrelated_rows(holder, period, branch_name):
