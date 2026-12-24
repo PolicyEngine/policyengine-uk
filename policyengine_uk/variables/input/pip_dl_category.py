@@ -5,7 +5,7 @@ from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 
 class pip_dl_category(Variable):
     label = "PIP (daily living) category"
-    documentation = "If you receive the daily living component of the Personal Independence Payment, you will be in one of the following categories: Standard or Enhanced. If not, select None. Survey reported amounts should be converted to this category in the data pipeline. When not provided as input for the year, the category is derived from the person's latest `pip_dl_points` for this or an earlier year against the points thresholds in `gov.dwp.pip.daily_living.points_thresholds`. A category supplied for an earlier year carries forward instead, unless the person has points for a later year than that category."
+    documentation = "If you receive the daily living component of the Personal Independence Payment, you will be in one of the following categories: Standard or Enhanced. If not, select None. Survey reported amounts should be converted to this category in the data pipeline. When not provided as input for the year, the category is derived from the person's latest `pip_dl_points` for this or an earlier year, or the points of their latest activity descriptors (`pip_dl_activity_points`) if those are for a later year or no total is given, against the points thresholds in `gov.dwp.pip.daily_living.points_thresholds`. A category supplied for an earlier year carries forward instead, unless the person has points for a later year than that category."
     entity = Person
     definition_period = YEAR
     value_type = Enum

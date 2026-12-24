@@ -1,0 +1,245 @@
+# Points worked out from the activity descriptors in SI 2013/377 Schedule 1,
+# Parts 2 and 3. Weekly rates × 52:
+# 2025-26 daily living 73.90 and 110.40, mobility 29.20 and 77.05;
+# 2026-27 daily living 76.70 and 114.60, mobility 80.00 (enhanced).
+
+- name: PIP descriptors - points for three daily living activities add up to the standard rate
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_preparing_food: E # 4: assistance to prepare or cook a simple meal
+    pip_dl_washing_and_bathing: E # 3: assistance to get in or out of a bath
+    pip_dl_managing_therapy: B # 1: an aid to manage medication
+  output:
+    pip_dl_activity_points: 8
+    pip_m_activity_points: -1
+    pip_dl_category: STANDARD
+    pip_m_category: NONE
+    pip_dl: 3842.80 # 73.90 × 52
+    pip_m: 0
+
+- name: PIP descriptors - seven points give no daily living award
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_preparing_food: E # 4
+    pip_dl_washing_and_bathing: E # 3
+    pip_dl_managing_therapy: A # 0
+  output:
+    pip_dl_activity_points: 7
+    pip_dl_category: NONE
+    pip_dl: 0
+
+- name: PIP descriptors - one descriptor can score enough for the enhanced rate
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_communicating_verbally: E # 12
+  output:
+    pip_dl_activity_points: 12
+    pip_dl_category: ENHANCED
+    pip_dl: 5740.80 # 110.40 × 52
+
+- name: PIP descriptors - ten mobility points give the standard rate
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_m_planning_and_following_journeys: D # 10
+  output:
+    pip_dl_activity_points: -1
+    pip_m_activity_points: 10
+    pip_m_category: STANDARD
+    pip_m: 1518.40 # 29.20 × 52
+
+- name: PIP descriptors - both mobility activities count
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_m_planning_and_following_journeys: D # 10
+    pip_m_moving_around: B # 4
+  output:
+    pip_m_activity_points: 14
+    pip_m_category: ENHANCED
+    pip_m: 4006.60 # 77.05 × 52
+
+- name: PIP descriptors - every activity counts once
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_preparing_food: F # 8
+    pip_dl_taking_nutrition: F # 10
+    pip_dl_managing_therapy: F # 8
+    pip_dl_washing_and_bathing: G # 8
+    pip_dl_managing_toilet_needs: F # 8
+    pip_dl_dressing_and_undressing: F # 8
+    pip_dl_communicating_verbally: E # 12
+    pip_dl_reading_and_understanding: E # 8
+    pip_dl_engaging_with_people: D # 8
+    pip_dl_making_budgeting_decisions: D # 6
+    pip_m_planning_and_following_journeys: F # 12
+    pip_m_moving_around: F # 12
+  output:
+    pip_dl_activity_points: 84
+    pip_m_activity_points: 24
+
+- name: PIP descriptors - none given means not assessed
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+  output:
+    pip_dl_activity_points: -1
+    pip_m_activity_points: -1
+    pip_dl_category: NONE
+    pip_m_category: NONE
+    pip: 0
+
+- name: PIP descriptors - total points for the same year take precedence
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_points: 0
+    pip_dl_communicating_verbally: E # 12
+    pip_m_points: 8
+    pip_m_moving_around: A # 0
+  output:
+    pip_dl_activity_points: 12
+    pip_dl_category: NONE
+    pip_m_activity_points: 0
+    pip_m_category: STANDARD
+
+- name: PIP descriptors - a category for the year takes precedence
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_category: STANDARD
+    pip_dl_communicating_verbally: E # 12
+    pip_m_category: ENHANCED
+    pip_m_moving_around: A # 0
+  output:
+    pip_dl_category: STANDARD
+    pip_m_category: ENHANCED
+
+- name: PIP descriptors - an assessment that scores nothing replaces an earlier category
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_category:
+      2025: ENHANCED
+    pip_dl_preparing_food:
+      2026: A # 0
+  output:
+    pip_dl_activity_points: 0
+    pip_dl_category: NONE
+
+- name: PIP descriptors - a category for a later year than the descriptors carries forward
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_communicating_verbally:
+      2024: E # 12
+    pip_dl_category:
+      2025: STANDARD
+  output:
+    pip_dl_activity_points: 12
+    pip_dl_category: STANDARD
+
+- name: PIP descriptors - descriptors for a later year than the total points replace them
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_points:
+      2025: 12
+    pip_dl_washing_and_bathing:
+      2026: G # 8
+    pip_m_moving_around:
+      2025: E # 12
+    pip_m_points:
+      2026: 8
+  output:
+    pip_dl_category: STANDARD
+    pip_m_category: STANDARD
+
+- name: PIP descriptors - an activity left alone keeps its earlier descriptor
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_preparing_food:
+      2025: E # 4
+    pip_dl_washing_and_bathing:
+      2025: E # 3
+      2026: G # 8
+  output:
+    pip_dl_activity_points: 12 # 4 + 8
+    pip_dl_category: ENHANCED
+    pip_dl: 5959.20 # 114.60 × 52
+
+- name: PIP descriptors - a later year's descriptors don't count in an earlier year
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_communicating_verbally:
+      2026: E # 12
+  output:
+    pip_dl_activity_points: -1
+    pip_dl_category: NONE
+
+- name: PIP descriptors - a reform to one descriptor's points changes the award
+  period: 2025
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_preparing_food: E # 4, or 2 under the reform
+    pip_dl_washing_and_bathing: F # 4
+    gov.dwp.pip.daily_living.descriptor_points.preparing_food.E: 2
+  output:
+    pip_dl_activity_points: 6
+    pip_dl_category: NONE
+
+- name: PIP descriptors - Adult Disability Payment scores the same descriptors on its own schedule
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: SCOTLAND
+    pip_dl_preparing_food: E # 4
+    pip_dl_washing_and_bathing: G # 8
+    pip_m_moving_around: E # 12
+    # A change to PIP's points leaves Adult Disability Payment alone.
+    gov.dwp.pip.daily_living.descriptor_points.washing_and_bathing.G: 0
+  output:
+    pip_dl_activity_points: 12
+    adp_daily_living: 5959.20 # 114.60 × 52
+    adp_mobility: 4160 # 80.00 × 52
+    pip: 0
+
+- name: PIP descriptors - a change to Adult Disability Payment points changes that award
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: SCOTLAND
+    pip_dl_preparing_food: E # 4
+    pip_dl_washing_and_bathing: G # 8, or 4 under the reform
+    gov.social_security_scotland.adult_disability_payment.daily_living.descriptor_points.washing_and_bathing.G: 4
+  output:
+    pip_dl_activity_points: 8
+    adp_daily_living: 3988.40 # 76.70 × 52

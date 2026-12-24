@@ -1,0 +1,88 @@
+description: The points that each mobility descriptor scores in the Adult Disability Payment assessment.
+metadata:
+  label: Adult Disability Payment mobility descriptor points
+  unit: point
+  propagate_metadata_to_children: true
+  reference:
+    - title: Disability Assistance for Working Age People (Scotland) Regulations 2022, schedule 1 Part 3
+      href: https://www.legislation.gov.uk/ssi/2022/54/schedule/1
+    - title: Disability Assistance for Working Age People (Scotland) Regulations 2022, reg. 9(2)
+      href: https://www.legislation.gov.uk/ssi/2022/54/regulation/9
+planning_and_following_journeys:
+  metadata:
+    label: Adult Disability Payment points for planning and following journeys
+  A:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor a: plans and follows the route of a journey unaided."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor b: needs prompting to undertake any journey, to avoid overwhelming psychological distress."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor b
+    values:
+      2022-03-21: 4
+  C:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor c: cannot plan the route of a journey."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor c
+    values:
+      2022-03-21: 8
+  D:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor d: cannot follow the route of an unfamiliar journey without another person, an assistance dog or an orientation aid."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor d
+    values:
+      2022-03-21: 10
+  E:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor e: cannot undertake any journey because it would cause overwhelming psychological distress."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor e
+    values:
+      2022-03-21: 10
+  F:
+    description: "Adult Disability Payment points for planning and following journeys, descriptor f: cannot follow the route of a familiar journey without another person, an assistance dog or an orientation aid."
+    metadata:
+      label: Adult Disability Payment points for planning and following journeys, descriptor f
+    values:
+      2022-03-21: 12
+moving_around:
+  metadata:
+    label: Adult Disability Payment points for moving around
+  A:
+    description: "Adult Disability Payment points for moving around, descriptor a: can stand and then move more than 200 metres, aided or unaided."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for moving around, descriptor b: can stand and then move over 50 and up to 200 metres, aided or unaided."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor b
+    values:
+      2022-03-21: 4
+  C:
+    description: "Adult Disability Payment points for moving around, descriptor c: can stand and then move unaided over 20 and up to 50 metres."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor c
+    values:
+      2022-03-21: 8
+  D:
+    description: "Adult Disability Payment points for moving around, descriptor d: can stand and then move over 20 and up to 50 metres using an aid or appliance."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor d
+    values:
+      2022-03-21: 10
+  E:
+    description: "Adult Disability Payment points for moving around, descriptor e: can stand and then move over 1 and up to 20 metres, aided or unaided."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor e
+    values:
+      2022-03-21: 12
+  F:
+    description: "Adult Disability Payment points for moving around, descriptor f: cannot stand, or cannot move more than 1 metre, aided or unaided."
+    metadata:
+      label: Adult Disability Payment points for moving around, descriptor f
+    values:
+      2022-03-21: 12

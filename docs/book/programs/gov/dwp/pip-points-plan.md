@@ -1,19 +1,78 @@
-# PIP point system (partly modelled)
+# PIP point system
 
-```{warning}
-**Partly modelled.** PolicyEngine UK sets the PIP daily-living and
-mobility **band** in `pip_dl_category` and `pip_m_category` (each
-`STANDARD | ENHANCED | NONE`) and multiplies by the published weekly rate.
-A band can be given as an input or derived from total points
-(`pip_dl_points`, `pip_m_points`) against the 8- and 12-point thresholds.
-The activity-level logic (ten daily-living activities and two mobility
-activities, with descriptors worth 0 to 12 points under the legislation)
-is **not** modelled.
-This page captures the proposed scope, tracked under
-[#1069](https://github.com/PolicyEngine/policyengine-uk/issues/1069).
-```
+PolicyEngine UK sets the PIP daily living and mobility **award** in
+`pip_dl_category` and `pip_m_category` (each `STANDARD | ENHANCED | NONE`)
+and multiplies by the published weekly rate. An award can come from:
 
-```{admonition} Status, November 2026
+1. a category given as an input;
+2. total points given as an input (`pip_dl_points`, `pip_m_points`); or
+3. the descriptor that applies to the person for each of the twelve
+   activities in Schedule 1 to [SI 2013/377][si-377].
+
+Points are compared with the 8- and 12-point thresholds. The survey data has
+no descriptors, so the descriptor inputs are for the household calculator.
+[#1069](https://github.com/PolicyEngine/policyengine-uk/issues/1069) tracks
+the work.
+
+## Entering descriptors
+
+Each activity has one input, which takes the letter of a Schedule 1
+descriptor (`A`, `B` and so on) or `NOT_GIVEN`, the default:
+
+| Activity | Input | Points for descriptors a, b, c ... |
+|---|---|---|
+| Preparing food | `pip_dl_preparing_food` | 0, 2, 2, 2, 4, 8 |
+| Taking nutrition | `pip_dl_taking_nutrition` | 0, 2, 2, 4, 6, 10 |
+| Managing therapy or monitoring a health condition | `pip_dl_managing_therapy` | 0, 1, 2, 4, 6, 8 |
+| Washing and bathing | `pip_dl_washing_and_bathing` | 0, 2, 2, 2, 3, 4, 8 |
+| Managing toilet needs or incontinence | `pip_dl_managing_toilet_needs` | 0, 2, 2, 4, 6, 8 |
+| Dressing and undressing | `pip_dl_dressing_and_undressing` | 0, 2, 2, 2, 4, 8 |
+| Communicating verbally | `pip_dl_communicating_verbally` | 0, 2, 4, 8, 12 |
+| Reading and understanding signs, symbols and words | `pip_dl_reading_and_understanding` | 0, 2, 2, 4, 8 |
+| Engaging with other people face to face | `pip_dl_engaging_with_people` | 0, 2, 4, 8 |
+| Making budgeting decisions | `pip_dl_making_budgeting_decisions` | 0, 2, 4, 6 |
+| Planning and following journeys | `pip_m_planning_and_following_journeys` | 0, 4, 8, 10, 10, 12 |
+| Moving around | `pip_m_moving_around` | 0, 4, 8, 10, 12, 12 |
+
+[Regulation 7](https://www.legislation.gov.uk/uksi/2013/377/regulation/7)
+says which descriptor applies, and the user enters that one:
+
+- the descriptor met on over half the days of the required period or, if
+  there are several, the one that scores the most points;
+- if none is, but descriptors that score points together cover over half the
+  days, the one met on the most days (on a tie, the one that scores the most).
+
+The model doesn't work out the days. Nor does it re-rank descriptors under a
+reform: if a change in points would make another descriptor the highest, the
+user has to enter that one.
+
+`pip_dl_activity_points` and `pip_m_activity_points` add up the points, which
+are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
+
+- An activity with no descriptor scores nothing. A person with no descriptor
+  for any activity of a component has -1 there: not assessed.
+- Total points given for the same year take precedence, and so does a
+  category given for the year. Descriptors for a later year replace an
+  earlier year's total or category.
+- A descriptor carries forward to later years until the person has a new one
+  for that activity.
+
+### Adult Disability Payment
+
+Schedule 1 to [SSI 2022/54](https://www.legislation.gov.uk/ssi/2022/54/schedule/1)
+gives Scotland's Adult Disability Payment the same activities, descriptor
+letters and points, with small differences in wording. The same inputs
+therefore serve both. For Adult Disability Payment the user applies
+[regulation 10](https://www.legislation.gov.uk/ssi/2022/54/regulation/10) of
+SSI 2022/54 instead of regulation 7. It ranks descriptors in the same way, but
+has its own test for whether a descriptor is met on a day and its own required
+period, so the descriptor that applies can differ.
+
+A person whose award uses the Scottish schedule (`uses_adp`) is scored on
+`gov.social_security_scotland.adult_disability_payment.{daily_living,mobility}.descriptor_points`,
+so a reform to PIP's points leaves their award alone.
+
+```{admonition} Status, December 2026
 A first step merged on 21 October 2026 as
 [#1661](https://github.com/PolicyEngine/policyengine-uk/pull/1661): total
 points inputs (`pip_dl_points`, `pip_m_points`) and the 8- and 12-point
@@ -25,9 +84,9 @@ latest assessed points (not -1) for that year or an earlier one set the
 category, except that
 a category given for an earlier year carries forward unless those points are
 for a later year than it; with neither, the category is NONE
-(`policyengine_uk/utils/pip.py`). That is a simpler form of Phase 1 below:
-no per-activity scores and no `use_point_system` switch, since a category
-input already takes precedence over the formula.
+(`policyengine_uk/utils/pip.py`). In December 2026 the descriptor inputs above
+were added. They follow the same rule: a person's latest points decide,
+whether from a total or from descriptors.
 
 Since [microcosm #1550](https://github.com/PolicyEngine/microcosm/pull/1550)
 (merged 10 November 2026), a late stage of Microcosm UK's build draws each
@@ -76,7 +135,7 @@ Daily living and mobility are scored independently, so a claimant can be
 on standard daily-living and enhanced mobility, or any other
 combination.
 
-## Why the current categorical model is reasonable for microsim
+## Why categories are enough for most microsimulation
 
 For population-aggregate simulation, the categorical bands are
 sufficient because:
@@ -85,7 +144,7 @@ sufficient because:
 - DWP's regular PIP statistics report the caseload by award level
   (standard / enhanced) rather than activity scores; per-activity figures
   appear only in one-off publications such as the evidence-pack tables
-  cited under Phase 3,
+  cited under "Descriptors in the data" below,
 - the data (both Microcosm UK, the certified default since October 2026,
   and the Enhanced FRS from policyengine-uk-data, which it replaced) sets
   each recipient's award by comparing the weekly PIP daily-living and
@@ -99,16 +158,16 @@ correct.
 
 ## Where the point system would matter
 
-Three reform scenarios where category inputs fall short:
+Three kinds of analysis where category inputs fall short:
 
-1. **Activity-level descriptor reform**: for example, the April 2024
-   green paper consulted on changing the descriptors, and the March 2025 *Pathways to
+1. **Activity-level descriptor reform**: a reform to a descriptor's points
+   can change the award of a person given descriptors, but moves no one on
+   survey data. A new rule about the activities needs its own code. For
+   example, the April 2024 green paper consulted on changing the descriptors, and the March 2025 *Pathways to
    Work* green paper proposed requiring at least four points in one
    daily-living activity for the daily-living component. The government
    withdrew the four-point change in July 2025, pending a review of the
-   PIP assessment. A categorical input can't capture
-   this; the categorical band wouldn't shift unless an analyst manually
-   re-bands a synthetic distribution.
+   PIP assessment. The model has no four-point rule.
 2. **Threshold reform**: changing the band thresholds (for example raising
    the standard-rate floor from 8 to 10 points). The model reads the
    thresholds from parameters, so a reform to them applies to any household
@@ -119,42 +178,9 @@ Three reform scenarios where category inputs fall short:
    "how does the enhanced cohort split between mobility activities" need
    the underlying activity scores.
 
-## Proposed scope
+## Remaining work
 
-### Phase 1: points-to-category mapping
-
-- Threshold parameters: done in #1661 as
-  `gov.dwp.pip.{daily_living,mobility}.points_thresholds.{standard,enhanced}`
-  (8 and 12).
-- Add per-activity score inputs as `pip_dl_activity_1_score` ...
-  `pip_dl_activity_10_score`, `pip_m_activity_1_score`,
-  `pip_m_activity_2_score`. Type: integer (Person, YEAR), default 0.
-- Add derived variables `pip_dl_total_score` and `pip_m_total_score`
-  summing the activity scores.
-- Add `pip_dl_category_from_points` and `pip_m_category_from_points`
-  that look up the band from the total score against the threshold
-  parameters.
-- Keep `pip_dl_category` / `pip_m_category` as the **input** the rest of
-  the model reads, with a new switch parameter
-  `gov.dwp.pip.use_point_system` (default `false`) that, when `true`,
-  overrides the categorical input with the points-derived band.
-
-This is a strict superset of the current model: the categorical input
-remains authoritative by default, and analysts opting into the points
-machinery (for reform analysis) get the activity-level surface.
-
-### Phase 2: descriptor-level parameters
-
-- Per-activity descriptor tables under `gov/dwp/pip/descriptors/`,
-  encoding the point value of each descriptor in SI 2013/377. The
-  representation can be flat (one YAML per activity with a list of
-  `(descriptor_id, points)` entries).
-- A `pip_dl_activity_1_descriptor` (etc.) enum input that selects which
-  descriptor applies; the activity score is then a parameter lookup.
-- Reform-side: descriptor point values are then parameters that can be
-  perturbed for "what if descriptor X scored 4 instead of 6" analyses.
-
-### Phase 3: data-side imputation
+### Descriptors in the data
 
 - The FRS provides PIP payment amounts but not descriptor selections.
   The data (Microcosm UK, as the replacement dataset) would need to
@@ -166,22 +192,17 @@ machinery (for reform analysis) get the activity-level surface.
   (chapter 2, Tables 2.27 and 2.28: working-age, normal-rules claimants
   awarded the daily living component in England, Wales and abroad, January
   2025 caseload; the pack has no per-activity mobility table).
-- This phase is the heaviest and is only required to make Phase 2
-  reforms work on the calibrated microsim. For the household
-  calculator, users can input activity scores directly.
+- Only this would make descriptor reforms work in microsimulation. In the
+  household calculator, users can enter the descriptors.
 
 ## Open questions
 
-- Should the score inputs default to `None` (sentinel) or 0? Sentinel
-  is cleaner when the points machinery is opt-in via the
-  `use_point_system` flag. (#1661's total points inputs use -1 for "not
-  assessed".)
 - DWP's PIP review process distinguishes "ongoing" vs "fixed-term"
   awards. Should the model expose the award duration, or treat all
   current awards as ongoing? (Current model assumes ongoing.)
 - The outcome of the PIP assessment review may change descriptors or
-  the scoring rule; the descriptor-parameter design in Phase 2 should
-  make such changes a parameter edit.
+  the scoring rule. A change in a descriptor's points is a parameter
+  edit; a new descriptor or activity needs a change to the inputs too.
 
 ## References
 
@@ -191,7 +212,7 @@ machinery (for reform analysis) get the activity-level surface.
 - DWP, [Modernising support for independent living: the health and disability green paper (April 2024)][green-paper]: proposals on the descriptors.
 - DWP, [Pathways to Work: Reforming Benefits and Support to Get Britain Working (March 2025)](https://www.gov.uk/government/consultations/pathways-to-work-reforming-benefits-and-support-to-get-britain-working-green-paper): the four-point proposal.
 - Issue: [#1069](https://github.com/PolicyEngine/policyengine-uk/issues/1069).
-- Existing model: `pip_dl_category`, `pip_m_category`, `pip_dl_points`, `pip_m_points`, `pip_dl`, `pip_m`, and the thresholds under `gov.dwp.pip.{daily_living,mobility}.points_thresholds`.
+- Model: `pip_dl_category`, `pip_m_category`, `pip_dl_points`, `pip_m_points`, `pip_dl_activity_points`, `pip_m_activity_points`, `pip_dl`, `pip_m`, the descriptor inputs above, and the thresholds under `gov.dwp.pip.{daily_living,mobility}.points_thresholds`.
 
 [si-377]: https://www.legislation.gov.uk/uksi/2013/377
 [assess-guide]: https://www.gov.uk/government/publications/personal-independence-payment-assessment-guide-for-assessment-providers
