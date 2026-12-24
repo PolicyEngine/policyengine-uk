@@ -115,10 +115,17 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # relieves, so the whole receipt counts. Since then Scotland has
         # counted income that "is taxable under Part 5" of ITTOIA 2005 (SSI
         # 2021/249 reg 57(1)(o)), and the income the allowance relieves is not
-        # charged to tax (ITTOIA 2005 ss. 783A(2), 783AG and 783AJ).
+        # charged to tax (ITTOIA 2005 ss. 783A(2), 783AG and 783AJ). Reg 39(1A)
+        # kept the gross rule from an applicant with an award. The income figure
+        # that replaces this one for a calculated award (reg 26) is worked out
+        # in council_tax_reduction_working_age_applicable_income. A supplied
+        # award keeps this route, so the taxable part counts for it here.
         counts_taxable_part_only = is_scotland_scheme(
             benunit.household("country", period)
-        ) & ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        ) & (
+            benunit("council_tax_reduction_universal_credit_award", period)
+            | ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        )
         income = income + where(
             counts_taxable_part_only,
             add_for_members(benunit, period, ["taxable_miscellaneous_income"], members),
