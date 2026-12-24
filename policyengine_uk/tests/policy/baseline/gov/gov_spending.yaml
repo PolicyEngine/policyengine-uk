@@ -23,6 +23,7 @@
       household:
         members: [parent, child]
         region: SCOTLAND
+        household_energy_payment: 0
   output:
     # 28.20 x 52.
     scottish_child_payment: [0, 1_466.40]
@@ -62,6 +63,7 @@
       scottish:
         members: [scottish_recipient]
         region: SCOTLAND
+        household_energy_payment: 0
       english:
         members: [english_recipient]
         region: LONDON
