@@ -53,7 +53,8 @@ The certificate for compulsory school age must fit the verified birth date.
 at five or on the next 31 August, 31 December or 31 March, and ends it on the
 last Friday in June, at 15 for a child who turns 16 that summer and otherwise at
 16. So YES is invalid below five and from 17, and NO is invalid from six to 14.
-At five, 15 and 16 the answer depends on the date, and the certificate stands.
+At five, 15 and 16 the answer depends on the date, and the certificate stands,
+even if the exact dates rule it out.
 
 A proven category can establish eligibility despite missing, invalid or
 unsupported facts needed only by another category. Negative determinations
@@ -93,16 +94,16 @@ secondary three-nearest-schools category, and the religion-or-belief category,
 with their distinct conditions. Reported meal value, universal infant meals
 and expanded meals do not establish targeted status.
 
-Assessed walking-route distance is measured in miles. For ordinary and extended
-lower-distance tests, use the shortest reasonably safe accompanied route. For
-an unsafe-route assessment, record the assessed route length even when unsafe;
-distance alone does not certify safety. Report safety and absence of a safe
-alternative separately. The six- and fifteen-mile extended upper limits use
+Assessed walking-route distance is measured in miles. If any reasonably safe
+accompanied route exists, record the shortest one, even if it is over the limit.
+Record the unsafe route's length only if there is no safe route. Distance alone
+does not certify safety: report safety and absence of a safe alternative
+separately. The six- and fifteen-mile extended upper limits use
 the separate road-only distance and include the limit itself. All extended
 categories require more than two walking miles.
 
 See the [DfE May 2026 statutory guidance](https://assets.publishing.service.gov.uk/media/6a10649929bb11891b1cf096/Travel_to_school_for_children_of_compulsory_school_age.pdf),
-paragraphs 9-12, 29-39 and 50-55, and Schedule 35B paragraphs 2, 4, 6, 9, 11,
+paragraphs 9-19, 29-47 and 50-55, and Schedule 35B paragraphs 2, 4, 6, 9, 11,
 12, 14 and 15. Parameter histories record first application within this
 Schedule in September 2007 or September 2008. The 2026 software-support
 boundary is separate from legal commencement.

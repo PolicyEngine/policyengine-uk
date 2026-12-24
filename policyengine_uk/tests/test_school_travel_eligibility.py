@@ -304,16 +304,16 @@ def test_a_number_off_the_list_is_invalid(field, position):
     [
         ("2026-06-15", "1990-01-01", "YES", "INVALID_FACTS"),  # 36
         ("2026-06-15", "2009-06-15", "YES", "INVALID_FACTS"),  # 17 that day
-        # 16 since 1 September 2025, so of age until 26 June 2026.
-        ("2026-06-15", "2009-09-01", "YES", YES),
+        # 16 since 1 December 2025, so of age until 26 June 2026.
+        ("2026-06-15", "2009-12-01", "YES", YES),
         ("2026-06-15", "2021-06-16", "YES", "INVALID_FACTS"),  # Five the next day
         ("2026-06-15", "2014-01-15", "NO", "INVALID_FACTS"),  # 12
         ("2026-06-15", "2020-06-15", "NO", "INVALID_FACTS"),  # Six that day
         # Five on 1 June 2026, so not of age until 31 August.
         ("2026-06-15", "2021-06-01", "NO", NO),
-        # 15, and 16 on 31 August 2026, so of age until 26 June.
-        ("2026-06-26", "2010-08-31", "YES", YES),
-        ("2026-06-27", "2010-08-31", "NO", NO),
+        # 15, and 16 on 15 July 2026, so of age until 26 June.
+        ("2026-06-26", "2010-07-15", "YES", YES),
+        ("2026-06-27", "2010-07-15", "NO", NO),
     ],
 )
 def test_the_school_age_certificate_must_fit_the_birth_date(
