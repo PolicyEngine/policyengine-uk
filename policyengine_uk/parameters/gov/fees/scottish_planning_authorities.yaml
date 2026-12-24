@@ -597,7 +597,7 @@ breach_of_condition_fixed_penalty_early:
       unit: currency-GBP
       label: "Breach of condition notice fixed penalty, paid within 15 days"
 listed_building_fixed_penalty_first_full:
-  description: "Fixed penalty for breach of a listed building enforcement notice, first notice for the same steps or works: £2,000 (SSI 2011/424 reg 2(1), under the Listed Buildings Act 1997 s.39A), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
+  description: "Fixed penalty for breach of a listed building enforcement notice, first notice for the same steps or works: £2,000 (SSI 2011/424 reg 2(1), under the Listed Buildings Act 1997 s.39A(5)), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
   metadata:
     label: "Listed building enforcement notice fixed penalty, first notice"
     fee:
@@ -663,7 +663,7 @@ listed_building_fixed_penalty_first_early:
       unit: currency-GBP
       label: "Listed building enforcement notice fixed penalty, first notice, paid within 15 days"
 listed_building_fixed_penalty_second_full:
-  description: "Fixed penalty for breach of a listed building enforcement notice, second notice for the same steps or works: £3,500 (SSI 2011/424 reg 2(2), under the Listed Buildings Act 1997 s.39A), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
+  description: "Fixed penalty for breach of a listed building enforcement notice, second notice for the same steps or works: £3,500 (SSI 2011/424 reg 2(2), under the Listed Buildings Act 1997 s.39A(5)), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
   metadata:
     label: "Listed building enforcement notice fixed penalty, second notice"
     fee:
@@ -729,7 +729,7 @@ listed_building_fixed_penalty_second_early:
       unit: currency-GBP
       label: "Listed building enforcement notice fixed penalty, second notice, paid within 15 days"
 listed_building_fixed_penalty_third_or_later_full:
-  description: "Fixed penalty for breach of a listed building enforcement notice, third or later notice for the same steps or works: £5,000 (SSI 2011/424 reg 2(3), under the Listed Buildings Act 1997 s.39A), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
+  description: "Fixed penalty for breach of a listed building enforcement notice, third or later notice for the same steps or works: £5,000 (SSI 2011/424 reg 2(3), under the Listed Buildings Act 1997 s.39A(5)), payable within 30 days. A person in breach of the notice is liable, which can be a developer or landowner. The sum is prescribed by the Scottish Ministers; the authority chooses only whether to serve the notice. Carried forward, not a forecast."
   metadata:
     label: "Listed building enforcement notice fixed penalty, third or later notice"
     fee:

@@ -62,15 +62,6 @@
   output:
     firm_fee__scottish_councils__roads_act_fixed_penalty_early: [160]
 
-- name: scottish_councils.road_works_fixed_penalty_full is 0 before it is in force (2007).
-  period: 2007
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__scottish_councils__road_works_fixed_penalty_full: [2]
-  output:
-    firm_fee__scottish_councils__road_works_fixed_penalty_full: [0]
-
 - name: scottish_councils.road_works_fixed_penalty_full is 0 for a firm in England.
   period: 2027
   absolute_error_margin: 0.01

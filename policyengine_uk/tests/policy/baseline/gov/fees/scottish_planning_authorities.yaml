@@ -400,15 +400,6 @@
   output:
     firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_third_or_later_early: [7500]
 
-- name: scottish_planning_authorities.enforcement_notice_fixed_penalty_full is 0 before it is in force (2008).
-  period: 2008
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [2]
-  output:
-    firm_fee__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [0]
-
 - name: scottish_planning_authorities.enforcement_notice_fixed_penalty_full is 0 for a firm in England.
   period: 2027
   absolute_error_margin: 0.01

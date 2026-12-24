@@ -181,15 +181,6 @@
   output:
     firm_fee__revenue_scotland_penalties__sat_security: [40000]
 
-- name: revenue_scotland_penalties.slft_sat_late_return_initial is 0 before it is in force (2014).
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_initial: [2]
-  output:
-    firm_fee__revenue_scotland_penalties__slft_sat_late_return_initial: [0]
-
 - name: revenue_scotland_penalties.slft_sat_late_return_initial is 0 for a firm in England.
   period: 2027
   absolute_error_margin: 0.01

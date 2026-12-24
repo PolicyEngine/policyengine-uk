@@ -915,7 +915,7 @@ animal_health_fpn_level_1_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -948,7 +948,7 @@ animal_health_fpn_level_2_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -981,7 +981,7 @@ animal_health_fpn_level_3_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1014,7 +1014,7 @@ animal_health_fpn_level_4_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1047,7 +1047,7 @@ animal_health_fpn_level_5_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1080,7 +1080,7 @@ animal_health_fpn_level_6_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1113,7 +1113,7 @@ animal_health_fpn_level_7_full:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1146,7 +1146,7 @@ animal_health_fpn_level_1_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1179,7 +1179,7 @@ animal_health_fpn_level_2_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1212,7 +1212,7 @@ animal_health_fpn_level_3_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1245,7 +1245,7 @@ animal_health_fpn_level_4_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1278,7 +1278,7 @@ animal_health_fpn_level_5_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1311,7 +1311,7 @@ animal_health_fpn_level_6_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1344,7 +1344,7 @@ animal_health_fpn_level_7_early:
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1371,13 +1371,13 @@ animal_health_fpn_level_7_early:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 7, paid within 14 days"
 animal_health_fpn_level_1_repeat:
-  description: "Level 1 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £200 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  description: "Level 1 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £200 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is ambiguous (reg 5(5) refers to the Schedule 2 sum), so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
   metadata:
     label: "Animal health fixed penalty, level 1, repeat within 3 years"
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1404,13 +1404,13 @@ animal_health_fpn_level_1_repeat:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 1, repeat within 3 years"
 animal_health_fpn_level_2_repeat:
-  description: "Level 2 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £300 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  description: "Level 2 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £300 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is ambiguous (reg 5(5) refers to the Schedule 2 sum), so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
   metadata:
     label: "Animal health fixed penalty, level 2, repeat within 3 years"
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1437,13 +1437,13 @@ animal_health_fpn_level_2_repeat:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 2, repeat within 3 years"
 animal_health_fpn_level_3_repeat:
-  description: "Level 3 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £400 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  description: "Level 3 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £400 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is ambiguous (reg 5(5) refers to the Schedule 2 sum), so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
   metadata:
     label: "Animal health fixed penalty, level 3, repeat within 3 years"
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1470,13 +1470,13 @@ animal_health_fpn_level_3_repeat:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 3, repeat within 3 years"
 animal_health_fpn_level_4_repeat:
-  description: "Level 4 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £600 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  description: "Level 4 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £600 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is ambiguous (reg 5(5) refers to the Schedule 2 sum), so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
   metadata:
     label: "Animal health fixed penalty, level 4, repeat within 3 years"
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
@@ -1503,13 +1503,13 @@ animal_health_fpn_level_4_repeat:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 4, repeat within 3 years"
 animal_health_fpn_level_5_repeat:
-  description: "Level 5 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £1,000 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  description: "Level 5 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £1,000 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is ambiguous (reg 5(5) refers to the Schedule 2 sum), so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
   metadata:
     label: "Animal health fixed penalty, level 5, repeat within 3 years"
     fee:
       shape: flat
       total: firm_penalties_and_awards
-      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      payee: "The enforcing authority (the Scottish Ministers, the council or Police Scotland)"
       nations: SCOTLAND
       units:
         input:
