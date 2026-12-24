@@ -1,5 +1,13 @@
+from calendar import isleap
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
+from policyengine_uk.utils.formula_origin import calculated_by
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.carers_allowance_earnings import (
+    carers_allowance_earnings,
+    earnings_components,
+)
 
 
 class carers_allowance_weekly_earnings_above_limit(Variable):
@@ -9,10 +17,11 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
     documentation = (
         "How far the person's weekly net earnings exceed the Carer's Allowance "
         "earnings limit, or zero at or below it. The regulation tests the "
-        "earnings of the preceding week; annual earnings are spread evenly "
-        "over 52 weeks. The model disregards a fraction of a penny, as regulation 5 "
-        "of the Computation of Earnings Regulations requires when that favours "
-        "the claimant. Any excess means the person is gainfully employed; "
+        "earnings of the preceding week; pay is spread over 52 weeks "
+        "and trading profit over the days of the tax year. Regulation 5 of the "
+        "Computation of Earnings Regulations disregards a fraction of a penny "
+        "when that favours the claimant, and the model does so once, in the "
+        "weekly total. Any excess means the person is gainfully employed; "
         "where the Budget 2026 earnings taper applies, the allowance tapers "
         "away on it instead of stopping."
     )
@@ -27,13 +36,44 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
             title="Social Security Benefit (Computation of Earnings) Regulations 1996 reg. 5",
             href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/5",
         ),
+        dict(
+            title="Computation of Earnings Regulations 1996 reg. 8",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/8",
+        ),
+        dict(
+            title="Computation of Earnings Regulations 1996 reg. 11",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/11",
+        ),
+        dict(
+            title="Computation of Earnings Regulations 1996 reg. 13",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/13",
+        ),
+        dict(
+            title="DWP Decision Makers Guide chapter 15 paras 15013, 15494 and 15533",
+            href="https://assets.publishing.service.gov.uk/media/69a04ed307d7bff3604d6dc3/dmgch15.pdf",
+        ),
     ]
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.dwp.carers_allowance.earnings_limit
-        # Count the pence in float64. In float32 a whole penny a week over the
-        # limit can fall just short of it.
-        annual = exact_amount(person("carers_allowance_earnings", period))
-        # Disregard a fraction of a penny, after removing binary noise.
-        weekly_pence = np.floor(np.round(annual * 100 / WEEKS_IN_YEAR, 6))
+        # A supplied or replaced annual amount has no split between pay and
+        # profit, so all of it is spread over 52 weeks.
+        name = "carers_allowance_earnings"
+        annual = person(name, period)
+        if (
+            is_supplied_input(person, name, period, annual)
+            or person.get_holder(name).variable.is_neutralized
+            or not calculated_by(person, name, period, carers_allowance_earnings)
+        ):
+            weekly = exact_amount(annual) / WEEKS_IN_YEAR
+        else:
+            net, trading = earnings_components(person, period, parameters, weekly=True)
+            # Reg. 8(1)(b)(iii) divides a year's pay by 52. Reg. 11(1)(a)
+            # averages profit over a year, which is 365 days, or 366 with 29
+            # February (DMG 15494 and 15533). An April-to-April tax year has
+            # the February of the next calendar year.
+            days = 365 + isleap(period.start.year + 1)
+            weekly = (net - trading) / WEEKS_IN_YEAR + trading * 7 / days
+        # Remove binary noise. Round only the final figure (DMG 15013).
+        weekly_pence = np.floor(np.round(weekly * 100, 6))
         return max_(0, weekly_pence / 100 - limit)

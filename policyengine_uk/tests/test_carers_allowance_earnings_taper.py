@@ -1132,3 +1132,49 @@ def test_one_partner_has_the_award_for_the_year_at_any_taper_rate(
         for name in ("carers_allowance_pre_overlap", "is_entitled_to_carer_benefit"):
             award = sim.calculate(name, START_YEAR).reshape(-1, 2)
             assert ((award > 0).sum(axis=1) <= 1).all()
+
+
+def test_trading_profit_uses_days_before_the_taper():
+    # 2031-32 includes leap day. £10,980 x 7 / 366 = £210 a week,
+    # £10 over a fixed £200 limit, with no tax or NI.
+    situation = carer(0, FULL_YEAR, "WALES")
+    person = situation["people"]["carer"]
+    del person["carers_allowance_earnings"]
+    person["self_employment_income"] = {FULL_YEAR: 10_980}
+    reform = {"gov.dwp.carers_allowance.earnings_limit": {"2031": 200}}
+    sim = Simulation(situation=situation, reform=reform)
+    _, rate = ca_parameters(FULL_YEAR)
+    award = sim.calculate("carers_allowance_pre_couple_limit", FULL_YEAR)[0]
+    assert award == pytest.approx((rate - 10) * 52, abs=0.01)
+
+
+def test_annual_earnings_reforms_override_trading_profit():
+    from policyengine_core.reforms import Reform
+
+    class Neutralize(Reform):
+        def apply(self):
+            self.neutralize_variable("carers_allowance_earnings")
+
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    del person["carers_allowance_earnings"]
+    person["self_employment_income"] = {2024: 9000}
+    replacement = replaced("carers_allowance_earnings", [7852.52])
+    for reform, expected in [(Neutralize, 0), (replacement, 0.01)]:
+        sim = Simulation(situation=situation, reform=reform)
+        excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+        assert excess[0] == pytest.approx(expected)
+
+
+def test_a_supplied_annual_amount_keeps_52_weeks_in_a_branch():
+    # £7,852.52 / 52 is £151.01, a penny over. As profit it is £150.59.
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    person["carers_allowance_earnings"] = {2024: 7852.52}
+    person["self_employment_income"] = {2024: 7852.52}
+    sim = Simulation(situation=situation)
+    for simulation in (sim, sim.get_branch("branch")):
+        excess = simulation.calculate(
+            "carers_allowance_weekly_earnings_above_limit", 2024
+        )
+        assert excess[0] == pytest.approx(0.01)
