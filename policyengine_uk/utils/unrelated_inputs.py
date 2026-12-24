@@ -27,6 +27,7 @@ import numpy as np
 from policyengine_core.enums import EnumArray
 from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import period as period_
+from policyengine_core.simulations.simulation import _latest_input_key
 
 ATTRIBUTE = "_unrelated_omissions"
 
@@ -82,13 +83,51 @@ def _given_rows(simulation, situation, builder, entity):
                 when = period_(axis.get("period") or builder.default_period)
                 rows = given.setdefault(axis["name"], {}).setdefault(when, set())
                 rows.add(axis.get("index", 0))
-    return given, len(instances)
+    return given
 
 
-def _overlap(first, second) -> bool:
-    if "eternity" in (first.unit, second.unit):
+def _stored_in(when, stored, holder) -> bool:
+    """Whether an input given for ``when`` is stored in the slot ``stored``:
+    its own, the year core reads a month as, or one of the shorter periods core
+    spreads it over. A period that
+    only overlaps the slot is stored elsewhere."""
+    if holder._storage_period(when) == stored or when.unit == "eternity":
         return True
-    return first.start <= second.stop and second.start <= first.stop
+    if stored.unit == "eternity":
+        return False
+    if when.unit != stored.unit and when.start == stored.start:
+        # Core stores a month given for a yearly variable as the year from
+        # that month.
+        return True
+    return when.start <= stored.start and stored.stop <= when.stop
+
+
+def same_spelling(situation):
+    """``situation`` with each period written one way. Core's builder keeps an
+    array for each spelling of a year, such as ``2026`` and
+    ``month:2026-01:12``, and lets the last replace the others."""
+
+    def rewritten(values):
+        if not isinstance(values, dict):
+            return values
+        try:
+            return {str(period_(when)): value for when, value in values.items()}
+        except (ValueError, TypeError):
+            # Core reports the period it can't read.
+            return values
+
+    result = dict(situation)
+    for plural in ("people", "benunits", "households"):
+        instances = situation.get(plural)
+        if not isinstance(instances, dict):
+            continue
+        result[plural] = {
+            key: {name: rewritten(values) for name, values in inputs.items()}
+            if isinstance(inputs, dict)
+            else inputs
+            for key, inputs in instances.items()
+        }
+    return result
 
 
 def record_unrelated_omissions(simulation, situation, builder) -> None:
@@ -96,10 +135,12 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
     input it gives another household."""
     if simulation.populations["household"].count < 2:
         return
+    people = len(situation.get("people") or ())
+    cells = simulation.populations["person"].count // people if people else 1
     for population in simulation.populations.values():
         entity = population.entity
-        given, prototypes = _given_rows(simulation, situation, builder, entity)
-        if not given or prototypes == 0:
+        given = _given_rows(simulation, situation, builder, entity)
+        if not given:
             continue
         household = _household_of_rows(simulation, entity.key)
         for name, periods in given.items():
@@ -108,12 +149,14 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
             holder = population.get_holder(name)
             omissions = {}
             for stored in holder.get_input_periods("default"):
-                rows = np.zeros(prototypes, dtype=bool)
+                # The situation's own groups come first, then any core adds
+                # for people it lists in none.
+                rows = np.zeros(population.count // cells, dtype=bool)
                 for when, indices in periods.items():
-                    if _overlap(when, stored):
+                    if _stored_in(when, stored, holder):
                         rows[list(indices)] = True
                 # Each axis cell repeats the prototype in row order.
-                rows = np.tile(rows, population.count // prototypes)
+                rows = np.tile(rows, cells)
                 # A group without members belongs to no household.
                 missing = ~np.isin(household, household[rows]) & (household >= 0)
                 if missing.any() and not missing.all():
@@ -193,16 +236,21 @@ def has_omissions(holder) -> bool:
     return bool(getattr(holder, ATTRIBUTE, None))
 
 
-def _carried_from(simulation, variable, period):
-    """The earlier input core would grow or carry into ``period``, or None."""
-    from policyengine_uk.data.isa_income import latest_input
-
+def _carried_from(simulation, variable, period) -> list:
+    """The earlier inputs core could grow or carry into ``period``, the one it
+    would choose first."""
     if variable.uprating is None and not simulation._carries_over(variable):
-        return None
-    source = latest_input(simulation, variable.name, period, earlier=True)
-    if source is None or source.unit != variable.definition_period:
-        return None
-    return source
+        return []
+    holder = simulation.get_holder(variable.name)
+    return sorted(
+        (
+            source
+            for source in holder.get_input_periods(simulation.branch_name)
+            if source.unit == variable.definition_period and source.start < period.start
+        ),
+        key=lambda source: _latest_input_key(source, variable.definition_period),
+        reverse=True,
+    )
 
 
 def carries_filled_rows(simulation, variable, holder, period) -> bool:
@@ -210,10 +258,9 @@ def carries_filled_rows(simulation, variable, holder, period) -> bool:
     input that some households were not given."""
     if variable.get_formula(period) or variable.adds or variable.subtracts:
         return False
-    source = _carried_from(simulation, variable, period)
-    return (
-        source is not None
-        and unrelated_rows(holder, source, simulation.branch_name) is not None
+    sources = _carried_from(simulation, variable, period)
+    return bool(sources) and (
+        unrelated_rows(holder, sources[0], simulation.branch_name) is not None
     )
 
 
@@ -245,8 +292,7 @@ def value_without_input(simulation, variable, holder, period):
 def _value_without_input(simulation, variable, holder, period):
     """The variable's value for ``period`` as if no input were stored for the
     period: its formula, or else an earlier input grown by its index or
-    carried over, as core does. None where it would be the default, which is
-    what the stored input already holds."""
+    carried over, as core does. None where it would be the default."""
     try:
         simulation._check_for_cycle(variable.name, period)
         value = simulation._run_formula(variable, holder.population, period)
@@ -276,12 +322,9 @@ def _carried(simulation, variable, holder, period):
 
     Reads the inputs themselves: going back through ``calculate`` a year at a
     time would end in core's spiral check after ten."""
-    source = _carried_from(simulation, variable, period)
-    if source is None:
-        return None
     value = holder.default_array()
     waiting = np.ones(holder.population.count, dtype=bool)
-    while source is not None and waiting.any():
+    for source in _carried_from(simulation, variable, period):
         missing = unrelated_rows(holder, source, simulation.branch_name)
         given = waiting if missing is None else waiting & ~missing
         if given.any():
@@ -292,7 +335,8 @@ def _carried(simulation, variable, holder, period):
                 )
             value = _choose(given, amount, value)
             waiting = waiting & ~given
-        source = _carried_from(simulation, variable, source)
+        if not waiting.any():
+            break
     return None if waiting.all() else value
 
 
