@@ -13,6 +13,7 @@ The model's rate for a tax year is the average of the twelve months from April.
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.system import system
 
 # Plan 2: the first month of each rate, and the lowest and highest rate charged
 # (per cent). The two are equal while a cap is below RPI.
@@ -158,3 +159,44 @@ def test_interest_is_zero_when_rpi_falls():
     march_rpi = "gov.hmrc.student_loans.interest_rates.rpi_to_march"
     reform = {march_rpi: {"2026": -0.01}}
     assert rate("plan_5_interest_rate", 2026, reform=reform) == 0
+
+
+@pytest.mark.parametrize(
+    "year, rpi, expected",
+    [
+        # Caps: 7.8% in April and May 2024, 7.9% in June and July, 8% in August.
+        # Reg. 20BA(2) caps a rate at least 0.1 points above the cap.
+        (2024, 0.0785, 0.0785),
+        (2024, 0.0789, 0.0789),
+        # Exactly 0.1 points above in April and May.
+        (2024, 0.079, (2 * 0.078 + 10 * 0.079) / 12),
+        (2024, 0.0795, (2 * 0.078 + 10 * 0.0795) / 12),
+        # Caps: 6.9% in April and May 2023, 7.1% to August and 7.3% to November.
+        # Until then reg. 20B capped any higher rate, 0.05 points included.
+        (2023, 0.0735, (2 * 0.069 + 3 * 0.071 + 3 * 0.073 + 4 * 0.0735) / 12),
+    ],
+)
+def test_the_market_rate_cap_applies_from_its_trigger(year, rpi, expected):
+    rates = "gov.hmrc.student_loans.interest_rates"
+    lowest = {f"{rates}.rpi_to_march": {str(year): rpi}}
+    for variable in ("plan_2_interest_rate", "plan_5_interest_rate"):
+        assert rate(variable, year, reform=lowest) == pytest.approx(expected, abs=1e-6)
+    # The same rates with the 3 points that these borrowers are charged.
+    highest = {f"{rates}.rpi_to_march": {str(year): rpi - 0.03}}
+    assert rate(
+        "plan_2_interest_rate", year, pay=100_000, reform=highest
+    ) == pytest.approx(expected, abs=1e-6)
+    assert rate("postgraduate_interest_rate", year, reform=highest) == pytest.approx(
+        expected, abs=1e-6
+    )
+
+
+def test_march_rpi_ends_with_a_null_after_the_last_published_figure():
+    # A figure at the end would apply to every later year, and the calendar-year
+    # stand-in would never be used.
+    entries = system.parameters.gov.hmrc.student_loans.interest_rates.rpi_to_march
+    figures = {entry.instant_str: entry.value for entry in entries.values_list}
+    last = max(figures)
+    assert figures.pop(last) is None
+    assert None not in figures.values()
+    assert last == f"{int(max(figures)[:4]) + 1}-09-01"
