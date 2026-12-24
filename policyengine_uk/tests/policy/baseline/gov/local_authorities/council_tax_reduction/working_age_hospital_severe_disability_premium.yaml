@@ -12,6 +12,16 @@
 # of more than 28 days counts as still paid, and so does their carer. A couple
 # who qualify only this way get the single rate.
 #
+# A benefit counts only if the household's own scheme lists it. Scotland alone
+# lists Adult Disability Payment, Child Disability Payment and Carer Support
+# Payment. Merton, Kingston and Westminster leave armed forces independence
+# payment out of the list of residents to disregard (Sch 3 para 11(4)(a)); Newham
+# has it.
+#
+# Only one person can be paid for caring for the same disabled person (SSCBA 1992
+# s.70(7ZA) and (7A)). So another paid carer in the home doesn't care for a patient
+# whose own carer's benefit stopped.
+#
 # Weekly amounts for 2026-27: severe disability premium 86.05 single rate, 172.10
 # double rate; disability premium 64.00 couple; enhanced disability premium 31.40
 # couple; couple's allowance 150.15 in Scotland and Merton, 159.85 in Wales. A
@@ -355,3 +365,109 @@
       household: *welsh_home
   output:
     council_tax_reduction_working_age_adult_premiums: 5_605.60
+
+- name: Scotland, Disability Living Allowance care that stopped in hospital counted in 2021-22 too
+  # SSI 2012/303 Sch 1 para 11(5)(a) as in force on 30 April 2021. The severe
+  # premium was 67.30: 67.30 * 52.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_pip_partner
+      patient: *dla_patient
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 3_499.60
+
+- name: No premium where one partner's carer's benefit stopped and a resident is paid to care for the other, in either order
+  # Both couples are still paid their own benefit. In the first the patient is
+  # listed first. The resident is on Personal Independence Payment, so they do not
+  # bar the premium themselves.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_patient: &private_patient
+        age: 60
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      a_partner: &partner_at_home
+        age: 58
+        pip_dl_category: STANDARD
+      a_carer: &resident_carer
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carers_allowance: true
+      b_partner: *partner_at_home
+      b_patient: *private_patient
+      b_carer: *resident_carer
+    benunits:
+      a_couple: {members: [a_patient, a_partner], would_claim_uc: false}
+      a_carer: {members: [a_carer], would_claim_uc: false}
+      b_couple: {members: [b_partner, b_patient], would_claim_uc: false}
+      b_carer: {members: [b_carer], would_claim_uc: false}
+    households:
+      a: {members: [a_patient, a_partner, a_carer], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+      b: {members: [b_partner, b_patient, b_carer], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+  output:
+    council_tax_reduction_severe_disability_premium: [0, 0, 0, 0]
+
+- name: A resident on Adult Disability Payment bars the premium in Wales and Merton but not in Scotland
+  # WSI 2013/3029 Sch 7 para 11(4)(a); Merton Sch 3 para 11(4)(a); SSI 2021/249 Sch
+  # 1 para 13(4)(a).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      w_paid: *paid_only
+      w_patient: *patient
+      w_resident: &resident_on_adp
+        age: 40
+        adp_daily_living: 3_988.40
+      m_paid: *paid_only
+      m_patient: *patient
+      m_resident: *resident_on_adp
+      s_paid: *paid_only
+      s_patient: *patient
+      s_resident: *resident_on_adp
+    benunits:
+      w_couple: {members: [w_paid, w_patient], would_claim_uc: false}
+      w_resident: {members: [w_resident], would_claim_uc: false}
+      m_couple: {members: [m_paid, m_patient], would_claim_uc: false}
+      m_resident: {members: [m_resident], would_claim_uc: false}
+      s_couple: {members: [s_paid, s_patient], would_claim_uc: false}
+      s_resident: {members: [s_resident], would_claim_uc: false}
+    households:
+      w: {members: [w_paid, w_patient, w_resident], country: WALES, region: WALES, local_authority: CARDIFF}
+      m: {members: [m_paid, m_patient, m_resident], country: ENGLAND, region: LONDON, local_authority: MERTON}
+      s: {members: [s_paid, s_patient, s_resident], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+  output:
+    council_tax_reduction_severe_disability_premium: [0, 0, 0, 0, 4_474.60, 0]
+
+- name: A resident on armed forces independence payment bars the premium in Merton but not in Newham
+  # Sch 3 para 11(4)(a) of each scheme.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m_paid: *paid_only
+      m_patient: *patient
+      m_resident: &resident_on_afip
+        age: 40
+        armed_forces_independence_payment: 9_000
+      n_paid: *paid_only
+      n_patient: *patient
+      n_resident: *resident_on_afip
+    benunits:
+      m_couple: {members: [m_paid, m_patient], would_claim_uc: false}
+      m_resident: {members: [m_resident], would_claim_uc: false}
+      n_couple: {members: [n_paid, n_patient], would_claim_uc: false}
+      n_resident: {members: [n_resident], would_claim_uc: false}
+    households:
+      m: {members: [m_paid, m_patient, m_resident], country: ENGLAND, region: LONDON, local_authority: MERTON}
+      n: {members: [n_paid, n_patient, n_resident], country: ENGLAND, region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_severe_disability_premium: [0, 0, 4_474.60, 0]

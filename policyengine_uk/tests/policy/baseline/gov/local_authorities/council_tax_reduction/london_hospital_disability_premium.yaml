@@ -176,3 +176,43 @@
         local_authority: NEWHAM
   output:
     council_tax_reduction_premiums: 1_677
+
+- name: Merton, limited capability for work does not take away a premium that is due without the hospital stay
+  # The applicant counts as disabled for the shared premium, which has no such
+  # test in the model. Para 10(8) would rule it out; that is so with or without a
+  # hospital stay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        <<: *dla_patient
+        is_disabled_for_benefits: true
+        has_own_esa_award: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *merton_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    disability_premium: 2_332.20
+    council_tax_reduction_premiums: 2_332.20
+
+- name: Merton, a single patient's own 16 hours of work do not bring the £17.10 disregard
+  # Sch 7 para 18(2)(b)(iv) needs remunerative work, and para 10(7) says that
+  # someone absent from work because they are ill isn't in it. 20 * 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        <<: *dla_patient
+        employment_income: 11_000
+        weekly_hours: 16
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *merton_home
+  output:
+    council_tax_reduction_premiums: 2_332.20
+    council_tax_reduction_working_age_earnings_disregard: 1_040
