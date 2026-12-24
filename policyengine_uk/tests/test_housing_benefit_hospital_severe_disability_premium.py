@@ -199,11 +199,14 @@ def test_a_native_partner_esa_award_keeps_the_working_age_route():
             atol=0.01,
         )
 
-    # HB alone now receives the one-rate hospital component (86.05 * 52).
+    # HB alone now receives the one-rate hospital component (86.05 * 52) and the
+    # couple's disability premium (64.00 * 52). Sch 3 para 12(b)(ii) gives the
+    # latter for the partner aged 50, whose benefit stopped in hospital. Para
+    # 13(9) looks at the claimant, aged 70, who has no ESA award.
     for variable in ("benefits_premiums", "housing_benefit_applicable_amount"):
         assert (
             _values(simulations[1], variable)[0] - _values(simulations[0], variable)[0]
-        ) == pytest.approx(4_474.60, abs=0.01), variable
+        ) == pytest.approx(4_474.60 + 3_328, abs=0.01), variable
 
 
 def test_deemed_carer_default_and_shared_pc_ctr_assessments_stay_separate():
@@ -540,6 +543,10 @@ def test_working_age_couple_hospital_deeming_reaches_hb_applicable_amount(countr
             {"age": {YEAR: 58}, "state_pension": {YEAR: 0}}
         )
     ordinary["benunits"]["benunit"]["would_claim_uc"] = {YEAR: False}
+    # Para 13(9): no disability premium, so only the severe one can change.
+    ordinary["benunits"]["benunit"][
+        "housing_benefit_claimant_has_limited_capability_for_work"
+    ] = {YEAR: True}
     hospital = copy.deepcopy(ordinary)
     hospital["people"]["person2"][HOSPITAL_FLAGS[1]] = {YEAR: True}
     hospital["people"]["person2"][DEEMED_CARER_FACT] = {YEAR: True}
@@ -598,7 +605,12 @@ def test_working_age_couple_hospital_deeming_reaches_hb_applicable_amount(countr
 
 
 def _working_age_situation(country="ENGLAND", year=YEAR):
-    """Declared working-age couple with one actual daily-living PIP receipt."""
+    """Declared working-age couple with one actual daily-living PIP receipt.
+
+    The claimant has limited capability for work, so Sch 3 para 13(9) (NI Sch 4
+    para 13(9)) gives no disability premium. These tests check the severe
+    disability premium alone.
+    """
     people = {
         "person1": {
             "age": {year: 60},
@@ -614,6 +626,9 @@ def _working_age_situation(country="ENGLAND", year=YEAR):
             "benunit": {
                 "members": list(people),
                 "would_claim_uc": {year: False},
+                "housing_benefit_claimant_has_limited_capability_for_work": {
+                    year: True
+                },
             }
         },
         "households": {
@@ -1013,8 +1028,7 @@ def _hospital_couple_award(earner, pension, year=2025):
     """A council tenant couple who both qualify only through a hospital stay.
 
     The claimant, person2, has the pension and limited capability for work, so
-    Sch 3 para 13(9) gives no disability premium. The model has no input for
-    that rule. person1 earns.
+    Sch 3 para 13(9) gives no disability premium. person1 earns.
     """
     situation = _working_age_situation(year=year)
     situation["people"]["person1"].pop("pip_dl_category")
@@ -1034,6 +1048,7 @@ def _hospital_couple_award(earner, pension, year=2025):
     assert not value("housing_benefit_pension_age_regulations_apply")
     assert not value("housing_benefit_on_passporting_benefit")
     assert value("disability_premium") == 0
+    assert value("housing_benefit_hospital_disability_premium") == 0
     assert value("severe_disability_premium") == 0
     # (144.65 couple + 82.90 premium) * 52.
     assert value("housing_benefit_applicable_amount") == pytest.approx(
@@ -1089,6 +1104,92 @@ def test_low_earnings_can_lose_the_hours_disregard_to_the_higher_standard_one(
     assert value("housing_benefit_applicable_income_disregard") == pytest.approx(
         disregard, abs=0.01
     )
+    assert value("housing_benefit") == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "earner, pension, patient, limited_capability, award",
+    [
+        # No disability benefit stopped, £10 disregard:
+        # 10,400 - 65% * (12,000 - 520 + 6,000 - 7,521.80) = 3,927.17.
+        ("employee", 6_000, False, False, 3_927.17),
+        # PIP stopped, premium 61.65 * 52 = 3,205.80 and £20 disregard:
+        # 10,400 - 65% * (12,000 - 1,040 + 6,000 - 10,727.60) = 6,348.94.
+        ("employee", 6_000, True, False, 6_348.94),
+        # Para 13(9): person2 claims and has limited capability for work, so
+        # there is no premium. The £20 disregard comes from para 3(2) instead:
+        # 10,400 - 65% * (12,000 - 1,040 + 6,000 - 7,521.80) = 4,265.17.
+        ("employee", 6_000, True, True, 4_265.17),
+        # £30 a week covers £10 + £17.10:
+        # 10,400 - 65% * (1,560 - 1,409.20 + 12,000 - 7,521.80) = 7,391.15.
+        ("low-earner", 12_000, False, False, 7_391.15),
+        # £30 a week does not cover £20 + £17.10, but the premium is worth more:
+        # 10,400 - 65% * (1,560 - 1,040 + 12,000 - 10,727.60) = 9,234.94.
+        ("low-earner", 12_000, True, False, 9_234.94),
+    ],
+)
+def test_hospital_disability_premium_in_the_award(
+    earner, pension, patient, limited_capability, award
+):
+    """SI 2006/213 Sch 3 paras 12(b)(ii), 13(1)(a)(iiia) and 13(9).
+
+    A council tenant couple. person1 earns; person2 has a private pension and,
+    where they are the patient, standard rate PIP that stopped in hospital.
+    person1 claims, except in the para 13(9) case. The couple's allowance is
+    144.65 * 52 = 7,521.80. All incomes are below the personal allowance and
+    the primary threshold.
+
+    In the para 13(9) case person2 has National Insurance credits for limited
+    capability for work and no Employment and Support Allowance. They are a
+    member of the work-related activity group (regulation 2(1)), so Sch 4 para
+    3(2) gives the £20 disregard. The model takes that as an input.
+    """
+    year = 2025
+    situation = _working_age_situation(year=year)
+    person1, person2 = situation["people"].values()
+    person1.pop("pip_dl_category")
+    person1.update(
+        {
+            "employee": {
+                "employment_income": {year: 12_000},
+                "weekly_hours": {year: 15},
+            },
+            "low-earner": {
+                "self_employment_income": {year: 1_560},
+                "weekly_hours": {year: 30},
+            },
+        }[earner]
+    )
+    person2["private_pension_income"] = {year: pension}
+    person2[HOSPITAL_FLAGS[1]] = {year: patient}
+    situation["benunits"]["benunit"].update(
+        {
+            "claims_all_entitled_benefits": {year: False},
+            "housing_benefit_claimant_has_limited_capability_for_work": {
+                year: limited_capability
+            },
+        }
+    )
+    if limited_capability:
+        situation["benunits"]["benunit"][
+            "housing_benefit_special_earnings_disregard_eligible"
+        ] = {year: True}
+    situation["households"]["household"]["rent"] = {year: 10_400}
+    simulation = Simulation(situation=situation)
+
+    def value(variable):
+        return np.asarray(simulation.calculate(variable, year))[0]
+
+    premium = 3_205.80 if patient and not limited_capability else 0
+    assert value("housing_benefit_hospital_disability_premium") == pytest.approx(
+        premium, abs=0.01
+    )
+    assert value("housing_benefit_applicable_amount") == pytest.approx(
+        7_521.80 + premium, abs=0.01
+    )
+    # Other schemes read these, which the hospital stay leaves alone.
+    assert value("disability_premium") == 0
+    assert value("working_age_benefits_premiums") == 0
     assert value("housing_benefit") == pytest.approx(award, abs=0.01)
 
 

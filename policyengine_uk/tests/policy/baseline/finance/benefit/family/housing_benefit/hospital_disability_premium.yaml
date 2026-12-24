@@ -1,0 +1,433 @@
+# SI 2006/213 Sch 3 paras 12, 13(1)(a)(iii) to (iiid) and 13(9);
+# SR 2006/405 Sch 4 paras 12 and 13.
+- name: A couple get the premium when one partner's PIP stops in hospital
+  # 61.65 x 52. The shared premium stays at zero for other schemes. The
+  # premium brings the £20 a week disregard: 20 x 52.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    disability_premium: 0
+    working_age_benefits_premiums: 0
+    housing_benefit_severe_disability_premium: 0
+    housing_benefit_claimant_has_limited_capability_for_work: false
+    housing_benefit_hospital_disability_premium: 3_205.80
+    benefits_premiums: 3_205.80
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_special_earnings_disregard: 1_040
+
+- name: A single claimant in Northern Ireland gets the premium when DLA care stops in hospital
+  # 43.20 x 52.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    disability_premium: 0
+    housing_benefit_hospital_disability_premium: 2_246.40
+    benefits_premiums: 2_246.40
+
+- name: A claimant with limited capability for work gets no premium
+  # Para 13(9).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_claimant_has_limited_capability_for_work: true
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: A single claimant with an ESA award has limited capability for work
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        has_own_esa_award: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_claimant_has_limited_capability_for_work: true
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: An entered main-phase ESA award shows the claimant's limited capability for work
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_has_main_phase_esa: true
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_claimant_has_limited_capability_for_work: true
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: One partner's ESA award does not stop the premium, because the other can claim
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+        has_own_esa_award: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_claimant_has_limited_capability_for_work: false
+    housing_benefit_hospital_disability_premium: 3_205.80
+    benefits_premiums: 3_205.80
+
+- name: Neither partner can claim the premium when both have an ESA award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        has_own_esa_award: true
+      person2:
+        age: 43
+        has_own_esa_award: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_claimant_has_limited_capability_for_work: true
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: An entered answer replaces the one taken from ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        has_own_esa_award: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+        housing_benefit_claimant_has_limited_capability_for_work: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 2_246.40
+    benefits_premiums: 2_246.40
+
+- name: The premium counts once where the other partner is already disabled
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_disabled_for_benefits: true
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    disability_premium: 3_205.80
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 3_205.80
+
+- name: A patient over the qualifying age gives no premium in a working-age claim
+  # Para 12(b): the person who meets para 13(1)(a) must be under it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_claimant_or_partner: true
+      person2:
+        age: 70
+        is_claimant_or_partner: true
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_pension_age_regulations_apply: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: A patient under the qualifying age gives the premium beside an older partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_claimant_or_partner: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      person2:
+        age: 70
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_pension_age_regulations_apply: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 3_205.80
+    benefits_premiums: 3_205.80
+
+- name: The pension-age regulations have no disability premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+      person2:
+        age: 70
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: A child's hospital stay does not give the adults' premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+      person3:
+        age: 10
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 0
+    benefits_premiums: 0
+
+- name: An unknown country gets no hospital premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: UNKNOWN
+        region: UNKNOWN
+  output:
+    housing_benefit_hospital_disability_premium: 0
+
+- name: Northern Ireland has no PIP hospital rule in model year 2016
+  # PIP began there on 20 June 2016. The model reads 30 April.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_hospital_disability_premium: 0
+
+- name: Northern Ireland has the DLA hospital rule in model year 2016
+  # 32.25 x 52.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_hospital_disability_premium: 1_677
+
+- name: Northern Ireland has the PIP hospital rule from model year 2017
+  # 32.55 x 52.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_hospital_disability_premium: 1_692.60
+
+- name: Years before the premium rates start give nothing
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: NORTH_WEST
+  output:
+    housing_benefit_hospital_disability_premium: 0
