@@ -1,0 +1,39 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/55C/2015-04-06
+Part 3
+Personal reliefs
+CHAPTER 3A
+Transferable tax allowance for married couples and civil partners
+Election to reduce personal allowance
+Election to reduce personal allowance
+55C)
+1)
+An individual may make an election for the purposes of section 55B if—
+a)
+the individual is married to, or in a civil partnership with, the same person—
+i)
+for the whole or part of the tax year concerned, and
+ii)
+when the election is made,
+b)
+the individual is entitled to a personal allowance under section 35 ... for that tax year,
+c)
+assuming the individual's personal allowance was reduced as set out in section 55B(6), the individual would not for that year be liable to tax at a rate other than the basic rate, the dividend ordinary rate or the starting rate for savings, and
+d)
+where the individual meets the requirements of section 56 (residence) for the tax year by reason of meeting the condition in subsection (3) of that section, the individual meets the condition in subsection (2) of this section.
+2)
+The condition is that the individual's hypothetical net income for the tax year concerned is less than the amount of the personal allowance to which the individual is entitled for that tax year under section 35 ....
+3)
+For the purposes of subsection (2), an individual's “hypothetical net income” is the amount that would be that individual's net income calculated at Step 2 of section 23 if that individual's income tax liability were calculated on the basis that the individual—
+a)
+was UK resident for the tax year concerned (and the year was not a split year),
+b)
+was domiciled in the United Kingdom for that tax year,
+c)
+in that tax year, did not fall to be regarded as resident in a country outside the United Kingdom for the purposes of double taxation arrangements having effect at the time, and
+d)
+for that tax year, had made a claim for any available relief under section 6 of TIOPA 2010 (as required by subsection (6) of that section).
+4)
+An individual's hypothetical net income for a tax year is, to the extent that it is not sterling, to be calculated by reference to the average exchange rate for the year ending on 31 March in the tax year concerned.
+Pt. 3 Ch. 3A inserted (with effect in accordance with s. 11(12) of the amending Act) by Finance Act 2014 (c. 26), s. 11(2)
+Words in s. 55C(1)(b) omitted (with effect in accordance with s. 5(11) of the amending Act) by virtue of Finance Act 2015 (c. 11), s. 5(9)
+Words in s. 55C(2) omitted (with effect in accordance with s. 5(11) of the amending Act) by virtue of Finance Act 2015 (c. 11), s. 5(9)

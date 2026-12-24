@@ -1,0 +1,110 @@
+https://www.legislation.gov.uk/uksi/2002/1792/regulation/6/2023-04-15
+PART II
+Entitlement and amount
+Amount of the guarantee credit
+(6)
+(1)
+Except as provided in the following provisions of these Regulations, the standard minimum guarantee is—
+(a)
+£306.85 per week in the case of a claimant who has a partner;
+(b)
+£201.05 per week in the case of a claimant who has no partner.
+(2)
+Paragraph (3) applies in the case of—
+(a)
+prisoners; and
+(b)
+members of religious orders who are fully maintained by their order.
+(3)
+In a case to which this paragraph applies—
+(a)
+section 2(3) has effect with the substitution for the reference to the standard minimum guarantee in section 2(3)(a) of a reference to a nil amount; and
+(b)
+except in the case of a person who is a remand prisoner, nil is the prescribed additional amount for the purposes of section 2(3)(b).
+(4)
+Except in a case to which paragraph (3) applies, an amount additional to that prescribed in paragraph (1) shall be applicable under paragraph (5) if the claimant is treated as being a severely disabled person in accordance with paragraph 1 of Part I of Schedule I.
+(5)
+The additional amount applicable is—
+(a)
+except where paragraph (b) applies, £76.40 per week if paragraph 1(1)(a), (b) or (c) of Part I of Schedule I is satisfied; or
+(b)
+£152.80 per week if paragraph 1(1)(b) of Part I of Schedule I is satisfied otherwise than by virtue of paragraph 1(2)(b) of that Part and no one is entitled to and in receipt of an allowance under section 70 of the 1992 Act , or has an award of universal credit which includes the carer element under regulation 29 of the Universal Credit Regulations 2013, in respect of caring for either partner.
+(6)
+Except in a case to which paragraph (3) applies, an amount additional to that prescribed in paragraph (1) shall be applicable—
+(a)
+if paragraph 4 of Part II of Schedule I is satisfied (amount applicable for carers);
+(b)
+in accordance with Part III of Schedule I (amount applicable for former claimants of income support or income-based jobseeker’s allowance); ...
+(c)
+except where paragraph (7) applies, in accordance with Schedule II (housing costs); or
+d)
+except where paragraph (11) applies, or entitlement ceases by virtue of paragraph (14), in accordance with Schedule IIA (additional amount applicable for claimants responsible for a child or qualifying young person).
+(7)
+This paragraph applies in the case of a person who has been detained in custody for more than 52 weeks pending trial or sentence following conviction by a court.
+(8)
+The amount applicable if paragraph 4 of Part II of Schedule I is satisfied is £42.75 per week, and in the case of partners, this amount is applicable in respect of each partner who satisfies that paragraph.
+(9)
+In the case of a remand prisoner paragraph (6) shall apply as if sub-paragraphs (a) and (b) were omitted.
+(10)
+In this regulation, “remand prisoner” means a person who, for a period not exceeding 52 weeks, has been detained in custody on remand pending trial or, as a condition of bail, required to reside in a hostel approved under section 27(1) of the Probation Service Act 1993 or, as the case may be, detained pending sentence upon conviction.
+11)
+This paragraph applies in the case of a person who is awarded, or who is treated as having an award of, a tax credit under the Tax Credits Act.
+12)
+For the purposes of paragraph (11)—
+a)
+a person is to be treated as having an award of a working tax credit with effect from the start of the current tax year even though a decision has not been made under section 14 of the Tax Credits Act in respect of a claim for that tax credit for that tax year, if the person was awarded a working tax credit for the previous tax year and any of the cases specified in paragraph (13) applies; and
+b)
+a person is to be treated as having an award of a child tax credit with effect from the start of the current tax year even though a decision has not been made under section 14 of the Tax Credits Act in respect of a claim for that tax credit for that tax year, if the person was awarded a child tax credit for the previous tax year and any of the cases specified in paragraph (13) applies.
+13)
+The cases specified for the purposes of paragraph (12) are—
+a)
+a final notice has not been given to the person under section 17 of the Tax Credits Act in respect of the previous tax year;
+b)
+a final notice has been given which includes provision by virtue of subsection (2) or (4) of section 17, or a combination of those subsections and subsection (6), and—
+i)
+the date specified in the notice for the purposes of section 17(2) and (4) or, where different dates are specified, the later of them has not passed and no claim for a tax credit for the current tax year has been made or treated as made; or
+ii)
+a claim for a tax credit has been made or treated as made on or before the date mentioned in paragraph (i), but no decision has been made in relation to that claim under section 14 of that Act; or
+c)
+a final notice has been given, no claim for a tax credit for the current tax year has been made or treated as made, and no decision has been made under section 18(1) of the Tax Credits Act in respect of an award of a tax credit for the previous tax year.
+14)
+Entitlement to the additional amount specified in Schedule IIA ceases where a person is awarded a tax credit in the circumstances specified in paragraph (15) or (16).
+15)
+The circumstances specified in this paragraph are—
+a)
+the person was awarded a tax credit for the previous tax year which was not terminated by Her Majesty’s Revenue and Customs under section 16 of the Tax Credits Act;
+b)
+a final notice has been given to the person under section 17 of the Tax Credits Act in respect of that tax year; and
+c)
+either—
+i)
+the person makes a declaration during the period of 30 days following the cessation of payment of a tax credit made under section 24(4) of the Tax Credits Act; or
+ii)
+the person makes a declaration after the end of the period of 30 days following the cessation of payment of a tax credit made under section 24(4) of the Tax Credits Act but before 31st January of the tax year following the period to which the notice relates, and, in the opinion of Her Majesty’s Revenue and Customs, the person had good reason for not making the declaration by the date specified in paragraph (13)(b).
+16)
+The circumstances specified in this paragraph are that a decision under section 14(1), 15(1), 16(1), 18(1), (5), (6) or (9), 19(3) or 20(1) or (4) of the Tax Credits Act is revised in favour of the claimant following—
+a)
+a revision by virtue of section 21 of the Tax Credits Act;
+b)
+a request for a review under section 21A of the Tax Credits Act;
+c)
+an appeal under section 38 of the Tax Credits Act; or
+d)
+a revision, in any other circumstances, of a decision by Her Majesty’s Revenue and Customs relating to an award of a tax credit under the Tax Credits Act.
+17)
+In this regulation—
+“a tax credit” includes a child tax credit and a working tax credit;
+“the Tax Credits Act” means the Tax Credits Act 2002;
+“child tax credit” means a child tax credit under and by virtue of section 8 of the Tax Credits Act;
+“working tax credit” means a working tax credit under and by virtue of section 10 of the Tax Credits Act and includes the child care element by virtue of section 12 of that Act.
+1993 c. 47.
+Words in reg. 6(5)(b) inserted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments Regulations 2015 (S.I. 2015/1754), regs. 1(1), 16(2)
+Word in reg. 6(6)(b) omitted (1.2.2019) by virtue of The State Pension Credit (Additional Amount for Child or Qualifying Young Person) (Amendment) Regulations 2018 (S.I. 2018/676), regs. 1, 2(2)(a)
+Word in reg. 6(6)(c) substituted (1.2.2019) by The State Pension Credit (Additional Amount for Child or Qualifying Young Person) (Amendment) Regulations 2018 (S.I. 2018/676), regs. 1, 2(2)(b)
+Reg. 6(6)(d) added (1.2.2019) by The State Pension Credit (Additional Amount for Child or Qualifying Young Person) (Amendment) Regulations 2018 (S.I. 2018/676), regs. 1, 2(2)(c)
+Reg. 6(11)-(17) inserted (1.2.2019) by The State Pension Credit (Additional Amount for Child or Qualifying Young Person) (Amendment) Regulations 2018 (S.I. 2018/676), regs. 1, 2(3)
+Sum in reg. 6(1)(a) substituted (coming into force in accordance with art. 1(3)(m) of the amending S.I.) by The Social Security Benefits Up Rating Order 2023 (S.I. 2023/316), arts. 1(3)(m), 30(2)(a)
+Sum in reg. 6(1)(b) substituted (coming into force in accordance with art. 1(3)(m) of the amending S.I.) by The Social Security Benefits Up Rating Order 2023 (S.I. 2023/316), arts. 1(3)(m), 30(2)(b)
+Sum in reg. 6(5)(a) substituted (coming into force in accordance with art. 1(3)(m) of the amending S.I.) by The Social Security Benefits Up Rating Order 2023 (S.I. 2023/316), arts. 1(3)(m), 30(2)(c)
+Sum in reg. 6(5)(b) substituted (coming into force in accordance with art. 1(3)(m) of the amending S.I.) by The Social Security Benefits Up Rating Order 2023 (S.I. 2023/316), arts. 1(3)(m), 30(2)(d)
+Sum in reg. 6(8) substituted (coming into force in accordance with art. 1(3)(m) of the amending S.I.) by The Social Security Benefits Up Rating Order 2023 (S.I. 2023/316), arts. 1(3)(m), 30(2)(e)

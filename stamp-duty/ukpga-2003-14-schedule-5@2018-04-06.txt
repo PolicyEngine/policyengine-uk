@@ -1,0 +1,128 @@
+https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2018-04-06
+SCHEDULES
+SCHEDULE 5
+Stamp duty land tax: amount of tax chargeable: rent
+Section 56
+Introduction
+(1)
+This Schedule provides for calculating the tax chargeable—
+(a)
+in respect of a chargeable transaction for which the chargeable consideration consists of or includes rent, or
+(b)
+where such a transaction is to be taken into account as a linked transaction.
+Amounts payable in respect of periods before grant of lease
+1A)
+For the purposes of this Part “rent” does not include any chargeable consideration for the grant of a lease that is payable in respect of a period before the grant of the lease.
+Calculation of tax chargeable in respect of rent
+(2)
+(1)
+Tax is chargeable under this Schedule in respect of so much of the chargeable consideration as consists of rent.
+2)
+The tax chargeable is the total of the amounts produced by taking the relevant percentage of so much of the relevant rental value as falls within each rate band.
+3)
+The relevant percentages and rate bands are determined by reference to whether the relevant land—
+a)
+consists entirely of residential property (in which case Table A below applies), or
+b)
+consists of or includes land that is not residential property (in which case Table B below applies).
+TABLE A: RESIDENTIAL
+Rate bands | Percentage |
+£0 to £125,000 | 0% |
+Over £125,000 | 1% |
+TABLE B: NON-RESIDENTIAL OR MIXED
+Rate bands | Percentage |
+£0 to £150,000 | 0% |
+Over £150,000 but not over £5 million | 1% |
+Over £5 million | 2% |
+4)
+For the purposes of sub-paragraphs (2) and (3)—
+a)
+the relevant rental value is the net present value of the rent payable over the term of the lease, and
+b)
+the relevant land is the land that is the subject of the lease.
+5)
+If the lease in question is one of a number of linked transactions for which the chargeable consideration consists of or includes rent, the above provisions are modified.
+6)
+In that case the tax chargeable is determined as follows.
+First, calculate the amount of the tax that would be chargeable if the linked transactions were a single transaction, so that—
+the relevant rental value is the total of the net present values of the rent payable over the terms of all the leases, and
+the relevant land is all land that is the subject of any of those leases.
+Then, multiply that amount by the fraction:
+NPVTNPV
+where—
+NPV is the net present value of the rent payable over the term of the lease in question, and
+TNPV is the total of the net present values of the rent payable over the terms of the all the leases.
+Net present value of rent payable over term of lease
+(3)
+The net present value (v) of the rent payable over the term of a lease is calculated by applying the formula:
+where—
+ri is the rent payable ... in respect of year i,
+i is the first, second, third, etc year of the term,
+n is the term of the lease ..., and
+T is the temporal discount rate (see paragraph 8).
+Rent payable
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Effect of provision for rent review
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Term of lease
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Treatment of lease for indefinite term
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Temporal discount rate
+(8)
+(1)
+For the purposes of this Schedule the “temporal discount rate” is 3.5% or such other rate as may be specified by regulations made by the Treasury.
+(2)
+Regulations under this paragraph may make any such provision as is mentioned in subsection (3)(b) to (f) of section 178 of the Finance Act 1989 (c. 26)
+(power of Treasury to set rates of interest).
+(3)
+Subsection (5) of that section (power of Inland Revenue to specify rate by order in certain circumstances) applies in relation to regulations under this paragraph as it applies in relation to regulations under that section.
+Tax chargeable in respect of consideration other than rent : general
+(9)
+(1)
+Where in the case of a transaction to which this Schedule applies there is chargeable consideration other than rent, the provisions of this Part apply in relation to that consideration as in relation to other chargeable consideration ....
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(4)
+Tax chargeable under this Schedule is in addition to any tax chargeable under section 55 or 74(1A) or Schedule 4A or 6B in respect of consideration other than rent.
+(5)
+Where a transaction to which this Schedule applies falls to be taken into account for the purposes of section 55 or Schedule 6B as a linked transaction, no account shall be taken of rent in determining the relevant consideration.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Increase of rent treated as grant of new lease
+10)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Interpretation
+11)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Sch. 5 para. 2(2)-(6) substituted for Sch. 5 para. 2(2)-(5) (1.12.2003) by The Stamp Duty Land Tax (Amendment of Schedule 5 to the Finance Act 2003) Regulations 2003 (SI 2003/2914), reg. 2 Sch. para. 1
+Sch. 5 para. 1A and cross-heading inserted (with effect in accordance with Sch. 39 para. 13(3)-(6) of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 10
+Sch. 5 paras. 4-7 repealed (with effect in accordance with Sch. 39 para. 26 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2) (which amending provision re-enacts, subject to certain changes, a corresponding amendment made by the now revoked Stamp Duty and Stamp Duty Land Tax (Variation of the Finance Act 2003) (No. 2) Regulations 2003 (S.I. 2003/2816), see Sch. 39 para. 14)
+Sch. 5 para. 10 repealed (with effect in accordance with Sch. 39 para. 26 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2) (which amending provision re-enacts, subject to certain changes, a corresponding amendment made by the now revoked Stamp Duty and Stamp Duty Land Tax (Variation of the Finance Act 2003) (No. 2) Regulations 2003 (S.I. 2003/2816), see Sch. 39 para. 14)
+Sch. 5 para. 11 repealed (with effect in accordance with Sch. 39 para. 26 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2) (which amending provision re-enacts, subject to certain changes, a corresponding amendment made by the now revoked Stamp Duty and Stamp Duty Land Tax (Variation of the Finance Act 2003) (No. 2) Regulations 2003 (S.I. 2003/2816), see Sch. 39 para. 14)
+Words in Sch. 5 para. 3 repealed (with effect in accordance with Sch. 39 para. 26 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2) (which amending provision re-enacts, subject to certain changes, a corresponding amendment made by the now revoked Stamp Duty and Stamp Duty Land Tax (Variation of the Finance Act 2003) (No. 2) Regulations 2003 (S.I. 2003/2816), see Sch. 39 para. 14)
+Sum in Sch. 5 para. 2(3) substituted (with effect in accordance with s. 162(4) of the amending Act) by Finance Act 2006 (c. 25), s. 162(2)
+Words in Sch. 5 para. 3 substituted (with effect in accordance with s. 164(4) of the amending Act) by Finance Act 2006 (c. 25), s. 164(2)
+Word in Sch. 5 para. 9 heading inserted (with effect in accordance with s. 95(13) of the amending Act) by Finance Act 2008 (c. 9), s. 95(2)
+Sch. 5 para. 9(2) omitted (with effect in accordance with s. 95(13) of the amending Act) by virtue of Finance Act 2008 (c. 9), s. 95(2)(b)
+Sch. 5 para. 9(2A) omitted (with effect in accordance with s. 95(13) of the amending Act) by virtue of Finance Act 2008 (c. 9), s. 95(2)(b)
+Sch. 5 para. 9(3) omitted (with effect in accordance with s. 95(13) of the amending Act) by virtue of Finance Act 2008 (c. 9), s. 95(2)(b)
+Sch. 5 para. 2(3) modified (temp.) (21.7.2009) by Finance Act 2009 (c. 10), s. 10(1)
+Words in Sch. 5 para. 9(4) inserted (with effect in accordance with Sch. 22 para. 9 of the amending Act) by Finance Act 2011 (c. 11), Sch. 22 para. 6(a)
+Words in Sch. 5 para. 9(5) inserted (with effect in accordance with Sch. 22 para. 9 of the amending Act) by Finance Act 2011 (c. 11), Sch. 22 para. 6(b)
+Words in Sch. 5 para. 9(4) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 7(2)(a)(i)
+Words in Sch. 5 para. 9(4) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 7(2)(a)(ii)
+Words in Sch. 5 para. 9(5) substituted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 7(2)(b)(i)
+Words in Sch. 5 para. 9(5) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 7(2)(b)(ii)
+Words in Sch. 5 para. 2(3) substituted (with effect in accordance with s. 127(12)(13) of the amending Act) by Finance Act 2016 (c. 24), s. 127(9)
+Words in Sch. 5 para. 9(1) omitted (with effect in accordance with s. 127(12)(13) of the amending Act) by virtue of Finance Act 2016 (c. 24), s. 127(10)
+Sch. 5 para. 9A and cross-heading omitted (with effect in accordance with s. 127(12)(13) of the amending Act) by virtue of Finance Act 2016 (c. 24), s. 127(11)

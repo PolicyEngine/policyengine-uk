@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/16A
+Part 2
+Basic provisions
+Chapter 2
+Rates at which income tax is charged
+Income charged at particular rates
+Treatment of property income in hierarchy of total income
+16A)
+1)
+This section has effect for determining—
+a)
+which part of a Scottish taxpayer’s income consists of property income,
+b)
+the rate at which income tax would be charged on a person’s property income apart from section 11CA, and
+c)
+the rate at which income tax would be charged on the property income of a Welsh taxpayer apart from section 11CB.
+2)
+It also has effect for all other income tax purposes except for the purposes of sections 535 to 537 of ITTOIA 2005 (gains from contracts for life insurance etc: top slicing relief).
+3)
+If a person has property income but no dividend income or savings income, the property income is treated as the highest part of the person’s total income.
+4)
+If a person—
+a)
+has property income, and
+b)
+dividend income or savings income (or both dividend income and savings income),
+the property income is treated as the part of the person’s total income immediately before the savings income or, if the person does not have savings income, immediately before the dividend income.
+S. 16A inserted (for the tax year 2027-28 and subsequent tax years) by Finance Act 2026 (c. 11), s. 6(4)(8)

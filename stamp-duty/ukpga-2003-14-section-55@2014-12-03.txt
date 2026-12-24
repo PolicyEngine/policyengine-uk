@@ -1,0 +1,71 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/55/2014-12-03
+Part 4
+Stamp duty land tax
+Amount of tax chargeable
+Amount of tax chargeable: general
+(55)
+(1)
+The amount of tax chargeable in respect of a chargeable transaction to which this section applies is a percentage of the chargeable consideration for the transaction.
+1A)
+This section applies to any chargeable transaction other than a transaction to which paragraph 3 of Schedule 4A or step 4 of section 74(1A) (higher rate for certain transactions) applies.
+2)
+The percentage mentioned in subsection (1) is determined by reference to whether the relevant land—
+(a)
+consists entirely of residential property (in which case Table A below applies), or
+(b)
+consists of or includes land that is not residential property (in which case Table B below applies),
+and, in either case, by reference to the amount of the relevant consideration.
+Table A: Residential
+Relevant consideration | Percentage |
+Not more than £125,000 | 0% |
+More than £125,000 but not more than £250,000 | 1% |
+More than £250,000 but not more than £500,000 | 3% |
+More than £500,000 but not more than £1,000,000 | 4% |
+More than £1,000,000 but not more than £2,000,000 | 5% |
+More than £2,000,000 | 7% |
+Table B: Non-residential or mixed
+Relevant consideration | Percentage |
+Not more than £150,000 | 0% |
+More than £150,000 but not more than £250,000 | 1% |
+More than £250,000 but not more than £500,000 | 3% |
+More than £500,000 | 4% |
+(3)
+For the purposes of subsection (2)—
+(a)
+the relevant land is the land an interest in which is the main subject-matter of the transaction, and
+(b)
+the relevant consideration is the chargeable consideration for the transaction,
+subject as follows.
+4)
+If the transaction in question is one of a number of linked transactions—
+(a)
+the relevant land is any land an interest in which is the main subject-matter of any of those transactions, and
+(b)
+the relevant consideration is the total of the chargeable consideration for all those transactions.
+(5)
+This section has effect subject to—
+section 74(2) and (3) (exercise of collective rights by tenants of flats), ...
+...
+(which provides for the rate of tax to be determined by reference to a fraction of the relevant consideration).
+(6)
+In the case of a transaction for which the whole or part of the chargeable consideration is rent this section has effect subject to section 56 and Schedule 5 (amount of tax chargeable: rent).
+(7)
+References in this Part to the “rate of tax” are to the percentage determined under this section , step 4 of section 74(1A) or paragraph 3 of Schedule 4A .
+Pt. 4 wholly in force at Royal Assent subject to Sch. 19, see s. 124, Sch. 19 para. 1(1)
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Sum in s. 55(2) substituted (with effect in accordance with s. 162(4) of the amending Act) by Finance Act 2006 (c. 25), s. 162(1)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+S. 55(4) excluded (with effect in accordance with reg. 1(2) of the amending S.I.) by The Stamp Duty Land Tax (Zero-Carbon Homes Relief) Regulations 2007 (S.I. 2007/3437), regs. 1(1), 9 (with reg. 3)
+S. 55(2) modified (temp.) (21.7.2009) by Finance Act 2009 (c. 10), s. 10(1)
+Words in s. 55(5) substituted (with effect in accordance with s. 80(7) of the amending Act) by Finance Act 2009 (c. 10), s. 80(6)
+Words in s. 55(2) substituted (with effect in accordance with s. 7(2)-(4) of the amending Act) by Finance Act 2010 (c. 13), s. 7(1)
+Words in s. 55(5) omitted (with effect in accordance with s. 29(4) of the amending Act) by virtue of Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 5(a) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Word in s. 55(5) substituted (with effect in accordance with s. 29(4) of the amending Act) by Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 5(b) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+S. 55(1A) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 2(3)
+Words in s. 55(2) substituted (with effect in accordance with s. 213(2)-(4) of the amending Act) by Finance Act 2012 (c. 14), s. 213(1)
+Words in s. 55(2) substituted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 2(4)
+Words in s. 55(5) substituted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 2(5)
+Words in s. 55(1) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 2(2)
+Words in s. 55(7) inserted (with effect in accordance with Sch. 35 para. 10 of the amending Act) by Finance Act 2012 (c. 14), Sch. 35 para. 2(6)
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)

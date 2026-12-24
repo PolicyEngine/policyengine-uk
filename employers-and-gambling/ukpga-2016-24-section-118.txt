@@ -1,0 +1,50 @@
+https://www.legislation.gov.uk/ukpga/2016/24/section/118
+PART 6
+Apprenticeship levy
+General
+Charities which are “connected” with one another
+(118)
+(1)
+Two charities are connected with one another for the purposes of section 102(1) if—
+(a)
+they are connected with one another in accordance with section 993 of ITA 2007 (meaning of “connected persons”), and
+(b)
+their purposes and activities are the same or substantially similar.
+(2)
+In the application of section 993 of ITA 2007 for the purposes of subsection (1)(a)—
+(a)
+a charity which is a trust is to be treated as if it were a company (and accordingly a person), including in this subsection;
+(b)
+a charity which is a trust has “control” of another person if the trustees (in their capacity as trustees of the charity) have, or any of them has, control of the person;
+(c)
+a person (other than a charity regulator) has “control” of a charity which is a trust if—
+(i)
+the person is a trustee of the charity and some or all of the powers of the trustees of the charity could be exercised by the person acting alone or by the person acting together with any other persons who are trustees of the charity and who are connected with the person,
+(ii)
+the person, alone or together with other persons, has power to appoint or remove a trustee of the charity, or
+(iii)
+the person, alone or together with other persons, has any power of approval or direction in relation to the carrying out by the trustees of any of their functions.
+(3)
+For the purposes of section 102(1) a charity which is a trust is also connected with another charity which is a trust if at least half of the trustees of one of the charities are—
+(a)
+trustees of the other charity,
+(b)
+persons who are connected with persons who are trustees of the other charity, or
+(c)
+a combination of both,
+and the charities' purposes and activities are the same or substantially similar.
+(4)
+In determining if a person is connected with another person for the purposes of subsection (2)(c)(i) or (3)(b), apply section 993 of ITA 2007 with the omission of subsection (3) of that section (and without the modifications in subsection (2) above).
+(5)
+If a charity (“A”) controls a company (“B”) which, apart from this subsection, would not be a charity—
+(a)
+B is to be treated as if it were a charity for the purposes of this Part, and
+(b)
+A and B are connected with one another for the purposes of section 102(1).
+(6)
+In subsection (5) “control” has the same meaning as in Part 10 of CTA 2010 (see sections 450 and 451 of that Act) (and a limited liability partnership is to be treated as a company for the purposes of that Part as applied by this subsection).
+(7)
+For this purpose, where under section 450 of that Act “C” is a limited liability partnership, subsection (3) of that section has effect as if before (a) there were inserted—
+(za)
+rights to a share of more than half the assets, or of more than half the income, of C,
+.

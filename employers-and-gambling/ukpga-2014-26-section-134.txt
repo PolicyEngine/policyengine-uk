@@ -1,0 +1,38 @@
+https://www.legislation.gov.uk/ukpga/2014/26/section/134
+PART 3
+General betting duty, pool betting duty and remote gaming duty
+CHAPTER 1
+General betting duty
+Pool betting on horse and dog races
+Chapter 1 pool bets
+(134)
+(1)
+A bet is a “Chapter 1 pool bet” for the purposes of this Part if—
+(a)
+it relates only to horse racing or dog racing,
+(b)
+it is not an on-course bet,
+(c)
+it is made by way of pool betting, and
+(d)
+one or more of conditions A to C is met in relation to it.
+(2)
+Condition A is that the person who makes the bet (whether as principal or agent) does so while present at a place in the United Kingdom where betting facilities are provided in the course of a business and the bet is made using those facilities.
+(3)
+Condition B is that—
+(a)
+the person who makes the bet as principal is a UK person, and
+(b)
+the bet is not an excluded bet.
+(4)
+Condition C is that—
+(a)
+the person who makes the bet as principal is a body corporate not legally constituted in the United Kingdom,
+(b)
+the bookmaker with whom the bet is made knows or has reasonable cause to believe that at least one potential beneficiary of any winnings from the bet is a UK person, and
+(c)
+the bet is not an excluded bet.
+(5)
+A Chapter 1 pool bet is a “pooled stake Chapter 1 pool bet” for the purposes of this Part if all or any part of the stake money on the bet is assigned by or on behalf of the bookmaker with whom it is made to a fund (referred to in this Part as a “Chapter 1 stake fund”) from which winnings are to be paid in respect of pool betting.
+(6)
+A Chapter 1 pool bet is an “ordinary Chapter 1 pool bet” for the purposes of this Part if it is not a pooled stake Chapter 1 pool bet.

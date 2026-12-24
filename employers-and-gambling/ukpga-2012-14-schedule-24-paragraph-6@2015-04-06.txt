@@ -1,0 +1,35 @@
+https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/6/2015-04-06
+SCHEDULES
+SCHEDULE 24
+Machine games duty
+PART 1
+Imposition of duty
+How the duty is charged
+(6)
+(1)
+Machine games duty is charged on a taxable person's total net takings in an accounting period for each type of machine.
+2)
+The amount of the duty is found by—
+a)
+applying the lower rate to the person's total net takings in the accounting period for type 1 machines,
+b)
+applying the standard rate to the person's total net takings in the accounting period for type 2 machines,
+c)
+applying the higher rate to the person's total net takings in the accounting period for type 3 machines, and
+d)
+aggregating the results.
+(3)
+This is subject to paragraph 10 (negative amounts of duty).
+(4)
+The person's “total net takings” in the accounting period for a type of machine are the sum of the person's net takings in the period for all the relevant machines of that type.
+(5)
+The person's “net takings” in the period for each relevant machine are determined in accordance with paragraphs 7 and 8.
+(6)
+If any of the relevant machines changes type during the accounting period—
+(a)
+the net takings in the part of the period before the change and the net takings in the part after the change are to be allocated separately in calculating the person's total net takings in the period for each type of machine, and
+(b)
+if it is not possible to identify the part of a period to which an amount relates, the amount is to be apportioned on a just and reasonable basis.
+(7)
+For the meaning of “relevant machine” in relation to a taxable person and an accounting period, see paragraph 50.
+Sch. 24 para. 6(2) substituted (with effect in accordance with s. 124(6) of the amending Act) by Finance Act 2014 (c. 26), s. 124(3)

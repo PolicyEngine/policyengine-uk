@@ -1,0 +1,26 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/31/2015-04-06
+Part 2
+Basic provisions
+Chapter 3
+Calculation of income tax liability
+Total income: supplementary
+(31)
+(1)
+This section applies for the purposes of calculating total income.
+(2)
+Income from which a deduction in respect of income tax is to be made (or treated as made) at the basic rate ... in force for a tax year is treated as income of that tax year.
+(3)
+If—
+(a)
+a dividend is paid, or another distribution is made, in a tax year,
+(b)
+a person is entitled to a tax credit in respect of the dividend or other distribution, and
+(c)
+the amount or value of the dividend or other distribution is treated under section 398 of ITTOIA 2005 as increased by the amount of the tax credit,
+the amount or value as increased is treated as income of that tax year.
+(4)
+Subsections (2) and (3) apply even if all or part of the income, or the dividend or other distribution, accrued or will accrue in a different tax year.
+(5)
+An assessment that has become final and conclusive for income tax purposes for a tax year is also final and conclusive for the purposes of calculating total income.
+Words in s. 31(2) omitted (21.7.2008 with effect in accordance with Sch. 1 para. 65 of the amending Act) by virtue of Finance Act 2008 (c. 9), Sch. 1 para. 12
+Word in s. 31(2) inserted (with effect in accordance with s. 11(12) of the amending Act) by Finance Act 2014 (c. 26), s. 11(4)

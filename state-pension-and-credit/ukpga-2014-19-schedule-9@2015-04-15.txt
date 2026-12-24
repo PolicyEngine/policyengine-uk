@@ -1,0 +1,59 @@
+https://www.legislation.gov.uk/ukpga/2014/19/schedule/9/2015-04-15
+SCHEDULES
+SCHEDULE 9
+Pension sharing: up-rating state pension under section 13
+Section 13
+Introduction
+(1)
+This Schedule sets out how to up-rate the rate of a person's state pension under section 13.
+(2)
+In this Schedule a reference to the rate of a person's state pension is to the rate—
+(a)
+ignoring any reduction under section 7(4)
+(in the case of a state pension under section 7),
+(b)
+taking into account any reduction under section 14 (in the case of a state pension under section 4), and
+(c)
+ignoring any increase under section 17.
+(3)
+(1)
+In this Schedule “the total amount of any state pension that has priority”, in relation to a person's state pension under section 13, means the sum of—
+(a)
+the rate of any state pension to which the person is entitled under section 2, 4 or 12,
+(b)
+the rate of any state pension to which the person is entitled under section 7, and
+(c)
+the rate of any earlier state pension to which the person is entitled under section 13 (see sub-paragraph (2)).
+(2)
+Where a person is entitled to two or more state pensions under section 13 because he or she has become entitled to two or more state scheme pension credits, a pension arising because of an earlier credit is an “earlier” state pension for the purposes of sub-paragraph (1)(c).
+Rate of section 13 pension, when added to any priority pension, is less than the full rate
+(4)
+(1)
+The rate of the person's state pension under section 13 is to be increased under this paragraph if, when added to the total amount of any state pension that has priority, it is equal to or less than the full rate of the state pension.
+(2)
+If at any time the full rate is increased, the rate of the person's state pension under section 13 is increased (at that time) by the same percentage as the increase in the full rate.
+Rate of section 13 pension, when added to any priority pension, straddles the full rate
+(5)
+(1)
+The rate of the person's state pension under section 13 is to be increased under this paragraph if—
+(a)
+the total amount of any state pension that has priority is less than the full rate of the state pension, but
+(b)
+the rate of the state pension under section 13, when added to the total amount of any state pension that has priority, exceeds the full rate.
+(2)
+If at any time the full rate of the state pension is increased, the rate of the person's state pension under section 13 is increased (at that time) by an amount equal to the appropriate percentage of the shortfall immediately before that time.
+(3)
+If at any time an order under section 151A of the Administration Act comes into force, the rate of the person's state pension under section 13 is increased (at that time) by an amount equal to the appropriate percentage of the excess immediately before the order comes into force.
+(4)
+In this paragraph—
+“the appropriate percentage”—
+in sub-paragraph (2), means the percentage by which the full rate is increased;
+in sub-paragraph (3), means the percentage specified in the order;
+“the excess” means the amount by which the rate of the state pension under section 13, when added to the total amount of any state pension that has priority, exceeds the full rate;
+“the shortfall” means the amount by which the total amount of any state pension that has priority is less than the full rate.
+Priority pension alone is equal to or higher than the full rate
+(6)
+(1)
+The rate of the person's state pension under section 13 is to be increased under this paragraph if the total amount of any state pension that has priority is equal to or higher than the full rate of the state pension.
+(2)
+If at any time an order under section 151A of the Administration Act comes into force, the rate of the person's state pension under section 13 is increased (at that time) by the percentage specified in the order.

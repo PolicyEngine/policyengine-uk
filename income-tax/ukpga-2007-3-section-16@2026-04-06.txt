@@ -1,0 +1,52 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/16/2026-04-06
+Part 2
+Basic provisions
+Chapter 2
+Rates at which income tax is charged
+Income charged at particular rates
+Savings and dividend income to be treated as highest part of total income
+(16)
+(1)
+This section has effect for determining —
+za)
+which part of a Scottish taxpayer's income consists of savings income,
+zb)
+the rate at which income tax would be charged on the income of a Welsh taxpayer which is neither property income nor savings income apart from section 11B but taking into account the effect of section 16A,
+a)
+the extent to which a person's income up to the starting rate limit for savings consists of savings income,
+aa)
+the extent to which a person's income above the starting rate limit for savings consists of savings income, and
+ab)
+the rate at which income tax would be charged on a person’s savings income above the starting rate limit for savings apart from sections 11D and 12A,
+b)
+the rate at which income tax would be charged on a person's dividend income apart from section 13.
+(2)
+It also has effect for all other income tax purposes except for the purposes of—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+sections 535 to 537 of ITTOIA 2005 (gains from contracts for life insurance etc: top slicing relief).
+(3)
+If a person has savings income but no dividend income, the savings income is treated as the highest part of the person's total income.
+(4)
+If a person has dividend income but no savings income, the dividend income is treated as the highest part of the person's total income.
+(5)
+If a person has both savings income and dividend income—
+(a)
+the savings income and dividend income are together treated as the highest part of the person's total income, and
+(b)
+the dividend income is treated as the higher part of that part of the person's total income.
+(6)
+See section 1012 for the relationship between—
+(a)
+the rules in this section, and
+(b)
+other rules requiring particular income to be treated as the highest part of a person's total income.
+(7)
+References in this section to dividend income do not include dividend income which is relevant foreign income charged in accordance with section 832 of ITTOIA 2005 (relevant foreign income charged on the remittance basis).
+Words in s. 16(1) substituted (21.7.2008 with effect in accordance with Sch. 1 para. 65 of the amending Act) by Finance Act 2008 (c. 9), Sch. 1 para. 7
+S. 16(1)(aa) inserted (with effect for the tax year 2016-17 and subsequent years) by Finance Act 2016 (c. 24), s. 4(6)(17)
+S. 16(2)(a) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance (No. 2) Act 2023 (c. 30), Sch. 2 paras. 13(3)(e), 14(4)
+S. 16(1)(za) substituted (30.11.2016 with effect in relation to tax year 2017-18 and subsequent tax years) by Scotland Act 2016 (c. 11), ss. 13(14), 14(12)(15), 72(3); S.I. 2016/1161, regs. 2, 3
+S. 16(1)(ab) inserted (30.11.2016 with effect in relation to tax year 2017-18 and subsequent tax years) by Finance Act 2016 (c. 24), s. 6(13)(24); S.I. 2016/1161, regs. 2, 3
+S. 16(1)(zb) substituted (for the tax year 2027-28 and subsequent tax years) by Finance Act 2026 (c. 11), s. 6(8), Sch. 1 para. 16

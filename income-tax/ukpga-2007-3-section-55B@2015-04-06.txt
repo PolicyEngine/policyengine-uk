@@ -1,0 +1,37 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/55B/2015-04-06
+Part 3
+Personal reliefs
+CHAPTER 3A
+Transferable tax allowance for married couples and civil partners
+Tax reduction
+Tax reduction: entitlement
+55B)
+1)
+An individual is entitled to a tax reduction for a tax year of the appropriate percentage of the transferable amount if the conditions in subsection (2) are met.
+2)
+The conditions are that—
+a)
+the individual is married to, or in a civil partnership with, a person who makes an election under section 55C for the purposes of this section which is in force for the tax year (“the individual's spouse or civil partner”),
+b)
+the individual is not, for the tax year, liable to tax at a rate other than the basic rate, the dividend ordinary rate or the starting rate for savings,
+c)
+the individual meets the requirements of section 56 (residence) for the tax year, and
+d)
+neither the individual nor the individual's spouse or civil partner makes a claim for the tax year under section 45 (married couple's allowance: marriages before 5 December 2005) or section 46 (married couple's allowance: marriages and civil partnerships on or after 5 December 2005).
+3)
+“The appropriate percentage” is the basic rate at which the individual would be charged to income tax for the tax year to which the reduction relates.
+4)
+“The transferable amount”—
+a)
+for the tax year 2015-16, is £1,060, and
+b)
+for the tax year 2016-17 and subsequent tax years, is 10% of the amount of personal allowance specified in section 35(1) for the tax year to which the reduction relates.
+5)
+If the transferable amount calculated in accordance with subsection (4)(b) would otherwise not be a multiple of £10, it is to be rounded up to the nearest amount which is a multiple of £10.
+6)
+If an individual is entitled to a tax reduction under subsection (1), the personal allowance to which the individual's spouse or civil partner is entitled under section 35 ... is reduced for the tax year by the transferable amount.
+7)
+If an individual who is entitled to a tax reduction for a tax year under subsection (1) dies during that tax year, subsection (6) is to be ignored (but this does not affect the individual's entitlement to the tax reduction).
+Pt. 3 Ch. 3A inserted (with effect in accordance with s. 11(12) of the amending Act) by Finance Act 2014 (c. 26), s. 11(2)
+Words in s. 55B(6) omitted (with effect in accordance with s. 5(11) of the amending Act) by virtue of Finance Act 2015 (c. 11), s. 5(8)
+Sum in s. 55B(4)(a) substituted (with effect in accordance with s. 3(5) of the amending Act) by Finance Act 2015 (c. 11), s. 3(4)

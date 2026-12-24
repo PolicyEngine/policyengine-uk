@@ -1,0 +1,57 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/21/2019-04-06
+Part 2
+Basic provisions
+Chapter 2
+Rates at which income tax is charged
+Starting rate limit and basic rate limit
+Indexation of the basic rate limit and starting rate limit for savings
+21)
+(1)
+This section applies if the consumer prices index for the September before the start of a tax year is higher than it was for the previous September.
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(3)
+The basic rate limit for the tax year is the amount found as follows.
+Step 1
+Increase the basic rate limit for the previous tax year by the same percentage as the percentage increase in the consumer prices index.
+Step 2
+If the result of Step 1 is a multiple of £100, it is the basic rate limit for the tax year.
+If the result of Step 1 is not a multiple of £100, round it up to the nearest amount which is a multiple of £100.
+That amount is the basic rate limit for the tax year.
+3A)
+The starting rate limit for savings for the tax year is the amount found as follows.
+Step 1
+Increase the starting rate limit for savings for the previous tax year by the same percentage as the percentage increase in the consumer prices index.
+Step 2
+If the result of Step 1 is a multiple of £10, it is the starting rate limit for savings for the tax year.
+If the result of Step 1 is not a multiple of £10, round it up to the nearest amount which is a multiple of £10.
+That amount is the starting rate limit for savings for the tax year.
+(4)
+Subsections (3) and (3A) do not require a change to be made in the amounts deductible or repayable under PAYE regulations during the period beginning on 6 April and ending on 17 May in the tax year.
+(5)
+Before the start of the tax year the Treasury must make an order replacing the amounts specified in sections 10 and 12 with the amounts which, as a result of subsections (3) and (3A), are the basic rate limit and starting rate limit for savings for the tax year.
+6)
+In this section “consumer prices index” means the all items consumer prices index published by the Statistics Board.
+Words in s. 21 heading substituted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(6)
+S. 21(2) omitted (21.7.2008) by virtue of Finance Act 2008 (c. 9), Sch. 1 para. 11(2)
+S. 21(3A) inserted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(3)
+Words in s. 21(4) substituted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(4)
+Words in s. 21(5) substituted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(5)(a)
+Words in s. 21(5) substituted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(5)(b)
+Words in s. 21(5) substituted (21.7.2008) by Finance Act 2008 (c. 9), Sch. 1 para. 11(5)(c)
+S. 21 excluded (21.7.2009) by Finance Act 2009 (c. 10), s. 2(2)
+S. 21 excluded (19.7.2011) by Finance Act 2011 (c. 11), s. 2(2)
+S. 21 excluded (17.7.2012) by Finance Act 2012 (c. 14), s. 2(2)
+S. 21 excluded (17.7.2013) by Finance Act 2013 (c. 29), s. 3(2)
+S. 21 excluded (17.7.2014) by Finance Act 2014 (c. 26), ss. 1(4)(a), 2(2)(a)
+S. 21 excluded (temp.) (17.7.2014) by Finance Act 2014 (c. 26), s. 3(3)
+S. 21(6) inserted (with effect in accordance with s. 4(4) of the amending Act) by Finance Act 2014 (c. 26), s. 4(2)(b)
+Words in s. 21(3A) substituted (with effect in accordance with s. 4(4) of the amending Act) by Finance Act 2014 (c. 26), s. 4(2)(a)
+Words in s. 21(1) substituted (with effect in accordance with s. 4(4) of the amending Act) by Finance Act 2014 (c. 26), s. 4(2)(a)
+Words in s. 21(3) substituted (with effect in accordance with s. 4(4) of the amending Act) by Finance Act 2014 (c. 26), s. 4(2)(a)
+S. 21 excluded (26.3.2015) by Finance Act 2015 (c. 11), s. 4(2)
+S. 21 excluded (6.4.2015 for the tax year 2015-16) by Finance Act 2014 (c. 26), s. 2(2)(a)
+S. 21 excluded (temp.) (27.4.2017 in relation to the tax year 2017-18) by Finance Act 2017 (c. 10), s. 4(3)
+S. 21 excluded (15.3.2018) by Finance Act 2018 (c. 3), s. 5
+S. 21 excluded (12.2.2019) by Finance Act 2019 (c. 1), s. 5(5)(a)
+S. 21 excluded (12.2.2019) by Finance Act 2019 (c. 1), s. 6

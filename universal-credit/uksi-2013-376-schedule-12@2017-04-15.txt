@@ -1,0 +1,163 @@
+https://www.legislation.gov.uk/uksi/2013/376/schedule/12/2017-04-15
+SCHEDULE12
+Availability of the child element where maximum exceeded - exceptions
+Regulation 24A(4)
+Introduction
+1)
+This Schedule provides for cases where, for the purposes of regulation 24A, an exception applies in relation to a child or qualifying young person for whom a claimant is responsible (“A”).
+Multiple births
+2)
+An exception applies where—
+a)
+the claimant is a parent (other than an adoptive parent) of A;
+b)
+A was one of two or more children born as a result of the same pregnancy;
+c)
+the claimant is responsible for at least two of the children or qualifying young persons born as a result of that pregnancy; and
+d)
+A is not the first in the order of those children or qualifying young persons as determined under regulation 24B.
+Adoptions
+3)
+An exception applies where A has been placed for adoption with, or adopted by, the claimant in accordance with the Adoption and Children Act 2002 or the Adoption and Children (Scotland) Act 2007, but not where—
+a)
+the claimant (or, if the claimant is a member of a couple, the other member)—
+i)
+was a step-parent of A immediately prior to the adoption; or
+ii)
+has been a parent of A (other than by adoption) at any time;
+b)
+the adoption order made in respect of A was made as a Convention adoption order (as defined, in England and Wales, in section 144 of the Adoption and Children Act 2002 and in Scotland, in section 119(1) of the Adoption and Children Scotland Act 2007); or
+c)
+prior to that adoption, A had been adopted by the claimant (or, if the claimant is a member of a couple, the other member) under the law of any country or territory outside the British Islands.
+Non-parental caring arrangements
+4)
+1)
+An exception applies where the claimant—
+a)
+is a friend or family carer in relation to A; or
+b)
+is responsible for a child who is a parent of A.
+2)
+In this paragraph, “friend or family carer” means a person who is responsible for A, but is not (or, if that person is a member of a couple, neither member is) A’s parent or step-parent and—
+a)
+is named in a child arrangements order under section 8 of the Children Act 1989, that is in force with respect to A, as a person with whom A is to live;
+b)
+is a special guardian of A appointed under section 14A of that Act;
+c)
+is entitled to a guardian’s allowance under section 77 of the Contributions and Benefits Act in respect of A;
+d)
+in whose favour a kinship care order, as defined in section 72(1) of the Children and Young People (Scotland) Act 2014, subsists in relation to A;
+e)
+is a guardian of A appointed under section 5 of the Children Act 1989 or section 7 of the Children (Scotland) Act 1995;
+f)
+in whom one or more of the parental responsibilities or parental rights respectively described in section 1 and 2 of the Children (Scotland) Act 1995 are vested by a permanence order made in respect of A under section 80 of the Adoption and Children (Scotland) Act 2007;
+g)
+fell within any of paragraphs (a) to (f) immediately prior to A’s 16th birthday and has since continued to be responsible for A; or
+h)
+has undertaken the care of A in circumstances in which it is likely that A would otherwise be looked after by a local authority.
+Non-consensual conception
+5)
+1)
+An exception applies where—
+a)
+the claimant (“C”) is A’s parent; and
+b)
+the Secretary of State determines that—
+i)
+A is likely to have been conceived as a result of sexual intercourse to which C did not agree by choice, or did not have the freedom and capacity to agree by choice; and
+ii)
+C is not living at the same address as the other party to that intercourse (“B”).
+2)
+The circumstances in which C is to be treated as not having the freedom or capacity to agree by choice to the sexual intercourse are to include (but are not limited to) circumstances in which, at or around the time A was conceived—
+a)
+B was personally connected to C;
+b)
+B was repeatedly or continuously engaging in behaviour towards C that was controlling or coercive; and
+c)
+that behaviour had a serious effect on C.
+3)
+The Secretary of State may make the determination in sub-paragraph (1)(b)(i) only if—
+a)
+C provides evidence from an approved person which demonstrates that—
+i)
+C had contact with that approved person or another approved person; and
+ii)
+C’s circumstances are consistent with those of a person to whom sub-paragraphs (1)(a) and (1)(b)(i) apply; or
+b)
+there has been—
+i)
+a conviction for—
+aa)
+an offence of rape under section 1 of the Sexual Offences Act 2003 or section 1 of the Sexual Offences (Scotland) Act 2009;
+bb)
+an offence of controlling or coercive behaviour in an intimate or family relationship under section 76 of the Serious Crime Act 2015; or
+cc)
+an offence under the law of a country outside Great Britain that the Secretary of State considers to be analogous to the offence mentioned in sub-paragraph (aa) or (bb) above; or
+ii)
+an award under the Criminal Injuries Compensation Scheme in respect of a relevant criminal injury sustained by C,
+where it appears likely to the Secretary of State that the offence was committed, or the criminal injury was caused, by B and resulted in the conception of A or diminished C’s freedom or capacity to agree by choice to the sexual intercourse which resulted in that conception.
+4)
+The Secretary of State may make the determination in sub-paragraph (1)(b)(ii) where the only available evidence is confirmation by C that that sub-paragraph applies.
+5)
+For the purposes of sub-paragraph (2)(a), B was personally connected to C if, at or around the time A was conceived—
+a)
+they were in an intimate personal relationship with each other; or
+b)
+they were living together and—
+i)
+were members of the same family; or
+ii)
+had previously been in an intimate personal relationship with each other.
+6)
+For the purposes of sub-paragraph (2)(c),B’s behaviour had a serious effect on C if—
+a)
+it caused C to fear, on at least two occasions, that violence would be used against C; or
+b)
+it caused C serious alarm or distress which had a substantial adverse effect on C’s day-to-day activities.
+7)
+In sub-paragraph (3)—
+“approved person” means a person of a description specified on a list approved by the Secretary of State for the purposes of sub-paragraph (3)(a) and acting in their capacity as such;
+“Criminal Injuries Compensation Scheme” means the Criminal Injuries Compensation Scheme under the Criminal Injuries Compensation Act 1995; and
+“relevant criminal injury” means—
+a sexual offence (including a pregnancy sustained as a direct result of being the victim of a sexual offence);
+physical abuse of an adult, including domestic abuse; or
+mental injury,
+as described in the tariff of injuries in the Criminal Injuries Compensation Scheme.
+8)
+For the purposes of sub-paragraph (5)(b)(i), B and C were members of the same family if, at or around the time A was conceived—
+a)
+they were, or had been, married to each other;
+b)
+they were, or had been, civil partners of each other;
+c)
+they were relatives (within the meaning given by section 63(1) of the Family Law Act 1996);
+d)
+they had agreed to marry each other, whether or not the agreement had been terminated;
+e)
+they had entered into a civil partnership agreement (within the meaning given by section 73 of the Civil Partnership Act 2004), whether or not the agreement had been terminated;
+f)
+they were both parents of the same child; or
+g)
+they had, or had had, parental responsibility (within the meaning given in regulation 4A(2)) for the same child.
+Continuation of existing exception in a subsequent award
+6)
+An exception applies where—
+a)
+the claimant (“C”) is A’s step-parent;
+b)
+none of the exceptions under paragraphs 2 to 5 above apply;
+c)
+C has previously been entitled to an award of universal credit as a member of a couple jointly with a parent of A, in which an exception under paragraph 2, 3 or 5 above applied in relation to A;
+d)
+since that award terminated, each award of universal credit to which C has been entitled has been made—
+i)
+as a consequence of a previous award having ended when C ceased to be a member of a couple or became a member of a couple; or
+ii)
+in any other circumstances in which the assessment periods for that award begin on the same day of each month as the assessment periods for a previous award under regulation 21 (assessment periods); and
+e)
+where, in the award mentioned in sub-paragraph (c), an exception under paragraph 2 above applied in relation to A—
+i)
+C is responsible for one or more other children or qualifying young persons born as a result of the same pregnancy as A; and
+ii)
+A is not the first in the order of those children or qualifying young persons as determined under regulation 24B (order of children and qualifying young persons).
+Sch. 12 inserted (6.4.2017) by The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) Amendment Regulations 2017 (S.I. 2017/376), regs. 1, 2(4)

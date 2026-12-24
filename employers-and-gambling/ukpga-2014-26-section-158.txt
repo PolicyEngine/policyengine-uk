@@ -1,0 +1,15 @@
+https://www.legislation.gov.uk/ukpga/2014/26/section/158
+PART 3
+General betting duty, pool betting duty and remote gaming duty
+CHAPTER 3
+Remote gaming duty
+Profits on retained prizes
+(158)
+(1)
+The amount of a gaming provider's profits for an accounting period in respect of retained prizes is the aggregate of the amounts which cease to be qualifying amounts during the accounting period.
+(2)
+An amount is a qualifying amount for the purposes of this section if, as a result of a person (“P”) being notified as mentioned in section 160(1), it has been taken into account in calculating the provider's profits for any accounting period under section 156 or 157.
+(3)
+An amount ceases to be a qualifying amount for the purposes of this section if, otherwise than by virtue of being withdrawn by P as mentioned in section 160(1), P ceases to be entitled to withdraw it.
+(4)
+The Commissioners may by notice published by them direct that subsection (3) is not to apply in a specified case or class of cases.

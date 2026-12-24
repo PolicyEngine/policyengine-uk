@@ -1,0 +1,15 @@
+https://www.legislation.gov.uk/ukpga/2014/26/section/157
+PART 3
+General betting duty, pool betting duty and remote gaming duty
+CHAPTER 3
+Remote gaming duty
+Profits on ordinary gaming
+(157)
+(1)
+To calculate the amount of a gaming provider's profits for an accounting period in respect of ordinary gaming—
+(a)
+take the aggregate of the gaming payments made to the provider in the accounting period in respect of ordinary gaming, and
+(b)
+subtract the amount of the provider's expenditure for the period on prizes in respect of such gaming.
+(2)
+The amount of the gaming provider's expenditure on prizes for an accounting period in respect of ordinary gaming is the aggregate of the value of prizes provided by or on behalf of the provider in that period which have been won (at any time) by chargeable persons participating in ordinary gaming.
