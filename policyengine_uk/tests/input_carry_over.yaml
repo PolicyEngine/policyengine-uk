@@ -155,6 +155,7 @@ carries:
     - legacy_prescribed_accommodation_capital_exception
     - liable_for_share_of_household_rent
     - lifetime_isa_balance
+    - lives_in_tv_licence_residential_care_accommodation
     - local_authority
     - main_residence_land_value
     - main_residence_land_value_supplied
