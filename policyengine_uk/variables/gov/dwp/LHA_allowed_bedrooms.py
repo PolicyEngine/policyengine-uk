@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_commercial_payer,
 )
@@ -98,7 +101,8 @@ def other_family_non_dependants(benunit, period):
     though (uc_non_dependants_counted), so where that claim is the foster
     family's, no claim counts them. That gap comes from the model's routing,
     not from the law. Being under 21, they owe no housing cost contribution
-    (para 16(2)(a)), so uc_non_dep_deductions needs no counterpart.
+    (para 16(2)(a)), so uc_non_dep_deductions needs no counterpart. Someone
+    who no longer lives in the home (lives_elsewhere) is left out.
     """
     person = benunit.members
     other_family = person("is_uc_non_dependant_of_household_head", period)
@@ -122,6 +126,7 @@ def other_family_non_dependants(benunit, period):
         & ~person("is_child_for_universal_credit", period)
         & ~qualifying
         & ~uc_commercial_payer(person, period)
+        & ~lives_elsewhere(person, period)
     )
     passed_on = ~other_family & (
         (in_unit & ~benunit.project(own_claim | counted))
