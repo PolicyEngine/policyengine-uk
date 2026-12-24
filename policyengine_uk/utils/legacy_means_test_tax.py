@@ -7,6 +7,7 @@ both read this split, so the two cannot share the reductions differently.
 import numpy as np
 
 from policyengine_uk.model_api import add, max_, min_
+from policyengine_uk.utils.income_tax import dividend_tax_credit_on_taxed_dividends
 
 
 def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
@@ -16,7 +17,8 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     Counted income carries the tax on earnings, pensions and taxable benefits
     (``earned_income_tax``) and the tax on taxable rent-a-room income
     (``rent_a_room_income_tax``). Income from capital carries the tax on
-    savings, dividends and the rest of property income. The residential
+    savings, dividends and the rest of property income. The tax on dividends is
+    after their tax credit, which ended in 2016-17. The residential
     finance-cost reduction comes off the tax on property income left on the
     capital side, and no further: any excess joins the general reductions,
     which the formula shares in proportion to the Step 4 tax left on each side.
@@ -28,6 +30,7 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     capital_property_tax = max_(0, property_tax - rent_a_room_tax)
     capital = (
         add(person, period, ["savings_income_tax", "dividend_income_tax"])
+        - dividend_tax_credit_on_taxed_dividends(person, period)
         + capital_property_tax
     )
     before_reductions = counted + capital
