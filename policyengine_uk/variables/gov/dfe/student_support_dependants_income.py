@@ -12,7 +12,8 @@ class student_support_dependants_income(Variable):
         "Dependants' Grant: the residual income of the student's partner and "
         "any adult dependants and the net income of the dependent children, "
         "added together. The student's own income is not part of it. A "
-        "child's income is after Income Tax and National Insurance. The model "
+        "child's income is after Income Tax and National Insurance, and includes "
+        "maintenance paid to the student for them. The model "
         "uses this year's income in place of the prior financial year's, and "
         "adds the income entered for a non-partner adult dependant."
     )
@@ -53,5 +54,8 @@ class student_support_dependants_income(Variable):
         return (
             exact_amount(person("student_support_partner_income", period))
             + children_income
+            # Reg 42(4): maintenance paid to the student for a child is the
+            # child's income.
+            + max_(0, exact_amount(person("maintenance_income", period)))
             + other_adult_income
         )

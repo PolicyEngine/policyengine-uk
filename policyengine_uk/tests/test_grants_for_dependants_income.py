@@ -282,6 +282,23 @@ def test_an_unmarried_student_under_25_does_not_share_the_contribution():
     np.testing.assert_allclose(learning, [1_558], atol=0.002)
 
 
+def test_child_maintenance_is_the_childs_income():
+    # Reg. 42(4): £12,000 + £3,000 is £15,000, so £2,024 - £90 / 2 and
+    # £3,545 - £6,254 / 2.
+    families = [family({"employment_income": 12_000}, {"maintenance_income": 3_000})]
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [1_979], atol=0.002)
+    np.testing.assert_allclose(adult, [418], atol=0.002)
+
+
+def test_a_lone_parents_own_parent_is_no_partner():
+    grandparent = {"age": 60, "private_pension_income": 17_000}
+    members, _, household = family(grandparent, {"age": 30})
+    learning, adult = awards([(members, {"is_couple": False}, household)])
+    np.testing.assert_allclose(learning, [2_024], atol=0.002)
+    np.testing.assert_allclose(adult, [0], atol=0.002)
+
+
 def test_two_students_share_a_contribution_from_one_income():
     # £45,000 - £1,130 is 466 steps over £39,796: £2,024 - £233 = £1,791.
     student = {"maintenance_loan_in_higher_education": True}

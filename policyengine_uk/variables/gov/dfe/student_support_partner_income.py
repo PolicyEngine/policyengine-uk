@@ -34,9 +34,13 @@ class student_support_partner_income(Variable):
             * person("maintenance_loan_in_higher_education", period),
         )
         couple_income = where(claimant_or_partner, residual_income, 0)
-        partner_counts = claimant_or_partner & (
-            person.benunit("is_married", period)
-            | (person("age", period) >= p.maintenance_loans.independent_student_age)
+        partner_counts = (
+            claimant_or_partner
+            & person.benunit("is_couple", period)
+            & (
+                person.benunit("is_married", period)
+                | (person("age", period) >= p.maintenance_loans.independent_student_age)
+            )
         )
         partner_income = person.benunit.sum(couple_income) - couple_income
         return where(partner_counts, partner_income, 0)
