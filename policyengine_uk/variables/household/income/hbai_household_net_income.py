@@ -99,11 +99,14 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
-    # HBAI counts "income from educational grants and scholarships", and the
-    # FRS adds up the grants a student receives directly (its derived
-    # variable TOTGRANT). These four are paid to the student. The Childcare
-    # Grant and most of Disabled Students' Allowance go to providers and
-    # suppliers instead, so both stay out.
+    # HBAI counts "income from educational grants and scholarships" and does
+    # not name each grant. The 2008-09 FRS specification adds up the grants a
+    # student receives directly (derived variable TOTGRANT), so the model
+    # counts the grants normally paid to the student: these four. The bursary
+    # counts in full, though a provider can give part of it in kind, such as
+    # books. The Childcare Grant and most of Disabled Students' Allowance go
+    # to providers and suppliers instead, so both stay out, even though some
+    # of the allowance can be paid to the student.
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://doc.ukdataservice.ac.uk/doc/6523/mrdoc/pdf/frs_2008_09_derived_variables.pdf#page=413
     # https://doc.ukdataservice.ac.uk/doc/9563/mrdoc/pdf/9563_frs_2024-25_question_instructions_final.pdf#page=154
