@@ -304,6 +304,20 @@ def test_housing_benefit_split_at_october_2026_ignores_carried_interest():
     assert award(50_000) == pytest.approx(without, abs=0.05)
 
 
+def test_mixed_age_couples_esa_ignores_carried_interest():
+    def limit(carried):
+        people = [
+            manager(0, carried, age=60, private_pension_income=9_000),
+            manager(0, 0, age=70, state_pension=6_000),
+        ]
+        people[0]["esa_income_reported"] = 9_000
+        simulation = simulate(2026, people, benunits=[["person_0", "person_1"]])
+        return simulation.calculate("esa_income_mixed_age_limit", 2026)
+
+    assert limit(0).max() > 0
+    np.testing.assert_allclose(limit(30_000), limit(0), atol=0.05)
+
+
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
     """Income Tax and Class 4 match those on the same profits entered as
     self-employment above the trading allowance's reach."""
