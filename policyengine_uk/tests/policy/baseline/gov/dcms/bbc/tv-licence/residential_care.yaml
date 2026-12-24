@@ -1,0 +1,109 @@
+# The Accommodation for Residential Care licence costs £7.50 a year for each
+# dwelling or room (SI 2004/692 Sch 4 para 2). The colour licence fee is £180
+# in 2026-27 (Sch 1). A resident aged 75 or over gets a free licence without
+# Pension Credit (reg 6(3) before 1 August 2020; since then the BBC's own
+# concession, Licence Fee Trust Statement 2025/26, page 3, note 1).
+
+- name: A retired sheltered housing resident aged 68 pays the residential care fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &retired_resident
+    age: 68
+    is_blind: false
+    pension_credit: 0
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    lives_in_tv_licence_residential_care_accommodation: true
+  output:
+    tv_licence_free_licence_share: 0
+    tv_licence_discount: 0
+    tv_licence: 7.50
+    free_tv_licence_value: 0
+
+- name: The same person outside a qualifying scheme pays the full fee
+  period: 2026
+  input:
+    <<: *retired_resident
+    lives_in_tv_licence_residential_care_accommodation: false
+  output:
+    tv_licence: 180
+
+- name: A resident aged 78 without Pension Credit gets a free licence
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &older_resident
+    <<: *retired_resident
+    age: 78
+  output:
+    # The free licence saves the £7.50 the resident would otherwise pay.
+    tv_licence_free_licence_share: 1
+    tv_licence_discount: 1
+    tv_licence: 0
+    free_tv_licence_value: 7.50
+
+- name: A resident aged 78 with Pension Credit saves the residential care fee, not the full fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *older_resident
+    pension_credit: 1
+  output:
+    tv_licence: 0
+    free_tv_licence_value: 7.50
+
+- name: A resident aged 78 without Pension Credit has a free licence for all of 2020-21
+  # Reg 6(3) covers April to July 2020 and the BBC's concession the rest of
+  # the year, so nothing changes for the resident on 1 August.
+  period: 2020
+  absolute_error_margin: 0.001
+  input: *older_resident
+  output:
+    tv_licence_free_licence_share: 1
+    tv_licence: 0
+    free_tv_licence_value: 7.50
+
+- name: The blind concession does not reduce the residential care fee
+  # Reg 5(4) leaves out a licence of the type in Schedule 4 paragraph 1.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *retired_resident
+    is_blind: true
+  output:
+    tv_licence_discount: 0
+    tv_licence: 7.50
+
+- name: A resident who needs no licence pays nothing
+  period: 2026
+  input:
+    <<: *retired_resident
+    tv_licence_required: false
+  output:
+    tv_licence: 0
+
+- name: Two residents aged 74 in one dwelling pay one residential care fee
+  # The fee is for each dwelling, and 74 is below the age for a free licence.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      sister:
+        age: 74
+      brother:
+        age: 74
+    benunits:
+      sister_unit:
+        members: [sister]
+        pension_credit: 0
+      brother_unit:
+        members: [brother]
+        pension_credit: 0
+    households:
+      home:
+        members: [sister, brother]
+        tv_licence_required: true
+        would_evade_tv_licence_fee: false
+        lives_in_tv_licence_residential_care_accommodation: true
+  output:
+    tv_licence_free_licence_share: 0
+    tv_licence: 7.50
