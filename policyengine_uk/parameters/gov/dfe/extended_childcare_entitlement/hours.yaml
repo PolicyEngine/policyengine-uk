@@ -19,12 +19,21 @@ metadata:
 # following April.
 brackets:
   - threshold:
-      2015-01-01: 0
+      values:
+        2015-01-01: 0
+      metadata:
+        preserve_calendar_dates: true
     amount:
-      2015-01-01: 0
+      values:
+        2015-01-01: 0
+      metadata:
+        preserve_calendar_dates: true
   # Nine months to one year.
   - threshold:
-      2015-01-01: 0.75
+      values:
+        2015-01-01: 0.75
+      metadata:
+        preserve_calendar_dates: true
     amount:
       values:
         2015-01-01: 0
@@ -33,7 +42,10 @@ brackets:
       metadata:
         preserve_calendar_dates: true
   - threshold:
-      2015-01-01: 2
+      values:
+        2015-01-01: 2
+      metadata:
+        preserve_calendar_dates: true
     amount:
       values:
         2015-01-01: 0
@@ -42,7 +54,10 @@ brackets:
       metadata:
         preserve_calendar_dates: true
   - threshold:
-      2015-01-01: 3
+      values:
+        2015-01-01: 3
+      metadata:
+        preserve_calendar_dates: true
     amount:
       values:
         2015-01-01: 0
@@ -50,7 +65,10 @@ brackets:
       metadata:
         preserve_calendar_dates: true
   - threshold:
-      2015-01-01: 4
+      values:
+        2015-01-01: 4
+      metadata:
+        preserve_calendar_dates: true
     amount:
       values:
         2015-01-01: 0
@@ -58,6 +76,12 @@ brackets:
       metadata:
         preserve_calendar_dates: true
   - threshold:
-      2015-01-01: 5
+      values:
+        2015-01-01: 5
+      metadata:
+        preserve_calendar_dates: true
     amount:
-      2015-01-01: 0
+      values:
+        2015-01-01: 0
+      metadata:
+        preserve_calendar_dates: true

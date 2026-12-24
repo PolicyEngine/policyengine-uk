@@ -185,6 +185,30 @@ def test_a_reform_for_a_year_covers_all_three_terms():
     assert result[TOTAL][1] == pytest.approx(8_770.40, abs=0.01)
 
 
+def test_a_reform_for_a_year_to_an_age_covers_its_spring_term_only():
+    """A toddler born on 6 April 2024 is 1.9 in March 2026, after the last term
+    of 2025-26 begins, so hours from that age give nothing. The same reform
+    for 2026-27 leaves 2025-26 at £10,963.00."""
+    path = "gov.dfe.extended_childcare_entitlement.hours[1].threshold"
+    toddler = [("LONDON", [[PARENT, child(date(2024, 4, 6), 2025)]])]
+    for reform_year, value in (("2025", 0), ("2026", 10_963.00)):
+        result, _ = simulate(2025, toddler, [TOTAL], reform={path: {reform_year: 1.9}})
+        assert result[TOTAL][1] == pytest.approx(value, abs=0.01)
+
+
+def test_a_supplied_share_keeps_the_september_2017_hours():
+    """Two thirds of a year at 30 hours: £5.88 x 38 x 30 x 2 / 3 = £4,468.80."""
+    toddler = dict(child(date(2014, 1, 15), 2017), **{SHARE: 2 / 3})
+    result, _ = simulate(2017, [("LONDON", [[PARENT, toddler]])], [TOTAL])
+    assert result[TOTAL][1] == pytest.approx(4_468.80, abs=0.01)
+
+
+def test_a_single_day_key_warns():
+    path = "gov.dfe.extended_childcare_entitlement.hours[1].amount"
+    with pytest.warns(UserWarning, match="once for each school term"):
+        simulate(2025, [("LONDON", [[PARENT]])], [], reform={path: {"2025-01-01": 20}})
+
+
 def test_hours_used_cap_each_term():
     """Using 20 hours in 2025-26: £11.54 x 38 x (15 + 20 + 20) / 3 =
     £8,039.53. Using none, nothing."""

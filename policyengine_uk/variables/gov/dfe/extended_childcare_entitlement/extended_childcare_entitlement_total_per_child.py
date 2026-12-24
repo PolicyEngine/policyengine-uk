@@ -40,15 +40,20 @@ class extended_childcare_entitlement_total_per_child(Variable):
         qualifying_child = person(
             "extended_childcare_entitlement_qualifying_child", period
         )
-        # A supplied annual share names no terms, so it takes the hours and the
-        # minimum age of 30 April for the whole year.
-        annual = parameters(
-            term_parameter_instants(period.start.year)[0]
-        ).gov.dfe.extended_childcare_entitlement
+        # A supplied annual share names no terms, so it takes one level of
+        # hours for the whole year: that of the first term with any for the
+        # child's age, which is the summer term unless the scheme reached that
+        # age in September (2017 and 2024).
+        weekly_hours = np.zeros(person.count)
+        for instant in term_parameter_instants(period.start.year):
+            in_force = parameters(instant).gov.dfe.extended_childcare_entitlement
+            term_hours = in_force.hours.calc(
+                max_(age, in_force.young_child_minimum_age)
+            )
+            weekly_hours = where(weekly_hours > 0, weekly_hours, term_hours)
         # A child below the minimum age in the middle of the year gets the
         # hours for that age in the terms after it reaches it.
-        hours_age = max_(age, annual.young_child_minimum_age)
-        weekly_hours = annual.hours.calc(hours_age) * qualifying_child
+        weekly_hours = weekly_hours * qualifying_child
         child_usage = person("max_free_entitlement_hours_used", period)
         family_usage = person.benunit("maximum_extended_childcare_hours_usage", period)
         hours_used = min_(min_(weekly_hours, child_usage), family_usage)
