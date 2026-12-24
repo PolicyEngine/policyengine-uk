@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.data.capital_gains_projection import CapitalGainsProjection
 
 SHARE = "gov.hmrc.income_tax.carried_interest.taxable_share"
 STATIC = {"gov.simulation.capital_gains_responses.elasticity": {"2026": 0}}
@@ -316,6 +317,40 @@ def test_mixed_age_couples_esa_ignores_carried_interest():
 
     assert limit(0).max() > 0
     np.testing.assert_allclose(limit(30_000), limit(0), atol=0.05)
+
+
+def test_later_years_need_no_gains_projection_without_carried_interest():
+    # A projection that ends in 2027 cannot give 2028 gains. Income Tax needs
+    # them only for someone with carried interest.
+    projection = CapitalGainsProjection(
+        name="ends-in-2027",
+        base_year=2026,
+        annual_growth={2027: 0.1},
+        source="Synthetic growth rates for an engineering test",
+        vintage="2026-12-24",
+        assumptions="None",
+    )
+
+    def income_tax_2028(carried):
+        situation = {
+            "people": {
+                "person": {
+                    "age": {2026: 45},
+                    "employment_income": {2026: 30_000, 2028: 30_000},
+                    "capital_gains_before_response": {2026: 50_000},
+                    "capital_gains_carried_interest": {2026: carried},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {"household": {"members": ["person"]}},
+        }
+        return Simulation(
+            situation=situation, capital_gains_projection=projection
+        ).calculate("income_tax", 2028)[0]
+
+    assert income_tax_2028(0) == pytest.approx(3_486, abs=0.05)
+    with pytest.raises(ValueError, match="ends-in-2027"):
+        income_tax_2028(20_000)
 
 
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():

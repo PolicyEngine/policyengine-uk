@@ -126,6 +126,28 @@ def badr_gains_before_response(person, period) -> np.ndarray:
     return np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
 
 
+def _may_have_carried_interest(person) -> bool:
+    """Whether anyone has a positive amount of carried interest stored for any
+    period, on this branch or one it was made from.
+
+    Later years grow from stored ones, so with none stored there is none in any
+    year. Asking for a later year instead would need the gains projection to
+    cover it, and Income Tax must not depend on that where nobody has any.
+    """
+    simulation = person.simulation
+    name = "capital_gains_carried_interest"
+    if not simulation.tax_benefit_system.variables[name].is_input_variable():
+        return True
+    holder = simulation.get_holder(name)
+    branches = simulation._get_visible_branch_names()
+    for known in holder.get_known_periods():
+        for branch in branches:
+            values = holder.get_array(known, branch)
+            if values is not None and np.any(np.asarray(values) > 0):
+                return True
+    return False
+
+
 def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     """Carried interest charged to Income Tax rather than Capital Gains Tax.
 
@@ -137,8 +159,10 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     gov.hmrc.income_tax.carried_interest.taxable_share is zero.
     """
     share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
+    if share == 0 or not _may_have_carried_interest(person):
+        return np.zeros(person.count, dtype=np.float32)
     carried = person("capital_gains_carried_interest", period)
-    if share == 0 or not np.any(carried > 0):
+    if not np.any(carried > 0):
         return np.zeros_like(carried)
     gains = np.maximum(0, person("capital_gains_before_response", period))
     relief_gains = np.clip(person("capital_gains_badr", period), 0, gains)
