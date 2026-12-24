@@ -200,6 +200,24 @@ it, as they do on a named branch and in a new simulation that gets the same
 inputs. The simulation keeps a later year that the data or `set_input`
 supplied.
 
+The Universal Credit rebalancing stores `uc_LCWRA_element` for 2026-27 to
+2032-33 when a simulation is built. After that cleanup, or after
+`reset_calculations`, the simulation works out again who gets each stored
+element and at which rate. A new-claimant status that the model drew from the
+dataset's stored draw follows a change to that draw. The simulation keeps the
+two amounts and the share of new claimants it read when it was built, and it
+keeps an element or a status that a caller set after the build. When it is
+built, it replaces an element that a household situation gives for these years.
+
+A reform's `baseline` is a simulation of its own, so an input set on the reform
+does not reach it. To change a fact about a household, set the input on both.
+An input set on the reform alone counts as part of the reform, and a behavioural
+response counts what it changes.
+
+An input set through a holder (`simulation.get_holder(name).set_input`) does not
+queue the cleanup. Call `simulation.reset_calculations()` after it, before you
+read results.
+
 Direct edits of the parameter tree require a separate array-cache boundary.
 After calling a parameter's `update` method on a built simulation, call
 `simulation.drop_computed_arrays()` before reading its results. This public

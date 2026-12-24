@@ -85,12 +85,14 @@ UKDataset = Union[UKSingleYearDataset, UKMultiYearDataset]
 #   periods a neutralised capital gains input read as its default;
 # - the dataset's ISA income contract for each year, which sets how savings
 #   interest is represented and projected;
-# - the series the dataset's savings income grows by.
+# - the series the dataset's savings income grows by;
+# - the periods whose Universal Credit new-claimant statuses the model drew.
 DATASET_RECORDS = (
     "_cgt_input_provenance",
     "_cgt_defaulted_periods",
     "_isa_income_contracts",
     "_savings_income_projection",
+    "_drawn_new_claimant_statuses",
 )
 
 
@@ -293,9 +295,9 @@ class _Subsample:
     simulation: "Simulation"
     # The arguments of Simulation.build_from_ids.
     ids: Tuple[np.ndarray, ...]
-    # Each supplied input, cut down to the sample, and whether it is the
-    # model's own value (set_model_value) rather than a supplied one.
-    inputs: List[Tuple[str, Period, np.ndarray, bool]]
+    # Each supplied input, cut down to the sample, and for the model's own
+    # value (set_model_value) the type of its record; None for a supplied one.
+    inputs: List[Tuple[str, Period, np.ndarray, Optional[type]]]
     dataset: Optional[UKDataset]
     # The values of DATASET_RECORDS the simulation holds.
     records: Dict[str, object]
@@ -354,7 +356,11 @@ def _plan(
     inputs = []
     for name, period, values in supplied_input_arrays(simulation):
         entity_key = simulation.tax_benefit_system.get_variable(name).entity.key
-        model = is_model_value(simulation, name, period, values)
+        model = (
+            type(simulation._model_values[(name, simulation.branch_name, period)])
+            if is_model_value(simulation, name, period, values)
+            else None
+        )
         if name in WEIGHT_VARIABLES:
             values = _rescaled(
                 name, period, values, entity_counts[entity_key], quantize_weights
@@ -417,12 +423,14 @@ def _apply(
             holder._set(period, values, simulation.branch_name, is_input=True)
             if model:
                 simulation._model_values[(name, simulation.branch_name, period)] = (
-                    np.array(values)
+                    np.array(values).view(model)
                 )
         elif model:
             # Keep it the model's: formulas that ask whether a value was
             # supplied would otherwise read it as the user's.
             set_model_value(simulation, name, period, values)
+            key = (name, simulation.branch_name, period)
+            simulation._model_values[key] = simulation._model_values[key].view(model)
         else:
             simulation.set_input(name, period, values)
     # The rebuild reset what the simulation recorded about its data, and

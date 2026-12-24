@@ -2,8 +2,16 @@ from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
-from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
+from policyengine_uk.utils.measurement_branches import BEHAVIOURAL_RESPONSES
+from policyengine_uk.utils.supplied_inputs import (
+    same_array,
+    set_model_value,
+    supplied_input,
+)
 from policyengine_uk.utils.stored_draws import input_source
+from policyengine_uk.utils.uc_work_related_requirements import (
+    award_includes_lcwra_element,
+)
 import numpy as np
 import warnings
 from weakref import WeakKeyDictionary
@@ -131,6 +139,7 @@ def _protected_existing_health_element_monthly(
     )
 
 
+LCWRA_ELEMENT = "uc_LCWRA_element"
 NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"
 NEW_CLAIMANT_DRAW = "uc_new_claimant_health_element_draw"
 LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
@@ -211,12 +220,57 @@ def _new_claimant_health_element_status(
         return np.asarray(supplied, dtype=bool)
     if built_from_data:
         status = np.asarray(drawn, dtype=bool)
+        _store_drawn_status(sim, year, status)
     else:
         status = np.zeros(
             sim.get_variable_population(NEW_CLAIMANT_STATUS).count, dtype=bool
         )
-    sim.set_input(NEW_CLAIMANT_STATUS, year, status)
+        sim.set_input(NEW_CLAIMANT_STATUS, year, status)
     return status
+
+
+def _store_drawn_status(sim, year: int, status) -> None:
+    """Store a status the model drew, and note that it did, so that a later
+    change to the dataset's stored draw can change it."""
+    sim.set_input(NEW_CLAIMANT_STATUS, year, status)
+    drawn = getattr(sim, "_drawn_new_claimant_statuses", frozenset())
+    sim._drawn_new_claimant_statuses = drawn | {(sim.branch_name, period_(year))}
+
+
+def _drew_status(sim, year: int) -> bool:
+    """Whether the model drew the new-claimant status ``sim`` holds for the
+    year, and nobody has stored another one since."""
+    holder = sim.get_holder(NEW_CLAIMANT_STATUS)
+    period = period_(year)
+    slot = holder._branch_storing(period, sim.branch_name), period
+    return slot in sim._drawn_new_claimant_statuses
+
+
+def _new_claimants_now(sim, branch, year: int):
+    """The new-claimant statuses for ``year`` from the inputs ``branch``, a
+    branch of ``sim``, holds now, and whether they come from a stored draw.
+
+    A status the model drew follows the dataset's stored draw, compared with
+    the share read when the scenario ran. Without a stored draw it stays, and
+    so does a status that a caller or a dataset supplied.
+    """
+    stored = np.asarray(branch.calculate(NEW_CLAIMANT_STATUS, year), dtype=bool)
+    draw = _stored_draw(branch, year) if _drew_status(sim, year) else None
+    if draw is None:
+        return stored, False
+    share = sim._rebalanced_new_claimant_shares[year]
+    return new_claimants_by_draw(draw, share), True
+
+
+def _stored_draw(sim, year: int):
+    """The dataset's stored draw that reaches ``year``, or None. This reads the
+    stored array and calculates nothing, so it leaves ``sim`` as it was."""
+    population = sim.get_variable_population(NEW_CLAIMANT_DRAW)
+    source = input_source(population, NEW_CLAIMANT_DRAW, year)
+    if source is None:
+        return None
+    holder = population.get_holder(NEW_CLAIMANT_DRAW)
+    return holder._get_array_from_storage(source.period, source.branch_name)
 
 
 def new_claimants_by_draw(draw, share) -> np.ndarray:
@@ -315,7 +369,163 @@ def _add_inactive_health_element_formula(sim):
     variable._inactive_health_element_formula = True
 
 
+class RebalancedAward(np.ndarray):
+    """The simulation's record (``_model_values``) of an award this scenario
+    stored, which tells it from a value other code stored with
+    ``set_model_value``. Indexing and copying keep the type, so the record keeps
+    it in a clone, a branch and a household subset."""
+
+
+def _rebalanced_award(sim, year: int, is_new_claimant, amounts) -> np.ndarray:
+    """Each benefit unit's element for the year: the protected or the
+    new-claimant amount (``amounts``, annual) where the award includes one."""
+    # Copy: calculate returns the simulation's cached array, and the writes
+    # below must reach the cache only through set_input.
+    health_element = np.array(sim.calculate(LCWRA_ELEMENT, year))
+    if _formula_amount(sim, year) == 0:
+        # The formula gives nobody an amount, so ask who has the element.
+        has_health_element = np.asarray(
+            award_includes_lcwra_element(sim.populations["benunit"], period_(year)),
+            dtype=bool,
+        )
+    else:
+        has_health_element = health_element > 0
+    protected, new_claimant = amounts
+    health_element[has_health_element & ~is_new_claimant] = protected
+    health_element[has_health_element & is_new_claimant] = new_claimant
+    return health_element
+
+
+def _formula_amount(sim, year: int) -> float:
+    """The monthly amount the element's formula pays in ``year``."""
+    parameters = sim.tax_benefit_system.parameters(str(year))
+    return parameters.gov.dwp.universal_credit.elements.disabled.amount
+
+
+def _store_rebalanced_award(sim, year: int, award) -> None:
+    # Stored as an input, so that reforms keep it, but still the model's
+    # own element unless one was entered (the benefit cap's LCWRA
+    # exception reads entries differently).
+    set_model_value(sim, "uc_LCWRA_element", year, award)
+    records = getattr(sim, "_model_values", None) or {}
+    key = ("uc_LCWRA_element", sim.branch_name, period_(year))
+    if key in records:
+        records[key] = records[key].view(RebalancedAward)
+
+
+def _stored_rebalanced_awards(sim) -> dict:
+    """The awards this scenario stored on ``sim`` that it can work out again,
+    by year. An award that a caller or other code stored is not one."""
+    name = "uc_LCWRA_element"
+    system = sim.tax_benefit_system
+    if system.variables[name].is_neutralized:
+        return {}
+    holder = sim.get_holder(name)
+    records = getattr(sim, "_model_values", None) or {}
+    stored = {}
+    for year in getattr(sim, "_rebalanced_health_amounts", {}):
+        period = period_(year)
+        branch_name = holder._branch_storing(period, sim.branch_name)
+        record = records.get((name, branch_name, period))
+        if isinstance(record, RebalancedAward) and same_array(
+            record, holder.get_array(period, sim.branch_name)
+        ):
+            stored[year] = record
+    return stored
+
+
+def _awards_from_inputs(sim, years) -> dict:
+    """What ``sim``'s inputs give now for each of ``years``: the award, and the
+    new-claimant status where it comes from a stored draw, else None.
+
+    They are worked out on a temporary branch, so ``sim`` keeps its stored
+    awards and caches nothing worked out without them. The branch has no
+    behavioural response, as when the simulation is built: the element's
+    formula reads earnings on its way to the Employment and Support Allowance
+    work test, and a response would be measured without the stored awards.
+    """
+    variables = sim.tax_benefit_system.variables
+    with sim.temporary_branch("rebalanced-awards") as branch:
+        # A tracer of its own, so that a caller's trace shows only what the
+        # caller calculated.
+        branch.trace = False
+        no_response = np.zeros(sim.persons.count)
+        for year in years:
+            branch.delete_arrays("uc_LCWRA_element", year)
+            for response in BEHAVIOURAL_RESPONSES:
+                if not variables[response].is_neutralized:
+                    branch.set_input(response, year, no_response)
+        # Start from inputs alone, without working out the awards on the
+        # branch as well.
+        branch._refresh_calculated_values()
+        branch._rebalanced_awards_stale = False
+        results = {}
+        for year in years:
+            status, from_draw = _new_claimants_now(sim, branch, year)
+            amounts = sim._rebalanced_health_amounts[year]
+            award = _rebalanced_award(branch, year, status, amounts)
+            results[year] = award, status if from_draw else None
+        return results
+
+
+def _store_changed(sim, results, stored) -> None:
+    """Store each award and drawn status of ``results`` that differs from the
+    one ``sim`` holds. If one can't be stored, put back all of them."""
+    population = sim.get_variable_population(LCWRA_ELEMENT)
+    held = {
+        name: population.get_holder(name).clone(population, share_arrays=True)
+        for name in (LCWRA_ELEMENT, NEW_CLAIMANT_STATUS)
+    }
+    keys, records = set(sim._user_input_keys), dict(sim._model_values)
+    drawn = sim._drawn_new_claimant_statuses
+    try:
+        for year, (award, status) in results.items():
+            if status is not None and not np.array_equal(
+                status, sim.get_array(NEW_CLAIMANT_STATUS, year)
+            ):
+                _store_drawn_status(sim, year, status)
+            if not same_array(award, stored[year]):
+                _store_rebalanced_award(sim, year, award)
+    except BaseException:
+        population._holders.update(held)
+        sim._user_input_keys, sim._model_values = keys, records
+        sim._drawn_new_claimant_statuses = drawn
+        raise
+
+
+def refresh_rebalanced_awards(sim) -> None:
+    """Work out again the awards this scenario stored, from the inputs now.
+
+    ``Simulation.calculate`` calls this before an outermost calculation once an
+    input has changed or a caller has reset the calculations. Core keeps a
+    stored award like any input, so it would not follow the change. Who gets
+    the element, and at which rate, follows the inputs. The two amounts and the
+    share of new claimants stay those read when the scenario ran, because a
+    later edit of a parameter does not reach the stored awards. Only awards
+    that differ are stored: all of them, or none if there is an error.
+    """
+    sim._rebalanced_awards_stale = False
+    try:
+        stored = _stored_rebalanced_awards(sim)
+        if not stored:
+            return
+        _store_changed(sim, _awards_from_inputs(sim, stored), stored)
+    except BaseException:
+        # The next calculation tries again.
+        sim._rebalanced_awards_stale = True
+        raise
+    # Storing an award counts as an input change, but the awards are now right.
+    sim._rebalanced_awards_stale = False
+
+
 def add_universal_credit_reform(sim: Microsimulation):
+    # A calculation below must not work the awards out again while they are
+    # being stored: without amounts, refresh_rebalanced_awards does nothing.
+    # An input changed before this scenario ran still has to reach them after.
+    awards_stale = getattr(sim, "_rebalanced_awards_stale", False)
+    sim._rebalanced_health_amounts = {}
+    # A status kept from an earlier run keeps the share it was drawn with.
+    shares = dict(getattr(sim, "_rebalanced_new_claimant_shares", {}))
     _add_inactive_health_element_formula(sim)
     rebalancing = sim.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
 
@@ -327,6 +537,7 @@ def add_universal_credit_reform(sim: Microsimulation):
     new_claimant_share = rebalancing.new_claimant_share
     new_claimant_health_element = rebalancing.new_claimant_health_element
     is_data = built_from_data(sim)
+    amounts = {}
     for year in REBALANCING_YEARS:
         if not rebalancing.active(year):
             population = sim.get_variable_population("uc_LCWRA_element")
@@ -341,8 +552,11 @@ def add_universal_credit_reform(sim: Microsimulation):
         # Data without a status for the year takes the dataset's stored draw
         # where one reaches the year, else the seeded stream.
         drawn = None
-        if is_data and sim.get_array(NEW_CLAIMANT_STATUS, year) is None:
-            share = new_claimant_share(year)
+        needs_status = sim.get_array(NEW_CLAIMANT_STATUS, year) is None
+        if needs_status or year not in shares:
+            shares[year] = new_claimant_share(year)
+        if is_data and needs_status:
+            share = shares[year]
             draw_population = sim.get_variable_population(NEW_CLAIMANT_DRAW)
             if input_source(draw_population, NEW_CLAIMANT_DRAW, year) is not None:
                 drawn = new_claimants_by_draw(
@@ -356,23 +570,26 @@ def add_universal_credit_reform(sim: Microsimulation):
         is_post_2025_claimant = _new_claimant_health_element_status(
             sim, year, drawn, is_data
         )
-        # Copy: calculate returns the simulation's cached array, and the writes
-        # below must reach the cache only through set_input.
-        current_health_element = np.array(sim.calculate("uc_LCWRA_element", year))
-        has_health_element = current_health_element > 0
-        # One protected amount for every pre-2026 claimant (reg. 36).
-        current_health_element[has_health_element & ~is_post_2025_claimant] = (
-            _protected_existing_health_element_monthly(sim, year) * 12
+        # Monthly amounts * 12.
+        amounts[year] = (
+            # One protected amount for every pre-2026 claimant (reg. 36).
+            _protected_existing_health_element_monthly(sim, year) * 12,
+            # New claimants: £217.26 a month from April 2026 (UC Act 2025
+            # s. 2), frozen to 2029-30 (s. 3) and uprated after.
+            new_claimant_health_element(year) * 12,
         )
-        # New claimants: £217.26 a month from April 2026 (UC Act 2025 s. 2),
-        # frozen to 2029-30 (s. 3) and uprated after.
-        current_health_element[has_health_element & is_post_2025_claimant] = (
-            new_claimant_health_element(year) * 12
-        )  # Monthly amount * 12
-        # Stored as an input, so that reforms keep it, but still the model's
-        # own element unless one was entered (the benefit cap's LCWRA
-        # exception reads entries differently).
-        set_model_value(sim, "uc_LCWRA_element", year, current_health_element)
+        if _formula_amount(sim, year) == 0:
+            # A reform made before the build pays nobody the element here.
+            amounts[year] = (0.0, 0.0)
+        _store_rebalanced_award(
+            sim,
+            year,
+            _rebalanced_award(sim, year, is_post_2025_claimant, amounts[year]),
+        )
+    # What refresh_rebalanced_awards pays if an input changes later.
+    sim._rebalanced_health_amounts = amounts
+    sim._rebalanced_new_claimant_shares = shares
+    sim._rebalanced_awards_stale = awards_stale
 
     # The standard allowance uplift is applied through the allowance's
     # uprating index (rebalancing/create_standard_allowance_uprating.py), so a

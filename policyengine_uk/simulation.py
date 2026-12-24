@@ -417,6 +417,14 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # True when an input may have changed since the Universal Credit
+    # rebalancing worked out the health elements it stores. The next outermost
+    # calculation works them out again (uc_reform.refresh_rebalanced_awards).
+    _rebalanced_awards_stale: bool = False
+    # The (branch, period) of each Universal Credit new-claimant status that
+    # the rebalancing drew for data that supplies none. A status stored there
+    # by other code takes its slot off (_record_input).
+    _drawn_new_claimant_statuses: frozenset = frozenset()
 
     def __init__(
         self,
@@ -581,6 +589,9 @@ class Simulation(CoreSimulation):
         self.move_values("bus_fare_spending", "bus_fare_spending_reported")
 
         self.input_variables = self.get_known_variables()
+        # The rebalancing has just stored its health elements, and the values
+        # the constructor moved since then do not change them.
+        self._rebalanced_awards_stale = False
 
         if scenario is not None:
             self.baseline = Simulation(
@@ -783,6 +794,17 @@ class Simulation(CoreSimulation):
         self._refresh_store_history()
         self._external_input_change_pending = False
 
+    def _mark_rebalanced_awards_stale(self) -> None:
+        """Ask the next outermost calculation for the health elements again.
+
+        Not from inside a calculation. A formula sets inputs on branches it
+        makes, and the branch that measures a behavioural response on the
+        baseline has no ancestor that is calculating. Its inputs do not change
+        who gets the element, and working out every stored year there would
+        repeat that work in each measurement."""
+        if not calculation_in_flight():
+            self._rebalanced_awards_stale = True
+
     @property
     def _user_input_keys(self) -> set:
         try:
@@ -836,6 +858,7 @@ class Simulation(CoreSimulation):
                 len(inputs) < input_count and not calculation_in_flight()
             ):
                 self._external_input_change_pending = True
+                self._mark_rebalanced_awards_stale()
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
@@ -871,6 +894,8 @@ class Simulation(CoreSimulation):
 
     def build_from_populations(self, populations) -> None:
         previous = getattr(self, "populations", {})
+        maker = populations[self.tax_benefit_system.person_entity.key].simulation
+        drawn = getattr(maker, "_drawn_new_claimant_statuses", frozenset())
         previous_holders = {
             name: holder
             for population in previous.values()
@@ -890,6 +915,7 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._drawn_new_claimant_statuses = drawn
         unchanged = {
             name
             for population in populations.values()
@@ -984,6 +1010,7 @@ class Simulation(CoreSimulation):
                 self._refresh_calculated_values()
             elif stored:
                 self._external_input_change_pending = True
+                self._mark_rebalanced_awards_stale()
         # Inputs do not carry back, so give the simulation its identifiers
         # for the year the input starts in if it holds them only for later
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
@@ -1192,6 +1219,14 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        # Whatever stored this input, a holder's own set_input included, it
+        # replaced any value of the model's there, even an equal one. Code
+        # that stores a model value records it afterwards.
+        model_values = getattr(self, "_model_values", None)
+        if model_values:
+            model_values.pop((variable, branch, period), None)
+        if variable == "uc_receives_new_claimant_health_element":
+            self._drawn_new_claimant_statuses -= {(branch, period)}
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1672,6 +1707,9 @@ class Simulation(CoreSimulation):
         )
         self._refresh_store_history()
         self._external_input_change_pending = False
+        # An input stored straight in a holder asks for no cleanup, so a reset
+        # after one has to reach the stored health elements too.
+        self._rebalanced_awards_stale = True
 
     def get_known_variables(self):
         variables = []
@@ -2667,6 +2705,12 @@ class Simulation(CoreSimulation):
         map_to: str = None,
         decode_enums: bool = False,
     ):
+        if self._rebalanced_awards_stale and not self._cgt_calculation_depth:
+            from policyengine_uk.scenarios.uc_reform import refresh_rebalanced_awards
+
+            # Before the cleanup below, which then drops what depends on any
+            # element this stores.
+            refresh_rebalanced_awards(self)
         if self._external_input_change_pending:
             if self._cgt_calculation_depth:
                 # A formula on this simulation deleted a split-related value.

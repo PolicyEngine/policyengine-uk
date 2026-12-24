@@ -391,13 +391,17 @@ def delete_and_hold_the_rest(branch, variable_name, period):
     # value it holds. Simulation.delete_arrays can ask the next calculation to
     # drop every calculated value first (_external_input_change_pending), as
     # after it deletes an input. The branch would then calculate the other
-    # reads again with the dependency zero. A refresh the simulation already
-    # needed stays asked for. A plain policyengine-core simulation asks for
-    # none.
+    # reads again with the dependency zero. It would also work out again the
+    # Universal Credit health elements the simulation stores
+    # (_rebalanced_awards_stale). A refresh the simulation already needed stays
+    # asked for. A plain policyengine-core simulation asks for none.
     pending = getattr(branch, "_external_input_change_pending", None)
+    awards_stale = getattr(branch, "_rebalanced_awards_stale", None)
     branch.delete_arrays(variable_name, period)
     if pending is not None:
         branch._external_input_change_pending = pending
+    if awards_stale is not None:
+        branch._rebalanced_awards_stale = awards_stale
 
 
 @contextmanager
@@ -505,6 +509,37 @@ def how_held(sim, on, name, period, value):
     return "calculated"
 
 
+def check_reads_held(branch, variable_name, dependency, node, reads):
+    # node is the recalculation of variable_name on branch, a branch of the
+    # helper. The formula can replace what the helper stored: it can set an
+    # input, on branch or on a branch it makes, or neutralize the dependency on
+    # a branch it makes, which then reads as its default. The result then says
+    # nothing about dependency alone, so raise an error in place of returning it.
+    def superseded(name, child, wanted):
+        return ValueError(
+            f"Recalculating '{variable_name}' with '{dependency}' zero and every "
+            f"other variable it read held is not possible: its formula read "
+            f"'{name}' over {child.period} on branch '{child.branch_name}' as "
+            f"{child.value}, not {wanted}. The formula sets an input, or changes "
+            f"the variables on a branch it makes, which replaces the value held "
+            f"there."
+        )
+
+    chain = branch_chain(branch)
+    for child in get_dependency_nodes(node):
+        value = np.asarray(child.value)
+        if child.name == dependency:
+            if value.dtype.kind in "biuf" and np.any(value != 0):
+                raise superseded(child.name, child, "zero")
+        else:
+            # The branch holds what the trace shows the formula read.
+            on = None if child.branch_name in chain else child.branch_name
+            held = reads.get((on, child.name), {}).get(periods.period(child.period))
+            if held is not None and held.value is not None:
+                if not same_values(child.value, held.value):
+                    raise superseded(child.name, child, held.value)
+
+
 def calculate_with_dependency_zeroed(
     sim, variable_name, dependency, year, map_to=None, reads=None
 ):
@@ -522,8 +557,8 @@ def calculate_with_dependency_zeroed(
     it was calculated over, so where variable_name is eternal the function
     recalculates it over the period of the calculation reads came from.
 
-    Runs on a new untraced branch of sim, which it removes from sim.branches
-    before returning: what the branch stores or deletes stays in the branch,
+    Runs on a new branch of sim, with a trace of its own, which it removes from
+    sim.branches before returning: what the branch stores or deletes stays in the branch,
     so sim stays as it was. The branch has a tax-benefit system of its own, so a
     formula that takes values from the nearest ancestor with the same system
     (response_source in utils/labour_supply_responses.py) takes them from the
@@ -550,7 +585,12 @@ def calculate_with_dependency_zeroed(
 
     Raises ValueError, before making the branch, if variable_name read on a
     branch of a subset of households (utils/household_subset.py): the
-    recalculation cannot hold what it read there.
+    recalculation cannot hold what it read there. Raises ValueError too if the
+    recalculation's trace shows that the formula read dependency as anything
+    but zero, or read another variable as anything but the value held. A formula
+    does so when it sets an input, or neutralizes a variable on a branch it
+    makes. marginal_tax_rate sets higher earnings on a branch, so its earnings
+    there cannot be zero.
     """
     period = periods.period(year)
     if reads is None:
@@ -588,7 +628,7 @@ def calculate_with_dependency_zeroed(
                 )
             inputs.append((name, held, value, on, how_held(sim, on, name, held, value)))
 
-    with branch_without(sim, variable_name, period) as branch:
+    with branch_without(sim, variable_name, period, trace=True) as branch:
         zeroed = branch.tax_benefit_system.variables[dependency]
         if zeroed.is_neutralized:
             zeroed.default_value = 0
@@ -609,13 +649,16 @@ def calculate_with_dependency_zeroed(
                     calculated=status == "calculated",
                 )
         try:
-            return branch.calculate(variable_name, period, map_to=map_to)
+            result = branch.calculate(variable_name, period, map_to=map_to)
         except ValueError as error:
             raise ValueError(
                 f"Recalculating '{variable_name}' over {period} with "
                 f"'{dependency}' zero and every other variable it read held "
                 f"raised: {error}"
             ) from error
+        node = next(node for node in branch.tracer.trees if node.name == variable_name)
+        check_reads_held(branch, variable_name, dependency, node, reads)
+        return result
 
 
 def calculate_dependency_contributions(
@@ -655,7 +698,9 @@ def calculate_dependency_contributions(
     (which reads nothing) and the system does not neutralize it, or if neither
     the trace nor the formula gives the values sim holds. Where a float
     dependency needs a recalculation, also raises if variable_name reads its
-    own value within year, or reads on a branch of a subset of households (see
+    own value within year, reads on a branch of a subset of households, or
+    replaces the zero or a held value, as marginal_tax_rate does with earnings
+    and marginal_tax_rate_on_capital_gains with gains (see
     calculate_with_dependency_zeroed).
 
     Limitations:
