@@ -101,7 +101,8 @@ A rule on benefit receipt:
   benefits by scheme year, since the 2025-26 and 2026-27 lists differ, so
   a reform can widen or narrow the list. The list is empty before 2025-26,
   because the model lacks the data for the "high cost to heat" test on
-  Core Group 2, and from 2031-32, after the scheme period ends. The model pays no rebate in those years.
+  Core Group 2 from 2022-23 to 2024-25, and from 2031-32, after the
+  scheme period ends. The model pays no rebate in those years.
 - Variable `warm_home_discount` (Household, YEAR): the amount if the
   household is in England or Wales and any benefit unit receives a
   qualifying benefit. It reads receipt from the modelled benefits, for
