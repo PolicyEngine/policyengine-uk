@@ -296,3 +296,11 @@ def test_scottish_children_keep_tax_free_childcare_terms_after_transfer():
             assert simulation.calculate("child_disability_payment", year)[1] > 0
         eligible = simulation.calculate("tax_free_childcare_child_age_eligible", year)
         assert eligible[1]
+
+
+def test_a_negative_input_does_not_cancel_another_award():
+    person = {**PARENT, "sda_reported": -100, "incapacity_benefit": 50}
+    result = simulate([([person], "LONDON")], 2026).calculate(
+        "disability_premium", 2026
+    )
+    assert list(result) == pytest.approx([44.85 * 52], abs=0.02)
