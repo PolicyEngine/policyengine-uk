@@ -13,11 +13,16 @@ import warnings
 import numpy as np
 import pytest
 
+from policyengine_core.reforms import Reform
+
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.tests.test_state_pension_components import calculate, year_dataset
 from policyengine_uk.utils.state_pension import SPLIT_INPUTS
-from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.utils.supplied_inputs import (
+    CARRIED_BY_FORMULA,
+    set_model_value,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -174,6 +179,102 @@ def test_an_input_for_another_year_is_exported_only_where_it_is_read(name, years
             assert table[name].tolist() == [500, 0]
 
 
+# An input for 2025 that each of these formulas reads in 2026, and that differs
+# from what the formula gives with no input.
+CARRIED = {
+    "brma": ["GREATER_GLASGOW", "CARDIFF"],
+    "current_education": ["TERTIARY", "PRE_PRIMARY"],
+    "individual_savings_account_interest_income": [500, 0],
+    "months_since_last_birthday": [2, 11],
+    "ni_class_4_losses_brought_forward": [1_000, 0],
+    "pip_dl_category": ["ENHANCED", "NONE"],
+    "pip_m_category": ["STANDARD", "NONE"],
+    "state_pension_reported": [5_000, 0],
+}
+
+
+def undated():
+    """``simulation()`` with neither a birthday nor a pension report."""
+    person = {"age": 40, "male": True, "months": 3, "weekly": 0}
+    data = year_dataset([person] * 2, YEAR)
+    data.person = data.person.drop(
+        columns=["months_since_last_birthday", "state_pension_reported"]
+    )
+    return Microsimulation(dataset=data)
+
+
+def test_each_formula_that_carries_its_input_is_covered():
+    assert set(CARRIED) == CARRIED_BY_FORMULA
+
+
+@pytest.mark.parametrize("name", sorted(CARRIED))
+def test_an_earlier_input_that_a_formula_carries_is_exported(name):
+    sim = undated()
+    assert name not in sim.input_variables
+    without = calculate(sim, name, 2026).tolist()
+    assert name not in columns(export(sim, 2026))
+    sim.set_input(name, YEAR, CARRIED[name])
+    carried = calculate(sim, name, 2026).tolist()
+    assert carried != without
+    exported = export(sim, 2026)
+    assert name in columns(exported)
+    reloaded = Microsimulation(dataset=exported)
+    assert calculate(reloaded, name, 2026).tolist() == carried
+
+
+def test_a_carried_pip_award_survives_a_save_and_a_reload(tmp_path):
+    sim = simulation()
+    sim.set_input("pip_dl_category", YEAR, ["ENHANCED", "NONE"])
+    award = calculate(sim, "pip_dl", 2026)
+    assert award[0] > 0 and award[1] == 0
+    reloaded = reload(export(sim, 2026), tmp_path / "pip.h5")
+    assert calculate(reloaded, "pip_dl", 2026).tolist() == award.tolist()
+
+
+def test_a_household_that_moved_exports_its_new_regions_area():
+    sim = simulation()
+    sim.set_input("brma", YEAR, ["GREATER_GLASGOW", "GREATER_GLASGOW"])
+    sim.set_input("region", 2026, ["WALES", "LONDON"])
+    # The area lapses with the move, and the first gets the default for Wales.
+    expected = ["CARDIFF", "GREATER_GLASGOW"]
+    assert calculate(sim, "brma", 2026).tolist() == expected
+    exported = export(sim, 2026)
+    assert exported.household["brma"].tolist() == expected
+    reloaded = Microsimulation(dataset=exported)
+    assert calculate(reloaded, "brma", 2026).tolist() == expected
+
+
+def test_a_stored_total_is_exported_until_a_part_is_newer():
+    # The model grows a stored household total from its latest input, but sums
+    # the people's balances once one of them is for a later year.
+    sim = simulation()
+    sim.set_input("cash_isa", YEAR, [1_000, 0])
+    grown = calculate(sim, "cash_isa", 2026).tolist()
+    assert grown[0] > 1_000
+    assert export(sim, 2026).household["cash_isa"].tolist() == grown
+    sim.set_input("cash_isa_balance", 2026, [300, 0])
+    exported = export(sim, 2026)
+    assert "cash_isa" not in exported.household
+    assert exported.person["cash_isa_balance"].tolist() == [300, 0]
+    reloaded = Microsimulation(dataset=exported)
+    assert calculate(sim, "cash_isa", 2026).tolist() == [300, 0]
+    assert calculate(reloaded, "cash_isa", 2026).tolist() == [300, 0]
+
+
+@pytest.mark.parametrize("name", [INPUT, FORMULA])
+def test_an_input_a_reform_neutralized_adds_no_column_of_defaults(name):
+    class Neutralize(Reform):
+        def apply(self):
+            self.neutralize_variable(name)
+
+    sim = simulation()
+    sim.set_input(name, YEAR, [500, 0])
+    assert name in columns(export(sim))
+    sim.apply_reform(Neutralize)
+    assert calculate(sim, name, YEAR).tolist() == [0, 0]
+    assert name not in columns(export(sim))
+
+
 def test_a_year_written_as_twelve_months_is_exported():
     sim = simulation()
     sim.set_input(INPUT, f"month:{YEAR}-01:12", [1_000, 0])
@@ -191,14 +292,30 @@ def test_a_value_the_model_stored_adds_no_column_until_a_caller_sets_it():
     assert export(sim).benunit[FORMULA].tolist() == [500, 0]
 
 
-def test_a_later_monthly_input_is_left_out_with_a_warning():
+def monthly_warnings(sim, year):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert MONTHLY not in columns(export(sim, year))
+    return [each for each in caught if "defined by month" in str(each.message)]
+
+
+def test_a_later_monthly_input_is_left_out_with_a_warning_where_it_is_read():
     sim = simulation()
+    assert not monthly_warnings(sim, YEAR)
     sim.set_input(MONTHLY, f"{YEAR}-06", [250, 0])
-    with pytest.warns(UserWarning, match=MONTHLY):
-        assert MONTHLY not in columns(export(sim))
-    with warnings.catch_warnings():
-        warnings.filterwarnings("error", message=".*set by month")
-        export(sim, 2026)
+    (warning,) = monthly_warnings(sim, YEAR)
+    assert MONTHLY in str(warning.message)
+    # The next year's export warns only if the June amount reaches that year.
+    # The default, -1, stands for unknown use.
+    january = sim.calculate(MONTHLY, "2026-01").tolist()
+    assert january in ([250, 0], [-1, -1])
+    assert bool(monthly_warnings(sim, 2026)) == (january == [250, 0])
+
+
+def test_a_monthly_input_for_a_later_year_gives_no_warning():
+    sim = simulation()
+    sim.set_input(MONTHLY, "2026-06", [250, 0])
+    assert not monthly_warnings(sim, YEAR)
 
 
 def test_the_frame_and_dictionary_exports_treat_later_inputs_as_those_of_a_build():

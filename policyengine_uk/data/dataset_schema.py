@@ -19,7 +19,11 @@ from policyengine_uk.utils.state_pension import (
     supplied_split_input,
 )
 from policyengine_uk.utils.measurement_branches import retained_input_variables
-from policyengine_uk.utils.supplied_inputs import reads_supplied_input, supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    reads_monthly_input,
+    reads_supplied_input,
+    supplied_input,
+)
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -97,26 +101,21 @@ def _later_inputs_for_export(simulation, year) -> list:
     later = retained_input_variables(simulation).difference(
         simulation.input_variables, SPLIT_INPUTS
     )
-    set_this_year = {
-        name
-        for name, _, stored in getattr(simulation, "_user_input_keys", None) or ()
-        if stored.start.year == period.start.year
-    }
     names, monthly = [], []
     for name, variable in simulation.tax_benefit_system.variables.items():
         if name not in later:
             continue
         if variable.definition_period != period.unit:
-            if name in set_this_year:
+            if reads_monthly_input(simulation, name, period.start.year):
                 monthly.append(name)
         elif reads_supplied_input(simulation, name, period):
             names.append(name)
     if monthly:
         warnings.warn(
             "A single-year dataset holds one value for the year, so this one "
-            "leaves out inputs that were set by month after the simulation was "
-            f"built: {', '.join(monthly)}. Simulation.to_input_dataframe "
-            "exports them.",
+            "leaves out inputs defined by month that were set after the "
+            f"simulation was built: {', '.join(monthly)}. "
+            "Simulation.to_input_dataframe exports them.",
             UserWarning,
             stacklevel=3,
         )
@@ -364,8 +363,13 @@ class UKSingleYearDataset:
         The columns are the inputs the simulation was built with, then those
         supplied since (with ``set_input``, or by adopting another simulation's
         populations) that its values for the year come from. An input deleted
-        again, one for another year that does not reach this one, and a value
-        the model stored itself (``set_model_value``) add no column.
+        again, one for another year that does not reach this one, one for a
+        variable a reform neutralized, and a value the model stored itself
+        (``set_model_value``) add no column.
+
+        The dataset describes ``fiscal_year``. A simulation built from it
+        projects each column to later years, so an input this simulation held
+        for one year applies to those too.
         """
         # The input list dates from construction. Read the split's actual
         # stores, excluding deleted, calculated and carried-forward values.

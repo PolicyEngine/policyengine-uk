@@ -82,6 +82,8 @@ from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
 from policyengine_core.simulations.simulation import _latest_input_key
 
+from policyengine_uk.utils.data_source import built_from_data
+
 
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
@@ -185,6 +187,23 @@ REQUIRED_STORED_INPUTS = frozenset(
 )
 
 
+# Variables whose own formula reads the input supplied for an earlier year: it
+# carries that input forward, or for the Class 4 balance builds on it.
+CARRIED_BY_FORMULA = frozenset(
+    {
+        "brma",
+        "current_education",
+        "individual_savings_account_interest_income",
+        # Only in simulations built from data (_formula_carries_input).
+        "months_since_last_birthday",
+        "ni_class_4_losses_brought_forward",
+        "pip_dl_category",
+        "pip_m_category",
+        "state_pension_reported",
+    }
+)
+
+
 def _check_registered(variable_name: str) -> None:
     if variable_name not in SUPPLIED_INPUT_VARIABLES:
         raise ValueError(
@@ -278,6 +297,11 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
     earliest first. A period whose input a value carried over, calculated or
     cached in its place has replaced is left out."""
     _check_registered(variable_name)
+    return _supplied_periods(population, variable_name)
+
+
+def _supplied_periods(population, variable_name: str) -> List[Period]:
+    """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
@@ -530,17 +554,45 @@ def _supplied_value(population, variable_name: str, period: Period):
     return None
 
 
+def _formula_carries_input(simulation, variable) -> bool:
+    """Whether ``variable``'s own formula reads its input for an earlier year."""
+    if variable.name == "months_since_last_birthday":
+        # The formula's own conditions for leaving the year to Core's carry-over.
+        return (
+            built_from_data(simulation)
+            and simulation._carries_over(variable)
+            and variable.uprating is None
+        )
+    return variable.name in CARRIED_BY_FORMULA
+
+
+def _earlier_input_reaches(simulation, variable, period: Period) -> bool:
+    """Whether the value of ``variable`` for ``period``, which has no input of
+    its own, comes from the latest input for an earlier period."""
+    if variable.get_formula(period) is not None or variable.adds or variable.subtracts:
+        # A stored household total grows from its latest input, unless one of
+        # its parts has a newer one.
+        return (
+            _formula_carries_input(simulation, variable)
+            or simulation._stored_household_total(variable, period) is not None
+        )
+    return variable.uprating is not None or simulation._carries_over(variable)
+
+
 def reads_supplied_input(simulation, variable_name: str, period: Period) -> bool:
     """Whether the value ``simulation`` has for ``variable_name`` in ``period``
     comes from an input supplied to it, on this branch or one it was made from:
     the input stored for ``period``, or the latest earlier one where the engine
-    carries an input forward.
+    or the variable's own formula (``CARRIED_BY_FORMULA``) reads it.
 
-    A variable that has a formula, or adds others up, in ``period`` is worked
-    out there, so an input for another period does not count. Nor does a value
-    the model stored itself (``set_model_value``), or an input supplied only
-    for later periods. This answers for any variable defined by year."""
+    Any other variable with a formula, or that adds others up, is worked out in
+    ``period``, so an input for another period does not count. Nor does a value
+    the model stored itself (``set_model_value``), an input supplied only for
+    later periods, or the default a neutralized or abolished variable reads as.
+    This answers for any variable defined by year."""
     variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized or simulation._abolished(variable_name, period):
+        return False
     population = simulation.get_variable_population(variable_name)
     holder = population.get_holder(variable_name)
     branch_names = set(_visible_branch_names(simulation))
@@ -556,15 +608,7 @@ def reads_supplied_input(simulation, variable_name: str, period: Period) -> bool
     }
     # Core stores a year under its text, so "month:2026-01:12" is read as 2026.
     source = next((same for same in stored if str(same) == str(period)), None)
-    if source is None:
-        worked_out = (
-            variable.get_formula(period) is not None
-            or variable.adds
-            or variable.subtracts
-        )
-        # A stored household total grows from its latest input, as its parts do.
-        if worked_out and not simulation._stands_for_stored_parts(variable, period):
-            return False
+    if source is None and _earlier_input_reaches(simulation, variable, period):
         source = max(
             (earlier for earlier in stored if earlier.start <= period.start),
             key=lambda earlier: _latest_input_key(earlier, variable.definition_period),
@@ -574,6 +618,33 @@ def reads_supplied_input(simulation, variable_name: str, period: Period) -> bool
         source is not None
         and _supplied_value(population, variable_name, source) is not None
     )
+
+
+def reads_monthly_input(simulation, variable_name: str, year: int) -> bool:
+    """Whether ``simulation`` reads, in ``year``, an input supplied for
+    ``variable_name``, a variable defined by month: one for a month of that
+    year, or an earlier one that January's value shows was carried forward."""
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    january = periods.period(f"{year}-01")
+    if variable.is_neutralized or simulation._abolished(variable_name, january):
+        return False
+    population = simulation.get_variable_population(variable_name)
+    years = {
+        supplied.start.year for supplied in _supplied_periods(population, variable_name)
+    }
+    if year in years:
+        return True
+    if (
+        not any(earlier < year for earlier in years)
+        or variable.get_formula(january) is not None
+        or variable.adds
+        or variable.subtracts
+    ):
+        return False
+    simulation.calculate(variable_name, january)
+    holder = population.get_holder(variable_name)
+    value = holder.get_array(january, simulation.branch_name)
+    return value is not None and not np.array_equal(value, holder.default_array())
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:

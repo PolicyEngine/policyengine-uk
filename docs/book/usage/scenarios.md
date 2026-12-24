@@ -184,13 +184,28 @@ input supplied after construction.
 
 `UKSingleYearDataset.from_simulation(simulation, year)` exports these inputs
 too, after the ones the simulation was built with. It adds a column for an input
-only if the simulation's value for that year comes from it: an input set for the
-year, or an earlier one carried forward where the variable has no formula. It
-leaves out an input set only for a later year, a formula variable set only for
-another year, and an input that was deleted again. A dataset holds one value a
-year, so the export also leaves out inputs set by month after the build, and
-warns when it does. `to_input_dataframe` exports inputs for the periods they
-were set for, months included.
+only if the simulation's value for that year comes from it:
+
+- an input set for that year;
+- an earlier input that the model carries forward. Variables with no formula
+  carry their inputs, and so do a few formulas, such as those for the PIP
+  categories (`pip_dl_category`, `pip_m_category`), `brma`,
+  `current_education` and `state_pension_reported`.
+
+It adds no column for an input that was deleted again, one set only for a later
+year, one for a variable that a reform neutralized, or an earlier one that the
+variable's formula does not read.
+
+A dataset holds one value a year, so the export also leaves out inputs defined
+by month that were set after the build, and warns when it does.
+`to_input_dataframe` exports inputs for the periods they were set for, months
+included.
+
+The dataset describes the year you export. A simulation built from it projects
+its columns to later years, as it does for any dataset. So a Child Benefit
+amount set for 2025 alone also applies from 2026 after a reload, where the
+original simulation runs the formula. To keep each input to its own years, use
+`to_input_dataframe`.
 
 Every top-level `Simulation.set_input` on a built simulation queues
 dependent-cache cleanup before its next outermost read. This includes simulations with no modifier: a
