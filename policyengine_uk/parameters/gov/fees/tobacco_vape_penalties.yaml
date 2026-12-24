@@ -1055,3 +1055,399 @@ smoke_free_premises_scotland_discounted:
     metadata:
       unit: currency-GBP
       label: "Smoke-free premises fixed penalty, Scotland, paid within 15 days"
+vaping_unstamped_first_1_to_99_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, first time in 24 months, 1 to 99 units: £2,500 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, first time, 1 to 99 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, first time in 24 months, 1 to 99 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, first time, 1 to 99 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, first time, 1 to 99 units."
+    values:
+      2026-12-24:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, first time, 1 to 99 units"
+vaping_unstamped_first_100_to_299_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, first time in 24 months, 100 to 299 units: £5,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, first time, 100 to 299 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, first time in 24 months, 100 to 299 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, first time, 100 to 299 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, first time, 100 to 299 units."
+    values:
+      2026-12-24:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, first time, 100 to 299 units"
+vaping_unstamped_first_300_to_499_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, first time in 24 months, 300 to 499 units: £7,500 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, first time, 300 to 499 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, first time in 24 months, 300 to 499 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, first time, 300 to 499 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, first time, 300 to 499 units."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, first time, 300 to 499 units"
+vaping_unstamped_first_500_or_more_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, first time in 24 months, 500 or more units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, first time, 500 or more units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, first time in 24 months, 500 or more units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, first time, 500 or more units in force"
+  amount:
+    description: "Unstamped vaping products penalty, first time, 500 or more units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, first time, 500 or more units"
+vaping_unstamped_second_1_to_99_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, second time in 24 months, 1 to 99 units: £5,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, second time, 1 to 99 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, second time in 24 months, 1 to 99 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, second time, 1 to 99 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, second time, 1 to 99 units."
+    values:
+      2026-12-24:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, second time, 1 to 99 units"
+vaping_unstamped_second_100_to_299_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, second time in 24 months, 100 to 299 units: £7,500 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, second time, 100 to 299 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, second time in 24 months, 100 to 299 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, second time, 100 to 299 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, second time, 100 to 299 units."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, second time, 100 to 299 units"
+vaping_unstamped_second_300_to_499_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, second time in 24 months, 300 to 499 units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, second time, 300 to 499 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, second time in 24 months, 300 to 499 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, second time, 300 to 499 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, second time, 300 to 499 units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, second time, 300 to 499 units"
+vaping_unstamped_second_500_or_more_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, second time in 24 months, 500 or more units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, second time, 500 or more units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, second time in 24 months, 500 or more units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, second time, 500 or more units in force"
+  amount:
+    description: "Unstamped vaping products penalty, second time, 500 or more units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, second time, 500 or more units"
+vaping_unstamped_further_1_to_99_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, further time in 24 months, 1 to 99 units: £7,500 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, further time, 1 to 99 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, further time in 24 months, 1 to 99 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, further time, 1 to 99 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, further time, 1 to 99 units."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, further time, 1 to 99 units"
+vaping_unstamped_further_100_to_299_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, further time in 24 months, 100 to 299 units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, further time, 100 to 299 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, further time in 24 months, 100 to 299 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, further time, 100 to 299 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, further time, 100 to 299 units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, further time, 100 to 299 units"
+vaping_unstamped_further_300_to_499_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, further time in 24 months, 300 to 499 units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, further time, 300 to 499 units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, further time in 24 months, 300 to 499 units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, further time, 300 to 499 units in force"
+  amount:
+    description: "Unstamped vaping products penalty, further time, 300 to 499 units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, further time, 300 to 499 units"
+vaping_unstamped_further_500_or_more_units:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, further time in 24 months, 500 or more units: £10,000 (Finance Act 2026 s.125). On the person dealing in them; no power to reduce is given in the section. The start of s.125 was not found, so the row is dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Unstamped vaping products penalty, further time, 500 or more units"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unstamped vaping products penalties, further time in 24 months, 500 or more units"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Unstamped vaping products penalty, further time, 500 or more units in force"
+  amount:
+    description: "Unstamped vaping products penalty, further time, 500 or more units."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125 (table), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+    metadata:
+      unit: currency-GBP
+      label: "Unstamped vaping products penalty, further time, 500 or more units"

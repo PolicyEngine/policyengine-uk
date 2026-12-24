@@ -1638,3 +1638,36 @@ ipt_late_daily:
     metadata:
       unit: currency-GBP
       label: "Insurance Premium Tax late return or payment penalty, each day"
+cbc_report_failure:
+  description: "The penalty for failing to comply with reg 3A(1), 3B(3), 3B(4) or 11 of the country-by-country reporting regulations: £300 (SI 2016/237 reg 12). Only a reasonable excuse (reg 15) removes it. The daily penalty of up to £60 (reg 13) and the inaccuracy penalty of up to £3,000 (reg 14) are maxima and are not coded."
+  metadata:
+    label: "Country-by-country report failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Country-by-country report failures penalised"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-03-18: true
+    metadata:
+      unit: bool
+      label: "Country-by-country report failure penalty in force"
+  amount:
+    description: "Country-by-country report failure penalty."
+    values:
+      2016-03-18:
+        value: 300
+        metadata:
+          reference:
+            - title: "Taxes (Base Erosion and Profit Shifting) (Country-by-Country Reporting) Regulations 2016 (SI 2016/237) regs 12 and 15, in force 18 March 2016"
+              href: https://www.legislation.gov.uk/uksi/2016/237/regulation/12
+    metadata:
+      unit: currency-GBP
+      label: "Country-by-country report failure penalty"
