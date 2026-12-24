@@ -12,7 +12,7 @@ GOV_TAX_VARIABLES = [
     "council_tax",
     "high_value_council_tax_surcharge",
     "scottish_high_value_council_tax",
-    "domestic_rates",
+    "domestic_rates_less_reliefs",
     "fuel_duty",
     "alcohol_duty",
     "tobacco_duty",

@@ -501,7 +501,7 @@ tax_heads:
     zero_at_baseline: expected
   - id: domestic_rates
     label: Northern Ireland domestic rates
-    variable: domestic_rates
+    variable: domestic_rates_less_reliefs
     entity: household
     obr_line: Council tax
     obr_table_3_1: null

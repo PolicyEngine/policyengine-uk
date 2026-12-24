@@ -104,7 +104,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
     "council_tax",
     "scottish_high_value_council_tax",
-    "domestic_rates",
+    "domestic_rates_less_reliefs",
     "income_tax",
     "isa_cash_interest_flat_rate_charge",
     "national_insurance",

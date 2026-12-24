@@ -33,7 +33,7 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | **Subtractions** | |
 | Income tax payments |`income_tax`|
 | National Insurance contributions |`national_insurance`|
-| Domestic rates/council tax |`council_tax` and `domestic_rates`|
+| Domestic rates/council tax |`council_tax` and `domestic_rates_less_reliefs`|
 | Contributions to occupational pension schemes (including all additional voluntary contributions (AVCs) to occupational pension schemes, and any contributions to stakeholder and personal pensions) |`employee_pension_contributions`, `personal_pension_contributions`|
 | All maintenance and child support payments, which are deducted from the income of the person making the payment |`maintenance_expenses`|
 | Parental contributions to students living away from home | `external_child_payments`|

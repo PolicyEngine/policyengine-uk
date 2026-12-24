@@ -8,7 +8,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES = [
     "corporate_sdlt",
     "business_rates",
     "council_tax",
-    "domestic_rates",
+    "domestic_rates_less_reliefs",
     "fuel_duty",
     "tv_licence",
     "wealth_tax",

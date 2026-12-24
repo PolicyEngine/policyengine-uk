@@ -1062,11 +1062,11 @@ budget_terms:
     budget_dropped_when: gov.contrib.abolish_council_tax
     notes: Not yet in the coverage list.
 
-  - variable: domestic_rates
+  - variable: domestic_rates_less_reliefs
     name: Domestic rates
     budget: tax
     kind: programme
-    notes: Northern Ireland's domestic rates. Not yet in the coverage list.
+    notes: Northern Ireland's domestic rates after Lone Pensioner Allowance and Disabled Person's Allowance. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge
     name: Final charge on cash interest in non-cash ISAs
@@ -1372,7 +1372,7 @@ budget_order:
     - business_rates
     - council_tax
     - high_value_council_tax_surcharge
-    - domestic_rates
+    - domestic_rates_less_reliefs
     - fuel_duty
     - alcohol_duty
     - tobacco_duty

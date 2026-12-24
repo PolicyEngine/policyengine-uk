@@ -75,7 +75,8 @@ MAIN_HOUSEHOLD_TAX_VARIABLES = [
     "business_rates",
     "council_tax",
     "high_value_council_tax_surcharge",
-    "domestic_rates",
+    # domestic_rates until #3297: the total now charges the bill after reliefs.
+    "domestic_rates_less_reliefs",
     "fuel_duty",
     "alcohol_duty",
     "tobacco_duty",

@@ -1,0 +1,10 @@
+description: Age from which someone living alone in Northern Ireland can get Lone Pensioner Allowance on their domestic rates.
+values:
+  2008-04-01: 70
+metadata:
+  label: Lone Pensioner Allowance minimum age
+  unit: year
+  period: year
+  reference:
+    - title: The Rate Relief (Lone Pensioner Allowance) Regulations (Northern Ireland) 2008, regulation 3(1)
+      href: https://www.legislation.gov.uk/nisr/2008/124/regulation/3
