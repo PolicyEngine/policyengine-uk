@@ -253,6 +253,40 @@
     high_value_council_tax_surcharge_deferral_eligible: false
     high_value_council_tax_surcharge_deferred: 0
 
+# Pay is 94,161.08 + 7,122.66 = 101,283.74. Pension contributions of 59,161.08 +
+# 7,122.66 = 66,283.74 come off it, which leaves 35,000.00.
+- name: Pay less pension contributions that comes to exactly £35,000 is within the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income_before_lsr: 94_161.08
+    employee_pension_contributions_reported: 59_161.08
+    salary_sacrifice_returned_to_income: 7_122.66
+    savings: 100_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+- name: Pay less pension contributions that comes to a penny over £35,000 is above the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income_before_lsr: 94_161.09
+    employee_pension_contributions_reported: 59_161.08
+    salary_sacrifice_returned_to_income: 7_122.66
+    savings: 100_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
 - name: An entered total income replaces the sum of its parts
   period: 2028
   absolute_error_margin: 0.01
